@@ -11,11 +11,13 @@ class MemberListGroupHeaderData {
     required this.count,
     required this.name,
     this.iconRole,
+    this.roleId,
   });
 
   final int count;
   final String name;
   final MemberRole? iconRole;
+  final String? roleId;
 }
 
 String resolveMemberListGroupName({
@@ -134,5 +136,6 @@ MemberListGroupHeaderData? resolveMemberListGroupHeader({
       offlineLabel: offlineLabel,
     ),
     iconRole: iconRole,
+    roleId: roleRow?.id,
   );
 }

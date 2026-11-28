@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/dm/data/dm_repository.dart';
 import 'package:fluxer_app/features/dm/presentation/menus/group_dm_member_context_menu.dart';
@@ -9,6 +10,7 @@ import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/pump_fluxer_app.dart';
 
 class _RecordingDmRepository implements DmRepository {
@@ -46,6 +48,7 @@ Future<ProviderContainer> _openMenu(
       overrides: [
         currentUserIdProvider.overrideWithValue(currentUserId),
         dmRepositoryProvider.overrideWithValue(repository),
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
       ],
       child: Scaffold(
         body: Consumer(
@@ -68,6 +71,12 @@ Future<ProviderContainer> _openMenu(
     ),
   );
   await tester.tap(find.text('open'));
+  for (int i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+    await tester.pump();
+  }
   await pumpFluxerFrames(tester);
   return ProviderScope.containerOf(tester.element(find.text('open')));
 }

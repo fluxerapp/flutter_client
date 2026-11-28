@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
+import 'package:fluxer_app/features/profile/domain/user_profile_mutual_list_type.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_mutual_list.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_mutuals_section.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -118,7 +119,7 @@ void main() {
       await tester.pumpWidget(
         _buildApp(
           UserProfileMutualList(
-            type: UserProfileMutualListType.communities,
+            type: UserProfileMutualListType.places,
             friends: const <UserPartialResponse>[],
             communities: const <UserProfileFullResponseMutualGuilds>[],
             onFriendTap: (_) {},

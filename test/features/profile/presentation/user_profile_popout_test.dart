@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -23,6 +24,7 @@ import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/input_modality_override.dart';
 import '../../../helpers/instance_runtime_config_override.dart';
+import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
 
 const String _kSelfId = '1';
@@ -88,6 +90,7 @@ Widget _app({required bool touch}) {
     overrides: [
       inputModalityOverride(touch: touch),
       instanceRuntimeConfigOverride(),
+      fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
       userSettingsViewModelProvider.overrideWith(_FakeUserSettings.new),
       friendRepositoryProvider.overrideWithValue(_FakeFriendRepository()),
       userPresenceProvider(

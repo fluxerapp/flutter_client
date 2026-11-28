@@ -33,9 +33,18 @@ class FluxerActionMenu {
     required FluxerActionMenuBuilder builder,
     Rect? anchorRect,
     FluxerDesktopPlacement placement = FluxerDesktopPlacement.belowStart,
+    String? sheetTitle,
+    Widget? sheetSubtitle,
+    Widget? sheetLeading,
   }) {
     if (!usesDesktopPointerUi(context)) {
-      return _showAsBottomSheet(context, builder: builder);
+      return _showAsBottomSheet(
+        context,
+        builder: builder,
+        title: sheetTitle,
+        subtitle: sheetSubtitle,
+        leading: sheetLeading,
+      );
     }
     return _showAsOverlay(
       context,
@@ -49,11 +58,17 @@ class FluxerActionMenu {
   static Future<void> _showAsBottomSheet(
     BuildContext context, {
     required FluxerActionMenuBuilder builder,
+    String? title,
+    Widget? subtitle,
+    Widget? leading,
   }) async {
     await FluxerBottomSheet.show<void>(
       context,
       variant: FluxerBottomSheetVariant.menu,
       useRootNavigator: true,
+      title: title,
+      subtitle: subtitle,
+      leading: leading,
       builder: (sheetContext, close) {
         final sections = _buildMobileSections(builder(sheetContext, close));
 

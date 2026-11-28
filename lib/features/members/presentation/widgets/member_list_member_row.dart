@@ -13,7 +13,9 @@ import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_truncated_tooltip_text.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -63,14 +65,24 @@ class _MemberListSidebarMemberRowState
     extends ConsumerState<MemberListSidebarMemberRow> {
   var _isHovered = false;
   var _contextMenuOpen = false;
+  var _profileOpen = false;
 
-  void _showProfile() => unawaited(
-    FluxerUserProfileSheet.show(
-      context,
-      userId: widget.userId,
-      guildId: widget.guildId,
-    ),
-  );
+  void _showProfile() => unawaited(_openProfile());
+
+  Future<void> _openProfile() async {
+    setState(() => _profileOpen = true);
+    try {
+      await FluxerUserProfileSheet.show(
+        context,
+        userId: widget.userId,
+        guildId: widget.guildId,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _profileOpen = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,23 +137,13 @@ class _MemberListSidebarMemberRowState
           child: FluxerGestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _showProfile,
-            onSecondaryTapUp: (TapUpDetails details) => unawaited(
-              GuildMemberContextMenu.show(
-                context,
-                ref,
-                position: details.globalPosition,
-                guildId: widget.guildId,
-                member: member,
-              ),
-            ),
+            onSecondaryTapUp: (TapUpDetails details) =>
+                unawaited(_openContextMenu(member, details.globalPosition)),
             onLongPress: isTouchPrimaryInput(ref)
                 ? () => unawaited(
-                    GuildMemberContextMenu.show(
-                      context,
-                      ref,
-                      position: contextMenuPositionAtCenter(context),
-                      guildId: widget.guildId,
-                      member: member,
+                    _openContextMenu(
+                      member,
+                      contextMenuPositionAtCenter(context),
                     ),
                   )
                 : null,
@@ -238,6 +240,7 @@ class _MemberListSidebarMemberRowState
         position: position,
         guildId: widget.guildId,
         member: member,
+        channelId: widget.channelId,
       );
     } finally {
       if (mounted) {
@@ -259,7 +262,8 @@ class _MemberListSidebarMemberRowState
     required bool isTyping,
   }) {
     final colors = context.colors;
-    final bool highlighted = _isHovered || _contextMenuOpen;
+    final bool active = _contextMenuOpen || _profileOpen;
+    final bool highlighted = _isHovered || active;
     final bool faded = widget.dimmed && !highlighted;
     final Color nameColor = roleColor != null
         ? Color(roleColor)
@@ -284,10 +288,10 @@ class _MemberListSidebarMemberRowState
               child: Opacity(
                 opacity: faded ? 0.3 : 1,
                 child: Container(
-                  height: 40,
+                  height: kMemberListDesktopRowContentHeight,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: _contextMenuOpen
+                    color: active
                         ? colors.backgroundModifierSelected
                         : _isHovered
                         ? colors.backgroundModifierHover
@@ -316,26 +320,28 @@ class _MemberListSidebarMemberRowState
                             Row(
                               children: <Widget>[
                                 Flexible(
-                                  child: Text(
+                                  child: FluxerTruncatedTooltipText(
                                     displayName,
                                     style: fluxerDesktopRowTitleStyle(
                                       context,
                                     ).copyWith(color: nameColor),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 if (widget.isOwner)
-                                  const Padding(
-                                    padding: EdgeInsetsDirectional.only(
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
                                       start: 4,
                                       top: 1.6,
                                     ),
-                                    child: PhosphorIcon(
-                                      PhosphorIconsFill.crown,
-                                      size: 14,
-                                      color: Color(0xFFD8B36F),
+                                    child: FluxerTooltip(
+                                      message: FluxerLocalizations.of(
+                                        context,
+                                      ).guildMembersCommunityOwner,
+                                      child: const PhosphorIcon(
+                                        PhosphorIconsRegular.crown,
+                                        size: 14,
+                                        color: Color(0xFFD8B36F),
+                                      ),
                                     ),
                                   ),
                                 if (showUserTag)

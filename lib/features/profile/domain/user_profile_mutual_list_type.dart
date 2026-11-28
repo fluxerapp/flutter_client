@@ -1,0 +1,1 @@
+enum UserProfileMutualListType { friends, places }

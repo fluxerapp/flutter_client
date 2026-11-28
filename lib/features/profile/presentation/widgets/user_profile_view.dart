@@ -9,14 +9,13 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/permission_resolver.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
-import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
-import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
@@ -24,23 +23,32 @@ import 'package:fluxer_app/features/members/domain/member_role_management.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/user_profile_roles_section.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
+import 'package:fluxer_app/features/profile/domain/user_profile_image_kind.dart';
+import 'package:fluxer_app/features/profile/domain/user_profile_modal_callbacks.dart';
+import 'package:fluxer_app/features/profile/domain/user_profile_modal_data.dart';
+import 'package:fluxer_app/features/profile/presentation/menus/image_menu.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/profile_tab_menu_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_actions_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_confirmation_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_note_edit_sheet.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/content.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/popout/hover_actions.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_action_card_row.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_banner.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_bio_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_custom_status.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_header.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_identity_avatar.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_limited_notice.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_loading_skeleton.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_mutuals_section.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_note_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_popout_frame.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_relationship_button.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_self_card.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/voice_activity/section.dart';
+import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
 import 'package:fluxer_app/features/profile/providers/own_profile_badges_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_note_view_model.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
@@ -48,11 +56,11 @@ import 'package:fluxer_app/features/profile/providers/user_profile_guild_provide
 import 'package:fluxer_app/features/profile/providers/user_relationship_provider.dart';
 import 'package:fluxer_app/features/profile/utils/profile_hosted_layout.dart';
 import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
+import 'package:fluxer_app/features/profile/utils/user_direct_actions.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/hosted_ui_background_bleed.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
-import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -83,6 +91,9 @@ class UserProfileView extends ConsumerStatefulWidget {
     this.message,
     this.popout = false,
     this.onOpenFullProfile,
+    this.onOpenFullProfileNote,
+    this.modal = false,
+    this.onOpenUserProfile,
     super.key,
   });
 
@@ -97,6 +108,9 @@ class UserProfileView extends ConsumerStatefulWidget {
   final Message? message;
   final bool popout;
   final VoidCallback? onOpenFullProfile;
+  final VoidCallback? onOpenFullProfileNote;
+  final bool modal;
+  final ValueChanged<String>? onOpenUserProfile;
 
   @override
   ConsumerState<UserProfileView> createState() => _UserProfileViewState();
@@ -105,6 +119,24 @@ class UserProfileView extends ConsumerStatefulWidget {
 class _UserProfileViewState extends ConsumerState<UserProfileView> {
   bool _autoFocusTriggered = false;
   bool _showGlobalProfile = false;
+  final ValueNotifier<bool> _popoutHovered = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _popoutHovered.dispose();
+    super.dispose();
+  }
+
+  void _openNoteFromPopout(String userId, String? note) {
+    final VoidCallback? openNote = widget.onOpenFullProfileNote;
+    if (openNote != null) {
+      openNote();
+      return;
+    }
+    unawaited(
+      UserProfileNoteEditSheet.show(context, userId: userId, initialNote: note),
+    );
+  }
 
   @override
   void didUpdateWidget(covariant UserProfileView oldWidget) {
@@ -133,101 +165,27 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
     unawaited(StatusChangeSheet.show(context));
   }
 
-  Future<void> _handleMessage(
-    String userId,
-    bool isBlocked,
-    String username,
-  ) async {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    if (isBlocked) {
-      final bool ok = await UserProfileConfirmationSheet.show(
+  Future<void> _handleMessage(String userId, bool isBlocked, String username) =>
+      openDirectMessageWithUser(
         context,
-        title: l10n.userProfileOpenBlockedDmTitle,
-        description: l10n.userProfileOpenBlockedDmDescription(username),
-        primaryLabel: l10n.userProfileOpenDm,
-        primaryVariant: FluxerButtonVariant.primary,
+        ref,
+        userId,
+        blockedDisplayName: isBlocked ? username : null,
+        onOpened: _requestClose,
       );
-      if (!ok) {
-        return;
-      }
-    }
-    try {
-      final String channelId = await ref
-          .read(dmRepositoryProvider)
-          .ensureDmChannel(userId);
-      if (!mounted) {
-        return;
-      }
-      _requestClose();
-      navigateToContent(context, RoutePaths.dmChannel(channelId));
-    } on Object catch (err, st) {
-      talker.error('[UserProfileSheet] Failed to open DM: $err', err, st);
-      if (mounted) {
-        await showApiError(context, ApiErrorAction.openDm, err);
-      }
-    }
-  }
 
   Future<void> _handleOutboundDmCall({
     required String peerUserId,
     required bool isBlocked,
     required String username,
     required bool startWithVideo,
-  }) async {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    if (isBlocked) {
-      final bool ok = await UserProfileConfirmationSheet.show(
-        context,
-        title: l10n.userProfileOpenBlockedDmTitle,
-        description: l10n.userProfileOpenBlockedDmDescription(username),
-        primaryLabel: l10n.userProfileOpenDm,
-        primaryVariant: FluxerButtonVariant.primary,
-      );
-      if (!ok) {
-        return;
-      }
-    }
-    final String channelId;
-    try {
-      channelId = await ref
-          .read(dmRepositoryProvider)
-          .ensureDmChannel(peerUserId);
-    } on Object catch (err) {
-      if (mounted) {
-        await showApiError(context, ApiErrorAction.openDm, err);
-      }
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-    try {
-      final String? selfId = ref.read(currentUserIdProvider);
-      final List<String> ringTargets = <String>[
-        peerUserId,
-      ].where((String id) => selfId == null || id != selfId).toList();
-      final StartDirectVoiceCallResult result = await startDirectVoiceCall(
-        ref,
-        context,
-        channelId,
-        outboundRingRecipients: ringTargets.isEmpty ? null : ringTargets,
-        startWithVideo: startWithVideo,
-      );
-      if (!mounted) {
-        return;
-      }
-      await explainDirectCallFailure(context, result);
-    } on Object catch (err, st) {
-      talker.error('[UserProfileSheet] Failed to start call: $err', err, st);
-      if (mounted) {
-        await showErrorDialog(
-          context,
-          title: l10n.voiceJoinFailedTitle,
-          body: l10n.voiceJoinCallFailed,
-        );
-      }
-    }
-  }
+  }) => startDirectCallWithUser(
+    context,
+    ref,
+    peerUserId,
+    startWithVideo: startWithVideo,
+    blockedDisplayName: isBlocked ? username : null,
+  );
 
   Future<void> _showMutualFriendProfile(String userId) {
     return FluxerBottomSheet.showScrollable<void>(
@@ -287,7 +245,10 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
   }
 
   void _maybeAutoFocusNote(AsyncValue<String?> noteAsync) {
-    if (_autoFocusTriggered || !widget.autoFocusNote || !noteAsync.hasValue) {
+    if (_autoFocusTriggered ||
+        widget.modal ||
+        !widget.autoFocusNote ||
+        !noteAsync.hasValue) {
       return;
     }
     _autoFocusTriggered = true;
@@ -348,6 +309,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
     bool isBot = false,
     bool isSystem = false,
     bool canCall = true,
+    bool profileLimited = false,
   }) {
     final layout = context.layout;
     final colors = context.colors;
@@ -390,6 +352,75 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
       );
     }
 
+    if (widget.modal) {
+      return UserProfileModalContent(
+        data: UserProfileModalData(
+          userId: userId,
+          user: actionUser,
+          username: username,
+          discriminator: discriminator,
+          displayName: displayName,
+          avatarUrl: avatarUrl,
+          avatarColor: avatarColor,
+          accentColor: bannerColor,
+          bannerUrl: bannerUrl,
+          bio: bio,
+          accountMemberSince: accountMemberSince,
+          guildMemberSince: guildMemberSince,
+          guildName: guildName,
+          guildIconUrl: guildIconUrl,
+          memberRoles: memberRoles,
+          profileBadges: profileBadges,
+          mutualFriends: mutualFriends,
+          mutualCommunities: mutualCommunities,
+          connections: connections,
+          relationship: relationship,
+          pronouns: pronouns,
+          customStatus: customStatus,
+          note: note,
+          isCurrentUser: isCurrentUser,
+          hasGuildProfile: hasGuildProfile,
+          isShowingGlobalProfile: isShowingGlobalProfile,
+          timezoneOffset: timezoneOffset,
+          profileGuildId: profileGuildId,
+          memberRoleIds: memberRoleIds,
+          allGuildRoles: allGuildRoles,
+          canManageRoles: canManageRoles,
+          isGuildOwner: isGuildOwner,
+          viewerHighestRole: viewerHighestRole,
+          isBot: isBot,
+          isSystem: isSystem,
+          canCall: canCall,
+          profileLimited: profileLimited,
+        ),
+        callbacks: UserProfileModalCallbacks(
+          onClose: _requestClose,
+          onMessage: () => _handleMessage(userId, isBlocked, username),
+          onEditProfile: () {
+            _requestClose();
+            unawaited(
+              UserSettingsModal.show(context, openProfileSection: true),
+            );
+          },
+          onToggleGlobalProfile: () =>
+              setState(() => _showGlobalProfile = !_showGlobalProfile),
+          onOpenUser: (String id) {
+            final ValueChanged<String>? openUser = widget.onOpenUserProfile;
+            if (openUser != null) {
+              openUser(id);
+              return;
+            }
+            unawaited(_showMutualFriendProfile(id));
+          },
+          onOpenCommunity: _openMutualCommunity,
+          onOpenGroup: (DmConversation dm) {
+            _requestClose();
+            navigateToContent(context, RoutePaths.dmChannel(dm.id));
+          },
+        ),
+        autoFocusNote: widget.autoFocusNote,
+      );
+    }
     if (widget.popout) {
       return _buildPopoutCard(
         userId: userId,
@@ -422,7 +453,8 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
         isWebhook: isWebhook,
         isBot: isBot,
         isSystem: isSystem,
-        openActions: actionUser == null ? null : openActions,
+        note: note,
+        profileLimited: profileLimited,
       );
     }
     Widget scrollView = CustomScrollView(
@@ -660,6 +692,14 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                   UserProfileMutualsSection(
                     friends: mutualFriends,
                     communities: mutualCommunities,
+                    groups: ref.watch(mutualGroupsProvider(userId)),
+                    onGroupTap: (DmConversation group) {
+                      _requestClose();
+                      navigateToContent(
+                        context,
+                        RoutePaths.dmChannel(group.id),
+                      );
+                    },
                     onFriendTap: (UserPartialResponse friend) =>
                         _showMutualFriendProfile(friend.id),
                     onCommunityTap:
@@ -732,7 +772,8 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
     required bool isWebhook,
     required bool isBot,
     required bool isSystem,
-    required ValueChanged<Offset>? openActions,
+    required String? note,
+    required bool profileLimited,
   }) {
     final colors = context.colors;
     final textStyles = context.textStyles;
@@ -780,24 +821,50 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
             onPressed: () => _handleMessage(userId, isBlocked, username),
           );
 
-    return UserProfilePopoutFrame(
+    final Widget frame = UserProfilePopoutFrame(
       scrollController: widget.scrollController,
       accentColor: bannerColor,
       bannerUrl: bannerUrl,
       badges: profileBadges,
       footer: footer,
-      topEndAction: openActions == null
+      onBannerSecondaryTap: isWebhook
           ? null
-          : _MoreButton(onTap: openActions),
-      avatar: UserProfileIdentityAvatar(
-        userId: userId,
-        displayName: displayName,
-        avatarUrl: avatarUrl,
-        avatarColor: avatarColor,
-        showStatus: !isWebhook,
-        onTap: openFull,
+          : (Offset position) => unawaited(
+              showUserProfileImageMenu(
+                context,
+                ref,
+                position: position,
+                url: bannerUrl,
+                kind: UserProfileImageKind.banner,
+              ),
+            ),
+      avatar: FluxerGestureDetector(
+        cursor: MouseCursor.defer,
+        onSecondaryTapUp: isWebhook
+            ? null
+            : (TapUpDetails details) => unawaited(
+                showUserProfileImageMenu(
+                  context,
+                  ref,
+                  position: details.globalPosition,
+                  url: avatarUrl,
+                  kind: UserProfileImageKind.avatar,
+                ),
+              ),
+        child: UserProfileIdentityAvatar(
+          userId: userId,
+          displayName: displayName,
+          avatarUrl: avatarUrl,
+          avatarColor: avatarColor,
+          showStatus: !isWebhook,
+          onTap: openFull,
+        ),
       ),
       children: <Widget>[
+        if (!isWebhook && profileLimited) ...<Widget>[
+          const UserProfileLimitedNotice(),
+          SizedBox(height: layout.s2),
+        ],
         Row(
           children: <Widget>[
             Flexible(
@@ -813,6 +880,15 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
             if (isBot || isSystem || isWebhook) ...<Widget>[
               const SizedBox(width: 6),
               FluxerUserTag(isSystem: isSystem),
+            ],
+            if (!isWebhook) ...<Widget>[
+              const SizedBox(width: 2),
+              UserProfileHoverActions(
+                visible: _popoutHovered,
+                userId: userId,
+                note: note,
+                onNoteTap: () => _openNoteFromPopout(userId, note),
+              ),
             ],
           ],
         ),
@@ -846,6 +922,12 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
           SizedBox(height: layout.s2),
           UserProfileCustomStatus(text: customStatus, popout: true),
         ],
+        if (!isWebhook)
+          UserProfileVoiceActivitySection(
+            userId: userId,
+            onNavigate: _requestClose,
+            padding: EdgeInsets.only(top: layout.s2),
+          ),
         if (!isWebhook) ...<Widget>[
           SizedBox(height: layout.s2),
           UserProfileBioCard(
@@ -875,6 +957,11 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
           ),
         ],
       ],
+    );
+    return MouseRegion(
+      onEnter: (_) => _popoutHovered.value = true,
+      onExit: (_) => _popoutHovered.value = false,
+      child: frame,
     );
   }
 
@@ -955,6 +1042,9 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
         currentUserCachedProfileProvider,
       );
       if (profile == null) {
+        if (widget.modal) {
+          return const Center(child: FluxerLoadingSpinner());
+        }
         if (widget.popout) {
           return const _PopoutLoadingCard();
         }
@@ -1032,7 +1122,9 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
           )
         : fetchedProfileAsync;
     return profileAsync.when(
-      loading: () => widget.popout
+      loading: () => widget.modal
+          ? const Center(child: FluxerLoadingSpinner())
+          : widget.popout
           ? const _PopoutLoadingCard()
           : UserProfileLoadingSkeleton(
               scrollController: widget.scrollController,
@@ -1233,6 +1325,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
             isSystem: response.user.system ?? false,
           ),
           timezoneOffset: response.timezoneOffset,
+          profileLimited: response.profileLimited ?? false,
         );
       },
     );

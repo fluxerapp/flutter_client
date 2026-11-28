@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/presentation/menus/role_context_menu.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/roles/guild_role_reorderable_list.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
@@ -22,6 +23,7 @@ class GuildMobileRoleList extends StatelessWidget {
     required this.onExitHoistOrderMode,
     required this.onResetHoistOrder,
     required this.onReorder,
+    this.roleMenuActions,
     super.key,
   });
 
@@ -38,6 +40,7 @@ class GuildMobileRoleList extends StatelessWidget {
   final VoidCallback onExitHoistOrderMode;
   final VoidCallback onResetHoistOrder;
   final void Function(int oldIndex, int newIndex) onReorder;
+  final RoleMenuActionsBuilder? roleMenuActions;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +90,7 @@ class GuildMobileRoleList extends StatelessWidget {
               isRoleLocked: isRoleLocked,
               onSelectRole: onSelectRole,
               onReorder: onReorder,
+              roleMenuActions: roleMenuActions,
               showChevron: true,
               useMobileTileStyle: true,
               horizontalPadding: 0,
@@ -157,6 +161,7 @@ class GuildMobileRoleList extends StatelessWidget {
                     isRoleLocked: isRoleLocked,
                     onSelectRole: onSelectRole,
                     onReorder: onReorder,
+                    roleMenuActions: roleMenuActions,
                     useMobileTileStyle: true,
                     horizontalPadding: 0,
                   ),

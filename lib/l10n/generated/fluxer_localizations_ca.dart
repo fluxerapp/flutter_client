@@ -18848,4 +18848,182 @@ class FluxerLocalizationsCa extends FluxerLocalizations {
 
   @override
   String get uploadDropHoldHint => 'Hold for instant upload';
+
+  @override
+  String get userMenuViewProfile => 'View profile';
+
+  @override
+  String get userMenuMention => 'Mention';
+
+  @override
+  String get userMenuMessage => 'Message';
+
+  @override
+  String get userMenuStartVoiceCall => 'Start voice call';
+
+  @override
+  String get userMenuAddNote => 'Add note';
+
+  @override
+  String get userMenuChangeFriendNickname => 'Change friend nickname';
+
+  @override
+  String get userMenuInviteToCommunity => 'Invite to community';
+
+  @override
+  String get userMenuAddFriend => 'Add friend';
+
+  @override
+  String get userMenuFriendRequestSent => 'Friend request sent';
+
+  @override
+  String get userMenuAcceptFriendRequest => 'Accept friend request';
+
+  @override
+  String get userMenuIgnoreFriendRequest => 'Ignore friend request';
+
+  @override
+  String get userMenuCancelFriendRequest => 'Cancel friend request';
+
+  @override
+  String get userMenuRemoveFriend => 'Remove friend';
+
+  @override
+  String get userMenuReportMessage => 'Report message';
+
+  @override
+  String get userMenuReportProfile => 'Report profile';
+
+  @override
+  String get userMenuBlock => 'Block';
+
+  @override
+  String get userMenuUnblock => 'Unblock';
+
+  @override
+  String get userMenuRemoveFromThread => 'Remove from thread';
+
+  @override
+  String get userMenuDebugUser => 'Debug user';
+
+  @override
+  String get userMenuDebugMember => 'Debug member';
+
+  @override
+  String get userMenuCopyUserId => 'Copy user ID';
+
+  @override
+  String get confirmShiftSkipTipLabel => 'Pro tip:';
+
+  @override
+  String confirmShiftSkipTipBody(String key) {
+    return 'Hold $key while choosing this action to skip this confirmation.';
+  }
+
+  @override
+  String get confirmShiftKeyLabel => 'Shift';
+
+  @override
+  String get roleMenuCopyId => 'Copy role ID';
+
+  @override
+  String get roleMenuDuplicate => 'Duplicate role';
+
+  @override
+  String roleDuplicateName(String name) {
+    return '$name copy';
+  }
+
+  @override
+  String get userProfileEditNoteLabel => 'Edit note';
+
+  @override
+  String get userProfileLimitedNotice =>
+      'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
+
+  @override
+  String get userProfileVoiceInVoice => 'In voice';
+
+  @override
+  String get userProfileVoiceStreaming => 'Streaming';
+
+  @override
+  String get userProfileVoiceJoin => 'Join voice';
+
+  @override
+  String get userProfileVoiceOpen => 'Open voice';
+
+  @override
+  String get userProfileVoiceActivityCall => 'Call';
+
+  @override
+  String userProfileVoiceOtherCalls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'And $count other calls',
+      one: 'And 1 other call',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userProfileCopyAvatarUrl => 'Copy avatar URL';
+
+  @override
+  String get userProfileOpenAvatar => 'Open avatar in browser';
+
+  @override
+  String get userProfileReverseSearchAvatar => 'Reverse search avatar';
+
+  @override
+  String get userProfileCopyBannerUrl => 'Copy banner URL';
+
+  @override
+  String get userProfileOpenBanner => 'Open banner in browser';
+
+  @override
+  String get userProfileReverseSearchBanner => 'Reverse search banner';
+
+  @override
+  String get userProfileTabOverview => 'Overview';
+
+  @override
+  String userProfileTabMutualGroups(int count) {
+    return 'Mutual groups ($count)';
+  }
+
+  @override
+  String userProfileTabMutualPlaces(int count) {
+    return 'Mutual places ($count)';
+  }
+
+  @override
+  String userProfileGroupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userProfileVoiceNoPreview => 'No preview yet';
+
+  @override
+  String get userProfileVoiceWatching => 'Watching';
+
+  @override
+  String get userProfileVoiceCannotJoin => 'You can\'t join this voice channel';
+
+  @override
+  String get userProfileNotePlaceholder => 'Click to add a note';
+
+  @override
+  String get userProfileMutualPlacesTitle => 'Mutual places';
+
+  @override
+  String get userProfileMutualGroupsTitle => 'Mutual groups';
 }

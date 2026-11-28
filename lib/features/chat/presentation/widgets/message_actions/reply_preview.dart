@@ -158,6 +158,7 @@ class InlineReplyPreview extends ConsumerWidget {
             channelId: replyMsg.channelId,
             guildId: resolvedGuildId,
             webhookId: replyMsg.isWebhookMessage ? replyMsg.webhookId : null,
+            message: replyMsg,
           )
         : null;
     Widget authorTapTarget(Widget child) {

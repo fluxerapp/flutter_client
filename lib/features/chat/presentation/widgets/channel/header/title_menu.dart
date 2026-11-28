@@ -56,10 +56,10 @@ Future<void> showChannelHeaderTitleMenu(
     );
     return;
   }
-  await _showGroupDmMenu(context, ref, position: position, dm: dm);
+  await showGroupDmConversationMenu(context, ref, position: position, dm: dm);
 }
 
-Future<void> _showGroupDmMenu(
+Future<void> showGroupDmConversationMenu(
   BuildContext context,
   WidgetRef ref, {
   required Offset position,

@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/permission.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/presentation/menus/role_context_menu.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/settings/data/guild_role_settings_repository.dart';
@@ -32,6 +34,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
+import 'package:fluxer_dart/export.dart';
 
 class GuildRolesSettingsWidget extends ConsumerStatefulWidget {
   const GuildRolesSettingsWidget({
@@ -62,6 +65,7 @@ class _GuildRolesSettingsWidgetState
   final Map<String, GuildRoleUpdate> _roleUpdates = <String, GuildRoleUpdate>{};
   List<String>? _pendingRoleOrder;
   List<String>? _pendingHoistOrder;
+  RoleMenuActionsBuilder? _roleMenuActions;
 
   bool get _hasUnsavedChanges =>
       _roleUpdates.isNotEmpty ||
@@ -174,6 +178,29 @@ class _GuildRolesSettingsWidgetState
           l10n,
           Permission.mentionEveryone,
         );
+        _roleMenuActions = (String roleId) {
+          final MemberRole? role = rolesById[roleId];
+          if (role == null || !canManageRoles) {
+            return const RoleMenuActions();
+          }
+          return RoleMenuActions(
+            onDuplicate: () => _duplicateRole(
+              l10n: l10n,
+              source: role,
+              roles: roles,
+              currentUserPermissions: currentUserPermissions,
+              isRoleLocked: isRoleLocked,
+            ),
+            onDelete: role.isEveryoneRole(widget.guildId) || isRoleLocked(role)
+                ? null
+                : () => _deleteRole(
+                    l10n: l10n,
+                    role: role,
+                    roles: roles,
+                    isRoleLocked: isRoleLocked,
+                  ),
+          );
+        };
         final List<GuildPermissionCategorySpec> permissionSpecs =
             generateGuildPermissionSpec(l10n);
         final List<GuildPermissionCategorySpec> filteredPermissionSpecs =
@@ -455,6 +482,7 @@ class _GuildRolesSettingsWidgetState
               newIndex: newIndex,
               isHoist: _hoistOrderMode,
             ),
+            roleMenuActions: _roleMenuActions,
           ),
         ),
         VerticalDivider(
@@ -515,6 +543,7 @@ class _GuildRolesSettingsWidgetState
           newIndex: newIndex,
           isHoist: _hoistOrderMode,
         ),
+        roleMenuActions: _roleMenuActions,
       ),
     );
   }
@@ -580,6 +609,7 @@ class _GuildRolesSettingsWidgetState
           newIndex: newIndex,
           isHoist: _hoistOrderMode,
         ),
+        roleMenuActions: _roleMenuActions,
       );
     }
     return _buildRoleEditor(
@@ -850,6 +880,88 @@ class _GuildRolesSettingsWidgetState
         guildId: widget.guildId,
         name: l10n.guildSettingsRolesNewRole,
       );
+      if (!mounted) {
+        return;
+      }
+      _showSuccessToast(l10n.guildSettingsRolesCreatedSuccess);
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _pendingRoleCreation = false);
+      await _showErrorModal(
+        title: l10n.guildSettingsRolesCreateFailedTitle,
+        message: l10n.guildSettingsRolesTryAgainInAMoment,
+      );
+    }
+  }
+
+  Future<void> _duplicateRole({
+    required FluxerLocalizations l10n,
+    required MemberRole source,
+    required List<MemberRole> roles,
+    required int currentUserPermissions,
+    required bool Function(MemberRole role) isRoleLocked,
+  }) async {
+    final String fullName = l10n.roleDuplicateName(source.name);
+    final String name = fullName.characters.length > 100
+        ? fullName.characters.take(100).toString()
+        : fullName;
+    setState(() {
+      _pendingRoleCreation = true;
+      _roleCountBeforeCreate =
+          ref.read(guildRolesByIdProvider(widget.guildId)).value?.length ?? 0;
+    });
+    try {
+      final GuildRoleResponse created = await _repository.createRole(
+        guildId: widget.guildId,
+        name: name,
+        color: source.color,
+        permissions: source.permissions & currentUserPermissions,
+        iconSourceRoleId: source.hasIcon ? source.id : null,
+      );
+      await _repository.updateRole(
+        guildId: widget.guildId,
+        roleId: created.id,
+        hoist: source.hoist,
+        mentionable: source.mentionable,
+      );
+      final List<String> order = <String>[
+        for (final MemberRole role in roles)
+          if (role.id != created.id) role.id,
+      ];
+      final int sourceIndex = order.indexOf(source.id);
+      order.insert(
+        sourceIndex == -1 ? order.length : sourceIndex + 1,
+        created.id,
+      );
+      final Map<String, MemberRole> byId = <String, MemberRole>{
+        for (final MemberRole role in roles) role.id: role,
+      };
+      final List<String> submittable = createSubmittableGuildRoleOrderIds(
+        guildId: widget.guildId,
+        orderedRoleIds: order,
+        isRoleLocked: (String roleId) {
+          if (roleId == created.id) {
+            return false;
+          }
+          final MemberRole? role = byId[roleId];
+          return role == null || isRoleLocked(role);
+        },
+      );
+      if (submittable.isNotEmpty) {
+        try {
+          await _repository.updateRolePositions(
+            guildId: widget.guildId,
+            items: createGuildRoleOrderPayload(
+              guildId: widget.guildId,
+              orderedRoleIds: order,
+            ),
+          );
+        } on Object catch (error) {
+          talker.warning('[GuildRoles] duplicate position failed: $error');
+        }
+      }
       if (!mounted) {
         return;
       }

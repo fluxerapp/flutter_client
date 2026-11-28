@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/friends/data/friend_repository.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sh
 import 'package:fluxer_app/features/profile/presentation/widgets/profile_badge_image.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_loading_skeleton.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
+import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
 import 'package:fluxer_app/features/profile/providers/own_profile_badges_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_note_view_model.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
@@ -358,6 +360,9 @@ List<Override> _otherUserOverrides(
       ),
     ),
     userProfileGuildInfoProvider(_kGuildId).overrideWith((Ref ref) => null),
+    mutualGroupsProvider(
+      _kOtherUserId,
+    ).overrideWithValue(const <DmConversation>[]),
     userProfileGuildRolesProvider(
       _kGuildId,
     ).overrideWith((Ref ref) => const <MemberRole>[]),

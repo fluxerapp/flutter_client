@@ -31053,6 +31053,312 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Hold for instant upload'**
   String get uploadDropHoldHint;
+
+  /// User context menu item that opens the user's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get userMenuViewProfile;
+
+  /// User context menu item that inserts a mention of the user into the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get userMenuMention;
+
+  /// User context menu item that opens a direct message with the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get userMenuMessage;
+
+  /// User context menu item that starts a direct voice call with the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Start voice call'**
+  String get userMenuStartVoiceCall;
+
+  /// User context menu item that opens the user's profile with the note field focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get userMenuAddNote;
+
+  /// User context menu item that edits the nickname you gave a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Change friend nickname'**
+  String get userMenuChangeFriendNickname;
+
+  /// User context menu submenu listing communities you can send the user an invite to.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to community'**
+  String get userMenuInviteToCommunity;
+
+  /// User context menu item that sends a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get userMenuAddFriend;
+
+  /// Disabled user context menu item shown while your friend request is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent'**
+  String get userMenuFriendRequestSent;
+
+  /// User context menu item that accepts an incoming friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept friend request'**
+  String get userMenuAcceptFriendRequest;
+
+  /// User context menu item that ignores an incoming friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore friend request'**
+  String get userMenuIgnoreFriendRequest;
+
+  /// User context menu item that cancels your outgoing friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel friend request'**
+  String get userMenuCancelFriendRequest;
+
+  /// User context menu item that removes the user from your friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get userMenuRemoveFriend;
+
+  /// User context menu item that reports the message the menu was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get userMenuReportMessage;
+
+  /// User context menu item that reports the user's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Report profile'**
+  String get userMenuReportProfile;
+
+  /// User context menu item that blocks the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get userMenuBlock;
+
+  /// User context menu item that unblocks the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get userMenuUnblock;
+
+  /// Destructive user context menu item that removes the member from the current thread.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from thread'**
+  String get userMenuRemoveFromThread;
+
+  /// Developer mode user context menu item that shows the raw user record.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug user'**
+  String get userMenuDebugUser;
+
+  /// Developer mode user context menu item that shows the raw community member record.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug member'**
+  String get userMenuDebugMember;
+
+  /// User context menu item that copies the user's ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy user ID'**
+  String get userMenuCopyUserId;
+
+  /// Bold green prefix before the tip explaining Shift skips this confirmation. Includes the trailing colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro tip:'**
+  String get confirmShiftSkipTipLabel;
+
+  /// Tip shown in confirmation dialogs for actions that run immediately when Shift is held. {key} is the Shift key label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} while choosing this action to skip this confirmation.'**
+  String confirmShiftSkipTipBody(String key);
+
+  /// Name of the Shift key, used in the skip-confirmation tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get confirmShiftKeyLabel;
+
+  /// Role context menu item that copies the role's ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy role ID'**
+  String get roleMenuCopyId;
+
+  /// Role context menu item in community role settings that creates a copy of the role.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate role'**
+  String get roleMenuDuplicate;
+
+  /// Name given to a duplicated role. {name} is the original role name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String roleDuplicateName(String name);
+
+  /// Accessibility label for the profile popout note button when a note already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get userProfileEditNoteLabel;
+
+  /// Warning shown on a profile when the user has limited what non-friends can see.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has limited their profile. Some details are hidden from people who aren\'t their friends.'**
+  String get userProfileLimitedNotice;
+
+  /// Label on the profile voice activity card when the user is in a voice channel or call.
+  ///
+  /// In en, this message translates to:
+  /// **'In voice'**
+  String get userProfileVoiceInVoice;
+
+  /// Label on the profile voice activity card when the user is sharing their screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get userProfileVoiceStreaming;
+
+  /// Button on the profile voice activity card that joins the user's voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Join voice'**
+  String get userProfileVoiceJoin;
+
+  /// Button on the profile voice activity card when you are already in that voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open voice'**
+  String get userProfileVoiceOpen;
+
+  /// Channel label on the profile voice activity card for a direct or group call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get userProfileVoiceActivityCall;
+
+  /// Line under the profile voice activity card when the user is in more calls.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{And 1 other call} other{And {count} other calls}}'**
+  String userProfileVoiceOtherCalls(int count);
+
+  /// Context menu item on a profile avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy avatar URL'**
+  String get userProfileCopyAvatarUrl;
+
+  /// Context menu item on a profile avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open avatar in browser'**
+  String get userProfileOpenAvatar;
+
+  /// Context menu item on a profile avatar that runs a reverse image search.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse search avatar'**
+  String get userProfileReverseSearchAvatar;
+
+  /// Context menu item on a profile banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy banner URL'**
+  String get userProfileCopyBannerUrl;
+
+  /// Context menu item on a profile banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Open banner in browser'**
+  String get userProfileOpenBanner;
+
+  /// Context menu item on a profile banner that runs a reverse image search.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse search banner'**
+  String get userProfileReverseSearchBanner;
+
+  /// Tab in the full profile modal with the user's bio, roles and note.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get userProfileTabOverview;
+
+  /// Tab in the full profile modal listing group DMs you share.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual groups ({count})'**
+  String userProfileTabMutualGroups(int count);
+
+  /// Tab in the full profile modal listing both the group DMs and the communities you share. "Places" means shared communities and groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual places ({count})'**
+  String userProfileTabMutualPlaces(int count);
+
+  /// Subtitle under a mutual group DM in the full profile modal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String userProfileGroupMemberCount(int count);
+
+  /// Shown in the stream preview on the profile voice activity card before a preview image is available.
+  ///
+  /// In en, this message translates to:
+  /// **'No preview yet'**
+  String get userProfileVoiceNoPreview;
+
+  /// Label on the profile stream preview when you are already watching this stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get userProfileVoiceWatching;
+
+  /// Tooltip on the disabled join button of the profile voice activity card.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this voice channel'**
+  String get userProfileVoiceCannotJoin;
+
+  /// Placeholder in the note field of the full profile modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to add a note'**
+  String get userProfileNotePlaceholder;
+
+  /// Title of the list of group DMs and communities you share with a user. "Places" means shared communities and groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual places'**
+  String get userProfileMutualPlacesTitle;
+
+  /// Title of the list of group DMs you share with a user.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual groups'**
+  String get userProfileMutualGroupsTitle;
 }
 
 class _FluxerLocalizationsDelegate

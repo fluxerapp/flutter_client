@@ -22651,5 +22651,239 @@
   "uploadDropHoldHint": "Hold for instant upload",
   "@uploadDropHoldHint": {
     "description": "Status line in the file drop overlay explaining Shift for direct upload."
+  },
+  "userMenuViewProfile": "View profile",
+  "@userMenuViewProfile": {
+    "description": "User context menu item that opens the user's profile."
+  },
+  "userMenuMention": "Mention",
+  "@userMenuMention": {
+    "description": "User context menu item that inserts a mention of the user into the composer."
+  },
+  "userMenuMessage": "Message",
+  "@userMenuMessage": {
+    "description": "User context menu item that opens a direct message with the user."
+  },
+  "userMenuStartVoiceCall": "Start voice call",
+  "@userMenuStartVoiceCall": {
+    "description": "User context menu item that starts a direct voice call with the user."
+  },
+  "userMenuAddNote": "Add note",
+  "@userMenuAddNote": {
+    "description": "User context menu item that opens the user's profile with the note field focused."
+  },
+  "userMenuChangeFriendNickname": "Change friend nickname",
+  "@userMenuChangeFriendNickname": {
+    "description": "User context menu item that edits the nickname you gave a friend."
+  },
+  "userMenuInviteToCommunity": "Invite to community",
+  "@userMenuInviteToCommunity": {
+    "description": "User context menu submenu listing communities you can send the user an invite to."
+  },
+  "userMenuAddFriend": "Add friend",
+  "@userMenuAddFriend": {
+    "description": "User context menu item that sends a friend request."
+  },
+  "userMenuFriendRequestSent": "Friend request sent",
+  "@userMenuFriendRequestSent": {
+    "description": "Disabled user context menu item shown while your friend request is pending."
+  },
+  "userMenuAcceptFriendRequest": "Accept friend request",
+  "@userMenuAcceptFriendRequest": {
+    "description": "User context menu item that accepts an incoming friend request."
+  },
+  "userMenuIgnoreFriendRequest": "Ignore friend request",
+  "@userMenuIgnoreFriendRequest": {
+    "description": "User context menu item that ignores an incoming friend request."
+  },
+  "userMenuCancelFriendRequest": "Cancel friend request",
+  "@userMenuCancelFriendRequest": {
+    "description": "User context menu item that cancels your outgoing friend request."
+  },
+  "userMenuRemoveFriend": "Remove friend",
+  "@userMenuRemoveFriend": {
+    "description": "User context menu item that removes the user from your friends."
+  },
+  "userMenuReportMessage": "Report message",
+  "@userMenuReportMessage": {
+    "description": "User context menu item that reports the message the menu was opened from."
+  },
+  "userMenuReportProfile": "Report profile",
+  "@userMenuReportProfile": {
+    "description": "User context menu item that reports the user's profile."
+  },
+  "userMenuBlock": "Block",
+  "@userMenuBlock": {
+    "description": "User context menu item that blocks the user."
+  },
+  "userMenuUnblock": "Unblock",
+  "@userMenuUnblock": {
+    "description": "User context menu item that unblocks the user."
+  },
+  "userMenuRemoveFromThread": "Remove from thread",
+  "@userMenuRemoveFromThread": {
+    "description": "Destructive user context menu item that removes the member from the current thread."
+  },
+  "userMenuDebugUser": "Debug user",
+  "@userMenuDebugUser": {
+    "description": "Developer mode user context menu item that shows the raw user record."
+  },
+  "userMenuDebugMember": "Debug member",
+  "@userMenuDebugMember": {
+    "description": "Developer mode user context menu item that shows the raw community member record."
+  },
+  "userMenuCopyUserId": "Copy user ID",
+  "@userMenuCopyUserId": {
+    "description": "User context menu item that copies the user's ID."
+  },
+  "confirmShiftSkipTipLabel": "Pro tip:",
+  "@confirmShiftSkipTipLabel": {
+    "description": "Bold green prefix before the tip explaining Shift skips this confirmation. Includes the trailing colon."
+  },
+  "confirmShiftSkipTipBody": "Hold {key} while choosing this action to skip this confirmation.",
+  "@confirmShiftSkipTipBody": {
+    "description": "Tip shown in confirmation dialogs for actions that run immediately when Shift is held. {key} is the Shift key label.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmShiftKeyLabel": "Shift",
+  "@confirmShiftKeyLabel": {
+    "description": "Name of the Shift key, used in the skip-confirmation tip."
+  },
+  "roleMenuCopyId": "Copy role ID",
+  "@roleMenuCopyId": {
+    "description": "Role context menu item that copies the role's ID."
+  },
+  "roleMenuDuplicate": "Duplicate role",
+  "@roleMenuDuplicate": {
+    "description": "Role context menu item in community role settings that creates a copy of the role."
+  },
+  "roleDuplicateName": "{name} copy",
+  "@roleDuplicateName": {
+    "description": "Name given to a duplicated role. {name} is the original role name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userProfileEditNoteLabel": "Edit note",
+  "@userProfileEditNoteLabel": {
+    "description": "Accessibility label for the profile popout note button when a note already exists."
+  },
+  "userProfileLimitedNotice": "This user has limited their profile. Some details are hidden from people who aren't their friends.",
+  "@userProfileLimitedNotice": {
+    "description": "Warning shown on a profile when the user has limited what non-friends can see."
+  },
+  "userProfileVoiceInVoice": "In voice",
+  "@userProfileVoiceInVoice": {
+    "description": "Label on the profile voice activity card when the user is in a voice channel or call."
+  },
+  "userProfileVoiceStreaming": "Streaming",
+  "@userProfileVoiceStreaming": {
+    "description": "Label on the profile voice activity card when the user is sharing their screen."
+  },
+  "userProfileVoiceJoin": "Join voice",
+  "@userProfileVoiceJoin": {
+    "description": "Button on the profile voice activity card that joins the user's voice channel."
+  },
+  "userProfileVoiceOpen": "Open voice",
+  "@userProfileVoiceOpen": {
+    "description": "Button on the profile voice activity card when you are already in that voice channel."
+  },
+  "userProfileVoiceActivityCall": "Call",
+  "@userProfileVoiceActivityCall": {
+    "description": "Channel label on the profile voice activity card for a direct or group call."
+  },
+  "userProfileVoiceOtherCalls": "{count, plural, =1{And 1 other call} other{And {count} other calls}}",
+  "@userProfileVoiceOtherCalls": {
+    "description": "Line under the profile voice activity card when the user is in more calls.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileCopyAvatarUrl": "Copy avatar URL",
+  "@userProfileCopyAvatarUrl": {
+    "description": "Context menu item on a profile avatar."
+  },
+  "userProfileOpenAvatar": "Open avatar in browser",
+  "@userProfileOpenAvatar": {
+    "description": "Context menu item on a profile avatar."
+  },
+  "userProfileReverseSearchAvatar": "Reverse search avatar",
+  "@userProfileReverseSearchAvatar": {
+    "description": "Context menu item on a profile avatar that runs a reverse image search."
+  },
+  "userProfileCopyBannerUrl": "Copy banner URL",
+  "@userProfileCopyBannerUrl": {
+    "description": "Context menu item on a profile banner."
+  },
+  "userProfileOpenBanner": "Open banner in browser",
+  "@userProfileOpenBanner": {
+    "description": "Context menu item on a profile banner."
+  },
+  "userProfileReverseSearchBanner": "Reverse search banner",
+  "@userProfileReverseSearchBanner": {
+    "description": "Context menu item on a profile banner that runs a reverse image search."
+  },
+  "userProfileTabOverview": "Overview",
+  "@userProfileTabOverview": {
+    "description": "Tab in the full profile modal with the user's bio, roles and note."
+  },
+  "userProfileTabMutualGroups": "Mutual groups ({count})",
+  "@userProfileTabMutualGroups": {
+    "description": "Tab in the full profile modal listing group DMs you share.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileTabMutualPlaces": "Mutual places ({count})",
+  "@userProfileTabMutualPlaces": {
+    "description": "Tab in the full profile modal listing both the group DMs and the communities you share. \"Places\" means shared communities and groups.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileGroupMemberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@userProfileGroupMemberCount": {
+    "description": "Subtitle under a mutual group DM in the full profile modal.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileVoiceNoPreview": "No preview yet",
+  "@userProfileVoiceNoPreview": {
+    "description": "Shown in the stream preview on the profile voice activity card before a preview image is available."
+  },
+  "userProfileVoiceWatching": "Watching",
+  "@userProfileVoiceWatching": {
+    "description": "Label on the profile stream preview when you are already watching this stream."
+  },
+  "userProfileVoiceCannotJoin": "You can't join this voice channel",
+  "@userProfileVoiceCannotJoin": {
+    "description": "Tooltip on the disabled join button of the profile voice activity card."
+  },
+  "userProfileNotePlaceholder": "Click to add a note",
+  "@userProfileNotePlaceholder": {
+    "description": "Placeholder in the note field of the full profile modal."
+  },
+  "userProfileMutualPlacesTitle": "Mutual places",
+  "@userProfileMutualPlacesTitle": {
+    "description": "Title of the list of group DMs and communities you share with a user. \"Places\" means shared communities and groups."
+  },
+  "userProfileMutualGroupsTitle": "Mutual groups",
+  "@userProfileMutualGroupsTitle": {
+    "description": "Title of the list of group DMs you share with a user."
   }
 }

@@ -390,6 +390,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       channelId: msg.channelId,
       guildId: _guildIdForMessageActions(),
       webhookId: msg.isWebhookMessage ? msg.webhookId : null,
+      message: msg,
     );
   }
 

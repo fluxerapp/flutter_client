@@ -6,11 +6,13 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/permission_resolver.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/domain/member_list_group_names.dart';
 import 'package:fluxer_app/features/members/domain/member_role_management.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/shared/providers/user_profile.dart';
 import 'package:fluxer_dart/export.dart';
 
 class GuildMemberMenuState {
@@ -157,7 +159,7 @@ Future<GuildMemberMenuState?> resolveGuildMemberMenuState({
   );
 }
 
-Future<GuildMemberMenuState?> resolveGuildMemberMenuStateForUser({
+Future<GuildMemberResponse?> resolveCachedGuildMember({
   required WidgetRef ref,
   required String guildId,
   required String userId,
@@ -171,29 +173,32 @@ Future<GuildMemberMenuState?> resolveGuildMemberMenuStateForUser({
   if (memberRow == null || userRow == null) {
     return null;
   }
-  final List<String> roleIds = memberRow.roleIdsJson.isNotEmpty
-      ? List<String>.from(jsonDecode(memberRow.roleIdsJson) as List<dynamic>)
-      : <String>[];
-  final GuildMemberResponse member = GuildMemberResponse(
-    user: UserPartialResponse(
-      id: userRow.id,
-      username: userRow.username,
-      discriminator: userRow.discriminator,
-      globalName: userRow.globalName,
-      avatar: userRow.avatar,
-      avatarColor: userRow.avatarColor,
-      flags: 0,
-      bot: userRow.bot,
-      system: userRow.system,
-    ),
-    roles: roleIds,
+  return GuildMemberResponse(
+    user: userPartialFromCachedUser(userRow),
+    roles: parseMemberRoleIds(memberRow.roleIdsJson),
     nick: memberRow.nick,
     avatar: memberRow.serverAvatar,
     joinedAt: memberRow.joinedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
     communicationDisabledUntil: memberRow.communicationDisabledUntil,
+    profileFlags: memberRow.profileFlags,
     mute: false,
     deaf: false,
   );
+}
+
+Future<GuildMemberMenuState?> resolveGuildMemberMenuStateForUser({
+  required WidgetRef ref,
+  required String guildId,
+  required String userId,
+}) async {
+  final GuildMemberResponse? member = await resolveCachedGuildMember(
+    ref: ref,
+    guildId: guildId,
+    userId: userId,
+  );
+  if (member == null) {
+    return null;
+  }
   return await resolveGuildMemberMenuState(
     ref: ref,
     guildId: guildId,
