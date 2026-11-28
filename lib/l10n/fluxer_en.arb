@@ -22885,5 +22885,271 @@
   "userProfileMutualGroupsTitle": "Mutual groups",
   "@userProfileMutualGroupsTitle": {
     "description": "Title of the list of group DMs you share with a user."
+  },
+  "keybindCheatsheetTitle": "Keybinds",
+  "@keybindCheatsheetTitle": {
+    "description": "Screen-reader title of the keyboard shortcuts cheatsheet modal."
+  },
+  "keybindSectionAccounts": "Accounts",
+  "@keybindSectionAccounts": {
+    "description": "Section heading for shortcuts that switch between signed-in accounts."
+  },
+  "keybindActionSwitchVoiceChannel": "Switch voice channel",
+  "@keybindActionSwitchVoiceChannel": {
+    "description": "Keybind action that joins the voice channel you are viewing."
+  },
+  "keybindActionToggleDownloads": "Toggle the downloads panel",
+  "@keybindActionToggleDownloads": {
+    "description": "Keybind action that opens or closes the desktop downloads panel."
+  },
+  "keybindActionOpenAccountSwitcher": "Open account switcher",
+  "@keybindActionOpenAccountSwitcher": {
+    "description": "Keybind action that opens the account switcher."
+  },
+  "keybindActionSwitchAccountNext": "Switch to next account",
+  "@keybindActionSwitchAccountNext": {
+    "description": "Keybind action that switches to the next signed-in account."
+  },
+  "keybindActionSwitchAccountPrevious": "Switch to previous account",
+  "@keybindActionSwitchAccountPrevious": {
+    "description": "Keybind action that switches to the previous signed-in account."
+  },
+  "keybindActionSwitchAccountRecent": "Switch back to last account",
+  "@keybindActionSwitchAccountRecent": {
+    "description": "Keybind action that switches to the account you used most recently."
+  },
+  "keybindActionJumpOtherAccountMention": "Jump to newest mention on another account",
+  "@keybindActionJumpOtherAccountMention": {
+    "description": "Keybind action that switches to another signed-in account and opens its newest mention."
+  },
+  "keybindActionSearchOtherAccounts": "Search other accounts",
+  "@keybindActionSearchOtherAccounts": {
+    "description": "Keybind action that opens the quick switcher limited to your other signed-in accounts."
+  },
+  "keybindActionSwitchAccountSlot": "Switch to account {slot}",
+  "@keybindActionSwitchAccountSlot": {
+    "description": "Keybind action that switches to the signed-in account at a numbered position.",
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "keybindsNoOtherAccountMentions": "No new mentions on your other accounts.",
+  "@keybindsNoOtherAccountMentions": {
+    "description": "Toast shown when the jump to mention shortcut finds no mention on any other signed-in account."
+  },
+  "quickSwitcherSectionOtherAccounts": "Other accounts",
+  "@quickSwitcherSectionOtherAccounts": {
+    "description": "Quick switcher section heading for your other signed-in accounts."
+  },
+  "quickSwitcherSearchingAllUsers": "Searching all users",
+  "@quickSwitcherSearchingAllUsers": {
+    "description": "Quick switcher heading shown while the query starts with @ outside a community, or with @@."
+  },
+  "quickSwitcherSearchingCommunityUsers": "Searching users in {communityName}",
+  "@quickSwitcherSearchingCommunityUsers": {
+    "description": "Quick switcher heading shown while the query starts with @ inside a community.",
+    "placeholders": {
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "quickSwitcherAccountOnHost": "{accountName} on {host}",
+  "@quickSwitcherAccountOnHost": {
+    "description": "Quick switcher row title for another signed-in account when accounts span several instances.",
+    "placeholders": {
+      "accountName": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "quickSwitcherAccountSessionExpired": "Session expired",
+  "@quickSwitcherAccountSessionExpired": {
+    "description": "Quick switcher row subtitle for another account whose session expired."
+  },
+  "keybindsMoreOptions": "More keybind options",
+  "@keybindsMoreOptions": {
+    "description": "Accessibility label for the options button on a built-in keybind row."
+  },
+  "keybindsCustomOptions": "Custom keybind options",
+  "@keybindsCustomOptions": {
+    "description": "Accessibility label for the options button on a custom keybind row."
+  },
+  "keybindsSetCustom": "Set custom keybind",
+  "@keybindsSetCustom": {
+    "description": "Menu item that adds a custom keybind for a built-in action."
+  },
+  "keybindsSetCustomFor": "Set custom keybind for \"{label}\"",
+  "@keybindsSetCustomFor": {
+    "description": "Menu item that adds a custom keybind for one action of a merged row.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keybindsDisableBuiltin": "Disable built-in keybind",
+  "@keybindsDisableBuiltin": {
+    "description": "Menu item that turns off one built-in keybind."
+  },
+  "keybindsReEnableBuiltin": "Re-enable built-in keybind",
+  "@keybindsReEnableBuiltin": {
+    "description": "Menu item that turns a disabled built-in keybind back on."
+  },
+  "keybindsResetToBuiltin": "Reset to built-in",
+  "@keybindsResetToBuiltin": {
+    "description": "Menu item that removes custom keybinds for an action."
+  },
+  "keybindsResetActionToBuiltin": "Reset \"{label}\" to built-in",
+  "@keybindsResetActionToBuiltin": {
+    "description": "Menu item that removes custom keybinds for one action of a merged row.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keybindsAddAnotherCustom": "Add another custom keybind",
+  "@keybindsAddAnotherCustom": {
+    "description": "Menu item that adds one more custom keybind for an action."
+  },
+  "keybindsGlobalKeybind": "Global keybind",
+  "@keybindsGlobalKeybind": {
+    "description": "Checkbox menu item. When on, the keybind works even when Fluxer is not focused."
+  },
+  "keybindsDeleteKeybind": "Delete keybind",
+  "@keybindsDeleteKeybind": {
+    "description": "Menu item that deletes a custom keybind."
+  },
+  "keybindsResetToDefaults": "Reset to defaults",
+  "@keybindsResetToDefaults": {
+    "description": "Button that removes every custom keybind and re-enables all built-in keybinds."
+  },
+  "keybindsResetAllTitle": "Reset all keybinds?",
+  "@keybindsResetAllTitle": {
+    "description": "Title of the confirmation for resetting keybinds."
+  },
+  "keybindsResetAllDescription": "This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.",
+  "@keybindsResetAllDescription": {
+    "description": "Description of the confirmation for resetting keybinds."
+  },
+  "keybindsConflictsWith": "Conflicts with {label}",
+  "@keybindsConflictsWith": {
+    "description": "Warning under a custom keybind that uses the same keys as another one.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keybindsUnassignedAction": "(unassigned)",
+  "@keybindsUnassignedAction": {
+    "description": "Name used in a conflict warning when the other keybind has no action."
+  },
+  "keybindsNoCustomYet": "No custom keybinds yet.",
+  "@keybindsNoCustomYet": {
+    "description": "Empty state of the custom keybinds list."
+  },
+  "keybindsNoCustomMatch": "No custom keybinds match that search.",
+  "@keybindsNoCustomMatch": {
+    "description": "Empty state of the custom keybinds list when the search has no results."
+  },
+  "keybindsNoDefaultsMatch": "No keybinds match that search.",
+  "@keybindsNoDefaultsMatch": {
+    "description": "Empty state of the built-in keybinds list when the search has no results."
+  },
+  "keybindsChipOverridden": "Overridden",
+  "@keybindsChipOverridden": {
+    "description": "Status next to a built-in keybind that a custom keybind replaces."
+  },
+  "keybindsChipDisabled": "Disabled",
+  "@keybindsChipDisabled": {
+    "description": "Status next to a built-in keybind the user turned off."
+  },
+  "keybindsChipUnassigned": "Unassigned",
+  "@keybindsChipUnassigned": {
+    "description": "Shown instead of keys for a built-in action with no default keybind."
+  },
+  "keybindsPausedWhileRecording": "Keybinds are paused while recording.",
+  "@keybindsPausedWhileRecording": {
+    "description": "Helper text under the custom keybinds title."
+  },
+  "keybindRecorderClear": "Clear keybind",
+  "@keybindRecorderClear": {
+    "description": "Accessibility label for the button that removes the keys from a custom keybind."
+  },
+  "keybindsChooseActionHint": "Choose an action.",
+  "@keybindsChooseActionHint": {
+    "description": "Hint under a custom keybind row that has no action yet."
+  },
+  "accountSwitcherSlotHint": "Press 1 to 9 to switch directly.",
+  "@accountSwitcherSlotHint": {
+    "description": "Hint under the account switcher heading. Pressing a number key from 1 to 9 switches to the account in that position."
+  },
+  "accountSwitcherOpenHint": "Open this anytime with",
+  "@accountSwitcherOpenHint": {
+    "description": "Hint under the account switcher heading, followed by the keyboard shortcut that opens the account switcher."
+  },
+  "accountSwitcherManageHint": "Choose an account to manage it, or drag accounts to reorder them.",
+  "@accountSwitcherManageHint": {
+    "description": "Hint under the account switcher heading while manage mode is on. The order of accounts also sets which number key switches to each one."
+  },
+  "accountSwitcherDone": "Done",
+  "@accountSwitcherDone": {
+    "description": "Button that leaves manage mode in the account switcher."
+  },
+  "accountSwitcherCurrentAccount": "Current account",
+  "@accountSwitcherCurrentAccount": {
+    "description": "Screen reader status for the account in use, read out on its tile in the account switcher."
+  },
+  "accountSwitcherSlotPosition": "Press {slot}",
+  "@accountSwitcherSlotPosition": {
+    "description": "Screen reader hint on an account tile in the account switcher. Pressing that number key switches to the account.",
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSwitcherMoveLeft": "Move left",
+  "@accountSwitcherMoveLeft": {
+    "description": "Menu item for one account in the account switcher. It moves the account one place to the left, which also changes its number key."
+  },
+  "accountSwitcherMoveRight": "Move right",
+  "@accountSwitcherMoveRight": {
+    "description": "Menu item for one account in the account switcher. It moves the account one place to the right, which also changes its number key."
+  },
+  "accountSwitcherMoved": "Moved {displayName} to position {position} of {count}",
+  "@accountSwitcherMoved": {
+    "description": "Screen reader announcement after an account is moved in the account switcher.",
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSwitcherSearch": "Search accounts",
+  "@accountSwitcherSearch": {
+    "description": "Placeholder and accessible label of the search field above the account grid in the account switcher."
+  },
+  "accountSwitcherNoMatches": "No accounts match \"{query}\".",
+  "@accountSwitcherNoMatches": {
+    "description": "Shown in the account switcher when the account search finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_candidate_builder.dart';
 import 'package:fluxer_app/features/quick_switcher/data/quick_switcher_default_input.dart';
@@ -84,12 +85,21 @@ List<QuickSwitcherResult> generateQuickSwitcherQueryModeResults({
   required String? currentUserId,
   required Set<String> excludedChannelIds,
   Map<String, String?> friendNicknameById = const <String, String?>{},
+  String? communityName,
 }) {
   List<QuickSwitcherCandidate> candidates;
   switch (queryMode) {
     case QuickSwitcherQueryMode.user:
+      final bool communityOnly = communityName != null;
       candidates = mergeMemberSearchCandidates(
-        baseCandidates: sets.users,
+        baseCandidates: communityOnly
+            ? sets.users
+                  .where(
+                    (QuickSwitcherUserCandidate user) =>
+                        sets.guildMemberIds.contains(user.userId),
+                  )
+                  .toList()
+            : sets.users,
         memberSearchResults: memberSearchResults,
         currentUserId: currentUserId,
         friendNicknameById: friendNicknameById,
@@ -125,8 +135,16 @@ List<QuickSwitcherResult> generateQuickSwitcherQueryModeResults({
   final QuickSwitcherResultType headerType = quickSwitcherQueryModeToResultType(
     queryMode,
   )!;
+  final QuickSwitcherHeaderResult header =
+      queryMode == QuickSwitcherQueryMode.user
+      ? QuickSwitcherHeaderResult(
+          title: communityName == null
+              ? l10n.quickSwitcherSearchingAllUsers
+              : l10n.quickSwitcherSearchingCommunityUsers(communityName),
+        )
+      : createQuickSwitcherHeader('query-$queryMode', headerType, l10n);
   return <QuickSwitcherResult>[
-    createQuickSwitcherHeader('query-$queryMode', headerType, l10n),
+    header,
     ...matches.map(
       (QuickSwitcherCandidate candidate) =>
           candidateToQuickSwitcherResult(candidate, l10n),
@@ -225,4 +243,40 @@ List<QuickSwitcherResult> generateQuickSwitcherGeneralResults({
       );
   }
   return results;
+}
+
+List<QuickSwitcherResult> generateQuickSwitcherAccountResults({
+  required String search,
+  required List<StoredAccount> accounts,
+  required FluxerLocalizations l10n,
+}) {
+  final String query = search.trim().toLowerCase();
+  final bool showDomain = accountsSpanSeveralInstances(accounts);
+  final List<QuickSwitcherAccountResult> matches = <QuickSwitcherAccountResult>[
+    for (final StoredAccount account in accounts)
+      if (account.matchesSearch(query))
+        QuickSwitcherAccountResult(
+          title: showDomain
+              ? l10n.quickSwitcherAccountOnHost(
+                  account.displayName,
+                  account.instanceDomain,
+                )
+              : account.displayName,
+          subtitle: account.isValid
+              ? account.identifier
+              : l10n.quickSwitcherAccountSessionExpired,
+          account: account,
+        ),
+  ];
+  if (matches.isEmpty) {
+    return const <QuickSwitcherResult>[];
+  }
+  return <QuickSwitcherResult>[
+    createQuickSwitcherHeader(
+      'section-accounts',
+      QuickSwitcherResultType.account,
+      l10n,
+    ),
+    ...matches,
+  ];
 }

@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_fiel
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -49,6 +50,9 @@ class KeybindPreferencesState {
     }
     return null;
   }
+
+  bool hasActiveCustom(KeybindAction action) =>
+      entriesFor(action).any((CustomKeybindEntry entry) => entry.isActive);
 
   bool isBuiltinDisabled(KeybindAction action) => entriesFor(
     action,
@@ -261,6 +265,55 @@ class KeybindPreferences extends _$KeybindPreferences {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> addCustomKeybindForAction(KeybindAction action) {
+    return _commit(
+      state.copyWith(
+        customKeybinds: <CustomKeybindEntry>[
+          ...state.customKeybinds,
+          CustomKeybindEntry(
+            id: const Uuid().v4(),
+            action: keybindActionId(action),
+            combo: const StoredKeybindCombo(enabled: true, global: true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> removeCustomKeybindsForAction(KeybindAction action) {
+    final String id = keybindActionId(action);
+    return _commit(
+      state.copyWith(
+        customKeybinds: state.customKeybinds
+            .where((CustomKeybindEntry entry) => entry.action != id)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  Future<void> resetAllKeybinds() {
+    return _commit(
+      state.copyWith(
+        customKeybinds: const <CustomKeybindEntry>[],
+        disableBuiltinKeybinds: false,
+      ),
+    );
+  }
+
+  Future<void> setActionGlobal(
+    KeybindAction action, {
+    required KeybindCombo defaultCombo,
+    required bool global,
+  }) {
+    final CustomKeybindEntry? primary = state.primaryFor(action);
+    final StoredKeybindCombo base =
+        primary?.combo ?? const StoredKeybindCombo().withTrigger(defaultCombo);
+    return setPrimaryCombo(
+      action,
+      base.copyWith(enabled: true, global: global),
     );
   }
 

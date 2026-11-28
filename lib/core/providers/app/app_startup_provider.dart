@@ -247,6 +247,7 @@ class AppStartup extends _$AppStartup {
     await database.authSessionDao.updateUserData(
       userId: userId,
       username: user.username,
+      globalName: user.globalName,
       discriminator: user.discriminator,
       avatar: user.avatar,
       email: user.email,

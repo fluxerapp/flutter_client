@@ -17,6 +17,7 @@ class DefaultKeybind {
     this.editableFocusBehavior,
     this.conflictPriority = 0,
     this.global = false,
+    this.ignoreWhileTyping = false,
   });
 
   final KeybindAction action;
@@ -30,6 +31,7 @@ class DefaultKeybind {
   final EditableFocusBehavior? editableFocusBehavior;
   final int conflictPriority;
   final bool global;
+  final bool ignoreWhileTyping;
 
   DefaultKeybind asGlobal() => DefaultKeybind(
     action: action,
@@ -43,5 +45,6 @@ class DefaultKeybind {
     editableFocusBehavior: editableFocusBehavior,
     conflictPriority: conflictPriority,
     global: true,
+    ignoreWhileTyping: ignoreWhileTyping,
   );
 }

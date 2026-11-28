@@ -8,6 +8,7 @@ class KeybindDispatchContext {
     required this.fullscreenMediaOpen,
     required this.hasIncomingCall,
     required this.channelHasUnread,
+    this.composerHasFocus = false,
   });
 
   final bool keyboardModeEnabled;
@@ -18,4 +19,5 @@ class KeybindDispatchContext {
   final bool fullscreenMediaOpen;
   final bool hasIncomingCall;
   final bool channelHasUnread;
+  final bool composerHasFocus;
 }

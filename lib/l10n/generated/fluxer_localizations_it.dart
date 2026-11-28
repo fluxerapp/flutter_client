@@ -19287,4 +19287,186 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
 
   @override
   String get userProfileMutualGroupsTitle => 'Mutual groups';
+
+  @override
+  String get keybindCheatsheetTitle => 'Keybinds';
+
+  @override
+  String get keybindSectionAccounts => 'Accounts';
+
+  @override
+  String get keybindActionSwitchVoiceChannel => 'Switch voice channel';
+
+  @override
+  String get keybindActionToggleDownloads => 'Toggle the downloads panel';
+
+  @override
+  String get keybindActionOpenAccountSwitcher => 'Open account switcher';
+
+  @override
+  String get keybindActionSwitchAccountNext => 'Switch to next account';
+
+  @override
+  String get keybindActionSwitchAccountPrevious => 'Switch to previous account';
+
+  @override
+  String get keybindActionSwitchAccountRecent => 'Switch back to last account';
+
+  @override
+  String get keybindActionJumpOtherAccountMention =>
+      'Jump to newest mention on another account';
+
+  @override
+  String get keybindActionSearchOtherAccounts => 'Search other accounts';
+
+  @override
+  String keybindActionSwitchAccountSlot(int slot) {
+    return 'Switch to account $slot';
+  }
+
+  @override
+  String get keybindsNoOtherAccountMentions =>
+      'No new mentions on your other accounts.';
+
+  @override
+  String get quickSwitcherSectionOtherAccounts => 'Other accounts';
+
+  @override
+  String get quickSwitcherSearchingAllUsers => 'Searching all users';
+
+  @override
+  String quickSwitcherSearchingCommunityUsers(String communityName) {
+    return 'Searching users in $communityName';
+  }
+
+  @override
+  String quickSwitcherAccountOnHost(String accountName, String host) {
+    return '$accountName on $host';
+  }
+
+  @override
+  String get quickSwitcherAccountSessionExpired => 'Session expired';
+
+  @override
+  String get keybindsMoreOptions => 'More keybind options';
+
+  @override
+  String get keybindsCustomOptions => 'Custom keybind options';
+
+  @override
+  String get keybindsSetCustom => 'Set custom keybind';
+
+  @override
+  String keybindsSetCustomFor(String label) {
+    return 'Set custom keybind for \"$label\"';
+  }
+
+  @override
+  String get keybindsDisableBuiltin => 'Disable built-in keybind';
+
+  @override
+  String get keybindsReEnableBuiltin => 'Re-enable built-in keybind';
+
+  @override
+  String get keybindsResetToBuiltin => 'Reset to built-in';
+
+  @override
+  String keybindsResetActionToBuiltin(String label) {
+    return 'Reset \"$label\" to built-in';
+  }
+
+  @override
+  String get keybindsAddAnotherCustom => 'Add another custom keybind';
+
+  @override
+  String get keybindsGlobalKeybind => 'Global keybind';
+
+  @override
+  String get keybindsDeleteKeybind => 'Delete keybind';
+
+  @override
+  String get keybindsResetToDefaults => 'Reset to defaults';
+
+  @override
+  String get keybindsResetAllTitle => 'Reset all keybinds?';
+
+  @override
+  String get keybindsResetAllDescription =>
+      'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
+
+  @override
+  String keybindsConflictsWith(String label) {
+    return 'Conflicts with $label';
+  }
+
+  @override
+  String get keybindsUnassignedAction => '(unassigned)';
+
+  @override
+  String get keybindsNoCustomYet => 'No custom keybinds yet.';
+
+  @override
+  String get keybindsNoCustomMatch => 'No custom keybinds match that search.';
+
+  @override
+  String get keybindsNoDefaultsMatch => 'No keybinds match that search.';
+
+  @override
+  String get keybindsChipOverridden => 'Overridden';
+
+  @override
+  String get keybindsChipDisabled => 'Disabled';
+
+  @override
+  String get keybindsChipUnassigned => 'Unassigned';
+
+  @override
+  String get keybindsPausedWhileRecording =>
+      'Keybinds are paused while recording.';
+
+  @override
+  String get keybindRecorderClear => 'Clear keybind';
+
+  @override
+  String get keybindsChooseActionHint => 'Choose an action.';
+
+  @override
+  String get accountSwitcherSlotHint => 'Press 1 to 9 to switch directly.';
+
+  @override
+  String get accountSwitcherOpenHint => 'Open this anytime with';
+
+  @override
+  String get accountSwitcherManageHint =>
+      'Choose an account to manage it, or drag accounts to reorder them.';
+
+  @override
+  String get accountSwitcherDone => 'Done';
+
+  @override
+  String get accountSwitcherCurrentAccount => 'Current account';
+
+  @override
+  String accountSwitcherSlotPosition(int slot) {
+    return 'Press $slot';
+  }
+
+  @override
+  String get accountSwitcherMoveLeft => 'Move left';
+
+  @override
+  String get accountSwitcherMoveRight => 'Move right';
+
+  @override
+  String accountSwitcherMoved(String displayName, int position, int count) {
+    return 'Moved $displayName to position $position of $count';
+  }
+
+  @override
+  String get accountSwitcherSearch => 'Search accounts';
+
+  @override
+  String accountSwitcherNoMatches(String query) {
+    return 'No accounts match \"$query\".';
+  }
 }

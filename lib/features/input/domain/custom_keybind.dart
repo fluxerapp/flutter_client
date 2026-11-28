@@ -134,6 +134,27 @@ class StoredKeybindCombo {
     enabled: enabled,
   );
 
+  StoredKeybindCombo copyWith({
+    String? code,
+    bool? global,
+    bool? enabled,
+    bool? bothSides,
+  }) => StoredKeybindCombo(
+    key: key,
+    code: code ?? this.code,
+    ctrlOrMeta: ctrlOrMeta,
+    ctrl: ctrl,
+    alt: alt,
+    shift: shift,
+    meta: meta,
+    global: global ?? this.global,
+    enabled: enabled ?? this.enabled,
+    modifierOnly: modifierOnly,
+    bothSides: bothSides ?? this.bothSides,
+    mouseButton: mouseButton,
+    gamepadButton: gamepadButton,
+  );
+
   StoredKeybindCombo cleared() =>
       StoredKeybindCombo(global: global, enabled: enabled);
 

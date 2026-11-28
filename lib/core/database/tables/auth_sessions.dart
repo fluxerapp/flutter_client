@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 class AuthSessions extends Table {
   TextColumn get userId => text()();
   TextColumn get username => text().nullable()();
+  TextColumn get globalName => text().nullable()();
   TextColumn get discriminator => text().nullable()();
   TextColumn get avatar => text().nullable()();
   TextColumn get email => text().nullable()();

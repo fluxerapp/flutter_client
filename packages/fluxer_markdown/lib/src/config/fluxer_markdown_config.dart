@@ -151,6 +151,7 @@ class FluxerMarkdownConfig {
     this.guildNavigationMentionBuilder,
     this.linkWidgetBuilder,
     this.onTapLink,
+    this.onMiddleClickLink,
     this.onMaskedLinkHover,
     this.alertBuilder,
     this.spoilersInitiallyRevealed = false,
@@ -191,6 +192,7 @@ class FluxerMarkdownConfig {
   final FluxerGuildNavigationMentionBuilder? guildNavigationMentionBuilder;
   final FluxerLinkWidgetBuilder? linkWidgetBuilder;
   final FluxerLinkTapHandler? onTapLink;
+  final FluxerLinkTapHandler? onMiddleClickLink;
   final FluxerMaskedLinkHoverHandler? onMaskedLinkHover;
   final FluxerAlertBuilder? alertBuilder;
   final bool spoilersInitiallyRevealed;

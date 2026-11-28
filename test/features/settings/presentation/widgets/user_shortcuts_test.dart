@@ -29,9 +29,11 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const SingleChildScrollView(
-          child: DefaultShortcutsList(searchQuery: ''),
+      ProviderScope(
+        child: _wrap(
+          const SingleChildScrollView(
+            child: DefaultShortcutsList(searchQuery: ''),
+          ),
         ),
       ),
     );

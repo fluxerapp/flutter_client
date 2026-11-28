@@ -153,7 +153,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   FluxerDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 113;
+  int get schemaVersion => 114;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1733,6 +1733,14 @@ class FluxerDatabase extends _$FluxerDatabase {
           'CREATE INDEX IF NOT EXISTS idx_member_cache_access_guild '
           'ON member_cache_access (guild_id)',
         );
+      }
+      if (from < 114 &&
+          !await _tableHasColumn(
+            m.database,
+            tableName: 'auth_sessions',
+            columnName: authSessions.globalName.name,
+          )) {
+        await m.addColumn(authSessions, authSessions.globalName);
       }
     },
     beforeOpen: (OpeningDetails details) async {

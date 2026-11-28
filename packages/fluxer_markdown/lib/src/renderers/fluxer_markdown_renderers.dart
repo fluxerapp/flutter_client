@@ -1971,6 +1971,11 @@ class _FluxerSpoilerRevealHostState extends State<_FluxerSpoilerRevealHost>
   ) {
     final FluxerMarkdownLinkRecognizer recognizer =
         FluxerMarkdownLinkRecognizer(href: href)..onTap = onTap;
+    final FluxerLinkTapHandler? onMiddleClick = widget.config.onMiddleClickLink;
+    if (onMiddleClick != null) {
+      recognizer.onTertiaryTapUp = (_) =>
+          unawaited(onMiddleClick(context, href));
+    }
     _recognizers.add(recognizer);
     return recognizer;
   }

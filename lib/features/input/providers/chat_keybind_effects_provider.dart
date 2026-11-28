@@ -6,6 +6,7 @@ enum ChatKeybindEffect {
   togglePins,
   triggerUpload,
   addReaction,
+  sendVoiceMessage,
 }
 
 typedef ChatKeybindEffectPredicate = bool Function(ChatKeybindEffect effect);
@@ -15,6 +16,8 @@ class ChatKeybindEffectsNotifier extends Notifier<int> {
 
   @override
   int build() => 0;
+
+  ChatKeybindEffect? get pending => _pending;
 
   ChatKeybindEffect? consume() {
     final ChatKeybindEffect? effect = _pending;
@@ -39,12 +42,14 @@ ProviderSubscription<int> listenChatKeybindEffects(
   ChatKeybindEffectPredicate? where,
 }) {
   return ref.listenManual<int>(chatKeybindEffectsProvider, (int? _, int _) {
-    final ChatKeybindEffect? effect = ref
-        .read(chatKeybindEffectsProvider.notifier)
-        .consume();
+    final ChatKeybindEffectsNotifier notifier = ref.read(
+      chatKeybindEffectsProvider.notifier,
+    );
+    final ChatKeybindEffect? effect = notifier.pending;
     if (effect == null || (where != null && !where(effect))) {
       return;
     }
+    notifier.consume();
     onEffect(effect);
   });
 }

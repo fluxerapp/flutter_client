@@ -142,6 +142,20 @@ abstract final class LocalSettingKeys {
         codec: JsonSettingCodec(),
       );
 
+  static const DeviceSettingKey<List<String>> accountSwitcherOrder =
+      DeviceSettingKey<List<String>>(
+        'account_switcher_order_v1',
+        defaultValue: <String>[],
+        codec: StringListSettingCodec(),
+      );
+
+  static const DeviceSettingKey<LocalSettingJson> keyboardLayoutHints =
+      DeviceSettingKey<LocalSettingJson>(
+        'keyboard_layout_hints_v1',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
   static const DeviceFlag selfMute = DeviceFlag('persistedSelfMute');
   static const DeviceFlag selfDeaf = DeviceFlag('persistedSelfDeaf');
   static const DeviceSettingKey<LocalSettingJson> voiceDevice =

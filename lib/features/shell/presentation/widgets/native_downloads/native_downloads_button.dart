@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_panel.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_pressable.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_style.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/panel_toggle.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -76,6 +77,7 @@ class _NativeDownloadsPopoutState extends ConsumerState<_NativeDownloadsPopout>
       begin: _kHiddenScale,
       end: 1,
     ).animate(_fadeAnimation);
+    NativeDownloadsToggle.attach(_toggle);
   }
 
   @override
@@ -94,6 +96,7 @@ class _NativeDownloadsPopoutState extends ConsumerState<_NativeDownloadsPopout>
 
   @override
   void dispose() {
+    NativeDownloadsToggle.detach(_toggle);
     _fadeAnimation.dispose();
     _animationController.dispose();
     _panelFocus.dispose();

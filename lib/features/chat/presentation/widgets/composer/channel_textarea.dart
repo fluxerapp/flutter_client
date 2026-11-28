@@ -412,8 +412,12 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     );
     _chatKeybindEffectsSubscription = listenChatKeybindEffects(
       ref,
-      (_) {
+      (ChatKeybindEffect effect) {
         if (!mounted) {
+          return;
+        }
+        if (effect == ChatKeybindEffect.sendVoiceMessage) {
+          _startVoiceMessageFromKeybind();
           return;
         }
         unawaited(
@@ -429,7 +433,8 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         );
       },
       where: (ChatKeybindEffect effect) =>
-          effect == ChatKeybindEffect.triggerUpload,
+          effect == ChatKeybindEffect.triggerUpload ||
+          effect == ChatKeybindEffect.sendVoiceMessage,
     );
     WidgetsBinding.instance.addObserver(this);
     _controller = ComposerMentionController(ref: ref);
@@ -2819,6 +2824,18 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
               )
             : null,
       ),
+    );
+  }
+
+  void _startVoiceMessageFromKeybind() {
+    final String channelId = ref.read(chatViewModelProvider).channelId;
+    final ChannelMessagePermissions perms =
+        readChannelMessagePermissionsForComposer(ref, channelId);
+    if (!perms.isVoiceEnabled) {
+      return;
+    }
+    unawaited(
+      _voiceRecording.startLocked(context: context, channelId: channelId),
     );
   }
 

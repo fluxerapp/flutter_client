@@ -84,6 +84,7 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.voiceToggleScreenShare,
         KeybindAction.voiceDisconnect,
         KeybindAction.voiceToggleSoundboard,
+        KeybindAction.voiceToggleCompactCallView,
         KeybindAction.voiceStartDmCall,
         KeybindAction.voiceAnswerCall,
         KeybindAction.voiceDeclineCall,
@@ -92,6 +93,8 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.miscSearch,
         KeybindAction.miscOpenContextMenu,
         KeybindAction.miscHelp,
+        KeybindAction.systemToggleDownloads,
+        KeybindAction.systemOpenThemeStudioPopout,
       ],
     };
 
@@ -142,4 +145,33 @@ List<List<DefaultKeybind>> partitionMergedShortcutRows(
     }
   }
   return null;
+}
+
+typedef ShortcutSectionRows = ({
+  KeybindSection section,
+  List<List<DefaultKeybind>> rows,
+});
+
+List<ShortcutSectionRows> groupShortcutRowsBySection(
+  Iterable<DefaultKeybind> entries,
+) {
+  final Map<KeybindSection, List<DefaultKeybind>> grouped =
+      <KeybindSection, List<DefaultKeybind>>{};
+  for (final DefaultKeybind entry in entries) {
+    grouped.putIfAbsent(entry.section, () => <DefaultKeybind>[]).add(entry);
+  }
+  final List<KeybindSection> sections = grouped.keys.toList()
+    ..sort(
+      (KeybindSection a, KeybindSection b) =>
+          a.sortOrder.compareTo(b.sortOrder),
+    );
+  return <ShortcutSectionRows>[
+    for (final KeybindSection section in sections)
+      (
+        section: section,
+        rows: partitionMergedShortcutRows(
+          sortDefaultKeybindsForSection(section, grouped[section]!),
+        ),
+      ),
+  ];
 }

@@ -212,20 +212,14 @@ class ChannelHeaderToolbar extends ConsumerWidget {
       ChannelHeaderIconButton(
         icon: PhosphorIconsFill.phone,
         label: l10n.dmVoiceCall,
-        onPressed: () => _executeOutboundDmCall(
-          ref: ref,
-          context: context,
-          dm: conversation,
-        ),
+        onPressed: () =>
+            unawaited(startOutboundDmCall(ref, context, conversation)),
       ),
       ChannelHeaderIconButton(
         icon: PhosphorIconsFill.videoCamera,
         label: l10n.userProfileVideoCall,
-        onPressed: () => _executeOutboundDmCall(
-          ref: ref,
-          context: context,
-          dm: conversation,
-          startWithVideo: true,
+        onPressed: () => unawaited(
+          startOutboundDmCall(ref, context, conversation, startWithVideo: true),
         ),
       ),
     ];
@@ -398,29 +392,4 @@ class _FavoriteStarButton extends ConsumerWidget {
       ),
     );
   }
-}
-
-void _executeOutboundDmCall({
-  required WidgetRef ref,
-  required BuildContext context,
-  required DmConversation dm,
-  bool startWithVideo = false,
-}) {
-  unawaited(() async {
-    final String? selfId = ref.read(currentUserIdProvider);
-    final List<String> ringTargets = dm.remoteRecipientIds
-        .where((String id) => selfId == null || id != selfId)
-        .toList();
-    final StartDirectVoiceCallResult r = await startDirectVoiceCall(
-      ref,
-      context,
-      dm.id,
-      outboundRingRecipients: ringTargets.isEmpty ? null : ringTargets,
-      startWithVideo: startWithVideo,
-    );
-    if (!context.mounted) {
-      return;
-    }
-    await explainDirectCallFailure(context, r);
-  }());
 }

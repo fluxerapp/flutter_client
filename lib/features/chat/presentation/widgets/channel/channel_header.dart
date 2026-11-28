@@ -468,11 +468,8 @@ class ChannelHeader extends ConsumerWidget {
                       size: FluxerButtonSize.small,
                       iconSize: 20,
                       semanticLabel: l10n.uiStartCall,
-                      onPressed: () => _executeOutboundDmCall(
-                        ref: ref,
-                        context: context,
-                        dm: dm,
-                      ),
+                      onPressed: () =>
+                          unawaited(startOutboundDmCall(ref, context, dm)),
                     ),
                     FluxerButton.circle(
                       icon: PhosphorIconsFill.videoCamera,
@@ -480,11 +477,13 @@ class ChannelHeader extends ConsumerWidget {
                       size: FluxerButtonSize.small,
                       iconSize: 20,
                       semanticLabel: l10n.uiStartVideoCall,
-                      onPressed: () => _executeOutboundDmCall(
-                        ref: ref,
-                        context: context,
-                        dm: dm,
-                        startWithVideo: true,
+                      onPressed: () => unawaited(
+                        startOutboundDmCall(
+                          ref,
+                          context,
+                          dm,
+                          startWithVideo: true,
+                        ),
                       ),
                     ),
                   ],
@@ -742,29 +741,4 @@ class ChannelHeader extends ConsumerWidget {
         voice.channelId == channel!.id &&
         voice.guildId == channel.guildId;
   }
-}
-
-void _executeOutboundDmCall({
-  required WidgetRef ref,
-  required BuildContext context,
-  required DmConversation dm,
-  bool startWithVideo = false,
-}) {
-  unawaited(() async {
-    final String? selfId = ref.read(currentUserIdProvider);
-    final List<String> ringTargets = dm.remoteRecipientIds
-        .where((String id) => selfId == null || id != selfId)
-        .toList();
-    final StartDirectVoiceCallResult r = await startDirectVoiceCall(
-      ref,
-      context,
-      dm.id,
-      outboundRingRecipients: ringTargets.isEmpty ? null : ringTargets,
-      startWithVideo: startWithVideo,
-    );
-    if (!context.mounted) {
-      return;
-    }
-    await explainDirectCallFailure(context, r);
-  }());
 }

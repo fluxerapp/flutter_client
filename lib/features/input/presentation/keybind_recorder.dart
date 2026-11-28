@@ -35,6 +35,26 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
   final FocusNode _focusNode = FocusNode(debugLabel: 'KeybindRecorder');
   bool _recording = false;
   final MouseButtonTracker _mouseButtons = MouseButtonTracker();
+  final Set<PhysicalKeyboardKey> _heldModifiers = <PhysicalKeyboardKey>{};
+  final Set<String> _seenModifierCodes = <String>{};
+  StoredKeybindCombo? _lastModifierCombo;
+  StoredKeybindCombo? _preview;
+  bool _sawNonModifier = false;
+
+  static const List<(String, String)> _kModifierSidePairs = <(String, String)>[
+    ('ShiftLeft', 'ShiftRight'),
+    ('ControlLeft', 'ControlRight'),
+    ('AltLeft', 'AltRight'),
+    ('MetaLeft', 'MetaRight'),
+  ];
+
+  void _resetCapture() {
+    _heldModifiers.clear();
+    _seenModifierCodes.clear();
+    _lastModifierCombo = null;
+    _preview = null;
+    _sawNonModifier = false;
+  }
 
   @override
   void dispose() {
@@ -52,6 +72,7 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     }
     KeybindRecorder._activeRecorders++;
     _mouseButtons.reset();
+    _resetCapture();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointerEvent);
     setState(() => _recording = true);
     _focusNode.requestFocus();
@@ -63,7 +84,10 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     }
     KeybindRecorder._activeRecorders--;
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointerEvent);
-    setState(() => _recording = false);
+    setState(() {
+      _recording = false;
+      _resetCapture();
+    });
     _focusNode.unfocus();
   }
 
@@ -92,11 +116,61 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     _stopRecording();
   }
 
+  StoredKeybindCombo _modifierCombo(KeyEvent event) {
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    return StoredKeybindCombo(
+      key: webKeyForKeyEvent(event),
+      code: webCodeForPhysicalKey(event.physicalKey),
+      ctrl: keyboard.isControlPressed,
+      alt: keyboard.isAltPressed,
+      shift: keyboard.isShiftPressed,
+      meta: keyboard.isMetaPressed,
+      modifierOnly: true,
+      global: widget.combo.global,
+      enabled: widget.combo.enabled,
+    );
+  }
+
+  void _commitModifierOnly(StoredKeybindCombo combo) {
+    final int flags = <bool>[
+      combo.ctrl,
+      combo.alt,
+      combo.shift,
+      combo.meta,
+    ].where((bool flag) => flag).length;
+    bool bothSides = false;
+    String? code = combo.code;
+    if (flags == 1) {
+      for (final (String left, String right) in _kModifierSidePairs) {
+        if (_seenModifierCodes.contains(left) &&
+            _seenModifierCodes.contains(right)) {
+          bothSides = true;
+          code = left;
+        }
+      }
+    }
+    widget.onChanged(combo.copyWith(code: code, bothSides: bothSides));
+    _stopRecording();
+  }
+
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (!_recording) {
       return KeyEventResult.ignored;
     }
-    if (event is! KeyDownEvent) {
+    if (event is KeyRepeatEvent) {
+      return KeyEventResult.handled;
+    }
+    if (event is KeyUpEvent) {
+      if (!isModifierKeyEvent(event) ||
+          event.logicalKey == LogicalKeyboardKey.fn ||
+          _sawNonModifier) {
+        return KeyEventResult.handled;
+      }
+      _heldModifiers.remove(event.physicalKey);
+      final StoredKeybindCombo? combo = _lastModifierCombo;
+      if (_heldModifiers.isEmpty && combo != null) {
+        _commitModifierOnly(combo);
+      }
       return KeyEventResult.handled;
     }
     final HardwareKeyboard keyboard = HardwareKeyboard.instance;
@@ -109,15 +183,27 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
       _stopRecording();
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.backspace && noModifiers) {
-      widget.onChanged(widget.combo.cleared());
-      _stopRecording();
+    if (event.logicalKey == LogicalKeyboardKey.fn) {
+      return KeyEventResult.handled;
+    }
+    if (isModifierKeyEvent(event)) {
+      _heldModifiers.add(event.physicalKey);
+      final String? code = webCodeForPhysicalKey(event.physicalKey);
+      if (code != null) {
+        _seenModifierCodes.add(code);
+      }
+      final StoredKeybindCombo combo = _modifierCombo(event);
+      setState(() {
+        _lastModifierCombo = combo;
+        _preview = combo;
+      });
       return KeyEventResult.handled;
     }
     final KeybindCombo? combo = keybindComboFromKeyEvent(event);
     if (combo == null) {
       return KeyEventResult.handled;
     }
+    _sawNonModifier = true;
     widget.onChanged(widget.combo.withTrigger(combo));
     _stopRecording();
     return KeyEventResult.handled;
@@ -131,6 +217,10 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     final List<String> chips = widget.combo.hasTriggerInput
         ? formatCustomKeybindChips(l10n, widget.combo.toKeybindCombo())
         : const <String>[];
+    final StoredKeybindCombo? preview = _preview;
+    final List<String> previewChips = preview == null
+        ? const <String>[]
+        : formatCustomKeybindChips(l10n, preview.toKeybindCombo());
     return Focus(
       focusNode: _focusNode,
       onKeyEvent: _onKeyEvent,
@@ -162,7 +252,9 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
             child: Align(
               alignment: Alignment.centerLeft,
               widthFactor: 1,
-              child: _recording
+              child: _recording && previewChips.isNotEmpty
+                  ? FluxerKeybindHint(keys: previewChips)
+                  : _recording
                   ? Text(
                       l10n.keybindRecorderRecording,
                       style: context.textStyles.label.copyWith(

@@ -39,6 +39,7 @@ class _QuickSwitcherDesktopBodyState
   final FocusNode _focusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
   final Map<int, GlobalKey> _rowKeys = <int, GlobalKey>{};
+  bool _keyboardNavigating = false;
 
   @override
   void initState() {
@@ -62,14 +63,23 @@ class _QuickSwitcherDesktopBodyState
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    final bool ctrlOnly =
+        keyboard.isControlPressed &&
+        !keyboard.isMetaPressed &&
+        !keyboard.isAltPressed &&
+        !keyboard.isShiftPressed;
     final int delta = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowDown => 1,
       LogicalKeyboardKey.arrowUp => -1,
+      LogicalKeyboardKey.keyN when ctrlOnly => 1,
+      LogicalKeyboardKey.keyP when ctrlOnly => -1,
       _ => 0,
     };
     if (delta == 0) {
       return KeyEventResult.ignored;
     }
+    _keyboardNavigating = true;
     ref.read(quickSwitcherProvider.notifier).moveSelection(delta);
     WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
     return KeyEventResult.handled;
@@ -255,8 +265,15 @@ class _QuickSwitcherDesktopBodyState
             unreadByChannelId: unreadByChannelId,
             isActive: false,
           ),
-          onHover: () =>
-              ref.read(quickSwitcherProvider.notifier).setSelectedIndex(index),
+          onPointerEnter: () {
+            if (!_keyboardNavigating) {
+              ref.read(quickSwitcherProvider.notifier).setSelectedIndex(index);
+            }
+          },
+          onPointerMove: () {
+            _keyboardNavigating = false;
+            ref.read(quickSwitcherProvider.notifier).setSelectedIndex(index);
+          },
           onTap: () => _execute(result),
         ),
       );
@@ -393,7 +410,8 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
     required this.index,
     required this.result,
     required this.unreadState,
-    required this.onHover,
+    required this.onPointerEnter,
+    required this.onPointerMove,
     required this.onTap,
     super.key,
   });
@@ -401,7 +419,8 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
   final int index;
   final QuickSwitcherResult result;
   final QuickSwitcherResultUnreadState unreadState;
-  final VoidCallback onHover;
+  final VoidCallback onPointerEnter;
+  final VoidCallback onPointerMove;
   final VoidCallback onTap;
 
   bool get _isHighlight =>
@@ -419,6 +438,7 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
     QuickSwitcherVirtualGuildResult(:final title) => title,
     QuickSwitcherSettingsResult(:final title) => title,
     QuickSwitcherLinkResult(:final title) => title,
+    QuickSwitcherAccountResult(:final title) => title,
     QuickSwitcherHeaderResult(:final title) => title,
   };
 
@@ -432,6 +452,7 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
       QuickSwitcherVirtualGuildResult(:final subtitle) => subtitle,
       QuickSwitcherSettingsResult(:final subtitle) => subtitle,
       QuickSwitcherLinkResult(:final subtitle) => subtitle,
+      QuickSwitcherAccountResult(:final subtitle) => subtitle,
       QuickSwitcherHeaderResult() => null,
     };
     return value == null || value.isEmpty ? null : value;
@@ -475,7 +496,8 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
       color: colors.textPrimaryMuted,
     );
     return MouseRegion(
-      onEnter: (_) => onHover(),
+      onEnter: (_) => onPointerEnter(),
+      onHover: (_) => onPointerMove(),
       child: FluxerTappable(
         onTap: onTap,
         semanticLabel: _title,
@@ -611,6 +633,11 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
         PhosphorIconsBold.arrowRight,
         size: 20,
         color: iconColor,
+      ),
+      QuickSwitcherAccountResult(:final account, :final title) => FluxerAvatar(
+        imageUrl: account.avatarUrl(),
+        fallbackText: title,
+        size: _kIconSize,
       ),
       QuickSwitcherHeaderResult() => const SizedBox.shrink(),
     };

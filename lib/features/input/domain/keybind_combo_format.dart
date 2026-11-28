@@ -25,9 +25,54 @@ List<String> formatKeybindModifierChips(KeybindCombo combo) {
   return chips;
 }
 
+const Map<String, String> _kCodeKeyLabels = <String, String>{
+  'BracketLeft': '[',
+  'BracketRight': ']',
+  'Quote': "'",
+  'Backquote': '`',
+  'Minus': '-',
+  'Equal': '=',
+  'Comma': ',',
+  'Period': '.',
+  'Slash': '/',
+  'Backslash': r'\',
+  'Semicolon': ';',
+  'Space': ' ',
+};
+
+String _keyForCombo(KeybindCombo combo) {
+  if (combo.key.isNotEmpty) {
+    return combo.key;
+  }
+  final String code = combo.code ?? '';
+  if (code.startsWith('Key') && code.length == 4) {
+    return code.substring(3);
+  }
+  if (code.startsWith('Digit') && code.length == 6) {
+    return code.substring(5);
+  }
+  return _kCodeKeyLabels[code] ?? code;
+}
+
 List<String> formatKeybindComboChips(KeybindCombo combo) {
+  final String key = _keyForCombo(combo);
+  final bool isMacOS = isMacOsKeybindPlatform;
+  final String? own = switch (key) {
+    'Shift' => isMacOS ? '⇧' : 'Shift',
+    'Control' => 'Ctrl',
+    'Alt' => isMacOS ? '⌥' : 'Alt',
+    'Meta' => '⌘',
+    _ => null,
+  };
+  if (own != null) {
+    return <String>[
+      for (final String chip in formatKeybindModifierChips(combo))
+        if (chip != own) chip,
+      own,
+    ];
+  }
   final List<String> chips = formatKeybindModifierChips(combo);
-  final String keyLabel = _formatKeyLabel(combo.key);
+  final String keyLabel = _formatKeyLabel(key);
   if (keyLabel.isNotEmpty) {
     chips.add(keyLabel);
   }

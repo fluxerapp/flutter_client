@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_matcher.dart';
+import 'package:fluxer_app/features/input/domain/keyboard_layout_hints.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,9 +33,20 @@ void main() {
   });
 
   group('shortcuts overlay fallback', () {
-    test('includes slash and shifted period combos', () {
-      expect(shortcutsOverlayCombosForPlatform(), hasLength(2));
-      expect(shortcutsOverlayCombosForPlatform().first.key, '/');
+    test('uses slash unless the layout has no slash key', () {
+      expect(shortcutsOverlayComboForPlatform().key, '/');
+      expect(
+        shortcutsOverlayComboForPlatform(
+          const KeyboardLayoutHints(hasDirectSlashKey: true),
+        ).key,
+        '/',
+      );
+      expect(
+        shortcutsOverlayComboForPlatform(
+          const KeyboardLayoutHints(hasDirectSlashKey: false),
+        ).key,
+        '.',
+      );
     });
   });
 }

@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dispatch_context.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
+import 'package:fluxer_app/features/input/domain/keyboard_layout_hints.dart';
 import 'package:fluxer_app/features/input/domain/mouse_button_tracker.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
@@ -21,8 +22,10 @@ import 'package:fluxer_app/features/input/providers/focused_message_provider.dar
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/features/input/providers/keyboard_layout_hints_provider.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/input/providers/message_keyboard_navigation_provider.dart';
+import 'package:fluxer_app/features/input/providers/viewed_channel_history_provider.dart';
 import 'package:fluxer_app/features/input/services/keybind_dispatcher.dart';
 import 'package:fluxer_app/features/input/services/keybind_handlers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -65,6 +68,10 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     GestureBinding.instance.pointerRouter.addGlobalRoute(_handlePointerEvent);
     WidgetsBinding.instance.addObserver(this);
+    ref
+      ..read(viewedChannelHistoryProvider)
+      ..read(keyboardLayoutHintsProvider);
+    KeyboardLayoutHints.current.addListener(_handleLayoutHintsChanged);
     _applyKeybindPreferences(ref.read(keybindPreferencesProvider));
     ref.listenManual<KeybindPreferencesState>(
       keybindPreferencesProvider,
@@ -77,6 +84,12 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       fireImmediately: true,
     );
     _globalShortcuts.attach(_handleGlobalShortcut);
+  }
+
+  void _handleLayoutHintsChanged() {
+    if (mounted) {
+      _applyKeybindPreferences(ref.read(keybindPreferencesProvider));
+    }
   }
 
   void _setGlobalRouting({required bool active}) {
@@ -129,6 +142,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       _handlePointerEvent,
     );
     WidgetsBinding.instance.removeObserver(this);
+    KeyboardLayoutHints.current.removeListener(_handleLayoutHintsChanged);
     _globalShortcuts.detach(_handleGlobalShortcut);
     _releaseHeldActions();
     super.dispose();
@@ -193,6 +207,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   }
 
   bool _handleKeyEvent(KeyEvent event) {
+    ref.read(keyboardLayoutHintsProvider.notifier).observe(event);
     if (KeybindRecorder.isRecording) {
       return false;
     }
@@ -356,7 +371,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   }
 
   bool _handleKeyboardModeNavigation(KeyEvent event) {
-    if (!ref.read(keyboardModeProvider)) {
+    if (!ref.read(keyboardModeProvider) || _isLayerOpen()) {
       return false;
     }
     if (event.logicalKey != LogicalKeyboardKey.arrowUp &&
@@ -442,6 +457,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
           .read(pendingIncomingVoiceChannelIdsProvider)
           .isNotEmpty,
       channelHasUnread: channelHasUnread,
+      composerHasFocus: ref
+          .read(composerFocusCoordinatorProvider)
+          .composerHasFocus(),
     );
   }
 

@@ -3,9 +3,11 @@ import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/editable_focus_behavior.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dispatch_context.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
+import 'package:fluxer_app/features/input/domain/keybind_section.dart';
 
 const Set<KeybindAction> kVoiceFullscreenAllowedKeybindActions =
     <KeybindAction>{
@@ -13,6 +15,15 @@ const Set<KeybindAction> kVoiceFullscreenAllowedKeybindActions =
       KeybindAction.voicePushToTalkPriority,
       KeybindAction.voicePriorityVad,
     };
+
+const Set<KeybindAction> kModalAllowedKeybindActions = <KeybindAction>{
+  KeybindAction.systemToggleSettings,
+  KeybindAction.systemToggleShortcutsOverlay,
+  KeybindAction.systemOpenThemeStudioPopout,
+  KeybindAction.systemOpenAccountSwitcher,
+  KeybindAction.navQuickSwitcher,
+  KeybindAction.navQuickSwitcherAccounts,
+};
 
 class KeybindDispatcher {
   KeybindDispatcher({List<DefaultKeybind>? entries})
@@ -83,20 +94,19 @@ class KeybindDispatcher {
         matches.add(entry);
         continue;
       }
-      if (entry.action == KeybindAction.systemToggleShortcutsOverlay) {
-        if (_matchesShortcutsOverlay(event)) {
-          matches.add(entry);
-        }
-        continue;
-      }
       if (keyboardEventStartsComboPress(entry.combo, event)) {
         matches.add(entry);
       }
     }
-    matches.sort(
-      (DefaultKeybind a, DefaultKeybind b) =>
-          b.conflictPriority.compareTo(a.conflictPriority),
-    );
+    final bool shiftHeld = HardwareKeyboard.instance.isShiftPressed;
+    matches.sort((DefaultKeybind a, DefaultKeybind b) {
+      final int aExact = a.combo.shift == shiftHeld ? 1 : 0;
+      final int bExact = b.combo.shift == shiftHeld ? 1 : 0;
+      if (aExact != bExact) {
+        return bExact.compareTo(aExact);
+      }
+      return b.conflictPriority.compareTo(a.conflictPriority);
+    });
     return matches;
   }
 
@@ -104,15 +114,6 @@ class KeybindDispatcher {
       globalRoutingActive &&
       entry.global &&
       kHoldKeybindActions.contains(entry.action);
-
-  bool _matchesShortcutsOverlay(KeyEvent event) {
-    for (final combo in shortcutsOverlayCombosForPlatform()) {
-      if (keyboardEventStartsComboPress(combo, event)) {
-        return true;
-      }
-    }
-    return false;
-  }
 
   bool _canDispatch(
     DefaultKeybind entry, {
@@ -133,14 +134,12 @@ class KeybindDispatcher {
       return false;
     }
     if (context.modalOpen &&
-        !_isAllowedInModal(entry.action) &&
+        !_isAllowedInModal(entry) &&
         !kHoldKeybindActions.contains(entry.action)) {
       return false;
     }
-    if (context.editableHasFocus) {
-      if (!_allowsEditableFocus(entry, context.editableText)) {
-        return false;
-      }
+    if (context.editableHasFocus && !_allowsWhileTyping(entry, context)) {
+      return false;
     }
     if (entry.action == KeybindAction.chatMarkChannelRead &&
         !context.channelHasUnread) {
@@ -161,6 +160,30 @@ class KeybindDispatcher {
     return true;
   }
 
+  bool _allowsWhileTyping(
+    DefaultKeybind entry,
+    KeybindDispatchContext context,
+  ) {
+    if (entry.section == KeybindSection.voiceAndVideo) {
+      return true;
+    }
+    if (context.composerHasFocus &&
+        _allowsEditableFocus(entry, context.editableText)) {
+      return true;
+    }
+    final KeybindCombo combo = entry.combo;
+    final bool hasModifier =
+        combo.ctrl ||
+        combo.ctrlOrMeta ||
+        combo.alt ||
+        combo.meta ||
+        combo.mouseButton != null;
+    if (!hasModifier) {
+      return _allowsEditableFocus(entry, context.editableText);
+    }
+    return !entry.ignoreWhileTyping;
+  }
+
   bool _allowsEditableFocus(DefaultKeybind entry, String editableText) {
     switch (entry.editableFocusBehavior) {
       case EditableFocusBehavior.allow:
@@ -172,10 +195,8 @@ class KeybindDispatcher {
     }
   }
 
-  bool _isAllowedInModal(KeybindAction action) {
-    return action == KeybindAction.systemToggleSettings ||
-        action == KeybindAction.navQuickSwitcher ||
-        action == KeybindAction.voiceAnswerCall ||
-        action == KeybindAction.voiceDeclineCall;
+  bool _isAllowedInModal(DefaultKeybind entry) {
+    return entry.section == KeybindSection.voiceAndVideo ||
+        kModalAllowedKeybindActions.contains(entry.action);
   }
 }

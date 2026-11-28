@@ -57,6 +57,7 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
             : base?.editableFocusBehavior,
         conflictPriority: (base?.conflictPriority ?? 0) + 1,
         global: isGlobalCustomKeybind(custom),
+        ignoreWhileTyping: base?.ignoreWhileTyping ?? false,
       ),
     );
   }

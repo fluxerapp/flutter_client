@@ -1541,22 +1541,7 @@ class _DMListState extends ConsumerState<DMList> {
           );
         }
       case _DmAction.voiceCall:
-        unawaited(() async {
-          final String? selfId = ref.read(currentUserIdProvider);
-          final List<String> ringTargets = convo.remoteRecipientIds
-              .where((String id) => selfId == null || id != selfId)
-              .toList();
-          final StartDirectVoiceCallResult r = await startDirectVoiceCall(
-            ref,
-            context,
-            convo.id,
-            outboundRingRecipients: ringTargets.isEmpty ? null : ringTargets,
-          );
-          if (!context.mounted) {
-            return;
-          }
-          await explainDirectCallFailure(context, r);
-        }());
+        unawaited(startOutboundDmCall(ref, context, convo));
       case _DmAction.addNote:
         unawaited(
           FluxerUserProfileSheet.show(

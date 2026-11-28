@@ -345,7 +345,8 @@ class _MessageListState extends ConsumerState<MessageList> {
       ref,
       _handleChatKeybindEffect,
       where: (ChatKeybindEffect effect) =>
-          effect != ChatKeybindEffect.triggerUpload,
+          effect != ChatKeybindEffect.triggerUpload &&
+          effect != ChatKeybindEffect.sendVoiceMessage,
     );
     _chatViewModel = ref.read(chatViewModelProvider.notifier);
     _readViewport = ref.read(chatReadViewportProvider.notifier);
@@ -1233,6 +1234,7 @@ class _MessageListState extends ConsumerState<MessageList> {
       case ChatKeybindEffect.addReaction:
         _openReactionPickerForFocusedMessage();
       case ChatKeybindEffect.triggerUpload:
+      case ChatKeybindEffect.sendVoiceMessage:
         break;
     }
   }

@@ -31359,6 +31359,324 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Mutual groups'**
   String get userProfileMutualGroupsTitle;
+
+  /// Screen-reader title of the keyboard shortcuts cheatsheet modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keybinds'**
+  String get keybindCheatsheetTitle;
+
+  /// Section heading for shortcuts that switch between signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get keybindSectionAccounts;
+
+  /// Keybind action that joins the voice channel you are viewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch voice channel'**
+  String get keybindActionSwitchVoiceChannel;
+
+  /// Keybind action that opens or closes the desktop downloads panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle the downloads panel'**
+  String get keybindActionToggleDownloads;
+
+  /// Keybind action that opens the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Open account switcher'**
+  String get keybindActionOpenAccountSwitcher;
+
+  /// Keybind action that switches to the next signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to next account'**
+  String get keybindActionSwitchAccountNext;
+
+  /// Keybind action that switches to the previous signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to previous account'**
+  String get keybindActionSwitchAccountPrevious;
+
+  /// Keybind action that switches to the account you used most recently.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to last account'**
+  String get keybindActionSwitchAccountRecent;
+
+  /// Keybind action that switches to another signed-in account and opens its newest mention.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to newest mention on another account'**
+  String get keybindActionJumpOtherAccountMention;
+
+  /// Keybind action that opens the quick switcher limited to your other signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search other accounts'**
+  String get keybindActionSearchOtherAccounts;
+
+  /// Keybind action that switches to the signed-in account at a numbered position.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to account {slot}'**
+  String keybindActionSwitchAccountSlot(int slot);
+
+  /// Toast shown when the jump to mention shortcut finds no mention on any other signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'No new mentions on your other accounts.'**
+  String get keybindsNoOtherAccountMentions;
+
+  /// Quick switcher section heading for your other signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Other accounts'**
+  String get quickSwitcherSectionOtherAccounts;
+
+  /// Quick switcher heading shown while the query starts with @ outside a community, or with @@.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching all users'**
+  String get quickSwitcherSearchingAllUsers;
+
+  /// Quick switcher heading shown while the query starts with @ inside a community.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching users in {communityName}'**
+  String quickSwitcherSearchingCommunityUsers(String communityName);
+
+  /// Quick switcher row title for another signed-in account when accounts span several instances.
+  ///
+  /// In en, this message translates to:
+  /// **'{accountName} on {host}'**
+  String quickSwitcherAccountOnHost(String accountName, String host);
+
+  /// Quick switcher row subtitle for another account whose session expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired'**
+  String get quickSwitcherAccountSessionExpired;
+
+  /// Accessibility label for the options button on a built-in keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'More keybind options'**
+  String get keybindsMoreOptions;
+
+  /// Accessibility label for the options button on a custom keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom keybind options'**
+  String get keybindsCustomOptions;
+
+  /// Menu item that adds a custom keybind for a built-in action.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom keybind'**
+  String get keybindsSetCustom;
+
+  /// Menu item that adds a custom keybind for one action of a merged row.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom keybind for \"{label}\"'**
+  String keybindsSetCustomFor(String label);
+
+  /// Menu item that turns off one built-in keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable built-in keybind'**
+  String get keybindsDisableBuiltin;
+
+  /// Menu item that turns a disabled built-in keybind back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enable built-in keybind'**
+  String get keybindsReEnableBuiltin;
+
+  /// Menu item that removes custom keybinds for an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to built-in'**
+  String get keybindsResetToBuiltin;
+
+  /// Menu item that removes custom keybinds for one action of a merged row.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset \"{label}\" to built-in'**
+  String keybindsResetActionToBuiltin(String label);
+
+  /// Menu item that adds one more custom keybind for an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another custom keybind'**
+  String get keybindsAddAnotherCustom;
+
+  /// Checkbox menu item. When on, the keybind works even when Fluxer is not focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Global keybind'**
+  String get keybindsGlobalKeybind;
+
+  /// Menu item that deletes a custom keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete keybind'**
+  String get keybindsDeleteKeybind;
+
+  /// Button that removes every custom keybind and re-enables all built-in keybinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get keybindsResetToDefaults;
+
+  /// Title of the confirmation for resetting keybinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all keybinds?'**
+  String get keybindsResetAllTitle;
+
+  /// Description of the confirmation for resetting keybinds.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.'**
+  String get keybindsResetAllDescription;
+
+  /// Warning under a custom keybind that uses the same keys as another one.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts with {label}'**
+  String keybindsConflictsWith(String label);
+
+  /// Name used in a conflict warning when the other keybind has no action.
+  ///
+  /// In en, this message translates to:
+  /// **'(unassigned)'**
+  String get keybindsUnassignedAction;
+
+  /// Empty state of the custom keybinds list.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom keybinds yet.'**
+  String get keybindsNoCustomYet;
+
+  /// Empty state of the custom keybinds list when the search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom keybinds match that search.'**
+  String get keybindsNoCustomMatch;
+
+  /// Empty state of the built-in keybinds list when the search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'No keybinds match that search.'**
+  String get keybindsNoDefaultsMatch;
+
+  /// Status next to a built-in keybind that a custom keybind replaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Overridden'**
+  String get keybindsChipOverridden;
+
+  /// Status next to a built-in keybind the user turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get keybindsChipDisabled;
+
+  /// Shown instead of keys for a built-in action with no default keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get keybindsChipUnassigned;
+
+  /// Helper text under the custom keybinds title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keybinds are paused while recording.'**
+  String get keybindsPausedWhileRecording;
+
+  /// Accessibility label for the button that removes the keys from a custom keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear keybind'**
+  String get keybindRecorderClear;
+
+  /// Hint under a custom keybind row that has no action yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an action.'**
+  String get keybindsChooseActionHint;
+
+  /// Hint under the account switcher heading. Pressing a number key from 1 to 9 switches to the account in that position.
+  ///
+  /// In en, this message translates to:
+  /// **'Press 1 to 9 to switch directly.'**
+  String get accountSwitcherSlotHint;
+
+  /// Hint under the account switcher heading, followed by the keyboard shortcut that opens the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this anytime with'**
+  String get accountSwitcherOpenHint;
+
+  /// Hint under the account switcher heading while manage mode is on. The order of accounts also sets which number key switches to each one.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account to manage it, or drag accounts to reorder them.'**
+  String get accountSwitcherManageHint;
+
+  /// Button that leaves manage mode in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get accountSwitcherDone;
+
+  /// Screen reader status for the account in use, read out on its tile in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Current account'**
+  String get accountSwitcherCurrentAccount;
+
+  /// Screen reader hint on an account tile in the account switcher. Pressing that number key switches to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Press {slot}'**
+  String accountSwitcherSlotPosition(int slot);
+
+  /// Menu item for one account in the account switcher. It moves the account one place to the left, which also changes its number key.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get accountSwitcherMoveLeft;
+
+  /// Menu item for one account in the account switcher. It moves the account one place to the right, which also changes its number key.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get accountSwitcherMoveRight;
+
+  /// Screen reader announcement after an account is moved in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {displayName} to position {position} of {count}'**
+  String accountSwitcherMoved(String displayName, int position, int count);
+
+  /// Placeholder and accessible label of the search field above the account grid in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Search accounts'**
+  String get accountSwitcherSearch;
+
+  /// Shown in the account switcher when the account search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts match \"{query}\".'**
+  String accountSwitcherNoMatches(String query);
 }
 
 class _FluxerLocalizationsDelegate
