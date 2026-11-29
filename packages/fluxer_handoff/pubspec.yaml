@@ -1,5 +1,5 @@
 name: fluxer_handoff
-description: Android Continue On cross-device handoff of the current app location.
+description: Cross-device handoff of the current app location (Android Continue On, Apple Handoff).
 version: 0.0.1
 publish_to: none
 
@@ -13,6 +13,12 @@ flutter:
       android:
         package: com.fluxer.handoff
         pluginClass: FluxerHandoffPlugin
+      ios:
+        pluginClass: FluxerHandoffPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: FluxerHandoffPlugin
+        sharedDarwinSource: true
 
 dependencies:
   flutter:

@@ -55,5 +55,9 @@
 	<string>Fluxer captures the screen or window you choose to share.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>app.fluxer.handoff.location</string>
+	</array>
 </dict>
 </plist>

@@ -4,11 +4,14 @@ import 'package:fluxer_handoff/src/messages.g.dart';
 
 final HandoffHostApi _api = HandoffHostApi();
 
+bool get isHandoffSupported =>
+    Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+
 Future<void> setHandoffTarget({
   required String path,
   required String instanceWebAppBase,
 }) async {
-  if (!Platform.isAndroid) {
+  if (!isHandoffSupported) {
     return;
   }
   await _api.setHandoffTarget(
@@ -17,7 +20,7 @@ Future<void> setHandoffTarget({
 }
 
 Future<void> clearHandoffTarget() async {
-  if (!Platform.isAndroid) {
+  if (!isHandoffSupported) {
     return;
   }
   await _api.setHandoffTarget(null);

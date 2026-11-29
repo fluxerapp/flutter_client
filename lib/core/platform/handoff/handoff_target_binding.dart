@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/platform/handoff/handoff_target.dart';
@@ -35,7 +34,7 @@ HandoffLocation? handoffLocation(Ref ref) {
 
 @Riverpod(keepAlive: true)
 void handoffTargetBinding(Ref ref) {
-  if (!Platform.isAndroid) {
+  if (!isHandoffSupported) {
     return;
   }
 
