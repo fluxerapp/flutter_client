@@ -19,12 +19,11 @@ bool get isFluxerNativeAndroid => Platform.isAndroid;
 
 bool get isNativeVoiceCallKitPlatform => isFluxerNativeMobileOs;
 
-bool _isFluxerDesktopClassOs() {
-  return Platform.isLinux || Platform.isMacOS || Platform.isWindows;
-}
+bool get isFluxerDesktopClassOs =>
+    Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
 void configureFluxerMobileDetection() {
-  if (isFluxerNativeMobileOs || !_isFluxerDesktopClassOs()) {
+  if (isFluxerNativeMobileOs || !isFluxerDesktopClassOs) {
     _isRuntimeMobileFormFactor = false;
     return;
   }
@@ -69,7 +68,7 @@ bool isFluxerMobileFormFactorShortestSide(double shortestLogicalSide) {
 }
 
 bool get isFluxerRuntimeMobileFormFactor {
-  if (isFluxerNativeMobileOs || !_isFluxerDesktopClassOs()) {
+  if (isFluxerNativeMobileOs || !isFluxerDesktopClassOs) {
     return false;
   }
   if (kFluxerMobileFormFactorBuild) {
@@ -79,7 +78,7 @@ bool get isFluxerRuntimeMobileFormFactor {
 }
 
 bool get isFluxerDesktopOs =>
-    _isFluxerDesktopClassOs() && !isFluxerRuntimeMobileFormFactor;
+    isFluxerDesktopClassOs && !isFluxerRuntimeMobileFormFactor;
 
 bool get isFluxerMobileOs =>
     isFluxerNativeMobileOs || isFluxerRuntimeMobileFormFactor;
