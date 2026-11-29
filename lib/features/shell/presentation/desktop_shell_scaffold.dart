@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_l
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbar_container.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/sidebar_corner.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_call_bar.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_call_phone_surface.dart';
 import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_provider.dart';
@@ -91,9 +92,11 @@ Widget desktopShellScaffold({
         Expanded(
           child: Row(
             children: <Widget>[
-              const GuildNavbar(),
+              const GuildNavbar(showEndBorder: false),
               Expanded(
-                child: desktopSidebarForLocation(context, shellLocation),
+                child: ShellSidebarCorner(
+                  child: desktopSidebarForLocation(context, shellLocation),
+                ),
               ),
             ],
           ),

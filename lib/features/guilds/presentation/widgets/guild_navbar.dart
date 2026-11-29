@@ -167,7 +167,9 @@ class _NavbarListEntry {
 }
 
 class GuildNavbar extends ConsumerStatefulWidget {
-  const GuildNavbar({super.key});
+  const GuildNavbar({this.showEndBorder = true, super.key});
+
+  final bool showEndBorder;
 
   @override
   ConsumerState<GuildNavbar> createState() => _GuildNavbarState();
@@ -554,9 +556,11 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       width: kGuildNavbarWidth,
       decoration: BoxDecoration(
         color: context.colors.serverSidebarBackground,
-        border: BorderDirectional(
-          end: BorderSide(color: context.colors.borderColor),
-        ),
+        border: widget.showEndBorder
+            ? BorderDirectional(
+                end: BorderSide(color: context.colors.borderColor),
+              )
+            : null,
       ),
       child: ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
