@@ -65,7 +65,7 @@ void _configureImagePicker() {
 const Duration _kCachedLaunchFirstFrameLimit = Duration(milliseconds: 1500);
 const Duration _kWarmProcessFirstFrameLimit = Duration(milliseconds: 300);
 const Duration _kWarmProcessMinAge = Duration(seconds: 10);
-const Duration _kExitDatabaseCloseTimeout = Duration(seconds: 2);
+const Duration _kExitDatabaseSettleTimeout = Duration(seconds: 2);
 
 Duration _cachedLaunchFirstFrameLimit(Duration? processAge) {
   if (processAge != null && processAge > _kWarmProcessMinAge) {
@@ -119,23 +119,23 @@ void _registerAppLifecycleHandlers(
     },
     onExitRequested: () async {
       await store.flush();
-      await _closeDatabaseForExit(container);
+      await _settleDatabaseForExit(container);
       return AppExitResponse.exit;
     },
   );
 }
 
-Future<void> _closeDatabaseForExit(ProviderContainer container) async {
+Future<void> _settleDatabaseForExit(ProviderContainer container) async {
   try {
     await container
         .read(fluxerDatabaseProvider)
-        .close()
-        .timeout(_kExitDatabaseCloseTimeout);
+        .settleForExit()
+        .timeout(_kExitDatabaseSettleTimeout);
   } on Object catch (error, stack) {
     FluxerObservability.instance.reportUncaughtError(
       error,
       stack,
-      library: 'app.exit.database_close',
+      library: 'app.exit.database_settle',
     );
   }
 }
