@@ -341,7 +341,8 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/reconnecting',
         name: RouteNames.reconnecting,
-        builder: (context, state) => const ReconnectingScreen(),
+        builder: (context, state) =>
+            const StarfieldDarkTheme(child: ReconnectingScreen()),
       ),
 
       GoRoute(
@@ -403,6 +404,7 @@ GoRouter fluxerRouter(Ref ref) {
             context: context,
             key: state.pageKey,
             opaque: false,
+            barrierDismissible: true,
             child: WideSettingsModalOverlay(
               child: FutureBuilder<void>(
                 future: guild_settings.loadLibrary(),

@@ -3,7 +3,16 @@ import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
-enum FluxerKeybindHintStyle { standard, settingsList, compact }
+enum FluxerKeybindHintStyle { standard, settingsList, cheatsheet, compact }
+
+typedef _ChipMetrics = ({
+  double minWidth,
+  double minHeight,
+  double horizontalPadding,
+  double fontSize,
+  FontWeight fontWeight,
+  double gap,
+});
 
 class FluxerKeybindHint extends StatelessWidget {
   const FluxerKeybindHint({
@@ -15,40 +24,67 @@ class FluxerKeybindHint extends StatelessWidget {
   final List<String> keys;
   final FluxerKeybindHintStyle style;
 
+  _ChipMetrics _metrics(BuildContext context) => switch (style) {
+    FluxerKeybindHintStyle.settingsList => (
+      minWidth: 24,
+      minHeight: 22,
+      horizontalPadding: 6,
+      fontSize: 12,
+      fontWeight: FontWeight.w500,
+      gap: context.layout.s1,
+    ),
+    FluxerKeybindHintStyle.cheatsheet => (
+      minWidth: 22,
+      minHeight: 20,
+      horizontalPadding: 5,
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      gap: 3,
+    ),
+    FluxerKeybindHintStyle.standard || FluxerKeybindHintStyle.compact => (
+      minWidth: 20,
+      minHeight: 20,
+      horizontalPadding: context.layout.s1_5,
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      gap: 2,
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
-    final layout = context.layout;
     final colors = context.colors;
-
-    final bool isSettingsList = style == FluxerKeybindHintStyle.settingsList;
     if (style == FluxerKeybindHintStyle.compact) {
       return _buildCompact(context);
     }
-    if (!isSettingsList && usesDesktopPointerUi(context)) {
+    final bool isKeycap =
+        style == FluxerKeybindHintStyle.settingsList ||
+        style == FluxerKeybindHintStyle.cheatsheet;
+    if (!isKeycap && usesDesktopPointerUi(context)) {
       return _buildDesktop(context);
     }
+    final _ChipMetrics metrics = _metrics(context);
     final TextStyle chipStyle = context.textStyles.smallText.copyWith(
-      color: isSettingsList ? colors.textPrimary : colors.textSecondary,
-      fontWeight: isSettingsList ? FontWeight.w500 : FontWeight.w600,
-      fontSize: isSettingsList ? 12 : 11,
+      color: isKeycap ? colors.textPrimary : colors.textSecondary,
+      fontWeight: metrics.fontWeight,
+      fontSize: metrics.fontSize,
+      letterSpacing: style == FluxerKeybindHintStyle.cheatsheet ? 0 : null,
       height: 1,
     );
-    final Color chipBackground = isSettingsList
-        ? colors.backgroundPrimary
-        : colors.backgroundSecondary;
-    final double chipGap = isSettingsList ? layout.s1 : 2;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (int i = 0; i < keys.length; i++) ...<Widget>[
-          if (i > 0) SizedBox(width: chipGap),
+          if (i > 0) SizedBox(width: metrics.gap),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: chipBackground,
+              color: isKeycap
+                  ? colors.backgroundPrimary
+                  : colors.backgroundSecondary,
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: colors.backgroundModifierAccent),
-              boxShadow: isSettingsList
+              boxShadow: isKeycap
                   ? <BoxShadow>[
                       BoxShadow(
                         color: colors.backgroundModifierAccent,
@@ -59,15 +95,18 @@ class FluxerKeybindHint extends StatelessWidget {
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minWidth: isSettingsList ? 24 : 20,
-                minHeight: isSettingsList ? 22 : 20,
+                minWidth: metrics.minWidth,
+                minHeight: metrics.minHeight,
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isSettingsList ? 6 : layout.s1_5,
+                  horizontal: metrics.horizontalPadding,
                   vertical: 2,
                 ),
-                child: Center(child: Text(keys[i], style: chipStyle)),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(keys[i], softWrap: false, style: chipStyle),
+                ),
               ),
             ),
           ),

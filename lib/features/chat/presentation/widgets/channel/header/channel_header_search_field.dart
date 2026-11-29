@@ -893,11 +893,7 @@ class _ChannelHeaderSearchFieldState
       return KeyEventResult.ignored;
     }
     if (event.logicalKey == LogicalKeyboardKey.escape) {
-      if (_controller.text.trim().isNotEmpty) {
-        _clearSearch();
-        return KeyEventResult.handled;
-      }
-      _focusNode.unfocus();
+      _handleEscape();
       return KeyEventResult.handled;
     }
 
@@ -1253,6 +1249,37 @@ class _ChannelHeaderSearchFieldState
     });
     _updateAutocompleteMode();
     _showOverlayIfNeeded();
+  }
+
+  void _dismissAutocomplete() {
+    _hideOverlay();
+    setState(() {
+      _suppressAutoOpen = true;
+      _autocompleteMode = _ChannelSearchAutocompleteMode.none;
+      _activeFilter = null;
+      _selectedIndex = -1;
+    });
+  }
+
+  void _handleEscape() {
+    if (_overlayController.isShowing &&
+        _autocompleteMode != _ChannelSearchAutocompleteMode.none) {
+      _dismissAutocomplete();
+      return;
+    }
+    if (_controller.text.isNotEmpty) {
+      _controller.clear();
+      _userIdsByTag.clear();
+      _channelIdsByName.clear();
+      _dismissAutocomplete();
+      return;
+    }
+    if (ref.read(channelHeaderSearchProvider).isActive) {
+      _clearSearch();
+      _dismissAutocomplete();
+      return;
+    }
+    _focusNode.unfocus();
   }
 
   void _clearSearch() {

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/presentation/menus/role_context_menu.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/role_menu_region.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/roles/guild_role_list_item.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -21,6 +23,7 @@ class GuildRoleReorderableList extends ConsumerWidget {
     this.useMobileTileStyle = false,
     this.showChevron = false,
     this.horizontalPadding = 8,
+    this.roleMenuActions,
     super.key,
   });
 
@@ -34,6 +37,7 @@ class GuildRoleReorderableList extends ConsumerWidget {
   final bool useMobileTileStyle;
   final bool showChevron;
   final double horizontalPadding;
+  final RoleMenuActionsBuilder? roleMenuActions;
 
   bool _canDragRole(MemberRole role) {
     if (!canManageRoles) {
@@ -91,17 +95,22 @@ class GuildRoleReorderableList extends ConsumerWidget {
     required bool reserveIconSlot,
   }) {
     final bool canDrag = _canDragRole(role);
-    return GuildRoleListItem(
-      role: role,
-      isSelected: role.id == selectedRoleId,
-      isLocked: isRoleLocked(role),
-      showChevron: showChevron,
-      useMobileTileStyle: useMobileTileStyle,
-      reserveIconSlot: reserveIconSlot,
-      dragHandle: useDragHandle && canDrag
-          ? _buildDragHandle(context, index, true)
-          : null,
-      onTap: () => onSelectRole(role.id),
+    return RoleMenuRegion(
+      roleId: role.id,
+      roleName: role.name,
+      actions: roleMenuActions?.call(role.id) ?? const RoleMenuActions(),
+      child: GuildRoleListItem(
+        role: role,
+        isSelected: role.id == selectedRoleId,
+        isLocked: isRoleLocked(role),
+        showChevron: showChevron,
+        useMobileTileStyle: useMobileTileStyle,
+        reserveIconSlot: reserveIconSlot,
+        dragHandle: useDragHandle && canDrag
+            ? _buildDragHandle(context, index, true)
+            : null,
+        onTap: () => onSelectRole(role.id),
+      ),
     );
   }
 

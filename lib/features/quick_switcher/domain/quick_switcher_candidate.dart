@@ -126,6 +126,7 @@ class QuickSwitcherCandidateSets {
     required this.virtualGuilds,
     required this.settings,
     this.threads = const <QuickSwitcherChannelCandidate>[],
+    this.guildMemberIds = const <String>{},
   });
 
   final List<QuickSwitcherUserCandidate> users;
@@ -136,6 +137,7 @@ class QuickSwitcherCandidateSets {
   final List<QuickSwitcherGuildCandidate> guilds;
   final List<QuickSwitcherVirtualGuildCandidate> virtualGuilds;
   final List<QuickSwitcherSettingsCandidate> settings;
+  final Set<String> guildMemberIds;
 }
 
 QuickSwitcherUserCandidate quickSwitcherUserCandidateFromFriend(

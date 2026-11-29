@@ -7,13 +7,15 @@ import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dar
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/auth/presentation/widgets/offline_account_switcher_link.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/instance_unavailable/actions.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/instance_unavailable/message.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/service_status_connection_footer.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/service_status_incident_provider.dart';
-import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/features/shell/providers/service_status/service_status_maintenance_provider.dart';
+import 'package:fluxer_app/features/ui/background/starfield_background.dart';
+import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart'
+    show InstanceBrandMark;
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 const Duration kReconnectingScreenRetryInterval = Duration(seconds: 20);
@@ -26,6 +28,9 @@ class ReconnectingScreen extends ConsumerStatefulWidget {
 }
 
 class _ReconnectingScreenState extends ConsumerState<ReconnectingScreen> {
+  static const double _kMaxContentWidth = 440;
+  static const double _kBrandMarkSize = 72;
+
   Timer? _retryTimer;
   var _nudgeInFlight = false;
 
@@ -38,6 +43,9 @@ class _ReconnectingScreenState extends ConsumerState<ReconnectingScreen> {
       }
       unawaited(_nudgeConnection());
       unawaited(ref.read(serviceStatusIncidentReadProvider.notifier).refresh());
+      unawaited(
+        ref.read(serviceStatusMaintenanceReadProvider.notifier).refresh(),
+      );
       _retryTimer = Timer.periodic(kReconnectingScreenRetryInterval, (_) {
         if (!mounted) {
           return;
@@ -72,56 +80,43 @@ class _ReconnectingScreenState extends ConsumerState<ReconnectingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final FluxerLocalizations strings = FluxerLocalizations.of(context);
     ref.listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
       if (previous == false && next) {
         unawaited(_nudgeConnection());
       }
     });
     return Scaffold(
-      backgroundColor: context.colors.backgroundPrimary,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PhosphorIcon(
-              PhosphorIconsFill.plugsConnected,
-              size: 48,
-              color: context.colors.textPrimaryMuted,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              strings.reconnectingTitle,
-              style: context.textStyles.heading.copyWith(
-                fontSize: 28,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              strings.reconnectingBody,
-              textAlign: TextAlign.center,
-              style: context.textStyles.bodyMedium.copyWith(
-                color: context.colors.textPrimaryMuted,
-              ),
-            ),
-            const SizedBox(height: 24),
-            const FluxerLoadingSpinner(),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: ServiceStatusConnectionFooter(
-                promptStyle: context.textStyles.bodySmall.copyWith(
-                  color: context.colors.textPrimaryMuted,
-                ),
-                linkStyle: context.textStyles.bodySmall.copyWith(
-                  color: context.colors.textLink,
+      backgroundColor: Colors.transparent,
+      body: StarfieldBackground(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _kMaxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.layout.s6),
+                child: Column(
+                  children: [
+                    const Spacer(flex: 2),
+                    const InstanceBrandMark(size: _kBrandMarkSize),
+                    SizedBox(height: context.layout.s6),
+                    const InstanceUnavailableMessage(),
+                    SizedBox(height: context.layout.s6),
+                    ServiceStatusConnectionFooter(
+                      promptStyle: context.textStyles.bodySmall.copyWith(
+                        color: context.colors.textPrimaryMuted,
+                      ),
+                      linkStyle: context.textStyles.bodySmall.copyWith(
+                        color: context.colors.textLink,
+                      ),
+                    ),
+                    const Spacer(flex: 3),
+                    InstanceUnavailableActions(onRetry: _nudgeConnection),
+                    SizedBox(height: context.layout.s6),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            const OfflineAccountSwitcherLink(),
-          ],
+          ),
         ),
       ),
     );

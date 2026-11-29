@@ -12,7 +12,9 @@ const Set<KeybindAction> kGlobalKeybindActions = <KeybindAction>{
   KeybindAction.voicePriorityVad,
   KeybindAction.voiceToggleVad,
   KeybindAction.voiceToggleVideo,
+  KeybindAction.voiceSwitchChannel,
   KeybindAction.voiceDisconnect,
+  KeybindAction.systemOpenAccountSwitcher,
 };
 
 const Set<KeybindAction> kGlobalDefaultKeybindActions = <KeybindAction>{

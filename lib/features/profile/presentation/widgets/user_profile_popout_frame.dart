@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_badges.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_banner.dart';
 import 'package:fluxer_app/features/profile/utils/profile_badge_media.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -26,6 +27,7 @@ class UserProfilePopoutFrame extends StatelessWidget {
     required this.children,
     this.topEndAction,
     this.footer,
+    this.onBannerSecondaryTap,
     super.key,
   });
 
@@ -37,6 +39,7 @@ class UserProfilePopoutFrame extends StatelessWidget {
   final List<Widget> children;
   final Widget? topEndAction;
   final Widget? footer;
+  final ValueChanged<Offset>? onBannerSecondaryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -71,9 +74,19 @@ class UserProfilePopoutFrame extends StatelessWidget {
                             left: 0,
                             right: 0,
                             height: _kBannerHeight,
-                            child: UserProfileBanner(
-                              bannerUrl: bannerUrl,
-                              bannerColor: accentColor,
+                            child: FluxerGestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              cursor: MouseCursor.defer,
+                              onSecondaryTapUp: onBannerSecondaryTap == null
+                                  ? null
+                                  : (TapUpDetails details) =>
+                                        onBannerSecondaryTap!(
+                                          details.globalPosition,
+                                        ),
+                              child: UserProfileBanner(
+                                bannerUrl: bannerUrl,
+                                bannerColor: accentColor,
+                              ),
                             ),
                           ),
                           PositionedDirectional(

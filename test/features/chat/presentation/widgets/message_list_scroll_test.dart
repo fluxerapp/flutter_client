@@ -1834,6 +1834,82 @@ void main() {
   });
 
   group('live unread indicators', () {
+    testWidgets(
+      'synced tail rows after reaching the bottom of an unread open stay read',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(900, 700);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final AroundAckMessageListHarness harness =
+            await createAroundAckMessageListHarness(
+              ackIndex: 5,
+              messageCount: 60,
+              hasMoreNewerMessages: false,
+            );
+        await tester.pumpWidget(
+          messageListApp(
+            database: harness.database,
+            chatViewModel: harness.chatViewModel,
+          ),
+        );
+        addTearDown(() async {
+          await disposeMessageList(tester);
+          await pumpFluxerFrames(tester);
+        });
+        for (int frame = 0; frame < 6; frame += 1) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        final ProviderContainer container = ProviderScope.containerOf(
+          tester.element(find.byType(MessageList)),
+        );
+        container.read(appUiForegroundProvider.notifier).setResumed(true);
+        final InstrumentedChatViewModel chatViewModel = harness.chatViewModel;
+        chatViewModel.testState = chatViewModel.testState.copyWith(
+          isSyncingMessages: true,
+        );
+        await tester.pump();
+        expect(find.byType(MessageListNewMessagesBar), findsOneWidget);
+
+        final Offset center = tester.getCenter(messageListScrollable());
+        for (int fling = 0; fling < 4; fling += 1) {
+          await tester.flingFrom(center, const Offset(0, -500), 3000);
+          for (int frame = 0; frame < 60; frame += 1) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+        expect(container.read(chatReadViewportProvider).nearLoadedTail, isTrue);
+
+        final List<Message> cached = chatViewModel.testState.messages;
+        final DateTime tailTime = cached.last.timestamp;
+        final List<Message> synced = <Message>[
+          ...cached,
+          for (int index = 1; index <= 3; index += 1)
+            harnessMessage(
+              id: snowflakeForUtc(tailTime.add(Duration(minutes: index))),
+              content: 'synced tail row $index',
+              timestamp: tailTime.add(Duration(minutes: index)),
+              authorId: '999999999999999999',
+            ),
+        ];
+        chatViewModel.testState = chatViewModel.testState.copyWith(
+          write: (messages: synced, origin: MessagesOrigin.windowSwap),
+          isSyncingMessages: false,
+        );
+        for (int frame = 0; frame < 60; frame += 1) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+
+        final ChatReadViewportState viewport = container.read(
+          chatReadViewportProvider,
+        );
+        expect(viewport.nearLoadedTail, isTrue);
+        expect(viewport.sampledTailId, synced.last.id);
+        expect(find.byType(MessageListNewMessagesBar), findsNothing);
+      },
+    );
+
     testWidgets('acked append at bottom never renders unread indicators', (
       WidgetTester tester,
     ) async {

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
@@ -11,19 +10,17 @@ import 'package:fluxer_app/features/profile/providers/user_settings_status_provi
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area_popout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/user_area_controls/user_area_controls.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_status.dart';
-import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_app/shared/widgets/custom_status_display.dart';
-import 'package:fluxer_dart/gateway.dart';
 
 class UserArea extends ConsumerWidget {
   final VoidCallback? onSettingsTap;
@@ -32,30 +29,11 @@ class UserArea extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final (
-      String? connectionId,
-      bool inVoice,
-      bool showDesktopVoiceConnectionSection,
-    ) = ref.watch(
+    final bool showDesktopVoiceConnectionSection = ref.watch(
       voiceSessionProvider.select(
-        (VoiceSessionState state) => (
-          state.activeConnectionId,
-          state.isInVoice,
-          state.showDesktopVoiceConnectionSection,
-        ),
+        (VoiceSessionState state) => state.showDesktopVoiceConnectionSection,
       ),
     );
-    final localVoice = ref.watch(localVoiceStateProvider);
-    final VoiceState? selfVoiceState = connectionId == null
-        ? null
-        : ref.watch(voiceStateForConnectionProvider(connectionId));
-    final bool isMuted = inVoice
-        ? (selfVoiceState?.selfMute ?? false)
-        : localVoice.selfMute;
-    final bool isDeafened = inVoice
-        ? (selfVoiceState?.selfDeaf ?? false)
-        : localVoice.selfDeaf;
     final layout = context.layout;
     final colors = context.colors;
     final bool showVoiceSection =
@@ -63,13 +41,7 @@ class UserArea extends ConsumerWidget {
     if (usesDesktopPointerUi(context)) {
       return _DesktopUserArea(
         showVoiceSection: showVoiceSection,
-        controls: _controlButtons(
-          context,
-          ref,
-          l10n: l10n,
-          isMuted: isMuted,
-          isDeafened: isDeafened,
-        ),
+        controls: UserAreaControls(onSettingsTap: onSettingsTap),
       );
     }
     final user = ref.watch(userSettingsViewModelProvider);
@@ -143,13 +115,7 @@ class UserArea extends ConsumerWidget {
                     ),
                   ),
                   SizedBox(width: layout.s3),
-                  ..._controlButtons(
-                    context,
-                    ref,
-                    l10n: l10n,
-                    isMuted: isMuted,
-                    isDeafened: isDeafened,
-                  ),
+                  UserAreaControls(onSettingsTap: onSettingsTap),
                 ],
               ),
             ),
@@ -157,53 +123,6 @@ class UserArea extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  List<Widget> _controlButtons(
-    BuildContext context,
-    WidgetRef ref, {
-    required FluxerLocalizations l10n,
-    required bool isMuted,
-    required bool isDeafened,
-  }) {
-    final layout = context.layout;
-    return <Widget>[
-      UserPanelControlButton(
-        icon: PhosphorIcon(
-          isMuted
-              ? PhosphorIconsFill.microphoneSlash
-              : PhosphorIconsFill.microphone,
-        ),
-        isActive: isMuted,
-        tooltip: isMuted
-            ? l10n.userAreaUnmuteMicrophone
-            : l10n.userAreaMuteMicrophone,
-        onPressed: () {
-          unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfMute());
-        },
-      ),
-      SizedBox(width: layout.s1),
-      UserPanelControlButton(
-        icon: PhosphorIcon(
-          isDeafened
-              ? PhosphorIconsFill.speakerSlash
-              : PhosphorIconsFill.speakerHigh,
-        ),
-        isActive: isDeafened,
-        tooltip: isDeafened
-            ? l10n.voiceControlUndeafen
-            : l10n.voiceControlDeafen,
-        onPressed: () {
-          unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfDeafen());
-        },
-      ),
-      SizedBox(width: layout.s1),
-      UserPanelControlButton(
-        icon: const PhosphorIcon(PhosphorIconsRegular.gear),
-        tooltip: l10n.userAreaUserSettings,
-        onPressed: onSettingsTap,
-      ),
-    ];
   }
 }
 
@@ -214,7 +133,7 @@ class _DesktopUserArea extends StatelessWidget {
   });
 
   final bool showVoiceSection;
-  final List<Widget> controls;
+  final Widget controls;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +189,7 @@ class _DesktopUserArea extends StatelessWidget {
                         children: <Widget>[
                           const Expanded(child: _DesktopUserIdentityButton()),
                           SizedBox(width: layout.s3 + layout.s3),
-                          ...controls,
+                          controls,
                         ],
                       ),
                     ),

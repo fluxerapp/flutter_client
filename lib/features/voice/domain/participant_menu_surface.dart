@@ -1,0 +1,1 @@
+enum VoiceParticipantMenuSurface { callTile, participantList }

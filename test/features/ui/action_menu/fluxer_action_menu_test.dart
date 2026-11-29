@@ -295,5 +295,169 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       }
     });
+
+    testWidgets('mobile presentation flattens submenus into touch rows', (
+      tester,
+    ) async {
+      useMobileSurface(tester);
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => unawaited(
+                FluxerActionMenu.show(
+                  context,
+                  position: Offset.zero,
+                  builder: (context, close) => [
+                    FluxerMenuSubmenuItem(
+                      label: 'Input device',
+                      submenuBuilder: (_) => [
+                        FluxerMenuRadioItem(
+                          label: 'Built-in microphone',
+                          isSelected: true,
+                          onPressed: () {},
+                        ),
+                        FluxerMenuRadioItem(
+                          label: 'USB microphone',
+                          isSelected: false,
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              child: const Text('Open Menu'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open Menu'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Input device'), findsOneWidget);
+      expect(find.byType(FluxerBottomSheetMenuRadioItem), findsNWidgets(2));
+    });
+
+    testWidgets('mobile presentation keeps custom items', (tester) async {
+      useMobileSurface(tester);
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => unawaited(
+                FluxerActionMenu.show(
+                  context,
+                  position: Offset.zero,
+                  builder: (context, close) => const [
+                    FluxerMenuCustomItem(child: Text('Level meter')),
+                  ],
+                ),
+              ),
+              child: const Text('Open Menu'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open Menu'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Level meter'), findsOneWidget);
+    });
+
+    testWidgets('mobile presentation keeps plain widgets inside submenus', (
+      tester,
+    ) async {
+      useMobileSurface(tester);
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => unawaited(
+                FluxerActionMenu.show(
+                  context,
+                  position: Offset.zero,
+                  builder: (context, close) => [
+                    FluxerMenuSubmenuItem(
+                      label: 'Notifications',
+                      submenuBuilder: (context) => const [
+                        Text('Custom submenu content'),
+                      ],
+                    ),
+                    const Text('Dropped top-level widget'),
+                  ],
+                ),
+              ),
+              child: const Text('Open Menu'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open Menu'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Custom submenu content'), findsOneWidget);
+      expect(find.text('Dropped top-level widget'), findsNothing);
+    });
+
+    for (final bool mobile in <bool>[false, true]) {
+      testWidgets(
+        'reactive menu rebuilds when watched state changes (mobile: $mobile)',
+        (tester) async {
+          if (mobile) {
+            useMobileSurface(tester);
+          } else {
+            useWideSurface(tester);
+          }
+          await tester.pumpWidget(
+            buildTestApp(
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => unawaited(
+                    FluxerActionMenu.showReactive(
+                      context,
+                      position: const Offset(100, 100),
+                      builder: (context, ref, close) {
+                        final bool checked = ref.watch(_testToggleProvider);
+                        return [
+                          FluxerMenuCheckboxItem(
+                            label: checked ? 'Checked' : 'Unchecked',
+                            isChecked: checked,
+                            onPressed: () =>
+                                ref.read(_testToggleProvider.notifier).flip(),
+                          ),
+                        ];
+                      },
+                    ),
+                  ),
+                  child: const Text('Open Menu'),
+                ),
+              ),
+            ),
+          );
+
+          await tester.tap(find.text('Open Menu'));
+          await tester.pumpAndSettle();
+          expect(find.text('Unchecked'), findsOneWidget);
+
+          await tester.tap(find.text('Unchecked'));
+          await tester.pumpAndSettle();
+          expect(find.text('Checked'), findsOneWidget);
+        },
+      );
+    }
   });
 }
+
+class _TestToggle extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void flip() => state = !state;
+}
+
+final NotifierProvider<_TestToggle, bool> _testToggleProvider =
+    NotifierProvider<_TestToggle, bool>(_TestToggle.new);

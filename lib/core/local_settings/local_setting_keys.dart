@@ -79,6 +79,19 @@ abstract final class LocalSettingKeys {
         codec: StringListSettingCodec(),
       );
 
+  static const DeviceSettingKey<double?> expressionPickerWidth =
+      DeviceSettingKey<double?>(
+        'ui_expression_picker_width',
+        defaultValue: null,
+        codec: NullableDoubleSettingCodec(),
+      );
+  static const DeviceSettingKey<double?> expressionPickerHeight =
+      DeviceSettingKey<double?>(
+        'ui_expression_picker_height',
+        defaultValue: null,
+        codec: NullableDoubleSettingCodec(),
+      );
+
   static const DeviceFlag desktopShowTrayIcon = DeviceFlag(
     'desktop_show_tray_icon',
     defaultValue: true,
@@ -129,6 +142,20 @@ abstract final class LocalSettingKeys {
         codec: JsonSettingCodec(),
       );
 
+  static const DeviceSettingKey<List<String>> accountSwitcherOrder =
+      DeviceSettingKey<List<String>>(
+        'account_switcher_order_v1',
+        defaultValue: <String>[],
+        codec: StringListSettingCodec(),
+      );
+
+  static const DeviceSettingKey<LocalSettingJson> keyboardLayoutHints =
+      DeviceSettingKey<LocalSettingJson>(
+        'keyboard_layout_hints_v1',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
   static const DeviceFlag selfMute = DeviceFlag('persistedSelfMute');
   static const DeviceFlag selfDeaf = DeviceFlag('persistedSelfDeaf');
   static const DeviceSettingKey<LocalSettingJson> voiceDevice =
@@ -162,6 +189,14 @@ abstract final class LocalSettingKeys {
   );
   static const AccountFlag hideDownloadButton = AccountFlag(
     'synced_extras_hide_download_button',
+  );
+  static const AccountFlag showCollapsedUnreadDmsBadge = AccountFlag(
+    'sidebar_show_collapsed_unread_dms_badge',
+    defaultValue: true,
+  );
+  static const AccountFlag showIncomingFriendRequestBadge = AccountFlag(
+    'sidebar_show_incoming_friend_request_badge',
+    defaultValue: true,
   );
 
   static const AccountSettingKey<double?> shellSidebarWidth =

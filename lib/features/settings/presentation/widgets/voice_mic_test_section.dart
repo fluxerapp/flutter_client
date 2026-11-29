@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
+import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -100,7 +101,7 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
           if (!mounted) {
             return;
           }
-          _levelNotifier.value = _readVisualizerLevel(event);
+          _levelNotifier.value = audioVisualizerPeak(event);
         });
       await visualizer.start();
       await _startPlayback(track, settings);
@@ -182,19 +183,6 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       return null;
     }
     return outputDeviceId;
-  }
-
-  double _readVisualizerLevel(AudioVisualizerEvent event) {
-    double maxValue = 0;
-    for (final Object? entry in event.event) {
-      if (entry is num) {
-        final double value = entry.toDouble();
-        if (value > maxValue) {
-          maxValue = value;
-        }
-      }
-    }
-    return maxValue.clamp(0, 1);
   }
 
   Future<void> _stopTest() async {

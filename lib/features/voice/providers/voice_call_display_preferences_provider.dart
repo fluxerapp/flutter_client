@@ -6,21 +6,25 @@ class VoiceCallDisplayPreferencesState {
   const VoiceCallDisplayPreferencesState({
     this.onlyShowVideos = false,
     this.showOwnCamera = true,
+    this.showOwnScreenShare = true,
     this.isSelfViewMinimized = false,
   });
 
   final bool onlyShowVideos;
   final bool showOwnCamera;
+  final bool showOwnScreenShare;
   final bool isSelfViewMinimized;
 
   VoiceCallDisplayPreferencesState copyWith({
     bool? onlyShowVideos,
     bool? showOwnCamera,
+    bool? showOwnScreenShare,
     bool? isSelfViewMinimized,
   }) {
     return VoiceCallDisplayPreferencesState(
       onlyShowVideos: onlyShowVideos ?? this.onlyShowVideos,
       showOwnCamera: showOwnCamera ?? this.showOwnCamera,
+      showOwnScreenShare: showOwnScreenShare ?? this.showOwnScreenShare,
       isSelfViewMinimized: isSelfViewMinimized ?? this.isSelfViewMinimized,
     );
   }
@@ -39,6 +43,10 @@ class VoiceCallDisplayPreferences extends _$VoiceCallDisplayPreferences {
 
   void setShowOwnCamera({required bool value}) {
     state = state.copyWith(showOwnCamera: value);
+  }
+
+  void setShowOwnScreenShare({required bool value}) {
+    state = state.copyWith(showOwnScreenShare: value);
   }
 
   void reset() {

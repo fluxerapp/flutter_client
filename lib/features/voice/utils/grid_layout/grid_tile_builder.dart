@@ -13,6 +13,7 @@ List<VoiceGridTile> buildVoiceGridTiles({
   required bool onlyShowVideos,
   required bool showOwnCamera,
   required Set<String> expandedUserIds,
+  bool showOwnScreenShare = true,
   String? forceShowUserId,
 }) {
   final List<VoiceGridTile> tiles = <VoiceGridTile>[];
@@ -36,6 +37,7 @@ List<VoiceGridTile> buildVoiceGridTiles({
       media: media,
       currentUserId: currentUserId,
       localConnectionId: localConnectionId,
+      showOwnScreenShare: showOwnScreenShare,
     )) {
       tiles.add(
         VoiceGridTile(
@@ -84,7 +86,14 @@ bool _showsScreenShare(
   required VoiceMediaRoom? media,
   required String? currentUserId,
   required String? localConnectionId,
+  required bool showOwnScreenShare,
 }) {
+  if (!showOwnScreenShare &&
+      currentUserId != null &&
+      participant.userId == currentUserId &&
+      participant.voice.connectionId == localConnectionId) {
+    return false;
+  }
   if (media == null) {
     return participant.voice.selfStream;
   }

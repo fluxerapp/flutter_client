@@ -9,6 +9,9 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/pip_resize_edge.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/pip/context_menu.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/pip/resize_handles.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/voice_pip_desktop.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/voice_pip_video.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
@@ -66,6 +69,10 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
   var _holdCollapseAtFullscreen = false;
   Size? _pipCardSize;
   var _desktop = false;
+  double? _resizeWidth;
+  double _resizeStartWidth = 0;
+  Offset _resizeStartOrigin = Offset.zero;
+  var _resizing = false;
   final ValueNotifier<bool> _pipHovered = ValueNotifier<bool>(false);
   final GlobalKey _featuredVideoKey = GlobalKey(
     debugLabel: 'voice-pip-featured-video',
@@ -483,13 +490,17 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
         parsed?.source == VoiceParticipantTileSource.screenShare;
     final Size viewport = MediaQuery.sizeOf(context);
     final Size measured = _desktop
-        ? voicePipDesktopCardSize(viewport)
+        ? voicePipDesktopCardSize(
+            viewport,
+            width: _resizeWidth ?? ref.read(voicePipDesktopWidthProvider),
+          )
         : voicePipCardSize(
             viewport: viewport,
             isScreenShare: isScreen,
             hasVideo: hasVideo,
           );
-    final Size card = _phase == VoicePipOverlayPhase.pip && _pipCardSize != null
+    final Size card =
+        !_desktop && _phase == VoicePipOverlayPhase.pip && _pipCardSize != null
         ? _pipCardSize!
         : measured;
     final Rect safe = voicePipSafeRect(
@@ -541,6 +552,74 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       _beginExpand(pipRect: pipRect);
     }
 
+    void resizeStart() {
+      _stopMove();
+      _resizing = true;
+      _resizeStartWidth = card.width;
+      _resizeStartOrigin = origin;
+      _resizeWidth = card.width;
+      _visualOrigin = origin;
+    }
+
+    void resizeUpdate(VoicePipResizeEdge edge, Offset delta) {
+      if (!_resizing) {
+        return;
+      }
+      final ({double width, Offset origin}) next = voicePipDesktopResize(
+        edge: edge,
+        startWidth: _resizeStartWidth,
+        startOrigin: _resizeStartOrigin,
+        delta: delta,
+        viewport: viewport,
+      );
+      _resizeWidth = next.width;
+      _visualOrigin = voicePipClampOrigin(
+        origin: next.origin,
+        cardSize: Size(next.width, next.width / kVoicePipDesktopAspectRatio),
+        safeRect: safe,
+      );
+      _markPaint();
+    }
+
+    void resizeEnd() {
+      if (!_resizing) {
+        return;
+      }
+      _resizing = false;
+      final Size size = voicePipDesktopCardSize(
+        viewport,
+        width: _resizeWidth ?? card.width,
+      );
+      final Offset release = voicePipSnapToNearestCorner(
+        origin: _visualOrigin ?? origin,
+        cardSize: size,
+        safeRect: safe,
+      );
+      ref.read(voicePipDesktopWidthProvider.notifier).setWidth(size.width);
+      ref.read(voicePipPlacementProvider.notifier).setOffset(release);
+      _resizeWidth = null;
+      _markPaint();
+      _animateOriginTo(release);
+    }
+
+    void applyWidth(double width) {
+      final Size size = voicePipDesktopCardSize(viewport, width: width);
+      final Offset target = voicePipOriginForCorner(
+        corner: voicePipNearestCorner(
+          origin: origin,
+          cardSize: card,
+          safeRect: safe,
+        ),
+        safeRect: safe,
+        cardSize: size,
+      );
+      _stopMove();
+      ref.read(voicePipDesktopWidthProvider.notifier).setWidth(size.width);
+      ref.read(voicePipPlacementProvider.notifier).setOffset(target);
+      _visualOrigin = target;
+      _markPaint();
+    }
+
     final Positioned pip = Positioned.fromRect(
       rect: pipRect,
       child: Semantics(
@@ -557,6 +636,22 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
               key: kVoiceInAppPipKey,
               behavior: HitTestBehavior.opaque,
               onTap: expandFromPip,
+              onSecondaryTapUp: (TapUpDetails details) => unawaited(
+                showVoicePipContextMenu(
+                  context,
+                  ref,
+                  position: details.globalPosition,
+                ),
+              ),
+              onLongPress: _desktop
+                  ? null
+                  : () => unawaited(
+                      showVoicePipContextMenu(
+                        context,
+                        ref,
+                        position: pipRect.center,
+                      ),
+                    ),
               onPanStart: (_) {
                 _stopMove();
                 _playedMoveHaptic = false;
@@ -658,7 +753,33 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       child: MouseRegion(
         onEnter: (_) => _pipHovered.value = true,
         onExit: (_) => _pipHovered.value = false,
-        child: pip.child,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            pip.child,
+            ValueListenableBuilder<bool>(
+              valueListenable: _pipHovered,
+              builder: (BuildContext context, bool hovered, Widget? _) =>
+                  VoicePipResizeHandles(
+                    gripCorner: voicePipOppositeCorner(
+                      voicePipNearestCorner(
+                        origin: origin,
+                        cardSize: card,
+                        safeRect: safe,
+                      ),
+                    ),
+                    label: FluxerLocalizations.of(context).voicePipResize,
+                    visible: hovered || _resizing,
+                    onResizeStart: resizeStart,
+                    onResizeUpdate: resizeUpdate,
+                    onResizeEnd: resizeEnd,
+                    onGripStep: (double delta) =>
+                        applyWidth(card.width + delta),
+                    onGripReset: () => applyWidth(kVoicePipDesktopDefaultWidth),
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -670,14 +791,18 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
         ? null
         : parseVoiceParticipantTileId(featuredTileId);
     final Size measured = _desktop
-        ? voicePipDesktopCardSize(viewport)
+        ? voicePipDesktopCardSize(
+            viewport,
+            width: ref.read(voicePipDesktopWidthProvider),
+          )
         : voicePipCardSize(
             viewport: viewport,
             isScreenShare:
                 parsed?.source == VoiceParticipantTileSource.screenShare,
             hasVideo: ref.read(voicePipFeaturedHasVideoProvider),
           );
-    final Size card = _phase == VoicePipOverlayPhase.pip && _pipCardSize != null
+    final Size card =
+        !_desktop && _phase == VoicePipOverlayPhase.pip && _pipCardSize != null
         ? _pipCardSize!
         : measured;
     final Rect safe = voicePipSafeRect(
@@ -797,6 +922,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
 
     final bool hasFeaturedVideo = ref.watch(voicePipFeaturedHasVideoProvider);
     final Offset? pipPlacement = ref.watch(voicePipPlacementProvider);
+    ref.watch(voicePipDesktopWidthProvider);
     final Widget? featuredVideo = featuredTileId == null
         ? null
         : RepaintBoundary(

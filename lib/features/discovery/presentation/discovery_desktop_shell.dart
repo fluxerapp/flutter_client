@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/guilds/presentation/widgets/guild_navbar.dar
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/sidebar_corner.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class DiscoveryDesktopShell extends ConsumerWidget {
@@ -21,8 +22,10 @@ class DiscoveryDesktopShell extends ConsumerWidget {
             const Expanded(
               child: Row(
                 children: <Widget>[
-                  GuildNavbar(),
-                  Expanded(child: DiscoverySidebarColumn()),
+                  GuildNavbar(showEndBorder: false),
+                  Expanded(
+                    child: ShellSidebarCorner(child: DiscoverySidebarColumn()),
+                  ),
                 ],
               ),
             ),

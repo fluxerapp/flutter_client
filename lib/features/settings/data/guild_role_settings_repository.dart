@@ -12,11 +12,19 @@ class GuildRoleSettingsRepository {
   Future<GuildRoleResponse> createRole({
     required String guildId,
     required String name,
+    int color = 0,
+    int? permissions,
+    String? iconSourceRoleId,
   }) async {
     try {
       return await _client.guilds.createGuildRole(
         guildId: guildId,
-        body: GuildRoleCreateRequest(name: name),
+        body: GuildRoleCreateRequest(
+          name: name,
+          color: color,
+          permissions: permissions?.toString(),
+          iconSourceRoleId: iconSourceRoleId,
+        ),
       );
     } on DioException catch (error) {
       throw Exception(_messageFromDio(error, "Couldn't create role"));

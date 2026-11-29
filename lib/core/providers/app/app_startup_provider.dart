@@ -15,6 +15,7 @@ import 'package:fluxer_app/core/gateway/gateway_presence_coordinator.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/permissions/route_warmup_listener_provider.dart';
+import 'package:fluxer_app/core/platform/handoff/handoff_target_binding.dart';
 import 'package:fluxer_app/core/premium/current_user_entitlements_provider.dart';
 import 'package:fluxer_app/core/premium/premium_state_sync_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -93,6 +94,7 @@ void authenticatedSessionBindings(Ref ref) {
     ..read(ackBatcherGatewayListenerProvider)
     ..read(channelListGatewayRecoveryListenerProvider)
     ..read(routeWarmupListenerProvider)
+    ..read(handoffTargetBindingProvider)
     ..read(pushTrayBackgroundListenerProvider)
     ..read(fluxerSfxIncomingRingBindingProvider)
     ..read(fluxerMessageSfxBindingProvider)
@@ -247,6 +249,7 @@ class AppStartup extends _$AppStartup {
     await database.authSessionDao.updateUserData(
       userId: userId,
       username: user.username,
+      globalName: user.globalName,
       discriminator: user.discriminator,
       avatar: user.avatar,
       email: user.email,

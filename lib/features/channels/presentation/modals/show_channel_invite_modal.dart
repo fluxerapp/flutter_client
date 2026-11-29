@@ -37,6 +37,7 @@ Future<void> showChannelInviteModal(
     context,
     communityName: communityName,
     vanityUrl: vanityUrl,
+    guildId: guildId,
     createInvite:
         ({
           int maxAge = kDefaultInviteMaxAgeSeconds,

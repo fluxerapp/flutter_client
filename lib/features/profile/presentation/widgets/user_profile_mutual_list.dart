@@ -3,9 +3,12 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_app/features/profile/domain/user_profile_mutual_list_type.dart';
 import 'package:fluxer_app/features/profile/providers/user_profile_guild_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -15,8 +18,6 @@ import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_dart/export.dart';
 
-enum UserProfileMutualListType { friends, communities }
-
 class UserProfileMutualList extends ConsumerWidget {
   const UserProfileMutualList({
     required this.type,
@@ -24,14 +25,18 @@ class UserProfileMutualList extends ConsumerWidget {
     required this.communities,
     required this.onFriendTap,
     required this.onCommunityTap,
+    this.groups = const <DmConversation>[],
+    this.onGroupTap,
     super.key,
   });
 
   final UserProfileMutualListType type;
   final List<UserPartialResponse> friends;
   final List<UserProfileFullResponseMutualGuilds> communities;
+  final List<DmConversation> groups;
   final ValueChanged<UserPartialResponse> onFriendTap;
   final ValueChanged<UserProfileFullResponseMutualGuilds> onCommunityTap;
+  final ValueChanged<DmConversation>? onGroupTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,8 +45,10 @@ class UserProfileMutualList extends ConsumerWidget {
         friends: friends,
         onFriendTap: onFriendTap,
       ),
-      UserProfileMutualListType.communities => _MutualCommunityList(
+      UserProfileMutualListType.places => _MutualPlacesList(
+        groups: groups,
         communities: communities,
+        onGroupTap: onGroupTap,
         onCommunityTap: onCommunityTap,
       ),
     };
@@ -101,19 +108,23 @@ class _MutualFriendList extends ConsumerWidget {
   }
 }
 
-class _MutualCommunityList extends ConsumerWidget {
-  const _MutualCommunityList({
+class _MutualPlacesList extends ConsumerWidget {
+  const _MutualPlacesList({
+    required this.groups,
     required this.communities,
+    required this.onGroupTap,
     required this.onCommunityTap,
   });
 
+  final List<DmConversation> groups;
   final List<UserProfileFullResponseMutualGuilds> communities;
+  final ValueChanged<DmConversation>? onGroupTap;
   final ValueChanged<UserProfileFullResponseMutualGuilds> onCommunityTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    if (communities.isEmpty) {
+    if (groups.isEmpty && communities.isEmpty) {
       return _MutualEmptyState(
         icon: PhosphorIconsFill.usersThree,
         label: l10n.userProfileNoMutualCommunities,
@@ -126,7 +137,16 @@ class _MutualCommunityList extends ConsumerWidget {
     final Map<String, db.Server> serversById =
         ref.watch(userProfileMutualGuildInfoProvider(guildIdsKey)).value ??
         const <String, db.Server>{};
-    return FluxerListSection(
+    final List<Widget> groupRows = <Widget>[
+      for (final DmConversation group in groups)
+        FluxerListRow(
+          leading: GroupDmAvatar.conversation(group, size: 40),
+          title: dmConversationDisplayName(l10n, group),
+          subtitle: l10n.userProfileGroupMemberCount(group.memberCount),
+          onTap: onGroupTap == null ? null : () => onGroupTap!(group),
+        ),
+    ];
+    final Widget communitySection = FluxerListSection(
       dividers: false,
       children: communities
           .map((UserProfileFullResponseMutualGuilds community) {
@@ -147,6 +167,21 @@ class _MutualCommunityList extends ConsumerWidget {
             );
           })
           .toList(growable: false),
+    );
+    if (groupRows.isEmpty) {
+      return communitySection;
+    }
+    if (communities.isEmpty) {
+      return FluxerListSection(dividers: false, children: groupRows);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        FluxerListSection(dividers: false, children: groupRows),
+        SizedBox(height: context.layout.s4),
+        communitySection,
+      ],
     );
   }
 }

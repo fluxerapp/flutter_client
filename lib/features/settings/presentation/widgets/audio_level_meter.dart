@@ -11,12 +11,14 @@ class AudioLevelMeter extends StatelessWidget {
     required this.level,
     required this.inactiveColor,
     required this.inactiveBorderColor,
+    this.height,
     super.key,
   });
 
   final double level;
   final Color inactiveColor;
   final Color inactiveBorderColor;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class AudioLevelMeter extends StatelessWidget {
 
     return RepaintBoundary(
       child: SizedBox(
-        height: layout.s10,
+        height: height ?? layout.s10,
         width: double.infinity,
         child: CustomPaint(
           painter: _AudioLevelMeterPainter(

@@ -122,10 +122,15 @@ class DeepLinkHandler extends _$DeepLinkHandler {
   }
 
   bool _tryDeferOtherInstanceLinkToBrowser(Uri uri) {
+    final String instanceWebAppBase = ref.read(instanceWebAppBaseUrlProvider);
     if (!isOfficialLinkForOtherInstance(
-      uri,
-      instanceWebAppBase: ref.read(instanceWebAppBaseUrlProvider),
-    )) {
+          uri,
+          instanceWebAppBase: instanceWebAppBase,
+        ) &&
+        !isUnofficialLinkForOtherInstance(
+          uri,
+          instanceWebAppBase: instanceWebAppBase,
+        )) {
       return false;
     }
     talker.info(

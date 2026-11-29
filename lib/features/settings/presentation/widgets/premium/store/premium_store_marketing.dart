@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/instance/instance_legal_links.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/content_width.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_comparison.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_showcase.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_style.dart';
@@ -15,7 +16,7 @@ class PremiumStoreMarketingSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return PremiumStoreContentWidth(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

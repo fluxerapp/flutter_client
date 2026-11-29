@@ -393,6 +393,7 @@ void main() {
           await db.authSessionDao.updateUserData(
             userId: userId,
             username: 'tester',
+            globalName: null,
             discriminator: '0000',
             avatar: null,
             email: email,

@@ -240,6 +240,19 @@ class DrawerNavigationCoordinator {
       closeDrawer(container);
       return;
     }
+    openGuildChannelListAfterMinimizeVoice(container, guildId);
+  }
+
+  static void openGuildChannelListAfterMinimizeVoice(
+    ProviderContainer container,
+    String guildId,
+  ) {
+    talker.debug(
+      '[DrawerNavigation] openGuildChannelListAfterMinimizeVoice guildId=$guildId',
+    );
+    container
+        .read(channelListViewModelProvider.notifier)
+        .loadActiveGuild(guildId);
     final String path = RoutePaths.guildChannelList(guildId);
     container
         .read(fluxerRouterProvider)

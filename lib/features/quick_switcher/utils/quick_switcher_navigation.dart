@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
+import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
@@ -102,6 +103,8 @@ Future<void> executeQuickSwitcherResult({
       context.go(settingsTargetPath(target));
     case QuickSwitcherLinkResult(:final path):
       navigateToContent(context, path);
+    case QuickSwitcherAccountResult(:final account):
+      await AccountSwitchActions(ref).switchTo(account);
     case QuickSwitcherHeaderResult():
       break;
   }

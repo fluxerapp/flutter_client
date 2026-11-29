@@ -1,16 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/channels/providers/guild_sidebar_entries_provider.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
+import 'package:fluxer_app/features/input/providers/viewed_channel_history_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_channel.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/recent_channel_visit.dart';
-import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -123,70 +124,108 @@ class KeybindNavigation {
     );
   }
 
-  Future<void> goHistory({
+  Future<bool> goHistory({
     required BuildContext context,
     required bool back,
   }) async {
-    final List<RecentChannelVisit> visits = _ref.read(
-      recentChannelVisitsProvider,
-    );
-    if (visits.length < 2) {
-      return;
+    final List<Guild> guilds = _ref.read(guildListViewModelProvider).guilds;
+    final Set<String> guildIds = <String>{for (final Guild g in guilds) g.id};
+    final ViewedChannelVisit? visit = _ref
+        .read(viewedChannelHistoryProvider.notifier)
+        .step(
+          back ? -1 : 1,
+          isNavigable: (ViewedChannelVisit candidate) =>
+              candidate.scope != ViewedChannelScope.guild ||
+              guildIds.contains(candidate.guildId),
+        );
+    if (visit == null || !context.mounted) {
+      return false;
     }
-    final String? currentChannelId = _ref.read(activeChannelIdProvider);
-    var startIndex = visits.indexWhere(
-      (RecentChannelVisit v) => v.channelId == currentChannelId,
-    );
-    if (startIndex < 0) {
-      startIndex = 0;
+    switch (visit.scope) {
+      case ViewedChannelScope.favorites:
+        navigateToContent(context, visit.path);
+      case ViewedChannelScope.directMessages:
+        await navigateToDmChannelContent(
+          context: context,
+          ref: _ref,
+          channelId: visit.channelId,
+        );
+      case ViewedChannelScope.guild:
+        final Channel? channel = _ref
+            .read(channelByIdProvider(visit.channelId))
+            .value;
+        if (channel == null || channel.type == ChannelType.guildVoice) {
+          navigateToContent(context, visit.path);
+          break;
+        }
+        await navigateToChannelContent(
+          context: context,
+          ref: _ref,
+          guildId: visit.guildId,
+          channelId: visit.channelId,
+          channel: channel,
+        );
     }
-    final int targetIndex = back ? startIndex + 1 : startIndex - 1;
-    if (targetIndex < 0 || targetIndex >= visits.length) {
-      return;
-    }
-    final RecentChannelVisit visit = visits[targetIndex];
-    await navigateToChannelContent(
-      context: context,
-      ref: _ref,
-      guildId: visit.guildId,
-      channelId: visit.channelId,
-    );
+    return true;
   }
 
-  Future<void> goUnreadChannel({
+  List<String> _sidebarChannelOrder() {
+    return <String>[
+      for (final GuildSidebarEntry entry in _ref.read(
+        guildSidebarEntriesProvider,
+      ))
+        if ((entry.kind == GuildSidebarEntryKind.channel ||
+                entry.kind == GuildSidebarEntryKind.thread) &&
+            entry.channel != null)
+          entry.channel!.id,
+    ];
+  }
+
+  Future<bool> goUnreadChannel({
     required BuildContext context,
     required bool previous,
     required bool mentionsOnly,
     required List<QuickSwitcherUnreadChannel> unread,
   }) async {
-    if (unread.isEmpty) {
-      return;
+    final String? guildId = _ref.read(activeGuildIdProvider);
+    if (guildId == null || guildId.isEmpty) {
+      return false;
     }
-    final Iterable<QuickSwitcherUnreadChannel> filtered = mentionsOnly
-        ? unread.where((QuickSwitcherUnreadChannel c) => c.mentionCount > 0)
-        : unread;
-    final List<QuickSwitcherUnreadChannel> list = filtered.toList();
+    final List<String> order = _sidebarChannelOrder();
+    int rank(String channelId) {
+      final int index = order.indexOf(channelId);
+      return index < 0 ? order.length : index;
+    }
+
+    final List<QuickSwitcherUnreadChannel> list =
+        unread
+            .where(
+              (QuickSwitcherUnreadChannel c) =>
+                  c.guildId == guildId && (!mentionsOnly || c.mentionCount > 0),
+            )
+            .toList()
+          ..sort(
+            (QuickSwitcherUnreadChannel a, QuickSwitcherUnreadChannel b) =>
+                rank(a.channelId).compareTo(rank(b.channelId)),
+          );
     if (list.isEmpty) {
-      return;
+      return false;
     }
     final String? currentChannelId = _ref.read(activeChannelIdProvider);
-    var index = list.indexWhere(
+    final int current = list.indexWhere(
       (QuickSwitcherUnreadChannel c) => c.channelId == currentChannelId,
     );
-    if (index < 0) {
-      index = previous ? list.length - 1 : 0;
-    } else {
-      index = previous
-          ? (index - 1 + list.length) % list.length
-          : (index + 1) % list.length;
-    }
-    final QuickSwitcherUnreadChannel target = list[index];
+    final int direction = previous ? -1 : 1;
+    final int base = current >= 0 ? current : (previous ? 0 : -1);
+    final QuickSwitcherUnreadChannel target =
+        list[(base + direction + list.length) % list.length];
     await navigateToChannelContent(
       context: context,
       ref: _ref,
-      guildId: target.guildId,
+      guildId: guildId,
       channelId: target.channelId,
     );
+    return true;
   }
 
   void toggleLastGuildAndDms() {

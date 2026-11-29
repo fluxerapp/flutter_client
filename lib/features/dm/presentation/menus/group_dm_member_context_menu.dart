@@ -5,11 +5,12 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/dm/domain/group_dm_utils.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
+import 'package:fluxer_app/features/profile/presentation/menus/items/scope.dart';
+import 'package:fluxer_app/features/profile/presentation/menus/user_context_menu.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
 class GroupDmMemberContextMenu {
   GroupDmMemberContextMenu._();
@@ -23,45 +24,36 @@ class GroupDmMemberContextMenu {
     required String userId,
     required String displayName,
   }) {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool canRemove = canRemoveGroupDmMember(
       ownerId: ownerId,
       currentUserId: ref.read(currentUserIdProvider),
       memberId: userId,
     );
-    return FluxerActionMenu.show(
+    return UserContextMenu.show(
       context,
+      ref,
       position: position,
-      builder: (menuContext, close) => <Widget>[
-        FluxerMenuItem(
-          label: l10n.userProfileCopyUserId,
-          icon: PhosphorIconsFill.identificationCard,
-          onPressed: () async {
-            close();
-            await copyToClipboard(context: menuContext, value: userId);
-          },
-        ),
-        if (canRemove) ...<Widget>[
-          const FluxerMenuDivider(),
-          FluxerMenuItem(
-            label: l10n.groupDmRemoveFromGroup,
-            icon: PhosphorIconsFill.userMinus,
-            isDanger: true,
-            onPressed: () {
-              close();
-              unawaited(
-                _confirmRemove(
-                  context,
-                  ref,
-                  channelId: channelId,
-                  userId: userId,
-                  displayName: displayName,
+      userId: userId,
+      channelId: channelId,
+      fallbackName: displayName,
+      extraGroup: canRemove
+          ? (UserMenuScope scope) => <Widget>[
+              FluxerMenuItem(
+                label: scope.l10n.groupDmRemoveFromGroup,
+                icon: PhosphorIconsFill.userMinus,
+                isDanger: true,
+                onPressed: scope.run(
+                  (BuildContext host) => _confirmRemove(
+                    host,
+                    ref,
+                    channelId: channelId,
+                    userId: userId,
+                    displayName: displayName,
+                  ),
                 ),
-              );
-            },
-          ),
-        ],
-      ],
+              ),
+            ]
+          : null,
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_read_state_ready_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/synced_extras_preferences_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_icon_badge_provider.g.dart';
@@ -43,8 +44,14 @@ class AppIconBadge extends _$AppIconBadge {
             state.channels.fold<int>(0, (int sum, dm) => sum + dm.unreadCount),
       ),
     );
-    final int pendingFriends =
-        ref.watch(pendingFriendRequestCountProvider).value ?? 0;
+    final bool showFriendBadge = ref.watch(
+      syncedExtrasPreferencesProvider.select(
+        (SyncedExtrasState s) => s.showIncomingFriendRequestBadge,
+      ),
+    );
+    final int pendingFriends = showFriendBadge
+        ? ref.watch(pendingFriendRequestCountProvider).value ?? 0
+        : 0;
     final bool guildHasUnread = ref.watch(
       guildReadStateProvider.select(
         (Map<String, GuildReadStateEntry> states) =>

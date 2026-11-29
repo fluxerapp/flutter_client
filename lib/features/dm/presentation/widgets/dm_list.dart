@@ -2,13 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
-import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
 import 'package:fluxer_app/features/channels/presentation/sheets/mute_duration_sheet.dart';
@@ -42,11 +40,9 @@ import 'package:fluxer_app/features/favorites/domain/favorite_guild_id.dart';
 import 'package:fluxer_app/features/favorites/providers/favorite_channels_provider.dart';
 import 'package:fluxer_app/features/friends/presentation/change_friend_nickname.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
-import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_scroll_indicator.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invitable_channel.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_people_actions.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/community_invite_candidates.dart';
+import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -700,65 +696,71 @@ class _DMListState extends ConsumerState<DMList> {
       child: FluxerSmoothScrollbar(
         controller: _scrollController,
         bottomInset: kGuildScrollIndicatorEdgeInset,
-        child: ListView.builder(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
-          padding: listPadding,
-          itemExtent: rowExtent,
-          itemCount: convos.length + leadingRows,
-          findChildIndexCallback: (Key key) {
-            if (key is! ValueKey<String>) {
-              return null;
-            }
-            if (key.value == _kPersonalNotesRowKey) {
-              return isMobile ? 0 : null;
-            }
-            final int convoIndex = convos.indexWhere(
-              (DmConversation c) => c.id == key.value,
-            );
-            return convoIndex < 0 ? null : convoIndex + leadingRows;
-          },
-          itemBuilder: (context, index) {
-            if (isMobile && index == 0) {
-              return KeyedSubtree(
-                key: const ValueKey<String>(_kPersonalNotesRowKey),
-                child: _buildMobilePersonalNotes(
-                  context,
-                  userId,
-                  isSelected: selectedId == userId,
+        child: FluxerRovingFocusList(
+          enabled: ref.watch(keyboardModeProvider),
+          child: ListView.builder(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+            padding: listPadding,
+            itemExtent: rowExtent,
+            itemCount: convos.length + leadingRows,
+            findChildIndexCallback: (Key key) {
+              if (key is! ValueKey<String>) {
+                return null;
+              }
+              if (key.value == _kPersonalNotesRowKey) {
+                return isMobile ? 0 : null;
+              }
+              final int convoIndex = convos.indexWhere(
+                (DmConversation c) => c.id == key.value,
+              );
+              return convoIndex < 0 ? null : convoIndex + leadingRows;
+            },
+            itemBuilder: (context, index) {
+              if (isMobile && index == 0) {
+                return KeyedSubtree(
+                  key: const ValueKey<String>(_kPersonalNotesRowKey),
+                  child: _buildMobilePersonalNotes(
+                    context,
+                    userId,
+                    isSelected: selectedId == userId,
+                  ),
+                );
+              }
+
+              final convo = convos[index - leadingRows];
+              final isSelected = convo.id == selectedId;
+
+              return FluxerRovingFocusItem(
+                key: ValueKey<String>(convo.id),
+                child: ChannelHoverPreload(
+                  channelId: convo.id,
+                  child: Consumer(
+                    builder: (BuildContext context, WidgetRef rowRef, _) =>
+                        desktop
+                        ? _buildDesktopConvoTile(
+                            context,
+                            rowRef: rowRef,
+                            convo: convo,
+                            isSelected: isSelected,
+                            isPinned: pinnedIds.contains(convo.id),
+                            isMuted: mutedIds.contains(convo.id),
+                          )
+                        : _buildConvoTile(
+                            context,
+                            rowRef: rowRef,
+                            convo: convo,
+                            isSelected: isSelected,
+                            isMobile: isMobile,
+                            isPinned: pinnedIds.contains(convo.id),
+                            isMuted: mutedIds.contains(convo.id),
+                          ),
+                  ),
                 ),
               );
-            }
-
-            final convo = convos[index - leadingRows];
-            final isSelected = convo.id == selectedId;
-
-            return ChannelHoverPreload(
-              key: ValueKey<String>(convo.id),
-              channelId: convo.id,
-              child: Consumer(
-                builder: (BuildContext context, WidgetRef rowRef, _) => desktop
-                    ? _buildDesktopConvoTile(
-                        context,
-                        rowRef: rowRef,
-                        convo: convo,
-                        isSelected: isSelected,
-                        isPinned: pinnedIds.contains(convo.id),
-                        isMuted: mutedIds.contains(convo.id),
-                      )
-                    : _buildConvoTile(
-                        context,
-                        rowRef: rowRef,
-                        convo: convo,
-                        isSelected: isSelected,
-                        isMobile: isMobile,
-                        isPinned: pinnedIds.contains(convo.id),
-                        isMuted: mutedIds.contains(convo.id),
-                      ),
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -1445,30 +1447,6 @@ class _DMListState extends ConsumerState<DMList> {
     );
   }
 
-  Future<List<_InviteCandidate>> _inviteCandidatesFor(String userId) async {
-    final FluxerDatabase db = ref.read(fluxerDatabaseProvider);
-    final List<Guild> guilds = ref.read(guildListViewModelProvider).guilds;
-    final List<_InviteCandidate?> resolved = await Future.wait(
-      guilds.map((Guild guild) async {
-        if (await db.memberDao.getMemberByUserId(userId, guild.id) != null) {
-          return null;
-        }
-        final InvitableChannelMatch? match = await resolveGuildInvitableChannel(
-          ref: ref,
-          guildId: guild.id,
-          preferSelectedChannel: false,
-        );
-        return match == null
-            ? null
-            : _InviteCandidate(guildName: guild.name, match: match);
-      }),
-    );
-    return resolved.nonNulls.toList()..sort(
-      (_InviteCandidate a, _InviteCandidate b) =>
-          a.guildName.toLowerCase().compareTo(b.guildName.toLowerCase()),
-    );
-  }
-
   Future<void> _runRelationshipAction(
     ApiErrorAction errorAction,
     Future<void> Function() call,
@@ -1480,40 +1458,6 @@ class _DMListState extends ConsumerState<DMList> {
         return;
       }
       await showApiError(context, errorAction, e);
-    }
-  }
-
-  Future<void> _sendCommunityInvite(
-    DmConversation convo,
-    _InviteCandidate candidate,
-    FluxerLocalizations l10n,
-  ) async {
-    final Toast toasts = ref.read(toastProvider.notifier);
-    try {
-      final String url = await communityInviteUrlFor(
-        ref: ref,
-        match: candidate.match,
-      );
-      await sendInviteLinkMessage(
-        ref: ref,
-        channelId: convo.id,
-        recipientId: null,
-        url: url,
-      );
-      toasts.show(
-        FluxerToast(
-          message: l10n.dmInviteSentFor(candidate.guildName),
-          variant: FluxerToastVariant.success,
-        ),
-      );
-    } on Object catch (error, stackTrace) {
-      talker.error('[DMList] community invite failed', error, stackTrace);
-      toasts.show(
-        FluxerToast(
-          message: l10n.dmInviteSendFailed,
-          variant: FluxerToastVariant.danger,
-        ),
-      );
     }
   }
 
@@ -1539,10 +1483,10 @@ class _DMListState extends ConsumerState<DMList> {
     final isFavorite =
         showFavorites &&
         await ref.read(favoriteChannelsRepositoryProvider).isFavorite(convo.id);
-    final List<_InviteCandidate> inviteCandidates =
+    final List<CommunityInviteCandidate> inviteCandidates =
         convo.isGroup || convo.isBot || convo.isSystem
-        ? const <_InviteCandidate>[]
-        : await _inviteCandidatesFor(convo.recipientId);
+        ? const <CommunityInviteCandidate>[]
+        : await resolveCommunityInviteCandidates(ref, convo.recipientId);
     if (!mounted || !context.mounted) {
       return;
     }
@@ -1579,8 +1523,10 @@ class _DMListState extends ConsumerState<DMList> {
       return;
     }
 
-    if (result is _InviteCandidate) {
-      unawaited(_sendCommunityInvite(convo, result, l10n));
+    if (result is CommunityInviteCandidate) {
+      unawaited(
+        sendCommunityInvite(ref, l10n, candidate: result, channelId: convo.id),
+      );
       return;
     }
 
@@ -1595,22 +1541,7 @@ class _DMListState extends ConsumerState<DMList> {
           );
         }
       case _DmAction.voiceCall:
-        unawaited(() async {
-          final String? selfId = ref.read(currentUserIdProvider);
-          final List<String> ringTargets = convo.remoteRecipientIds
-              .where((String id) => selfId == null || id != selfId)
-              .toList();
-          final StartDirectVoiceCallResult r = await startDirectVoiceCall(
-            ref,
-            context,
-            convo.id,
-            outboundRingRecipients: ringTargets.isEmpty ? null : ringTargets,
-          );
-          if (!context.mounted) {
-            return;
-          }
-          await explainDirectCallFailure(context, r);
-        }());
+        unawaited(startOutboundDmCall(ref, context, convo));
       case _DmAction.addNote:
         unawaited(
           FluxerUserProfileSheet.show(
@@ -1909,13 +1840,6 @@ enum _DmAction {
   copyChannelId,
 }
 
-class _InviteCandidate {
-  const _InviteCandidate({required this.guildName, required this.match});
-
-  final String guildName;
-  final InvitableChannelMatch match;
-}
-
 class _DmBottomSheet extends ConsumerWidget {
   final DmConversation convo;
   final ScrollController scrollController;
@@ -1925,7 +1849,7 @@ class _DmBottomSheet extends ConsumerWidget {
   final bool showFavorites;
   final int? relationshipType;
   final bool developerMode;
-  final List<_InviteCandidate> inviteCandidates;
+  final List<CommunityInviteCandidate> inviteCandidates;
 
   const _DmBottomSheet({
     required this.convo,
@@ -2062,6 +1986,18 @@ class _DmBottomSheet extends ConsumerWidget {
           FluxerBottomSheetSubmenuItem(
             label: l10n.dmInviteToCommunity,
             onTap: () => _openInviteSheet(context),
+            submenuBuilder: (BuildContext _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (final CommunityInviteCandidate candidate
+                    in inviteCandidates)
+                  FluxerBottomSheetMenuItem(
+                    label: candidate.guildName,
+                    onTap: () => pop(candidate),
+                  ),
+              ],
+            ),
           ),
       ];
 
@@ -2140,6 +2076,11 @@ class _DmBottomSheet extends ConsumerWidget {
             FluxerBottomSheetSubmenuItem(
               label: l10n.dmMuteConversation,
               onTap: () => _openMuteSheet(context),
+              onTriggerSelect: (_) => pop(_DmAction.muteForever),
+              submenuBuilder: (BuildContext _) => MuteDurationSheetBody(
+                onSelected: (MuteSelection selection) =>
+                    pop(_dmActionForMuteSelection(selection)),
+              ),
             ),
         ],
       ),
@@ -2234,7 +2175,7 @@ class _DmBottomSheet extends ConsumerWidget {
     final nav = Navigator.of(context);
     final l10n = FluxerLocalizations.of(context);
     unawaited(
-      FluxerBottomSheet.showScrollable<_InviteCandidate>(
+      FluxerBottomSheet.showScrollable<CommunityInviteCandidate>(
         context,
         title: l10n.dmInviteToCommunity,
         onBack: () => Navigator.of(context).pop(),
@@ -2311,7 +2252,7 @@ class _DmContextMenuSubtitle extends StatelessWidget {
 
 class _DmInviteSheet extends StatelessWidget {
   final ScrollController scrollController;
-  final List<_InviteCandidate> candidates;
+  final List<CommunityInviteCandidate> candidates;
 
   const _DmInviteSheet({
     required this.scrollController,
@@ -2332,7 +2273,7 @@ class _DmInviteSheet extends StatelessWidget {
           children: [
             FluxerMenuGroup(
               children: [
-                for (final _InviteCandidate candidate in candidates)
+                for (final CommunityInviteCandidate candidate in candidates)
                   FluxerBottomSheetMenuItem(
                     icon: PhosphorIconsFill.paperPlaneRight,
                     label: candidate.guildName,

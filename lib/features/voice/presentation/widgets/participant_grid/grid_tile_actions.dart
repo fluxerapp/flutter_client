@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_context_menu.dart';
-import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_menu_data.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/participant_menu.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
@@ -12,6 +11,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/utils/grid_layout/call_visual_layout.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/media/watched_video_tile.dart';
+import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_fullscreen.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -85,7 +85,7 @@ class VoiceGridTileActions {
     unawaited(() async {
       ref.read(voiceCallOverlayProvider.notifier).setMenuPinned(value: true);
       try {
-        await VoiceParticipantContextMenu.show(
+        await showVoiceParticipantMenu(
           _context,
           ref,
           target: VoiceParticipantMenuTarget(

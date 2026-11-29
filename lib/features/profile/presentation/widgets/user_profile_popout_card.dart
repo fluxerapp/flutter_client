@@ -10,6 +10,7 @@ class UserProfilePopoutCard extends StatefulWidget {
     this.isWebhook = false,
     this.message,
     this.onOpenFullProfile,
+    this.onOpenFullProfileNote,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class UserProfilePopoutCard extends StatefulWidget {
   final bool isWebhook;
   final Message? message;
   final VoidCallback? onOpenFullProfile;
+  final VoidCallback? onOpenFullProfileNote;
 
   @override
   State<UserProfilePopoutCard> createState() => _UserProfilePopoutCardState();
@@ -43,6 +45,7 @@ class _UserProfilePopoutCardState extends State<UserProfilePopoutCard> {
       scrollController: _scrollController,
       onCloseRequested: widget.onClose,
       onOpenFullProfile: widget.onOpenFullProfile,
+      onOpenFullProfileNote: widget.onOpenFullProfileNote,
       isWebhook: widget.isWebhook,
       message: widget.message,
     );

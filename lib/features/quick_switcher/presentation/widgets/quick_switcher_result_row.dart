@@ -82,6 +82,7 @@ class QuickSwitcherResultRow extends StatelessWidget {
     QuickSwitcherVirtualGuildResult(:final title) => title,
     QuickSwitcherSettingsResult(:final title) => title,
     QuickSwitcherLinkResult(:final title) => title,
+    QuickSwitcherAccountResult(:final title) => title,
     QuickSwitcherHeaderResult(:final title) => title,
   };
 
@@ -149,6 +150,12 @@ class QuickSwitcherResultRow extends StatelessWidget {
             PhosphorIconsBold.arrowRight,
             color: iconColor,
           ),
+          QuickSwitcherAccountResult(:final account, :final title) =>
+            FluxerAvatar(
+              imageUrl: account.avatarUrl(),
+              fallbackText: title,
+              size: _kAvatarRenderSize,
+            ),
           QuickSwitcherHeaderResult() => const SizedBox.shrink(),
         },
       ),
@@ -167,6 +174,7 @@ class QuickSwitcherResultRow extends StatelessWidget {
       QuickSwitcherVirtualGuildResult(:final subtitle) => subtitle,
       QuickSwitcherSettingsResult(:final subtitle) => subtitle,
       QuickSwitcherLinkResult(:final subtitle) => subtitle,
+      QuickSwitcherAccountResult(:final subtitle) => subtitle,
       QuickSwitcherHeaderResult() => null,
     };
     final Color titleColor = isHighlighted

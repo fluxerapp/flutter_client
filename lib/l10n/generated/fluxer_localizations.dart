@@ -179,12 +179,6 @@ abstract class FluxerLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
-  /// Title on the reconnecting / instance error screen.
-  ///
-  /// In en, this message translates to:
-  /// **'We fluxed up!'**
-  String get reconnectingTitle;
-
   /// Bottom bar action that returns the message list to the newest messages.
   ///
   /// In en, this message translates to:
@@ -250,6 +244,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Something is wrong with the instance.\nShould be fixed in a second!'**
   String get reconnectingBody;
+
+  /// Title on the full-screen block shown when the active instance is down while the device is online.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach {domain}'**
+  String instanceUnavailableTitle(String domain);
+
+  /// Body on the full-screen block shown when the active instance is down. The app retries on its own and the user can switch accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.'**
+  String get instanceUnavailableBody;
+
+  /// Title on the full-screen block shown while the active instance is down for maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Down for maintenance'**
+  String get instanceMaintenanceTitle;
+
+  /// Body on the full-screen block shown while the active instance is down for maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} is undergoing maintenance. Fluxer reconnects on its own once it\'s back.'**
+  String instanceMaintenanceBody(String domain);
+
+  /// Line under the maintenance body with the local time maintenance is expected to end.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected back around {time}.'**
+  String instanceMaintenanceExpectedBack(String time);
+
+  /// Link on the maintenance block screen that opens the maintenance page on the status site.
+  ///
+  /// In en, this message translates to:
+  /// **'View maintenance details'**
+  String get instanceMaintenanceDetails;
 
   /// Banner shown when the gateway connection is lost and reconnecting.
   ///
@@ -10731,6 +10761,174 @@ abstract class FluxerLocalizations {
   /// **'Exit full screen'**
   String get voiceScreenShareExitFullscreenTooltip;
 
+  /// Accessible title of the screen share source picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose something to share'**
+  String get voiceScreenSharePickerTitle;
+
+  /// Accessible title of the screen share source picker when switching what is being shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Change stream source'**
+  String get voiceScreenSharePickerChangeTitle;
+
+  /// Picker tab listing application windows to share.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get voiceScreenSharePickerApplicationsTab;
+
+  /// Picker tab listing whole displays to share.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire screen'**
+  String get voiceScreenSharePickerEntireScreenTab;
+
+  /// Label shown over a source card when hovering it in the screen share picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Share screen'**
+  String get voiceScreenSharePickerShareAction;
+
+  /// Name shown for an application window that has no title.
+  ///
+  /// In en, this message translates to:
+  /// **'App window'**
+  String get voiceScreenSharePickerWindowFallback;
+
+  /// Name shown for a display that has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get voiceScreenSharePickerDisplayFallback;
+
+  /// Empty state title when there are no windows to share.
+  ///
+  /// In en, this message translates to:
+  /// **'No application windows found'**
+  String get voiceScreenSharePickerNoWindowsTitle;
+
+  /// Empty state body when there are no windows to share.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an application window, then try again.'**
+  String get voiceScreenSharePickerNoWindowsBody;
+
+  /// Empty state title when there are no displays to share.
+  ///
+  /// In en, this message translates to:
+  /// **'No displays found'**
+  String get voiceScreenSharePickerNoDisplaysTitle;
+
+  /// Empty state body when there are no displays to share.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a display, then try again.'**
+  String get voiceScreenSharePickerNoDisplaysBody;
+
+  /// Error shown when the list of windows and displays could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load shareable sources.'**
+  String get voiceScreenSharePickerLoadFailed;
+
+  /// Tooltip for the gear button in the screen share picker footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream settings'**
+  String get voiceScreenSharePickerStreamSettings;
+
+  /// Picker footer chip describing the Gaming streaming mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoother video'**
+  String get voiceScreenSharePickerSmootherVideo;
+
+  /// Picker footer chip describing the Screen share streaming mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearer text'**
+  String get voiceScreenSharePickerClearerText;
+
+  /// Picker footer chip saying the stream includes all system audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire system'**
+  String get voiceScreenShareAudioEntireSystem;
+
+  /// Picker footer chip saying the stream has no audio.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio'**
+  String get voiceScreenShareAudioNone;
+
+  /// Loading state in the screen share picker while checking macOS screen recording permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking screen recording permission...'**
+  String get voiceScreenSharePickerCheckingPermission;
+
+  /// Heading in the screen share picker when macOS screen recording permission is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen recording permission required'**
+  String get voiceScreenSharePickerPermissionRequired;
+
+  /// Body in the screen share picker when macOS screen recording permission is missing. Keep System Settings, Privacy & Security and Screen Recording as macOS shows them in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'Open System Settings → Privacy & Security → Screen Recording, then allow {productName}.'**
+  String voiceScreenSharePickerPermissionBody(String productName);
+
+  /// Heading in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting for screen recording access'**
+  String get voiceScreenSharePickerPermissionWaiting;
+
+  /// Body in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet. Keep Screen Recording and System Settings as macOS shows them in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow {productName} under Screen Recording in System Settings. If it is already allowed, relaunch {productName} so macOS applies it.'**
+  String voiceScreenSharePickerPermissionRelaunchBody(String productName);
+
+  /// Checkbox in the stream settings menu that stops sharing a preview image of your stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide preview thumbnail'**
+  String get voiceScreenShareHidePreviewThumbnail;
+
+  /// Menu item that reopens the picker to share a different window or display.
+  ///
+  /// In en, this message translates to:
+  /// **'Change stream'**
+  String get voiceScreenShareChangeStream;
+
+  /// Submenu that holds the live frame rate and resolution options while streaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream quality'**
+  String get voiceScreenShareStreamQuality;
+
+  /// Section header for screen share resolution options.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get voiceScreenShareResolution;
+
+  /// Tooltip for the screen share button while sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'End screen share'**
+  String get voiceScreenShareEndTooltip;
+
+  /// Tooltip for the sidebar screen share button while sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure or end screen share'**
+  String get voiceScreenShareConfigureTooltip;
+
   /// Accessibility label for the fullscreen call video pinch-zoom level indicator.
   ///
   /// In en, this message translates to:
@@ -11874,6 +12072,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Add reaction'**
   String get chatMessageAddReaction;
+
+  /// Last item in the Add reaction submenu that opens the full emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reaction…'**
+  String get chatMessageOtherReaction;
 
   /// Hint under quick reactions explaining double-tap to react.
   ///
@@ -18255,6 +18459,24 @@ abstract class FluxerLocalizations {
   /// **'Gateway'**
   String get notificationsPushDeliveryGatewayLabel;
 
+  /// Label for the UnifiedPush background delivery status row on notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Background delivery'**
+  String get notificationsPushDeliveryBackgroundLabel;
+
+  /// Shown when Android blocked Fluxer from handling a push in the background because of battery restrictions.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted'**
+  String get notificationsPushDeliveryBackgroundRestricted;
+
+  /// Accessibility label for the row that opens the system prompt to lift battery restrictions.
+  ///
+  /// In en, this message translates to:
+  /// **'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time'**
+  String get notificationsPushDeliveryBackgroundAllowAccessibility;
+
   /// Label for Fluxer Push relay status on notification settings.
   ///
   /// In en, this message translates to:
@@ -20008,6 +20230,18 @@ abstract class FluxerLocalizations {
   /// **'Reset'**
   String get uiReset;
 
+  /// Warning shown in the desktop settings header when the current page has unsaved edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful — you have unsaved changes'**
+  String get uiUnsavedChangesCareful;
+
+  /// Primary action in the desktop settings header that saves unsaved edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get uiSaveChanges;
+
   /// Accessible label for the color picker trigger button.
   ///
   /// In en, this message translates to:
@@ -21063,6 +21297,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Recipients will be taken to #{channelName}'**
   String guildNavbarInviteRecipientsChannel(String channelName);
+
+  /// Warning in the invite members modal when community admins have paused invites, explaining the created link can't be used until invites are re-enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.'**
+  String get guildNavbarInvitesPausedWarning;
 
   /// Search input hint in the invite members modal.
   ///
@@ -29343,10 +29583,10 @@ abstract class FluxerLocalizations {
   /// **'Record keybind'**
   String get keybindRecorderSemanticLabel;
 
-  /// Shown inside the keybind recorder while it is waiting for keys. Escape cancels, Backspace clears.
+  /// Shown inside the keybind recorder while it is waiting for keys or a mouse button. Escape cancels, Backspace clears.
   ///
   /// In en, this message translates to:
-  /// **'Press a key combination…'**
+  /// **'Press a key combination or mouse button…'**
   String get keybindRecorderRecording;
 
   /// Shown inside the keybind recorder when no keys are set.
@@ -29354,6 +29594,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Not assigned'**
   String get keybindRecorderUnassigned;
+
+  /// Keybind chip label for a shortcut bound to the left mouse button.
+  ///
+  /// In en, this message translates to:
+  /// **'Left mouse button'**
+  String get keybindMouseButtonLeft;
+
+  /// Keybind chip label for a shortcut bound to the middle mouse button (scroll wheel click).
+  ///
+  /// In en, this message translates to:
+  /// **'Middle mouse button'**
+  String get keybindMouseButtonMiddle;
+
+  /// Keybind chip label for a shortcut bound to the right mouse button.
+  ///
+  /// In en, this message translates to:
+  /// **'Right mouse button'**
+  String get keybindMouseButtonRight;
+
+  /// Keybind chip label for a shortcut bound to the mouse side button that navigates back.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse back button'**
+  String get keybindMouseButtonBack;
+
+  /// Keybind chip label for a shortcut bound to the mouse side button that navigates forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse forward button'**
+  String get keybindMouseButtonForward;
+
+  /// Keybind chip label for a shortcut bound to an extra mouse button without a common name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse button {button}'**
+  String keybindMouseButtonNumber(int button);
 
   /// Section title in keyboard shortcut settings for user-defined keybinds.
   ///
@@ -30215,6 +30491,1528 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{productName} needs screen recording access. Allow screen recording in your operating system privacy settings and restart the app.'**
   String mediaPermissionBlockedScreenBody(String productName);
+
+  /// Context menu item on a message author that inserts a mention of them into the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get messageAuthorMenuMention;
+
+  /// Context menu item on a webhook message author that copies the webhook ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy webhook ID'**
+  String get messageAuthorMenuCopyWebhookId;
+
+  /// Reaction pill tooltip. Order the parts so the emoji never reads as the one doing the reacting.
+  ///
+  /// In en, this message translates to:
+  /// **'{emojiName} reacted by {reactors}'**
+  String reactionTooltipReactedBy(String emojiName, String reactors);
+
+  /// Count of additional reactors appended to the reaction tooltip list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other} other{{count} others}}'**
+  String reactionTooltipOthers(int count);
+
+  /// Joins two reactor names in the reaction tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String reactionTooltipListPair(String first, String second);
+
+  /// Joins three or more reactor names in the reaction tooltip; items is already comma-separated.
+  ///
+  /// In en, this message translates to:
+  /// **'{items}, and {last}'**
+  String reactionTooltipListMany(String items, String last);
+
+  /// Second line in the reaction pill tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to view all reactions'**
+  String get reactionTooltipViewAll;
+
+  /// Emoji context menu action that adds the emoji to favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite emoji'**
+  String get emojiMenuFavorite;
+
+  /// Emoji context menu action that removes the emoji from favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfavorite emoji'**
+  String get emojiMenuUnfavorite;
+
+  /// Emoji context menu action that copies the emoji image URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy emoji URL'**
+  String get emojiMenuCopyUrl;
+
+  /// Emoji context menu action that opens the emoji image URL in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open emoji in browser'**
+  String get emojiMenuOpenInBrowser;
+
+  /// Developer-mode emoji context menu action that copies the emoji ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy emoji ID'**
+  String get emojiMenuCopyId;
+
+  /// Sticker context menu action that adds the sticker to favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite sticker'**
+  String get stickerMenuFavorite;
+
+  /// Sticker context menu action that removes the sticker from favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfavorite sticker'**
+  String get stickerMenuUnfavorite;
+
+  /// Sticker context menu action that copies the sticker ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy sticker ID'**
+  String get stickerMenuCopyId;
+
+  /// Sticker context menu action that copies the sticker image URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy sticker URL'**
+  String get stickerMenuCopyUrl;
+
+  /// Sticker context menu action that opens the sticker image URL in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sticker in browser'**
+  String get stickerMenuOpenInBrowser;
+
+  /// Submenu label listing communities the emoji can be cloned to.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone emoji to…'**
+  String get emojiMenuCloneTo;
+
+  /// Submenu label listing communities the sticker can be cloned to.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone sticker to…'**
+  String get stickerMenuCloneTo;
+
+  /// Hint on a clone target community that has no free emoji slots.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji slots full'**
+  String get expressionMenuEmojiSlotsFull;
+
+  /// Hint on a clone target community that has no free sticker slots.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker slots full'**
+  String get expressionMenuStickerSlotsFull;
+
+  /// Toast confirming an emoji was cloned to another community.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloned :{sourceName}: to {targetName}'**
+  String emojiClonedToast(String sourceName, String targetName);
+
+  /// Toast confirming a sticker was cloned to another community.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloned sticker {stickerName} to {targetName}'**
+  String stickerClonedToast(String stickerName, String targetName);
+
+  /// Tooltip on the button in the favorite GIFs header that opens the GIF import modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Import GIFs'**
+  String get gifPickerImportFavorites;
+
+  /// Tooltip on the button in the favorite GIFs header that saves favorite GIF URLs to a text file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GIF URLs'**
+  String get gifPickerExportFavorites;
+
+  /// Toast shown when saving the favorite GIF URL list fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export GIF URLs'**
+  String get gifExportFailed;
+
+  /// Title of the favorite GIF import modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Import favorite GIFs'**
+  String get gifImportTitle;
+
+  /// Label of the text area in the favorite GIF import modal.
+  ///
+  /// In en, this message translates to:
+  /// **'GIF URLs'**
+  String get gifImportUrlsLabel;
+
+  /// Instruction text in the favorite GIF import modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste GIF URLs below, one per line.'**
+  String get gifImportInstructions;
+
+  /// Shown in the favorite GIF import modal when no more favorites can be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re at the favorite GIF limit.'**
+  String get gifImportLimitReached;
+
+  /// Primary button in the favorite GIF import modal that starts the import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get gifImportStart;
+
+  /// Danger button in the favorite GIF import modal that stops the running import.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel import'**
+  String get gifImportCancel;
+
+  /// Button that closes the favorite GIF import modal while the import keeps running.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get gifImportClose;
+
+  /// Button that closes the favorite GIF import modal after the import finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get gifImportDone;
+
+  /// Button in the favorite GIF import modal after a completed import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import more'**
+  String get gifImportMore;
+
+  /// Informational text in the favorite GIF import modal while the import is running.
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this modal. The import will continue in the background.'**
+  String get gifImportBackground;
+
+  /// Progress text in the favorite GIF import modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing… {processedCount} / {totalCount} processed, {importedCount} added.'**
+  String gifImportProgress(
+    int processedCount,
+    int totalCount,
+    int importedCount,
+  );
+
+  /// Completion text in the favorite GIF import modal.
+  ///
+  /// In en, this message translates to:
+  /// **'{importedCount, plural, =1{Import complete. Added 1 GIF.} other{Import complete. Added {importedCount} GIFs.}}'**
+  String gifImportComplete(int importedCount);
+
+  /// Completion text in the favorite GIF import modal when some URLs were skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{importedCount, plural, =1{Import complete. Added 1 GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}'**
+  String gifImportCompleteWithSkipped(int importedCount, int skippedCount);
+
+  /// Tooltip on the media download button in the media viewer and on inline media.
+  ///
+  /// In en, this message translates to:
+  /// **'Download media'**
+  String get mediaViewerDownload;
+
+  /// Tooltip on the media viewer button that rotates the media 90 degrees clockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate clockwise'**
+  String get mediaViewerRotateClockwise;
+
+  /// Tooltip on the media viewer button that rotates the media 90 degrees counterclockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate counterclockwise'**
+  String get mediaViewerRotateCounterclockwise;
+
+  /// Tooltip on the media viewer button that resets zoom and pan.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset media position'**
+  String get mediaViewerResetPosition;
+
+  /// Keybind action label for replying to the previous or next message from the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to messages above or below'**
+  String get keybindActionReplyAdjacent;
+
+  /// Keybind action label for editing your previous or next message from the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your messages above or below'**
+  String get keybindActionEditAdjacent;
+
+  /// Keybind action label that hides or shows link previews on the focused message.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle embed suppression'**
+  String get keybindActionToggleEmbeds;
+
+  /// Toast shown when media is copied to the clipboard as its URL.
+  ///
+  /// In en, this message translates to:
+  /// **'URL copied to clipboard'**
+  String get chatMediaUrlCopied;
+
+  /// Message context menu submenu label with additional media actions.
+  ///
+  /// In en, this message translates to:
+  /// **'More media actions'**
+  String get chatMediaMoreActions;
+
+  /// Media context menu action that searches the web for the image.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse image search'**
+  String get chatMediaReverseImageSearch;
+
+  /// Media context menu action that copies the attachment ID to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy attachment ID'**
+  String get chatMediaCopyAttachmentId;
+
+  /// Message context menu submenu that removes every reaction of one emoji from a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reactions'**
+  String get chatMessageRemoveReactions;
+
+  /// Hint next to the default search provider in a provider submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get searchProviderDefaultHint;
+
+  /// Message context menu action that copies the selected text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get chatMessageCopySelection;
+
+  /// Message context menu action that searches the web for the selected text.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the web'**
+  String get chatMessageSearchWeb;
+
+  /// Media context menu action that copies the media. {kind} is the media type.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, image{Copy image} gif{Copy GIF} gifv{Copy GIF} video{Copy video} audio{Copy audio} file{Copy link} other{Copy media}}'**
+  String chatMediaCopy(String kind);
+
+  /// Media context menu action that copies the media URL. {kind} is the media type.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, image{Copy image link} gif{Copy GIF link} gifv{Copy GIF link} video{Copy video link} audio{Copy audio link} file{Copy file link} other{Copy link}}'**
+  String chatMediaCopyLink(String kind);
+
+  /// Media context menu action that opens the media URL in a browser. {kind} is the media type.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, image{Open image link} gif{Open GIF link} gifv{Open GIF link} video{Open video link} audio{Open audio link} file{Open file link} other{Open link}}'**
+  String chatMediaOpenLink(String kind);
+
+  /// Media context menu action that downloads the media. {kind} is the media type.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, image{Download image} gif{Download GIF} gifv{Download GIF} video{Download video} audio{Download audio} file{Download file} other{Download media}}'**
+  String chatMediaDownload(String kind);
+
+  /// Tooltip hint on a quick reaction in the message context menu. {shortcut} is a key such as 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Press {shortcut} to react'**
+  String chatMessagePressShortcutToReact(String shortcut);
+
+  /// Rail home button menu action that marks every direct message conversation as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all DMs as read'**
+  String get railMenuMarkAllDmsRead;
+
+  /// Rail home button menu action that shows unread DMs inline in the community rail.
+  ///
+  /// In en, this message translates to:
+  /// **'Show inline DM list'**
+  String get railMenuShowInlineDmList;
+
+  /// Rail home button menu action that collapses the inline DM list in the community rail.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse inline DM list'**
+  String get railMenuCollapseInlineDmList;
+
+  /// Rail home button menu checkbox that shows an unread badge while the inline DM list is collapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unread DM count when collapsed'**
+  String get railMenuShowUnreadDmCountWhenCollapsed;
+
+  /// Rail home button menu checkbox that shows a badge for incoming friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Show incoming friend request count'**
+  String get railMenuShowIncomingFriendRequestCount;
+
+  /// Rail home button menu action that marks every community as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all communities as read'**
+  String get railMenuMarkAllCommunitiesRead;
+
+  /// Rail home button submenu that mutes notifications for all direct messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute DMs'**
+  String get railMenuMuteDms;
+
+  /// Rail home button action that re-enables notifications for all direct messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute DMs'**
+  String get railMenuUnmuteDms;
+
+  /// Rail home button submenu that groups DM notification options.
+  ///
+  /// In en, this message translates to:
+  /// **'DM notification settings'**
+  String get railMenuDmNotificationSettings;
+
+  /// Rail home button submenu that groups DM privacy options.
+  ///
+  /// In en, this message translates to:
+  /// **'DM privacy settings'**
+  String get railMenuDmPrivacySettings;
+
+  /// Option for an incoming call privacy setting that allows nobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming calls: nobody'**
+  String get railMenuIncomingCallsNobody;
+
+  /// Option for an incoming call privacy setting that allows friends only.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming calls: friends only'**
+  String get railMenuIncomingCallsFriendsOnly;
+
+  /// Option for an incoming call privacy setting that allows everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming calls: everyone'**
+  String get railMenuIncomingCallsEveryone;
+
+  /// Option for who can add the current user to group DMs (nobody).
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat adds: nobody'**
+  String get railMenuGroupChatAddsNobody;
+
+  /// Option for who can add the current user to group DMs (friends only).
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat adds: friends only'**
+  String get railMenuGroupChatAddsFriendsOnly;
+
+  /// Option for who can add the current user to group DMs (everyone).
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat adds: everyone'**
+  String get railMenuGroupChatAddsEveryone;
+
+  /// Rail help button menu action that hides the help center button.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide help center button'**
+  String get railMenuHideHelpButton;
+
+  /// Channel header button label that shows the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show members'**
+  String get channelHeaderShowMembers;
+
+  /// Channel header button label that hides the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide members'**
+  String get channelHeaderHideMembers;
+
+  /// Tooltip on the disabled member list button when the window is too narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Member list unavailable at this screen width'**
+  String get channelHeaderMembersUnavailable;
+
+  /// Footer hint under the inline message editor. {action} is a clickable word that cancels the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Escape to {action}'**
+  String chatInlineEditEscapeHint(String action);
+
+  /// Footer hint under the inline message editor. {action} is a clickable word that saves the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter to {action}'**
+  String chatInlineEditEnterHint(String action);
+
+  /// Clickable word in the inline message editor footer that cancels the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel'**
+  String get chatInlineEditCancelAction;
+
+  /// Clickable word in the inline message editor footer that saves the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'save'**
+  String get chatInlineEditSaveAction;
+
+  /// Accessible label for the reply bar target that scrolls to the replied message.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to the message from {authorName}'**
+  String chatReplyJumpToMessage(String authorName);
+
+  /// Tooltip and label for the composer plus button that opens the upload and customization menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open menu'**
+  String get composerPlusMenuOpen;
+
+  /// Composer plus menu item that opens the file picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get composerPlusUploadFile;
+
+  /// Composer plus menu item that turns the typed message into a .txt attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your message as a file'**
+  String get composerPlusUploadAsFile;
+
+  /// Composer plus menu item that opens the gift purchase flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send gift'**
+  String get composerPlusSendGift;
+
+  /// Composer plus menu item that starts recording a voice message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice message'**
+  String get composerPlusSendVoiceMessage;
+
+  /// Composer plus menu submenu with toggles for the composer buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get composerPlusCustomize;
+
+  /// Hint on disabled composer plus menu items when the user can't attach files.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t upload files in this channel.'**
+  String get composerPlusCannotUploadFiles;
+
+  /// Tooltip and label for the button that removes the sticker staged in the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sticker'**
+  String get composerPendingStickerRemove;
+
+  /// Title of the file drop overlay. {destination} is the channel or conversation name.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to {destination}'**
+  String uploadDropTitle(String destination);
+
+  /// Title of the file drop overlay while Shift is held. {destination} is the channel or conversation name.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload directly to {destination}'**
+  String uploadDropDirectTitle(String destination);
+
+  /// Helper text in the file drop overlay.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add comments before uploading. Hold Shift to upload directly.'**
+  String get uploadDropDescription;
+
+  /// Helper text in the file drop overlay while Shift is held.
+  ///
+  /// In en, this message translates to:
+  /// **'Files will be sent immediately without preview.'**
+  String get uploadDropDirectDescription;
+
+  /// Helper text in the file drop overlay during slowmode.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add comments before uploading. Direct upload is disabled during slowmode.'**
+  String get uploadDropSlowmodeDescription;
+
+  /// Status line in the file drop overlay while Shift is held.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct upload active'**
+  String get uploadDropDirectActive;
+
+  /// Status line in the file drop overlay explaining Shift for direct upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for instant upload'**
+  String get uploadDropHoldHint;
+
+  /// User context menu item that opens the user's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get userMenuViewProfile;
+
+  /// User context menu item that inserts a mention of the user into the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get userMenuMention;
+
+  /// User context menu item that opens a direct message with the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get userMenuMessage;
+
+  /// User context menu item that starts a direct voice call with the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Start voice call'**
+  String get userMenuStartVoiceCall;
+
+  /// User context menu item that opens the user's profile with the note field focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get userMenuAddNote;
+
+  /// User context menu item that edits the nickname you gave a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Change friend nickname'**
+  String get userMenuChangeFriendNickname;
+
+  /// User context menu submenu listing communities you can send the user an invite to.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to community'**
+  String get userMenuInviteToCommunity;
+
+  /// User context menu item that sends a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get userMenuAddFriend;
+
+  /// Disabled user context menu item shown while your friend request is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent'**
+  String get userMenuFriendRequestSent;
+
+  /// User context menu item that accepts an incoming friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept friend request'**
+  String get userMenuAcceptFriendRequest;
+
+  /// User context menu item that ignores an incoming friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore friend request'**
+  String get userMenuIgnoreFriendRequest;
+
+  /// User context menu item that cancels your outgoing friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel friend request'**
+  String get userMenuCancelFriendRequest;
+
+  /// User context menu item that removes the user from your friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get userMenuRemoveFriend;
+
+  /// User context menu item that reports the message the menu was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get userMenuReportMessage;
+
+  /// User context menu item that reports the user's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Report profile'**
+  String get userMenuReportProfile;
+
+  /// User context menu item that blocks the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get userMenuBlock;
+
+  /// User context menu item that unblocks the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get userMenuUnblock;
+
+  /// Destructive user context menu item that removes the member from the current thread.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from thread'**
+  String get userMenuRemoveFromThread;
+
+  /// Developer mode user context menu item that shows the raw user record.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug user'**
+  String get userMenuDebugUser;
+
+  /// Developer mode user context menu item that shows the raw community member record.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug member'**
+  String get userMenuDebugMember;
+
+  /// User context menu item that copies the user's ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy user ID'**
+  String get userMenuCopyUserId;
+
+  /// Bold green prefix before the tip explaining Shift skips this confirmation. Includes the trailing colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro tip:'**
+  String get confirmShiftSkipTipLabel;
+
+  /// Tip shown in confirmation dialogs for actions that run immediately when Shift is held. {key} is the Shift key label.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} while choosing this action to skip this confirmation.'**
+  String confirmShiftSkipTipBody(String key);
+
+  /// Name of the Shift key, used in the skip-confirmation tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get confirmShiftKeyLabel;
+
+  /// Role context menu item that copies the role's ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy role ID'**
+  String get roleMenuCopyId;
+
+  /// Role context menu item in community role settings that creates a copy of the role.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate role'**
+  String get roleMenuDuplicate;
+
+  /// Name given to a duplicated role. {name} is the original role name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String roleDuplicateName(String name);
+
+  /// Accessibility label for the profile popout note button when a note already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get userProfileEditNoteLabel;
+
+  /// Warning shown on a profile when the user has limited what non-friends can see.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has limited their profile. Some details are hidden from people who aren\'t their friends.'**
+  String get userProfileLimitedNotice;
+
+  /// Label on the profile voice activity card when the user is in a voice channel or call.
+  ///
+  /// In en, this message translates to:
+  /// **'In voice'**
+  String get userProfileVoiceInVoice;
+
+  /// Label on the profile voice activity card when the user is sharing their screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get userProfileVoiceStreaming;
+
+  /// Button on the profile voice activity card that joins the user's voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Join voice'**
+  String get userProfileVoiceJoin;
+
+  /// Button on the profile voice activity card when you are already in that voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open voice'**
+  String get userProfileVoiceOpen;
+
+  /// Channel label on the profile voice activity card for a direct or group call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get userProfileVoiceActivityCall;
+
+  /// Line under the profile voice activity card when the user is in more calls.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{And 1 other call} other{And {count} other calls}}'**
+  String userProfileVoiceOtherCalls(int count);
+
+  /// Context menu item on a profile avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy avatar URL'**
+  String get userProfileCopyAvatarUrl;
+
+  /// Context menu item on a profile avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open avatar in browser'**
+  String get userProfileOpenAvatar;
+
+  /// Context menu item on a profile avatar that runs a reverse image search.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse search avatar'**
+  String get userProfileReverseSearchAvatar;
+
+  /// Context menu item on a profile banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy banner URL'**
+  String get userProfileCopyBannerUrl;
+
+  /// Context menu item on a profile banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Open banner in browser'**
+  String get userProfileOpenBanner;
+
+  /// Context menu item on a profile banner that runs a reverse image search.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse search banner'**
+  String get userProfileReverseSearchBanner;
+
+  /// Tab in the full profile modal with the user's bio, roles and note.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get userProfileTabOverview;
+
+  /// Tab in the full profile modal listing group DMs you share.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual groups ({count})'**
+  String userProfileTabMutualGroups(int count);
+
+  /// Tab in the full profile modal listing both the group DMs and the communities you share. "Places" means shared communities and groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual places ({count})'**
+  String userProfileTabMutualPlaces(int count);
+
+  /// Subtitle under a mutual group DM in the full profile modal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String userProfileGroupMemberCount(int count);
+
+  /// Shown in the stream preview on the profile voice activity card before a preview image is available.
+  ///
+  /// In en, this message translates to:
+  /// **'No preview yet'**
+  String get userProfileVoiceNoPreview;
+
+  /// Label on the profile stream preview when you are already watching this stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get userProfileVoiceWatching;
+
+  /// Tooltip on the disabled join button of the profile voice activity card.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this voice channel'**
+  String get userProfileVoiceCannotJoin;
+
+  /// Placeholder in the note field of the full profile modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to add a note'**
+  String get userProfileNotePlaceholder;
+
+  /// Title of the list of group DMs and communities you share with a user. "Places" means shared communities and groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual places'**
+  String get userProfileMutualPlacesTitle;
+
+  /// Title of the list of group DMs you share with a user.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual groups'**
+  String get userProfileMutualGroupsTitle;
+
+  /// Screen-reader title of the keyboard shortcuts cheatsheet modal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keybinds'**
+  String get keybindCheatsheetTitle;
+
+  /// Section heading for shortcuts that switch between signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get keybindSectionAccounts;
+
+  /// Keybind action that joins the voice channel you are viewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch voice channel'**
+  String get keybindActionSwitchVoiceChannel;
+
+  /// Keybind action that opens or closes the desktop downloads panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle the downloads panel'**
+  String get keybindActionToggleDownloads;
+
+  /// Keybind action that opens the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Open account switcher'**
+  String get keybindActionOpenAccountSwitcher;
+
+  /// Keybind action that switches to the next signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to next account'**
+  String get keybindActionSwitchAccountNext;
+
+  /// Keybind action that switches to the previous signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to previous account'**
+  String get keybindActionSwitchAccountPrevious;
+
+  /// Keybind action that switches to the account you used most recently.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to last account'**
+  String get keybindActionSwitchAccountRecent;
+
+  /// Keybind action that switches to another signed-in account and opens its newest mention.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to newest mention on another account'**
+  String get keybindActionJumpOtherAccountMention;
+
+  /// Keybind action that opens the quick switcher limited to your other signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search other accounts'**
+  String get keybindActionSearchOtherAccounts;
+
+  /// Keybind action that switches to the signed-in account at a numbered position.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to account {slot}'**
+  String keybindActionSwitchAccountSlot(int slot);
+
+  /// Toast shown when the jump to mention shortcut finds no mention on any other signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'No new mentions on your other accounts.'**
+  String get keybindsNoOtherAccountMentions;
+
+  /// Quick switcher section heading for your other signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Other accounts'**
+  String get quickSwitcherSectionOtherAccounts;
+
+  /// Quick switcher heading shown while the query starts with @ outside a community, or with @@.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching all users'**
+  String get quickSwitcherSearchingAllUsers;
+
+  /// Quick switcher heading shown while the query starts with @ inside a community.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching users in {communityName}'**
+  String quickSwitcherSearchingCommunityUsers(String communityName);
+
+  /// Quick switcher row title for another signed-in account when accounts span several instances.
+  ///
+  /// In en, this message translates to:
+  /// **'{accountName} on {host}'**
+  String quickSwitcherAccountOnHost(String accountName, String host);
+
+  /// Quick switcher row subtitle for another account whose session expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired'**
+  String get quickSwitcherAccountSessionExpired;
+
+  /// Accessibility label for the options button on a built-in keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'More keybind options'**
+  String get keybindsMoreOptions;
+
+  /// Accessibility label for the options button on a custom keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom keybind options'**
+  String get keybindsCustomOptions;
+
+  /// Menu item that adds a custom keybind for a built-in action.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom keybind'**
+  String get keybindsSetCustom;
+
+  /// Menu item that adds a custom keybind for one action of a merged row.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom keybind for \"{label}\"'**
+  String keybindsSetCustomFor(String label);
+
+  /// Menu item that turns off one built-in keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable built-in keybind'**
+  String get keybindsDisableBuiltin;
+
+  /// Menu item that turns a disabled built-in keybind back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enable built-in keybind'**
+  String get keybindsReEnableBuiltin;
+
+  /// Menu item that removes custom keybinds for an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to built-in'**
+  String get keybindsResetToBuiltin;
+
+  /// Menu item that removes custom keybinds for one action of a merged row.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset \"{label}\" to built-in'**
+  String keybindsResetActionToBuiltin(String label);
+
+  /// Menu item that adds one more custom keybind for an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another custom keybind'**
+  String get keybindsAddAnotherCustom;
+
+  /// Checkbox menu item. When on, the keybind works even when Fluxer is not focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Global keybind'**
+  String get keybindsGlobalKeybind;
+
+  /// Menu item that deletes a custom keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete keybind'**
+  String get keybindsDeleteKeybind;
+
+  /// Button that removes every custom keybind and re-enables all built-in keybinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get keybindsResetToDefaults;
+
+  /// Title of the confirmation for resetting keybinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all keybinds?'**
+  String get keybindsResetAllTitle;
+
+  /// Description of the confirmation for resetting keybinds.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.'**
+  String get keybindsResetAllDescription;
+
+  /// Warning under a custom keybind that uses the same keys as another one.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts with {label}'**
+  String keybindsConflictsWith(String label);
+
+  /// Name used in a conflict warning when the other keybind has no action.
+  ///
+  /// In en, this message translates to:
+  /// **'(unassigned)'**
+  String get keybindsUnassignedAction;
+
+  /// Empty state of the custom keybinds list.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom keybinds yet.'**
+  String get keybindsNoCustomYet;
+
+  /// Empty state of the custom keybinds list when the search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom keybinds match that search.'**
+  String get keybindsNoCustomMatch;
+
+  /// Empty state of the built-in keybinds list when the search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'No keybinds match that search.'**
+  String get keybindsNoDefaultsMatch;
+
+  /// Status next to a built-in keybind that a custom keybind replaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Overridden'**
+  String get keybindsChipOverridden;
+
+  /// Status next to a built-in keybind the user turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get keybindsChipDisabled;
+
+  /// Shown instead of keys for a built-in action with no default keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get keybindsChipUnassigned;
+
+  /// Helper text under the custom keybinds title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keybinds are paused while recording.'**
+  String get keybindsPausedWhileRecording;
+
+  /// Accessibility label for the button that removes the keys from a custom keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear keybind'**
+  String get keybindRecorderClear;
+
+  /// Hint under a custom keybind row that has no action yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an action.'**
+  String get keybindsChooseActionHint;
+
+  /// Hint under the account switcher heading. Pressing a number key from 1 to 9 switches to the account in that position.
+  ///
+  /// In en, this message translates to:
+  /// **'Press 1 to 9 to switch directly.'**
+  String get accountSwitcherSlotHint;
+
+  /// Hint under the account switcher heading, followed by the keyboard shortcut that opens the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this anytime with'**
+  String get accountSwitcherOpenHint;
+
+  /// Hint under the account switcher heading while manage mode is on. The order of accounts also sets which number key switches to each one.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account to manage it, or drag accounts to reorder them.'**
+  String get accountSwitcherManageHint;
+
+  /// Button that leaves manage mode in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get accountSwitcherDone;
+
+  /// Screen reader status for the account in use, read out on its tile in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Current account'**
+  String get accountSwitcherCurrentAccount;
+
+  /// Screen reader hint on an account tile in the account switcher. Pressing that number key switches to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Press {slot}'**
+  String accountSwitcherSlotPosition(int slot);
+
+  /// Menu item for one account in the account switcher. It moves the account one place to the left, which also changes its number key.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get accountSwitcherMoveLeft;
+
+  /// Menu item for one account in the account switcher. It moves the account one place to the right, which also changes its number key.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get accountSwitcherMoveRight;
+
+  /// Screen reader announcement after an account is moved in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {displayName} to position {position} of {count}'**
+  String accountSwitcherMoved(String displayName, int position, int count);
+
+  /// Placeholder and accessible label of the search field above the account grid in the account switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Search accounts'**
+  String get accountSwitcherSearch;
+
+  /// Shown in the account switcher when the account search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts match \"{query}\".'**
+  String accountSwitcherNoMatches(String query);
+
+  /// Mic button tooltip in the user area when push-to-talk is active. {pushToTalkHint} is the configured key combo.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk is on. Hold {pushToTalkHint} to speak.'**
+  String userAreaPushToTalkOn(String pushToTalkHint);
+
+  /// Mic button tooltip in the user area when push-to-talk is on but the key has no displayable name.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk is on. Hold your push-to-talk key to speak.'**
+  String get userAreaPushToTalkOnNoKey;
+
+  /// Mic tooltip when a community moderator has muted you.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by moderators'**
+  String get voiceMutedByModerators;
+
+  /// Label shown when a community moderator has deafened you.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened by moderators'**
+  String get voiceDeafenedByModerators;
+
+  /// Mic tooltip when you lack permission to speak in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t speak in this channel'**
+  String get voiceNoSpeakPermission;
+
+  /// Voice settings menu submenu for the microphone processing profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Input profile'**
+  String get voiceMenuInputProfile;
+
+  /// Read-only microphone level meter in the voice settings menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level'**
+  String get voiceMenuInputLevel;
+
+  /// Menu item that opens video settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Video settings'**
+  String get voiceMenuVideoSettings;
+
+  /// Menu item and modal title for a local camera preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview camera'**
+  String get voiceMenuPreviewCamera;
+
+  /// Checkbox in the call options menu that shows or hides your own screen share tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my screen share'**
+  String get voiceMenuShowMyScreenShare;
+
+  /// Toast shown when changing a DM call's voice region fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the voice region.'**
+  String get voiceMenuVoiceRegionFailed;
+
+  /// Submenu that moves a voice participant to another voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get voiceMenuMoveTo;
+
+  /// Submenu that moves yourself to another voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to…'**
+  String get voiceMenuSwitchTo;
+
+  /// Checkbox in a participant's entrance sound submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute entrance sound'**
+  String get voiceMenuMuteEntranceSound;
+
+  /// Slider in a participant's entrance sound submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sound volume'**
+  String get voiceMenuEntranceSoundVolume;
+
+  /// Checkbox that stops showing a participant's camera on this device only.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable video locally'**
+  String get voiceMenuDisableVideoLocally;
+
+  /// Checkbox that shows participants without a camera in the call grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show non-video participants'**
+  String get voiceMenuShowNonVideoParticipants;
+
+  /// Submenu listing a participant's connected devices. {count} is the number of devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices ({count})'**
+  String voiceMenuDevices(int count);
+
+  /// Hint next to the device you are using in the devices submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get voiceMenuThisDevice;
+
+  /// Label for a voice connection from a desktop device.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get voiceMenuDesktopDevice;
+
+  /// Label for a voice connection from a mobile device.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get voiceMenuMobileDevice;
+
+  /// Checkbox that mutes one of your own voice devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute device'**
+  String get voiceMenuMuteDevice;
+
+  /// Checkbox that deafens one of your own voice devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafen device'**
+  String get voiceMenuDeafenDevice;
+
+  /// Menu item that turns off the camera on another of your devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off device camera'**
+  String get voiceMenuTurnOffDeviceCamera;
+
+  /// Menu item that stops the screen share on another of your devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off device stream'**
+  String get voiceMenuTurnOffDeviceStream;
+
+  /// Menu item that disconnects one voice device.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect device'**
+  String get voiceMenuDisconnectDevice;
+
+  /// Menu item that copies a voice connection ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy device ID'**
+  String get voiceMenuCopyDeviceId;
+
+  /// Menu item that shows a participant's other devices as separate tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Expand 1 other device} other{Expand {count} other devices}}'**
+  String voiceMenuExpandDevices(int count);
+
+  /// Menu item that merges a participant's device tiles back into one.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse devices'**
+  String get voiceMenuCollapseDevices;
+
+  /// Tip under the stream preview card in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click someone to watch their stream.'**
+  String get voiceStreamDoubleClickTip;
+
+  /// Label for the picture-in-picture resize grip.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize picture-in-picture'**
+  String get voicePipResize;
+
+  /// Context menu item on the picture-in-picture window.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable screen share picture-in-picture popouts'**
+  String get voicePipDisableScreenSharePopouts;
+
+  /// Confirmation title before disabling screen share picture-in-picture popouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable screen share picture-in-picture popouts?'**
+  String get voicePipDisableScreenSharePopoutsTitle;
+
+  /// Confirmation body. {settingsPath} is the settings page name.
+  ///
+  /// In en, this message translates to:
+  /// **'This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in {settingsPath}.'**
+  String voicePipDisableScreenSharePopoutsDescription(String settingsPath);
+
+  /// Confirm button that disables screen share picture-in-picture popouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable popouts'**
+  String get voicePipDisableScreenSharePopoutsConfirm;
+
+  /// Checkbox in stream settings that includes system audio in your screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share audio'**
+  String get voiceScreenShareShareAudio;
+
+  /// Status line in the screen share picker footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share previews are enabled.'**
+  String get voiceScreenSharePreviewsEnabled;
+
+  /// Status line in the screen share picker footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share previews are disabled.'**
+  String get voiceScreenSharePreviewsDisabled;
+
+  /// Footer action that disables screen share preview uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get voiceScreenSharePreviewsDisable;
+
+  /// Footer action that enables screen share preview uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get voiceScreenSharePreviewsEnable;
+
+  /// Label for the info button next to the screen share preview status.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about screen share previews'**
+  String get voiceScreenSharePreviewsLearnMore;
+
+  /// Title of the screen share previews info modal and toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share previews'**
+  String get voiceScreenSharePreviewsTitle;
+
+  /// Description for the screen share previews toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload preview frames for screen shares.'**
+  String get voiceScreenSharePreviewsToggleDescription;
+
+  /// Preview explanation in a community voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.'**
+  String voiceScreenSharePreviewsInfoGuild(String productName);
+
+  /// Preview explanation in a group DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so other people in this group DM can see a thumbnail before they watch.'**
+  String voiceScreenSharePreviewsInfoGroupDm(String productName);
+
+  /// Preview explanation in a DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.'**
+  String voiceScreenSharePreviewsInfoDm(String productName);
+
+  /// Preview privacy note in a community voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.'**
+  String voiceScreenSharePreviewsPrivacyGuild(String productName);
+
+  /// Preview privacy note in a group DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.'**
+  String voiceScreenSharePreviewsPrivacyGroupDm(String productName);
+
+  /// Preview privacy note in a DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. Disable previews if you do not want screen-share frames uploaded for thumbnails.'**
+  String voiceScreenSharePreviewsPrivacyDm(String productName);
+
+  /// Explains what happens after disabling screen share previews.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.'**
+  String get voiceScreenSharePreviewsDisableBody;
 }
 
 class _FluxerLocalizationsDelegate

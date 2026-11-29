@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_settings_confirm_sheet.dart';
@@ -144,6 +146,28 @@ Future<StartDirectVoiceCallResult> startDirectVoiceCall(
     notEligible: false,
     joinAttemptFailed: false,
   );
+}
+
+Future<void> startOutboundDmCall(
+  WidgetRef ref,
+  BuildContext context,
+  DmConversation dm, {
+  bool startWithVideo = false,
+}) async {
+  final String? selfId = ref.read(currentUserIdProvider);
+  final List<String> ringTargets = dm.remoteRecipientIds
+      .where((String id) => selfId == null || id != selfId)
+      .toList();
+  final StartDirectVoiceCallResult result = await startDirectVoiceCall(
+    ref,
+    context,
+    dm.id,
+    outboundRingRecipients: ringTargets.isEmpty ? null : ringTargets,
+    startWithVideo: startWithVideo,
+  );
+  if (context.mounted) {
+    await explainDirectCallFailure(context, result);
+  }
 }
 
 Future<void> explainDirectCallFailure(

@@ -316,8 +316,8 @@ class FluxerNetworkAvatarImage extends StatelessWidget {
       return animated ? AllowImageFrameAnimation(child: image) : image;
     }
 
-    final String? url = imageUrl;
     final String? fallbackUrl = fallbackImageUrl;
+    final String? url = imageUrl ?? fallbackUrl;
     final Widget image = url == null
         ? finalError()
         : networkImage(

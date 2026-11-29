@@ -118,6 +118,8 @@ const Set<String> kVoiceAccountSettingFields = <String>{
   'participantLocalMutes',
   'streamAudioVolumes',
   'streamAudioMuted',
+  'entranceSoundVolumes',
+  'entranceSoundMutes',
   'showVoiceConnectionAvatarStack',
   'showVoiceConnectionId',
   'showConnectionVolumeControls',
@@ -149,6 +151,8 @@ class VoiceSettingsState {
     this.participantLocalMutes = const <String, bool>{},
     this.streamAudioVolumes = const <String, int>{},
     this.streamAudioMuted = const <String, bool>{},
+    this.entranceSoundVolumes = const <String, int>{},
+    this.entranceSoundMutes = const <String, bool>{},
     this.showVoiceConnectionAvatarStack = true,
     this.showVoiceConnectionId = true,
     this.showConnectionVolumeControls = false,
@@ -161,6 +165,7 @@ class VoiceSettingsState {
     this.screenShareAv1OptIn = false,
     this.screenShareHevcOptIn = false,
     this.disableScreenSharePip = false,
+    this.shareScreenAudio = true,
   });
 
   final String inputDeviceId;
@@ -186,6 +191,8 @@ class VoiceSettingsState {
   final Map<String, bool> participantLocalMutes;
   final Map<String, int> streamAudioVolumes;
   final Map<String, bool> streamAudioMuted;
+  final Map<String, int> entranceSoundVolumes;
+  final Map<String, bool> entranceSoundMutes;
   final bool showVoiceConnectionAvatarStack;
   final bool showVoiceConnectionId;
   final bool showConnectionVolumeControls;
@@ -198,6 +205,7 @@ class VoiceSettingsState {
   final bool screenShareAv1OptIn;
   final bool screenShareHevcOptIn;
   final bool disableScreenSharePip;
+  final bool shareScreenAudio;
 
   bool get shouldMirrorOwnCamera =>
       mirrorCamera && cameraFacing == VoiceCameraFacing.front;
@@ -228,6 +236,8 @@ class VoiceSettingsState {
     Map<String, bool>? participantLocalMutes,
     Map<String, int>? streamAudioVolumes,
     Map<String, bool>? streamAudioMuted,
+    Map<String, int>? entranceSoundVolumes,
+    Map<String, bool>? entranceSoundMutes,
     bool? showVoiceConnectionAvatarStack,
     bool? showVoiceConnectionId,
     bool? showConnectionVolumeControls,
@@ -240,6 +250,7 @@ class VoiceSettingsState {
     bool? screenShareAv1OptIn,
     bool? screenShareHevcOptIn,
     bool? disableScreenSharePip,
+    bool? shareScreenAudio,
   }) {
     return VoiceSettingsState(
       inputDeviceId: inputDeviceId ?? this.inputDeviceId,
@@ -274,6 +285,8 @@ class VoiceSettingsState {
           participantLocalMutes ?? this.participantLocalMutes,
       streamAudioVolumes: streamAudioVolumes ?? this.streamAudioVolumes,
       streamAudioMuted: streamAudioMuted ?? this.streamAudioMuted,
+      entranceSoundVolumes: entranceSoundVolumes ?? this.entranceSoundVolumes,
+      entranceSoundMutes: entranceSoundMutes ?? this.entranceSoundMutes,
       showVoiceConnectionAvatarStack:
           showVoiceConnectionAvatarStack ?? this.showVoiceConnectionAvatarStack,
       showVoiceConnectionId:
@@ -295,6 +308,7 @@ class VoiceSettingsState {
       screenShareHevcOptIn: screenShareHevcOptIn ?? this.screenShareHevcOptIn,
       disableScreenSharePip:
           disableScreenSharePip ?? this.disableScreenSharePip,
+      shareScreenAudio: shareScreenAudio ?? this.shareScreenAudio,
     );
   }
 
@@ -321,6 +335,8 @@ class VoiceSettingsState {
       'participantLocalMutes': participantLocalMutes,
       'streamAudioVolumes': streamAudioVolumes,
       'streamAudioMuted': streamAudioMuted,
+      'entranceSoundVolumes': entranceSoundVolumes,
+      'entranceSoundMutes': entranceSoundMutes,
       'showVoiceConnectionAvatarStack': showVoiceConnectionAvatarStack,
       'showVoiceConnectionId': showVoiceConnectionId,
       'showConnectionVolumeControls': showConnectionVolumeControls,
@@ -334,6 +350,7 @@ class VoiceSettingsState {
       'screenShareAv1OptIn': screenShareAv1OptIn,
       'screenShareHevcOptIn': screenShareHevcOptIn,
       'disableScreenSharePip': disableScreenSharePip,
+      'shareScreenAudio': shareScreenAudio,
     };
   }
 
@@ -389,6 +406,10 @@ class VoiceSettingsState {
       ),
       streamAudioVolumes: _parseParticipantVolumes(json['streamAudioVolumes']),
       streamAudioMuted: _parseStreamAudioMuted(json['streamAudioMuted']),
+      entranceSoundVolumes: _parseParticipantVolumes(
+        json['entranceSoundVolumes'],
+      ),
+      entranceSoundMutes: _parseStreamAudioMuted(json['entranceSoundMutes']),
       showVoiceConnectionAvatarStack:
           json['showVoiceConnectionAvatarStack'] as bool? ?? true,
       showVoiceConnectionId: json['showVoiceConnectionId'] as bool? ?? true,
@@ -410,6 +431,7 @@ class VoiceSettingsState {
       screenShareAv1OptIn: json['screenShareAv1OptIn'] as bool? ?? false,
       screenShareHevcOptIn: json['screenShareHevcOptIn'] as bool? ?? false,
       disableScreenSharePip: json['disableScreenSharePip'] as bool? ?? false,
+      shareScreenAudio: json['shareScreenAudio'] as bool? ?? true,
     );
   }
 }

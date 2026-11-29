@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_m
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/emoji/presentation/sheets/emoji_info_bottom_sheet.dart';
+import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
@@ -23,6 +24,7 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/markdown/ansi_palette_from_context.dart';
+import 'package:fluxer_app/shared/markdown/link_destination/link_destination_tooltip.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
@@ -158,6 +160,16 @@ Widget? _fluxerLinkWidgetBuilder(
     return null;
   }
   return ChannelJumpLinkMention(link: link, baseStyle: style);
+}
+
+Future<void> _fluxerOnMiddleClickLink(BuildContext context, String href) async {
+  if (parseFluxerAppLinkUri(href) != null ||
+      isInviteLink(href) ||
+      parseGiftLinkCode(href) != null ||
+      parseChannelJumpLink(href.trim()) != null) {
+    return;
+  }
+  await handleExternalLinkTap(context, href);
 }
 
 Future<void> _fluxerOnTapLink(BuildContext context, String href) async {
@@ -311,6 +323,8 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     guildNavigationMentionBuilder: _fluxerGuildNavigationMentionBuilder,
     linkWidgetBuilder: _fluxerLinkWidgetBuilder,
     onTapLink: _fluxerOnTapLink,
+    onMiddleClickLink: _fluxerOnMiddleClickLink,
+    onMaskedLinkHover: handleMaskedLinkHover,
     spoilersInitiallyRevealed: revealSpoilers,
     spoilerSyncController: spoilerSyncController,
     spoilerSyncKeyNormalizer: normalizeSpoilerUrl,

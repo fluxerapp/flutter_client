@@ -48,6 +48,18 @@ final Map<LogicalKeyboardKey, String> _kLogicalKeyNames =
       LogicalKeyboardKey.f22: 'F22',
       LogicalKeyboardKey.f23: 'F23',
       LogicalKeyboardKey.f24: 'F24',
+      LogicalKeyboardKey.shift: 'Shift',
+      LogicalKeyboardKey.shiftLeft: 'Shift',
+      LogicalKeyboardKey.shiftRight: 'Shift',
+      LogicalKeyboardKey.control: 'Control',
+      LogicalKeyboardKey.controlLeft: 'Control',
+      LogicalKeyboardKey.controlRight: 'Control',
+      LogicalKeyboardKey.alt: 'Alt',
+      LogicalKeyboardKey.altLeft: 'Alt',
+      LogicalKeyboardKey.altRight: 'Alt',
+      LogicalKeyboardKey.meta: 'Meta',
+      LogicalKeyboardKey.metaLeft: 'Meta',
+      LogicalKeyboardKey.metaRight: 'Meta',
     };
 
 final Map<PhysicalKeyboardKey, String> _kPhysicalKeyCodes =
@@ -101,6 +113,14 @@ final Map<PhysicalKeyboardKey, String> _kPhysicalKeyCodes =
       PhysicalKeyboardKey.f10: 'F10',
       PhysicalKeyboardKey.f11: 'F11',
       PhysicalKeyboardKey.f12: 'F12',
+      PhysicalKeyboardKey.shiftLeft: 'ShiftLeft',
+      PhysicalKeyboardKey.shiftRight: 'ShiftRight',
+      PhysicalKeyboardKey.controlLeft: 'ControlLeft',
+      PhysicalKeyboardKey.controlRight: 'ControlRight',
+      PhysicalKeyboardKey.altLeft: 'AltLeft',
+      PhysicalKeyboardKey.altRight: 'AltRight',
+      PhysicalKeyboardKey.metaLeft: 'MetaLeft',
+      PhysicalKeyboardKey.metaRight: 'MetaRight',
     };
 
 const List<PhysicalKeyboardKey> _letterKeys = <PhysicalKeyboardKey>[

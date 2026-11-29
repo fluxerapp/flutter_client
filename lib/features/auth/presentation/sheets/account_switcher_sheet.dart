@@ -3,20 +3,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
-import 'package:fluxer_app/features/auth/presentation/add_account_screen.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_row.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/instance_domain_icon.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/auth/utils/account_management_actions.dart';
+import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
-import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_open_surface.dart';
 import 'package:fluxer_app/features/ui/selected_check/fluxer_selected_check.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
-import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
-import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -24,20 +22,30 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 class AccountSwitcherSheet {
   AccountSwitcherSheet._();
 
-  static Future<void> show(BuildContext context) async {
-    await FluxerBottomSheet.show<void>(
-      context,
-      title: FluxerLocalizations.of(context).profileTabMenuSwitchAccounts,
-      variant: FluxerBottomSheetVariant.menu,
-      useRootNavigator: true,
-      desktop: const FluxerDesktopPresentation(
-        surface: FluxerDesktopSurface.modal,
+  static final FluxerOpenSurface _surface = FluxerOpenSurface();
+
+  static bool closeIfOpen() => _surface.closeIfOpen();
+
+  static Future<void> toggle(BuildContext context) =>
+      _surface.toggle(() => show(context));
+
+  static Future<void> show(BuildContext context) {
+    return _surface.present(
+      () => FluxerBottomSheet.show<void>(
+        context,
+        title: FluxerLocalizations.of(context).profileTabMenuSwitchAccounts,
+        variant: FluxerBottomSheetVariant.menu,
+        useRootNavigator: true,
+        desktop: const FluxerDesktopPresentation(
+          surface: FluxerDesktopSurface.modal,
+        ),
+        builder: (sheetContext, close) {
+          _surface.activeClose = close;
+          return FluxerBottomSheetContent(
+            child: AccountSwitcherSheetBody(onClose: close),
+          );
+        },
       ),
-      builder: (sheetContext, close) {
-        return FluxerBottomSheetContent(
-          child: AccountSwitcherSheetBody(onClose: close),
-        );
-      },
     );
   }
 }
@@ -47,76 +55,10 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
 
   final VoidCallback onClose;
 
-  Future<void> _confirmSignOut(
-    BuildContext context,
-    WidgetRef ref,
-    StoredAccount account, {
-    required bool isCurrent,
-  }) async {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    await FluxerConfirmModal.show(
-      context,
-      title: l10n.accountSignOutTitle(account.identifier),
-      description: l10n.accountRemoveDescription,
-      confirmLabel: l10n.signOut,
-      isDanger: true,
-      onConfirm: () {
-        final AccountManager manager = ref.read(
-          accountManagerProvider.notifier,
-        );
-        if (isCurrent) {
-          unawaited(manager.signOut(account.userId));
-        } else {
-          unawaited(manager.removeAccount(account.userId));
-        }
-      },
-    );
-  }
-
-  Future<void> _openAddAccount({StoredAccount? expiredAccount}) async {
-    final BuildContext? rootContext = rootNavigatorKey.currentContext;
-    if (rootContext == null || !rootContext.mounted) {
-      return;
-    }
-    await Navigator.of(rootContext, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => AddAccountScreen(expiredAccount: expiredAccount),
-      ),
-    );
-  }
-
-  Future<void> _handleSelectAccount(
-    WidgetRef ref,
-    StoredAccount account,
-    FluxerLocalizations l10n,
-  ) async {
-    final String? currentUserId = ref.read(currentUserIdProvider);
-    if (account.userId == currentUserId) {
-      onClose();
-      return;
-    }
+  void _handleSelectAccount(WidgetRef ref, StoredAccount account) {
+    final AccountSwitchActions actions = AccountSwitchActions(ref);
     onClose();
-    if (!account.isValid) {
-      await _openAddAccount(expiredAccount: account);
-      return;
-    }
-    try {
-      await ref
-          .read(accountManagerProvider.notifier)
-          .switchToAccount(account.userId, ignoreIfPending: true);
-    } on SessionExpiredFailure {
-      await _openAddAccount(expiredAccount: account);
-    } on Object catch (_) {
-      ref
-          .read(toastProvider.notifier)
-          .show(
-            FluxerToast(
-              message: l10n.accountSwitchFailed,
-              variant: FluxerToastVariant.danger,
-            ),
-          );
-    }
+    unawaited(actions.switchTo(account));
   }
 
   @override
@@ -136,7 +78,7 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
             _DesktopAccountMenuItem(
               account: account,
               isCurrent: account.userId == currentUserId,
-              onTap: () => unawaited(_handleSelectAccount(ref, account, l10n)),
+              onTap: () => _handleSelectAccount(ref, account),
             ),
           const SizedBox(height: 8),
           Container(height: 1, color: context.colors.backgroundModifierAccent),
@@ -164,10 +106,9 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
               _AccountSwitcherRow(
                 account: account,
                 isCurrent: account.userId == currentUserId,
-                onTap: () =>
-                    unawaited(_handleSelectAccount(ref, account, l10n)),
+                onTap: () => _handleSelectAccount(ref, account),
                 onSignOut: () => unawaited(
-                  _confirmSignOut(
+                  confirmAccountSignOut(
                     context,
                     ref,
                     account,
@@ -178,7 +119,7 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
             _AddAccountRow(
               onTap: () {
                 onClose();
-                unawaited(_openAddAccount());
+                unawaited(openAddAccountScreen());
               },
             ),
           ],
@@ -363,6 +304,7 @@ class _DesktopAccountMenuItem extends StatelessWidget {
           ? account.identifier
           : '${account.identifier}. $meta',
       excludeChildSemantics: true,
+      showFocusRing: false,
       builder: (BuildContext context, Set<WidgetState> states) {
         final bool highlighted =
             states.contains(WidgetState.hovered) ||

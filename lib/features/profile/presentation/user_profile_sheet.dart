@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/profile/presentation/user_profile_modal.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_popout_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_popout_frame.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_view.dart';
@@ -20,7 +21,7 @@ class FluxerUserProfileSheet {
     bool isWebhook = false,
     Message? message,
   }) {
-    if (!autoFocusNote && usesDesktopPointerUi(context)) {
+    if (usesDesktopPointerUi(context) && !autoFocusNote) {
       final BuildContext hostContext = Navigator.of(
         context,
         rootNavigator: true,
@@ -48,6 +49,17 @@ class FluxerUserProfileSheet {
                   showFull(hostContext, userId: userId, guildId: guildId),
                 );
               },
+              onOpenFullProfileNote: () {
+                close();
+                unawaited(
+                  showFull(
+                    hostContext,
+                    userId: userId,
+                    guildId: guildId,
+                    autoFocusNote: true,
+                  ),
+                );
+              },
             ),
       );
     }
@@ -69,6 +81,15 @@ class FluxerUserProfileSheet {
     bool isWebhook = false,
     Message? message,
   }) {
+    if (!isWebhook && usesDesktopPointerUi(context)) {
+      return showUserProfileModal(
+        context,
+        userId: userId,
+        guildId: guildId,
+        autoFocusNote: autoFocusNote,
+        message: message,
+      );
+    }
     return FluxerBottomSheet.showScrollable<void>(
       context,
       useRootNavigator: true,

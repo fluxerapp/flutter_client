@@ -69,9 +69,11 @@ class AuthSessionDao extends DatabaseAccessor<FluxerDatabase>
     required String? discriminator,
     required String? avatar,
     required String? email,
+    required String? globalName,
   }) => (update(authSessions)..where((t) => t.userId.equals(userId))).write(
     AuthSessionsCompanion(
       username: Value(username),
+      globalName: Value(globalName),
       discriminator: Value(discriminator),
       avatar: Value(avatar),
       email: Value(email),

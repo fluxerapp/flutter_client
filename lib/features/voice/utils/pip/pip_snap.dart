@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
+import 'package:fluxer_app/features/voice/domain/pip_resize_edge.dart';
 
 enum VoicePipCorner { topLeft, topRight, bottomLeft, bottomRight }
 
@@ -150,15 +151,81 @@ const double kVoicePipDesktopDefaultWidth = 320;
 const double kVoicePipDesktopMinWidth = 240;
 const double kVoicePipDesktopRadius = 12;
 
-Size voicePipDesktopCardSize(Size viewport) {
-  final double maxWidth =
-      math.min(viewport.width, viewport.height * 16 / 9) * 0.7;
-  final double width = math.max(
-    kVoicePipDesktopMinWidth,
-    math.min(kVoicePipDesktopDefaultWidth, maxWidth),
+const double kVoicePipDesktopAspectRatio = 16 / 9;
+const double kVoicePipDesktopKeyboardStep = 16;
+const double kVoicePipDesktopKeyboardLargeStep = 64;
+
+double voicePipDesktopMaxWidth(Size viewport) =>
+    math.min(viewport.width, viewport.height * kVoicePipDesktopAspectRatio) *
+    0.7;
+
+double voicePipDesktopClampWidth(double width, Size viewport) => math.max(
+  kVoicePipDesktopMinWidth,
+  math.min(width, voicePipDesktopMaxWidth(viewport)),
+);
+
+Size voicePipDesktopCardSize(Size viewport, {double? width}) {
+  final double resolved = voicePipDesktopClampWidth(
+    width ?? kVoicePipDesktopDefaultWidth,
+    viewport,
   );
-  return Size(width, width * 9 / 16);
+  return Size(resolved, resolved / kVoicePipDesktopAspectRatio);
 }
+
+({double width, Offset origin}) voicePipDesktopResize({
+  required VoicePipResizeEdge edge,
+  required double startWidth,
+  required Offset startOrigin,
+  required Offset delta,
+  required Size viewport,
+}) {
+  final double horizontal = edge.touchesRight
+      ? delta.dx
+      : edge.touchesLeft
+      ? -delta.dx
+      : 0;
+  final double vertical = edge.touchesBottom
+      ? delta.dy * kVoicePipDesktopAspectRatio
+      : edge.touchesTop
+      ? -delta.dy * kVoicePipDesktopAspectRatio
+      : 0;
+  final double raw = switch (edge) {
+    VoicePipResizeEdge.top || VoicePipResizeEdge.bottom => vertical,
+    VoicePipResizeEdge.left || VoicePipResizeEdge.right => horizontal,
+    _ => horizontal + vertical,
+  };
+  final double width = voicePipDesktopClampWidth(startWidth + raw, viewport);
+  final double widthDelta = width - startWidth;
+  final double heightDelta = widthDelta / kVoicePipDesktopAspectRatio;
+  return (
+    width: width,
+    origin: Offset(
+      startOrigin.dx - (edge.touchesLeft ? widthDelta : 0),
+      startOrigin.dy - (edge.touchesTop ? heightDelta : 0),
+    ),
+  );
+}
+
+VoicePipCorner voicePipNearestCorner({
+  required Offset origin,
+  required Size cardSize,
+  required Rect safeRect,
+}) {
+  final Offset center = origin + cardSize.center(Offset.zero);
+  final bool right = center.dx > safeRect.center.dx;
+  final bool bottom = center.dy > safeRect.center.dy;
+  return bottom
+      ? (right ? VoicePipCorner.bottomRight : VoicePipCorner.bottomLeft)
+      : (right ? VoicePipCorner.topRight : VoicePipCorner.topLeft);
+}
+
+VoicePipCorner voicePipOppositeCorner(VoicePipCorner corner) =>
+    switch (corner) {
+      VoicePipCorner.topLeft => VoicePipCorner.bottomRight,
+      VoicePipCorner.topRight => VoicePipCorner.bottomLeft,
+      VoicePipCorner.bottomLeft => VoicePipCorner.topRight,
+      VoicePipCorner.bottomRight => VoicePipCorner.topLeft,
+    };
 
 Offset voicePipSnapToNearestCorner({
   required Offset origin,

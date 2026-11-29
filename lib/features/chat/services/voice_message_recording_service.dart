@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_result.dart';
@@ -50,6 +51,8 @@ class VoiceMessageRecordingService {
   String? _pcmTempPath;
   int _pcmRingWriteBytes = 0;
   int _pcmTotalBytes = 0;
+  int _pcmChannels = 1;
+  int _pcmSampleRate = kVoiceMessageRecordingSampleRate;
   DateTime? _startedAt;
   bool _pcmWindowSnapshotDirty = true;
 
@@ -64,8 +67,8 @@ class VoiceMessageRecordingService {
       return 0;
     }
     if (_captureMode == VoiceMessageCaptureMode.pcmStream) {
-      final int sampleCount = _pcmTotalBytes ~/ 2;
-      return sampleCount * 1000 ~/ kVoiceMessageRecordingSampleRate;
+      final int frameCount = _pcmTotalBytes ~/ (2 * _pcmChannels);
+      return frameCount * 1000 ~/ _pcmSampleRate;
     }
     return DateTime.now().difference(_startedAt!).inMilliseconds;
   }
@@ -135,6 +138,9 @@ class VoiceMessageRecordingService {
       pcmFile.deleteSync();
     }
     _pcmSink = pcmFile.openWrite();
+    _pcmChannels = 1;
+    _pcmSampleRate = kVoiceMessageRecordingSampleRate;
+    await _recorder.setOnConfigChanged(_onRecorderConfigChanged);
     final Stream<Uint8List> stream = await _recorder.startStream(
       const RecordConfig(encoder: AudioEncoder.pcm16bits, numChannels: 1),
     );
@@ -162,6 +168,20 @@ class VoiceMessageRecordingService {
           const Duration(milliseconds: kVoiceMessageLiveAnalyserIntervalMs),
         )
         .listen(_onAmplitudeSample);
+  }
+
+  void _onRecorderConfigChanged(RecordConfig config) {
+    if (_captureMode != VoiceMessageCaptureMode.pcmStream) {
+      return;
+    }
+    _pcmChannels = config.numChannels > 0 ? config.numChannels : 1;
+    _pcmSampleRate = config.sampleRate > 0
+        ? config.sampleRate
+        : kVoiceMessageRecordingSampleRate;
+    talker.info(
+      '[VoiceMessageRecording] Recorder negotiated '
+      '$_pcmChannels ch @ $_pcmSampleRate Hz',
+    );
   }
 
   void _onPcmChunk(Uint8List chunk) {
@@ -226,23 +246,25 @@ class VoiceMessageRecordingService {
       await _deleteTempFiles();
       return null;
     }
-    final VoiceMessagePcmSlice? pcm = await _resolvePcmAfterStop(
+    final String? sourcePath = _resolveSourcePathAfterStop(
       wavPath: wavPath ?? outputPath,
     );
     _wavOutputPath = null;
-    if (pcm == null) {
+    if (sourcePath == null) {
       await _deleteTempFiles();
       return null;
     }
-    if (_captureMode == VoiceMessageCaptureMode.pcmStream) {
-      final Uint8List wavBytes = encodePcmSliceToWav(
-        samples: pcm.samples,
-        sampleRate: pcm.sampleRate,
-      );
-      await File(outputPath).writeAsBytes(wavBytes, flush: true);
-    }
+    final VoiceWaveformResult? waveform = await _processRecordingInBackground(
+      sourcePath: sourcePath,
+      outputPath: outputPath,
+      isPcmStream: _captureMode == VoiceMessageCaptureMode.pcmStream,
+      pcmChannels: _pcmChannels,
+      pcmSampleRate: _pcmSampleRate,
+    );
     await _deleteTempFiles();
-    final VoiceWaveformResult waveform = computeVoiceWaveformFromPcm(pcm);
+    if (waveform == null) {
+      return null;
+    }
     return VoiceMessagePreparedRecording(
       filePath: outputPath,
       duration: waveform.duration,
@@ -250,19 +272,15 @@ class VoiceMessageRecordingService {
     );
   }
 
-  Future<VoiceMessagePcmSlice?> _resolvePcmAfterStop({
-    required String wavPath,
-  }) async {
+  String? _resolveSourcePathAfterStop({required String wavPath}) {
     if (_captureMode == VoiceMessageCaptureMode.fileWithAmplitude) {
-      final File file = File(wavPath);
-      if (!file.existsSync()) {
+      if (!File(wavPath).existsSync()) {
         talker.error(
           '[VoiceMessageRecording] WAV missing after file capture: $wavPath',
         );
         return null;
       }
-      final Uint8List bytes = await file.readAsBytes();
-      return decodeWavMonoPcm(bytes);
+      return wavPath;
     }
     final String? pcmPath = _pcmTempPath;
     if (pcmPath == null) {
@@ -274,12 +292,58 @@ class VoiceMessageRecordingService {
       talker.error('[VoiceMessageRecording] PCM temp file missing: $pcmPath');
       return null;
     }
-    final Uint8List pcmBytes = await pcmFile.readAsBytes();
-    if (pcmBytes.isEmpty) {
+    if (pcmFile.lengthSync() < 2) {
       talker.error('[VoiceMessageRecording] stop() with no PCM data captured');
       return null;
     }
-    return _pcmBytesToSlice(pcmBytes);
+    return pcmPath;
+  }
+
+  static Future<VoiceWaveformResult?> _processRecordingInBackground({
+    required String sourcePath,
+    required String outputPath,
+    required bool isPcmStream,
+    required int pcmChannels,
+    required int pcmSampleRate,
+  }) {
+    return Isolate.run<VoiceWaveformResult?>(
+      () => processRecordingFile(
+        sourcePath: sourcePath,
+        outputPath: outputPath,
+        isPcmStream: isPcmStream,
+        pcmChannels: pcmChannels,
+        pcmSampleRate: pcmSampleRate,
+      ),
+    );
+  }
+
+  @visibleForTesting
+  static VoiceWaveformResult? processRecordingFile({
+    required String sourcePath,
+    required String outputPath,
+    required bool isPcmStream,
+    int pcmChannels = 1,
+    int pcmSampleRate = kVoiceMessageRecordingSampleRate,
+  }) {
+    final Uint8List bytes = File(sourcePath).readAsBytesSync();
+    if (!isPcmStream) {
+      final VoiceMessagePcmSlice? pcm = decodeWavMonoPcm(bytes);
+      return pcm == null ? null : computeVoiceWaveformFromPcm(pcm);
+    }
+    final VoiceMessagePcmSlice? pcm = pcmBytesToSlice(
+      bytes,
+      channels: pcmChannels,
+      sampleRate: pcmSampleRate,
+    );
+    if (pcm == null) {
+      return null;
+    }
+    final Uint8List wavBytes = encodePcmSliceToWav(
+      samples: pcm.samples,
+      sampleRate: pcm.sampleRate,
+    );
+    File(outputPath).writeAsBytesSync(wavBytes, flush: true);
+    return computeVoiceWaveformFromPcm(pcm);
   }
 
   Future<void> discard() async {
@@ -346,21 +410,33 @@ class VoiceMessageRecordingService {
     }
   }
 
-  VoiceMessagePcmSlice? _pcmBytesToSlice(Uint8List pcmBytes) {
-    final int sampleCount = pcmBytes.length ~/ 2;
-    if (sampleCount == 0) {
+  @visibleForTesting
+  static VoiceMessagePcmSlice? pcmBytesToSlice(
+    Uint8List pcmBytes, {
+    int channels = 1,
+    int sampleRate = kVoiceMessageRecordingSampleRate,
+  }) {
+    final int frameCount = pcmBytes.length ~/ (2 * channels);
+    if (frameCount == 0) {
       return null;
     }
-    final Float32List samples = Float32List(sampleCount);
+    final Float32List samples = Float32List(frameCount);
     final ByteData data = ByteData.sublistView(pcmBytes);
-    for (int i = 0; i < sampleCount; i++) {
-      final int intSample = data.getInt16(i * 2, Endian.little);
-      samples[i] = intSample < 0 ? intSample / 0x8000 : intSample / 0x7fff;
+    for (int frame = 0; frame < frameCount; frame++) {
+      double sum = 0;
+      for (int c = 0; c < channels; c++) {
+        final int intSample = data.getInt16(
+          (frame * channels + c) * 2,
+          Endian.little,
+        );
+        sum += intSample < 0 ? intSample / 0x8000 : intSample / 0x7fff;
+      }
+      samples[frame] = sum / channels;
     }
     return VoiceMessagePcmSlice(
       samples: samples,
-      sampleRate: kVoiceMessageRecordingSampleRate,
-      durationSeconds: sampleCount / kVoiceMessageRecordingSampleRate,
+      sampleRate: sampleRate,
+      durationSeconds: frameCount / sampleRate,
     );
   }
 

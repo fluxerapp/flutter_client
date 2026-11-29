@@ -1,13 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
-import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 typedef VoiceHudMenuBuilder = Widget Function(VoidCallback close);
 
@@ -15,6 +10,7 @@ Future<void> showVoiceHudMenu(
   BuildContext anchor,
   WidgetRef ref, {
   required VoiceHudMenuBuilder builder,
+  FluxerDesktopPlacement placement = FluxerDesktopPlacement.aboveStart,
 }) async {
   final RenderObject? renderObject = anchor.findRenderObject();
   if (renderObject is! RenderBox || !renderObject.hasSize) {
@@ -29,7 +25,7 @@ Future<void> showVoiceHudMenu(
       anchor,
       position: anchorRect.topLeft,
       anchorRect: anchorRect,
-      placement: FluxerDesktopPlacement.aboveStart,
+      placement: placement,
       builder: (BuildContext menuContext, VoidCallback close) {
         return FluxerDesktopMenuPanel(
           width: kVoiceHudMenuWidth,
@@ -39,44 +35,5 @@ Future<void> showVoiceHudMenu(
     );
   } finally {
     overlay.setMenuPinned(value: false);
-  }
-}
-
-Future<void> openVoiceHudAudioVideoSettings(
-  BuildContext context,
-  WidgetRef ref,
-) async {
-  if (!context.mounted) {
-    return;
-  }
-  await openUserSettingsDeepLink(
-    context,
-    ref,
-    const UserSettingsDeepLinkTarget(
-      section: UserSettingsSection.audioAndVideo,
-    ),
-  );
-}
-
-class VoiceHudMenuSettingsItem extends StatelessWidget {
-  const VoiceHudMenuSettingsItem({
-    required this.onClose,
-    required this.onOpenSettings,
-    super.key,
-  });
-
-  final VoidCallback onClose;
-  final VoidCallback onOpenSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    return FluxerMenuItem(
-      label: FluxerLocalizations.of(context).userSettingsNavAudioAndVideo,
-      icon: PhosphorIconsFill.gear,
-      onPressed: () {
-        onClose();
-        onOpenSettings();
-      },
-    );
   }
 }

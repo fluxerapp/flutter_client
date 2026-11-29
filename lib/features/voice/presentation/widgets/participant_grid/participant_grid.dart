@@ -223,6 +223,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         localConnectionId: call.localConnectionId,
         onlyShowVideos: displayPreferences.onlyShowVideos,
         showOwnCamera: displayPreferences.showOwnCamera,
+        showOwnScreenShare: displayPreferences.showOwnScreenShare,
         expandedUserIds: layout.expandedUserIds,
         forceShowUserId: connectingUserId,
       ),

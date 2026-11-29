@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_prov
 import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_navigation.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_open_surface.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -22,13 +23,33 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 class QuickSwitcherBottomSheet {
   QuickSwitcherBottomSheet._();
 
-  static Future<void> show(BuildContext context, WidgetRef ref) {
+  static final FluxerOpenSurface _surface = FluxerOpenSurface();
+
+  static bool closeIfOpen() => _surface.closeIfOpen();
+
+  static Future<void> toggle(
+    BuildContext context,
+    WidgetRef ref, {
+    QuickSwitcherScope scope = QuickSwitcherScope.all,
+  }) => _surface.toggle(() => show(context, ref, scope: scope));
+
+  static Future<void> show(
+    BuildContext context,
+    WidgetRef ref, {
+    QuickSwitcherScope scope = QuickSwitcherScope.all,
+  }) {
     final l10n = FluxerLocalizations.of(context);
-    ref.read(quickSwitcherProvider.notifier).open(l10n);
-    VoidCallback closeWith(VoidCallback close) => () {
-      ref.read(quickSwitcherProvider.notifier).close();
-      close();
-    };
+    ref.read(quickSwitcherProvider.notifier).open(l10n, scope: scope);
+    VoidCallback closeWith(VoidCallback close) {
+      void closeSheet() {
+        ref.read(quickSwitcherProvider.notifier).close();
+        close();
+      }
+
+      _surface.activeClose = closeSheet;
+      return closeSheet;
+    }
+
     final Future<void> sheet = usesDesktopPointerUi(context)
         ? FluxerBottomSheet.show<void>(
             context,
@@ -52,11 +73,13 @@ class QuickSwitcherBottomSheet {
               );
             },
           );
-    return sheet.whenComplete(() {
-      if (ref.read(quickSwitcherProvider).isOpen) {
-        ref.read(quickSwitcherProvider.notifier).close();
-      }
-    });
+    return _surface.present(
+      () => sheet.whenComplete(() {
+        if (ref.read(quickSwitcherProvider).isOpen) {
+          ref.read(quickSwitcherProvider.notifier).close();
+        }
+      }),
+    );
   }
 }
 

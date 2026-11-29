@@ -1,6 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/invite_people_recipient.dart';
-import 'package:fluxer_app/features/guilds/presentation/widgets/invite_people_content.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/invite_people/content.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_people_actions.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -13,6 +13,7 @@ class InvitePeopleFlow {
   static Future<void> show(
     BuildContext context, {
     required String communityName,
+    required String guildId,
     required InvitePeopleCreateFn createInvite,
     required Future<List<InvitePeopleRecipient>> Function() getRecipients,
     required InvitePeopleSendFn sendInvite,
@@ -39,6 +40,7 @@ class InvitePeopleFlow {
                 getRecipients: getRecipients,
                 sendInvite: sendInvite,
                 vanityUrl: vanityUrl,
+                guildId: guildId,
                 scrollController: scrollController,
               );
             },
@@ -57,6 +59,7 @@ class InvitePeopleFlow {
             getRecipients: getRecipients,
             sendInvite: sendInvite,
             vanityUrl: vanityUrl,
+            guildId: guildId,
           ),
         );
       },
@@ -65,6 +68,7 @@ class InvitePeopleFlow {
 
   static InvitePeopleContent _content({
     required BuildContext host,
+    required String guildId,
     required InvitePeopleCreateFn createInvite,
     required Future<List<InvitePeopleRecipient>> Function() getRecipients,
     required InvitePeopleSendFn sendInvite,
@@ -76,6 +80,7 @@ class InvitePeopleFlow {
       getRecipients: getRecipients,
       sendInvite: sendInvite,
       vanityUrl: vanityUrl,
+      guildId: guildId,
       fill: true,
       scrollController: scrollController,
       onEditLink: () => showInviteLinkSettings(host),

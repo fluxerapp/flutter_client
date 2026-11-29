@@ -76,18 +76,20 @@ Future<UserProfileFullResponse?> userProfile(
   }
 }
 
+UserPartialResponse userPartialFromCachedUser(User user) => UserPartialResponse(
+  id: user.id,
+  username: user.username,
+  discriminator: user.discriminator,
+  globalName: user.globalName,
+  avatar: user.avatar,
+  avatarColor: user.avatarColor,
+  flags: 0,
+  bot: user.bot,
+  system: user.system,
+);
+
 UserProfileFullResponse userProfileFromCachedUser(User user, {Member? member}) {
-  final UserPartialResponse partialUser = UserPartialResponse(
-    id: user.id,
-    username: user.username,
-    discriminator: user.discriminator,
-    globalName: user.globalName,
-    avatar: user.avatar,
-    avatarColor: user.avatarColor,
-    flags: 0,
-    bot: user.bot,
-    system: user.system,
-  );
+  final UserPartialResponse partialUser = userPartialFromCachedUser(user);
   final DateTime? joinedAt = member?.joinedAt;
   return UserProfileFullResponse(
     user: partialUser,

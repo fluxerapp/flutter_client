@@ -72,13 +72,11 @@ class _FolderPalette {
 
 class _GuildFolderWidget extends ConsumerStatefulWidget {
   final GuildNavbarFolder folder;
-  final int unavailableCount;
   final GlobalKey<_GuildListItemState> Function(String guildId)
   resolveGuildItemKey;
 
   const _GuildFolderWidget({
     required this.folder,
-    required this.unavailableCount,
     required this.resolveGuildItemKey,
     super.key,
   });
@@ -182,7 +180,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
         : _FolderPalette.touch(context, accent: folderAccent, isDark: isDark);
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: itemSpacing / 2),
+      padding: EdgeInsets.only(bottom: itemSpacing / 2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -236,20 +234,23 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                     onPeekOpened: () {
                       setState(() => _suppressNextFolderTap = true);
                     },
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: _hovered,
-                      builder: (BuildContext context, bool hovered, _) =>
-                          _buildFolderButton(
-                            context,
-                            palette: paletteFor(hovered: hovered),
-                            desktop: desktop,
-                            hovered: hovered,
-                            emphasized: hovered || folderSelected,
-                            anyUnread: anyUnread,
-                            totalMentions: totalMentions,
-                            folderVoiceActivity: folderVoiceActivity,
-                            isExpanded: visuallyExpanded,
-                          ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: itemSpacing / 2),
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _hovered,
+                        builder: (BuildContext context, bool hovered, _) =>
+                            _buildFolderButton(
+                              context,
+                              palette: paletteFor(hovered: hovered),
+                              desktop: desktop,
+                              hovered: hovered,
+                              emphasized: hovered || folderSelected,
+                              anyUnread: anyUnread,
+                              totalMentions: totalMentions,
+                              folderVoiceActivity: folderVoiceActivity,
+                              isExpanded: visuallyExpanded,
+                            ),
+                      ),
                     ),
                   ),
                   AnimatedSize(
@@ -258,7 +259,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                     alignment: Alignment.topCenter,
                     child: visuallyExpanded
                         ? Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
+                            padding: EdgeInsets.only(bottom: itemSpacing / 2),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -335,61 +336,76 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                     label: isExpanded
                         ? l10n.guildNavbarCollapseFolder(folderName)
                         : folderName,
-                    child: FluxerGestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (_suppressNextFolderTap) {
-                          _suppressNextFolderTap = false;
-                          return;
-                        }
-                        ref
+                    child: FluxerRovingFocusItem(
+                      child: FluxerActivatable(
+                        onActivate: () => ref
                             .read(folderExpandedStateProvider.notifier)
-                            .toggle(folder.id);
-                      },
-                      onSecondaryTapUp: (TapUpDetails details) {
-                        unawaited(
-                          _showFolderContextMenu(
-                            context,
-                            details.globalPosition,
-                          ),
-                        );
-                      },
-                      child: desktop
-                          ? _buildDesktopFolderTile(
-                              context,
-                              palette: palette,
-                              isExpanded: isExpanded,
-                              emphasized: emphasized,
-                            )
-                          : SizedBox.square(
-                              dimension: iconSize,
-                              child: isExpanded
-                                  ? Center(
-                                      child: PhosphorIcon(
-                                        guildFolderIconForName(folder.icon),
-                                        color: context.colors.textPrimary,
-                                        size: 24,
-                                      ),
-                                    )
-                                  : Center(
-                                      child: Container(
-                                        width: iconSize,
-                                        height: iconSize,
-                                        decoration: BoxDecoration(
-                                          color: palette.surface,
-                                          borderRadius: BorderRadius.circular(
-                                            GuildNavbarIconShape.activeRadiusOf(
+                            .toggle(folder.id),
+                        focusRingRadius: BorderRadius.circular(
+                          desktop
+                              ? emphasized
+                                    ? GuildNavbarIconShape
+                                          .desktopFolderEmphasizedRadius
+                                    : GuildNavbarIconShape.desktopFolderRadius
+                              : GuildNavbarIconShape.activeRadiusOf(context),
+                        ),
+                        child: FluxerGestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (_suppressNextFolderTap) {
+                              _suppressNextFolderTap = false;
+                              return;
+                            }
+                            ref
+                                .read(folderExpandedStateProvider.notifier)
+                                .toggle(folder.id);
+                          },
+                          onSecondaryTapUp: (TapUpDetails details) {
+                            unawaited(
+                              _showFolderContextMenu(
+                                context,
+                                details.globalPosition,
+                              ),
+                            );
+                          },
+                          child: desktop
+                              ? _buildDesktopFolderTile(
+                                  context,
+                                  palette: palette,
+                                  isExpanded: isExpanded,
+                                  emphasized: emphasized,
+                                )
+                              : SizedBox.square(
+                                  dimension: iconSize,
+                                  child: isExpanded
+                                      ? Center(
+                                          child: PhosphorIcon(
+                                            guildFolderIconForName(folder.icon),
+                                            color: context.colors.textPrimary,
+                                            size: 24,
+                                          ),
+                                        )
+                                      : Center(
+                                          child: Container(
+                                            width: iconSize,
+                                            height: iconSize,
+                                            decoration: BoxDecoration(
+                                              color: palette.surface,
+                                              borderRadius: BorderRadius.circular(
+                                                GuildNavbarIconShape.activeRadiusOf(
+                                                  context,
+                                                ),
+                                              ),
+                                            ),
+                                            child: _buildFolderContent(
                                               context,
+                                              palette: palette,
                                             ),
                                           ),
                                         ),
-                                        child: _buildFolderContent(
-                                          context,
-                                          palette: palette,
-                                        ),
-                                      ),
-                                    ),
-                            ),
+                                ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -587,7 +603,6 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
             isOwner: guild.ownerId == currentUserId,
             iconUrl: guild.iconUrl,
             isUnavailable: guild.unavailable,
-            unavailableCount: widget.unavailableCount,
             isMuted: muteState?.isMuted ?? false,
             muteEndTime: muteState?.muteEndTime,
             hideMutedChannels: muteState?.hideMutedChannels ?? false,
@@ -796,8 +811,6 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
     return names.join(', ');
   }
 
-  String get _folderDisplayName => widget.folder.name ?? _derivedFolderName;
-
   bool _folderHasUnread() {
     final bool guildUnreadReady = ref.read(guildReadStateReadyProvider);
     if (!guildUnreadReady) {
@@ -835,16 +848,13 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
 
   Future<void> _showFolderContextMenu(
     BuildContext context,
-    Offset position, {
-    bool verticallyCenterAtPosition = false,
-  }) async {
+    Offset position,
+  ) async {
     final FolderMenuAction? action = await showFolderContextMenu(
       context,
       position: position,
-      folderName: _folderDisplayName,
       guilds: widget.folder.guilds,
       hasUnread: _folderHasUnread(),
-      verticallyCenterAtPosition: verticallyCenterAtPosition,
     );
     if (action != null && context.mounted) {
       await _handleFolderMenuAction(action);
@@ -865,12 +875,23 @@ Future<bool> _resolveGuildCanInvite(WidgetRef ref, String guildId) async {
       null;
 }
 
-Future<void> presentGuildMenuSheet(
-  BuildContext context,
-  WidgetRef ref, {
-  required Guild guild,
-}) async {
-  final Guild sheetGuild =
+typedef _GuildMenuTarget = ({
+  Guild guild,
+  bool hasUnread,
+  bool isMuted,
+  DateTime? muteEndTime,
+  bool hideMutedChannels,
+  bool isOwner,
+  bool developerMode,
+  int permissions,
+  bool canInvite,
+});
+
+Future<_GuildMenuTarget> _resolveGuildMenuTarget(
+  WidgetRef ref,
+  Guild guild,
+) async {
+  final Guild current =
       ref
           .read(guildListViewModelProvider)
           .guilds
@@ -881,32 +902,85 @@ Future<void> presentGuildMenuSheet(
   final muteState = ref.read(guildMuteProvider(guild.id)).value;
   final int permissions = await _resolveGuildMenuPermissions(ref, guild.id);
   final bool canInvite = await _resolveGuildCanInvite(ref, guild.id);
+  return (
+    guild: current,
+    hasUnread: !current.unavailable && (unread?.hasUnread ?? false),
+    isMuted: muteState?.isMuted ?? false,
+    muteEndTime: muteState?.muteEndTime,
+    hideMutedChannels: muteState?.hideMutedChannels ?? false,
+    isOwner: current.ownerId == ref.read(currentUserIdProvider),
+    developerMode: ref.read(userSettingsViewModelProvider).developerMode,
+    permissions: permissions,
+    canInvite: canInvite,
+  );
+}
+
+Future<void> presentGuildMenuSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  required Guild guild,
+  BuildContext? anchorContext,
+  VoidCallback? onMenuClosed,
+  bool compactHeaderList = false,
+}) async {
+  final _GuildMenuTarget target = await _resolveGuildMenuTarget(ref, guild);
   if (!context.mounted) {
     return;
   }
-  final String? currentUserId = ref.read(currentUserIdProvider);
-  final bool developerMode = ref.read(
-    userSettingsViewModelProvider.select((s) => s.developerMode),
-  );
   final GuildAction? action = await showGuildBottomSheet(
     context,
-    guild: sheetGuild,
-    hasUnread: !sheetGuild.unavailable && (unread?.hasUnread ?? false),
-    isMuted: muteState?.isMuted ?? false,
-    isOwner: sheetGuild.ownerId == currentUserId,
-    permissions: permissions,
-    canInvite: canInvite,
-    muteEndTime: muteState?.muteEndTime,
-    hideMutedChannels: muteState?.hideMutedChannels ?? false,
-    developerMode: developerMode,
+    guild: target.guild,
+    hasUnread: target.hasUnread,
+    isMuted: target.isMuted,
+    isOwner: target.isOwner,
+    permissions: target.permissions,
+    canInvite: target.canInvite,
+    muteEndTime: target.muteEndTime,
+    hideMutedChannels: target.hideMutedChannels,
+    developerMode: target.developerMode,
+    anchorContext: anchorContext,
+    compactHeaderList: compactHeaderList,
+  );
+  onMenuClosed?.call();
+  if (action == null || !context.mounted) {
+    return;
+  }
+  await runGuildMenuAction(context, ref, guild: guild, action: action);
+}
+
+Future<void> presentGuildContextMenuAt(
+  BuildContext context,
+  WidgetRef ref, {
+  required Guild guild,
+  required Offset position,
+}) async {
+  ref
+      .read(guildSyncProvider(readAccountUserId(ref)).notifier)
+      .syncIfNeeded(guild.id);
+  final _GuildMenuTarget target = await _resolveGuildMenuTarget(ref, guild);
+  if (!context.mounted) {
+    return;
+  }
+  final GuildAction? action = await showGuildContextMenu(
+    context,
+    position: position,
+    guild: target.guild,
+    hasUnread: target.hasUnread,
+    isMuted: target.isMuted,
+    isOwner: target.isOwner,
+    permissions: target.permissions,
+    canInvite: target.canInvite,
+    muteEndTime: target.muteEndTime,
+    hideMutedChannels: target.hideMutedChannels,
+    developerMode: target.developerMode,
   );
   if (action == null || !context.mounted) {
     return;
   }
-  await _runGuildMenuAction(context, ref, guild: guild, action: action);
+  await runGuildMenuAction(context, ref, guild: guild, action: action);
 }
 
-Future<void> _runGuildMenuAction(
+Future<void> runGuildMenuAction(
   BuildContext context,
   WidgetRef ref, {
   required Guild guild,

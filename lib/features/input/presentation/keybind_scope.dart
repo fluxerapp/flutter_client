@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -10,20 +11,28 @@ import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_press_deduper.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/domain/keybind_combo_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dispatch_context.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
+import 'package:fluxer_app/features/input/domain/keyboard_layout_hints.dart';
+import 'package:fluxer_app/features/input/domain/mouse_button_tracker.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
 import 'package:fluxer_app/features/input/providers/focused_message_provider.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/features/input/providers/keyboard_layout_hints_provider.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/input/providers/message_keyboard_navigation_provider.dart';
+import 'package:fluxer_app/features/input/providers/viewed_channel_history_provider.dart';
 import 'package:fluxer_app/features/input/services/keybind_dispatcher.dart';
 import 'package:fluxer_app/features/input/services/keybind_handlers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
+import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/input/text_editing_shortcuts.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_layer_stack.dart';
+import 'package:fluxer_app/features/ui/roving_focus/fluxer_roving_focus_list.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -43,14 +52,26 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   final Set<KeybindAction> _heldActions = <KeybindAction>{};
   final Set<KeybindAction> _globallyHeldActions = <KeybindAction>{};
   final GlobalShortcutPressDeduper _pressDeduper = GlobalShortcutPressDeduper();
+  final MouseButtonTracker _mouseButtons = MouseButtonTracker();
   late final GlobalShortcuts _globalShortcuts;
+  late final KeybindHandlerRegistry _handlerRegistry;
   bool _handlersRegistered = false;
+  final Stopwatch _clock = Stopwatch()..start();
+  Duration? _windowFocusedAt;
+
+  static const Duration _kRefocusPointerThreshold = Duration(milliseconds: 100);
 
   @override
   void initState() {
     super.initState();
+    _handlerRegistry = ref.read(keybindHandlerRegistryProvider);
     HardwareKeyboard.instance.addHandler(_handleKeyEvent);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_handlePointerEvent);
     WidgetsBinding.instance.addObserver(this);
+    ref
+      ..read(viewedChannelHistoryProvider)
+      ..read(keyboardLayoutHintsProvider);
+    KeyboardLayoutHints.current.addListener(_handleLayoutHintsChanged);
     _applyKeybindPreferences(ref.read(keybindPreferencesProvider));
     ref.listenManual<KeybindPreferencesState>(
       keybindPreferencesProvider,
@@ -63,6 +84,12 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       fireImmediately: true,
     );
     _globalShortcuts.attach(_handleGlobalShortcut);
+  }
+
+  void _handleLayoutHintsChanged() {
+    if (mounted) {
+      _applyKeybindPreferences(ref.read(keybindPreferencesProvider));
+    }
   }
 
   void _setGlobalRouting({required bool active}) {
@@ -111,7 +138,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(
+      _handlePointerEvent,
+    );
     WidgetsBinding.instance.removeObserver(this);
+    KeyboardLayoutHints.current.removeListener(_handleLayoutHintsChanged);
     _globalShortcuts.detach(_handleGlobalShortcut);
     _releaseHeldActions();
     super.dispose();
@@ -119,17 +150,25 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) {
-      _releaseHeldActions();
+    if (state == AppLifecycleState.resumed) {
+      _windowFocusedAt = _clock.elapsed;
+      return;
     }
+    _releaseHeldActions();
+  }
+
+  bool _isWithinWindowRefocus() {
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return true;
+    }
+    final Duration? focusedAt = _windowFocusedAt;
+    return focusedAt != null &&
+        _clock.elapsed - focusedAt <= _kRefocusPointerThreshold;
   }
 
   void _releaseHeldActions() {
-    final KeybindHandlerRegistry registry = ref.read(
-      keybindHandlerRegistryProvider,
-    );
     for (final KeybindAction action in _heldActions) {
-      registry.invokeRelease(action);
+      _handlerRegistry.invokeRelease(action);
     }
     _heldActions.clear();
   }
@@ -138,8 +177,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     if (_heldActions.isEmpty) {
       return false;
     }
-    final List<KeybindAction> released = _dispatcher
-        .matchHoldActions(event)
+    return _releaseHeld(_dispatcher.matchHoldActions(event));
+  }
+
+  bool _releaseHeld(List<KeybindAction> matched) {
+    final List<KeybindAction> released = matched
         .where(_heldActions.contains)
         .toList();
     if (released.isEmpty) {
@@ -165,7 +207,14 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   }
 
   bool _handleKeyEvent(KeyEvent event) {
-    if (isTouchPrimaryInput(ref) || KeybindRecorder.isRecording) {
+    ref.read(keyboardLayoutHintsProvider.notifier).observe(event);
+    if (KeybindRecorder.isRecording) {
+      return false;
+    }
+    if (FluxerLayerStack.instance.handleEscape(event)) {
+      return true;
+    }
+    if (isTouchPrimaryInput(ref)) {
       return false;
     }
     if (event is KeyUpEvent) {
@@ -177,14 +226,28 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     if (event is! KeyDownEvent) {
       return false;
     }
+    if (event.logicalKey == LogicalKeyboardKey.escape && _isLayerOpen()) {
+      return false;
+    }
+
+    final ComposerFocusCoordinator composer = ref.read(
+      composerFocusCoordinatorProvider,
+    );
+    if (composer.composerClaimsKeyEvent(event)) {
+      return false;
+    }
 
     if (matchTextEditingShortcut(event) != null) {
       return false;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.tab &&
-        !HardwareKeyboard.instance.isShiftPressed) {
+    if (event.logicalKey == LogicalKeyboardKey.tab) {
       return _handleTabKey();
+    }
+
+    if (FluxerRovingFocusList.claimsKeyEvent(event) ||
+        FluxerDesktopMenuNavigator.claimsKeyEvent(event)) {
+      return false;
     }
 
     final KeybindDispatchContext contextState = _buildContext();
@@ -193,6 +256,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       context: contextState,
     );
     if (entries.isEmpty) {
+      if (_handleArrowUpToComposer(event)) {
+        return true;
+      }
       return _handleKeyboardModeNavigation(event);
     }
     if (_dispatcher.globalRoutingActive &&
@@ -203,6 +269,15 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
         )) {
       return true;
     }
+    if (entries.first.action == KeybindAction.chatFocusTextarea &&
+        isAnyKeyFocusTextareaTrigger(event)) {
+      if (event.character == ' ' && _controlHasFocus()) {
+        return false;
+      }
+      return ref
+          .read(composerFocusCoordinatorProvider)
+          .typeIntoComposer(event.character!);
+    }
 
     unawaited(
       _dispatchFirst(<KeybindAction>[
@@ -212,22 +287,91 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     return true;
   }
 
+  void _handlePointerEvent(PointerEvent event) {
+    final MouseButtonChange? change = _mouseButtons.track(event);
+    if (change == null) {
+      return;
+    }
+    for (final int button in change.released) {
+      if (_heldActions.isNotEmpty) {
+        _releaseHeld(_dispatcher.matchMouseHoldActions(button));
+      }
+    }
+    if (KeybindRecorder.isRecording) {
+      return;
+    }
+    change.pressed.forEach(_handleMouseButtonDown);
+  }
+
+  void _handleMouseButtonDown(int button) {
+    final List<DefaultKeybind> entries = _dispatcher.matchMouseEntries(
+      button: button,
+      context: _buildContext(),
+    );
+    if (entries.isEmpty) {
+      return;
+    }
+    if (_dispatcher.globalRoutingActive &&
+        entries.first.global &&
+        _pressDeduper.isDuplicate(
+          entries.first.action,
+          GlobalShortcutPressSource.window,
+        )) {
+      return;
+    }
+    unawaited(
+      _dispatchFirst(<KeybindAction>[
+        for (final DefaultKeybind entry in entries) entry.action,
+      ]),
+    );
+  }
+
   bool _handleTabKey() {
     final bool wasKeyboardMode = ref.read(keyboardModeProvider);
-    if (wasKeyboardMode &&
-        !ref.read(composerFocusCoordinatorProvider).composerHasFocus()) {
+    ref.read(keyboardModeProvider.notifier).enter();
+    if (wasKeyboardMode || !_canRedirectTabToComposer()) {
       return false;
     }
-    ref.read(keyboardModeProvider.notifier).enter();
-    if (!wasKeyboardMode) {
-      ref.read(focusedMessageProvider.notifier).clear();
-      ref.read(composerFocusCoordinatorProvider).requestComposerFocus();
+    ref.read(focusedMessageProvider.notifier).clear();
+    ref.read(composerFocusCoordinatorProvider).requestComposerFocus();
+    return true;
+  }
+
+  bool _canRedirectTabToComposer() {
+    final ComposerFocusCoordinator composer = ref.read(
+      composerFocusCoordinatorProvider,
+    );
+    if (!composer.hasComposer || _isLayerOpen()) {
+      return false;
     }
+    return composer.composerHasFocus() || !_isTextInputFocused();
+  }
+
+  bool _handleArrowUpToComposer(KeyEvent event) {
+    if (event.logicalKey != LogicalKeyboardKey.arrowUp ||
+        _hasShortcutModifier()) {
+      return false;
+    }
+    if (ref.read(keyboardModeProvider) ||
+        _controlHasFocus() ||
+        _isLayerOpen()) {
+      return false;
+    }
+    final ComposerFocusCoordinator composer = ref.read(
+      composerFocusCoordinatorProvider,
+    );
+    if (composer.readComposerText().trim().isNotEmpty) {
+      return false;
+    }
+    if (!composer.composerHandleArrowUpEmpty()) {
+      return false;
+    }
+    composer.requestComposerFocus();
     return true;
   }
 
   bool _handleKeyboardModeNavigation(KeyEvent event) {
-    if (!ref.read(keyboardModeProvider)) {
+    if (!ref.read(keyboardModeProvider) || _isLayerOpen()) {
       return false;
     }
     if (event.logicalKey != LogicalKeyboardKey.arrowUp &&
@@ -260,6 +404,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
         keyboard.isControlPressed ||
         keyboard.isMetaPressed ||
         keyboard.isShiftPressed;
+  }
+
+  bool _controlHasFocus() {
+    final FocusNode? focus = FocusManager.instance.primaryFocus;
+    return focus != null && focus is! FocusScopeNode;
   }
 
   bool _isTextInputFocused() {
@@ -308,16 +457,20 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
           .read(pendingIncomingVoiceChannelIdsProvider)
           .isNotEmpty,
       channelHasUnread: channelHasUnread,
+      composerHasFocus: ref
+          .read(composerFocusCoordinatorProvider)
+          .composerHasFocus(),
     );
   }
+
+  bool _isLayerOpen() => FluxerLayerStack.instance.hasLayers || _isModalOpen();
 
   bool _isModalOpen() {
     final BuildContext? rootContext = rootNavigatorKey.currentContext;
     if (rootContext == null) {
       return false;
     }
-    return ModalRoute.of(rootContext)?.isCurrent != true ||
-        Navigator.of(rootContext).canPop();
+    return Navigator.of(rootContext).canPop();
   }
 
   Future<void> _dispatchFirst(List<KeybindAction> actions) async {
@@ -349,7 +502,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   Widget build(BuildContext context) {
     return Listener(
       onPointerDown: (_) {
-        if (ref.read(keyboardModeProvider)) {
+        if (ref.read(keyboardModeProvider) && !_isWithinWindowRefocus()) {
           ref.read(keyboardModeProvider.notifier).exit();
           ref.read(focusedMessageProvider.notifier).clear();
         }

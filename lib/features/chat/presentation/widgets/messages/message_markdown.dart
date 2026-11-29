@@ -1,6 +1,10 @@
+import 'package:flutter/rendering.dart' show SelectionRegistrar;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_selection_area.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_list_selection_area.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_selection_content.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/markdown_timestamp_format.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -25,6 +29,7 @@ class MessageMarkdown extends ConsumerWidget {
     this.maxLines,
     this.overflow,
     this.trailingInlineWidget,
+    this.onSecondaryTapUp,
     super.key,
   });
 
@@ -41,6 +46,7 @@ class MessageMarkdown extends ConsumerWidget {
   final int? maxLines;
   final TextOverflow? overflow;
   final Widget? trailingInlineWidget;
+  final MessageSecondaryTapCallback? onSecondaryTapUp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,42 +55,51 @@ class MessageMarkdown extends ConsumerWidget {
         MessageMarkdownSettingsScope.maybeOf(context) ??
         MessageMarkdownSettings.watch(ref, context);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final Widget markdown = FluxerMarkdown(
+      data: data,
+      parseCacheKey: messageId,
+      config: createFluxerMarkdownConfig(
+        context: context,
+        revealSpoilers: revealSpoilers,
+        spoilerSyncController: spoilerSyncController,
+        alwaysUnderlineLinks: settings.alwaysUnderlineLinks,
+        dimStrikethroughText: settings.dimStrikethroughText,
+        animateCustomEmoji: settings.animateCustomEmoji,
+        timestampFormatter: (DateTime localDateTime, String style) {
+          return formatMarkdownTimestamp(
+            localDateTime,
+            style,
+            l10n,
+            use12Hour: settings.use12Hour,
+          );
+        },
+      ),
+      baseStyle: baseStyle ?? context.textStyles.messageText,
+      context: markdownContext,
+      maxLines: maxLines,
+      overflow: overflow,
+      trailingInlineWidget: trailingInlineWidget,
+      astParser: parseNativeFluxerMarkdownAst,
+    );
+    final SelectionRegistrar? listRegistrar = selectable
+        ? MessageListSelectionArea.registrarOf(context)
+        : null;
     return FluxerBoundedTextClip(
       child: MessageMarkdownBinding(
         channelId: channelId,
         guildId: guildId,
         mentionChannels: mentionChannels,
-        child: FluxerMarkdown(
-          data: data,
-          parseCacheKey: messageId,
-          config: createFluxerMarkdownConfig(
-            context: context,
-            revealSpoilers: revealSpoilers,
-            spoilerSyncController: spoilerSyncController,
-            alwaysUnderlineLinks: settings.alwaysUnderlineLinks,
-            dimStrikethroughText: settings.dimStrikethroughText,
-            animateCustomEmoji: settings.animateCustomEmoji,
-            selectionContextMenuBuilder: selectable
-                ? settings.selectionContextMenuBuilder ??
-                      selectionMenuBuilderFor(settings.searchEngines)
-                : null,
-            timestampFormatter: (DateTime localDateTime, String style) {
-              return formatMarkdownTimestamp(
-                localDateTime,
-                style,
-                l10n,
-                use12Hour: settings.use12Hour,
-              );
-            },
-          ),
-          baseStyle: baseStyle ?? context.textStyles.messageText,
-          selectable: selectable,
-          context: markdownContext,
-          maxLines: maxLines,
-          overflow: overflow,
-          trailingInlineWidget: trailingInlineWidget,
-          astParser: parseNativeFluxerMarkdownAst,
-        ),
+        child: !selectable
+            ? markdown
+            : listRegistrar != null
+            ? MessageSelectionContent(registrar: listRegistrar, child: markdown)
+            : MessageSelectionArea(
+                contextMenuBuilder:
+                    settings.selectionContextMenuBuilder ??
+                    selectionMenuBuilderFor(settings.searchEngines),
+                onSecondaryTapUp: onSecondaryTapUp,
+                child: markdown,
+              ),
       ),
     );
   }

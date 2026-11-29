@@ -773,12 +773,14 @@ class AuthRepository {
           userId: s.userId,
           isValid: s.isValid,
           username: s.username,
+          globalName: s.globalName,
           discriminator: s.discriminator,
           avatar: s.avatar,
           displayDomain: _resolveDisplayDomain(s.instanceSnapshotJson),
           mediaBaseUrl: _resolveMediaBaseUrl(s.instanceSnapshotJson),
           email: s.email,
           usernameSignIn: _resolveUsernameSignIn(s.instanceSnapshotJson),
+          createdAt: s.createdAt,
         ),
       );
     }

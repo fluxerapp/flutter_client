@@ -18,6 +18,9 @@ import 'package:fluxer_app/features/chat/data/channel_pins_repository.dart';
 import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_details_drawer_overlay.dart';
+import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_drag_bridge.dart';
+import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_provider.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_details_providers.dart';
 import 'package:fluxer_app/features/members/providers/member_list_subscription_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -26,6 +29,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../helpers/instance_runtime_config_override.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/pump_fluxer_app.dart';
 import '../../../../helpers/test_l10n.dart';
 
 const String _guildId = 'guild_1';
@@ -356,5 +360,82 @@ void main() {
       _targetPath,
       reason: 'and the jump must actually have run',
     );
+  });
+
+  group('ChannelDetailsDrawerOverlay', () {
+    Future<void> swipeOpenDrawerAndTapPin(
+      WidgetTester tester,
+      ProviderContainer container,
+    ) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: kTestLocale,
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: buildDarkColorTheme(),
+              textTheme: FluxerTextTheme.fromColors(buildDarkColorTheme()),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: const Scaffold(
+              body: ChannelDetailsDrawerOverlay(channelId: _channelId),
+            ),
+          ),
+        ),
+      );
+      await pumpFluxerFrames(tester);
+
+      final ChannelDetailsDrawerDragBridge bridge =
+          container.read(channelDetailsDrawerDragBridgeProvider)
+            ..bindInteractiveSession(channel: _channel, dm: null)
+            ..onDragStart()
+            ..onDragUpdate(-400);
+      unawaited(bridge.onDragEnd(DragEndDetails(primaryVelocity: 0)));
+      await pumpFluxerFrames(tester);
+      expect(find.byKey(kChannelDetailsDrawerPanelKey), findsOneWidget);
+
+      await tester.tap(find.text('Pins'));
+      await pumpFluxerFrames(tester);
+      await tester.tap(find.byType(MessagePreviewTile).first);
+      await pumpFluxerFrames(tester);
+    }
+
+    testWidgets('tapping a pin in the swipe-opened drawer jumps to it', (
+      tester,
+    ) async {
+      final ProviderContainer container = buildContainer();
+
+      await swipeOpenDrawerAndTapPin(tester, container);
+
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        _targetPath,
+        reason: 'the swipe session must run the jump, not drop it',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('the swipe-opened drawer jumps only once it has slid shut', (
+      tester,
+    ) async {
+      final ProviderContainer container = buildContainer();
+      double? revealPixelsAtJump;
+      router.routeInformationProvider.addListener(
+        () => revealPixelsAtJump = container.read(
+          channelDetailsDrawerRevealProvider,
+        ),
+      );
+
+      await swipeOpenDrawerAndTapPin(tester, container);
+
+      expect(revealPixelsAtJump, 0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
   });
 }

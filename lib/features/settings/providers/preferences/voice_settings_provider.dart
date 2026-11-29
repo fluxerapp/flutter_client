@@ -190,6 +190,10 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(disableScreenSharePip: value));
   }
 
+  Future<void> setShareScreenAudio({required bool value}) async {
+    _update(state.copyWith(shareScreenAudio: value));
+  }
+
   Future<void> setParticipantVolume(String userId, int value) async {
     final int clamped = clampVoiceVolumePercent(value);
     final Map<String, int> nextVolumes = Map<String, int>.from(
@@ -208,6 +212,25 @@ class VoiceSettings extends _$VoiceSettings {
     );
     nextMuted[userId] = muted;
     _update(state.copyWith(participantLocalMutes: nextMuted));
+  }
+
+  Future<void> setEntranceSoundVolume(String userId, int value) async {
+    final Map<String, int> next = Map<String, int>.from(
+      state.entranceSoundVolumes,
+    );
+    next[userId] = clampVoiceVolumePercent(value);
+    _update(state.copyWith(entranceSoundVolumes: next));
+  }
+
+  Future<void> setEntranceSoundMuted(
+    String userId, {
+    required bool muted,
+  }) async {
+    final Map<String, bool> next = Map<String, bool>.from(
+      state.entranceSoundMutes,
+    );
+    next[userId] = muted;
+    _update(state.copyWith(entranceSoundMutes: next));
   }
 
   Future<void> setStreamVolume(String streamKey, int value) async {
