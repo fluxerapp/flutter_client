@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
+import 'package:fluxer_app/core/providers/instance/instance_maintenance_active_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/features/shell/data/service_status_client.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_maintenance.dart';
@@ -46,12 +48,16 @@ class ServiceStatusMaintenanceRead extends _$ServiceStatusMaintenanceRead {
       );
       if (isSelfHosted) {
         _cancelPoll();
-        state = null;
+        _publish(null);
         return;
       }
+      final String baseUrl = ref.read(fluxerBaseUrlProvider);
       final ServiceStatusMaintenance? next = await _client
           .fetchScheduledMaintenance();
-      state = next;
+      if (!ref.mounted || ref.read(fluxerBaseUrlProvider) != baseUrl) {
+        return;
+      }
+      _publish(next);
       _scheduleNextPoll(next);
     } finally {
       _refreshInFlight = false;
@@ -60,6 +66,17 @@ class ServiceStatusMaintenanceRead extends _$ServiceStatusMaintenanceRead {
         unawaited(refresh());
       }
     }
+  }
+
+  void _publish(ServiceStatusMaintenance? next) {
+    state = next;
+    ref
+        .read(instanceMaintenanceActiveProvider.notifier)
+        .setActive(
+          value:
+              next?.status == ServiceStatusMaintenanceStatus.inProgress &&
+              ref.read(isActiveInstanceOfficialProvider),
+        );
   }
 
   void _scheduleNextPoll(ServiceStatusMaintenance? maintenance) {

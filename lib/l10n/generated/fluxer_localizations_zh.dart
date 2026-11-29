@@ -9,9 +9,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   FluxerLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get reconnectingTitle => '我们出错了！';
-
-  @override
   String get chatJumpToPresent => '跳转到最新消息';
 
   @override
@@ -79,6 +76,31 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get reconnectingBody => '实例出现问题。\n很快就会修复！';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => '正在重新连接…';
@@ -18404,9 +18426,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   FluxerLocalizationsZhHant() : super('zh_Hant');
-
-  @override
-  String get reconnectingTitle => '我們出錯了！';
 
   @override
   String get chatJumpToPresent => '跳到最新訊息';

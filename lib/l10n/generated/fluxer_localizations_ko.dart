@@ -9,9 +9,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   FluxerLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get reconnectingTitle => '서버에 문제가 생겼어요!';
-
-  @override
   String get chatJumpToPresent => '현재 메시지로 이동';
 
   @override
@@ -80,6 +77,31 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get reconnectingBody => '인스턴스에 문제가 발생했습니다.\n곧 해결될 것입니다!';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => '다시 연결 중…';

@@ -341,7 +341,8 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/reconnecting',
         name: RouteNames.reconnecting,
-        builder: (context, state) => const ReconnectingScreen(),
+        builder: (context, state) =>
+            const StarfieldDarkTheme(child: ReconnectingScreen()),
       ),
 
       GoRoute(

@@ -9,9 +9,6 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   FluxerLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get reconnectingTitle => 'We fluxed up!';
-
-  @override
   String get chatJumpToPresent => 'Jump to present';
 
   @override
@@ -83,6 +80,31 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   @override
   String get reconnectingBody =>
       'Something is wrong with the instance.\nShould be fixed in a second!';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => 'Reconnecting…';
@@ -19400,9 +19422,6 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   FluxerLocalizationsEnGb() : super('en_GB');
 
   @override
-  String get reconnectingTitle => 'We fluxed up!';
-
-  @override
   String get chatJumpToPresent => 'Jump to present';
 
   @override
@@ -36178,9 +36197,6 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 /// The translations for English, as used in the United States (`en_US`).
 class FluxerLocalizationsEnUs extends FluxerLocalizationsEn {
   FluxerLocalizationsEnUs() : super('en_US');
-
-  @override
-  String get reconnectingTitle => 'We fluxed up!';
 
   @override
   String get chatJumpToPresent => 'Jump to present';

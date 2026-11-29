@@ -9,9 +9,6 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   FluxerLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get reconnectingTitle => 'Chúng tôi đã gặp trục trặc!';
-
-  @override
   String get chatJumpToPresent => 'Đến tin nhắn mới nhất';
 
   @override
@@ -82,6 +79,31 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   @override
   String get reconnectingBody =>
       'Có lỗi xảy ra với máy chủ này.\nSẽ được khắc phục trong giây lát!';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => 'Đang kết nối lại…';

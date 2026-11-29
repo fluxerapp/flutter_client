@@ -9,9 +9,6 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   FluxerLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get reconnectingTitle => 'Abbiamo fatto un pasticcio!';
-
-  @override
   String get chatJumpToPresent => 'Vai ai messaggi più recenti';
 
   @override
@@ -85,6 +82,31 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String get reconnectingBody =>
       'C\'è un problema con l\'istanza.\nDovrebbe risolversi in un attimo!';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => 'Riconnessione…';

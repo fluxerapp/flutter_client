@@ -9,9 +9,6 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   FluxerLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get reconnectingTitle => '¡Hemos metido la pata!';
-
-  @override
   String get chatJumpToPresent => 'Ir a lo más reciente';
 
   @override
@@ -84,6 +81,31 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String get reconnectingBody =>
       'Algo va mal con la instancia.\n¡Se arreglará en un segundo!';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => 'Reconectando…';
@@ -19740,9 +19762,6 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
 class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   FluxerLocalizationsEs419() : super('es_419');
-
-  @override
-  String get reconnectingTitle => '¡Fluxer ha dejado el grupo!';
 
   @override
   String get chatJumpToPresent => 'Ir a lo más reciente';

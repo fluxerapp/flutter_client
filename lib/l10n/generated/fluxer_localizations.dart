@@ -179,12 +179,6 @@ abstract class FluxerLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
-  /// Title on the reconnecting / instance error screen.
-  ///
-  /// In en, this message translates to:
-  /// **'We fluxed up!'**
-  String get reconnectingTitle;
-
   /// Bottom bar action that returns the message list to the newest messages.
   ///
   /// In en, this message translates to:
@@ -250,6 +244,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Something is wrong with the instance.\nShould be fixed in a second!'**
   String get reconnectingBody;
+
+  /// Title on the full-screen block shown when the active instance is down while the device is online.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach {domain}'**
+  String instanceUnavailableTitle(String domain);
+
+  /// Body on the full-screen block shown when the active instance is down. The app retries on its own and the user can switch accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.'**
+  String get instanceUnavailableBody;
+
+  /// Title on the full-screen block shown while the active instance is down for maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Down for maintenance'**
+  String get instanceMaintenanceTitle;
+
+  /// Body on the full-screen block shown while the active instance is down for maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} is undergoing maintenance. Fluxer reconnects on its own once it\'s back.'**
+  String instanceMaintenanceBody(String domain);
+
+  /// Line under the maintenance body with the local time maintenance is expected to end.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected back around {time}.'**
+  String instanceMaintenanceExpectedBack(String time);
+
+  /// Link on the maintenance block screen that opens the maintenance page on the status site.
+  ///
+  /// In en, this message translates to:
+  /// **'View maintenance details'**
+  String get instanceMaintenanceDetails;
 
   /// Banner shown when the gateway connection is lost and reconnecting.
   ///
