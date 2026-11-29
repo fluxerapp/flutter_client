@@ -140,7 +140,8 @@ final class LocalPushNotifications {
         onDidReceiveBackgroundNotificationResponse:
             pushNotificationReplyBackground,
       );
-      _initialized = ok ?? false;
+      _initialized =
+          defaultTargetPlatform == TargetPlatform.macOS || (ok ?? false);
       if (!_initialized) {
         return false;
       }
