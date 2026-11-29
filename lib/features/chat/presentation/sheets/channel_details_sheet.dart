@@ -87,6 +87,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/shell/hosted_ui/hosted_ui_background_bleed.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/hosted_ui_root_scaffold.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
+import 'package:fluxer_app/features/threads/presentation/thread_members_sheet.dart';
 import 'package:fluxer_app/features/threads/utils/thread_title.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_confirm_sheet.dart';
@@ -682,6 +683,7 @@ class _ChannelDetailsSheetState extends ConsumerState<ChannelDetailsSheet> {
                   scrollController: widget.scrollController,
                 )
               : _MembersTab(
+                  channel: widget.channel,
                   dm: widget.dm,
                   guildId: widget.channel?.guildId,
                   channelId: targetChannelId,

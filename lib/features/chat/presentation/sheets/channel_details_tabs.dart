@@ -2,12 +2,14 @@ part of 'channel_details_sheet.dart';
 
 class _MembersTab extends ConsumerWidget {
   const _MembersTab({
+    required this.channel,
     required this.dm,
     required this.guildId,
     required this.channelId,
     required this.scrollController,
   });
 
+  final Channel? channel;
   final DmConversation? dm;
   final String? guildId;
   final String? channelId;
@@ -42,6 +44,15 @@ class _MembersTab extends ConsumerWidget {
             ),
           _DmMemberGroups(dm: dm!, currentUserId: currentUserId),
         ],
+      );
+    }
+
+    final Channel? thread = channel;
+    if (thread != null && thread.isThread) {
+      return ThreadMembersList(
+        thread: thread,
+        hostContext: context,
+        scrollController: scrollController,
       );
     }
 
