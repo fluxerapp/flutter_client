@@ -27,6 +27,7 @@ class DesktopTray with TrayListener, WindowListener {
   final ProviderContainer _container;
   late final DesktopTrayActions _actions;
   bool _trayVisible = false;
+  bool _trayIconCreated = false;
   bool _quitting = false;
   ({bool colored, MonochromeTrayIconTone tone})? _iconStyle;
   String? _visibilityLabelShown;
@@ -122,12 +123,14 @@ class DesktopTray with TrayListener, WindowListener {
       );
       return;
     }
+    _trayIconCreated = _trayVisible;
     _rebuildMenu(_menuState);
   }
 
   void _disposeTray() {
     if (_trayVisible) {
       _trayVisible = false;
+      _trayIconCreated = false;
       _iconStyle = null;
       _visibilityLabelShown = null;
       unawaited(_guard('destroy', trayManager.destroy));
@@ -138,7 +141,7 @@ class DesktopTray with TrayListener, WindowListener {
   }
 
   void _rebuildMenu(DesktopTrayMenuState state) {
-    if (!_trayVisible) {
+    if (!_trayIconCreated) {
       return;
     }
     final String visibilityLabel = _visibilityLabel(state);
