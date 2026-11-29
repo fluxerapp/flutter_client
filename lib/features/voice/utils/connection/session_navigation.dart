@@ -78,6 +78,13 @@ void minimizePhoneVoiceCall({
     DrawerNavigationCoordinator.closeDrawer(container);
     return;
   }
+  if (!shellShowsConcurrentChannelList(context)) {
+    DrawerNavigationCoordinator.openGuildChannelListAfterMinimizeVoice(
+      container,
+      guildId,
+    );
+    return;
+  }
   unawaited(
     DrawerNavigationCoordinator.openGuildChatAfterMinimizeVoice(
       container,

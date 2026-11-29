@@ -1,12 +1,15 @@
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_dart/gateway.dart';
 
+String voiceParticipantIdentity(VoiceState voice, {String? userId}) =>
+    voice.connectionId ?? voice.sessionId ?? userId ?? voice.userId;
+
 String voiceParticipantTileId({
   required VoiceState voice,
   required String userId,
   required VoiceParticipantTileSource source,
 }) {
-  final String identity = voice.connectionId ?? voice.sessionId ?? userId;
+  final String identity = voiceParticipantIdentity(voice, userId: userId);
   final String sourceValue = source == VoiceParticipantTileSource.camera
       ? 'camera'
       : 'screen';

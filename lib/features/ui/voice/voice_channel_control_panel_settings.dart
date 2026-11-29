@@ -4,15 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/input_profile_items.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/region_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_change_audio_output_row.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_p2p_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
@@ -130,6 +136,11 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
       channelId: channelId,
     );
     final bool canSwitchSpeaker = AudioManager.instance.canSwitchSpeakerphone;
+    final String? sessionGuildId = ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.guildId),
+    );
+    final bool isDmCall =
+        channelId != null && (sessionGuildId == null || sessionGuildId.isEmpty);
     return Padding(
       key: kVoiceControlPanelSettingsKey,
       padding: EdgeInsets.fromLTRB(layout.s4, layout.s2, layout.s4, layout.s6),
@@ -187,6 +198,47 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
             children: <Widget>[
               if (showNativeVoiceAudioRoutePicker() || canSwitchSpeaker)
                 const VoiceChangeAudioOutputPanelRow(),
+              Builder(
+                builder: (BuildContext anchor) => FluxerListRow(
+                  leading: const VoicePanelListIcon(
+                    icon: PhosphorIconsFill.microphone,
+                  ),
+                  title: l10n.voiceControlInputSettings,
+                  subtitle: voiceInputProfileLabel(
+                    l10n,
+                    settings.voiceProcessingMode,
+                  ),
+                  onTap: () => unawaited(
+                    showVoiceDeviceSettingsMenu(
+                      anchor,
+                      ref,
+                      kind: VoiceMenuDeviceKind.input,
+                      position: contextMenuPositionAtCenter(anchor),
+                    ),
+                  ),
+                ),
+              ),
+              if (isDmCall)
+                Builder(
+                  builder: (BuildContext anchor) => FluxerListRow(
+                    leading: const VoicePanelListIcon(
+                      icon: PhosphorIconsFill.globe,
+                    ),
+                    title: l10n.channelSettingsVoiceRegion,
+                    subtitle: watchVoiceCallRegionLabel(
+                      l10n,
+                      ref,
+                      channelId: channelId,
+                    ),
+                    onTap: () => unawaited(
+                      showVoiceRegionMenu(
+                        anchor,
+                        channelId: channelId,
+                        position: contextMenuPositionAtCenter(anchor),
+                      ),
+                    ),
+                  ),
+                ),
               VoicePanelSettingSwitchRow(
                 key: kVoiceControlPanelOnlyShowVideosKey,
                 icon: PhosphorIconsFill.videoCamera,
@@ -204,6 +256,14 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
                 value: displayPreferences.showOwnCamera,
                 onChanged: (bool value) {
                   displayNotifier.setShowOwnCamera(value: value);
+                },
+              ),
+              VoicePanelSettingSwitchRow(
+                icon: PhosphorIconsFill.monitor,
+                label: l10n.voiceMenuShowMyScreenShare,
+                value: displayPreferences.showOwnScreenShare,
+                onChanged: (bool value) {
+                  displayNotifier.setShowOwnScreenShare(value: value);
                 },
               ),
               VoicePanelSettingSwitchRow(

@@ -31677,6 +31677,306 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'No accounts match \"{query}\".'**
   String accountSwitcherNoMatches(String query);
+
+  /// Mic button tooltip in the user area when push-to-talk is active. {pushToTalkHint} is the configured key combo.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk is on. Hold {pushToTalkHint} to speak.'**
+  String userAreaPushToTalkOn(String pushToTalkHint);
+
+  /// Mic button tooltip in the user area when push-to-talk is on but the key has no displayable name.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk is on. Hold your push-to-talk key to speak.'**
+  String get userAreaPushToTalkOnNoKey;
+
+  /// Mic tooltip when a community moderator has muted you.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by moderators'**
+  String get voiceMutedByModerators;
+
+  /// Label shown when a community moderator has deafened you.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened by moderators'**
+  String get voiceDeafenedByModerators;
+
+  /// Mic tooltip when you lack permission to speak in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t speak in this channel'**
+  String get voiceNoSpeakPermission;
+
+  /// Voice settings menu submenu for the microphone processing profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Input profile'**
+  String get voiceMenuInputProfile;
+
+  /// Read-only microphone level meter in the voice settings menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level'**
+  String get voiceMenuInputLevel;
+
+  /// Menu item that opens video settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Video settings'**
+  String get voiceMenuVideoSettings;
+
+  /// Menu item and modal title for a local camera preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview camera'**
+  String get voiceMenuPreviewCamera;
+
+  /// Checkbox in the call options menu that shows or hides your own screen share tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my screen share'**
+  String get voiceMenuShowMyScreenShare;
+
+  /// Toast shown when changing a DM call's voice region fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the voice region.'**
+  String get voiceMenuVoiceRegionFailed;
+
+  /// Submenu that moves a voice participant to another voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get voiceMenuMoveTo;
+
+  /// Submenu that moves yourself to another voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to…'**
+  String get voiceMenuSwitchTo;
+
+  /// Checkbox in a participant's entrance sound submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute entrance sound'**
+  String get voiceMenuMuteEntranceSound;
+
+  /// Slider in a participant's entrance sound submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sound volume'**
+  String get voiceMenuEntranceSoundVolume;
+
+  /// Checkbox that stops showing a participant's camera on this device only.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable video locally'**
+  String get voiceMenuDisableVideoLocally;
+
+  /// Checkbox that shows participants without a camera in the call grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show non-video participants'**
+  String get voiceMenuShowNonVideoParticipants;
+
+  /// Submenu listing a participant's connected devices. {count} is the number of devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices ({count})'**
+  String voiceMenuDevices(int count);
+
+  /// Hint next to the device you are using in the devices submenu.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get voiceMenuThisDevice;
+
+  /// Label for a voice connection from a desktop device.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get voiceMenuDesktopDevice;
+
+  /// Label for a voice connection from a mobile device.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get voiceMenuMobileDevice;
+
+  /// Checkbox that mutes one of your own voice devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute device'**
+  String get voiceMenuMuteDevice;
+
+  /// Checkbox that deafens one of your own voice devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafen device'**
+  String get voiceMenuDeafenDevice;
+
+  /// Menu item that turns off the camera on another of your devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off device camera'**
+  String get voiceMenuTurnOffDeviceCamera;
+
+  /// Menu item that stops the screen share on another of your devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off device stream'**
+  String get voiceMenuTurnOffDeviceStream;
+
+  /// Menu item that disconnects one voice device.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect device'**
+  String get voiceMenuDisconnectDevice;
+
+  /// Menu item that copies a voice connection ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy device ID'**
+  String get voiceMenuCopyDeviceId;
+
+  /// Menu item that shows a participant's other devices as separate tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Expand 1 other device} other{Expand {count} other devices}}'**
+  String voiceMenuExpandDevices(int count);
+
+  /// Menu item that merges a participant's device tiles back into one.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse devices'**
+  String get voiceMenuCollapseDevices;
+
+  /// Tip under the stream preview card in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click someone to watch their stream.'**
+  String get voiceStreamDoubleClickTip;
+
+  /// Label for the picture-in-picture resize grip.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize picture-in-picture'**
+  String get voicePipResize;
+
+  /// Context menu item on the picture-in-picture window.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable screen share picture-in-picture popouts'**
+  String get voicePipDisableScreenSharePopouts;
+
+  /// Confirmation title before disabling screen share picture-in-picture popouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable screen share picture-in-picture popouts?'**
+  String get voicePipDisableScreenSharePopoutsTitle;
+
+  /// Confirmation body. {settingsPath} is the settings page name.
+  ///
+  /// In en, this message translates to:
+  /// **'This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in {settingsPath}.'**
+  String voicePipDisableScreenSharePopoutsDescription(String settingsPath);
+
+  /// Confirm button that disables screen share picture-in-picture popouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable popouts'**
+  String get voicePipDisableScreenSharePopoutsConfirm;
+
+  /// Checkbox in stream settings that includes system audio in your screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share audio'**
+  String get voiceScreenShareShareAudio;
+
+  /// Status line in the screen share picker footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share previews are enabled.'**
+  String get voiceScreenSharePreviewsEnabled;
+
+  /// Status line in the screen share picker footer.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share previews are disabled.'**
+  String get voiceScreenSharePreviewsDisabled;
+
+  /// Footer action that disables screen share preview uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get voiceScreenSharePreviewsDisable;
+
+  /// Footer action that enables screen share preview uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get voiceScreenSharePreviewsEnable;
+
+  /// Label for the info button next to the screen share preview status.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about screen share previews'**
+  String get voiceScreenSharePreviewsLearnMore;
+
+  /// Title of the screen share previews info modal and toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share previews'**
+  String get voiceScreenSharePreviewsTitle;
+
+  /// Description for the screen share previews toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload preview frames for screen shares.'**
+  String get voiceScreenSharePreviewsToggleDescription;
+
+  /// Preview explanation in a community voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.'**
+  String voiceScreenSharePreviewsInfoGuild(String productName);
+
+  /// Preview explanation in a group DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so other people in this group DM can see a thumbnail before they watch.'**
+  String voiceScreenSharePreviewsInfoGroupDm(String productName);
+
+  /// Preview explanation in a DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.'**
+  String voiceScreenSharePreviewsInfoDm(String productName);
+
+  /// Preview privacy note in a community voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.'**
+  String voiceScreenSharePreviewsPrivacyGuild(String productName);
+
+  /// Preview privacy note in a group DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.'**
+  String voiceScreenSharePreviewsPrivacyGroupDm(String productName);
+
+  /// Preview privacy note in a DM call.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. Disable previews if you do not want screen-share frames uploaded for thumbnails.'**
+  String voiceScreenSharePreviewsPrivacyDm(String productName);
+
+  /// Explains what happens after disabling screen share previews.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.'**
+  String get voiceScreenSharePreviewsDisableBody;
 }
 
 class _FluxerLocalizationsDelegate

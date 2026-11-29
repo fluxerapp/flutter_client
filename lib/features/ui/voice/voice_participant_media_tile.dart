@@ -41,6 +41,7 @@ class VoiceParticipantMediaTile extends StatefulWidget {
     this.userDisplay,
     this.mirrorCamera = false,
     this.omitVideoTrack = false,
+    this.videoDisabledLocally = false,
     this.subscribeQuality = kVoiceCameraSubscribeQuality,
     this.blocked = false,
     this.cameraFit = VideoViewFit.cover,
@@ -67,6 +68,7 @@ class VoiceParticipantMediaTile extends StatefulWidget {
   final GuildUserDisplay? userDisplay;
   final bool mirrorCamera;
   final bool omitVideoTrack;
+  final bool videoDisabledLocally;
   final VideoQuality subscribeQuality;
   final bool blocked;
   final VideoViewFit cameraFit;
@@ -164,6 +166,7 @@ class _VoiceParticipantMediaTileState extends State<VoiceParticipantMediaTile> {
         widget.tileSource == VoiceParticipantTileSource.screenShare;
     final bool wanted =
         !widget.blocked &&
+        !(widget.videoDisabledLocally && !screenShare) &&
         (screenShare
             ? shouldSubscribeRemoteScreenShare(
                 isActiveScreenShare: widget.isActiveScreenShare,
@@ -215,6 +218,17 @@ class _VoiceParticipantMediaTileState extends State<VoiceParticipantMediaTile> {
     final VoiceMediaParticipant? participant = _resolveParticipant();
     final bool isScreenShareTile =
         widget.tileSource == VoiceParticipantTileSource.screenShare;
+    if (widget.videoDisabledLocally && !isScreenShareTile) {
+      return VisibilityDetector(
+        key: _visibilityKey,
+        onVisibilityChanged: _onVisibilityChanged,
+        child: _avatarStack(
+          context,
+          showVideoPending: false,
+          backgroundColor: widget.backgroundColor,
+        ),
+      );
+    }
     final bool isOwnScreenShareTile =
         isScreenShareTile &&
         widget.currentUserId != null &&

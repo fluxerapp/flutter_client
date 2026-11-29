@@ -9,12 +9,12 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/screen_share_picker.dart';
 import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/screen_share_sources_state.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_footer.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_permission_prompt.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_sources.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_tabs.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_sources_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -98,7 +98,7 @@ class _VoiceScreenSharePickerModalState
 
   void _openSettings() {
     if (mounted) {
-      unawaited(openVoiceHudAudioVideoSettings(context, ref));
+      unawaited(openVoiceVideoSettings(context, ref));
     }
   }
 

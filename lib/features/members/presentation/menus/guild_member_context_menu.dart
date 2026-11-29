@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/members/presentation/widgets/manage_member_roles_picker.dart';
+import 'package:fluxer_app/features/members/presentation/menus/manage_roles_item.dart';
 import 'package:fluxer_app/features/members/utils/guild_member_menu_state.dart';
 import 'package:fluxer_app/features/profile/domain/user_menu_target.dart';
 import 'package:fluxer_app/features/profile/presentation/menus/guild_member_moderation_menu_items.dart';
@@ -118,7 +116,7 @@ class GuildMemberContextMenu {
           moderationItems,
           <Widget>[
             if (menuState.shouldShowRolesSubmenu)
-              _rolesItem(
+              buildManageRolesMenuItem(
                 hostContext: context,
                 ref: ref,
                 l10n: l10n,
@@ -131,52 +129,6 @@ class GuildMemberContextMenu {
           ],
           buildUserDeveloperItems(scope),
         ]);
-      },
-    );
-  }
-
-  static Widget _rolesItem({
-    required BuildContext hostContext,
-    required WidgetRef ref,
-    required FluxerLocalizations l10n,
-    required VoidCallback close,
-    required Offset position,
-    required String guildId,
-    required String userId,
-    required GuildMemberMenuState menuState,
-  }) {
-    return FluxerMenuSubmenuItem(
-      label: l10n.userProfileRoles,
-      submenuBuilder: (BuildContext _) => <Widget>[
-        ManageMemberRolesMenuContent(
-          guildId: guildId,
-          userId: userId,
-          allGuildRoles: menuState.allGuildRoles,
-          memberRoleIds: menuState.memberRoleIds,
-          canManageRoles: menuState.canManageRoles,
-          isGuildOwner: menuState.isGuildOwner,
-          viewerHighestRole: menuState.viewerHighestRole,
-        ),
-      ],
-      onPressed: () {
-        close();
-        if (!hostContext.mounted) {
-          return;
-        }
-        unawaited(
-          ManageMemberRolesPicker.show(
-            hostContext,
-            ref,
-            position: position,
-            guildId: guildId,
-            userId: userId,
-            allGuildRoles: menuState.allGuildRoles,
-            memberRoleIds: menuState.memberRoleIds,
-            canManageRoles: menuState.canManageRoles,
-            isGuildOwner: menuState.isGuildOwner,
-            viewerHighestRole: menuState.viewerHighestRole,
-          ),
-        );
       },
     );
   }

@@ -45,10 +45,11 @@ bool get canRestartScreenCaptureSilently =>
 ScreenShareCaptureOptions screenShareCaptureOptionsFor(
   ScreenShareTarget target, {
   String? sourceId,
+  bool captureAudio = true,
 }) {
   return ScreenShareCaptureOptions(
     useiOSBroadcastExtension: true,
-    captureScreenAudio: screenShareCapturesSystemAudio,
+    captureScreenAudio: captureAudio && screenShareCapturesSystemAudio,
     maxFrameRate: target.frameRate.toDouble(),
     params: target.videoParameters,
     sourceId: sourceId,

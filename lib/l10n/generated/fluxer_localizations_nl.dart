@@ -19436,4 +19436,189 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   String accountSwitcherNoMatches(String query) {
     return 'No accounts match \"$query\".';
   }
+
+  @override
+  String userAreaPushToTalkOn(String pushToTalkHint) {
+    return 'Push to talk is on. Hold $pushToTalkHint to speak.';
+  }
+
+  @override
+  String get userAreaPushToTalkOnNoKey =>
+      'Push-to-talk is on. Hold your push-to-talk key to speak.';
+
+  @override
+  String get voiceMutedByModerators => 'Muted by moderators';
+
+  @override
+  String get voiceDeafenedByModerators => 'Deafened by moderators';
+
+  @override
+  String get voiceNoSpeakPermission => 'You can\'t speak in this channel';
+
+  @override
+  String get voiceMenuInputProfile => 'Input profile';
+
+  @override
+  String get voiceMenuInputLevel => 'Input level';
+
+  @override
+  String get voiceMenuVideoSettings => 'Video settings';
+
+  @override
+  String get voiceMenuPreviewCamera => 'Preview camera';
+
+  @override
+  String get voiceMenuShowMyScreenShare => 'Show my screen share';
+
+  @override
+  String get voiceMenuVoiceRegionFailed => 'Couldn\'t change the voice region.';
+
+  @override
+  String get voiceMenuMoveTo => 'Move to…';
+
+  @override
+  String get voiceMenuSwitchTo => 'Switch to…';
+
+  @override
+  String get voiceMenuMuteEntranceSound => 'Mute entrance sound';
+
+  @override
+  String get voiceMenuEntranceSoundVolume => 'Entrance sound volume';
+
+  @override
+  String get voiceMenuDisableVideoLocally => 'Disable video locally';
+
+  @override
+  String get voiceMenuShowNonVideoParticipants => 'Show non-video participants';
+
+  @override
+  String voiceMenuDevices(int count) {
+    return 'Devices ($count)';
+  }
+
+  @override
+  String get voiceMenuThisDevice => 'This device';
+
+  @override
+  String get voiceMenuDesktopDevice => 'Desktop';
+
+  @override
+  String get voiceMenuMobileDevice => 'Mobile';
+
+  @override
+  String get voiceMenuMuteDevice => 'Mute device';
+
+  @override
+  String get voiceMenuDeafenDevice => 'Deafen device';
+
+  @override
+  String get voiceMenuTurnOffDeviceCamera => 'Turn off device camera';
+
+  @override
+  String get voiceMenuTurnOffDeviceStream => 'Turn off device stream';
+
+  @override
+  String get voiceMenuDisconnectDevice => 'Disconnect device';
+
+  @override
+  String get voiceMenuCopyDeviceId => 'Copy device ID';
+
+  @override
+  String voiceMenuExpandDevices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expand $count other devices',
+      one: 'Expand 1 other device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceMenuCollapseDevices => 'Collapse devices';
+
+  @override
+  String get voiceStreamDoubleClickTip =>
+      'Double-click someone to watch their stream.';
+
+  @override
+  String get voicePipResize => 'Resize picture-in-picture';
+
+  @override
+  String get voicePipDisableScreenSharePopouts =>
+      'Disable screen share picture-in-picture popouts';
+
+  @override
+  String get voicePipDisableScreenSharePopoutsTitle =>
+      'Disable screen share picture-in-picture popouts?';
+
+  @override
+  String voicePipDisableScreenSharePopoutsDescription(String settingsPath) {
+    return 'This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in $settingsPath.';
+  }
+
+  @override
+  String get voicePipDisableScreenSharePopoutsConfirm => 'Disable popouts';
+
+  @override
+  String get voiceScreenShareShareAudio => 'Share audio';
+
+  @override
+  String get voiceScreenSharePreviewsEnabled =>
+      'Screen share previews are enabled.';
+
+  @override
+  String get voiceScreenSharePreviewsDisabled =>
+      'Screen share previews are disabled.';
+
+  @override
+  String get voiceScreenSharePreviewsDisable => 'Disable';
+
+  @override
+  String get voiceScreenSharePreviewsEnable => 'Enable';
+
+  @override
+  String get voiceScreenSharePreviewsLearnMore =>
+      'Learn about screen share previews';
+
+  @override
+  String get voiceScreenSharePreviewsTitle => 'Screen share previews';
+
+  @override
+  String get voiceScreenSharePreviewsToggleDescription =>
+      'Upload preview frames for screen shares.';
+
+  @override
+  String voiceScreenSharePreviewsInfoGuild(String productName) {
+    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsInfoGroupDm(String productName) {
+    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so other people in this group DM can see a thumbnail before they watch.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsInfoDm(String productName) {
+    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsPrivacyGuild(String productName) {
+    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsPrivacyGroupDm(String productName) {
+    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsPrivacyDm(String productName) {
+    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. Disable previews if you do not want screen-share frames uploaded for thumbnails.';
+  }
+
+  @override
+  String get voiceScreenSharePreviewsDisableBody =>
+      'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.';
 }

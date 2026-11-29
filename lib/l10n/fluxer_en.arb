@@ -23151,5 +23151,255 @@
         "type": "String"
       }
     }
+  },
+  "userAreaPushToTalkOn": "Push to talk is on. Hold {pushToTalkHint} to speak.",
+  "@userAreaPushToTalkOn": {
+    "description": "Mic button tooltip in the user area when push-to-talk is active. {pushToTalkHint} is the configured key combo.",
+    "placeholders": {
+      "pushToTalkHint": {
+        "type": "String"
+      }
+    }
+  },
+  "userAreaPushToTalkOnNoKey": "Push-to-talk is on. Hold your push-to-talk key to speak.",
+  "@userAreaPushToTalkOnNoKey": {
+    "description": "Mic button tooltip in the user area when push-to-talk is on but the key has no displayable name."
+  },
+  "voiceMutedByModerators": "Muted by moderators",
+  "@voiceMutedByModerators": {
+    "description": "Mic tooltip when a community moderator has muted you."
+  },
+  "voiceDeafenedByModerators": "Deafened by moderators",
+  "@voiceDeafenedByModerators": {
+    "description": "Label shown when a community moderator has deafened you."
+  },
+  "voiceNoSpeakPermission": "You can't speak in this channel",
+  "@voiceNoSpeakPermission": {
+    "description": "Mic tooltip when you lack permission to speak in the voice channel."
+  },
+  "voiceMenuInputProfile": "Input profile",
+  "@voiceMenuInputProfile": {
+    "description": "Voice settings menu submenu for the microphone processing profile."
+  },
+  "voiceMenuInputLevel": "Input level",
+  "@voiceMenuInputLevel": {
+    "description": "Read-only microphone level meter in the voice settings menu."
+  },
+  "voiceMenuVideoSettings": "Video settings",
+  "@voiceMenuVideoSettings": {
+    "description": "Menu item that opens video settings."
+  },
+  "voiceMenuPreviewCamera": "Preview camera",
+  "@voiceMenuPreviewCamera": {
+    "description": "Menu item and modal title for a local camera preview."
+  },
+  "voiceMenuShowMyScreenShare": "Show my screen share",
+  "@voiceMenuShowMyScreenShare": {
+    "description": "Checkbox in the call options menu that shows or hides your own screen share tile."
+  },
+  "voiceMenuVoiceRegionFailed": "Couldn't change the voice region.",
+  "@voiceMenuVoiceRegionFailed": {
+    "description": "Toast shown when changing a DM call's voice region fails."
+  },
+  "voiceMenuMoveTo": "Move to…",
+  "@voiceMenuMoveTo": {
+    "description": "Submenu that moves a voice participant to another voice channel."
+  },
+  "voiceMenuSwitchTo": "Switch to…",
+  "@voiceMenuSwitchTo": {
+    "description": "Submenu that moves yourself to another voice channel."
+  },
+  "voiceMenuMuteEntranceSound": "Mute entrance sound",
+  "@voiceMenuMuteEntranceSound": {
+    "description": "Checkbox in a participant's entrance sound submenu."
+  },
+  "voiceMenuEntranceSoundVolume": "Entrance sound volume",
+  "@voiceMenuEntranceSoundVolume": {
+    "description": "Slider in a participant's entrance sound submenu."
+  },
+  "voiceMenuDisableVideoLocally": "Disable video locally",
+  "@voiceMenuDisableVideoLocally": {
+    "description": "Checkbox that stops showing a participant's camera on this device only."
+  },
+  "voiceMenuShowNonVideoParticipants": "Show non-video participants",
+  "@voiceMenuShowNonVideoParticipants": {
+    "description": "Checkbox that shows participants without a camera in the call grid."
+  },
+  "voiceMenuDevices": "Devices ({count})",
+  "@voiceMenuDevices": {
+    "description": "Submenu listing a participant's connected devices. {count} is the number of devices.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceMenuThisDevice": "This device",
+  "@voiceMenuThisDevice": {
+    "description": "Hint next to the device you are using in the devices submenu."
+  },
+  "voiceMenuDesktopDevice": "Desktop",
+  "@voiceMenuDesktopDevice": {
+    "description": "Label for a voice connection from a desktop device."
+  },
+  "voiceMenuMobileDevice": "Mobile",
+  "@voiceMenuMobileDevice": {
+    "description": "Label for a voice connection from a mobile device."
+  },
+  "voiceMenuMuteDevice": "Mute device",
+  "@voiceMenuMuteDevice": {
+    "description": "Checkbox that mutes one of your own voice devices."
+  },
+  "voiceMenuDeafenDevice": "Deafen device",
+  "@voiceMenuDeafenDevice": {
+    "description": "Checkbox that deafens one of your own voice devices."
+  },
+  "voiceMenuTurnOffDeviceCamera": "Turn off device camera",
+  "@voiceMenuTurnOffDeviceCamera": {
+    "description": "Menu item that turns off the camera on another of your devices."
+  },
+  "voiceMenuTurnOffDeviceStream": "Turn off device stream",
+  "@voiceMenuTurnOffDeviceStream": {
+    "description": "Menu item that stops the screen share on another of your devices."
+  },
+  "voiceMenuDisconnectDevice": "Disconnect device",
+  "@voiceMenuDisconnectDevice": {
+    "description": "Menu item that disconnects one voice device."
+  },
+  "voiceMenuCopyDeviceId": "Copy device ID",
+  "@voiceMenuCopyDeviceId": {
+    "description": "Menu item that copies a voice connection ID."
+  },
+  "voiceMenuExpandDevices": "{count, plural, =1{Expand 1 other device} other{Expand {count} other devices}}",
+  "@voiceMenuExpandDevices": {
+    "description": "Menu item that shows a participant's other devices as separate tiles.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceMenuCollapseDevices": "Collapse devices",
+  "@voiceMenuCollapseDevices": {
+    "description": "Menu item that merges a participant's device tiles back into one."
+  },
+  "voiceStreamDoubleClickTip": "Double-click someone to watch their stream.",
+  "@voiceStreamDoubleClickTip": {
+    "description": "Tip under the stream preview card in the channel list."
+  },
+  "voicePipResize": "Resize picture-in-picture",
+  "@voicePipResize": {
+    "description": "Label for the picture-in-picture resize grip."
+  },
+  "voicePipDisableScreenSharePopouts": "Disable screen share picture-in-picture popouts",
+  "@voicePipDisableScreenSharePopouts": {
+    "description": "Context menu item on the picture-in-picture window."
+  },
+  "voicePipDisableScreenSharePopoutsTitle": "Disable screen share picture-in-picture popouts?",
+  "@voicePipDisableScreenSharePopoutsTitle": {
+    "description": "Confirmation title before disabling screen share picture-in-picture popouts."
+  },
+  "voicePipDisableScreenSharePopoutsDescription": "This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in {settingsPath}.",
+  "@voicePipDisableScreenSharePopoutsDescription": {
+    "description": "Confirmation body. {settingsPath} is the settings page name.",
+    "placeholders": {
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePipDisableScreenSharePopoutsConfirm": "Disable popouts",
+  "@voicePipDisableScreenSharePopoutsConfirm": {
+    "description": "Confirm button that disables screen share picture-in-picture popouts."
+  },
+  "voiceScreenShareShareAudio": "Share audio",
+  "@voiceScreenShareShareAudio": {
+    "description": "Checkbox in stream settings that includes system audio in your screen share."
+  },
+  "voiceScreenSharePreviewsEnabled": "Screen share previews are enabled.",
+  "@voiceScreenSharePreviewsEnabled": {
+    "description": "Status line in the screen share picker footer."
+  },
+  "voiceScreenSharePreviewsDisabled": "Screen share previews are disabled.",
+  "@voiceScreenSharePreviewsDisabled": {
+    "description": "Status line in the screen share picker footer."
+  },
+  "voiceScreenSharePreviewsDisable": "Disable",
+  "@voiceScreenSharePreviewsDisable": {
+    "description": "Footer action that disables screen share preview uploads."
+  },
+  "voiceScreenSharePreviewsEnable": "Enable",
+  "@voiceScreenSharePreviewsEnable": {
+    "description": "Footer action that enables screen share preview uploads."
+  },
+  "voiceScreenSharePreviewsLearnMore": "Learn about screen share previews",
+  "@voiceScreenSharePreviewsLearnMore": {
+    "description": "Label for the info button next to the screen share preview status."
+  },
+  "voiceScreenSharePreviewsTitle": "Screen share previews",
+  "@voiceScreenSharePreviewsTitle": {
+    "description": "Title of the screen share previews info modal and toggle."
+  },
+  "voiceScreenSharePreviewsToggleDescription": "Upload preview frames for screen shares.",
+  "@voiceScreenSharePreviewsToggleDescription": {
+    "description": "Description for the screen share previews toggle."
+  },
+  "voiceScreenSharePreviewsInfoGuild": "When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.",
+  "@voiceScreenSharePreviewsInfoGuild": {
+    "description": "Preview explanation in a community voice channel.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsInfoGroupDm": "When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so other people in this group DM can see a thumbnail before they watch.",
+  "@voiceScreenSharePreviewsInfoGroupDm": {
+    "description": "Preview explanation in a group DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsInfoDm": "When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.",
+  "@voiceScreenSharePreviewsInfoDm": {
+    "description": "Preview explanation in a DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsPrivacyGuild": "Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.",
+  "@voiceScreenSharePreviewsPrivacyGuild": {
+    "description": "Preview privacy note in a community voice channel.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsPrivacyGroupDm": "Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.",
+  "@voiceScreenSharePreviewsPrivacyGroupDm": {
+    "description": "Preview privacy note in a group DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsPrivacyDm": "Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. Disable previews if you do not want screen-share frames uploaded for thumbnails.",
+  "@voiceScreenSharePreviewsPrivacyDm": {
+    "description": "Preview privacy note in a DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsDisableBody": "Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.",
+  "@voiceScreenSharePreviewsDisableBody": {
+    "description": "Explains what happens after disabling screen share previews."
   }
 }

@@ -1,0 +1,190 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/vertical_slider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/providers/voice_stream_audio_provider.dart';
+import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
+import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/gateway.dart';
+
+const double _kPopoutGap = 8;
+
+String? watchFocusedRemoteStreamKey(WidgetRef ref) {
+  final String? pinned = ref.watch(
+    voiceCallLayoutProvider.select((VoiceCallLayoutState s) => s.pinnedTileId),
+  );
+  if (pinned == null) {
+    return null;
+  }
+  final ({String identity, VoiceParticipantTileSource source})? parsed =
+      parseVoiceParticipantTileId(pinned);
+  if (parsed == null ||
+      parsed.source != VoiceParticipantTileSource.screenShare) {
+    return null;
+  }
+  final VoiceState? voice = ref.watch(
+    voiceStateForConnectionProvider(parsed.identity),
+  );
+  final (VoiceMediaRoom? media, String? localConnectionId) = ref.watch(
+    voiceSessionProvider.select(
+      (VoiceSessionState s) => (s.media, s.activeConnectionId),
+    ),
+  );
+  if (voice == null || voice.connectionId == localConnectionId) {
+    return null;
+  }
+  final VoiceMediaParticipant? participant = resolveVoiceParticipant(
+    media: media,
+    voice: voice,
+    userId: voice.userId,
+    currentUserId: ref.watch(currentUserIdProvider),
+    localConnectionId: localConnectionId,
+  );
+  if (participant == null || !participant.hasScreenShareAudio) {
+    return null;
+  }
+  return buildViewerStreamKey(voice: voice, isScreenShareTile: true);
+}
+
+PhosphorIconData _volumeIcon(int volume, {required bool muted}) {
+  if (muted || volume == 0) {
+    return PhosphorIconsFill.speakerX;
+  }
+  if (volume < 50) {
+    return PhosphorIconsFill.speakerLow;
+  }
+  return PhosphorIconsFill.speakerHigh;
+}
+
+class VoiceFocusedStreamVolumeControl extends ConsumerStatefulWidget {
+  const VoiceFocusedStreamVolumeControl({required this.streamKey, super.key});
+
+  final String streamKey;
+
+  @override
+  ConsumerState<VoiceFocusedStreamVolumeControl> createState() =>
+      _VoiceFocusedStreamVolumeControlState();
+}
+
+class _VoiceFocusedStreamVolumeControlState
+    extends ConsumerState<VoiceFocusedStreamVolumeControl> {
+  bool _dragging = false;
+  bool _focused = false;
+
+  void _setVolume(double value) {
+    final VoiceStreamAudio notifier = ref.read(
+      voiceStreamAudioProvider.notifier,
+    );
+    unawaited(notifier.setVolume(widget.streamKey, value.round()));
+    if (value > 0 &&
+        ref.read(voiceStreamAudioProvider).isMuted(widget.streamKey)) {
+      unawaited(notifier.setMuted(widget.streamKey, muted: false));
+    }
+  }
+
+  void _toggleMute() {
+    final bool muted = ref
+        .read(voiceStreamAudioProvider)
+        .isMuted(widget.streamKey);
+    unawaited(
+      ref
+          .read(voiceStreamAudioProvider.notifier)
+          .setMuted(widget.streamKey, muted: !muted),
+    );
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent) {
+      return KeyEventResult.ignored;
+    }
+    final int volume = ref
+        .read(voiceStreamAudioProvider)
+        .volumeFor(widget.streamKey);
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowRight) {
+      _setVolume((volume + 10).clamp(0, kMaxVoiceVolumePercent).toDouble());
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowLeft) {
+      _setVolume((volume - 10).clamp(0, kMaxVoiceVolumePercent).toDouble());
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.keyM) {
+      _toggleMute();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final VoiceStreamAudioPrefsState prefs = ref.watch(
+      voiceStreamAudioProvider,
+    );
+    final bool muted = prefs.isMuted(widget.streamKey);
+    final int volume = prefs.volumeFor(widget.streamKey);
+    final colors = context.colors;
+    return FluxerHoverPopout(
+      forceOpen: _dragging || _focused,
+      targetAnchor: Alignment.topCenter,
+      followerAnchor: Alignment.bottomCenter,
+      offset: const Offset(0, -_kPopoutGap),
+      popoutBuilder: (BuildContext _, VoidCallback _) => Container(
+        width: kVoiceHudCornerButtonSize,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: fluxerFormSurfaceBackground(context),
+          border: Border.all(color: colors.backgroundModifierAccent),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x3D000000),
+              blurRadius: 16,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Center(
+          child: VoiceVerticalVolumeSlider(
+            value: muted ? 0 : volume.toDouble(),
+            maxValue: kMaxVoiceVolumePercent.toDouble(),
+            semanticLabel: l10n.voiceParticipantMenuStreamVolume,
+            onChanged: _setVolume,
+            onDragChanged: (bool dragging) =>
+                setState(() => _dragging = dragging),
+          ),
+        ),
+      ),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _onKey,
+        onFocusChange: (bool focused) => setState(() => _focused = focused),
+        child: VoiceDesktopCornerButton(
+          icon: _volumeIcon(volume, muted: muted),
+          tooltip: muted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+          onPressed: _toggleMute,
+        ),
+      ),
+    );
+  }
+}

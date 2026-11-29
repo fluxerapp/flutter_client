@@ -10,10 +10,10 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/voice_activity/stream_preview.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
+import 'package:fluxer_app/features/ui/voice/voice_stream_preview_tile.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provider.dart';
@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_til
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/watch_participant_stream.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -86,18 +87,16 @@ class UserProfileVoiceActivityCard extends ConsumerWidget {
     }
   }
 
-  Future<void> _watch(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool connected,
-    required String tileId,
-  }) async {
-    if (!await _ensureConnected(context, ref, connected: connected) ||
-        !context.mounted) {
-      return;
+  Future<void> _watch(BuildContext context, WidgetRef ref) async {
+    if (await watchParticipantStream(
+      context,
+      ref,
+      voice: voiceState,
+      guildId: voiceState.guildId,
+      channelId: _channelId,
+    )) {
+      onNavigate?.call();
     }
-    ref.read(voiceScreenShareWatchTileProvider.notifier).watch(tileId);
-    _open(context);
   }
 
   @override
@@ -188,21 +187,14 @@ class UserProfileVoiceActivityCard extends ConsumerWidget {
             ],
             if (streaming) ...<Widget>[
               const SizedBox(height: _kGap),
-              UserProfileStreamPreview(
+              VoiceStreamPreviewTile(
                 previewUrl: buildViewerStreamPreviewUrl(
                   baseUrl: ref.watch(fluxerBaseUrlProvider),
                   voice: voiceState,
                   isScreenShareTile: true,
                 ),
                 isWatching: watching,
-                onWatch: canJoin
-                    ? () => _watch(
-                        context,
-                        ref,
-                        connected: connected,
-                        tileId: tileId,
-                      )
-                    : null,
+                onWatch: canJoin ? () => _watch(context, ref) : null,
               ),
             ],
             const SizedBox(height: _kGap),

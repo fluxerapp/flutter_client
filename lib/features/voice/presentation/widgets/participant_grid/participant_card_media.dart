@@ -10,6 +10,8 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desk
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_call_data.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card_data.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile.dart';
+import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
+import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_subscription.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -47,6 +49,17 @@ class VoiceParticipantCardMedia extends ConsumerWidget {
             (Set<String> ids) => ids.contains(data.userId),
           ),
         );
+    final String identity = voiceParticipantIdentity(
+      data.voice,
+      userId: data.userId,
+    );
+    final bool videoDisabledLocally =
+        data.userId != call.currentUserId &&
+        ref.watch(
+          voiceLocalVideoDisabledProvider.select(
+            (Set<String> ids) => ids.contains(identity),
+          ),
+        );
     return VoiceFullscreenVideoZoom(
       key: ValueKey<String>('voice-fullscreen-zoom-${data.tile.tileId}'),
       enabled: data.isFullscreen,
@@ -80,6 +93,7 @@ class VoiceParticipantCardMedia extends ConsumerWidget {
         pauseOwnScreenSharePreviewOnUnfocus: pauseOwnPreview,
         mirrorCamera: mirrorCamera,
         omitVideoTrack: data.omitVideoTrack,
+        videoDisabledLocally: videoDisabledLocally,
         subscribeQuality: voiceCameraSubscribeQuality(
           isFilmstrip: data.slot.isFilmstrip,
           isFocusMain:

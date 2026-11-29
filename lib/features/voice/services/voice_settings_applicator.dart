@@ -278,6 +278,7 @@ class VoiceSettingsApplicator {
     return screenShareCaptureOptionsFor(
       screenShareTarget(settings),
       sourceId: sourceId,
+      captureAudio: settings.shareScreenAudio,
     );
   }
 

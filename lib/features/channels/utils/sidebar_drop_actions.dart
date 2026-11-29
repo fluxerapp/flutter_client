@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
-import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/channels/data/channel_repository.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -10,12 +8,9 @@ import 'package:fluxer_app/features/channels/domain/channel_move_operation.dart'
 import 'package:fluxer_app/features/channels/domain/channel_reorder_drop.dart';
 import 'package:fluxer_app/features/channels/domain/voice_participant_drag_item.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
-import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
-import 'package:fluxer_app/features/voice/utils/participant/participant_moderation.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/features/voice/utils/participant/move.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
-import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 Future<void> moveChannelFromSidebarDrop(
   WidgetRef ref, {
@@ -64,28 +59,11 @@ Future<void> moveVoiceParticipantFromSidebarDrop(
   if (item.channelId == channel.id) {
     return;
   }
-  if (item.userId == readAccountUserId(ref)) {
-    await joinGuildVoiceChannelFromList(
-      context: context,
-      ref: ref,
-      guildId: item.guildId,
-      channel: channel,
-    );
-    return;
-  }
-  final String actionLabel = FluxerLocalizations.of(
+  await moveVoiceParticipantToChannel(
     context,
-  ).permissionMoveMembers;
-  final FluxerClient client = ref.read(fluxerClientProvider);
-  await runVoiceParticipantModeration(
     ref,
-    actionLabel: actionLabel,
-    action: () => client.guilds.updateGuildMember(
-      guildId: item.guildId,
-      userId: item.userId,
-      body: GuildMemberUpdateRequest(
-        channelId: JsonNullable<SnowflakeType>.of(channel.id),
-      ),
-    ),
+    guildId: item.guildId,
+    userId: item.userId,
+    channel: channel,
   );
 }

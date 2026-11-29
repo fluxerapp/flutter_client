@@ -5,7 +5,8 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_panel_settings.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/region_items.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -50,11 +51,16 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
     );
     final NoiseSuppressionBackend selectedBackend =
         watchVoicePanelNoiseSuppression(ref);
+    final (String? channelId, String? guildId) = ref.watch(
+      voiceSessionProvider.select(
+        (VoiceSessionState s) => (s.channelId, s.guildId),
+      ),
+    );
+    final bool isDmCall =
+        channelId != null && (guildId == null || guildId.isEmpty);
     final bool showSwitchToStandard = watchCanSwitchToStandardVoiceCall(
       ref,
-      channelId: ref.watch(
-        voiceSessionProvider.select((VoiceSessionState s) => s.channelId),
-      ),
+      channelId: channelId,
     );
 
     void selectNoiseBackend(NoiseSuppressionBackend value) {
@@ -65,6 +71,10 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (isDmCall) ...<Widget>[
+          voiceRegionSubmenuItem(l10n, ref, channelId: channelId),
+          const FluxerMenuDivider(),
+        ],
         FluxerMenuSectionHeader(label: l10n.voiceCallViewModeLabel),
         FluxerMenuRadioItem(
           label: l10n.voiceCallViewModeGrid,
@@ -88,6 +98,13 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
           isChecked: display.showOwnCamera,
           onPressed: () =>
               displayNotifier.setShowOwnCamera(value: !display.showOwnCamera),
+        ),
+        FluxerMenuCheckboxItem(
+          label: l10n.voiceMenuShowMyScreenShare,
+          isChecked: display.showOwnScreenShare,
+          onPressed: () => displayNotifier.setShowOwnScreenShare(
+            value: !display.showOwnScreenShare,
+          ),
         ),
         FluxerMenuCheckboxItem(
           label: l10n.voicePrioritizeSpeakersLabel,
@@ -129,10 +146,7 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
             onCopyDiagnostics();
           },
         ),
-        VoiceHudMenuSettingsItem(
-          onClose: onClose,
-          onOpenSettings: onOpenSettings,
-        ),
+        voiceSettingsMenuItem(l10n, close: onClose, onOpen: onOpenSettings),
       ],
     );
   }

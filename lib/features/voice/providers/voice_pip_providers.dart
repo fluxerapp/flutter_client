@@ -39,6 +39,21 @@ final voicePipPlacementProvider = NotifierProvider<VoicePipPlacement, Offset?>(
   VoicePipPlacement.new,
 );
 
+class VoicePipDesktopWidth extends Notifier<double?> {
+  @override
+  double? build() => null;
+
+  void setWidth(double? width) {
+    if (state == width) {
+      return;
+    }
+    state = width;
+  }
+}
+
+final voicePipDesktopWidthProvider =
+    NotifierProvider<VoicePipDesktopWidth, double?>(VoicePipDesktopWidth.new);
+
 String? voiceSessionParticipantsKey(VoiceSessionState voice) {
   final String? channelId = voice.channelId;
   if (!voice.isInVoice || channelId == null || channelId.isEmpty) {

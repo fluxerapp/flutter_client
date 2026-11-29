@@ -35,6 +35,10 @@ class UserPanelControlButton extends StatefulWidget {
     this.isSelected = false,
     this.tooltip,
     this.tooltipKeybindAction,
+    this.onContextMenu,
+    this.onLongPress,
+    this.locked = false,
+    this.forceHover = false,
     super.key,
   });
 
@@ -44,6 +48,10 @@ class UserPanelControlButton extends StatefulWidget {
   final bool isSelected;
   final String? tooltip;
   final KeybindAction? tooltipKeybindAction;
+  final GestureTapUpCallback? onContextMenu;
+  final VoidCallback? onLongPress;
+  final bool locked;
+  final bool forceHover;
 
   @override
   State<UserPanelControlButton> createState() => _UserPanelControlButtonState();
@@ -92,10 +100,14 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
     final bool enabled = widget.onPressed != null;
     final Widget button = FluxerTappable(
       onTap: widget.onPressed,
+      onSecondaryTapUp: widget.onContextMenu,
+      onLongPress: widget.onLongPress,
       selected: widget.isSelected,
       builder: (BuildContext context, Set<WidgetState> states) {
-        final bool hovered = enabled && states.contains(WidgetState.hovered);
-        return SizedBox.square(
+        final bool hovered =
+            (enabled && states.contains(WidgetState.hovered)) ||
+            (widget.forceHover && !widget.locked);
+        final Widget box = SizedBox.square(
           dimension: kUserPanelControlSize,
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -112,6 +124,13 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
               ),
             ),
           ),
+        );
+        if (!widget.locked) {
+          return box;
+        }
+        return MouseRegion(
+          cursor: SystemMouseCursors.forbidden,
+          child: Opacity(opacity: 0.5, child: box),
         );
       },
     );
@@ -138,25 +157,30 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
       button: true,
       enabled: enabled,
       selected: widget.isSelected,
-      child: MouseRegion(
-        onEnter: enabled ? (_) => setState(() => _hovered = true) : null,
-        onExit: enabled ? (_) => setState(() => _hovered = false) : null,
-        child: SizedBox(
-          width: kUserPanelControlSize,
-          height: kUserPanelControlSize,
-          child: Material(
-            color: _background(context, hovered: hovered),
-            borderRadius: layout.radiusMd,
-            child: InkWell(
+      child: Opacity(
+        opacity: widget.locked ? 0.5 : 1,
+        child: MouseRegion(
+          onEnter: enabled ? (_) => setState(() => _hovered = true) : null,
+          onExit: enabled ? (_) => setState(() => _hovered = false) : null,
+          child: SizedBox(
+            width: kUserPanelControlSize,
+            height: kUserPanelControlSize,
+            child: Material(
+              color: _background(context, hovered: hovered),
               borderRadius: layout.radiusMd,
-              onTap: widget.onPressed,
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(
-                    color: _foreground(context, hovered: hovered),
-                    size: kUserPanelControlIconSize,
+              child: InkWell(
+                borderRadius: layout.radiusMd,
+                onTap: widget.onPressed,
+                onLongPress: widget.onLongPress,
+                onSecondaryTapUp: widget.onContextMenu,
+                child: Center(
+                  child: IconTheme(
+                    data: IconThemeData(
+                      color: _foreground(context, hovered: hovered),
+                      size: kUserPanelControlIconSize,
+                    ),
+                    child: widget.icon,
                   ),
-                  child: widget.icon,
                 ),
               ),
             ),
@@ -180,6 +204,7 @@ class UserPanelMediaButton extends StatefulWidget {
     this.enabled = true,
     this.tooltip,
     this.onContextMenu,
+    this.onLongPress,
     super.key,
   });
 
@@ -189,6 +214,7 @@ class UserPanelMediaButton extends StatefulWidget {
   final bool enabled;
   final String? tooltip;
   final void Function(TapDownDetails details)? onContextMenu;
+  final VoidCallback? onLongPress;
 
   @override
   State<UserPanelMediaButton> createState() => _UserPanelMediaButtonState();
@@ -258,6 +284,7 @@ class _UserPanelMediaButtonState extends State<UserPanelMediaButton> {
             child: InkWell(
               borderRadius: layout.radiusMd,
               onTap: canInteract ? widget.onPressed : null,
+              onLongPress: widget.onLongPress,
               onSecondaryTapDown: widget.onContextMenu,
               child: Center(
                 child: IconTheme(

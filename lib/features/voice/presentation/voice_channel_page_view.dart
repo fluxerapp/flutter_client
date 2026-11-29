@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/ui/voice/voice_channel_control_expandable_sh
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/focused_stream_volume.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_chat_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_join_empty_state.dart';
@@ -269,12 +270,18 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
+    final String? focusedStreamKey = watchFocusedRemoteStreamKey(ref);
     final Widget stage = VoiceDesktopStage(
       header: ChannelHeader(
         channelId: widget.channelId,
         forceVoiceCallStyle: true,
       ),
       cornerControls: <Widget>[
+        if (focusedStreamKey != null)
+          VoiceFocusedStreamVolumeControl(
+            key: ValueKey<String>('focused-stream-volume-$focusedStreamKey'),
+            streamKey: focusedStreamKey,
+          ),
         if (showChatToggle && !fullScreen)
           VoiceDesktopCornerButton(
             key: kDesktopVoiceChatToggleKey,

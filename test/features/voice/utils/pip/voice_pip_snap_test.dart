@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/voice/domain/pip_resize_edge.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_snap.dart';
 
 void main() {
@@ -125,6 +126,55 @@ void main() {
       expect(voiceTileAvatarSize(220), closeTo(110, 0.01));
       expect(voiceTileAvatarSize(40), 32);
       expect(voiceTileAvatarSize(800), kVoiceTileAvatarMaxSize);
+    });
+  });
+
+  group('desktop resize', () {
+    const Size desktop = Size(1600, 900);
+
+    test('clamps width between 240 and 70% of the viewport', () {
+      expect(voicePipDesktopCardSize(desktop, width: 10).width, 240);
+      expect(
+        voicePipDesktopCardSize(desktop, width: 5000).width,
+        closeTo(voicePipDesktopMaxWidth(desktop), 0.001),
+      );
+      expect(voicePipDesktopMaxWidth(desktop), closeTo(1600 * 0.7, 0.001));
+    });
+
+    test('right edge grows width and keeps the origin', () {
+      final ({double width, Offset origin}) next = voicePipDesktopResize(
+        edge: VoicePipResizeEdge.right,
+        startWidth: 320,
+        startOrigin: const Offset(100, 100),
+        delta: const Offset(80, 0),
+        viewport: desktop,
+      );
+      expect(next.width, 400);
+      expect(next.origin, const Offset(100, 100));
+    });
+
+    test('top-left corner moves the origin by the size change', () {
+      final ({double width, Offset origin}) next = voicePipDesktopResize(
+        edge: VoicePipResizeEdge.topLeft,
+        startWidth: 320,
+        startOrigin: const Offset(500, 500),
+        delta: const Offset(-32, 0),
+        viewport: desktop,
+      );
+      expect(next.width, 352);
+      expect(next.origin.dx, closeTo(468, 0.001));
+      expect(next.origin.dy, closeTo(500 - 32 * 9 / 16, 0.001));
+    });
+
+    test('grip sits in the corner opposite the snapped corner', () {
+      final Rect area = Rect.fromLTWH(0, 0, desktop.width, desktop.height);
+      final VoicePipCorner corner = voicePipNearestCorner(
+        origin: const Offset(1200, 700),
+        cardSize: const Size(320, 180),
+        safeRect: area,
+      );
+      expect(corner, VoicePipCorner.bottomRight);
+      expect(voicePipOppositeCorner(corner), VoicePipCorner.topLeft);
     });
   });
 }

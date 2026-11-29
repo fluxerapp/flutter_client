@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
@@ -139,6 +140,27 @@ void main() {
       expect(container.read(currentRevealSideProvider), RevealSide.main);
     });
   });
+
+  group('minimizePhoneVoiceCall', () {
+    testWidgets('opens the community channel list on phones', (tester) async {
+      final ProviderContainer container = await _pumpMinimize(
+        tester,
+        size: const Size(400, 800),
+      );
+      final GoRouter router = container.read(fluxerRouterProvider);
+
+      await tester.tap(find.text('minimize'));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routeInformationProvider.value.uri.toString(),
+        RoutePaths.guildChannelList('g1'),
+      );
+      expect(find.text('list'), findsOneWidget);
+      expect(container.read(currentRevealSideProvider), RevealSide.left);
+      expect(container.read(voiceSessionProvider).isInVoice, isTrue);
+    });
+  });
 }
 
 Future<ProviderContainer> _pumpCall(
@@ -175,6 +197,58 @@ Future<ProviderContainer> _pumpCall(
       authStateProvider.overrideWith(_SignedIn.new),
       gatewayConnectionFailedProvider.overrideWithValue(false),
       voiceSessionProvider.overrideWith(() => _GuildCall(teardown)),
+      ..._voiceNavigationOverrides(),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Future<ProviderContainer> _pumpMinimize(
+  WidgetTester tester, {
+  required Size size,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final GoRouter router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/channels/g1/v1',
+    routes: <RouteBase>[
+      GoRoute(
+        path: '/channels/:guildId',
+        builder: (BuildContext context, GoRouterState state) =>
+            const Text('list'),
+      ),
+      GoRoute(
+        path: '/channels/:guildId/:channelId',
+        builder: (BuildContext context, GoRouterState state) => TextButton(
+          onPressed: () => minimizePhoneVoiceCall(
+            context: context,
+            container: ProviderScope.containerOf(context),
+          ),
+          child: const Text('minimize'),
+        ),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  final ProviderContainer container = ProviderContainer(
+    overrides: <Override>[
+      fluxerRouterProvider.overrideWithValue(router),
+      authStateProvider.overrideWith(_SignedIn.new),
+      gatewayConnectionFailedProvider.overrideWithValue(false),
+      voiceSessionProvider.overrideWith(
+        () => _GuildCall(Completer<void>()..complete()),
+      ),
       ..._voiceNavigationOverrides(),
     ],
   );

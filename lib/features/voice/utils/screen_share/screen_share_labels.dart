@@ -25,8 +25,13 @@ String? streamingModeHint(FluxerLocalizations l10n, StreamingMode mode) {
   };
 }
 
-String screenShareAudioSummary(FluxerLocalizations l10n) {
-  return Platform.isMacOS
+bool get screenShareAudioToggleAvailable => !Platform.isMacOS;
+
+String screenShareAudioSummary(
+  FluxerLocalizations l10n, {
+  bool shareAudio = true,
+}) {
+  return Platform.isMacOS || !shareAudio
       ? l10n.voiceScreenShareAudioNone
       : l10n.voiceScreenShareAudioEntireSystem;
 }

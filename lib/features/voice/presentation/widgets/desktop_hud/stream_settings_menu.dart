@@ -10,6 +10,8 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_submenu.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -34,6 +36,11 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
     final bool hidePreview = ref.watch(
       advancedPreferencesProvider.select(
         (preferences) => preferences.disableStreamPreviews,
+      ),
+    );
+    final bool shareAudio = ref.watch(
+      voiceSettingsProvider.select(
+        (VoiceSettingsState s) => s.shareScreenAudio,
       ),
     );
     return Column(
@@ -72,6 +79,16 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
           ),
         ],
         const FluxerMenuDivider(),
+        if (screenShareCapturesSystemAudio && screenShareAudioToggleAvailable)
+          FluxerMenuCheckboxItem(
+            label: l10n.voiceScreenShareShareAudio,
+            isChecked: shareAudio,
+            onPressed: () => unawaited(
+              ref
+                  .read(voiceSettingsProvider.notifier)
+                  .setShareScreenAudio(value: !shareAudio),
+            ),
+          ),
         FluxerMenuCheckboxItem(
           label: l10n.voiceScreenShareHidePreviewThumbnail,
           isChecked: hidePreview,

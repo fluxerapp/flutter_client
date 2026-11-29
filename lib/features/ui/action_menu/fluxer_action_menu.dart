@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart'
     show
@@ -22,6 +23,13 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 typedef FluxerActionMenuBuilder =
     List<Widget> Function(BuildContext context, VoidCallback close);
 
+typedef FluxerReactiveActionMenuBuilder =
+    List<Widget> Function(
+      BuildContext context,
+      WidgetRef ref,
+      VoidCallback close,
+    );
+
 typedef FluxerMenuChildrenBuilder = List<Widget> Function(BuildContext context);
 
 class FluxerActionMenu {
@@ -31,6 +39,29 @@ class FluxerActionMenu {
     BuildContext context, {
     required Offset position,
     required FluxerActionMenuBuilder builder,
+    Rect? anchorRect,
+    FluxerDesktopPlacement placement = FluxerDesktopPlacement.belowStart,
+    String? sheetTitle,
+    Widget? sheetSubtitle,
+    Widget? sheetLeading,
+  }) {
+    return showReactive(
+      context,
+      position: position,
+      anchorRect: anchorRect,
+      placement: placement,
+      sheetTitle: sheetTitle,
+      sheetSubtitle: sheetSubtitle,
+      sheetLeading: sheetLeading,
+      builder: (BuildContext menuContext, WidgetRef _, VoidCallback close) =>
+          builder(menuContext, close),
+    );
+  }
+
+  static Future<void> showReactive(
+    BuildContext context, {
+    required Offset position,
+    required FluxerReactiveActionMenuBuilder builder,
     Rect? anchorRect,
     FluxerDesktopPlacement placement = FluxerDesktopPlacement.belowStart,
     String? sheetTitle,
@@ -57,7 +88,7 @@ class FluxerActionMenu {
 
   static Future<void> _showAsBottomSheet(
     BuildContext context, {
-    required FluxerActionMenuBuilder builder,
+    required FluxerReactiveActionMenuBuilder builder,
     String? title,
     Widget? subtitle,
     Widget? leading,
@@ -70,22 +101,28 @@ class FluxerActionMenu {
       subtitle: subtitle,
       leading: leading,
       builder: (sheetContext, close) {
-        final sections = _buildMobileSections(builder(sheetContext, close));
-
-        return ListView(
-          shrinkWrap: true,
-          padding: FluxerBottomSheet.scrollViewPadding(sheetContext),
-          children: [
-            FluxerBottomSheetGroupColumn(
+        return Consumer(
+          builder: (BuildContext consumerContext, WidgetRef ref, Widget? _) {
+            final sections = _buildMobileSections(
+              consumerContext,
+              builder(consumerContext, ref, close),
+            );
+            return ListView(
+              shrinkWrap: true,
+              padding: FluxerBottomSheet.scrollViewPadding(sheetContext),
               children: [
-                for (final section in sections)
-                  FluxerBottomSheetSection(
-                    title: section.title,
-                    child: FluxerMenuGroup(children: section.items),
-                  ),
+                FluxerBottomSheetGroupColumn(
+                  children: [
+                    for (final section in sections)
+                      FluxerBottomSheetSection(
+                        title: section.title,
+                        child: FluxerMenuGroup(children: section.items),
+                      ),
+                  ],
+                ),
               ],
-            ),
-          ],
+            );
+          },
         );
       },
     );
@@ -96,7 +133,7 @@ class FluxerActionMenu {
     required Offset position,
     required Rect? anchorRect,
     required FluxerDesktopPlacement placement,
-    required FluxerActionMenuBuilder builder,
+    required FluxerReactiveActionMenuBuilder builder,
   }) {
     return pushFluxerDesktopMenu<void>(
       context,
@@ -106,10 +143,14 @@ class FluxerActionMenu {
       builder: (BuildContext menuContext, VoidCallback close) {
         return FluxerDesktopMenuPanel.fitContent(
           child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: builder(menuContext, close),
+            child: Consumer(
+              builder:
+                  (BuildContext consumerContext, WidgetRef ref, Widget? _) =>
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: builder(consumerContext, ref, close),
+                      ),
             ),
           ),
         );
@@ -172,7 +213,11 @@ class _FluxerMenuSectionData {
   const _FluxerMenuSectionData({required this.title, required this.items});
 }
 
-List<_FluxerMenuSectionData> _buildMobileSections(List<Widget> widgets) {
+List<_FluxerMenuSectionData> _buildMobileSections(
+  BuildContext context,
+  List<Widget> widgets, {
+  bool keepCustomWidgets = false,
+}) {
   final sections = <_FluxerMenuSectionData>[];
   final currentItems = <Widget>[];
   String? currentTitle;
@@ -228,6 +273,7 @@ List<_FluxerMenuSectionData> _buildMobileSections(List<Widget> widgets) {
           FluxerBottomSheetCheckboxItem(
             label: widget.label,
             isChecked: widget.isChecked,
+            enabled: widget.enabled,
             onTap: widget.onPressed,
           ),
         );
@@ -245,19 +291,32 @@ List<_FluxerMenuSectionData> _buildMobileSections(List<Widget> widgets) {
         :final FluxerMenuChildrenBuilder submenuBuilder?,
       ):
         flush();
-        currentTitle = widget.label;
-        currentItems.add(
-          Builder(
-            builder: (BuildContext itemContext) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: submenuBuilder(itemContext),
-            ),
-          ),
+        final List<_FluxerMenuSectionData> nested = _buildMobileSections(
+          context,
+          submenuBuilder(context),
+          keepCustomWidgets: true,
         );
-        flush();
+        for (int i = 0; i < nested.length; i++) {
+          final String? nestedTitle = nested[i].title;
+          sections.add(
+            _FluxerMenuSectionData(
+              title: i == 0
+                  ? (nestedTitle == null
+                        ? widget.label
+                        : '${widget.label} · $nestedTitle')
+                  : nestedTitle,
+              items: nested[i].items,
+            ),
+          );
+        }
       case FluxerMenuSliderItem():
         currentItems.add(widget);
+      case FluxerMenuCustomItem():
+        currentItems.add(widget);
+      default:
+        if (keepCustomWidgets) {
+          currentItems.add(widget);
+        }
     }
   }
 
@@ -487,6 +546,7 @@ class FluxerMenuSliderItem extends StatelessWidget {
     this.onChanged,
     this.onChangeEnd,
     this.formatValue,
+    this.factoryDefaultValue,
     super.key,
   });
 
@@ -499,6 +559,7 @@ class FluxerMenuSliderItem extends StatelessWidget {
   final ValueChanged<double>? onChanged;
   final ValueChanged<double>? onChangeEnd;
   final String Function(double value)? formatValue;
+  final double? factoryDefaultValue;
 
   @override
   Widget build(BuildContext context) {
@@ -513,6 +574,7 @@ class FluxerMenuSliderItem extends StatelessWidget {
         onChanged: onChanged,
         onChangeEnd: onChangeEnd,
         formatValue: formatValue,
+        factoryDefaultValue: factoryDefaultValue ?? 100,
       );
     }
     final colors = context.colors;
@@ -551,6 +613,7 @@ class FluxerMenuSliderItem extends StatelessWidget {
           FluxerSlider(
             defaultValue: value,
             value: value,
+            factoryDefaultValue: factoryDefaultValue,
             minValue: minValue,
             maxValue: maxValue,
             step: step,
@@ -564,6 +627,15 @@ class FluxerMenuSliderItem extends StatelessWidget {
       ),
     );
   }
+}
+
+class FluxerMenuCustomItem extends StatelessWidget {
+  const FluxerMenuCustomItem({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 class FluxerMenuDivider extends StatelessWidget {

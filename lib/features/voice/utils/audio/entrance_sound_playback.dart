@@ -10,9 +10,12 @@ part 'entrance_sound_playback.g.dart';
 double entranceSoundPlayerVolume({
   required double masterVolumePercent,
   required int outputVolumePercent,
+  int listenerVolumePercent = 100,
 }) {
   final double volume =
-      (masterVolumePercent / 100) * (outputVolumePercent / 100);
+      (masterVolumePercent / 100) *
+      (outputVolumePercent / 100) *
+      (listenerVolumePercent / 100);
   if (volume < 0) {
     return 0;
   }

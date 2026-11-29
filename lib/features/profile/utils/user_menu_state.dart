@@ -40,6 +40,19 @@ class UserMenuState {
   final String tag;
   final String? avatarUrl;
 
+  UserMenuState copyWith({bool? canMention}) => UserMenuState(
+    target: target,
+    isSelf: isSelf,
+    relationship: relationship,
+    canMention: canMention ?? this.canMention,
+    developerMode: developerMode,
+    directMessagesDisabled: directMessagesDisabled,
+    inviteCandidates: inviteCandidates,
+    displayName: displayName,
+    tag: tag,
+    avatarUrl: avatarUrl,
+  );
+
   UserPartialResponse get user => target.user;
   String get userId => target.userId;
   FriendStatus? get friendStatus => relationship?.friendStatus;

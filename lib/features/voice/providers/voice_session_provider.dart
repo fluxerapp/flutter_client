@@ -40,6 +40,7 @@ import 'package:fluxer_app/features/voice/domain/voice_connect_failed_target.dar
 import 'package:fluxer_app/features/voice/domain/voice_output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
+import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
@@ -1631,9 +1632,16 @@ class VoiceSession extends _$VoiceSession {
     if (prefs.allSoundsDisabled) {
       return;
     }
+    final VoiceSettingsState voiceSettings = ref.read(voiceSettingsProvider);
+    if (voiceSettings.entranceSoundMutes[event.userId] ?? false) {
+      return;
+    }
     final double volume = entranceSoundPlayerVolume(
       masterVolumePercent: prefs.masterVolume,
-      outputVolumePercent: ref.read(voiceSettingsProvider).outputVolume,
+      outputVolumePercent: voiceSettings.outputVolume,
+      listenerVolumePercent:
+          voiceSettings.entranceSoundVolumes[event.userId] ??
+          kDefaultVoiceVolumePercent,
     );
     if (volume <= 0) {
       return;
@@ -2167,7 +2175,8 @@ class VoiceSession extends _$VoiceSession {
           room: newRoom,
           settings: settings,
           enabled: true,
-          captureScreenAudio: screenShareCapturesSystemAudio,
+          captureScreenAudio:
+              screenShareCapturesSystemAudio && settings.shareScreenAudio,
           sourceId: ref.read(activeScreenShareSourceProvider)?.id,
         );
       }
@@ -2472,6 +2481,7 @@ class VoiceSession extends _$VoiceSession {
     unawaited(ref.read(voiceDesktopFullscreenProvider.notifier).exit());
     ref.read(voiceCallLayoutProvider.notifier).reset();
     ref.read(voiceCallDisplayPreferencesProvider.notifier).reset();
+    ref.read(voiceLocalVideoDisabledProvider.notifier).clear();
     ref.read(voicePrioritySpeakerProvider.notifier).resetPrioritySpeakerState();
     _channelPermissions = null;
     _lastSelfAudioKey = null;
@@ -3110,7 +3120,9 @@ class VoiceSession extends _$VoiceSession {
             settings: settings,
             enabled: nextSelfStream,
             captureScreenAudio:
-                nextSelfStream && screenShareCapturesSystemAudio,
+                nextSelfStream &&
+                screenShareCapturesSystemAudio &&
+                settings.shareScreenAudio,
             sourceId: source?.id,
             onBroadcastSettled: _onIosBroadcastSettled,
           );

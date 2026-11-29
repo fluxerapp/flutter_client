@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/audio_and_video/screen_share_settings_view.dart';
 import 'package:fluxer_app/features/settings/utils/audio_and_video/video_quality_labels.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/preview_status.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -42,7 +45,19 @@ class VoiceScreenSharePickerFooter extends ConsumerWidget {
       child: Row(
         spacing: kScreenSharePickerFooterGap,
         children: <Widget>[
-          Expanded(child: loading ? const SizedBox.shrink() : _Summary()),
+          Expanded(
+            child: loading
+                ? const SizedBox.shrink()
+                : const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: <Widget>[
+                      _Summary(),
+                      VoiceScreenSharePickerPreviewStatus(),
+                    ],
+                  ),
+          ),
           if (loading)
             FluxerButton.secondary(
               label: l10n.cancel,
@@ -78,6 +93,8 @@ class VoiceScreenSharePickerFooter extends ConsumerWidget {
 }
 
 class _Summary extends ConsumerWidget {
+  const _Summary();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -88,7 +105,14 @@ class _Summary extends ConsumerWidget {
       ?streamingModeHint(l10n, view.mode),
       screenShareResolutionLabel(l10n, view.quality.resolution),
       screenShareFrameRateLabel(l10n, view.quality.frameRate),
-      screenShareAudioSummary(l10n),
+      screenShareAudioSummary(
+        l10n,
+        shareAudio: ref.watch(
+          voiceSettingsProvider.select(
+            (VoiceSettingsState s) => s.shareScreenAudio,
+          ),
+        ),
+      ),
     ];
     final TextStyle detailStyle = context.textStyles.bodySmall.copyWith(
       color: context.colors.textSecondary,

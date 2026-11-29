@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_panel_settings.dart';
+import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/active_share_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_control_button.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_device_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_more_options_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
@@ -46,32 +48,32 @@ class VoiceDesktopControlBar extends ConsumerWidget {
         .maybeWhen(data: (bool value) => value, orElse: () => false);
     final VoiceSession session = ref.read(voiceSessionProvider.notifier);
 
-    void openSettings() =>
-        unawaited(openVoiceHudAudioVideoSettings(context, ref));
+    void openSettings() => unawaited(openVoiceVideoSettings(context, ref));
 
     void toggleScreenShare() => unawaited(startOrStopScreenShare(context, ref));
 
     void openMenu(BuildContext anchor, VoiceHudMenuBuilder builder) =>
         unawaited(showVoiceHudMenu(anchor, ref, builder: builder));
 
-    void openDeviceMenu(BuildContext anchor, VoiceHudDeviceKind kind) {
+    void openDeviceMenu(BuildContext anchor, VoiceMenuDeviceKind kind) {
       unawaited(ref.read(voiceMediaDevicesProvider.notifier).refresh());
       openMenu(
         anchor,
-        (VoidCallback close) => VoiceHudDeviceMenu(
+        (VoidCallback close) => VoiceDeviceSettingsMenu(
           kind: kind,
-          onClose: close,
-          onOpenSettings: openSettings,
+          hostContext: context,
+          hostRef: ref,
+          close: close,
         ),
       );
     }
 
     void openInputMenu(BuildContext anchor) =>
-        openDeviceMenu(anchor, VoiceHudDeviceKind.input);
+        openDeviceMenu(anchor, VoiceMenuDeviceKind.input);
     void openOutputMenu(BuildContext anchor) =>
-        openDeviceMenu(anchor, VoiceHudDeviceKind.output);
+        openDeviceMenu(anchor, VoiceMenuDeviceKind.output);
     void openCameraMenu(BuildContext anchor) =>
-        openDeviceMenu(anchor, VoiceHudDeviceKind.camera);
+        openDeviceMenu(anchor, VoiceMenuDeviceKind.camera);
 
     void openScreenShareMenu(BuildContext anchor) => openMenu(
       anchor,

@@ -2348,11 +2348,13 @@ class FluxerBottomSheetCheckboxItem extends StatelessWidget {
   final String label;
   final bool isChecked;
   final VoidCallback onTap;
+  final bool enabled;
 
   const FluxerBottomSheetCheckboxItem({
     required this.label,
     required this.isChecked,
     required this.onTap,
+    this.enabled = true,
     super.key,
   });
 
@@ -2364,6 +2366,7 @@ class FluxerBottomSheetCheckboxItem extends StatelessWidget {
       return FluxerDesktopMenuRow(
         label: label,
         onTap: onTap,
+        enabled: enabled,
         checked: isChecked,
         trailing: FluxerDesktopMenuCheckbox(isChecked: isChecked),
       );
@@ -2371,6 +2374,7 @@ class FluxerBottomSheetCheckboxItem extends StatelessWidget {
 
     return FluxerTappable(
       onTap: onTap,
+      enabled: enabled,
       semanticLabel: label,
       checked: isChecked,
       excludeChildSemantics: true,
