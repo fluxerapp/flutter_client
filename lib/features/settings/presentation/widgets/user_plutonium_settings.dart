@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_pricing_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_purchase_disclaimer.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/content_width.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_board.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_art.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_band.dart';
@@ -173,14 +174,16 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
             if (user?.hasUnreadGiftInventory ?? false) ...[
               Padding(
                 padding: settingsScrollPadding(context),
-                child: _GiftInventoryBanner(
-                  count: user?.unreadGiftInventoryCount ?? 1,
-                  onViewGifts:
-                      widget.onOpenGifts ??
-                      () => openUserBillingSettings(
-                        context,
-                        UserSettingsSection.giftsAndCodes,
-                      ),
+                child: PremiumStoreContentWidth(
+                  child: _GiftInventoryBanner(
+                    count: user?.unreadGiftInventoryCount ?? 1,
+                    onViewGifts:
+                        widget.onOpenGifts ??
+                        () => openUserBillingSettings(
+                          context,
+                          UserSettingsSection.giftsAndCodes,
+                        ),
+                  ),
                 ),
               ),
               SizedBox(height: layout.s4),
@@ -192,7 +195,7 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
               scrollController: widget.scrollController,
               highlights: const PremiumStoreHeroHighlights(),
             ),
-            Padding(
+            PremiumStoreContentWidth(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

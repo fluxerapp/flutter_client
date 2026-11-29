@@ -318,7 +318,6 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
     final l10n = FluxerLocalizations.of(context);
     final selectedEntry = desktopNav[_selectedIndex];
     final bool storePane =
-        isPremiumStorePageActive() &&
         selectedEntry.section == UserSettingsSection.fluxerPlutonium;
     final double contentGutter = wideSettingsContentEdgeGutter(context);
     final List<UserSettingsSearchHit> hits = searchVisibleUserSettings(
