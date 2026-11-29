@@ -180,7 +180,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
         : _FolderPalette.touch(context, accent: folderAccent, isDark: isDark);
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: itemSpacing / 2),
+      padding: EdgeInsets.only(bottom: itemSpacing / 2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -234,20 +234,23 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                     onPeekOpened: () {
                       setState(() => _suppressNextFolderTap = true);
                     },
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: _hovered,
-                      builder: (BuildContext context, bool hovered, _) =>
-                          _buildFolderButton(
-                            context,
-                            palette: paletteFor(hovered: hovered),
-                            desktop: desktop,
-                            hovered: hovered,
-                            emphasized: hovered || folderSelected,
-                            anyUnread: anyUnread,
-                            totalMentions: totalMentions,
-                            folderVoiceActivity: folderVoiceActivity,
-                            isExpanded: visuallyExpanded,
-                          ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: itemSpacing / 2),
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _hovered,
+                        builder: (BuildContext context, bool hovered, _) =>
+                            _buildFolderButton(
+                              context,
+                              palette: paletteFor(hovered: hovered),
+                              desktop: desktop,
+                              hovered: hovered,
+                              emphasized: hovered || folderSelected,
+                              anyUnread: anyUnread,
+                              totalMentions: totalMentions,
+                              folderVoiceActivity: folderVoiceActivity,
+                              isExpanded: visuallyExpanded,
+                            ),
+                      ),
                     ),
                   ),
                   AnimatedSize(
@@ -256,7 +259,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                     alignment: Alignment.topCenter,
                     child: visuallyExpanded
                         ? Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
+                            padding: EdgeInsets.only(bottom: itemSpacing / 2),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
