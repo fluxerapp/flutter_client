@@ -457,6 +457,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       '이 인스턴스의 패스키는 이 앱에서 작동하지 않으며, 회원님의 계정에는 다른 인증 방법이 없습니다. 대신 웹에서 로그인하세요.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey => '보안 키/패스키로 시도하기';
 
   @override
@@ -2295,6 +2299,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       '이 인스턴스의 패스키는 이 앱에서 작동하지 않습니다. 인증 앱이나 백업 코드를 사용하거나 웹에서 확인하세요.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => '계정';

@@ -471,6 +471,10 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
       'Passnøkler fra denne instansen fungerer ikke i denne appen, og kontoen din har ingen annen bekreftelsesmetode. Logg inn på nettet i stedet.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey => 'Prøv sikkerhetsnøkkel / passnøkkel i stedet';
 
   @override
@@ -2398,6 +2402,10 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Passnøkler fra denne instansen fungerer ikke i denne appen. Bruk autentiseringsappen din eller en sikkerhetskopikode, eller bekreft på nettet.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Konto';

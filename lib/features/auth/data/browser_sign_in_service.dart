@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/sso_auth_service.dart';
 import 'package:fluxer_app/features/auth/domain/auth_session.dart';
@@ -26,6 +27,7 @@ final Provider<BrowserSignInService> browserSignInServiceProvider =
 
 final Provider<bool> authInstanceOffersBrowserSignInProvider = Provider<bool>(
   (Ref ref) =>
+      !passkeysUnavailableOnPlatform &&
       !ref.watch(authInstanceSupportsPasskeysProvider) &&
       browserSignInWebApp(ref.watch(authInstanceSnapshotProvider)) != null,
 );

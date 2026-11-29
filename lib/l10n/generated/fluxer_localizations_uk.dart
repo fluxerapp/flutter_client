@@ -477,6 +477,10 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
       'Ключі доступу з цього екземпляра не працюють у цьому застосунку, а інших способів перевірки у вашому обліковому записі немає. Натомість увійдіть у вебверсії.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey => 'Спробувати ключ безпеки / ключ доступу';
 
   @override
@@ -2423,6 +2427,10 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Ключі доступу з цього екземпляра не працюють у цьому застосунку. Скористайтеся програмою-автентифікатором або резервним кодом чи підтвердьте у вебверсії.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Обліковий запис';

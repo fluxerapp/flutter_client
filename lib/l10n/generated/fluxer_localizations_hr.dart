@@ -471,6 +471,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Pristupni ključevi s ove instance ne rade u ovoj aplikaciji, a vaš račun nema drugi način provjere. Umjesto toga prijavite se na webu.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'Pokušajte sa sigurnosnim ključem / pristupnim ključem';
 
@@ -2412,6 +2416,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Pristupni ključevi s ove instance ne rade u ovoj aplikaciji. Upotrijebite aplikaciju za provjeru autentičnosti ili rezervni kôd ili potvrdite na webu.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Račun';

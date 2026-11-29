@@ -477,6 +477,10 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Klucze dostępu z tej instancji nie działają w tej aplikacji, a Twoje konto nie ma innej metody weryfikacji. Zaloguj się zamiast tego w przeglądarce.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'Spróbuj użyć klucza bezpieczeństwa / klucza dostępu';
 
@@ -2433,6 +2437,10 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Klucze dostępu z tej instancji nie działają w tej aplikacji. Użyj aplikacji uwierzytelniającej lub kodu zapasowego albo potwierdź w przeglądarce.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Konto';

@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/sudo_dialog.dart';
@@ -34,6 +35,36 @@ class _NoRequestAdapter implements HttpClientAdapter {
 Dio _dio() =>
     Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
       ..httpClientAdapter = const _NoRequestAdapter();
+
+class _PasskeyOptionsAdapter implements HttpClientAdapter {
+  const _PasskeyOptionsAdapter();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    expect(
+      options.uri.path,
+      '/v1/users/@me/sudo/webauthn/authentication-options',
+      reason: 'only the passkey options are requested',
+    );
+    return ResponseBody.fromString(
+      jsonEncode(<String, dynamic>{
+        'challenge': 'Y2hhbGxlbmdl',
+        'rpId': 'fluxer.com',
+      }),
+      200,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
 
 Widget _app(GlobalKey<NavigatorState> navigatorKey) {
   final colorTheme = buildDarkColorTheme();
@@ -268,6 +299,75 @@ void main() {
       final l10n = FluxerLocalizations.of(navigatorKey.currentContext!);
       expect(find.text(l10n.sudoEmailCodeSend), findsOneWidget);
       expect(find.byType(FluxerInput), findsNothing);
+    },
+  );
+
+  testWidgets('shows a passkey failure that the plugin raises as an Error', (
+    tester,
+  ) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(navigatorKey));
+    await tester.pumpAndSettle();
+
+    unawaited(
+      showSudoVerificationSheet(
+        navigatorKey: navigatorKey,
+        dio: Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+          ..httpClientAdapter = const _PasskeyOptionsAdapter(),
+        challenge: const SudoChallenge(
+          hasMfa: true,
+          password: false,
+          totp: false,
+          webauthn: true,
+          backupCodes: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = FluxerLocalizations.of(navigatorKey.currentContext!);
+    await tester.tap(find.text(l10n.mfaMethodWebauthn));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(l10n.sudoVerificationFailed),
+      findsOneWidget,
+      reason: 'the unregistered plugin throws UnimplementedError, as on Linux',
+    );
+  });
+
+  testWidgets(
+    'tells a passkey-only account on Linux that this app cannot use passkeys',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final navigatorKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(_app(navigatorKey));
+      await tester.pumpAndSettle();
+
+      unawaited(
+        showSudoVerificationSheet(
+          navigatorKey: navigatorKey,
+          dio: _dio(),
+          challenge: const SudoChallenge(
+            hasMfa: true,
+            password: false,
+            totp: false,
+            webauthn: true,
+            backupCodes: false,
+          ),
+          passkeysSupported: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final l10n = FluxerLocalizations.of(navigatorKey.currentContext!);
+      expect(
+        find.text(l10n.sudoPasskeyUnavailableOnLinux),
+        findsOneWidget,
+        reason: 'the iOS text blames the instance, not the platform',
+      );
+      debugDefaultTargetPlatformOverride = null;
     },
   );
 }

@@ -842,6 +842,12 @@ abstract class FluxerLocalizations {
   /// **'Passkeys from this instance don\'t work in this app, and your account has no other verification method. Sign in with your browser instead.'**
   String get mfaPasskeyUnavailable;
 
+  /// Shown on the sign-in verification screen on Linux when a passkey is the account's only verification method.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.'**
+  String get mfaPasskeyUnavailableOnLinux;
+
   /// Link to switch to WebAuthn from code entry.
   ///
   /// In en, this message translates to:
@@ -4045,6 +4051,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Passkeys from this instance don\'t work in this app. Use your authenticator app or a backup code, or confirm on the web.'**
   String get sudoPasskeyUnavailable;
+
+  /// Shown in the identity check sheet on Linux when a passkey is the only way to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.'**
+  String get sudoPasskeyUnavailableOnLinux;
 
   /// Top-level Account section heading in Security & Login settings.
   ///

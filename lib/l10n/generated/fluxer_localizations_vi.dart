@@ -471,6 +471,10 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
       'Khóa truy cập từ máy chủ này không hoạt động trong ứng dụng này, và tài khoản của bạn không có phương thức xác minh nào khác. Hãy đăng nhập trên web.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey => 'Thử dùng khóa bảo mật / khóa truy cập';
 
   @override
@@ -2381,6 +2385,10 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Khóa truy cập từ máy chủ này không hoạt động trong ứng dụng này. Hãy dùng ứng dụng xác thực hoặc mã dự phòng, hoặc xác nhận trên web.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Tài khoản';

@@ -474,6 +474,10 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
       'Cheile de acces de pe această instanță nu funcționează în această aplicație, iar contul tău nu are altă metodă de verificare. Autentifică-te pe web.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'Încearcă în schimb o cheie de securitate / cheie de acces';
 
@@ -2422,6 +2426,10 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Cheile de acces de pe această instanță nu funcționează în această aplicație. Folosește aplicația de autentificare sau un cod de rezervă, ori confirmă pe web.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Cont';

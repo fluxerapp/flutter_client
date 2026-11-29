@@ -478,6 +478,10 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       'مفاتيح المرور من هذا المثيل لا تعمل في هذا التطبيق، وليس لحسابك أي طريقة تحقق أخرى. سجّل الدخول عبر الويب بدلاً من ذلك.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'جرّب مفتاح الأمان / مفتاح المرور بدلاً من ذلك';
 
@@ -2409,6 +2413,10 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'مفاتيح المرور من هذا المثيل لا تعمل في هذا التطبيق. استخدم تطبيق المصادقة أو رمزًا احتياطيًا، أو أكّد عبر الويب.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'الحساب';

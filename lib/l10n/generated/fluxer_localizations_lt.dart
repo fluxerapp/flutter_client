@@ -476,6 +476,10 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
       'Šios instancijos prieigos raktai šioje programėlėje neveikia, o jūsų paskyra neturi kito patvirtinimo būdo. Prisijunkite žiniatinklyje.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'Vietoj to naudokite saugos raktą / prieigos raktą';
 
@@ -2429,6 +2433,10 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Šios instancijos prieigos raktai šioje programėlėje neveikia. Naudokite autentifikavimo programėlę ar atsarginį kodą arba patvirtinkite žiniatinklyje.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Paskyra';

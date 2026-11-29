@@ -471,6 +471,10 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Ключовете за достъп от тази инстанция не работят в това приложение, а акаунтът ти няма друг метод за потвърждение. Влез през уеб версията.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'Опитай със защитен ключ / ключ за достъп вместо това';
 
@@ -2410,6 +2414,10 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Ключовете за достъп от тази инстанция не работят в това приложение. Използвай приложението си за удостоверяване или резервен код, или потвърди през уеб версията.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Акаунт';

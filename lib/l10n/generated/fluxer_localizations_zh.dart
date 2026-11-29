@@ -452,6 +452,10 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       '此实例的通行密钥在此应用中无法使用，且你的账号没有其他验证方式。请改为在网页版登录。';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey => '改用安全密钥/通行密钥';
 
   @override
@@ -2255,6 +2259,10 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       '此实例的通行密钥在此应用中无法使用。请使用你的身份验证器应用或备用码，或在网页版上确认。';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => '账号';

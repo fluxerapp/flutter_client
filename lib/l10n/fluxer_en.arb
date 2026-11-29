@@ -633,6 +633,10 @@
   "@mfaPasskeyUnavailable": {
     "description": "Shown on the sign-in verification screen on iOS for a self-hosted instance when a passkey is the account's only verification method."
   },
+  "mfaPasskeyUnavailableOnLinux": "This app can't use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.",
+  "@mfaPasskeyUnavailableOnLinux": {
+    "description": "Shown on the sign-in verification screen on Linux when a passkey is the account's only verification method."
+  },
   "mfaUseSecurityKey": "Try security key / passkey instead",
   "@mfaUseSecurityKey": {
     "description": "Link to switch to WebAuthn from code entry."
@@ -3117,6 +3121,10 @@
   "sudoPasskeyUnavailable": "Passkeys from this instance don't work in this app. Use your authenticator app or a backup code, or confirm on the web.",
   "@sudoPasskeyUnavailable": {
     "description": "Shown in the identity check sheet on iOS for a self-hosted instance when a passkey is the only way to confirm."
+  },
+  "sudoPasskeyUnavailableOnLinux": "This app can't use passkeys on Linux. Confirm this action on the web or on another device instead.",
+  "@sudoPasskeyUnavailableOnLinux": {
+    "description": "Shown in the identity check sheet on Linux when a passkey is the only way to confirm."
   },
   "securityAccountTitle": "Account",
   "@securityAccountTitle": {

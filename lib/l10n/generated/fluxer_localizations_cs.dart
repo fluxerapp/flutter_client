@@ -474,6 +474,10 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
       'Přístupové klíče z této instance v této aplikaci nefungují a váš účet nemá žádný jiný způsob ověření. Přihlaste se místo toho na webu.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey =>
       'Zkusit místo toho bezpečnostní klíč / přístupový klíč';
 
@@ -2415,6 +2419,10 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   @override
   String get sudoPasskeyUnavailable =>
       'Přístupové klíče z této instance v této aplikaci nefungují. Použijte aplikaci pro ověřování nebo záložní kód, nebo to potvrďte na webu.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Účet';
