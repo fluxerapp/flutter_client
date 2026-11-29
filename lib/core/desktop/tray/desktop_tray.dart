@@ -49,12 +49,7 @@ class DesktopTray with TrayListener, WindowListener {
   }
 
   static void quit() {
-    final DesktopTray? tray = _instance;
-    if (tray == null) {
-      unawaited(quitDesktopApp());
-      return;
-    }
-    tray._quit();
+    _instance?._quit();
   }
 
   DesktopBehaviorPreferencesState get _preferences =>
@@ -278,6 +273,6 @@ class DesktopTray with TrayListener, WindowListener {
     _trayHostLossTimer?.cancel();
     _trayHostLossTimer = null;
     _disposeTray();
-    unawaited(quitDesktopApp());
+    unawaited(quitDesktopApp(_container));
   }
 }

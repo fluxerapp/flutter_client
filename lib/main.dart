@@ -7,6 +7,7 @@ import 'package:fluxer_app/app.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_entrypoint.dart';
+import 'package:fluxer_app/core/bootstrap/app_exit_flush.dart';
 import 'package:fluxer_app/core/bootstrap/flutter_error_ui.dart';
 import 'package:fluxer_app/core/bootstrap/image_cache_config.dart';
 import 'package:fluxer_app/core/bootstrap/startup_first_frame_gate.dart';
@@ -118,7 +119,7 @@ void _registerAppLifecycleHandlers(
       }
     },
     onExitRequested: () async {
-      await store.flush();
+      await flushAppForExit(container);
       await _settleDatabaseForExit(container);
       return AppExitResponse.exit;
     },
@@ -254,6 +255,9 @@ Future<void> _bootstrapFluxer(List<String> args) async {
     await _bootstrapStep('app.bootstrap.tray', () async {
       await DesktopTray.start(container);
     });
+    if (Platform.isLinux) {
+      ProcessSignal.sigterm.watch().listen((_) => DesktopTray.quit());
+    }
   }
 
   if (PushProviderGuard.isUnifiedPush) {

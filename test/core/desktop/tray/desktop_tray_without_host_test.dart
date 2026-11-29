@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_state.dart';
 import 'package:fluxer_app/core/desktop/tray/status_notifier_host_provider.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -16,6 +17,8 @@ void main() {
   group('DesktopTray', () {
     testWidgets('quits on window close while no StatusNotifier host is '
         'registered', (WidgetTester tester) async {
+      talker.disable();
+      addTearDown(talker.enable);
       const MethodChannel trayChannel = MethodChannel('tray_manager');
       const MethodChannel windowChannel = MethodChannel('window_manager');
       final List<String> windowCalls = <String>[];
