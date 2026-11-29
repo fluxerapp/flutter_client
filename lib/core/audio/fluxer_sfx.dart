@@ -115,7 +115,7 @@ class FluxerSFX {
       if (shouldRestorePreferredAudioAfterOneShot(context)) {
         unawaited(_restorePreferredAudioAfterOneShot(generation));
       } else if (context == kNotificationSfxContext) {
-        unawaited(_reactivateChatAttachmentAfterNotification(generation));
+        unawaited(_restoreAudioSessionAfterNotification(generation));
       }
     } on Object {
       return;
@@ -217,13 +217,12 @@ class FluxerSFX {
     await applyAudioPlayerContext(_oneShotPlayer, kAppMediaAudioContext);
   }
 
-  Future<void> _reactivateChatAttachmentAfterNotification(
-    int generation,
-  ) async {
+  Future<void> _restoreAudioSessionAfterNotification(int generation) async {
     if (!await _waitForOneShotCompletion(generation)) {
       return;
     }
     await ChatAttachmentAudioSession.instance.reactivateAudioSessionIfActive();
+    await AppMediaAudioSession.instance.restoreAfterSfx();
   }
 
   Future<bool> _waitForOneShotCompletion(int generation) async {

@@ -212,9 +212,73 @@ void main() {
         ]);
       },
     );
+
+    test(
+      'a finished sound in the foreground puts back the mixable media session',
+      () async {
+        final AppMediaAudioSession session = buildSession(
+          platform: AppAudioSessionPlatform.ios,
+        );
+
+        await session.setForeground(foreground: true);
+        calls.clear();
+        await session.restoreAfterSfx();
+
+        expect(calls, <Object>[
+          kAppMediaAudioContext,
+          kAppMediaAudioSessionConfig,
+          'active',
+        ]);
+      },
+    );
+
+    test(
+      'a sound that finishes in the background releases the session',
+      () async {
+        final AppMediaAudioSession session = buildSession(
+          platform: AppAudioSessionPlatform.ios,
+        );
+
+        await session.setForeground(foreground: true);
+        await session.setForeground(foreground: false);
+        calls.clear();
+        await session.restoreAfterSfx();
+
+        expect(calls, <Object>[
+          kAppMediaAudioContext,
+          'inactive',
+          kMixableIdleAudioSessionConfig,
+        ]);
+      },
+    );
+
+    test('a finished sound leaves a voice call session alone', () async {
+      final AppMediaAudioSession session = buildSession(
+        platform: AppAudioSessionPlatform.ios,
+      );
+
+      await session.setForeground(foreground: true);
+      calls.clear();
+      claimedElsewhere = true;
+      await session.restoreAfterSfx();
+
+      expect(calls, isEmpty);
+    });
   });
 
   group('Android', () {
+    test('a finished sound leaves the session alone', () async {
+      final AppMediaAudioSession session = buildSession(
+        platform: AppAudioSessionPlatform.android,
+      );
+
+      await session.setForeground(foreground: true);
+      calls.clear();
+      await session.restoreAfterSfx();
+
+      expect(calls, isEmpty);
+    });
+
     test(
       'entering the foreground configures without requesting audio focus',
       () async {

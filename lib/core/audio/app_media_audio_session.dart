@@ -205,6 +205,19 @@ class AppMediaAudioSession {
     return _enqueue(_releaseNow);
   }
 
+  Future<void> restoreAfterSfx() {
+    if (!_isIOS) {
+      return Future<void>.value();
+    }
+    return _enqueue(() async {
+      if (_foreground) {
+        await _applyForegroundTransition(true);
+        return;
+      }
+      await _releaseNow();
+    });
+  }
+
   Future<void> _releaseNow() async {
     if (!await _shouldManageSession()) {
       return;
