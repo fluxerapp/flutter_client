@@ -181,6 +181,46 @@ void main() {
     });
   });
 
+  group('isUnofficialLinkForOtherInstance', () {
+    test('sends links from another self-hosted instance to the browser', () {
+      for (final String base in <String>[
+        'https://web.fluxer.app',
+        'https://chat.example.org',
+      ]) {
+        expect(
+          isUnofficialLinkForOtherInstance(
+            Uri.parse('https://other.example.net/channels/123/456'),
+            instanceWebAppBase: base,
+          ),
+          isTrue,
+          reason: base,
+        );
+      }
+    });
+
+    test(
+      'routes own instance, official, and app protocol links in the app',
+      () {
+        for (final String url in <String>[
+          'https://CHAT.example.org/channels/123/456',
+          'https://web.fluxer.app/channels/@me',
+          'https://fluxer.gg/abcd',
+          'fluxer://channels/@me',
+          '/channels/@me',
+        ]) {
+          expect(
+            isUnofficialLinkForOtherInstance(
+              Uri.parse(url),
+              instanceWebAppBase: 'https://chat.example.org',
+            ),
+            isFalse,
+            reason: url,
+          );
+        }
+      },
+    );
+  });
+
   group('normalizeDeepLinkPath', () {
     test('trims trailing slashes and preserves root', () {
       expect(normalizeDeepLinkPath('/channels/@me/'), '/channels/@me');

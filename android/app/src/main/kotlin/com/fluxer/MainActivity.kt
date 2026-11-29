@@ -1,10 +1,14 @@
 package com.fluxer
 
+import android.app.HandoffActivityData
+import android.app.HandoffActivityDataRequestInfo
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import androidx.annotation.RequiresApi
+import com.fluxer.handoff.FluxerHandoff
 import com.hiennv.flutter_callkit_incoming.CallkitEventCallback
 import com.hiennv.flutter_callkit_incoming.FlutterCallkitIncomingPlugin
 import com.ryanheise.audioservice.AudioServiceFragmentActivity
@@ -28,6 +32,7 @@ class MainActivity : AudioServiceFragmentActivity() {
     private var restoredFromSavedState = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        FluxerHandoff.adoptLaunchIntent(intent)
         if (deferOAuthDeepLinkToBrowser(intent)) {
             return
         }
@@ -46,6 +51,7 @@ class MainActivity : AudioServiceFragmentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        FluxerHandoff.adoptLaunchIntent(intent)
         if (deferOAuthDeepLinkToBrowser(intent)) {
             return
         }
@@ -92,6 +98,11 @@ class MainActivity : AudioServiceFragmentActivity() {
             .shouldAutomaticallyHandleOnBackPressed(true)
             .build()
     }
+
+    @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
+    override fun onHandoffActivityDataRequested(
+        handoffRequestInfo: HandoffActivityDataRequestInfo,
+    ): HandoffActivityData = FluxerHandoff.buildActivityData(this)
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (imeEditingShortcutBridge.dispatch(event)) {

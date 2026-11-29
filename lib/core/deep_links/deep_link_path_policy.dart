@@ -135,6 +135,23 @@ bool isOfficialLinkForOtherInstance(
   return instanceHost != null && !officialHosts.contains(instanceHost);
 }
 
+bool isUnofficialLinkForOtherInstance(
+  Uri uri, {
+  required String instanceWebAppBase,
+}) {
+  if (uri.scheme != 'http' && uri.scheme != 'https') {
+    return false;
+  }
+  final String host = uri.host.toLowerCase();
+  if (host.isEmpty ||
+      kOfficialAppLinkHosts.contains(host) ||
+      kOfficialChannelJumpHosts.contains(host) ||
+      kInviteShortLinkHosts.contains(host)) {
+    return false;
+  }
+  return host != channelJumpHostFromBaseUrl(instanceWebAppBase);
+}
+
 bool isAllowedDeepLinkPath(Uri uri) {
   if (isFluxerOAuthDeepLinkUri(uri)) {
     return false;
