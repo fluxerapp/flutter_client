@@ -13098,6 +13098,10 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   }
 
   @override
+  String get guildNavbarInvitesPausedWarning =>
+      'Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.';
+
+  @override
   String get guildNavbarSearchFriends => 'Szukaj znajomych';
 
   @override

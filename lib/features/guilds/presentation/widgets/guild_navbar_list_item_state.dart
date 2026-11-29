@@ -385,6 +385,7 @@ class _GuildListItemState extends State<_GuildListItem> {
   }
 
   Future<void> _showInviteMembersModal(BuildContext context) async {
+    final String? guildId = widget.guild?.id;
     final Future<({String url, String channelName, bool useVanityUrl})?>
     Function({int maxAge, int maxUses, bool temporary})?
     createInvite = widget.onCreateInvite;
@@ -396,12 +397,16 @@ class _GuildListItemState extends State<_GuildListItem> {
       String inviteUrl,
     )?
     sendInvite = widget.onSendInviteTo;
-    if (createInvite == null || getRecipients == null || sendInvite == null) {
+    if (guildId == null ||
+        createInvite == null ||
+        getRecipients == null ||
+        sendInvite == null) {
       return;
     }
     await InvitePeopleFlow.show(
       context,
       communityName: widget.label,
+      guildId: guildId,
       createInvite: createInvite,
       getRecipients: getRecipients,
       sendInvite: sendInvite,

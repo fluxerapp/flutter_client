@@ -15579,6 +15579,10 @@
       }
     }
   },
+  "guildNavbarInvitesPausedWarning": "Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.",
+  "@guildNavbarInvitesPausedWarning": {
+    "description": "Warning in the invite members modal when community admins have paused invites, explaining the created link can't be used until invites are re-enabled."
+  },
   "guildNavbarSearchFriends": "Search friends",
   "@guildNavbarSearchFriends": {
     "description": "Search input hint in the invite members modal."

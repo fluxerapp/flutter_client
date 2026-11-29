@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/api/api_exception.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
 import 'package:fluxer_app/features/guilds/domain/invite_people_recipient.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/invite_people/paused_warning.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_people_actions.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -19,6 +20,7 @@ class InvitePeopleContent extends StatefulWidget {
     required this.getRecipients,
     required this.sendInvite,
     required this.onEditLink,
+    required this.guildId,
     this.scrollController,
     this.vanityUrl,
     this.fill = false,
@@ -32,6 +34,7 @@ class InvitePeopleContent extends StatefulWidget {
   onEditLink;
   final ScrollController? scrollController;
   final String? vanityUrl;
+  final String guildId;
   final bool fill;
 
   @override
@@ -235,6 +238,7 @@ class _InvitePeopleContentState extends State<InvitePeopleContent> {
             );
           },
         ),
+        InvitePausedWarning(guildId: widget.guildId),
         PickerSearchInput.inline(
           hintText: l10n.guildNavbarSearchFriends,
           onChanged: (String v) => setState(() => _searchQuery = v),

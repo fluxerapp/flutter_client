@@ -21298,6 +21298,12 @@ abstract class FluxerLocalizations {
   /// **'Recipients will be taken to #{channelName}'**
   String guildNavbarInviteRecipientsChannel(String channelName);
 
+  /// Warning in the invite members modal when community admins have paused invites, explaining the created link can't be used until invites are re-enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.'**
+  String get guildNavbarInvitesPausedWarning;
+
   /// Search input hint in the invite members modal.
   ///
   /// In en, this message translates to:
