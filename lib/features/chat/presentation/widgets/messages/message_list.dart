@@ -3515,7 +3515,7 @@ class _MessageListState extends ConsumerState<MessageList> {
   bool _shouldRelandLiveTail(List<Message> next) {
     return _pin.pinned &&
         _anchorResolved &&
-        _parkedAtLiveTail &&
+        (_parkedAtLiveTail || _isNearLiveTail()) &&
         next.isNotEmpty &&
         _anchorId != next.last.id;
   }
