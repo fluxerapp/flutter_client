@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/content_scroll/edge_scrollbar.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_unsaved_changes_scope.dart';
@@ -242,18 +243,21 @@ class WideSettingsContentLayout extends StatelessWidget {
               available,
               wideSettingsDesktopContentMaxWidth(context, available),
             );
-            return Align(
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: width,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    gutter,
-                    kDesktopSettingsScrollTopPadding,
-                    gutter,
-                    0,
+            return SettingsEdgeScrollbar(
+              contentWidth: width - gutter * 2,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: width,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      gutter,
+                      kDesktopSettingsScrollTopPadding,
+                      gutter,
+                      0,
+                    ),
+                    child: child,
                   ),
-                  child: child,
                 ),
               ),
             );
