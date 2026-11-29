@@ -77,7 +77,9 @@ jobs:
             > tool/release/android_release_version.properties
 
       - name: Remove sources F-Droid deletes
-        run: rm -rf fluxer/fluxer_app fluxer/fluxer_gateway
+        run: |
+          find fluxer/fluxer_app -mindepth 1 -maxdepth 1 ! -name rust -exec rm -rf {} +
+          rm -rf fluxer/fluxer_gateway
 
       - name: Scan source with F-Droid scanner
         run: '"$RUNNER_TEMP/fdroidserver/bin/python" .github/scripts/fdroid_scan.py source .'
