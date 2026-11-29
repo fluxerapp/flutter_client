@@ -6,6 +6,11 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "launcher_badge.h"
 
+// Passed by relaunchDesktopApp in
+// lib/core/desktop/window/desktop_relaunch.dart.
+static constexpr char kRelaunchArgument[] = "--relaunch";
+static constexpr guint kRelaunchWaitSeconds = 30;
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -99,11 +104,47 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
+static gboolean relaunch_wait_done_cb(gpointer loop) {
+  g_main_loop_quit(static_cast<GMainLoop*>(loop));
+  return G_SOURCE_REMOVE;
+}
+
+static void relaunch_name_vanished_cb(GDBusConnection* connection,
+                                      const gchar* name,
+                                      gpointer loop) {
+  g_main_loop_quit(static_cast<GMainLoop*>(loop));
+}
+
+// The app restarts by starting a new process before the old one quits. If the
+// new process registered while the old one still owned the app id, it would
+// forward to it and exit, leaving nothing running. Waiting for the name to
+// vanish also keeps the new instance off the database until the old one is
+// gone. On timeout it registers anyway and hands off to the old instance.
+static void wait_for_previous_instance_exit() {
+  g_autoptr(GMainLoop) loop = g_main_loop_new(nullptr, FALSE);
+  guint watch = g_bus_watch_name(G_BUS_TYPE_SESSION, APPLICATION_ID,
+                                 G_BUS_NAME_WATCHER_FLAGS_NONE, nullptr,
+                                 relaunch_name_vanished_cb, loop, nullptr);
+  g_autoptr(GSource) timeout =
+      g_timeout_source_new_seconds(kRelaunchWaitSeconds);
+  g_source_set_callback(timeout, relaunch_wait_done_cb, loop, nullptr);
+  g_source_attach(timeout, nullptr);
+  g_main_loop_run(loop);
+  g_source_destroy(timeout);
+  g_bus_unwatch_name(watch);
+}
+
 static gboolean my_application_local_command_line(GApplication* application,
                                                   gchar*** arguments,
                                                   int* exit_status) {
   MyApplication* self = MY_APPLICATION(application);
-  self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
+  gchar** args = *arguments;
+  if (g_strcmp0(args[1], kRelaunchArgument) == 0) {
+    g_free(args[1]);
+    memmove(&args[1], &args[2], (g_strv_length(&args[2]) + 1) * sizeof(*args));
+    wait_for_previous_instance_exit();
+  }
+  self->dart_entrypoint_arguments = g_strdupv(args + 1);
 
   g_autoptr(GError) error = nullptr;
   if (!g_application_register(application, nullptr, &error)) {
