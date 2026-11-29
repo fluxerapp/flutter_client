@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_state.dart';
+import 'package:fluxer_app/core/desktop/tray/status_notifier_host_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -85,6 +86,9 @@ void main() {
           ),
           desktopTrayMenuStateProvider.overrideWith(
             (Ref ref) => ref.watch(_seededTrayMenuStateProvider),
+          ),
+          statusNotifierHostRegisteredProvider.overrideWith(
+            (Ref ref) => Stream<bool>.value(true),
           ),
         ],
       );

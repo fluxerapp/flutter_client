@@ -7,11 +7,16 @@ import 'package:fluxer_app/core/desktop/tray/desktop_tray_actions.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_icon.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_menu.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_state.dart';
+import 'package:fluxer_app/core/desktop/tray/status_notifier_host_provider.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
+
+// Plasma registers its tray host seconds after kded starts the watcher at
+// login, and a restarted panel re-registers within a few seconds.
+const Duration _kTrayHostGrace = Duration(seconds: 10);
 
 class DesktopTray with TrayListener, WindowListener {
   DesktopTray._(this._container) {
@@ -29,6 +34,8 @@ class DesktopTray with TrayListener, WindowListener {
   bool _trayVisible = false;
   bool _trayIconCreated = false;
   bool _quitting = false;
+  bool _trayHostAvailable = false;
+  Timer? _trayHostLossTimer;
   ({bool colored, MonochromeTrayIconTone tone})? _iconStyle;
   String? _visibilityLabelShown;
 
@@ -73,6 +80,12 @@ class DesktopTray with TrayListener, WindowListener {
         desktopTrayMenuStateProvider,
         (_, next) => _rebuildMenu(next),
       );
+    if (Platform.isLinux) {
+      _container.listen<AsyncValue<bool>>(
+        statusNotifierHostRegisteredProvider,
+        (_, next) => _onTrayHostChanged(next),
+      );
+    }
     _applyPreferences(_preferences);
   }
 
@@ -189,7 +202,7 @@ class DesktopTray with TrayListener, WindowListener {
     if (_quitting) {
       return;
     }
-    if (_preferences.closeToTray && _trayVisible) {
+    if (_preferences.closeToTray && _canHideToTray) {
       _hideWindow();
     } else {
       _quit();
@@ -198,8 +211,34 @@ class DesktopTray with TrayListener, WindowListener {
 
   @override
   void onWindowMinimize() {
-    if (_preferences.minimizeToTray && _trayVisible) {
+    if (_preferences.minimizeToTray && _canHideToTray) {
       _hideWindow();
+    }
+  }
+
+  // Without a StatusNotifier host the Linux icon is never drawn, so a hidden
+  // window would have no way back.
+  bool get _canHideToTray =>
+      _trayVisible && (!Platform.isLinux || _trayHostAvailable);
+
+  void _onTrayHostChanged(AsyncValue<bool> host) {
+    if (host.isLoading || _quitting) {
+      return;
+    }
+    if (host.value ?? false) {
+      _trayHostLossTimer?.cancel();
+      _trayHostLossTimer = null;
+      _trayHostAvailable = true;
+    } else {
+      _trayHostLossTimer ??= Timer(_kTrayHostGrace, _onTrayHostLost);
+    }
+  }
+
+  void _onTrayHostLost() {
+    _trayHostLossTimer = null;
+    _trayHostAvailable = false;
+    if (!desktopMainWindow.isVisible) {
+      _showWindow();
     }
   }
 
@@ -236,6 +275,8 @@ class DesktopTray with TrayListener, WindowListener {
       return;
     }
     _quitting = true;
+    _trayHostLossTimer?.cancel();
+    _trayHostLossTimer = null;
     _disposeTray();
     unawaited(quitDesktopApp());
   }
