@@ -43,6 +43,47 @@ void main() {
     expect(VoiceMessageRecordingService.pcmBytesToSlice(Uint8List(1)), isNull);
   });
 
+  test('pcmBytesToSlice downmixes interleaved stereo frames', () {
+    final ByteData data = ByteData(8)
+      ..setInt16(0, 0x7fff, Endian.little)
+      ..setInt16(2, 0x7fff, Endian.little)
+      ..setInt16(4, -0x8000, Endian.little)
+      ..setInt16(6, 0, Endian.little);
+    final VoiceMessagePcmSlice? slice =
+        VoiceMessageRecordingService.pcmBytesToSlice(
+          data.buffer.asUint8List(),
+          channels: 2,
+          sampleRate: 48000,
+        );
+    expect(slice, isNotNull);
+    expect(slice!.samples, equals(<double>[1, -0.5]));
+    expect(slice.sampleRate, 48000);
+    expect(slice.durationSeconds, 2 / 48000);
+  });
+
+  test('processRecordingFile keeps stereo capture duration', () {
+    final Uint8List pcmBytes = createPcmBytes(
+      kVoiceMessageRecordingSampleRate * 2,
+    );
+    final String sourcePath = '${tempDir.path}/capture.pcm';
+    final String outputPath = '${tempDir.path}/voice.wav';
+    File(sourcePath).writeAsBytesSync(pcmBytes);
+    final VoiceWaveformResult? result =
+        VoiceMessageRecordingService.processRecordingFile(
+          sourcePath: sourcePath,
+          outputPath: outputPath,
+          isPcmStream: true,
+          pcmChannels: 2,
+        );
+    expect(result, isNotNull);
+    final VoiceMessagePcmSlice? written = decodeWavMonoPcm(
+      File(outputPath).readAsBytesSync(),
+    );
+    expect(written, isNotNull);
+    expect(written!.samples.length, kVoiceMessageRecordingSampleRate);
+    expect(written.durationSeconds, closeTo(1, 1e-9));
+  });
+
   test(
     'processRecordingFile in an isolate matches the sync pipeline',
     () async {
