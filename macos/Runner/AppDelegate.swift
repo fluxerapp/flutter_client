@@ -42,13 +42,17 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 
-  func application(
+  override func application(
     _ application: NSApplication,
     continue userActivity: NSUserActivity,
     restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
   ) -> Bool {
     guard let url = FluxerHandoff.url(from: userActivity) else {
-      return false
+      return super.application(
+        application,
+        continue: userActivity,
+        restorationHandler: restorationHandler
+      )
     }
     showWindows()
     AppLinks.shared.handleLink(link: url.absoluteString)
