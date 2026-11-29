@@ -91,15 +91,47 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       ? (channelId: message.channelId.value, id: message.id.value)
       : null;
 
+  static const int _keyChunkSize = 500;
+
+  Future<List<TypedResult>> _selectByKeys(
+    Iterable<MessageKey> keys,
+    List<Expression<Object>> columns, {
+    Expression<bool>? filter,
+  }) async {
+    final List<TypedResult> rows = <TypedResult>[];
+    for (final List<MessageKey> chunk in _chunked(keys.toList())) {
+      final Expression<bool> matches = _matchesKeys(chunk);
+      final query = selectOnly(messages)
+        ..addColumns(columns)
+        ..where(filter == null ? matches : matches & filter);
+      rows.addAll(await query.get());
+    }
+    return rows;
+  }
+
+  static Iterable<List<T>> _chunked<T>(List<T> items) sync* {
+    for (int start = 0; start < items.length; start += _keyChunkSize) {
+      final int end = start + _keyChunkSize;
+      yield items.sublist(start, end < items.length ? end : items.length);
+    }
+  }
+
   Expression<bool> _matchesKeys(Iterable<MessageKey> keys) {
     final Map<String, List<String>> idsByChannel = <String, List<String>>{};
     for (final MessageKey key in keys) {
       (idsByChannel[key.channelId] ??= <String>[]).add(key.id);
     }
-    return Expression.or(<Expression<bool>>[
+    List<Expression<bool>> level = <Expression<bool>>[
       for (final MapEntry<String, List<String>> entry in idsByChannel.entries)
         messages.channelId.equals(entry.key) & messages.id.isIn(entry.value),
-    ]);
+    ];
+    while (level.length > 1) {
+      level = <Expression<bool>>[
+        for (int i = 0; i < level.length; i += 2)
+          if (i + 1 < level.length) level[i] | level[i + 1] else level[i],
+      ];
+    }
+    return level.single;
   }
 
   Expression<bool> _matchesKey(String channelId, String id) =>
@@ -134,22 +166,16 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   Future<Map<MessageKey, MessageTranslationSnapshot>> getTranslationSnapshots(
     List<MessageKey> keys,
   ) async {
-    if (keys.isEmpty) {
-      return <MessageKey, MessageTranslationSnapshot>{};
-    }
-    final query = selectOnly(messages)
-      ..addColumns([
-        messages.channelId,
-        messages.id,
-        messages.content,
-        messages.translatedContent,
-        messages.translationSourceLanguage,
-        messages.translatedSourceContent,
-        messages.translationTargetLanguage,
-        messages.translationShowOriginal,
-      ])
-      ..where(_matchesKeys(keys));
-    final List<TypedResult> rows = await query.get();
+    final List<TypedResult> rows = await _selectByKeys(keys, [
+      messages.channelId,
+      messages.id,
+      messages.content,
+      messages.translatedContent,
+      messages.translationSourceLanguage,
+      messages.translatedSourceContent,
+      messages.translationTargetLanguage,
+      messages.translationShowOriginal,
+    ]);
     return <MessageKey, MessageTranslationSnapshot>{
       for (final TypedResult row in rows)
         (
@@ -200,13 +226,11 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<Map<MessageKey, String>> _clientNonces(List<MessageKey> keys) async {
-    if (keys.isEmpty) {
-      return const <MessageKey, String>{};
-    }
-    final query = selectOnly(messages)
-      ..addColumns([messages.channelId, messages.id, messages.clientNonce])
-      ..where(_matchesKeys(keys) & messages.clientNonce.isNotNull());
-    final List<TypedResult> rows = await query.get();
+    final List<TypedResult> rows = await _selectByKeys(keys, [
+      messages.channelId,
+      messages.id,
+      messages.clientNonce,
+    ], filter: messages.clientNonce.isNotNull());
     final Map<MessageKey, String> nonces = <MessageKey, String>{};
     for (final TypedResult row in rows) {
       final String? nonce = row.read(messages.clientNonce);
@@ -226,17 +250,33 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     messages,
   )..where((_) => _matchesKey(channelId, id))).getSingleOrNull();
 
+  Future<List<Message>> getMessagesByKeys(Iterable<MessageKey> keys) async {
+    final List<Message> rows = <Message>[];
+    for (final List<MessageKey> chunk in _chunked(keys.toList())) {
+      rows.addAll(
+        await (select(messages)..where((_) => _matchesKeys(chunk))).get(),
+      );
+    }
+    return rows;
+  }
+
+  Future<String?> getReactionsJson(String channelId, String id) {
+    final query = selectOnly(messages)
+      ..addColumns([messages.reactionsJson])
+      ..where(_matchesKey(channelId, id));
+    return query
+        .map((TypedResult row) => row.read(messages.reactionsJson)!)
+        .getSingleOrNull();
+  }
+
   Future<Set<MessageKey>> getExistingMessageKeys(
     Iterable<MessageKey> keys,
   ) async {
-    if (keys.isEmpty) {
-      return const <MessageKey>{};
-    }
-    final query = selectOnly(messages)
-      ..addColumns([messages.channelId, messages.id])
-      ..where(_matchesKeys(keys));
     return <MessageKey>{
-      for (final TypedResult row in await query.get())
+      for (final TypedResult row in await _selectByKeys(keys, [
+        messages.channelId,
+        messages.id,
+      ]))
         (channelId: row.read(messages.channelId)!, id: row.read(messages.id)!),
     };
   }
@@ -333,9 +373,15 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<Map<String, String>> getLastMessageIds(List<String> channelIds) async {
-    if (channelIds.isEmpty) {
-      return <String, String>{};
-    }
+    return <String, String>{
+      for (final List<String> chunk in _chunked(channelIds))
+        ...await _getLastMessageIdsChunk(chunk),
+    };
+  }
+
+  Future<Map<String, String>> _getLastMessageIdsChunk(
+    List<String> channelIds,
+  ) async {
     final String values = List<String>.filled(
       channelIds.length,
       '(?)',
@@ -555,9 +601,15 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   Future<Map<String, Message>> getLastMessageForChannels(
     List<String> channelIds,
   ) async {
-    if (channelIds.isEmpty) {
-      return {};
-    }
+    return <String, Message>{
+      for (final List<String> chunk in _chunked(channelIds))
+        ...await _getLastMessageForChannelsChunk(chunk),
+    };
+  }
+
+  Future<Map<String, Message>> _getLastMessageForChannelsChunk(
+    List<String> channelIds,
+  ) async {
     final String placeholders = List.filled(channelIds.length, '?').join(', ');
     final List<Variable<String>> channelVariables = channelIds
         .map(Variable<String>.new)

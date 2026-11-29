@@ -112,3 +112,16 @@ class FluxerConstrainedUiTextScale extends StatelessWidget {
     );
   }
 }
+
+const int kLayoutZoomKeyboardStepPercent = 10;
+
+double nextLayoutZoomLevel(double current, int direction) {
+  final int minPct = (kMinLayoutZoomLevel * 100).round();
+  final int maxPct = (kMaxLayoutZoomLevel * 100).round();
+  final int currentPct = (clampLayoutZoomLevel(current) * 100).round();
+  const int step = kLayoutZoomKeyboardStepPercent;
+  final int targetPct = direction > 0
+      ? ((currentPct + 1) / step).ceil() * step
+      : ((currentPct - 1) / step).floor() * step;
+  return targetPct.clamp(minPct, maxPct) / 100;
+}

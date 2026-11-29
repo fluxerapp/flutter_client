@@ -24,6 +24,20 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionCopyText;
     case KeybindAction.messageMarkUnread:
       return l10n.keybindActionMarkUnread;
+    case KeybindAction.messageReplyPrev:
+    case KeybindAction.messageReplyNext:
+      return l10n.keybindActionReplyAdjacent;
+    case KeybindAction.messageEditPrev:
+    case KeybindAction.messageEditNext:
+      return l10n.keybindActionEditAdjacent;
+    case KeybindAction.messageBookmark:
+      return l10n.chatMessageBookmark;
+    case KeybindAction.messageToggleEmbeds:
+      return l10n.keybindActionToggleEmbeds;
+    case KeybindAction.messageCopyLink:
+      return l10n.chatMessageCopyMessageLink;
+    case KeybindAction.messageCopyId:
+      return l10n.chatMessageCopyMessageId;
     case KeybindAction.messageFocusTextarea:
       return l10n.keybindActionFocusTextarea;
     case KeybindAction.navGuildPrev:
@@ -139,6 +153,12 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionToggleSoundboard;
     case KeybindAction.voiceToggleCompactCallView:
       return l10n.keybindActionToggleCompactCallView;
+    case KeybindAction.voicePushToTalk:
+      return l10n.keybindActionPushToTalk;
+    case KeybindAction.voicePushToMute:
+      return l10n.keybindActionPushToMute;
+    case KeybindAction.voiceToggleVad:
+      return l10n.keybindActionToggleVoiceActivity;
     case KeybindAction.voicePushToTalkPriority:
       return l10n.keybindActionPushToTalkPriority;
     case KeybindAction.voicePriorityVad:
@@ -159,6 +179,34 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionZoomOut;
     case KeybindAction.systemZoomReset:
       return l10n.keybindActionZoomReset;
+    case KeybindAction.voiceSwitchChannel:
+      return l10n.keybindActionSwitchVoiceChannel;
+    case KeybindAction.systemToggleDownloads:
+      return l10n.keybindActionToggleDownloads;
+    case KeybindAction.systemOpenAccountSwitcher:
+      return l10n.keybindActionOpenAccountSwitcher;
+    case KeybindAction.systemSwitchAccountNext:
+      return l10n.keybindActionSwitchAccountNext;
+    case KeybindAction.systemSwitchAccountPrev:
+      return l10n.keybindActionSwitchAccountPrevious;
+    case KeybindAction.systemSwitchAccountRecent:
+      return l10n.keybindActionSwitchAccountRecent;
+    case KeybindAction.systemJumpAccountMention:
+      return l10n.keybindActionJumpOtherAccountMention;
+    case KeybindAction.navQuickSwitcherAccounts:
+      return l10n.keybindActionSearchOtherAccounts;
+    case KeybindAction.systemSwitchAccountSlot1:
+    case KeybindAction.systemSwitchAccountSlot2:
+    case KeybindAction.systemSwitchAccountSlot3:
+    case KeybindAction.systemSwitchAccountSlot4:
+    case KeybindAction.systemSwitchAccountSlot5:
+    case KeybindAction.systemSwitchAccountSlot6:
+    case KeybindAction.systemSwitchAccountSlot7:
+    case KeybindAction.systemSwitchAccountSlot8:
+    case KeybindAction.systemSwitchAccountSlot9:
+      return l10n.keybindActionSwitchAccountSlot(
+        kAccountSwitcherSlotActions.indexOf(action) + 1,
+      );
   }
 }
 
@@ -176,6 +224,8 @@ String keybindSectionLabel(FluxerLocalizations l10n, KeybindSection section) {
       return l10n.keybindSectionChat;
     case KeybindSection.voiceAndVideo:
       return l10n.keybindSectionVoiceAndVideo;
+    case KeybindSection.accounts:
+      return l10n.keybindSectionAccounts;
     case KeybindSection.misc:
       return l10n.keybindSectionMisc;
   }

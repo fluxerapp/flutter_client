@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:fluxer_markdown/src/config/fluxer_markdown_config.dart';
 import 'package:fluxer_markdown/src/contexts/fluxer_markdown_context.dart';
@@ -99,6 +101,11 @@ class _FluxerMarkdownState extends State<FluxerMarkdown> {
   ) {
     final FluxerMarkdownLinkRecognizer recognizer =
         FluxerMarkdownLinkRecognizer(href: href)..onTap = onTap;
+    final FluxerLinkTapHandler? onMiddleClick = widget.config.onMiddleClickLink;
+    if (onMiddleClick != null) {
+      recognizer.onTertiaryTapUp = (_) =>
+          unawaited(onMiddleClick(context, href));
+    }
     _linkRecognizers.add(recognizer);
     return recognizer;
   }

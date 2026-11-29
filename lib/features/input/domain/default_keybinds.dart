@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/input/domain/editable_focus_behavior.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
+import 'package:fluxer_app/features/input/domain/keyboard_layout_hints.dart';
 
 const KeybindCombo kDefaultShortcutsOverlayCombo = KeybindCombo(
   key: '/',
@@ -15,19 +16,30 @@ const KeybindCombo kDefaultShortcutsOverlayCombo = KeybindCombo(
 const KeybindCombo kShiftedSlashShortcutsOverlayFallbackCombo = KeybindCombo(
   key: '.',
   ctrlOrMeta: true,
-  shift: true,
 );
 
-KeybindCombo shortcutsOverlayComboForPlatform() {
-  return kDefaultShortcutsOverlayCombo;
+const String kDefaultStartDmCallKey = "'";
+
+KeybindCombo shortcutsOverlayComboForPlatform([KeyboardLayoutHints? hints]) {
+  final KeyboardLayoutHints resolved =
+      hints ?? KeyboardLayoutHints.current.value;
+  return resolved.hasDirectSlashKey == false
+      ? kShiftedSlashShortcutsOverlayFallbackCombo
+      : kDefaultShortcutsOverlayCombo;
 }
 
-List<KeybindCombo> shortcutsOverlayCombosForPlatform() {
-  return <KeybindCombo>[
-    kDefaultShortcutsOverlayCombo,
-    kShiftedSlashShortcutsOverlayFallbackCombo,
-  ];
+KeybindCombo startDmCallComboForLayout([KeyboardLayoutHints? hints]) {
+  final KeyboardLayoutHints resolved =
+      hints ?? KeyboardLayoutHints.current.value;
+  return KeybindCombo(
+    key: resolved.quoteKey ?? kDefaultStartDmCallKey,
+    code: 'Quote',
+    ctrl: true,
+  );
 }
+
+bool get isDesktopKeybindPlatform =>
+    Platform.isMacOS || Platform.isWindows || Platform.isLinux;
 
 const int kVoiceDeclineCallPriority = 100;
 const int kMessageFocusTextareaPriority = 50;
@@ -73,6 +85,30 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       combo: KeybindCombo(key: 'r'),
       requiresKeyboardMode: true,
       requiresMessageFocus: true,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageReplyPrev,
+      combo: KeybindCombo(key: 'ArrowUp', ctrlOrMeta: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageReplyNext,
+      combo: KeybindCombo(key: 'ArrowDown', ctrlOrMeta: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageEditPrev,
+      combo: KeybindCombo(key: 'ArrowUp', ctrlOrMeta: true, shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageEditNext,
+      combo: KeybindCombo(key: 'ArrowDown', ctrlOrMeta: true, shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
       section: KeybindSection.messages,
     ),
     const DefaultKeybind(
@@ -130,16 +166,22 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       combo: KeybindCombo(key: 'ArrowDown', alt: true),
       section: KeybindSection.navigation,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.navHistoryBack,
-      combo: KeybindCombo(key: '[', ctrlOrMeta: true),
+      combo: isMacOsKeybindPlatform
+          ? const KeybindCombo(key: '[', ctrlOrMeta: true)
+          : const KeybindCombo(key: 'ArrowLeft', alt: true),
       editableFocusBehavior: EditableFocusBehavior.allow,
+      ignoreWhileTyping: true,
       section: KeybindSection.navigation,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.navHistoryForward,
-      combo: KeybindCombo(key: ']', ctrlOrMeta: true),
+      combo: isMacOsKeybindPlatform
+          ? const KeybindCombo(key: ']', ctrlOrMeta: true)
+          : const KeybindCombo(key: 'ArrowRight', alt: true),
       editableFocusBehavior: EditableFocusBehavior.allow,
+      ignoreWhileTyping: true,
       section: KeybindSection.navigation,
     ),
     const DefaultKeybind(
@@ -184,12 +226,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
     ),
     const DefaultKeybind(
       action: KeybindAction.navGuildTabPrev,
-      combo: KeybindCombo(key: 'Tab', ctrlOrMeta: true, shift: true),
+      combo: KeybindCombo(key: 'Tab', ctrl: true, shift: true),
       section: KeybindSection.navigation,
     ),
     const DefaultKeybind(
       action: KeybindAction.navGuildTabNext,
-      combo: KeybindCombo(key: 'Tab', ctrlOrMeta: true),
+      combo: KeybindCombo(key: 'Tab', ctrl: true),
       section: KeybindSection.navigation,
     ),
     const DefaultKeybind(
@@ -303,11 +345,18 @@ List<DefaultKeybind> buildDefaultKeybinds() {
     const DefaultKeybind(
       action: KeybindAction.chatToggleInbox,
       combo: KeybindCombo(key: 'i', ctrlOrMeta: true),
+      editableFocusBehavior: EditableFocusBehavior.allowWhenEmpty,
+      ignoreWhileTyping: true,
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
       action: KeybindAction.chatMarkInboxRead,
       combo: KeybindCombo(key: 'e', ctrlOrMeta: true, shift: true),
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.chatMarkAllInboxRead,
+      combo: KeybindCombo(key: ''),
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
@@ -368,7 +417,7 @@ List<DefaultKeybind> buildDefaultKeybinds() {
     ),
     const DefaultKeybind(
       action: KeybindAction.chatToggleSavedMedia,
-      combo: KeybindCombo(key: 'm', ctrlOrMeta: true),
+      combo: KeybindCombo(key: 'g', ctrlOrMeta: true, shift: true),
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
@@ -388,18 +437,8 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       section: KeybindSection.voiceAndVideo,
     ),
     const DefaultKeybind(
-      action: KeybindAction.voiceToggleVideo,
-      combo: KeybindCombo(key: 'o', ctrlOrMeta: true, shift: true),
-      section: KeybindSection.voiceAndVideo,
-    ),
-    const DefaultKeybind(
       action: KeybindAction.voiceToggleScreenShare,
       combo: KeybindCombo(key: 's', ctrlOrMeta: true, shift: true),
-      section: KeybindSection.voiceAndVideo,
-    ),
-    const DefaultKeybind(
-      action: KeybindAction.voiceDisconnect,
-      combo: KeybindCombo(key: 'x', ctrlOrMeta: true, shift: true),
       section: KeybindSection.voiceAndVideo,
     ),
     const DefaultKeybind(
@@ -413,9 +452,9 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       section: KeybindSection.voiceAndVideo,
       conflictPriority: kVoiceDeclineCallPriority,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.voiceStartDmCall,
-      combo: KeybindCombo(key: '`', code: 'Backquote', ctrl: true),
+      combo: startDmCallComboForLayout(),
       section: KeybindSection.voiceAndVideo,
     ),
     const DefaultKeybind(
@@ -431,6 +470,27 @@ List<DefaultKeybind> buildDefaultKeybinds() {
         ctrlOrMeta: true,
         shift: true,
       ),
+      section: KeybindSection.voiceAndVideo,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.voicePushToTalk,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      informationalOnly: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.voicePushToMute,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      informationalOnly: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.voiceToggleVad,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      informationalOnly: true,
       section: KeybindSection.voiceAndVideo,
     ),
     const DefaultKeybind(
@@ -457,6 +517,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       combo: KeybindCombo(key: 'f', ctrlOrMeta: true),
       section: KeybindSection.misc,
     ),
+    if (isDesktopKeybindPlatform)
+      const DefaultKeybind(
+        action: KeybindAction.systemToggleDownloads,
+        combo: KeybindCombo(key: ''),
+        section: KeybindSection.misc,
+      ),
     const DefaultKeybind(
       action: KeybindAction.miscOpenContextMenu,
       combo: KeybindCombo(key: 'F10', shift: true),
@@ -473,7 +539,40 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       action: KeybindAction.systemOpenThemeStudioPopout,
       combo: KeybindCombo(key: 't', ctrlOrMeta: true, alt: true, shift: true),
       editableFocusBehavior: EditableFocusBehavior.allow,
+      ignoreWhileTyping: true,
       section: KeybindSection.misc,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageBookmark,
+      combo: KeybindCombo(key: ''),
+      requiresKeyboardMode: true,
+      requiresMessageFocus: true,
+      hideFromDefaults: true,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageToggleEmbeds,
+      combo: KeybindCombo(key: ''),
+      requiresKeyboardMode: true,
+      requiresMessageFocus: true,
+      hideFromDefaults: true,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageCopyLink,
+      combo: KeybindCombo(key: ''),
+      requiresKeyboardMode: true,
+      requiresMessageFocus: true,
+      hideFromDefaults: true,
+      section: KeybindSection.messages,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.messageCopyId,
+      combo: KeybindCombo(key: ''),
+      requiresKeyboardMode: true,
+      requiresMessageFocus: true,
+      hideFromDefaults: true,
+      section: KeybindSection.messages,
     ),
     const DefaultKeybind(
       action: KeybindAction.systemZoomIn,
@@ -493,6 +592,84 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       hideFromDefaults: true,
       section: KeybindSection.misc,
     ),
+    const DefaultKeybind(
+      action: KeybindAction.voiceToggleVideo,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.voiceSwitchChannel,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.voiceDisconnect,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
+    ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
+  ];
+}
+
+List<DefaultKeybind> buildAccountKeybindDefaults({
+  required bool applePlatform,
+}) {
+  return <DefaultKeybind>[
+    const DefaultKeybind(
+      action: KeybindAction.systemOpenAccountSwitcher,
+      combo: KeybindCombo(key: '', code: 'KeyO', ctrlOrMeta: true, shift: true),
+      section: KeybindSection.accounts,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.systemSwitchAccountNext,
+      combo: KeybindCombo(
+        key: '',
+        code: 'BracketRight',
+        ctrlOrMeta: true,
+        shift: true,
+      ),
+      section: KeybindSection.accounts,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.systemSwitchAccountPrev,
+      combo: KeybindCombo(
+        key: '',
+        code: 'BracketLeft',
+        ctrlOrMeta: true,
+        shift: true,
+      ),
+      section: KeybindSection.accounts,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.systemSwitchAccountRecent,
+      combo: KeybindCombo(key: '', code: 'KeyJ', ctrlOrMeta: true),
+      section: KeybindSection.accounts,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.systemJumpAccountMention,
+      combo: KeybindCombo(key: '', code: 'KeyJ', ctrlOrMeta: true, shift: true),
+      section: KeybindSection.accounts,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.navQuickSwitcherAccounts,
+      combo: KeybindCombo(key: '', code: 'KeyK', ctrlOrMeta: true, shift: true),
+      section: KeybindSection.accounts,
+    ),
+    for (int i = 0; i < kAccountSwitcherSlotActions.length; i++)
+      DefaultKeybind(
+        action: kAccountSwitcherSlotActions[i],
+        combo: KeybindCombo(
+          key: '',
+          code: 'Digit${i + 1}',
+          ctrlOrMeta: true,
+          alt: applePlatform,
+          shift: !applePlatform,
+        ),
+        section: KeybindSection.accounts,
+      ),
   ];
 }
 

@@ -1,0 +1,1 @@
+enum UserProfileImageKind { avatar, banner }

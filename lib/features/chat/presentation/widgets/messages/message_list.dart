@@ -65,6 +65,8 @@ import 'package:fluxer_app/features/chat/presentation/'
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_reactions_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/'
     'widgets/messages/message_tile_cache.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_list_selection_area.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/system/system_message_desktop_frame.dart';
 import 'package:fluxer_app/features/chat/presentation/'
     'widgets/messages/system_message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/unread_dividers.dart';
@@ -98,6 +100,7 @@ import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart'
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -107,6 +110,7 @@ import 'package:fluxer_app/features/threads/presentation/thread_messages.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/fluxer_selected_emoji.dart';
 import 'package:fluxer_app/features/ui/scroller/fluxer_smooth_scrollbar.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/defer_horizontal_drag_while_coasting.dart';
@@ -229,6 +233,7 @@ const double _kJumpToPresentApproachFraction = 0.75;
 const int _kMaxSimultaneousDeleteCollapses = 3;
 
 class _MessageListState extends ConsumerState<MessageList> {
+  bool _hideBlockedMessages = false;
   late final _LiveTailScrollController _scrollController =
       _LiveTailScrollController(holdTrailingEdge: _holdsLiveTailEdge);
   final GlobalKey _unreadCenterKey = GlobalKey();
@@ -340,7 +345,8 @@ class _MessageListState extends ConsumerState<MessageList> {
       ref,
       _handleChatKeybindEffect,
       where: (ChatKeybindEffect effect) =>
-          effect != ChatKeybindEffect.triggerUpload,
+          effect != ChatKeybindEffect.triggerUpload &&
+          effect != ChatKeybindEffect.sendVoiceMessage,
     );
     _chatViewModel = ref.read(chatViewModelProvider.notifier);
     _readViewport = ref.read(chatReadViewportProvider.notifier);
@@ -619,6 +625,12 @@ class _MessageListState extends ConsumerState<MessageList> {
       ),
     );
     final Set<String> blockedUserIds = ref.watch(blockedUserIdsProvider);
+    _hideBlockedMessages = ref.watch(
+      interfaceExtrasPreferencesProvider.select(
+        (InterfaceExtrasState state) =>
+            state[InterfaceExtraFlag.hideBlockedMessages],
+      ),
+    );
     ref.watch(localUserSpamOverrideProvider.select((state) => state.version));
     final bool hasMoreNewerMessages = ref.watch(
       chatViewModelProvider.select((ChatViewState s) => s.hasMoreNewerMessages),
@@ -1068,76 +1080,80 @@ class _MessageListState extends ConsumerState<MessageList> {
                   : null;
               _leadingFillerExtent = leadingFiller?.specs.totalHeight ?? 0;
               _trailingFillerExtent = trailingFiller?.specs.totalHeight ?? 0;
-              final Widget list = AnimatedImagePlaybackScope(
-                controller: _animatedImagePlaybackController,
-                child: ListenableBuilder(
-                  listenable: _deferHorizontalWhileCoasting,
-                  builder: (BuildContext context, Widget? child) {
-                    return DeferHorizontalDragWhileCoasting(
-                      defer: _deferHorizontalWhileCoasting.value,
-                      child: child!,
-                    );
-                  },
-                  child: _builtViewport = MessageListViewport(
-                    anchorEpoch: _anchorEpoch,
-                    withheldLeading: _pendingOlderReveal,
-                    stream: channelStream,
-                    anchorId: _anchorId,
-                    anchorFraction: _anchorFraction,
-                    anchorEdge: _anchorEdge,
-                    controller: _scrollController,
-                    leadingFiller: leadingFiller,
-                    trailingFiller: trailingFiller,
-                    centerKey: _unreadCenterKey,
-                    itemBuilder: (BuildContext context, int dataIndex) =>
-                        _centerStreamTile(
-                          context: context,
-                          stream: channelStream,
-                          dataIndex: dataIndex,
-                          highlightedMessageId: highlightedMessageId,
-                          replyingToMessageId: replyingToMessageId,
-                          currentUserId: currentUserId,
-                          isDmChannel: isDmChannel,
-                          guildId: guildId,
-                          channelPermissionBits: channelPermissionBits,
-                          channelCanSendMessages:
-                              channelActions.canSendMessages,
-                          channelCanAddReactions:
-                              channelActions.canAddReactions,
-                          channelCanPinMessage: channelActions.canPinMessage,
-                          channelCanManageMessages:
-                              channelActions.canManageMessages,
-                          renderSettings: messageRenderSettings,
-                          blockedUserIds: blockedUserIds,
-                          revealedCollapsedGroupKey: revealedCollapsedGroupKey,
-                          isGuildSendDisabled: isGuildSendDisabled,
-                        ),
-                    childIndexForKey:
-                        (
-                          Key key,
-                          int startInclusive,
-                          int endExclusive, {
-                          required bool reverse,
-                        }) => _centerChildIndexForStream(
-                          key,
-                          channelStream,
-                          streamIndex,
-                          startInclusive,
-                          endExclusive,
-                          reverse: reverse,
-                        ),
-                    scrollCacheExtentPixels: _useCompactScrollCache
-                        ? _kMessageListCompactScrollCacheExtent
-                        : _kMessageListScrollCacheExtent,
-                    onScrollNotification: _onScrollNotification,
-                    onScrollMetricsNotification: _onScrollMetricsNotification,
-                    isLoadingMore: isLoadingMore,
-                    isLoadingNewer: isLoadingNewer,
-                    onPointerDown: _onViewportPointerDown,
-                    onPointerUp: _onViewportPointerUp,
-                    trailingInset: _statusOverlayInset,
-                    liveLeadingPad: _unreadOpenLayout ? _openPad : null,
-                    startOfChannelHeader: startOfChannelHeader,
+              final Widget list = MessageListSelectionArea(
+                enabled: usesDesktopPointerUi(context),
+                child: AnimatedImagePlaybackScope(
+                  controller: _animatedImagePlaybackController,
+                  child: ListenableBuilder(
+                    listenable: _deferHorizontalWhileCoasting,
+                    builder: (BuildContext context, Widget? child) {
+                      return DeferHorizontalDragWhileCoasting(
+                        defer: _deferHorizontalWhileCoasting.value,
+                        child: child!,
+                      );
+                    },
+                    child: _builtViewport = MessageListViewport(
+                      anchorEpoch: _anchorEpoch,
+                      withheldLeading: _pendingOlderReveal,
+                      stream: channelStream,
+                      anchorId: _anchorId,
+                      anchorFraction: _anchorFraction,
+                      anchorEdge: _anchorEdge,
+                      controller: _scrollController,
+                      leadingFiller: leadingFiller,
+                      trailingFiller: trailingFiller,
+                      centerKey: _unreadCenterKey,
+                      itemBuilder: (BuildContext context, int dataIndex) =>
+                          _centerStreamTile(
+                            context: context,
+                            stream: channelStream,
+                            dataIndex: dataIndex,
+                            highlightedMessageId: highlightedMessageId,
+                            replyingToMessageId: replyingToMessageId,
+                            currentUserId: currentUserId,
+                            isDmChannel: isDmChannel,
+                            guildId: guildId,
+                            channelPermissionBits: channelPermissionBits,
+                            channelCanSendMessages:
+                                channelActions.canSendMessages,
+                            channelCanAddReactions:
+                                channelActions.canAddReactions,
+                            channelCanPinMessage: channelActions.canPinMessage,
+                            channelCanManageMessages:
+                                channelActions.canManageMessages,
+                            renderSettings: messageRenderSettings,
+                            blockedUserIds: blockedUserIds,
+                            revealedCollapsedGroupKey:
+                                revealedCollapsedGroupKey,
+                            isGuildSendDisabled: isGuildSendDisabled,
+                          ),
+                      childIndexForKey:
+                          (
+                            Key key,
+                            int startInclusive,
+                            int endExclusive, {
+                            required bool reverse,
+                          }) => _centerChildIndexForStream(
+                            key,
+                            channelStream,
+                            streamIndex,
+                            startInclusive,
+                            endExclusive,
+                            reverse: reverse,
+                          ),
+                      scrollCacheExtentPixels: _useCompactScrollCache
+                          ? _kMessageListCompactScrollCacheExtent
+                          : _kMessageListScrollCacheExtent,
+                      onScrollNotification: _onScrollNotification,
+                      onScrollMetricsNotification: _onScrollMetricsNotification,
+                      isLoadingMore: isLoadingMore,
+                      isLoadingNewer: isLoadingNewer,
+                      onPointerDown: _onViewportPointerDown,
+                      onPointerUp: _onViewportPointerUp,
+                      trailingInset: _statusOverlayInset,
+                      liveLeadingPad: _unreadOpenLayout ? _openPad : null,
+                      startOfChannelHeader: startOfChannelHeader,
+                    ),
                   ),
                 ),
               );
@@ -1218,6 +1234,7 @@ class _MessageListState extends ConsumerState<MessageList> {
       case ChatKeybindEffect.addReaction:
         _openReactionPickerForFocusedMessage();
       case ChatKeybindEffect.triggerUpload:
+      case ChatKeybindEffect.sendVoiceMessage:
         break;
     }
   }
@@ -3498,7 +3515,7 @@ class _MessageListState extends ConsumerState<MessageList> {
   bool _shouldRelandLiveTail(List<Message> next) {
     return _pin.pinned &&
         _anchorResolved &&
-        _parkedAtLiveTail &&
+        (_parkedAtLiveTail || _isNearLiveTail()) &&
         next.isNotEmpty &&
         _anchorId != next.last.id;
   }
@@ -3769,21 +3786,6 @@ class _MessageListState extends ConsumerState<MessageList> {
                   currentUserId: currentUserId,
                 )
               : null,
-          onSecondaryTapUp: !useTouchMessageActions
-              ? (_) => unawaited(
-                  showSystemMessageActionsSheet(
-                    this.context,
-                    ref,
-                    message: message,
-                    guildId: guildId,
-                    isDmChannel: isDmChannel,
-                    canDelete: canDelete,
-                    canAddReactions: canAddReactionsForMessage,
-                    canManageMessages: channelCanManageMessages,
-                    currentUserId: currentUserId,
-                  ),
-                )
-              : null,
           canAddReactions: canAddReactionsForMessage,
           onReaction:
               (String emoji, {String? emojiId, bool animated = false}) => ref
@@ -3798,7 +3800,18 @@ class _MessageListState extends ConsumerState<MessageList> {
         return _withMessageSeparators(
           leadingGroupSpacing: leading,
           showUnreadOverlay: showUnreadOverlay,
-          child: systemMessage,
+          child: useTouchMessageActions
+              ? systemMessage
+              : SystemMessageDesktopFrame(
+                  message: message,
+                  guildId: guildId,
+                  currentUserId: currentUserId,
+                  isDmChannel: isDmChannel,
+                  canDelete: canDelete,
+                  canAddReactions: canAddReactionsForMessage,
+                  canManageMessages: channelCanManageMessages,
+                  child: systemMessage,
+                ),
         );
       }
       final bool canDelete = canDeleteMessage(
@@ -3806,6 +3819,14 @@ class _MessageListState extends ConsumerState<MessageList> {
         currentUserId: currentUserId,
         isDmChannel: isDmChannel,
         channelPermissionBits: channelPermissionBits,
+      );
+      void confirmDelete() => unawaited(
+        showDeleteMessageConfirmSheet(
+          this.context,
+          ref,
+          message: message,
+          guildId: guildId,
+        ),
       );
       return _withMessageSeparators(
         leadingGroupSpacing: leading,
@@ -3838,14 +3859,14 @@ class _MessageListState extends ConsumerState<MessageList> {
               messageId: message.id,
             ),
           ),
-          onDelete: () => unawaited(
-            showDeleteMessageConfirmSheet(
-              this.context,
-              ref,
-              message: message,
-              guildId: guildId,
-            ),
-          ),
+          onDelete: confirmDelete,
+          onDeleteSelect: (FluxerKeyModifiers modifiers) => modifiers.shift
+              ? unawaited(
+                  ref
+                      .read(chatViewModelProvider.notifier)
+                      .deleteMessage(message.id),
+                )
+              : confirmDelete(),
           onRetry: () => ref
               .read(chatViewModelProvider.notifier)
               .retryMessageSend(message.id),
@@ -3925,6 +3946,10 @@ class _MessageListState extends ConsumerState<MessageList> {
         return _buildDateSeparator(context, item.dividerDate!);
       case ChannelStreamType.messageGroupBlocked:
       case ChannelStreamType.messageGroupSpammer:
+        if (_hideBlockedMessages &&
+            item.type == ChannelStreamType.messageGroupBlocked) {
+          return const SizedBox.shrink();
+        }
         final String? groupKey = item.groupKey;
         final bool isRevealed =
             groupKey != null && revealedCollapsedGroupKey == groupKey;
@@ -4143,18 +4168,32 @@ class _MessageListState extends ConsumerState<MessageList> {
       date.toLocal(),
       Localizations.localeOf(context).toString(),
     );
+    final Color accent = context.colors.backgroundModifierAccent;
+    final Widget line = Container(
+      height: 2,
+      color: accent.withValues(alpha: accent.a * 0.3),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: SizedBox(
         height: kDateDividerContentHeight,
         child: Row(
           children: [
-            Expanded(child: Divider(color: context.colors.borderColor)),
+            Expanded(child: line),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(formatted, style: context.textStyles.smallText),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                formatted,
+                maxLines: 1,
+                softWrap: false,
+                style: context.textStyles.smallText.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: context.colors.textTertiary,
+                ),
+              ),
             ),
-            Expanded(child: Divider(color: context.colors.borderColor)),
+            Expanded(child: line),
           ],
         ),
       ),

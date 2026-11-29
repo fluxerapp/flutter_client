@@ -22,6 +22,7 @@ import 'package:fluxer_app/core/push/notification/ids.dart'
         pushMessageNotificationId,
         pushNotificationCancelIds;
 import 'package:fluxer_app/core/push/notification/localization.dart';
+import 'package:fluxer_app/core/push/notification/mark_read.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:fluxer_app/core/push/notification/reply.dart';
 import 'package:fluxer_app/core/push/notification/reply_background.dart';
@@ -36,6 +37,8 @@ export 'package:fluxer_app/core/push/android/channels.dart'
 
 const int _kReplyFailedNotificationId = 900001;
 const String _kReplyFailedNotificationTag = 'fluxer_reply_failed';
+const int _kMarkReadFailedNotificationId = 900002;
+const String _kMarkReadFailedNotificationTag = 'fluxer_mark_read_failed';
 const Duration _kPushMediaWait = Duration(seconds: 4);
 
 final class LocalPushNotifications {
@@ -137,7 +140,8 @@ final class LocalPushNotifications {
         onDidReceiveBackgroundNotificationResponse:
             pushNotificationReplyBackground,
       );
-      _initialized = ok ?? false;
+      _initialized =
+          defaultTargetPlatform == TargetPlatform.macOS || (ok ?? false);
       if (!_initialized) {
         return false;
       }
@@ -215,7 +219,7 @@ final class LocalPushNotifications {
   }
 
   void _onNotificationResponse(NotificationResponse response) {
-    if (response.actionId == kPushReplyActionId) {
+    if (isPushNotificationActionId(response.actionId)) {
       return;
     }
     _onNotificationTap?.call(response.payload);
@@ -241,11 +245,29 @@ final class LocalPushNotifications {
       hint: pushReplyHint(),
       failureTitle: pushNotificationLocalizations().notificationChannelMessages,
       failureBody: pushReplyFailedBody(),
+      markReadTitle: pushMarkReadActionTitle(),
+      markReadFailureBody: pushMarkReadFailedBody(),
       replyMention: await resolvePushReplyMention(payload),
     );
   }
 
-  Future<void> showReplyFailed() async {
+  Future<void> showReplyFailed() => _showActionFailed(
+    id: _kReplyFailedNotificationId,
+    tag: _kReplyFailedNotificationTag,
+    body: pushReplyFailedBody(),
+  );
+
+  Future<void> showMarkReadFailed() => _showActionFailed(
+    id: _kMarkReadFailedNotificationId,
+    tag: _kMarkReadFailedNotificationTag,
+    body: pushMarkReadFailedBody(),
+  );
+
+  Future<void> _showActionFailed({
+    required int id,
+    required String tag,
+    required String body,
+  }) async {
     if (!_initialized) {
       final bool ready = await ensureInitialized();
       if (!ready) {
@@ -255,9 +277,9 @@ final class LocalPushNotifications {
     final FluxerLocalizations l10n = pushNotificationLocalizations();
     try {
       await _plugin.show(
-        id: _kReplyFailedNotificationId,
+        id: id,
         title: l10n.notificationChannelMessages,
-        body: pushReplyFailedBody(),
+        body: body,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             kAndroidPushMessageChannelId,
@@ -268,7 +290,7 @@ final class LocalPushNotifications {
             playSound: false,
             enableVibration: false,
             silent: true,
-            tag: _kReplyFailedNotificationTag,
+            tag: tag,
           ),
           iOS: const DarwinNotificationDetails(
             presentSound: false,
@@ -279,7 +301,7 @@ final class LocalPushNotifications {
       );
     } on Object catch (e, st) {
       if (kDebugMode) {
-        debugPrint('[LocalPushNotifications] reply failed notice: $e\n$st');
+        debugPrint('[LocalPushNotifications] action failed notice: $e\n$st');
       }
     }
   }
@@ -291,7 +313,7 @@ final class LocalPushNotifications {
     if (details == null ||
         !details.didNotificationLaunchApp ||
         response == null ||
-        response.actionId == kPushReplyActionId) {
+        isPushNotificationActionId(response.actionId)) {
       return null;
     }
     final String? payload = response.payload;
@@ -600,36 +622,73 @@ final class LocalPushNotifications {
       return;
     }
     await _serializedPublish(() async {
-      final PushConversationState? remaining =
-          await AndroidPushConversationHistoryStore.trimAck(
-            conversationTag: channelTag,
-            upToMessageId: upToMessageId,
-          );
-      if (remaining == null) {
-        try {
-          await _plugin.cancel(id: conversationId, tag: channelTag);
-        } on Object catch (e, st) {
-          if (kDebugMode) {
-            debugPrint(
-              '[LocalPushNotifications] cancel conversation failed: $e\n$st',
-            );
-          }
-        }
-        return;
-      }
-      final Set<String>? active = await _activeConversationTags();
-      if (active != null && !active.contains(channelTag)) {
-        await AndroidPushConversationHistoryStore.retainConversations(active);
-        return;
-      }
-      await _publishAndroidConversationNotification(
-        conversationTag: channelTag,
-        payload: enrichPushPayload(remaining.payload),
-        lines: remaining.lines,
-        title: remaining.payload['title'] ?? remaining.lines.last.senderName,
-        alert: false,
+      await _refreshConversation(
+        channelTag: channelTag,
+        conversationId: conversationId,
+        remaining: await AndroidPushConversationHistoryStore.trimAck(
+          conversationTag: channelTag,
+          upToMessageId: upToMessageId,
+        ),
       );
     });
+  }
+
+  Future<void> removeMessagesForChannel(
+    String channelId,
+    Set<String> messageIds,
+  ) async {
+    if (channelId.isEmpty ||
+        messageIds.isEmpty ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    final String channelTag = buildChannelTag(channelId);
+    await _serializedPublish(() async {
+      final ({bool changed, PushConversationState? remaining}) result =
+          await AndroidPushConversationHistoryStore.removeLines(
+            conversationTag: channelTag,
+            messageIds: messageIds,
+          );
+      if (!result.changed || !(_initialized || await ensureInitialized())) {
+        return;
+      }
+      await _refreshConversation(
+        channelTag: channelTag,
+        conversationId: pushGroupSummaryNotificationId(channelTag),
+        remaining: result.remaining,
+      );
+    });
+  }
+
+  Future<void> _refreshConversation({
+    required String channelTag,
+    required int conversationId,
+    required PushConversationState? remaining,
+  }) async {
+    if (remaining == null) {
+      try {
+        await _plugin.cancel(id: conversationId, tag: channelTag);
+      } on Object catch (e, st) {
+        if (kDebugMode) {
+          debugPrint(
+            '[LocalPushNotifications] cancel conversation failed: $e\n$st',
+          );
+        }
+      }
+      return;
+    }
+    final Set<String>? active = await _activeConversationTags();
+    if (active != null && !active.contains(channelTag)) {
+      await AndroidPushConversationHistoryStore.retainConversations(active);
+      return;
+    }
+    await _publishAndroidConversationNotification(
+      conversationTag: channelTag,
+      payload: enrichPushPayload(remaining.payload),
+      lines: remaining.lines,
+      title: remaining.payload['title'] ?? remaining.lines.last.senderName,
+      alert: false,
+    );
   }
 
   Future<void> cancelAll() async {

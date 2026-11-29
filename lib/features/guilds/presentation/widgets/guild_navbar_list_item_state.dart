@@ -3,6 +3,20 @@ part of 'guild_navbar.dart';
 class _GuildListItemState extends State<_GuildListItem> {
   var _isHovered = false;
   var _isPressed = false;
+  var _isMenuOpen = false;
+
+  Future<void> _trackMenu(Future<void> Function() open) async {
+    if (mounted) {
+      setState(() => _isMenuOpen = true);
+    }
+    try {
+      await open();
+    } finally {
+      if (mounted) {
+        setState(() => _isMenuOpen = false);
+      }
+    }
+  }
 
   void _setPressed(bool value) {
     if (_isPressed != value) {
@@ -44,15 +58,6 @@ class _GuildListItemState extends State<_GuildListItem> {
     required String? iconUrl,
     required String? activeAnimatedIconUrl,
   }) {
-    if (widget.isUnavailable) {
-      return Center(
-        child: PhosphorIcon(
-          PhosphorIconsBold.exclamationMark,
-          color: context.colors.textOnBrandPrimary,
-          size: 32,
-        ),
-      );
-    }
     if (iconUrl != null) {
       final int cacheSize = _guildNavbarIconMemCache(
         context,
@@ -97,12 +102,13 @@ class _GuildListItemState extends State<_GuildListItem> {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final isActive = widget.isSelected || _isHovered || _isPressed;
-    final activeAnimatedIconUrl = widget.isSelected || _isHovered
+    final bool showHoverState = _isHovered || _isMenuOpen;
+    final isActive = widget.isSelected || showHoverState || _isPressed;
+    final activeAnimatedIconUrl = widget.isSelected || showHoverState
         ? widget.guild?.animatedIconUrl
         : null;
     final iconUrl = activeAnimatedIconUrl ?? widget.iconUrl;
-    final hasImage = iconUrl != null && !widget.isUnavailable;
+    final hasImage = iconUrl != null;
 
     final String? guildId = widget.guild?.id;
     return ChannelHoverPreload(
@@ -127,7 +133,7 @@ class _GuildListItemState extends State<_GuildListItem> {
                 child: GuildNavbarPill(
                   height: widget.isSelected
                       ? GuildNavbarPill.selectedHeight
-                      : _isHovered
+                      : showHoverState
                       ? GuildNavbarPill.hoverHeight
                       : _displayHasUnread
                       ? GuildNavbarPill.unreadHeight
@@ -136,16 +142,9 @@ class _GuildListItemState extends State<_GuildListItem> {
               ),
             ),
             _RightTooltip(
-              backgroundColor: widget.isUnavailable
-                  ? context.colors.statusDanger
-                  : null,
-              borderColor: widget.isUnavailable
-                  ? context.colors.statusDanger
-                  : null,
               content: widget.guild != null
                   ? _GuildTooltipContent(
                       guild: widget.guild!,
-                      unavailableCount: widget.unavailableCount,
                       permissions: widget.permissions,
                       isMuted: widget.isMuted,
                       muteEndTime: widget.muteEndTime,
@@ -166,7 +165,16 @@ class _GuildListItemState extends State<_GuildListItem> {
                     onTapDown: (_) => _setPressed(true),
                     onTapUp: (_) => _setPressed(false),
                     onTapCancel: () => _setPressed(false),
-                    onSecondaryTapUp: widget.guild != null
+                    onSecondaryTapUp:
+                        widget.guild != null || widget.onContextMenu != null
+                        ? (details) => unawaited(
+                            _showContextMenu(context, details.globalPosition),
+                          )
+                        : null,
+                    onLongPressStart:
+                        widget.guild == null &&
+                            widget.onContextMenu != null &&
+                            !usesDesktopPointerUi(context)
                         ? (details) => unawaited(
                             _showContextMenu(context, details.globalPosition),
                           )
@@ -181,60 +189,74 @@ class _GuildListItemState extends State<_GuildListItem> {
                           : GuildNavbarIconShape.sizeOf(context),
                       height: GuildNavbarIconShape.sizeOf(context),
                       child: Center(
-                        child: SizedBox.square(
-                          dimension: GuildNavbarIconShape.sizeOf(context),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Center(
-                                child: GuildNavbarIconShape(
-                                  isActive: isActive,
-                                  hasImage: hasImage,
-                                  isUnavailable: widget.isUnavailable,
-                                  child: _buildIconFace(
-                                    context,
-                                    iconUrl: iconUrl,
-                                    activeAnimatedIconUrl:
-                                        activeAnimatedIconUrl,
-                                  ),
-                                ),
-                              ),
-                              if (!widget.isUnavailable &&
-                                  _displayMentionCount > 0)
-                                PositionedDirectional(
-                                  bottom: GuildNavbarPill.badgeInset,
-                                  end: GuildNavbarPill.badgeInset,
-                                  child: FluxerBadgeEntrance(
-                                    child: FluxerBadge.count(
-                                      count: _displayMentionCount,
-                                      cutoutColor: context
-                                          .colors
-                                          .serverSidebarBackground,
+                        child: FluxerRovingFocusItem(
+                          child: FluxerActivatable(
+                            onActivate: widget.onTap,
+                            focusRingRadius: BorderRadius.circular(
+                              isActive
+                                  ? GuildNavbarIconShape.activeRadiusOf(context)
+                                  : GuildNavbarIconShape.idleRadiusOf(context),
+                            ),
+                            child: SizedBox.square(
+                              dimension: GuildNavbarIconShape.sizeOf(context),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Center(
+                                    child: GuildNavbarIconShape(
+                                      isActive: isActive,
+                                      hasImage: hasImage,
+                                      child: _buildIconFace(
+                                        context,
+                                        iconUrl: iconUrl,
+                                        activeAnimatedIconUrl:
+                                            activeAnimatedIconUrl,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              if (!widget.isUnavailable &&
-                                  widget.voiceActivity !=
-                                      VoiceActivityType.none)
-                                PositionedDirectional(
-                                  top: _ringBadgeOffset(context),
-                                  end: _ringBadgeOffset(context),
-                                  child: _VoiceActivityBadge(
-                                    type: widget.voiceActivity,
-                                  ),
-                                ),
-                              if (!widget.isUnavailable &&
-                                  !widget.isSelected &&
-                                  widget.invitesPaused &&
-                                  _displayMentionCount == 0 &&
-                                  widget.voiceActivity ==
-                                      VoiceActivityType.none)
-                                PositionedDirectional(
-                                  bottom: _ringBadgeOffset(context),
-                                  end: _ringBadgeOffset(context),
-                                  child: const _PauseBadge(),
-                                ),
-                            ],
+                                  if (!widget.isUnavailable &&
+                                      _displayMentionCount > 0)
+                                    PositionedDirectional(
+                                      bottom: GuildNavbarPill.badgeInset,
+                                      end: GuildNavbarPill.badgeInset,
+                                      child: FluxerBadgeEntrance(
+                                        child: FluxerBadge.count(
+                                          count: _displayMentionCount,
+                                          cutoutColor: context
+                                              .colors
+                                              .serverSidebarBackground,
+                                        ),
+                                      ),
+                                    ),
+                                  if (!widget.isUnavailable &&
+                                      widget.voiceActivity !=
+                                          VoiceActivityType.none)
+                                    PositionedDirectional(
+                                      top: _ringBadgeOffset(context),
+                                      end: _ringBadgeOffset(context),
+                                      child: _VoiceActivityBadge(
+                                        type: widget.voiceActivity,
+                                      ),
+                                    ),
+                                  if (!widget.isUnavailable &&
+                                      widget.invitesPaused &&
+                                      _displayMentionCount == 0 &&
+                                      widget.voiceActivity ==
+                                          VoiceActivityType.none)
+                                    PositionedDirectional(
+                                      bottom: _ringBadgeOffset(context),
+                                      end: _ringBadgeOffset(context),
+                                      child: const _PauseBadge(),
+                                    ),
+                                  if (widget.isUnavailable)
+                                    const PositionedDirectional(
+                                      top: 0,
+                                      end: 0,
+                                      child: _GuildUnavailableBadge(),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -249,10 +271,22 @@ class _GuildListItemState extends State<_GuildListItem> {
     );
   }
 
-  Future<void> _showContextMenu(BuildContext context, Offset position) async {
+  Future<void> _showContextMenu(BuildContext context, Offset position) {
+    final Future<void> Function(Offset position)? onContextMenu =
+        widget.onContextMenu;
     if (widget.guild == null) {
-      return;
+      if (onContextMenu == null) {
+        return Future<void>.value();
+      }
+      return _trackMenu(() => onContextMenu(position));
     }
+    return _trackMenu(() => _showGuildContextMenu(context, position));
+  }
+
+  Future<void> _showGuildContextMenu(
+    BuildContext context,
+    Offset position,
+  ) async {
     widget.onMenuOpened?.call();
     final int permissions = widget.resolveMenuPermissions != null
         ? await widget.resolveMenuPermissions!()
@@ -351,6 +385,7 @@ class _GuildListItemState extends State<_GuildListItem> {
   }
 
   Future<void> _showInviteMembersModal(BuildContext context) async {
+    final String? guildId = widget.guild?.id;
     final Future<({String url, String channelName, bool useVanityUrl})?>
     Function({int maxAge, int maxUses, bool temporary})?
     createInvite = widget.onCreateInvite;
@@ -362,12 +397,16 @@ class _GuildListItemState extends State<_GuildListItem> {
       String inviteUrl,
     )?
     sendInvite = widget.onSendInviteTo;
-    if (createInvite == null || getRecipients == null || sendInvite == null) {
+    if (guildId == null ||
+        createInvite == null ||
+        getRecipients == null ||
+        sendInvite == null) {
       return;
     }
     await InvitePeopleFlow.show(
       context,
       communityName: widget.label,
+      guildId: guildId,
       createInvite: createInvite,
       getRecipients: getRecipients,
       sendInvite: sendInvite,
@@ -857,46 +896,41 @@ class _GuildListItemState extends State<_GuildListItem> {
       builder: (sheetContext, close) {
         final layout = sheetContext.layout;
 
-        final isMutualDmsDisabled = guild.features.contains(
-          'DISABLE_MUTUAL_DMS',
+        final memberDmsDisabled = hasGuildFeature(
+          guild.features,
+          GuildFeatures.memberDmsDisabled,
         );
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: layout.s4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: FluxerMenuGroup(
             children: [
-              if (isMutualDmsDisabled) ...[
-                FluxerWarningAlert(message: l10n.privacyMutualDmsDisabled),
-                SizedBox(height: layout.s4),
-              ],
-              FluxerMenuGroup(
-                children: [
-                  ValueListenableBuilder<bool>(
-                    valueListenable: isDmsAllowed,
-                    builder: (_, allowed, _) => FluxerToggleSwitch(
-                      label: l10n.privacyDirectMessages,
-                      description: l10n.privacyDirectMessagesDescription,
-                      value: allowed,
-                      onChanged: (allowed) {
-                        isDmsAllowed.value = allowed;
-                        widget.onToggleDms?.call(allowed: allowed);
-                      },
-                    ),
-                  ),
-                  ValueListenableBuilder<bool>(
-                    valueListenable: isBotDmsAllowed,
-                    builder: (_, allowed, _) => FluxerToggleSwitch(
-                      label: l10n.privacyBotDirectMessages,
-                      description: l10n.privacyBotDirectMessagesDescription,
-                      value: allowed,
-                      onChanged: (allowed) {
-                        isBotDmsAllowed.value = allowed;
-                        widget.onToggleBotDms?.call(allowed: allowed);
-                      },
-                    ),
-                  ),
-                ],
+              ValueListenableBuilder<bool>(
+                valueListenable: isDmsAllowed,
+                builder: (_, allowed, _) => FluxerToggleSwitch(
+                  label: l10n.privacyDirectMessages,
+                  description: memberDmsDisabled
+                      ? l10n.privacyMutualDmsDisabled
+                      : l10n.privacyDirectMessagesDescription,
+                  value: allowed && !memberDmsDisabled,
+                  enabled: !memberDmsDisabled,
+                  onChanged: (allowed) {
+                    isDmsAllowed.value = allowed;
+                    widget.onToggleDms?.call(allowed: allowed);
+                  },
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: isBotDmsAllowed,
+                builder: (_, allowed, _) => FluxerToggleSwitch(
+                  label: l10n.privacyBotDirectMessages,
+                  description: l10n.privacyBotDirectMessagesDescription,
+                  value: allowed,
+                  onChanged: (allowed) {
+                    isBotDmsAllowed.value = allowed;
+                    widget.onToggleBotDms?.call(allowed: allowed);
+                  },
+                ),
               ),
             ],
           ),

@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/instance/instance_maintenance_active_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
@@ -22,8 +23,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'gateway_reconnect_provider.g.dart';
 
-const Duration kGatewayReconnectFailureTimeout = Duration(seconds: 30);
-const Duration kGatewayResumeReconnectFailureTimeout = Duration(seconds: 60);
+const Duration kGatewayReconnectFailureTimeout = Duration(seconds: 8);
+const Duration kGatewayResumeReconnectFailureTimeout = Duration(seconds: 15);
+const Duration kGatewayFailureScreenRetryTimeout = Duration(seconds: 30);
 const Duration kBackgroundGatewayDisconnectGrace = Duration(seconds: 45);
 const Duration kResumeReconnectDelay = Duration(milliseconds: 500);
 const Duration kConnectivityReconnectDebounce = Duration(milliseconds: 500);
@@ -317,6 +319,9 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
   }
 
   Duration failureTimeoutForCurrentReconnect() {
+    if (ref.read(gatewayConnectionFailedProvider)) {
+      return kGatewayFailureScreenRetryTimeout;
+    }
     if (ref.read(gatewayResumeReconnectInFlightProvider)) {
       return kGatewayResumeReconnectFailureTimeout;
     }
@@ -377,32 +382,63 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
     });
   }
 
-  void handleReconnectingState(GatewayState state) {
-    reconnectingState = state;
-    ref.read(serverReachableProvider.notifier).setReachable(value: true);
-    final bool onFailureScreen = ref.read(gatewayConnectionFailedProvider);
-    if (onFailureScreen) {
-      scheduleFailureTimeout();
-    } else {
-      ref.read(gatewayConnectionFailedProvider.notifier).reset();
-      scheduleFailureTimeout();
+  var maintenanceEscalationInFlight = false;
+  Future<void> escalateForMaintenance() async {
+    if (maintenanceEscalationInFlight ||
+        !ref.read(appUiForegroundProvider) ||
+        ref.read(gatewayConnectionFailedProvider) ||
+        connection.state == GatewayState.connected) {
+      return;
+    }
+    talker.warning('[Gateway] Instance maintenance in progress — taking over');
+    maintenanceEscalationInFlight = true;
+    try {
+      await markFailedUnlessOffline(scheduleFailureTimeout);
+    } finally {
+      maintenanceEscalationInFlight = false;
     }
   }
 
-  ref.listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
-    if ((previous ?? false) && !next) {
-      clearFailureTimer();
+  void handleReconnectingState(GatewayState state) {
+    reconnectingState = state;
+    ref.read(serverReachableProvider.notifier).setReachable(value: true);
+    if (ref.read(instanceMaintenanceActiveProvider)) {
+      unawaited(escalateForMaintenance());
+    }
+    if (failureTimer?.isActive ?? false) {
       return;
     }
-    if ((previous ?? false) || !next) {
-      return;
-    }
-    final GatewayState state = reconnectingState ?? connection.state;
-    if (state == GatewayState.connecting ||
-        state == GatewayState.reconnecting) {
-      scheduleFailureTimeout();
-    }
-  });
+    scheduleFailureTimeout();
+  }
+
+  ref
+    ..listen<bool>(instanceMaintenanceActiveProvider, (
+      bool? previous,
+      bool next,
+    ) {
+      if (!next || (previous ?? false)) {
+        return;
+      }
+      final GatewayState? state = reconnectingState;
+      if (state == GatewayState.connecting ||
+          state == GatewayState.reconnecting) {
+        unawaited(escalateForMaintenance());
+      }
+    })
+    ..listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
+      if ((previous ?? false) && !next) {
+        clearFailureTimer();
+        return;
+      }
+      if ((previous ?? false) || !next) {
+        return;
+      }
+      final GatewayState state = reconnectingState ?? connection.state;
+      if (state == GatewayState.connecting ||
+          state == GatewayState.reconnecting) {
+        scheduleFailureTimeout();
+      }
+    });
 
   final subscription = connection.stateChanges.listen((GatewayState state) {
     switch (state) {

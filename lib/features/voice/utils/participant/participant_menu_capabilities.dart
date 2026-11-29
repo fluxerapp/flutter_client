@@ -7,7 +7,6 @@ import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
-import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_menu_data.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
@@ -17,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/voice_stream_audio_provider.
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/call_visual_layout.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
+import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 class VoiceParticipantMenuCapabilities {
@@ -246,6 +246,7 @@ VoiceParticipantMenuTarget voiceParticipantMenuTargetWithVoice({
     channelId: target.channelId,
     tileSource: target.tileSource,
     guildId: target.guildId,
+    surface: target.surface,
   );
 }
 

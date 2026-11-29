@@ -9,7 +9,9 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/inline_message_edit.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/crosspost_community_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
@@ -24,6 +26,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_rich.
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_spoiler_wrap.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_theme.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_video.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/menu_target/message_media_menu_region.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/message_bottom_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/'
     'widgets/message_actions/message_context_menu.dart';
@@ -32,10 +35,14 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/qu
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_preview.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/swipe_to_open_channel_details.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/swipe_to_reply.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_context_menu.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_name.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_tap_target.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/crosspost_publish_nudge.dart';
 import 'package:fluxer_app/features/chat/presentation/'
     'widgets/messages/forward_indicator.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/forwarded_message_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/inline_edit/message_editor.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_action_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_double_tap_exemption.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_long_press_highlight.dart';
@@ -44,10 +51,13 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_r
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_sticker_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_translation_indicator.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_list_selection_area.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/timestamp/message_timestamp_tooltip.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/channel_spoiler_sync_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/inline_message_edit_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/spoiler_reveal_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
@@ -71,6 +81,7 @@ import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/message_ui_preferences_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -87,6 +98,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/providers/member_icon_role_provider.dart';
 import 'package:fluxer_app/shared/providers/member_role_color.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
+import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/input_modality.dart';
@@ -110,13 +122,23 @@ const double _kMessageActionBarOffset = 48;
 const _kJumpHighlightBarWidth = 2.0;
 const _kJumpHighlightFadeCurve = Cubic(0.32, 0.72, 0, 1);
 
-const _kReplyRowHeight = 20.0;
+const _kReplyRowHeight = 18.0;
 
 const _kReplyBottomGap = 4.0;
 
-const _kReplyLineEndGap = 6.0;
+const _kCompactReplyBottomGap = 1.0;
+
+const double _kReplySpineAvatarCenter = 21;
+
+const double _kReplySpineMixWeight = 0.82;
 
 const double _kMessageSendingOpacity = 0.5;
+
+const double _kHeaderTimestampGap = 2.4;
+
+const double _kHeaderTimestampOpacity = 0.6;
+
+const double _kReplySpineTerminalGap = 3;
 
 @immutable
 class MessageRenderSettings {
@@ -187,6 +209,7 @@ class MessageItem extends ConsumerStatefulWidget {
   final VoidCallback? onForward;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final FluxerSelectCallback? onDeleteSelect;
   final VoidCallback? onRemoveAllReactions;
   final bool canDelete;
   final bool canAddReactions;
@@ -214,6 +237,8 @@ class MessageItem extends ConsumerStatefulWidget {
 
   final String? previewRoleGuildId;
 
+  final bool isPreviewing;
+
   final MessageRenderSettings? renderSettings;
 
   const MessageItem({
@@ -224,6 +249,7 @@ class MessageItem extends ConsumerStatefulWidget {
     this.onForward,
     this.onEdit,
     this.onDelete,
+    this.onDeleteSelect,
     this.onRemoveAllReactions,
     this.canDelete = false,
     this.canAddReactions = true,
@@ -248,6 +274,7 @@ class MessageItem extends ConsumerStatefulWidget {
     this.isJumpHighlighted = false,
     this.swipeToReplyEnabled = true,
     this.previewRoleGuildId,
+    this.isPreviewing = false,
     this.renderSettings,
     super.key,
   });
@@ -265,6 +292,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   final _moreMenuOpen = ValueNotifier<bool>(false);
   final _shiftHeld = ValueNotifier<bool>(false);
   final _contextMenuOpen = ValueNotifier<bool>(false);
+  final _keyboardFocused = ValueNotifier<bool>(false);
+  bool _pendingKeyboardFocused = false;
+  Offset? _altClickOrigin;
   final LayerLink _actionBarLink = LayerLink();
   final OverlayPortalController _actionBarPortal = OverlayPortalController();
   bool _listeningForShift = false;
@@ -288,6 +318,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _actionBarHovered,
     _moreMenuOpen,
     _contextMenuOpen,
+    _keyboardFocused,
   ]);
 
   late final Listenable _actionBarContentState = Listenable.merge([
@@ -299,9 +330,69 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   bool get _pointerEngaged =>
       _hovered.value || _actionBarHovered.value || _moreMenuOpen.value;
 
-  bool get _actionBarActive => _pointerEngaged || _reactionPickerOpen.value;
+  bool get _actionBarActive =>
+      _pointerEngaged || _reactionPickerOpen.value || _keyboardFocused.value;
 
-  bool get _rowHoverActive => _pointerEngaged || _contextMenuOpen.value;
+  bool get _rowHoverActive =>
+      _pointerEngaged || _contextMenuOpen.value || _keyboardFocused.value;
+
+  void _syncKeyboardFocused(bool focused) {
+    if (_pendingKeyboardFocused == focused) {
+      return;
+    }
+    _pendingKeyboardFocused = focused;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _keyboardFocused.value = _pendingKeyboardFocused;
+      }
+    });
+  }
+
+  void _handleAltPointerDown(PointerDownEvent event) {
+    _altClickOrigin =
+        event.kind == PointerDeviceKind.mouse &&
+            event.buttons == kPrimaryMouseButton &&
+            HardwareKeyboard.instance.isAltPressed
+        ? event.position
+        : null;
+  }
+
+  void _handleAltPointerUp(PointerUpEvent event) {
+    final Offset? origin = _altClickOrigin;
+    _altClickOrigin = null;
+    if (origin == null ||
+        (event.position - origin).distance > kTouchSlop ||
+        !HardwareKeyboard.instance.isAltPressed) {
+      return;
+    }
+    widget.onMarkAsUnread?.call();
+  }
+
+  void _setAuthorMenuOpen(bool open) {
+    if (!mounted) {
+      return;
+    }
+    _contextMenuOpen.value = open;
+    if (!open) {
+      _hovered.value = false;
+    }
+  }
+
+  MessageAuthorMenuTarget? _authorMenuTarget(Message msg) {
+    if (widget.inboxPreviewMode ||
+        msg.isSystemMessage ||
+        msg.isCrosspostCopy ||
+        msg.authorId.isEmpty) {
+      return null;
+    }
+    return MessageAuthorMenuTarget(
+      userId: msg.authorId,
+      channelId: msg.channelId,
+      guildId: _guildIdForMessageActions(),
+      webhookId: msg.isWebhookMessage ? msg.webhookId : null,
+      message: msg,
+    );
+  }
 
   @override
   void initState() {
@@ -362,6 +453,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _moreMenuOpen.dispose();
     _shiftHeld.dispose();
     _contextMenuOpen.dispose();
+    _keyboardFocused.dispose();
     super.dispose();
   }
 
@@ -492,9 +584,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         if (!mounted) {
           return;
         }
-        if (!(_reactionPickerKey.currentState?.isOpen ?? false)) {
-          _reactionPickerKey.currentState?.toggle();
-        }
+        _reactionPickerKey.currentState?.open();
       });
       return;
     }
@@ -560,6 +650,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         ),
         isSendDisabled: widget.isSendDisabled,
         canPublish: _canPublish(message),
+        isPreviewing: widget.isPreviewing,
       ),
     );
   }
@@ -601,8 +692,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       final String? linkUrl = renderObject is RenderBox
           ? fluxerMarkdownLinkHrefAt(renderObject, globalPosition)
           : null;
+      final MessageMediaMenuTarget? mediaTarget = renderObject is RenderBox
+          ? messageMediaMenuTargetAt(renderObject, globalPosition)
+          : null;
       FluxerHaptics.medium();
-      final VoidCallback? onDelete = widget.onDelete;
       final String? guildId = _guildIdForMessageActions();
       final MessageAction? action = await showMessageBottomSheet(
         context,
@@ -624,9 +717,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         quickReactionGuildId: guildId,
         onQuickReaction: _dispatchQuickReaction,
         attachmentCallbacks: _videoActionScope.callbacks,
+        isPreviewing: widget.isPreviewing,
         linkUrl: linkUrl,
+        mediaTarget: mediaTarget,
+        hostRef: ref,
       );
-      _dispatchMenuAction(action, onDelete: onDelete, isMobile: true);
+      _dispatchMenuAction(
+        action,
+        modifiers: FluxerKeyModifiers.none,
+        isMobile: true,
+      );
     } finally {
       if (mounted) {
         _pressHighlight.value = false;
@@ -638,23 +738,40 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     BuildContext context,
     Offset position, {
     Rect? anchorRect,
+    String? selectedText,
   }) async {
     final String? guildId = _guildIdForMessageActions();
-    final VoidCallback? onDelete = widget.onDelete;
+    final String selectionText =
+        selectedText ??
+        MessageListSelectionArea.maybeOf(context)?.takeSelectionSnapshot() ??
+        '';
+    final RenderObject? renderObject = anchorRect == null
+        ? context.findRenderObject()
+        : null;
+    final String? linkUrl = renderObject is RenderBox
+        ? fluxerMarkdownLinkHrefAt(renderObject, position)
+        : null;
+    final MessageMediaMenuTarget? mediaTarget = renderObject is RenderBox
+        ? messageMediaMenuTargetAt(renderObject, position)
+        : null;
     final ValueNotifier<bool> openFlag =
         (anchorRect == null ? _contextMenuOpen : _moreMenuOpen)..value = true;
-    MessageAction? action;
+    MessageMenuSelection? selection;
     try {
-      action = await showMessageContextMenu(
+      selection = await showMessageContextMenu(
         context,
         position: position,
         anchorRect: anchorRect,
+        hostRef: ref,
         message: widget.message,
         permissions: _videoActionScope.permissions,
         callbacks: _videoActionScope.callbacks,
         onQuickReaction: _dispatchQuickReaction,
         quickReactionChannelId: widget.message.channelId,
         quickReactionGuildId: guildId,
+        linkUrl: linkUrl,
+        selectedText: selectionText,
+        mediaTarget: mediaTarget,
       );
     } finally {
       if (mounted) {
@@ -665,7 +782,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     if (!mounted) {
       return;
     }
-    _dispatchMenuAction(action, onDelete: onDelete, isMobile: false);
+    _dispatchMenuAction(
+      selection?.action,
+      modifiers: selection?.modifiers ?? FluxerKeyModifiers.none,
+      isMobile: false,
+    );
   }
 
   void _openMoreMenu(BuildContext buttonContext) {
@@ -680,18 +801,42 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     unawaited(_showContextMenu(context, anchor.topLeft, anchorRect: anchor));
   }
 
+  void _copyCombinedMessageId() {
+    unawaited(
+      copyToClipboard(
+        context: context,
+        value: '${widget.message.channelId}-${widget.message.id}',
+      ),
+    );
+  }
+
+  void _requestDelete(FluxerKeyModifiers modifiers) {
+    final FluxerSelectCallback? onDeleteSelect = widget.onDeleteSelect;
+    if (onDeleteSelect != null) {
+      onDeleteSelect(modifiers);
+      return;
+    }
+    widget.onDelete?.call();
+  }
+
   void _dispatchMenuAction(
     MessageAction? action, {
-    required VoidCallback? onDelete,
+    required FluxerKeyModifiers modifiers,
     required bool isMobile,
   }) {
     if (action == MessageAction.delete) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        onDelete?.call();
+        if (mounted) {
+          _requestDelete(modifiers);
+        }
       });
       return;
     }
     if (!context.mounted) {
+      return;
+    }
+    if (action == MessageAction.copyMessageId && modifiers.shift) {
+      _copyCombinedMessageId();
       return;
     }
     _handleAction(action, isMobile: isMobile);
@@ -713,8 +858,6 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final bool desktop = usesDesktopPointerUi(context);
     final bool showDesktopActionBar =
         !isMobile && desktop && !widget.inboxPreviewMode;
-    final isTouch =
-        layoutModeOfSize(MediaQuery.sizeOf(context)) != LayoutMode.desktop;
     final MessageRenderSettings? settings = widget.renderSettings;
     final guildId =
         widget.previewRoleGuildId ??
@@ -776,6 +919,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             (FocusedMessageState state) => state.messageId == msg.id,
           ),
         );
+    _syncKeyboardFocused(isKeyboardFocused && showDesktopActionBar);
     final bool showMentionHighlight =
         shouldHighlightMention && !showJumpHighlight;
     final bool hasLeftAccentBar = showJumpHighlight || showMentionHighlight;
@@ -821,6 +965,21 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       ),
     );
     final bool touchInput = ref.watch(inputModalityProvider);
+    final bool doubleClickEnabled =
+        !touchInput &&
+        desktop &&
+        !widget.inboxPreviewMode &&
+        !isFailed &&
+        !isSending &&
+        msg.isUserMessage &&
+        widget.canSendMessages &&
+        (canEditOwnMessage || widget.onReply != null) &&
+        ref.watch(
+          interfaceExtrasPreferencesProvider.select(
+            (InterfaceExtrasState state) =>
+                state[InterfaceExtraFlag.messageDoubleClickActions],
+          ),
+        );
     final bool doubleTapEnabled =
         touchInput &&
         !widget.inboxPreviewMode &&
@@ -847,147 +1006,156 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       onSecondaryTapUp: desktop && !widget.inboxPreviewMode
           ? (details) => _showContextMenu(context, details.globalPosition)
           : null,
-      child: MouseRegion(
-        onEnter: (_) => _hovered.value = true,
-        onExit: (_) {
-          if (!_reactionPickerOpen.value &&
-              !_moreMenuOpen.value &&
-              !_contextMenuOpen.value) {
-            _hovered.value = false;
-          }
-        },
-        child: _messageRowChrome(
-          decoration: BoxDecoration(
-            color: rowBackgroundColor,
-            border: rowBorder,
-          ),
-          hoverTintColor: hoverTintColor,
-          padding: contentOnly
-              ? EdgeInsets.zero
-              : widget.inboxPreviewMode
-              ? EdgeInsetsDirectional.only(
-                  start: hasLeftAccentBar ? 7 : 8,
-                  end: 8,
-                  top: isGrouped ? 2 : 8,
-                  bottom: isGrouped ? 2 : 8,
-                )
-              : EdgeInsetsDirectional.only(
-                  start: hasLeftAccentBar ? 14 : kMessageRowPaddingHorizontal,
-                  end: showDesktopActionBar
-                      ? kMessageRowPaddingHorizontal + _kMessageActionBarOffset
-                      : kMessageRowPaddingHorizontal,
-                  top: 2,
-                  bottom: 2,
-                ),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!contentOnly &&
-                      (!isGrouped || messageDisplayCompact) &&
-                      msg.isReply)
-                    _wrapMessageSendingDim(
-                      dim: dimMessagePartsExceptAttachments,
-                      child: _buildReplyRow(
-                        msg,
-                        guildId: guildId,
-                        messageDisplayCompact: messageDisplayCompact,
-                        showCompactTimestampColumn: messageDisplayCompact,
-                      ),
-                    ),
-                  if (!contentOnly &&
-                      (!isGrouped || messageDisplayCompact) &&
-                      msg.isForwarded &&
-                      !msg.hasForwardSnapshots &&
-                      msg.forwardedFrom != null)
-                    _wrapMessageSendingDim(
-                      dim: dimMessagePartsExceptAttachments,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: messageDisplayCompact
-                              ? compactMessageBodyStart(
-                                  timestampColumnWidth:
-                                      _compactTimestampColumnWidth(context),
-                                )
-                              : kMessageAvatarColumnWidth,
+      child: Listener(
+        onPointerDown: desktop && !widget.inboxPreviewMode
+            ? _handleAltPointerDown
+            : null,
+        onPointerUp: desktop && !widget.inboxPreviewMode
+            ? _handleAltPointerUp
+            : null,
+        child: MouseRegion(
+          onEnter: (_) => _hovered.value = true,
+          onExit: (_) {
+            if (!_reactionPickerOpen.value &&
+                !_moreMenuOpen.value &&
+                !_contextMenuOpen.value) {
+              _hovered.value = false;
+            }
+          },
+          child: _messageRowChrome(
+            decoration: BoxDecoration(
+              color: rowBackgroundColor,
+              border: rowBorder,
+            ),
+            hoverTintColor: hoverTintColor,
+            padding: contentOnly
+                ? EdgeInsets.zero
+                : widget.inboxPreviewMode
+                ? EdgeInsetsDirectional.only(
+                    start: hasLeftAccentBar ? 7 : 8,
+                    end: 8,
+                    top: isGrouped ? 2 : 8,
+                    bottom: isGrouped ? 2 : 8,
+                  )
+                : EdgeInsetsDirectional.only(
+                    start: hasLeftAccentBar ? 14 : kMessageRowPaddingHorizontal,
+                    end: showDesktopActionBar
+                        ? kMessageRowPaddingHorizontal +
+                              _kMessageActionBarOffset
+                        : kMessageRowPaddingHorizontal,
+                    top: 2,
+                    bottom: 2,
+                  ),
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!contentOnly &&
+                        (!isGrouped || messageDisplayCompact) &&
+                        msg.isReply)
+                      _wrapMessageSendingDim(
+                        dim: dimMessagePartsExceptAttachments,
+                        child: _buildReplyRow(
+                          msg,
+                          guildId: guildId,
+                          messageDisplayCompact: messageDisplayCompact,
+                          showCompactTimestampColumn: messageDisplayCompact,
                         ),
-                        child: ForwardIndicator(source: msg.forwardedFrom!),
                       ),
-                    ),
-                  if (messageDisplayCompact && !contentOnly)
-                    _MessageAuthorScope(
-                      message: msg,
-                      guildId: guildId,
-                      currentUserId: widget.currentUserId,
-                      prefersPersistedAuthor: prefersPersistedAuthor,
-                      builder:
-                          (
-                            GuildUserDisplay authorDisplay,
-                            Color? authorRoleColor,
-                            MemberRole? iconRole,
-                          ) => _buildCompactMessageRow(
-                            context,
-                            msg,
-                            isMobile,
-                            isGrouped: isGrouped,
-                            authorDisplay: authorDisplay,
-                            authorRoleColor: authorRoleColor,
-                            iconRole: iconRole,
-                            showUserAvatarsInCompactMode:
-                                showUserAvatarsInCompactMode,
-                            dimMessagePartsExceptAttachments:
-                                dimMessagePartsExceptAttachments,
-                            renderEmbeds: renderEmbeds,
-                            renderReactions: renderReactions,
-                            inlineAttachmentMedia: inlineAttachmentMedia,
-                            revealSpoilers: revealSpoilers,
-                            chatPreferences: chatPreferences,
+                    if (!contentOnly &&
+                        (!isGrouped || messageDisplayCompact) &&
+                        msg.isForwarded &&
+                        !msg.hasForwardSnapshots &&
+                        msg.forwardedFrom != null)
+                      _wrapMessageSendingDim(
+                        dim: dimMessagePartsExceptAttachments,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: messageDisplayCompact
+                                ? compactMessageBodyStart(
+                                    timestampColumnWidth:
+                                        _compactTimestampColumnWidth(context),
+                                  )
+                                : kMessageAvatarColumnWidth,
                           ),
-                    )
-                  else if (isGrouped)
-                    _buildGroupedRow(
-                      context,
-                      msg,
-                      isMobile,
-                      dimMessagePartsExceptAttachments:
-                          dimMessagePartsExceptAttachments,
-                      renderEmbeds: renderEmbeds,
-                      renderReactions: renderReactions,
-                      inlineAttachmentMedia: inlineAttachmentMedia,
-                      revealSpoilers: revealSpoilers,
-                      chatPreferences: chatPreferences,
-                    )
-                  else
-                    _MessageAuthorScope(
-                      message: msg,
-                      guildId: guildId,
-                      currentUserId: widget.currentUserId,
-                      prefersPersistedAuthor: prefersPersistedAuthor,
-                      builder:
-                          (
-                            GuildUserDisplay authorDisplay,
-                            Color? authorRoleColor,
-                            MemberRole? iconRole,
-                          ) => _buildMainRow(
-                            context,
-                            msg,
-                            authorDisplay,
-                            authorRoleColor,
-                            iconRole,
-                            isMobile,
-                            dimMessagePartsExceptAttachments:
-                                dimMessagePartsExceptAttachments,
-                            renderEmbeds: renderEmbeds,
-                            renderReactions: renderReactions,
-                            inlineAttachmentMedia: inlineAttachmentMedia,
-                            revealSpoilers: revealSpoilers,
-                            chatPreferences: chatPreferences,
-                          ),
-                    ),
-                ],
-              ),
-            ],
+                          child: ForwardIndicator(source: msg.forwardedFrom!),
+                        ),
+                      ),
+                    if (messageDisplayCompact && !contentOnly)
+                      _MessageAuthorScope(
+                        message: msg,
+                        guildId: guildId,
+                        currentUserId: widget.currentUserId,
+                        prefersPersistedAuthor: prefersPersistedAuthor,
+                        builder:
+                            (
+                              GuildUserDisplay authorDisplay,
+                              Color? authorRoleColor,
+                              MemberRole? iconRole,
+                            ) => _buildCompactMessageRow(
+                              context,
+                              msg,
+                              isMobile,
+                              isGrouped: isGrouped,
+                              authorDisplay: authorDisplay,
+                              authorRoleColor: authorRoleColor,
+                              iconRole: iconRole,
+                              showUserAvatarsInCompactMode:
+                                  showUserAvatarsInCompactMode,
+                              dimMessagePartsExceptAttachments:
+                                  dimMessagePartsExceptAttachments,
+                              renderEmbeds: renderEmbeds,
+                              renderReactions: renderReactions,
+                              inlineAttachmentMedia: inlineAttachmentMedia,
+                              revealSpoilers: revealSpoilers,
+                              chatPreferences: chatPreferences,
+                            ),
+                      )
+                    else if (isGrouped)
+                      _buildGroupedRow(
+                        context,
+                        msg,
+                        isMobile,
+                        dimMessagePartsExceptAttachments:
+                            dimMessagePartsExceptAttachments,
+                        renderEmbeds: renderEmbeds,
+                        renderReactions: renderReactions,
+                        inlineAttachmentMedia: inlineAttachmentMedia,
+                        revealSpoilers: revealSpoilers,
+                        chatPreferences: chatPreferences,
+                      )
+                    else
+                      _MessageAuthorScope(
+                        message: msg,
+                        guildId: guildId,
+                        currentUserId: widget.currentUserId,
+                        prefersPersistedAuthor: prefersPersistedAuthor,
+                        builder:
+                            (
+                              GuildUserDisplay authorDisplay,
+                              Color? authorRoleColor,
+                              MemberRole? iconRole,
+                            ) => _buildMainRow(
+                              context,
+                              msg,
+                              authorDisplay,
+                              authorRoleColor,
+                              iconRole,
+                              isMobile,
+                              dimMessagePartsExceptAttachments:
+                                  dimMessagePartsExceptAttachments,
+                              renderEmbeds: renderEmbeds,
+                              renderReactions: renderReactions,
+                              inlineAttachmentMedia: inlineAttachmentMedia,
+                              revealSpoilers: revealSpoilers,
+                              chatPreferences: chatPreferences,
+                            ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1005,7 +1173,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         : rowGestures;
     final body = RawGestureDetector(
       gestures: <Type, GestureRecognizerFactory>{
-        if (doubleTapEnabled)
+        if (doubleTapEnabled || doubleClickEnabled)
           _MessageDoubleTapGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<
                 _MessageDoubleTapGestureRecognizer
@@ -1016,12 +1184,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                   debugOwner: this,
                 ),
                 (_MessageDoubleTapGestureRecognizer recognizer) {
-                  recognizer.onDoubleTap = () => dispatchDoubleTapMessageAction(
-                    ref: ref,
-                    action: doubleTapAction,
-                    onReaction: widget.onReaction,
-                    onEdit: canEditOwnMessage ? widget.onEdit : null,
-                  );
+                  recognizer.onDoubleTap = doubleClickEnabled
+                      ? () => canEditOwnMessage
+                            ? widget.onEdit?.call()
+                            : widget.onReply?.call()
+                      : () => dispatchDoubleTapMessageAction(
+                          ref: ref,
+                          action: doubleTapAction,
+                          onReaction: widget.onReaction,
+                          onEdit: canEditOwnMessage ? widget.onEdit : null,
+                        );
                 },
               ),
       },
@@ -1066,7 +1238,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 SwipeRightToLeftActionPreference.channelDetails,
           ),
         );
-    if (!isTouch || !touchInput || widget.inboxPreviewMode) {
+    if (!touchInput || widget.inboxPreviewMode) {
       return _wrapMessageSendingDim(
         dim: dimEntireMessage,
         child: _wrapKeyboardFocus(
@@ -1227,28 +1399,33 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final double replyRowHeight = MediaQuery.textScalerOf(
       context,
     ).scale(_kReplyRowHeight);
-    final double replyAreaHeight = replyRowHeight + _kReplyBottomGap;
+    final Color spineColor = fluxerCssColorMix(
+      context.colors.textChatMuted,
+      Colors.black,
+      _kReplySpineMixWeight,
+    );
     if (messageDisplayCompact) {
+      final double compactAreaHeight = replyRowHeight + _kCompactReplyBottomGap;
       final double contentStart = showCompactTimestampColumn
           ? compactMessageBodyStart(
               timestampColumnWidth: _compactTimestampColumnWidth(context),
             )
           : 0;
       return SizedBox(
-        height: replyAreaHeight,
+        height: compactAreaHeight,
         child: CustomPaint(
           painter: CompactReplyConnectorPainter(
             spineCenterX: kCompactReplySpineInlineOffset,
             lineTop: replyRowHeight / 2,
-            lineBottom: replyAreaHeight - 5,
-            horizontalEnd: contentStart - _kReplyLineEndGap,
-            color: context.colors.interactiveMuted,
+            lineBottom: compactAreaHeight + _kReplySpineTerminalGap,
+            horizontalEnd: contentStart - _kReplySpineTerminalGap,
+            color: spineColor,
             textDirection: Directionality.of(context),
           ),
           child: Padding(
             padding: EdgeInsetsDirectional.only(
               start: contentStart,
-              bottom: _kReplyBottomGap,
+              bottom: _kCompactReplyBottomGap,
             ),
             child: SizedBox(
               height: replyRowHeight,
@@ -1266,21 +1443,21 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         ),
       );
     }
-    const avatarCenterX = 20.0;
+    final double replyAreaHeight = replyRowHeight + _kReplyBottomGap;
     final double lineTop = replyRowHeight / 2;
-    final double lineBottom = replyAreaHeight - 5;
-    const horizontalEnd = kMessageAvatarColumnWidth - 5;
-    const replyContentLeft = horizontalEnd + _kReplyLineEndGap;
+    final double lineBottom = replyAreaHeight + _kReplySpineTerminalGap;
+    const horizontalEnd = kMessageAvatarColumnWidth - _kReplySpineTerminalGap;
+    const replyContentLeft = kMessageAvatarColumnWidth;
 
     return SizedBox(
       height: replyAreaHeight,
       child: CustomPaint(
         painter: ReplyConnectorPainter(
-          avatarCenterX: avatarCenterX,
+          avatarCenterX: _kReplySpineAvatarCenter,
           lineTop: lineTop,
           lineBottom: lineBottom,
           horizontalEnd: horizontalEnd,
-          color: context.colors.interactiveMuted,
+          color: spineColor,
           textDirection: Directionality.of(context),
         ),
         child: Padding(
@@ -1322,8 +1499,26 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
     final attachmentSize = chatPreferences.attachmentMediaDimensionSize;
 
+    final bool inlineEditing =
+        !widget.inboxPreviewMode &&
+        ref.watch(
+          inlineMessageEditProvider.select(
+            (Map<String, InlineMessageEdit> edits) =>
+                edits[msg.channelId]?.messageId == msg.id,
+          ),
+        );
+
     return [
-      if ((msg.content.isNotEmpty || msg.isCrosspostSourceDeleted) &&
+      if (inlineEditing)
+        Listener(
+          onPointerDown: (PointerDownEvent event) =>
+              _doubleTapExemption.pointer = event.pointer,
+          child: InlineMessageEditor(
+            key: ValueKey<String>('inline-edit-${msg.id}'),
+            message: msg,
+          ),
+        )
+      else if ((msg.content.isNotEmpty || msg.isCrosspostSourceDeleted) &&
           !msg.shouldHideContent(renderEmbeds: renderEmbeds))
         wrapPart(
           _buildMessageTextWithEditedTag(
@@ -1393,7 +1588,6 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 final spoilerSyncKeys = spoilerSyncKeysForMessageEmbed(
                   messageContent: msg.content,
                   embed: embed,
-                  messageEmbeds: msg.embeds,
                 );
                 return wrapPart(
                   _buildEmbed(
@@ -1432,6 +1626,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               onPointerDown: (PointerDownEvent event) =>
                   _doubleTapExemption.pointer = event.pointer,
               child: MessageReactionsBar(
+                message: widget.inboxPreviewMode ? null : msg,
                 reactions: msg.reactions,
                 channelId: msg.channelId,
                 onReactionTap: (emoji, {emojiId, animated = false}) => widget
@@ -1513,13 +1708,22 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       messageId: msg.id,
       baseStyle: widget.previewTextStyle,
       selectable:
-          (widget.renderSettings?.markdown.enableTextSelection ??
-              ref.watch(
-                advancedPreferencesProvider.select(
-                  (AdvancedPreferencesState s) => s.enableTextSelection,
-                ),
-              )) &&
-          !isMobile,
+          !isTouchPrimaryInput(ref) ||
+          ((widget.renderSettings?.markdown.enableTextSelection ??
+                  ref.watch(
+                    advancedPreferencesProvider.select(
+                      (AdvancedPreferencesState s) => s.enableTextSelection,
+                    ),
+                  )) &&
+              !isMobile),
+      onSecondaryTapUp:
+          usesDesktopPointerUi(context) && !widget.inboxPreviewMode
+          ? (TapUpDetails details, String selectedText) => _showContextMenu(
+              context,
+              details.globalPosition,
+              selectedText: selectedText,
+            )
+          : null,
       channelId: msg.channelId,
       mentionChannels: msg.mentionChannels,
       revealSpoilers: revealSpoilers,
@@ -1579,43 +1783,27 @@ class _MessageItemState extends ConsumerState<MessageItem> {
 
   Widget _buildEditedLabel(BuildContext context, Message msg) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    const Widget label = Padding(
-      padding: EdgeInsets.only(bottom: 2),
-      child: Text(' '),
-    );
-    final Widget editedText = Text(l10n.chatMessageEdited);
-    final TextStyle editedTextStyle = context.textStyles.smallText.copyWith(
-      color: context.colors.textTertiaryMuted,
-      fontSize: 10,
+    final Widget label = DefaultTextStyle(
+      style: context.textStyles.smallText.copyWith(
+        color: context.colors.textChatMuted,
+        fontSize: 10,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(padding: EdgeInsets.only(bottom: 2), child: Text(' ')),
+          Text(l10n.chatMessageEdited),
+        ],
+      ),
     );
     final DateTime? editedTimestamp = msg.editedTimestamp;
     if (editedTimestamp == null) {
-      return DefaultTextStyle(
-        style: editedTextStyle,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [label, editedText],
-        ),
-      );
+      return label;
     }
-    final DateTime localEditedTimestamp = editedTimestamp.toLocal();
-    final MaterialLocalizations materialLocalizations =
-        MaterialLocalizations.of(context);
-    final TimeOfDay localEditedTime = TimeOfDay.fromDateTime(
-      localEditedTimestamp,
-    );
-    final String editedTooltip =
-        '${materialLocalizations.formatFullDate(localEditedTimestamp)} '
-        '${materialLocalizations.formatTimeOfDay(localEditedTime)}';
-    return Tooltip(
-      message: editedTooltip,
-      child: DefaultTextStyle(
-        style: editedTextStyle,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [label, editedText],
-        ),
-      ),
+    return MessageTimestampTooltip(
+      timestamp: editedTimestamp,
+      showDelay: null,
+      child: label,
     );
   }
 
@@ -1643,11 +1831,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     required String formattedTime,
     required TextStyle style,
   }) {
-    final Widget timestamp = Text(
-      formattedTime,
-      style: style,
-      softWrap: false,
-      maxLines: 1,
+    final Widget timestamp = MessageTimestampTooltip(
+      timestamp: widget.message.timestamp,
+      child: Text(formattedTime, style: style, softWrap: false, maxLines: 1),
     );
     if (!isGrouped) {
       return timestamp;
@@ -1669,7 +1855,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     MemberRole? iconRole,
   }) {
     final TextStyle nameStyle = context.textStyles.username.copyWith(
-      color: roleColor ?? context.colors.textChat,
+      color: roleColor ?? context.colors.textPrimary,
       fontWeight: FontWeight.w500,
     );
     return Wrap(
@@ -1679,11 +1865,13 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       children: [
         ..._authorTags(context, msg),
         if (showAvatar)
-          _AuthorProfileTapTarget(
+          MessageAuthorTapTarget(
+            target: _authorMenuTarget(msg),
             onPointerDown: (int pointer) =>
                 _doubleTapExemption.pointer = pointer,
-            onTap: _canOpenAuthorProfile(msg)
-                ? () => _openAuthorProfile(context, msg)
+            onMenuOpenChanged: _setAuthorMenuOpen,
+            onOpenProfile: _canOpenAuthorProfile(msg)
+                ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
                 : null,
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
@@ -1700,16 +1888,17 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               ),
             ),
           ),
-        _AuthorProfileTapTarget(
+        MessageAuthorTapTarget(
+          target: _authorMenuTarget(msg),
           onPointerDown: (int pointer) => _doubleTapExemption.pointer = pointer,
-          onTap: _canOpenAuthorProfile(msg)
-              ? () => _openAuthorProfile(context, msg)
+          onMenuOpenChanged: _setAuthorMenuOpen,
+          onOpenProfile: _canOpenAuthorProfile(msg)
+              ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
               : null,
-          child: Text(
-            authorDisplay.displayName,
+          child: MessageAuthorName(
+            name: authorDisplay.displayName,
+            underlineOnHover: _canOpenAuthorProfile(msg),
             style: nameStyle,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
           ),
         ),
         if (iconRole != null && iconRole.hasIcon)
@@ -1871,24 +2060,15 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       if (!widget.previewContentOnly)
         _wrapMessageSendingDim(
           dim: dimMessagePartsExceptAttachments,
-          child: _AuthorProfileTapTarget(
-            onPointerDown: (int pointer) =>
-                _doubleTapExemption.pointer = pointer,
-            onTap: _canOpenAuthorProfile(msg)
-                ? () => _openAuthorProfile(context, msg)
-                : null,
-            child: SizedBox(
-              width: kMessageAvatarColumnWidth,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ListenableBuilder(
-                  listenable: _hoverState,
-                  builder: (context, child) => Opacity(
-                    opacity: _rowHoverActive ? 1.0 : 0.0,
-                    child: child,
-                  ),
-                  child: _buildGroupedHoverTimestamp(context, msg),
-                ),
+          child: SizedBox(
+            width: kMessageAvatarColumnWidth,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ListenableBuilder(
+                listenable: _hoverState,
+                builder: (context, child) =>
+                    Opacity(opacity: _rowHoverActive ? 1.0 : 0.0, child: child),
+                child: _buildGroupedHoverTimestamp(context, msg),
               ),
             ),
           ),
@@ -1922,19 +2102,22 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         child: OverflowBox(
           alignment: AlignmentDirectional.centerEnd,
           maxWidth: double.infinity,
-          child: Text(
-            formatUserTime(
-              msg.timestamp.toLocal(),
-              Localizations.localeOf(context).toString(),
-              use12Hour: ref.watch(use12HourTimeFormatProvider),
-            ),
-            softWrap: false,
-            maxLines: 1,
-            style: context.textStyles.timestamp.copyWith(
-              color: context.colors.textPrimaryMuted,
-              fontSize: kCompactTimestampFontSize,
-              fontWeight: FontWeight.w500,
-              height: kCompactMessageLineHeight / kCompactTimestampFontSize,
+          child: MessageTimestampTooltip(
+            timestamp: msg.timestamp,
+            child: Text(
+              formatUserTime(
+                msg.timestamp.toLocal(),
+                Localizations.localeOf(context).toString(),
+                use12Hour: ref.watch(use12HourTimeFormatProvider),
+              ),
+              softWrap: false,
+              maxLines: 1,
+              style: context.textStyles.timestamp.copyWith(
+                color: context.colors.textPrimaryMuted,
+                fontSize: kCompactTimestampFontSize,
+                fontWeight: FontWeight.w500,
+                height: kCompactMessageLineHeight / kCompactTimestampFontSize,
+              ),
             ),
           ),
         ),
@@ -1990,11 +2173,13 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               ? FluxerLocalizations.of(context).voiceParticipantMenuViewProfile
               : null,
           image: true,
-          child: _AuthorProfileTapTarget(
+          child: MessageAuthorTapTarget(
+            target: _authorMenuTarget(msg),
             onPointerDown: (int pointer) =>
                 _doubleTapExemption.pointer = pointer,
-            onTap: _canOpenAuthorProfile(msg)
-                ? () => _openAuthorProfile(context, msg)
+            onMenuOpenChanged: _setAuthorMenuOpen,
+            onOpenProfile: _canOpenAuthorProfile(msg)
+                ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
                 : null,
             child: Padding(
               padding: const EdgeInsets.only(top: kMessageAvatarTopPadding),
@@ -2026,20 +2211,22 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: _AuthorProfileTapTarget(
+                          child: MessageAuthorTapTarget(
+                            target: _authorMenuTarget(msg),
                             onPointerDown: (int pointer) =>
                                 _doubleTapExemption.pointer = pointer,
-                            onTap: _canOpenAuthorProfile(msg)
-                                ? () => _openAuthorProfile(context, msg)
+                            onMenuOpenChanged: _setAuthorMenuOpen,
+                            onOpenProfile: _canOpenAuthorProfile(msg)
+                                ? (BuildContext anchor) =>
+                                      _openAuthorProfile(anchor, msg)
                                 : null,
-                            child: Text(
-                              authorDisplay.displayName,
+                            child: MessageAuthorName(
+                              name: authorDisplay.displayName,
+                              underlineOnHover: _canOpenAuthorProfile(msg),
                               style: context.textStyles.username.copyWith(
-                                color: roleColor ?? context.colors.textChat,
-                                fontWeight: FontWeight.w600,
+                                color: roleColor ?? context.colors.textPrimary,
+                                fontWeight: FontWeight.w500,
                               ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
                             ),
                           ),
                         ),
@@ -2055,16 +2242,25 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    formatMessageTimestamp(
-                      msg.timestamp.toLocal(),
-                      FluxerLocalizations.of(context),
-                      Localizations.localeOf(context).toString(),
-                      use12Hour: ref.watch(use12HourTimeFormatProvider),
-                      now: ref.watch(localDayProvider),
+                  const SizedBox(width: _kHeaderTimestampGap),
+                  MessageTimestampTooltip(
+                    timestamp: msg.timestamp,
+                    child: Text(
+                      formatMessageTimestamp(
+                        msg.timestamp.toLocal(),
+                        FluxerLocalizations.of(context),
+                        Localizations.localeOf(context).toString(),
+                        use12Hour: ref.watch(use12HourTimeFormatProvider),
+                        now: ref.watch(localDayProvider),
+                      ),
+                      style: context.textStyles.timestamp.copyWith(
+                        color: context.colors.textPrimaryMuted.withValues(
+                          alpha:
+                              context.colors.textPrimaryMuted.a *
+                              _kHeaderTimestampOpacity,
+                        ),
+                      ),
                     ),
-                    style: context.textStyles.timestamp,
                   ),
                   if ((msg.flags & messageFlagSuppressNotifications) != 0) ...[
                     const SizedBox(width: 6),
@@ -2303,26 +2499,6 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
   }
 
-  Rect? _actionBarClipRect(BuildContext overlayContext) {
-    final RenderObject? viewport = context
-        .findAncestorStateOfType<ScrollableState>()
-        ?.context
-        .findRenderObject();
-    final RenderObject? overlay = Overlay.maybeOf(
-      overlayContext,
-    )?.context.findRenderObject();
-    if (viewport is! RenderBox ||
-        overlay is! RenderBox ||
-        !viewport.hasSize ||
-        !viewport.attached) {
-      return null;
-    }
-    return MatrixUtils.transformRect(
-      viewport.getTransformTo(overlay),
-      Offset.zero & viewport.size,
-    );
-  }
-
   Widget _buildActionBarOverlay(
     BuildContext overlayContext, {
     required bool isFailed,
@@ -2355,11 +2531,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         ),
       ),
     );
-    final Rect? clip = _actionBarClipRect(overlayContext);
-    if (clip == null) {
-      return follower;
-    }
-    return ClipRect(clipper: _FixedRectClipper(clip), child: follower);
+    return clipMessageActionBarToViewport(
+      rowContext: context,
+      overlayContext: overlayContext,
+      child: follower,
+    );
   }
 
   Widget _buildActions(BuildContext context) {
@@ -2443,7 +2619,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         msg.isUserMessage &&
         interactive &&
         widget.canSendMessages;
-    final bool canDelete = widget.canDelete && widget.onDelete != null;
+    final bool canDelete =
+        widget.canDelete &&
+        (widget.onDelete != null || widget.onDeleteSelect != null);
     final bool canPublish = interactive && _canPublish(msg);
     final Widget? replyButton = canReply
         ? MessageActionBarButton(
@@ -2483,8 +2661,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           ),
         MessageActionBarButton(
           label: l10n.chatMessageCopyMessageId,
-          onTap: () =>
-              _handleAction(MessageAction.copyMessageId, isMobile: false),
+          onSelect: (FluxerKeyModifiers modifiers) => modifiers.shift
+              ? _copyCombinedMessageId()
+              : _handleAction(MessageAction.copyMessageId, isMobile: false),
           child: const PhosphorIcon(PhosphorIconsRegular.snowflake),
         ),
         if (interactive)
@@ -2494,12 +2673,13 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 _handleAction(MessageAction.copyMessageLink, isMobile: false),
             child: const PhosphorIcon(PhosphorIconsBold.link),
           ),
-        MessageActionBarButton(
-          label: l10n.chatMessageMarkAsUnread,
-          onTap: () =>
-              _handleAction(MessageAction.markAsUnread, isMobile: false),
-          child: const PhosphorIcon(PhosphorIconsFill.envelopeOpen),
-        ),
+        if (!widget.isPreviewing)
+          MessageActionBarButton(
+            label: l10n.chatMessageMarkAsUnread,
+            onTap: () =>
+                _handleAction(MessageAction.markAsUnread, isMobile: false),
+            child: const PhosphorIcon(PhosphorIconsFill.envelopeOpen),
+          ),
         if (msg.isUserMessage && widget.canPinMessage)
           MessageActionBarButton(
             label: msg.isPinned ? l10n.chatMessageUnpin : l10n.chatMessagePin,
@@ -2511,25 +2691,22 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       if (canAddReactions)
         FluxerEmojiPickerPopout(
           key: _reactionPickerKey,
-          closeOnEmojiSelect: true,
           visibleTabs: const [ExpressionPickerTab.emojis],
           channelId: msg.channelId,
           placement: usesDesktopPointerUi(context)
               ? FluxerEmojiPickerPlacement.leftStart
               : FluxerEmojiPickerPlacement.verticalEnd,
-          onClose: () {
-            _reactionPickerOpen.value = false;
-            _hovered.value = false;
+          onOpenChanged: (bool open) {
+            _reactionPickerOpen.value = open;
+            if (!open) {
+              _hovered.value = false;
+            }
           },
           onEmojiSelected: _addReactionFromPicker,
           child: MessageActionBarButton(
             label: l10n.chatMessageAddReaction,
             active: _reactionPickerOpen.value,
-            onTap: () {
-              _reactionPickerKey.currentState?.toggle();
-              _reactionPickerOpen.value =
-                  _reactionPickerKey.currentState?.isOpen ?? false;
-            },
+            onTap: () => _reactionPickerKey.currentState?.toggle(),
             child: const PhosphorIcon(PhosphorIconsFill.smiley),
           ),
         ),
@@ -2569,7 +2746,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         MessageActionBarButton(
           label: l10n.chatMessageDelete,
           danger: true,
-          onTap: widget.onDelete,
+          onSelect: _requestDelete,
           child: const PhosphorIcon(PhosphorIconsFill.trash),
         )
       else
@@ -2593,45 +2770,6 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           child: const PhosphorIcon(PhosphorIconsFill.trash),
         ),
       ],
-    );
-  }
-}
-
-class _FixedRectClipper extends CustomClipper<Rect> {
-  const _FixedRectClipper(this.rect);
-
-  final Rect rect;
-
-  @override
-  Rect getClip(Size size) => rect;
-
-  @override
-  bool shouldReclip(_FixedRectClipper oldClipper) => rect != oldClipper.rect;
-}
-
-class _AuthorProfileTapTarget extends StatelessWidget {
-  const _AuthorProfileTapTarget({
-    required this.onPointerDown,
-    required this.onTap,
-    required this.child,
-  });
-
-  final ValueChanged<int> onPointerDown;
-  final VoidCallback? onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final VoidCallback? onTap = this.onTap;
-    return Listener(
-      onPointerDown: onTap == null
-          ? null
-          : (PointerDownEvent event) => onPointerDown(event.pointer),
-      child: FluxerGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: child,
-      ),
     );
   }
 }

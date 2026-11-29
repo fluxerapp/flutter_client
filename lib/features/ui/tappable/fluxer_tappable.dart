@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -10,6 +11,7 @@ class FluxerTappable extends StatefulWidget {
   const FluxerTappable({
     required this.builder,
     this.onTap,
+    this.onKeyboardActivate,
     this.onLongPress,
     this.onSecondaryTapUp,
     this.enabled = true,
@@ -26,11 +28,17 @@ class FluxerTappable extends StatefulWidget {
     this.semanticLabel,
     this.excludeChildSemantics = false,
     this.hitTestBehavior = HitTestBehavior.opaque,
+    this.showFocusRing = true,
+    this.focusRingRadius,
+    this.focusRingOutset = 0,
+    this.focusNode,
+    this.onHoverChange,
     super.key,
   });
 
   final FluxerTappableBuilder builder;
   final VoidCallback? onTap;
+  final VoidCallback? onKeyboardActivate;
   final VoidCallback? onLongPress;
   final GestureTapUpCallback? onSecondaryTapUp;
   final bool enabled;
@@ -47,6 +55,11 @@ class FluxerTappable extends StatefulWidget {
   final String? semanticLabel;
   final bool excludeChildSemantics;
   final HitTestBehavior hitTestBehavior;
+  final bool showFocusRing;
+  final BorderRadius? focusRingRadius;
+  final double focusRingOutset;
+  final FocusNode? focusNode;
+  final ValueChanged<bool>? onHoverChange;
 
   @override
   State<FluxerTappable> createState() => _FluxerTappableState();
@@ -120,15 +133,25 @@ class _FluxerTappableState extends State<FluxerTappable> {
         cursor: widget.enabled
             ? SystemMouseCursors.click
             : SystemMouseCursors.basic,
-        onEnter: (_) => setState(() => _isHovered = true),
+        onEnter: (_) {
+          setState(() => _isHovered = true);
+          widget.onHoverChange?.call(true);
+        },
         onExit: (_) {
           setState(() {
             _isHovered = false;
             _isPressed = false;
           });
+          widget.onHoverChange?.call(false);
         },
-        child: Focus(
-          includeSemantics: false,
+        child: FluxerActivatable(
+          onActivate: widget.onKeyboardActivate ?? widget.onTap,
+          enabled: widget.enabled,
+          focusable: isInteractive,
+          showFocusRing: widget.showFocusRing,
+          focusRingRadius: widget.focusRingRadius,
+          focusRingOutset: widget.focusRingOutset,
+          focusNode: widget.focusNode,
           onFocusChange: (focused) => setState(() => _isFocused = focused),
           child: GestureDetector(
             behavior: widget.hitTestBehavior,

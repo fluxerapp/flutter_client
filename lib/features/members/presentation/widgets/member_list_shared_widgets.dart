@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/role_icon.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/role_menu_region.dart';
 import 'package:fluxer_app/features/members/utils/member_list_access.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -10,7 +11,8 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 const double kMemberListRowHeight = 50;
-const double kMemberListDesktopRowHeight = 44;
+const double kMemberListDesktopRowHeight = 42;
+const double kMemberListDesktopRowContentHeight = 40;
 const double kMemberListGroupHeaderHeight = 28;
 const double kMemberListDetailsGroupHeaderHeight = 36;
 const double kMemberListDetailsMemberRowHeight = 56;
@@ -235,36 +237,47 @@ class MemberListSidebarGroupHeader extends StatelessWidget {
     required this.groupName,
     required this.count,
     this.iconRole,
+    this.roleId,
     super.key,
   });
 
   final String groupName;
   final int count;
   final MemberRole? iconRole;
+  final String? roleId;
 
   @override
   Widget build(BuildContext context) {
     final FluxerLayoutTheme layout = context.layout;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(layout.s2, layout.s3, layout.s2, layout.s1),
-      child: Row(
-        children: <Widget>[
-          if (iconRole != null && iconRole!.hasIcon) ...<Widget>[
-            RoleIcon(role: iconRole!, size: 16, decorative: true),
-            SizedBox(width: layout.s1),
-          ],
-          Expanded(
-            child: Text(
-              '$groupName — $count',
-              style: context.textStyles.categoryName.copyWith(
-                color: context.colors.textPrimaryMuted,
-                height: usesDesktopPointerUi(context) ? 16 / 14 : null,
+    return RoleMenuRegion(
+      roleId: roleId,
+      roleName: groupName,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          layout.s2,
+          layout.s3,
+          layout.s2,
+          layout.s1,
+        ),
+        child: Row(
+          children: <Widget>[
+            if (iconRole != null && iconRole!.hasIcon) ...<Widget>[
+              RoleIcon(role: iconRole!, size: 16, decorative: true),
+              SizedBox(width: layout.s1),
+            ],
+            Expanded(
+              child: Text(
+                '$groupName — $count',
+                style: context.textStyles.categoryName.copyWith(
+                  color: context.colors.textPrimaryMuted,
+                  height: usesDesktopPointerUi(context) ? 16 / 14 : null,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -275,43 +288,49 @@ class MemberListDetailsGroupHeader extends StatelessWidget {
     required this.groupName,
     required this.count,
     this.iconRole,
+    this.roleId,
     super.key,
   });
 
   final String groupName;
   final int count;
   final MemberRole? iconRole;
+  final String? roleId;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: kMemberListDetailsGroupHeaderHeight,
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: context.layout.s3,
-          bottom: context.layout.s1,
-          left: context.layout.s4,
-          right: context.layout.s4,
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Row(
-            children: <Widget>[
-              if (iconRole != null && iconRole!.hasIcon) ...<Widget>[
-                RoleIcon(role: iconRole!, size: 16, decorative: true),
-                SizedBox(width: context.layout.s1),
-              ],
-              Expanded(
-                child: Text(
-                  '$groupName — $count',
-                  style: context.textStyles.categoryName.copyWith(
-                    color: context.colors.textPrimaryMuted,
+    return RoleMenuRegion(
+      roleId: roleId,
+      roleName: groupName,
+      child: SizedBox(
+        height: kMemberListDetailsGroupHeaderHeight,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: context.layout.s3,
+            bottom: context.layout.s1,
+            left: context.layout.s4,
+            right: context.layout.s4,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              children: <Widget>[
+                if (iconRole != null && iconRole!.hasIcon) ...<Widget>[
+                  RoleIcon(role: iconRole!, size: 16, decorative: true),
+                  SizedBox(width: context.layout.s1),
+                ],
+                Expanded(
+                  child: Text(
+                    '$groupName — $count',
+                    style: context.textStyles.categoryName.copyWith(
+                      color: context.colors.textPrimaryMuted,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

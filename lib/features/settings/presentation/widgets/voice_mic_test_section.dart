@@ -2,19 +2,22 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:fluxer_app/core/system_permissions/media_permission_error.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_service.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_level_meter.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/voice_noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
-import 'package:fluxer_app/features/voice/utils/audio/mic_test_track.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
+import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -67,6 +70,10 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
     if (!micOk || !mounted) {
       return;
     }
+    await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+    if (!mounted) {
+      return;
+    }
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     final VoiceSettingsApplicator applicator = ref.read(
       voiceSettingsApplicatorProvider,
@@ -75,9 +82,8 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       await acquireNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
       await applicator.applySpeakerOutput(settings: settings);
       await _configureOutputDevice(settings.outputDeviceId);
-      final LocalAudioTrack track = await _createMicTestTrack(
-        applicator: applicator,
-        settings: settings,
+      final LocalAudioTrack track = await LocalAudioTrack.create(
+        applicator.buildAudioCaptureOptions(settings),
       );
       _track = track;
       await track.start();
@@ -95,7 +101,7 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
           if (!mounted) {
             return;
           }
-          _levelNotifier.value = _readVisualizerLevel(event);
+          _levelNotifier.value = audioVisualizerPeak(event);
         });
       await visualizer.start();
       await _startPlayback(track, settings);
@@ -106,15 +112,13 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       setState(() => _isRunning = true);
     } on Object catch (error, stackTrace) {
       talker.error('Failed to start mic test', error, stackTrace);
+      if (isMediaPermissionDeniedError(error)) {
+        unawaited(
+          handleMediaPermissionBlocked(MediaPermissionBlockedKind.microphone),
+        );
+      }
       await _stopTest();
     }
-  }
-
-  Future<LocalAudioTrack> _createMicTestTrack({
-    required VoiceSettingsApplicator applicator,
-    required VoiceSettingsState settings,
-  }) {
-    return createMicTestAudioTrack(applicator: applicator, settings: settings);
   }
 
   Future<void> _configureOutputDevice(String outputDeviceId) async {
@@ -179,19 +183,6 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       return null;
     }
     return outputDeviceId;
-  }
-
-  double _readVisualizerLevel(AudioVisualizerEvent event) {
-    double maxValue = 0;
-    for (final Object? entry in event.event) {
-      if (entry is num) {
-        final double value = entry.toDouble();
-        if (value > maxValue) {
-          maxValue = value;
-        }
-      }
-    }
-    return maxValue.clamp(0, 1);
   }
 
   Future<void> _stopTest() async {

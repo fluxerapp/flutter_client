@@ -5,8 +5,9 @@ class _CategoryHeader extends ConsumerWidget {
     required this.category,
     required this.isCollapsed,
     required this.guildId,
-    super.key,
   });
+
+  static const double _kDragSourceOpacity = 0.3;
 
   final ChannelCategory category;
   final bool isCollapsed;
@@ -93,6 +94,57 @@ class _CategoryHeader extends ConsumerWidget {
     final bool canManageChannels =
         permissionBits != null &&
         hasPermission(permissionBits, Permission.manageChannels);
+    final Object? activeDrag = SidebarDragScope.activeItemOf(context);
+    final bool isDragSource =
+        activeDrag is ChannelReorderDragItem && activeDrag.id == category.id;
+    final ChannelReorderDragItem dragItem = ChannelReorderDragItem(
+      id: category.id,
+      kind: ChannelReorderDragKind.category,
+      channelType: ChannelType.guildCategory.wireValue,
+    );
+    return SidebarChannelDropTarget(
+      target: ChannelReorderTarget(
+        id: category.id,
+        channelType: ChannelType.guildCategory.wireValue,
+        parentId: null,
+      ),
+      onChannelDrop:
+          (ChannelReorderDragItem item, ChannelReorderDropResult result) =>
+              unawaited(
+                moveChannelFromSidebarDrop(
+                  ref,
+                  guildId: guildId,
+                  item: item,
+                  result: result,
+                ),
+              ),
+      builder: (BuildContext context, bool isOver) =>
+          SidebarDraggable<ChannelReorderDragItem>(
+            data: dragItem,
+            enabled: canManageChannels,
+            child: Opacity(
+              opacity: isDragSource ? _kDragSourceOpacity : 1,
+              child: _buildDesktopRow(
+                context,
+                ref,
+                idle: idle,
+                canManageChannels: canManageChannels,
+                isOver: isOver,
+                isDragging: activeDrag != null,
+              ),
+            ),
+          ),
+    );
+  }
+
+  Widget _buildDesktopRow(
+    BuildContext context,
+    WidgetRef ref, {
+    required Color idle,
+    required bool canManageChannels,
+    required bool isOver,
+    required bool isDragging,
+  }) {
     return Semantics(
       button: true,
       expanded: !isCollapsed,
@@ -101,9 +153,12 @@ class _CategoryHeader extends ConsumerWidget {
         padding: const EdgeInsetsDirectional.only(start: 8, end: 8, top: 4),
         child: FluxerSelectableRow(
           isSelected: false,
+          isActive: isOver,
           selectedColor: Colors.transparent,
           hoverColor: Colors.transparent,
-          pressedColor: Colors.transparent,
+          pressedColor: isOver
+              ? context.colors.surfaceInteractiveHoverBg
+              : Colors.transparent,
           borderRadius: context.layout.radiusMd,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           onTap: () => _toggleCollapsed(ref),
@@ -113,6 +168,7 @@ class _CategoryHeader extends ConsumerWidget {
             final bool hovered = states.contains(WidgetState.hovered);
             final bool showCreate =
                 canManageChannels &&
+                !isDragging &&
                 (hovered || states.contains(WidgetState.focused));
             return Row(
               children: <Widget>[
@@ -146,6 +202,17 @@ class _CategoryHeader extends ConsumerWidget {
                     hoverBackground: Colors.transparent,
                     onPressed: () =>
                         unawaited(_createChannelInCategory(context, ref)),
+                  ),
+                  const SizedBox(width: 4),
+                  _SidebarRowAction(
+                    icon: PhosphorIconsFill.gear,
+                    label: FluxerLocalizations.of(
+                      context,
+                    ).channelSettingsEditCategory,
+                    selected: false,
+                    onPressed: () => unawaited(
+                      ChannelSettingsFlow.show(context, channelId: category.id),
+                    ),
                   ),
                 ],
                 const SizedBox(width: 4),
@@ -271,6 +338,9 @@ class _CategoryHeader extends ConsumerWidget {
         context: menuContext,
         groups: groups,
         menuState: menuState,
+        onMuteFor: (int? durationSeconds) => unawaited(
+          _muteCategory(ref, close: close, durationSeconds: durationSeconds),
+        ),
         onAction: (CategoryMenuAction action) => _handleCategoryMenuAction(
           action,
           menuContext: menuContext,
@@ -424,18 +494,31 @@ class _CategoryHeader extends ConsumerWidget {
     }
     final selection = await showMuteDurationSheet(
       context,
-      muteTitle: 'Mute Category',
+      muteTitle: FluxerLocalizations.of(context).categoryMuteCategory,
       useRootNavigator: isMobileLayout(context),
     );
     if (selection == null) {
       return;
     }
+    await _muteCategory(
+      ref,
+      close: close,
+      durationSeconds: selection.durationSeconds,
+    );
+  }
+
+  Future<void> _muteCategory(
+    WidgetRef ref, {
+    required VoidCallback close,
+    required int? durationSeconds,
+  }) async {
+    final repository = ref.read(guildUserSettingsRepositoryProvider);
     close();
     await repository.updateChannelOverride(
       guildId: guildId,
       channelId: category.id,
       muted: true,
-      durationSeconds: selection.durationSeconds,
+      durationSeconds: durationSeconds,
       collapsed: true,
     );
   }

@@ -13,18 +13,28 @@ enum VoiceProcessingMode {
   }
 }
 
-enum NoiseSuppressionTier {
-  enhanced,
+enum NoiseSuppressionBackend {
+  none,
   standard,
-  none;
+  gate,
+  rnnoise;
 
-  static NoiseSuppressionTier fromJson(String? value) {
-    return NoiseSuppressionTier.values.firstWhere(
-      (NoiseSuppressionTier tier) => tier.name == value,
-      orElse: () => NoiseSuppressionTier.enhanced,
-    );
+  static const Set<NoiseSuppressionBackend> native = <NoiseSuppressionBackend>{
+    gate,
+    rnnoise,
+  };
+
+  bool get isNative => native.contains(this);
+
+  bool get isEnhanced => this == rnnoise;
+
+  static NoiseSuppressionBackend? fromJson(String? value) {
+    return NoiseSuppressionBackend.values.asNameMap()[value];
   }
 }
+
+const NoiseSuppressionBackend kDefaultNoiseSuppressionBackend =
+    NoiseSuppressionBackend.rnnoise;
 
 enum CameraResolution {
   low,
@@ -42,10 +52,12 @@ enum CameraResolution {
 enum ScreenshareResolution {
   low480p,
   medium,
-  high;
+  high,
+  ultra,
+  source;
 
   static ScreenshareResolution fromJson(String? value) {
-    if (value == 'low_480p') {
+    if (value == 'low_480p' || value == 'low_240p') {
       return ScreenshareResolution.low480p;
     }
     return ScreenshareResolution.values.firstWhere(
@@ -59,6 +71,16 @@ enum ScreenshareResolution {
       return 'low_480p';
     }
     return name;
+  }
+}
+
+enum StreamingMode {
+  gaming,
+  screenshare,
+  custom;
+
+  static StreamingMode? fromJson(String? value) {
+    return StreamingMode.values.asNameMap()[value];
   }
 }
 
@@ -85,8 +107,24 @@ const int kDefaultVoiceVolumePercent = 100;
 const int kMinVoiceVolumePercent = 0;
 const int kMaxVoiceVolumePercent = 200;
 const int kDefaultVideoFrameRate = 30;
+const int kMinVideoFrameRate = 15;
+const int kMaxVideoFrameRate = 120;
+const int kDefaultVadThreshold = 50;
 
 enum ScreenShareCodecPreference { auto, av1, h265, vp9, h264, vp8 }
+
+const Set<String> kVoiceAccountSettingFields = <String>{
+  'participantVolumes',
+  'participantLocalMutes',
+  'streamAudioVolumes',
+  'streamAudioMuted',
+  'entranceSoundVolumes',
+  'entranceSoundMutes',
+  'showVoiceConnectionAvatarStack',
+  'showVoiceConnectionId',
+  'showConnectionVolumeControls',
+  'prioritizeSpeakingParticipants',
+};
 
 class VoiceSettingsState {
   const VoiceSettingsState({
@@ -96,9 +134,8 @@ class VoiceSettingsState {
     this.inputVolume = kDefaultVoiceVolumePercent,
     this.outputVolume = kDefaultVoiceVolumePercent,
     this.voiceProcessingMode = VoiceProcessingMode.voice,
-    this.noiseSuppressionTier = NoiseSuppressionTier.enhanced,
+    this.noiseSuppressionBackend,
     this.echoCancellation = true,
-    this.noiseSuppression = true,
     this.autoGainControl = true,
     this.outputRoute = VoiceOutputRoute.speaker,
     this.outputRouteOverride,
@@ -108,10 +145,14 @@ class VoiceSettingsState {
     this.mirrorCamera = true,
     this.screenshareResolution = ScreenshareResolution.medium,
     this.videoFrameRate = kDefaultVideoFrameRate,
+    this.streamingMode = StreamingMode.screenshare,
+    this.screenShareBitrate,
     this.participantVolumes = const <String, int>{},
     this.participantLocalMutes = const <String, bool>{},
     this.streamAudioVolumes = const <String, int>{},
     this.streamAudioMuted = const <String, bool>{},
+    this.entranceSoundVolumes = const <String, int>{},
+    this.entranceSoundMutes = const <String, bool>{},
     this.showVoiceConnectionAvatarStack = true,
     this.showVoiceConnectionId = true,
     this.showConnectionVolumeControls = false,
@@ -119,6 +160,12 @@ class VoiceSettingsState {
     this.suppressNewDeviceAlerts = false,
     this.pauseOwnScreenSharePreviewOnUnfocus = true,
     this.prioritizeSpeakingParticipants = false,
+    this.vadAutoSensitivity = true,
+    this.vadThreshold = kDefaultVadThreshold,
+    this.screenShareAv1OptIn = false,
+    this.screenShareHevcOptIn = false,
+    this.disableScreenSharePip = false,
+    this.shareScreenAudio = true,
   });
 
   final String inputDeviceId;
@@ -127,9 +174,8 @@ class VoiceSettingsState {
   final int inputVolume;
   final int outputVolume;
   final VoiceProcessingMode voiceProcessingMode;
-  final NoiseSuppressionTier noiseSuppressionTier;
+  final NoiseSuppressionBackend? noiseSuppressionBackend;
   final bool echoCancellation;
-  final bool noiseSuppression;
   final bool autoGainControl;
   final VoiceOutputRoute outputRoute;
   final VoiceOutputRoute? outputRouteOverride;
@@ -139,10 +185,14 @@ class VoiceSettingsState {
   final bool mirrorCamera;
   final ScreenshareResolution screenshareResolution;
   final int videoFrameRate;
+  final StreamingMode streamingMode;
+  final int? screenShareBitrate;
   final Map<String, int> participantVolumes;
   final Map<String, bool> participantLocalMutes;
   final Map<String, int> streamAudioVolumes;
   final Map<String, bool> streamAudioMuted;
+  final Map<String, int> entranceSoundVolumes;
+  final Map<String, bool> entranceSoundMutes;
   final bool showVoiceConnectionAvatarStack;
   final bool showVoiceConnectionId;
   final bool showConnectionVolumeControls;
@@ -150,6 +200,12 @@ class VoiceSettingsState {
   final bool suppressNewDeviceAlerts;
   final bool pauseOwnScreenSharePreviewOnUnfocus;
   final bool prioritizeSpeakingParticipants;
+  final bool vadAutoSensitivity;
+  final int vadThreshold;
+  final bool screenShareAv1OptIn;
+  final bool screenShareHevcOptIn;
+  final bool disableScreenSharePip;
+  final bool shareScreenAudio;
 
   bool get shouldMirrorOwnCamera =>
       mirrorCamera && cameraFacing == VoiceCameraFacing.front;
@@ -161,9 +217,8 @@ class VoiceSettingsState {
     int? inputVolume,
     int? outputVolume,
     VoiceProcessingMode? voiceProcessingMode,
-    NoiseSuppressionTier? noiseSuppressionTier,
+    NoiseSuppressionBackend? noiseSuppressionBackend,
     bool? echoCancellation,
-    bool? noiseSuppression,
     bool? autoGainControl,
     VoiceOutputRoute? outputRoute,
     VoiceOutputRoute? outputRouteOverride,
@@ -174,10 +229,15 @@ class VoiceSettingsState {
     bool? mirrorCamera,
     ScreenshareResolution? screenshareResolution,
     int? videoFrameRate,
+    StreamingMode? streamingMode,
+    int? screenShareBitrate,
+    bool clearScreenShareBitrate = false,
     Map<String, int>? participantVolumes,
     Map<String, bool>? participantLocalMutes,
     Map<String, int>? streamAudioVolumes,
     Map<String, bool>? streamAudioMuted,
+    Map<String, int>? entranceSoundVolumes,
+    Map<String, bool>? entranceSoundMutes,
     bool? showVoiceConnectionAvatarStack,
     bool? showVoiceConnectionId,
     bool? showConnectionVolumeControls,
@@ -185,6 +245,12 @@ class VoiceSettingsState {
     bool? suppressNewDeviceAlerts,
     bool? pauseOwnScreenSharePreviewOnUnfocus,
     bool? prioritizeSpeakingParticipants,
+    bool? vadAutoSensitivity,
+    int? vadThreshold,
+    bool? screenShareAv1OptIn,
+    bool? screenShareHevcOptIn,
+    bool? disableScreenSharePip,
+    bool? shareScreenAudio,
   }) {
     return VoiceSettingsState(
       inputDeviceId: inputDeviceId ?? this.inputDeviceId,
@@ -193,9 +259,9 @@ class VoiceSettingsState {
       inputVolume: inputVolume ?? this.inputVolume,
       outputVolume: outputVolume ?? this.outputVolume,
       voiceProcessingMode: voiceProcessingMode ?? this.voiceProcessingMode,
-      noiseSuppressionTier: noiseSuppressionTier ?? this.noiseSuppressionTier,
+      noiseSuppressionBackend:
+          noiseSuppressionBackend ?? this.noiseSuppressionBackend,
       echoCancellation: echoCancellation ?? this.echoCancellation,
-      noiseSuppression: noiseSuppression ?? this.noiseSuppression,
       autoGainControl: autoGainControl ?? this.autoGainControl,
       outputRoute: outputRoute ?? this.outputRoute,
       outputRouteOverride: clearOutputRouteOverride
@@ -210,11 +276,17 @@ class VoiceSettingsState {
       screenshareResolution:
           screenshareResolution ?? this.screenshareResolution,
       videoFrameRate: videoFrameRate ?? this.videoFrameRate,
+      streamingMode: streamingMode ?? this.streamingMode,
+      screenShareBitrate: clearScreenShareBitrate
+          ? null
+          : screenShareBitrate ?? this.screenShareBitrate,
       participantVolumes: participantVolumes ?? this.participantVolumes,
       participantLocalMutes:
           participantLocalMutes ?? this.participantLocalMutes,
       streamAudioVolumes: streamAudioVolumes ?? this.streamAudioVolumes,
       streamAudioMuted: streamAudioMuted ?? this.streamAudioMuted,
+      entranceSoundVolumes: entranceSoundVolumes ?? this.entranceSoundVolumes,
+      entranceSoundMutes: entranceSoundMutes ?? this.entranceSoundMutes,
       showVoiceConnectionAvatarStack:
           showVoiceConnectionAvatarStack ?? this.showVoiceConnectionAvatarStack,
       showVoiceConnectionId:
@@ -230,6 +302,13 @@ class VoiceSettingsState {
           this.pauseOwnScreenSharePreviewOnUnfocus,
       prioritizeSpeakingParticipants:
           prioritizeSpeakingParticipants ?? this.prioritizeSpeakingParticipants,
+      vadAutoSensitivity: vadAutoSensitivity ?? this.vadAutoSensitivity,
+      vadThreshold: vadThreshold ?? this.vadThreshold,
+      screenShareAv1OptIn: screenShareAv1OptIn ?? this.screenShareAv1OptIn,
+      screenShareHevcOptIn: screenShareHevcOptIn ?? this.screenShareHevcOptIn,
+      disableScreenSharePip:
+          disableScreenSharePip ?? this.disableScreenSharePip,
+      shareScreenAudio: shareScreenAudio ?? this.shareScreenAudio,
     );
   }
 
@@ -241,9 +320,8 @@ class VoiceSettingsState {
       'inputVolume': inputVolume,
       'outputVolume': outputVolume,
       'voiceProcessingMode': voiceProcessingMode.name,
-      'noiseSuppressionTier': noiseSuppressionTier.name,
+      'noiseSuppressionBackend': noiseSuppressionBackend?.name,
       'echoCancellation': echoCancellation,
-      'noiseSuppression': noiseSuppression,
       'autoGainControl': autoGainControl,
       'outputRoute': outputRoute.name,
       'cameraResolution': cameraResolution.name,
@@ -251,10 +329,14 @@ class VoiceSettingsState {
       'mirrorCamera': mirrorCamera,
       'screenshareResolution': screenshareResolution.toJson(),
       'videoFrameRate': videoFrameRate,
+      'streamingMode': streamingMode.name,
+      'screenShareBitrate': screenShareBitrate,
       'participantVolumes': participantVolumes,
       'participantLocalMutes': participantLocalMutes,
       'streamAudioVolumes': streamAudioVolumes,
       'streamAudioMuted': streamAudioMuted,
+      'entranceSoundVolumes': entranceSoundVolumes,
+      'entranceSoundMutes': entranceSoundMutes,
       'showVoiceConnectionAvatarStack': showVoiceConnectionAvatarStack,
       'showVoiceConnectionId': showVoiceConnectionId,
       'showConnectionVolumeControls': showConnectionVolumeControls,
@@ -263,7 +345,31 @@ class VoiceSettingsState {
       'pauseOwnScreenSharePreviewOnUnfocus':
           pauseOwnScreenSharePreviewOnUnfocus,
       'prioritizeSpeakingParticipants': prioritizeSpeakingParticipants,
+      'vadAutoSensitivity': vadAutoSensitivity,
+      'vadThreshold': vadThreshold,
+      'screenShareAv1OptIn': screenShareAv1OptIn,
+      'screenShareHevcOptIn': screenShareHevcOptIn,
+      'disableScreenSharePip': disableScreenSharePip,
+      'shareScreenAudio': shareScreenAudio,
     };
+  }
+
+  Map<String, Object?> deviceJson() => toJson()
+    ..removeWhere(
+      (String field, _) => kVoiceAccountSettingFields.contains(field),
+    );
+
+  Map<String, Object?> accountJson() => toJson()
+    ..removeWhere(
+      (String field, _) => !kVoiceAccountSettingFields.contains(field),
+    );
+
+  static VoiceSettingsState? tryFromJson(Map<String, Object?> json) {
+    try {
+      return VoiceSettingsState.fromJson(json);
+    } on Object {
+      return null;
+    }
   }
 
   factory VoiceSettingsState.fromJson(Map<String, Object?> json) {
@@ -277,9 +383,8 @@ class VoiceSettingsState {
       voiceProcessingMode: VoiceProcessingMode.fromJson(
         json['voiceProcessingMode'] as String?,
       ),
-      noiseSuppressionTier: _resolveNoiseSuppressionTier(json),
+      noiseSuppressionBackend: _resolveNoiseSuppressionBackend(json),
       echoCancellation: json['echoCancellation'] as bool? ?? true,
-      noiseSuppression: json['noiseSuppression'] as bool? ?? true,
       autoGainControl: json['autoGainControl'] as bool? ?? true,
       outputRoute: _outputRouteFromJson(json),
       cameraResolution: CameraResolution.fromJson(
@@ -291,12 +396,20 @@ class VoiceSettingsState {
         json['screenshareResolution'] as String?,
       ),
       videoFrameRate: _clampFrameRate(json['videoFrameRate']),
+      streamingMode: _streamingModeFromJson(json),
+      screenShareBitrate: _screenShareBitrateFromJson(
+        json['screenShareBitrate'],
+      ),
       participantVolumes: _parseParticipantVolumes(json['participantVolumes']),
       participantLocalMutes: _parseStreamAudioMuted(
         json['participantLocalMutes'],
       ),
       streamAudioVolumes: _parseParticipantVolumes(json['streamAudioVolumes']),
       streamAudioMuted: _parseStreamAudioMuted(json['streamAudioMuted']),
+      entranceSoundVolumes: _parseParticipantVolumes(
+        json['entranceSoundVolumes'],
+      ),
+      entranceSoundMutes: _parseStreamAudioMuted(json['entranceSoundMutes']),
       showVoiceConnectionAvatarStack:
           json['showVoiceConnectionAvatarStack'] as bool? ?? true,
       showVoiceConnectionId: json['showVoiceConnectionId'] as bool? ?? true,
@@ -311,9 +424,25 @@ class VoiceSettingsState {
           json['pauseOwnScreenSharePreviewOnUnfocus'] as bool? ?? true,
       prioritizeSpeakingParticipants:
           json['prioritizeSpeakingParticipants'] as bool? ?? false,
+      vadAutoSensitivity: json['vadAutoSensitivity'] as bool? ?? true,
+      vadThreshold:
+          ((json['vadThreshold'] as num?)?.round() ?? kDefaultVadThreshold)
+              .clamp(0, 100),
+      screenShareAv1OptIn: json['screenShareAv1OptIn'] as bool? ?? false,
+      screenShareHevcOptIn: json['screenShareHevcOptIn'] as bool? ?? false,
+      disableScreenSharePip: json['disableScreenSharePip'] as bool? ?? false,
+      shareScreenAudio: json['shareScreenAudio'] as bool? ?? true,
     );
   }
 }
+
+Map<String, Object?> changedVoiceFields(
+  Map<String, Object?> previous,
+  Map<String, Object?> next,
+) => <String, Object?>{
+  for (final MapEntry<String, Object?> entry in next.entries)
+    if (entry.value != previous[entry.key]) entry.key: entry.value,
+};
 
 ScreenShareCodecPreference _screenShareCodecFromJson(String? value) {
   return ScreenShareCodecPreference.values.firstWhere(
@@ -369,20 +498,29 @@ Map<String, int> _parseParticipantVolumes(Object? value) {
   return parsed;
 }
 
-NoiseSuppressionTier _resolveNoiseSuppressionTier(Map<String, Object?> json) {
+NoiseSuppressionBackend? _resolveNoiseSuppressionBackend(
+  Map<String, Object?> json,
+) {
+  if (json.containsKey('noiseSuppressionBackend')) {
+    return NoiseSuppressionBackend.fromJson(
+      json['noiseSuppressionBackend'] as String?,
+    );
+  }
   final String? tier = json['noiseSuppressionTier'] as String?;
   if (tier != null) {
-    return NoiseSuppressionTier.fromJson(tier);
+    return tier == 'enhanced' ? null : NoiseSuppressionBackend.fromJson(tier);
   }
   final bool deepFilter =
       json['deepFilterNoiseSuppression'] as bool? ??
       json['deepFilterNoiseSuppressionPrefV2'] as bool? ??
       true;
   if (deepFilter) {
-    return NoiseSuppressionTier.enhanced;
+    return null;
   }
-  final bool standardNs = json['noiseSuppression'] as bool? ?? true;
-  return standardNs ? NoiseSuppressionTier.standard : NoiseSuppressionTier.none;
+  final bool standard = json['noiseSuppression'] as bool? ?? true;
+  return standard
+      ? NoiseSuppressionBackend.standard
+      : NoiseSuppressionBackend.none;
 }
 
 int _clampVolume(Object? value) {
@@ -396,7 +534,26 @@ int _clampFrameRate(Object? value) {
   if (value is! num) {
     return kDefaultVideoFrameRate;
   }
-  return value.round().clamp(15, 60);
+  return value.round().clamp(kMinVideoFrameRate, kMaxVideoFrameRate);
+}
+
+StreamingMode _streamingModeFromJson(Map<String, Object?> json) {
+  final StreamingMode? stored = StreamingMode.fromJson(
+    json['streamingMode'] as String?,
+  );
+  if (stored != null) {
+    return stored;
+  }
+  final bool hasCustomQuality =
+      json['screenshareResolution'] != null || json['videoFrameRate'] != null;
+  return hasCustomQuality ? StreamingMode.custom : StreamingMode.screenshare;
+}
+
+int? _screenShareBitrateFromJson(Object? value) {
+  if (value is! num || !value.isFinite || value <= 0) {
+    return null;
+  }
+  return value.round();
 }
 
 int clampVoiceVolumePercent(int value) {

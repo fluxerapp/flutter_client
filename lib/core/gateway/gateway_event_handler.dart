@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:fluxer_app/core/database/daos/thread_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/gateway/channel_last_message_index.dart';
 import 'package:fluxer_app/core/gateway/gateway_ready_guild_parser.dart';
@@ -11,6 +10,7 @@ import 'package:fluxer_app/core/gateway/presence_store.dart';
 import 'package:fluxer_app/core/gateway/presence_update_batcher.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/push/notification/clear.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/utils/message_mention_resolver.dart';
@@ -54,6 +54,10 @@ typedef VoiceStateCallback = void Function(VoiceState state);
 typedef VoiceBulkCallback = void Function(List<VoiceState> states);
 typedef GuildVoiceStatesSnapshotCallback =
     void Function(String guildId, List<VoiceState> states);
+typedef ThreadGuildsReadyCallback =
+    void Function(Set<String> activeGuildIds, Set<String> unavailableGuildIds);
+typedef GuildThreadsActiveCallback =
+    void Function(String guildId, {required bool active});
 typedef CallCreateCallback = void Function(CallCreateEvent event);
 typedef CallUpdateCallback = void Function(CallUpdateEvent event);
 typedef ChannelCallback = void Function(String channelId);
@@ -82,14 +86,24 @@ typedef UserSettingsHydrateCallback =
 typedef CurrentUserUpdateCallback = void Function(UserPrivateResponse user);
 typedef SessionChangingCallback = void Function();
 typedef UnavailableGuildsReadyCallback =
-    void Function(List<Map<String, dynamic>> rawGuilds);
+    void Function(
+      List<ReadyUnavailableGuild> unavailableGuilds,
+      List<GuildCreateData> guilds,
+    );
 typedef GuildAvailabilityChangedCallback =
     void Function(
       String guildId, {
       required bool unavailable,
       bool unavailableHidden,
     });
-typedef GuildAvailableCallback = void Function(String guildId);
+typedef GuildAvailableCallback =
+    void Function(String guildId, {required bool synced});
+typedef GuildDegradedCallback =
+    void Function(String guildId, {required bool degraded});
+typedef GuildEvictCallback =
+    void Function(String guildId, List<String> channelIds);
+typedef OperatorPassUpdateCallback =
+    void Function(OperatorPassPassesResponse passes);
 typedef GuildMembersChunkCallback =
     void Function(
       String guildId,
@@ -172,6 +186,8 @@ class GatewayEventHandler {
     this.onGuildPermissionsChanged,
     this.onGuildPermissionsEvict,
     this.onGuildRemove,
+    this.onThreadGuildsReady,
+    this.onGuildThreadsActive,
     this.onChannelPermissionChanged,
     this.onChannelDelete,
     this.onSavedMessageCreate,
@@ -209,6 +225,10 @@ class GatewayEventHandler {
     this.openChannelId,
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
+    this.onGuildChannelUpdated,
+    this.onOperatorPassUpdate,
+    this.resolveCurrentUserId,
+    this.onGuildDegradedChanged,
   }) {
     final ReactionWriteBatcher? batcher = reactionWriteBatcher;
     if (batcher == null) {
@@ -258,8 +278,10 @@ class GatewayEventHandler {
   final InviteCreateCallback? onInviteCreate;
   final InviteDeleteCallback? onInviteDelete;
   final GuildCallback? onGuildPermissionsChanged;
-  final GuildCallback? onGuildPermissionsEvict;
+  final GuildEvictCallback? onGuildPermissionsEvict;
   final GuildCallback? onGuildRemove;
+  final ThreadGuildsReadyCallback? onThreadGuildsReady;
+  final GuildThreadsActiveCallback? onGuildThreadsActive;
   final ChannelCallback? onChannelPermissionChanged;
   final ChannelCallback? onChannelDelete;
   final SavedMessageCreateCallback? onSavedMessageCreate;
@@ -298,6 +320,10 @@ class GatewayEventHandler {
   final String? Function()? openChannelId;
   final ThreadMemberListUpdateCallback? onThreadMemberListUpdate;
   final ForumUnreadsCallback? onForumUnreads;
+  final ChannelCallback? onGuildChannelUpdated;
+  final OperatorPassUpdateCallback? onOperatorPassUpdate;
+  final String? Function()? resolveCurrentUserId;
+  final GuildDegradedCallback? onGuildDegradedChanged;
 
   late final PresenceUpdateBatcher _presenceUpdateBatcher =
       PresenceUpdateBatcher(database: database, currentUserId: currentUserId);
@@ -319,7 +345,11 @@ class GatewayEventHandler {
     if (_disposed) {
       return;
     }
-    callback?.call();
+    try {
+      callback?.call();
+    } on Object catch (error, stackTrace) {
+      talker.error('[Gateway] Event listener failed', error, stackTrace);
+    }
   }
 
   Future<void> handle(GatewayEvent event) async {
@@ -363,8 +393,8 @@ class GatewayEventHandler {
             ' → ${event.guildId}',
           ),
         );
-        unawaited(_handleMemberUpsert(event.guildId, event.member));
-        if (event.member.user.id == currentUserId) {
+        await _handleMemberUpsert(event.guildId, event.member);
+        if (event.member.user.id == _selfUserId) {
           _emit(() => onGuildPermissionsChanged?.call(event.guildId));
         }
       case GuildMemberUpdateEvent():
@@ -374,10 +404,10 @@ class GatewayEventHandler {
             ' → ${event.guildId}',
           ),
         );
-        unawaited(_handleMemberUpsert(event.guildId, event.member));
-        if (event.member.user.id == currentUserId) {
-          _emit(() => onGuildPermissionsChanged?.call(event.guildId));
+        await _handleMemberUpsert(event.guildId, event.member);
+        if (event.member.user.id == _selfUserId) {
           messageMentionContextCache?.invalidateGuild(event.guildId);
+          _emit(() => onGuildPermissionsChanged?.call(event.guildId));
         }
       case GuildMemberRemoveEvent():
         _logGatewayDebug(
@@ -386,22 +416,22 @@ class GatewayEventHandler {
             ' → ${event.guildId}',
           ),
         );
-        _handleMemberRemove(event);
+        await _handleMemberRemove(event);
       case ChannelCreateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] CHANNEL_CREATE: ${event.channel.id}'),
         );
-        unawaited(_handleChannelUpsert(event.channel));
+        await _handleChannelUpsert(event.channel);
       case ChannelUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] CHANNEL_UPDATE: ${event.channel.id}'),
         );
-        unawaited(_handleChannelUpsert(event.channel));
+        await _handleChannelUpsert(event.channel);
       case ChannelDeleteEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] CHANNEL_DELETE: ${event.channelId}'),
         );
-        _handleChannelDelete(event);
+        await _handleChannelDelete(event);
       case MessageReactionAddEvent():
         _logGatewayDebug(
           () => talker.debug(
@@ -422,53 +452,53 @@ class GatewayEventHandler {
             '[Gateway] MESSAGE_REACTION_REMOVE_ALL: ${event.messageId}',
           ),
         );
-        _handleReactionRemoveAll(event);
+        await _handleReactionRemoveAll(event);
       case MessageReactionRemoveEmojiEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] MESSAGE_REACTION_REMOVE_EMOJI: ${event.messageId}',
           ),
         );
-        _handleReactionRemoveEmoji(event);
+        await _handleReactionRemoveEmoji(event);
       case GuildCreateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_CREATE: ${event.guild.guild.id}'),
         );
-        _handleGuildCreate(event);
+        await _handleGuildCreate(event.guild, synced: false);
       case GuildUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_UPDATE: ${event.guild.guild.id}'),
         );
-        unawaited(_handleGuildUpdate(event));
+        await _handleGuildUpdate(event);
       case GuildDeleteEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_DELETE: ${event.guildId}'),
         );
-        unawaited(_handleGuildDelete(event));
+        await _handleGuildDelete(event);
       case RelationshipAddEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] RELATIONSHIP_ADD: ${event.relationship.user.id}',
           ),
         );
-        _handleRelationshipUpsert(event.relationship);
+        await _handleRelationshipUpsert(event.relationship);
       case RelationshipUpdateEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] RELATIONSHIP_UPDATE: ${event.relationship.user.id}',
           ),
         );
-        _handleRelationshipUpsert(event.relationship);
+        await _handleRelationshipUpsert(event.relationship);
       case RelationshipRemoveEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] RELATIONSHIP_REMOVE: ${event.userId}'),
         );
-        _handleRelationshipRemove(event);
+        await _handleRelationshipRemove(event);
       case UserUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] USER_UPDATE: ${event.user.id}'),
         );
-        _handleUserUpdate(event);
+        await _handleUserUpdate(event);
       case MessageDeleteBulkEvent():
         _logGatewayDebug(
           () => talker.debug(
@@ -487,16 +517,14 @@ class GatewayEventHandler {
             '[Gateway] MESSAGE_REACTION_ADD_MANY: ${event.messageId}',
           ),
         );
-        _handleReactionAddMany(event);
+        await _handleReactionAddMany(event);
       case ChannelUpdateBulkEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] CHANNEL_UPDATE_BULK: ${event.channels.length} channels',
           ),
         );
-        for (final channel in event.channels) {
-          unawaited(_handleChannelUpsert(channel));
-        }
+        await _handleChannelUpdateBulk(event.channels);
       case ChannelPinsUpdateEvent():
         _logGatewayDebug(
           () =>
@@ -520,13 +548,12 @@ class GatewayEventHandler {
             '[Gateway] CHANNEL_RECIPIENT_ADD: ${event.channelId}',
           ),
         );
-        unawaited(
-          database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
-            userFromPartialSdk(event.user),
-          ]),
-        );
-        unawaited(
-          database.dmChannelDao.addRecipientId(event.channelId, event.user.id),
+        await database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
+          userFromPartialSdk(event.user),
+        ]);
+        await database.dmChannelDao.addRecipientId(
+          event.channelId,
+          event.user.id,
         );
       case ChannelRecipientRemoveEvent():
         _logGatewayDebug(
@@ -534,14 +561,12 @@ class GatewayEventHandler {
             '[Gateway] CHANNEL_RECIPIENT_REMOVE: ${event.channelId}',
           ),
         );
-        if (event.user.id == currentUserId) {
-          unawaited(database.dmChannelDao.deleteDmChannel(event.channelId));
+        if (event.user.id == _selfUserId) {
+          await database.dmChannelDao.deleteDmChannel(event.channelId);
         } else {
-          unawaited(
-            database.dmChannelDao.removeRecipientId(
-              event.channelId,
-              event.user.id,
-            ),
+          await database.dmChannelDao.removeRecipientId(
+            event.channelId,
+            event.user.id,
           );
         }
       case PassiveUpdatesEvent():
@@ -550,24 +575,24 @@ class GatewayEventHandler {
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_ROLE_CREATE: ${event.role.id}'),
         );
-        _handleRoleUpsert(event.guildId, event.role);
+        await _handleRoleUpsert(event.guildId, event.role);
       case GuildRoleUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_ROLE_UPDATE: ${event.role.id}'),
         );
-        _handleRoleUpsert(event.guildId, event.role);
+        await _handleRoleUpsert(event.guildId, event.role);
       case GuildRoleDeleteEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_ROLE_DELETE: ${event.roleId}'),
         );
-        unawaited(_handleRoleDelete(event));
+        await _handleRoleDelete(event);
       case GuildRoleUpdateBulkEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] GUILD_ROLE_UPDATE_BULK: ${event.roles.length} roles',
           ),
         );
-        _handleRoleUpdateBulk(event);
+        await _handleRoleUpdateBulk(event);
       case GuildBanAddEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_BAN_ADD: ${event.guildId}'),
@@ -585,7 +610,7 @@ class GatewayEventHandler {
             ' (${event.emojis.length})',
           ),
         );
-        unawaited(_handleGuildEmojisUpdate(event));
+        await _handleGuildEmojisUpdate(event);
       case GuildStickersUpdateEvent():
         _logGatewayDebug(
           () => talker.debug(
@@ -593,12 +618,12 @@ class GatewayEventHandler {
             ' (${event.stickers.length})',
           ),
         );
-        unawaited(_handleGuildStickersUpdate(event));
+        await _handleGuildStickersUpdate(event);
       case GuildSyncEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] GUILD_SYNC: ${event.guild.guild.id}'),
         );
-        _handleGuildCreate(GuildCreateEvent(guild: event.guild));
+        await _handleGuildCreate(event.guild, synced: true);
       case GuildMembersChunkEvent():
         _logGatewayDebug(
           () => talker.debug(
@@ -608,14 +633,29 @@ class GatewayEventHandler {
         );
         await _handleMembersChunk(event);
       case GuildMemberListUpdateEvent():
-        unawaited(_handleMemberListUpdate(event));
+        _emit(() => onMemberListUpdate?.call(event));
+      case GuildHealthUpdateEvent():
+        _logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] GUILD_HEALTH_UPDATE: ${event.guildId}'
+            ' degraded=${event.degraded}',
+          ),
+        );
+        if (await database.guildDao.getServerById(event.guildId) != null) {
+          _emit(
+            () => onGuildDegradedChanged?.call(
+              event.guildId,
+              degraded: event.degraded,
+            ),
+          );
+        }
       case GuildCountsUpdateEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] GUILD_COUNTS_UPDATE: ${event.counts.length}',
           ),
         );
-        unawaited(_handleGuildCountsUpdate(event));
+        await _handleGuildCountsUpdate(event);
       case ChannelMemberCountsUpdateEvent():
         _logGatewayDebug(
           () => talker.debug(
@@ -680,24 +720,24 @@ class GatewayEventHandler {
         _emit(() => onEntranceSoundPlay?.call(event));
       case UserSettingsUpdateEvent():
         _logGatewayDebug(() => talker.debug('[Gateway] USER_SETTINGS_UPDATE'));
-        unawaited(_handleUserSettingsUpdate(event));
+        await _handleUserSettingsUpdate(event);
       case UserGuildSettingsUpdateEvent():
         _logGatewayDebug(
           () => talker.debug(
             '[Gateway] USER_GUILD_SETTINGS_UPDATE: ${event.guildId}',
           ),
         );
-        unawaited(_handleUserGuildSettingsUpdate(event));
+        await _handleUserGuildSettingsUpdate(event);
       case UserPinnedDmsUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] USER_PINNED_DMS_UPDATE'),
         );
-        unawaited(_handleUserPinnedDmsUpdate(event));
+        await _handleUserPinnedDmsUpdate(event);
       case UserNoteUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] USER_NOTE_UPDATE: ${event.userId}'),
         );
-        unawaited(_handleUserNoteUpdate(event));
+        await _handleUserNoteUpdate(event);
       case UserConnectionsUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] USER_CONNECTIONS_UPDATE'),
@@ -743,7 +783,7 @@ class GatewayEventHandler {
             '[Gateway] RECENT_MENTION_DELETE: ${event.messageId}',
           ),
         );
-        unawaited(database.notificationDao.deleteMentionRow(event.messageId));
+        await database.notificationDao.deleteMentionRow(event.messageId);
       case WebhooksUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] WEBHOOKS_UPDATE: ${event.channelId}'),
@@ -751,17 +791,24 @@ class GatewayEventHandler {
         _emit(() => onWebhooksUpdate?.call(event.guildId, event.channelId));
       case FavoriteMemeCreateEvent():
         _logGatewayDebug(() => talker.debug('[Gateway] FAVORITE_MEME_CREATE'));
-        unawaited(_upsertFavoriteMeme(event.data));
+        await _upsertFavoriteMeme(event.data);
       case FavoriteMemeUpdateEvent():
         _logGatewayDebug(() => talker.debug('[Gateway] FAVORITE_MEME_UPDATE'));
-        unawaited(_upsertFavoriteMeme(event.data));
+        await _upsertFavoriteMeme(event.data);
       case FavoriteMemeDeleteEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] FAVORITE_MEME_DELETE: ${event.id}'),
         );
-        unawaited(_handleFavoriteMemeDelete(event));
+        await _handleFavoriteMemeDelete(event);
       case SessionsReplaceEvent():
         _logGatewayDebug(() => talker.debug('[Gateway] SESSIONS_REPLACE'));
+      case OperatorPassUpdateEvent():
+        _logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] OPERATOR_PASS_UPDATE: ${event.passes.count}',
+          ),
+        );
+        _emit(() => onOperatorPassUpdate?.call(event.passes));
       case ThreadCreateEvent():
         await _handleThreadUpsert(
           event.channel,
@@ -798,6 +845,12 @@ class GatewayEventHandler {
   }
 
   Future<void> _handleReady(ReadyEvent event) async {
+    final String? expectedUserId = resolveCurrentUserId?.call();
+    if (expectedUserId != null && expectedUserId != event.user.id) {
+      throw StateError(
+        'READY for ${event.user.id} does not match account $expectedUserId',
+      );
+    }
     final Stopwatch readyStopwatch = Stopwatch()..start();
     final bool isSameUserReconnect =
         _hasCommittedReady &&
@@ -816,7 +869,8 @@ class GatewayEventHandler {
     }
     talker.info(
       '[Gateway] READY received (session: ${event.sessionId}),'
-      ' guilds: ${event.rawGuilds.length}'
+      ' guilds: ${event.guilds.length}'
+      ', unavailable: ${event.unavailableGuilds.length}'
       ', DMs: ${event.privateChannels.length}'
       ', relationships: ${event.relationships.length}'
       ', presences: ${event.presences.length}'
@@ -827,15 +881,13 @@ class GatewayEventHandler {
     );
 
     _currentUserId = event.user.id;
-    _emit(onPermissionsClearAll);
     _emit(() => onAuthSessionIdHashChanged?.call(event.authSessionIdHash));
 
     final readStatesByChannelId = <String, GatewayReadState>{
       for (final readState in event.readStates) readState.id: readState,
     };
-    final List<String> prunedGuildIds = <String>[];
+    final Map<String, List<String>> prunedGuilds = <String, List<String>>{};
     final List<String> prunedChannelIds = <String>[];
-    final List<VoiceState> readyVoiceStates = <VoiceState>[];
 
     readStateWriteBatcher?.clearAll();
 
@@ -847,16 +899,6 @@ class GatewayEventHandler {
     var settingsMs = 0;
 
     final userSettings = event.userSettings;
-    final guildPositions = <String, int>{};
-    if (userSettings != null) {
-      var pos = 0;
-      for (final folder in userSettings.guildFolders) {
-        for (final guildId in folder.guildIds) {
-          guildPositions[guildId] = pos;
-          pos++;
-        }
-      }
-    }
 
     final bool keepCachedMessages =
         shouldFullWipe &&
@@ -867,19 +909,9 @@ class GatewayEventHandler {
         ? (await database.guildDao.getServers()).map((row) => row.id).toSet()
         : const <String>{};
 
-    List<ParsedReadyGuild> processedGuilds = const <ParsedReadyGuild>[];
-    if (event.rawGuilds.isNotEmpty) {
-      final Stopwatch parsePhase = Stopwatch()..start();
-      processedGuilds = await parseReadyGuilds(
-        rawGuilds: event.rawGuilds,
-        guildPositions: guildPositions,
-        users: <Map<String, dynamic>>[
-          ...?event.users,
-          _selfUserPartialJson(event.user),
-        ],
-      );
-      guildsMs = parsePhase.elapsedMilliseconds;
-    }
+    final Stopwatch parsePhase = Stopwatch()..start();
+    final ReadyGuildRows readyRows = readyGuildRowsFor(event);
+    guildsMs = parsePhase.elapsedMilliseconds;
     await database.transaction(() async {
       final Stopwatch phase = Stopwatch()..start();
       if (shouldFullWipe) {
@@ -912,7 +944,7 @@ class GatewayEventHandler {
           userId: event.user.id,
           status: event.userSettings?.status ?? 'online',
           customStatus: serializeCustomStatus(event.userSettings?.customStatus),
-          mobile: isFluxerMobileClient,
+          mobile: isFluxerNativeMobileOs,
         ),
       ];
       await database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
@@ -952,168 +984,53 @@ class GatewayEventHandler {
         ),
       ]);
 
-      final cachedUsers = event.users;
-      if (cachedUsers != null && cachedUsers.isNotEmpty) {
-        await database.userDao.upsertUsers(
-          cachedUsers
-              .map(
-                (u) => userFromPartialSdk(
-                  UserPartialResponse.fromJson(u.cast<String, Object?>()),
-                ),
-              )
-              .toList(),
-        );
+      if (readyRows.cachedUsers.isNotEmpty) {
+        await database.userDao.upsertUsers(readyRows.cachedUsers);
       }
 
-      if (event.rawGuilds.isNotEmpty) {
+      if (readyRows.servers.isNotEmpty) {
         phase
           ..reset()
           ..start();
-        final List<db.ServersCompanion> guildCompanions =
-            <db.ServersCompanion>[];
-        final List<db.ChannelsCompanion> channelCompanions =
-            <db.ChannelsCompanion>[];
-        final List<db.RolesCompanion> roleCompanions = <db.RolesCompanion>[];
-        final List<db.UsersCompanion> memberUserCompanions =
-            <db.UsersCompanion>[];
-        final List<db.MembersCompanion> memberCompanions =
-            <db.MembersCompanion>[];
-        final Map<String, JoinedThreadsSnapshot> joinedThreads =
-            <String, JoinedThreadsSnapshot>{};
-        final Map<String, List<db.GuildEmojisCompanion>> emojiReplacements =
-            <String, List<db.GuildEmojisCompanion>>{};
-        final Map<String, List<db.GuildStickersCompanion>> stickerReplacements =
-            <String, List<db.GuildStickersCompanion>>{};
-        final Map<String, Set<String>> snapshotChannelIdsByGuildId =
-            <String, Set<String>>{};
-        final Map<String, Set<String>> snapshotRoleIdsByGuildId =
-            <String, Set<String>>{};
-
-        for (final ParsedReadyGuild parsed in processedGuilds) {
-          final GuildCreateData guildData = parsed.guildData;
-          final String guildId = guildData.guild.id;
-          final Set<String> snapshotChannelIds = <String>{};
-          final Set<String> snapshotRoleIds = <String>{
-            for (final GuildRoleResponse role in guildData.roles) role.id,
-          };
-          guildCompanions.add(
-            guildFromSdk(
-              guildData.guild,
-              position: parsed.position,
-              memberCount: parsed.memberCount,
-              onlineCount: parsed.onlineCount,
-            ),
-          );
-          for (final channel in guildData.channels) {
-            channelCompanions.add(channelFromSdk(channel, guildId));
-            snapshotChannelIds.add(channel.id);
-          }
-          final List<db.ThreadMembersCompanion> joined =
-              <db.ThreadMembersCompanion>[];
-          final Set<String> listed = <String>{};
-          for (final ChannelResponse thread
-              in guildData.threads ?? const <ChannelResponse>[]) {
-            if (!isThreadChannelType(thread.type.json ?? -1)) {
-              continue;
-            }
-            channelCompanions.add(channelFromSdk(thread, guildId));
-            listed.add(thread.id);
-            final ThreadMemberResponse? member = thread.member;
-            if (member != null) {
-              joined.add(
-                threadMemberFromSdk(
-                  member,
-                  threadId: thread.id,
-                  guildId: guildId,
-                ),
-              );
-            }
-          }
-          joinedThreads[guildId] = (joined: joined, listedIds: listed);
-          if (guildData.roles.isNotEmpty) {
-            roleCompanions.addAll(
-              guildData.roles.map((r) => roleFromSdk(r, guildId)),
-            );
-          }
-          for (final member in guildMembersWithVoiceStates(
-            guildData.members,
-            guildData.voiceStates,
-          )) {
-            memberUserCompanions.add(userFromPartialSdk(member.user));
-            memberCompanions.add(
-              memberCompanionFromSdk(member, guildId: guildId),
-            );
-          }
-          if (guildData.voiceStates.isNotEmpty) {
-            readyVoiceStates.addAll(guildData.voiceStates);
-          }
-          if (guildData.emojis.isNotEmpty || diffAgainstCache) {
-            emojiReplacements[guildId] = guildData.emojis
-                .map(
-                  (e) => db.GuildEmojisCompanion.insert(
-                    id: e.id,
-                    guildId: guildId,
-                    name: e.name,
-                    animated: Value(e.animated),
-                  ),
-                )
-                .toList();
-          }
-          if (guildData.stickers.isNotEmpty || diffAgainstCache) {
-            stickerReplacements[guildId] = guildData.stickers
-                .map(
-                  (s) => db.GuildStickersCompanion.insert(
-                    id: s.id,
-                    guildId: guildId,
-                    name: s.name,
-                    description: Value(s.description),
-                    tagsJson: Value(jsonEncode(s.tags)),
-                    animated: Value(s.animated),
-                  ),
-                )
-                .toList();
-          }
-          if (snapshotChannelIds.isNotEmpty) {
-            snapshotChannelIdsByGuildId[guildId] = snapshotChannelIds;
-          }
-          if (snapshotRoleIds.isNotEmpty) {
-            snapshotRoleIdsByGuildId[guildId] = snapshotRoleIds;
-          }
-        }
-
-        if (guildCompanions.isNotEmpty) {
-          await database.guildDao.upsertServers(guildCompanions);
-        }
-        if (channelCompanions.isNotEmpty) {
+        await database.guildDao.upsertServers(readyRows.servers);
+        if (readyRows.channels.isNotEmpty) {
           await database.channelDao.upsertChannelsMerged(
-            channelCompanions,
+            readyRows.channels,
             authoritativeTails: true,
           );
         }
-        if (roleCompanions.isNotEmpty) {
-          await database.roleDao.upsertRoles(roleCompanions);
+        if (readyRows.roles.isNotEmpty) {
+          await database.roleDao.upsertRoles(readyRows.roles);
         }
-        if (memberUserCompanions.isNotEmpty) {
-          await database.userDao.upsertUsers(memberUserCompanions);
+        if (readyRows.memberUsers.isNotEmpty) {
+          await database.userDao.upsertUsers(readyRows.memberUsers);
         }
-        if (memberCompanions.isNotEmpty) {
-          await database.memberDao.upsertMembers(memberCompanions);
+        if (readyRows.members.isNotEmpty) {
+          await database.memberDao.upsertMembers(readyRows.members);
         }
         final Map<String, List<String>> staleThreadIds = await database
             .threadDao
-            .reconcileJoinedForGuilds(joinedThreads);
+            .reconcileJoinedForGuilds(readyRows.joinedThreads);
         for (final MapEntry<String, List<String>> entry
             in staleThreadIds.entries) {
           _forgetThreads(entry.value, guildId: entry.key);
         }
-        await database.guildEmojiDao.replaceForGuilds(emojiReplacements);
-        await database.guildStickerDao.replaceForGuilds(stickerReplacements);
+        await database.guildEmojiDao.replaceForGuilds(
+          diffAgainstCache
+              ? readyRows.emojis
+              : _withoutEmptyLists(readyRows.emojis),
+        );
+        await database.guildStickerDao.replaceForGuilds(
+          diffAgainstCache
+              ? readyRows.stickers
+              : _withoutEmptyLists(readyRows.stickers),
+        );
 
         if (diffAgainstCache) {
           prunedChannelIds.addAll(
             (await _pruneGuildSnapshots(
-              channelIdsByGuildId: snapshotChannelIdsByGuildId,
-              roleIdsByGuildId: snapshotRoleIdsByGuildId,
+              channelIdsByGuildId: readyRows.channelIdsByGuildId,
+              roleIdsByGuildId: readyRows.roleIdsByGuildId,
             )).channelIds,
           );
         }
@@ -1123,13 +1040,14 @@ class GatewayEventHandler {
 
       if (diffAgainstCache) {
         final readyGuildIds = <String>{
-          for (final rawGuild in event.rawGuilds)
-            if (rawGuild['id'] is String) rawGuild['id'] as String,
+          for (final GuildCreateData guild in event.guilds) guild.guild.id,
+          for (final ReadyUnavailableGuild guild in event.unavailableGuilds)
+            guild.id,
         };
         final Set<String> localIdsNow = (await database.guildDao.getServers())
             .map((row) => row.id)
             .toSet();
-        prunedGuildIds.addAll(
+        prunedGuilds.addAll(
           await removeGuildsNotInLocalDb(
             database,
             guildIdsKeptAfterMembershipSync(
@@ -1374,23 +1292,52 @@ class GatewayEventHandler {
 
       settingsMs = phase.elapsedMilliseconds;
     });
+    if (trimCachedMessages) {
+      unawaited(
+        database
+            .customStatement('PRAGMA optimize')
+            .catchError(
+              (Object e, StackTrace st) =>
+                  talker.warning('[Gateway] PRAGMA optimize failed', e, st),
+            ),
+      );
+    }
 
     final Stopwatch postPhase = Stopwatch()..start();
     _lastReadyUserId = event.user.id;
     _hasCommittedReady = true;
     final hydratedSettings = event.userSettings;
+    final List<WebAuthnCredentialResponse>? webauthnCredentials =
+        event.webauthnCredentials;
     _forgetPrunedChannels(prunedChannelIds);
+    for (final MapEntry<String, List<String>> pruned in prunedGuilds.entries) {
+      _forgetGuildChannels(pruned.key, pruned.value);
+    }
+    _emit(onPermissionsClearAll);
+    for (final MapEntry<String, List<String>> pruned in prunedGuilds.entries) {
+      _emit(() => onGuildPermissionsEvict?.call(pruned.key, pruned.value));
+    }
     _emit(() {
-      for (final guildId in prunedGuildIds) {
-        onGuildPermissionsEvict?.call(guildId);
-      }
       if (hydratedSettings != null) {
         onUserSettingsHydrate?.call(hydratedSettings);
       }
-      onUnavailableGuildsReady?.call(event.rawGuilds);
+      if (webauthnCredentials != null) {
+        onWebauthnCredentialsUpdate?.call(webauthnCredentials);
+      }
+      onUnavailableGuildsReady?.call(event.unavailableGuilds, event.guilds);
+      onThreadGuildsReady?.call(
+        <String>{
+          for (final GuildCreateData guild in event.guilds)
+            if (guild.threads != null) guild.guild.id,
+        },
+        <String>{
+          for (final ReadyUnavailableGuild guild in event.unavailableGuilds)
+            guild.id,
+        },
+      );
       onReady?.call();
-      if (readyVoiceStates.isNotEmpty) {
-        onVoiceStatesBulk?.call(readyVoiceStates);
+      if (readyRows.voiceStates.isNotEmpty) {
+        onVoiceStatesBulk?.call(readyRows.voiceStates);
       }
     });
     final int postMs = postPhase.elapsedMilliseconds;
@@ -1406,7 +1353,7 @@ class GatewayEventHandler {
         'accountData=${accountDataMs}ms readstates=${readstatesMs}ms '
         'settings=${settingsMs}ms post=${postMs}ms '
         'total=${readyStopwatch.elapsedMilliseconds}ms '
-        'guildCount=${event.rawGuilds.length}',
+        'guildCount=${event.guilds.length + event.unavailableGuilds.length}',
       );
   }
 
@@ -1430,7 +1377,7 @@ class GatewayEventHandler {
       userId,
       status: event.settings.status,
       customStatus: serializeCustomStatus(event.settings.customStatus),
-      mobile: isFluxerMobileClient,
+      mobile: isFluxerNativeMobileOs,
     );
     UserSettingsResponse hydrated = event.settings;
     if (existing != null) {
@@ -1610,6 +1557,8 @@ class GatewayEventHandler {
 
   Future<void> _handleMessageCreate(MessageCreateEvent event) async {
     _hydrateEmbeddedMember(event.guildId, event.member);
+    _hydrateMentionMembers(event.guildId, event.mentionMembers);
+    await _ingestMessageThread(event.message, event.guildId);
     final String channelId = event.message.channelId;
     final int? channelType = event.channelType;
     final String? threadGuildId =
@@ -1622,7 +1571,7 @@ class GatewayEventHandler {
     late final ChannelResolution channelResolution;
     if (mentionCache != null) {
       resolvedMentionCtx = await mentionCache.contextFor(
-        currentUserId: currentUserId,
+        currentUserId: _selfUserId,
         channelId: channelId,
       );
       channelResolution = await mentionCache.resolveChannel(
@@ -1649,7 +1598,7 @@ class GatewayEventHandler {
             );
       resolvedMentionCtx = await buildMessageMentionContext(
         database,
-        currentUserId: currentUserId,
+        currentUserId: _selfUserId,
         channelId: channelId,
       );
     }
@@ -2109,11 +2058,22 @@ class GatewayEventHandler {
 
   Future<void> _handleMessageUpdate(MessageUpdateEvent event) async {
     _hydrateEmbeddedMember(event.guildId, event.member);
-    final msg = Message.fromSdk(event.message, currentUserId: currentUserId);
-    final mentionsCurrentUser = await resolveMessageMentionsUser(
-      database,
-      currentUserId: currentUserId,
-      channelId: event.message.channelId,
+    _hydrateMentionMembers(event.guildId, event.mentionMembers);
+    await _ingestMessageThread(event.message, event.guildId);
+    final msg = Message.fromSdk(event.message, currentUserId: _selfUserId);
+    final MessageMentionContextCache? mentionCache = messageMentionContextCache;
+    final MessageMentionContext mentionCtx = mentionCache != null
+        ? await mentionCache.contextFor(
+            currentUserId: _selfUserId,
+            channelId: event.message.channelId,
+          )
+        : await buildMessageMentionContext(
+            database,
+            currentUserId: _selfUserId,
+            channelId: event.message.channelId,
+          );
+    final bool mentionsCurrentUser = messageMentionsUser(
+      mentionCtx,
       authorId: event.message.author.id,
       mentionedUserIds: event.message.mentions.map((u) => u.id).toList(),
       mentionEveryone: event.message.mentionEveryone,
@@ -2131,7 +2091,9 @@ class GatewayEventHandler {
           ? companion.copyWith(threadJson: const Value.absent())
           : companion,
     );
-    final dm = await database.dmChannelDao.getDmChannelById(msg.channelId);
+    final db.DmChannel? dm = event.guildId == null
+        ? await database.dmChannelDao.getDmChannelById(msg.channelId)
+        : null;
     if (dm != null && dm.lastMessageId == msg.id) {
       await database.dmChannelDao.updateLastMessage(
         msg.channelId,
@@ -2190,10 +2152,18 @@ class GatewayEventHandler {
       return;
     }
 
+    unawaited(
+      PushNotificationClear.removeMessages(channelId, messageIds).catchError(
+        (Object error, StackTrace stackTrace) => talker.warning(
+          '[Gateway] Could not clear notifications for deleted messages',
+          error,
+          stackTrace,
+        ),
+      ),
+    );
     await database.transaction(() async {
-      for (final messageId in messageIds) {
-        await database.notificationDao.deleteMentionRow(messageId);
-      }
+      await database.notificationDao.deleteMentionRows(messageIds);
+      await database.savedMessageDao.removeSavedMessages(messageIds);
       await database.messageDao.deleteMessages(channelId, messageIds);
     });
 
@@ -2225,6 +2195,39 @@ class GatewayEventHandler {
     if (guildId != null && member != null) {
       unawaited(_hydrateMemberIfMissing(guildId, member));
     }
+  }
+
+  void _hydrateMentionMembers(
+    String? guildId,
+    List<GuildMemberResponse> members,
+  ) {
+    for (final GuildMemberResponse member in members) {
+      _hydrateEmbeddedMember(guildId, member);
+    }
+  }
+
+  Future<void> _ingestMessageThread(
+    MessageResponseSchema message,
+    String? guildId,
+  ) async {
+    final ThreadChannelResponse? thread = message.thread;
+    final String? threadGuildId = thread?.guildId ?? guildId;
+    if (thread == null || threadGuildId == null) {
+      return;
+    }
+    final ChannelResponse channel;
+    try {
+      channel = ChannelResponse.fromJson(<String, Object?>{
+        ...jsonDecode(jsonEncode(thread.toJson())) as Map<String, Object?>,
+        'guild_id': threadGuildId,
+      });
+    } on Object catch (error) {
+      talker.warning(
+        '[Gateway] Unreadable message thread ${thread.id}: $error',
+      );
+      return;
+    }
+    await _handleThreadUpsert(channel, newlyCreated: false);
   }
 
   Future<void> _hydrateMemberIfMissing(
@@ -2268,65 +2271,101 @@ class GatewayEventHandler {
     });
   }
 
-  void _handleMemberRemove(GuildMemberRemoveEvent event) {
-    if (event.userId == currentUserId) {
-      unawaited(_removeGuildLocally(event.guildId));
+  Future<void> _handleMemberRemove(GuildMemberRemoveEvent event) async {
+    if (event.userId == _selfUserId) {
+      await _removeGuildLocally(event.guildId);
       return;
     }
-    unawaited(database.memberDao.deleteMember(event.userId, event.guildId));
+    await database.memberDao.deleteMember(event.userId, event.guildId);
   }
 
   Future<void> _handleChannelUpsert(ChannelResponse channel) async {
     final guildId = channel.guildId;
     if (guildId != null) {
       await database.channelDao.upsertChannel(channelFromSdk(channel, guildId));
-      unawaited(() {
-        _invalidateMentionCacheForChannel(channel.id, guildId: guildId);
-        _emit(() => onChannelPermissionChanged?.call(channel.id));
-      }());
+      _invalidateMentionCacheForChannel(channel.id, guildId: guildId);
+      _emit(() => onChannelPermissionChanged?.call(channel.id));
       for (final db.Channel thread
           in await database.threadDao.getThreadsForParent(channel.id)) {
         _emit(() => onChannelPermissionChanged?.call(thread.id));
       }
+      _emit(() => onGuildChannelUpdated?.call(channel.id));
       return;
     }
+    await _upsertPrivateChannel(channel);
+  }
 
+  Future<void> _upsertPrivateChannel(ChannelResponse channel) async {
     final companion = dmChannelCompanionFromChannelResponse(channel);
     if (companion == null) {
       return;
     }
     _invalidateMentionCacheForChannel(channel.id);
-    for (final r in dmRecipientUsersFromChannelResponse(channel)) {
-      unawaited(
-        database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
-          userFromPartialSdk(r),
-        ]),
-      );
-    }
-    unawaited(database.dmChannelDao.upsertDmChannels([companion]));
+    await database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
+      for (final r in dmRecipientUsersFromChannelResponse(channel))
+        userFromPartialSdk(r),
+    ]);
+    await database.dmChannelDao.upsertDmChannels([companion]);
   }
 
-  void _handleChannelDelete(ChannelDeleteEvent event) {
+  Future<void> _handleChannelUpdateBulk(List<ChannelResponse> channels) async {
+    final List<db.ChannelsCompanion> guildChannels = <db.ChannelsCompanion>[];
+    final Set<String> guildIds = <String>{};
+    for (final ChannelResponse channel in channels) {
+      final String? guildId = channel.guildId;
+      if (guildId == null) {
+        await _upsertPrivateChannel(channel);
+        continue;
+      }
+      guildChannels.add(channelFromSdk(channel, guildId));
+      guildIds.add(guildId);
+    }
+    if (guildChannels.isEmpty) {
+      return;
+    }
+    await database.channelDao.upsertChannelsMerged(guildChannels);
+    for (final db.ChannelsCompanion channel in guildChannels) {
+      messageMentionContextCache?.invalidateChannel(channel.id.value);
+    }
+    for (final String guildId in guildIds) {
+      messageMentionContextCache?.invalidateGuild(guildId);
+      _emit(() => onGuildPermissionsChanged?.call(guildId));
+    }
+    for (final db.ChannelsCompanion channel in guildChannels) {
+      _emit(() => onGuildChannelUpdated?.call(channel.id.value));
+    }
+  }
+
+  Future<void> _handleChannelDelete(ChannelDeleteEvent event) async {
     final String channelId = event.channelId;
+    final List<String> channelIds = <String>[channelId];
     _invalidateMentionCacheForChannel(channelId, guildId: event.guildId);
-    unawaited(database.messageDao.deleteMessagesForChannel(channelId));
-    unawaited(_deleteChannelRows(channelId));
     if (event.guildId != null) {
       readStateWriteBatcher?.discard(channelId);
-      unawaited(database.readStateDao.deleteReadState(channelId));
     }
-    unawaited(_deleteThreadsForParent(channelId));
-  }
-
-  Future<void> _deleteChannelRows(String channelId) async {
-    await database.channelDao.deleteChannel(channelId);
-    await database.dmChannelDao.deleteDmChannel(channelId);
+    await database.transaction(() async {
+      await database.messageDao.deleteMessagesForChannel(channelId);
+      await database.composerDraftDao.deleteDraftsForChannels(channelIds);
+      await database.notificationDao.deleteMentionRowsForChannels(channelIds);
+      if (event.guildId != null) {
+        await database.readStateDao.deleteReadState(channelId);
+      }
+      await database.channelDao.deleteChannel(channelId);
+      await database.dmChannelDao.deleteDmChannel(channelId);
+    });
     _emit(() => onChannelDelete?.call(channelId));
+    await _deleteThreadsForParent(channelId);
   }
 
   Future<void> _deleteThreadsForParent(String parentId) async {
-    final List<String> threadIds = await database.threadDao
-        .deleteThreadsForParent(parentId);
+    final List<String> threadIds = await database.transaction(() async {
+      final List<String> ids = await database.threadDao.deleteThreadsForParent(
+        parentId,
+      );
+      await database.composerDraftDao.deleteDraftsForChannels(ids);
+      await database.notificationDao.deleteMentionRowsForChannels(ids);
+      return ids;
+    });
     for (final String threadId in threadIds) {
       readStateWriteBatcher?.discard(threadId);
       messageMentionContextCache?.invalidateChannel(threadId);
@@ -2388,6 +2427,12 @@ class GatewayEventHandler {
   Future<void> _removeThreadLocally(String threadId) async {
     await database.transaction(() async {
       await database.messageDao.deleteMessagesForChannel(threadId);
+      await database.composerDraftDao.deleteDraftsForChannels(<String>[
+        threadId,
+      ]);
+      await database.notificationDao.deleteMentionRowsForChannels(<String>[
+        threadId,
+      ]);
       await database.channelDao.deleteChannel(threadId);
       await database.threadDao.deleteMember(threadId);
       await database.readStateDao.markThreadReadStates(<String>[threadId]);
@@ -2503,53 +2548,50 @@ class GatewayEventHandler {
     );
   }
 
-  void _handleUserUpdate(UserUpdateEvent event) {
-    unawaited(
-      database.userDao.upsertUserIfChanged(
-        db.UsersCompanion.insert(
-          id: event.user.id,
-          username: event.user.username,
-          discriminator: Value(event.user.discriminator),
-          globalName: Value(event.user.globalName),
-          avatar: Value(event.user.avatar),
-          avatarColor: Value(event.user.avatarColor),
-          mentionFlags: Value(event.user.mentionFlags?.json),
-          bot: Value(event.user.bot ?? false),
-          system: Value(event.user.system ?? false),
-          memberSince: Value(dateTimeFromUserSnowflakeOrNull(event.user.id)),
-          bio: Value(event.user.bio),
-          pronouns: Value(event.user.pronouns),
-          accentColor: Value(event.user.accentColor),
-          banner: Value(event.user.banner),
-          premiumBadgeHidden: Value(event.user.premiumBadgeHidden),
-          premiumBadgeMasked: Value(event.user.premiumBadgeMasked),
-          premiumBadgeTimestampHidden: Value(
-            event.user.premiumBadgeTimestampHidden,
-          ),
-          premiumBadgeSequenceHidden: Value(
-            event.user.premiumBadgeSequenceHidden,
-          ),
-          operatorPassBadgeHidden: Value(event.user.operatorPassBadgeHidden),
-          operatorPassBadgeTimestampHidden: Value(
-            event.user.operatorPassBadgeTimestampHidden,
-          ),
-          operatorPassBadgeCountHidden: Value(
-            event.user.operatorPassBadgeCountHidden,
-          ),
-          hiddenProfileBadgesJson: Value(
-            jsonEncode(event.user.hiddenProfileBadges),
-          ),
+  Future<void> _handleUserUpdate(UserUpdateEvent event) async {
+    await database.userDao.upsertUserIfChanged(
+      db.UsersCompanion.insert(
+        id: event.user.id,
+        username: event.user.username,
+        discriminator: Value(event.user.discriminator),
+        globalName: Value(event.user.globalName),
+        avatar: Value(event.user.avatar),
+        avatarColor: Value(event.user.avatarColor),
+        mentionFlags: Value(event.user.mentionFlags?.json),
+        bot: Value(event.user.bot ?? false),
+        system: Value(event.user.system ?? false),
+        memberSince: Value(dateTimeFromUserSnowflakeOrNull(event.user.id)),
+        bio: Value(event.user.bio),
+        pronouns: Value(event.user.pronouns),
+        accentColor: Value(event.user.accentColor),
+        banner: Value(event.user.banner),
+        premiumBadgeHidden: Value(event.user.premiumBadgeHidden),
+        premiumBadgeMasked: Value(event.user.premiumBadgeMasked),
+        premiumBadgeTimestampHidden: Value(
+          event.user.premiumBadgeTimestampHidden,
+        ),
+        premiumBadgeSequenceHidden: Value(
+          event.user.premiumBadgeSequenceHidden,
+        ),
+        operatorPassBadgeHidden: Value(event.user.operatorPassBadgeHidden),
+        operatorPassBadgeTimestampHidden: Value(
+          event.user.operatorPassBadgeTimestampHidden,
+        ),
+        operatorPassBadgeCountHidden: Value(
+          event.user.operatorPassBadgeCountHidden,
+        ),
+        hiddenProfileBadgesJson: Value(
+          jsonEncode(event.user.hiddenProfileBadges),
         ),
       ),
     );
-    unawaited(
-      database.authSessionDao.updateUserData(
-        userId: event.user.id,
-        username: event.user.username,
-        discriminator: event.user.discriminator,
-        avatar: event.user.avatar,
-        email: event.user.email,
-      ),
+    await database.authSessionDao.updateUserData(
+      userId: event.user.id,
+      username: event.user.username,
+      globalName: event.user.globalName,
+      discriminator: event.user.discriminator,
+      avatar: event.user.avatar,
+      email: event.user.email,
     );
     _emit(() => onCurrentUserUpdate?.call(event.user));
   }
@@ -2564,17 +2606,17 @@ class GatewayEventHandler {
     _emit(() => onMessageDeleteBulk?.call(event));
   }
 
-  void _handleRoleUpsert(String guildId, GuildRoleResponse role) {
-    unawaited(database.roleDao.upsertRoles([roleFromSdk(role, guildId)]));
+  Future<void> _handleRoleUpsert(String guildId, GuildRoleResponse role) async {
+    await database.roleDao.upsertRoles([roleFromSdk(role, guildId)]);
+    messageMentionContextCache?.invalidateGuild(guildId);
     _emit(() => onGuildPermissionsChanged?.call(guildId));
   }
 
-  void _handleRoleUpdateBulk(GuildRoleUpdateBulkEvent event) {
-    unawaited(
-      database.roleDao.upsertRoles(
-        event.roles.map((r) => roleFromSdk(r, event.guildId)).toList(),
-      ),
+  Future<void> _handleRoleUpdateBulk(GuildRoleUpdateBulkEvent event) async {
+    await database.roleDao.upsertRoles(
+      event.roles.map((r) => roleFromSdk(r, event.guildId)).toList(),
     );
+    messageMentionContextCache?.invalidateGuild(event.guildId);
     _emit(() => onGuildPermissionsChanged?.call(event.guildId));
   }
 
@@ -2600,7 +2642,8 @@ class GatewayEventHandler {
         chunkCount: event.chunkCount,
         nonce: event.nonce,
       );
-      if (currentUserId != null && userIds.contains(currentUserId)) {
+      final String? selfUserId = _selfUserId;
+      if (selfUserId != null && userIds.contains(selfUserId)) {
         onGuildPermissionsChanged?.call(event.guildId);
       }
     });
@@ -2630,10 +2673,6 @@ class GatewayEventHandler {
     return updates;
   }
 
-  Future<void> _handleMemberListUpdate(GuildMemberListUpdateEvent event) async {
-    _emit(() => onMemberListUpdate?.call(event));
-  }
-
   void _handlePresenceUpdateBulk(PresenceUpdateBulkEvent event) {
     final users = <db.UsersCompanion>[];
     final updates = <PresenceUpdateRecord>[];
@@ -2659,146 +2698,144 @@ class GatewayEventHandler {
     }
   }
 
-  void _handleGuildCreate(GuildCreateEvent event) {
-    final guildId = event.guild.guild.id;
-    if (event.guild.shouldTreatAsUnavailable) {
-      unawaited(
-        _handleGuildDelete(
-          GuildDeleteEvent(guildId: guildId, unavailable: true),
-        ),
+  Future<void> _handleGuildCreate(
+    GuildCreateData guild, {
+    required bool synced,
+  }) async {
+    final guildId = guild.guild.id;
+    if (guild.shouldTreatAsUnavailable) {
+      await _handleGuildDelete(
+        GuildDeleteEvent(guildId: guildId, unavailable: true),
       );
       return;
     }
     final int availabilityGeneration = _bumpGuildAvailability(guildId);
     final List<GuildMemberResponse> members = guildMembersWithVoiceStates(
-      event.guild.members,
-      event.guild.voiceStates,
+      guild.members,
+      guild.voiceStates,
     );
 
-    unawaited(() async {
+    final ({List<String> channelIds, Set<String> roleGuildIds})
+    pruned = await database.transaction(() async {
+      await database.guildDao.upsertServer(
+        guildFromSdk(
+          guild.guild,
+          memberCount: guild.memberCount,
+          onlineCount: guild.onlineCount,
+        ),
+      );
+
+      final channelCompanions = <db.ChannelsCompanion>[];
+      for (final channel in guild.channels) {
+        final channelGuildId = channel.guildId;
+        if (channelGuildId != null) {
+          channelCompanions.add(channelFromSdk(channel, channelGuildId));
+        }
+      }
+      final List<db.ThreadMembersCompanion> joined =
+          <db.ThreadMembersCompanion>[];
+      final Set<String> listedThreadIds = <String>{};
+      for (final ChannelResponse thread
+          in guild.threads ?? const <ChannelResponse>[]) {
+        if (!isThreadChannelType(thread.type.json ?? -1)) {
+          continue;
+        }
+        channelCompanions.add(channelFromSdk(thread, guildId));
+        listedThreadIds.add(thread.id);
+        final ThreadMemberResponse? member = thread.member;
+        if (member != null) {
+          joined.add(
+            threadMemberFromSdk(member, threadId: thread.id, guildId: guildId),
+          );
+        }
+      }
+      await database.channelDao.upsertChannelsMerged(channelCompanions);
+      _forgetThreads(
+        await database.threadDao.reconcileJoined(
+          guildId,
+          joined,
+          listedIds: listedThreadIds,
+        ),
+        guildId: guildId,
+      );
+
+      await database.roleDao.upsertRoles(
+        guild.roles.map((r) => roleFromSdk(r, guildId)).toList(),
+      );
       final ({List<String> channelIds, Set<String> roleGuildIds}) pruned =
-          await database.transaction(() async {
-            await database.guildDao.upsertServer(
-              guildFromSdk(
-                event.guild.guild,
-                memberCount: event.guild.memberCount,
-                onlineCount: event.guild.onlineCount,
+          await _pruneGuildSnapshots(
+            channelIdsByGuildId: <String, Set<String>>{
+              guildId: <String>{
+                for (final db.ChannelsCompanion channel in channelCompanions)
+                  channel.id.value,
+              },
+            },
+            roleIdsByGuildId: <String, Set<String>>{
+              guildId: <String>{
+                for (final GuildRoleResponse role in guild.roles) role.id,
+              },
+            },
+          );
+
+      if (members.isNotEmpty) {
+        await database.userDao.upsertUsersIfChanged([
+          for (final member in members) userFromPartialSdk(member.user),
+        ]);
+        await database.memberDao.upsertGuildMembersIfChanged(guildId, [
+          for (final member in members)
+            memberCompanionFromSdk(member, guildId: guildId),
+        ]);
+      }
+
+      await database.guildEmojiDao.replaceForGuild(
+        guildId,
+        guild.emojis
+            .map(
+              (e) => db.GuildEmojisCompanion.insert(
+                id: e.id,
+                guildId: guildId,
+                name: e.name,
+                animated: Value(e.animated),
               ),
-            );
+            )
+            .toList(),
+      );
 
-            final channelCompanions = <db.ChannelsCompanion>[];
-            for (final channel in event.guild.channels) {
-              final channelGuildId = channel.guildId;
-              if (channelGuildId != null) {
-                channelCompanions.add(channelFromSdk(channel, channelGuildId));
-              }
-            }
-            final List<db.ThreadMembersCompanion> joined =
-                <db.ThreadMembersCompanion>[];
-            final Set<String> listedThreadIds = <String>{};
-            for (final ChannelResponse thread
-                in event.guild.threads ?? const <ChannelResponse>[]) {
-              if (!isThreadChannelType(thread.type.json ?? -1)) {
-                continue;
-              }
-              channelCompanions.add(channelFromSdk(thread, guildId));
-              listedThreadIds.add(thread.id);
-              final ThreadMemberResponse? member = thread.member;
-              if (member != null) {
-                joined.add(
-                  threadMemberFromSdk(
-                    member,
-                    threadId: thread.id,
-                    guildId: guildId,
-                  ),
-                );
-              }
-            }
-            await database.channelDao.upsertChannelsMerged(channelCompanions);
-            _forgetThreads(
-              await database.threadDao.reconcileJoined(
-                guildId,
-                joined,
-                listedIds: listedThreadIds,
+      await database.guildStickerDao.replaceForGuild(
+        guildId,
+        guild.stickers
+            .map(
+              (s) => db.GuildStickersCompanion.insert(
+                id: s.id,
+                guildId: guildId,
+                name: s.name,
+                description: Value(s.description),
+                tagsJson: Value(jsonEncode(s.tags)),
+                animated: Value(s.animated),
               ),
-              guildId: guildId,
-            );
-
-            await database.roleDao.upsertRoles(
-              event.guild.roles.map((r) => roleFromSdk(r, guildId)).toList(),
-            );
-            final ({List<String> channelIds, Set<String> roleGuildIds}) pruned =
-                await _pruneGuildSnapshots(
-                  channelIdsByGuildId: <String, Set<String>>{
-                    guildId: <String>{
-                      for (final db.ChannelsCompanion channel
-                          in channelCompanions)
-                        channel.id.value,
-                    },
-                  },
-                  roleIdsByGuildId: <String, Set<String>>{
-                    guildId: <String>{
-                      for (final GuildRoleResponse role in event.guild.roles)
-                        role.id,
-                    },
-                  },
-                );
-
-            if (members.isNotEmpty) {
-              await database.userDao.upsertUsersIfChanged([
-                for (final member in members) userFromPartialSdk(member.user),
-              ]);
-              await database.memberDao.upsertGuildMembersIfChanged(guildId, [
-                for (final member in members)
-                  memberCompanionFromSdk(member, guildId: guildId),
-              ]);
-            }
-
-            await database.guildEmojiDao.replaceForGuild(
-              guildId,
-              event.guild.emojis
-                  .map(
-                    (e) => db.GuildEmojisCompanion.insert(
-                      id: e.id,
-                      guildId: guildId,
-                      name: e.name,
-                      animated: Value(e.animated),
-                    ),
-                  )
-                  .toList(),
-            );
-
-            await database.guildStickerDao.replaceForGuild(
-              guildId,
-              event.guild.stickers
-                  .map(
-                    (s) => db.GuildStickersCompanion.insert(
-                      id: s.id,
-                      guildId: guildId,
-                      name: s.name,
-                      description: Value(s.description),
-                      tagsJson: Value(jsonEncode(s.tags)),
-                      animated: Value(s.animated),
-                    ),
-                  )
-                  .toList(),
-            );
-            return pruned;
-          });
-      if (_guildAvailabilityGenerations[guildId] == availabilityGeneration) {
-        _emit(() => onGuildAvailable?.call(guildId));
+            )
+            .toList(),
+      );
+      return pruned;
+    });
+    _forgetPrunedChannels(pruned.channelIds);
+    messageMentionContextCache?.invalidateGuild(guildId);
+    if (_guildAvailabilityGenerations[guildId] == availabilityGeneration) {
+      _emit(() => onGuildAvailable?.call(guildId, synced: synced));
+      final bool? degraded = guild.degraded;
+      if (!synced || degraded != null) {
+        _emit(
+          () => onGuildDegradedChanged?.call(
+            guildId,
+            degraded: degraded ?? false,
+          ),
+        );
       }
-      _forgetPrunedChannels(pruned.channelIds);
-      if (pruned.channelIds.isNotEmpty) {
-        messageMentionContextCache?.invalidateGuild(guildId);
-      }
-      if (pruned.roleGuildIds.isNotEmpty) {
-        _emit(() => onGuildPermissionsChanged?.call(guildId));
-      }
-    }());
-
+    }
+    _emit(() => onGuildPermissionsChanged?.call(guildId));
+    _emit(() => onGuildVoiceStatesSnapshot?.call(guildId, guild.voiceStates));
     _emit(
-      () => onGuildVoiceStatesSnapshot?.call(guildId, event.guild.voiceStates),
+      () => onGuildThreadsActive?.call(guildId, active: guild.threads != null),
     );
   }
 
@@ -2809,14 +2846,17 @@ class GatewayEventHandler {
   }) async {
     final List<String> channelIds = await database.channelDao
         .deleteGuildChannelsNotIn(channelIdsByGuildId);
-    await database.messageDao.deleteMessagesForChannels(channelIds);
-    await database.readStateDao.deleteReadStatesForChannels(channelIds);
     final List<String> threadIds = <String>[
       for (final String channelId in channelIds)
         ...await database.threadDao.deleteThreadsForParent(channelId),
     ];
+    final List<String> removedIds = <String>[...channelIds, ...threadIds];
+    await database.messageDao.deleteMessagesForChannels(channelIds);
+    await database.readStateDao.deleteReadStatesForChannels(channelIds);
+    await database.composerDraftDao.deleteDraftsForChannels(removedIds);
+    await database.notificationDao.deleteMentionRowsForChannels(removedIds);
     return (
-      channelIds: <String>[...channelIds, ...threadIds],
+      channelIds: removedIds,
       roleGuildIds: await database.roleDao.deleteGuildRolesNotIn(
         roleIdsByGuildId,
       ),
@@ -2841,6 +2881,14 @@ class GatewayEventHandler {
     }
   }
 
+  void _forgetGuildChannels(String guildId, List<String> channelIds) {
+    for (final String channelId in channelIds) {
+      readStateWriteBatcher?.discard(channelId);
+      messageMentionContextCache?.invalidateChannel(channelId);
+    }
+    messageMentionContextCache?.invalidateGuild(guildId);
+  }
+
   Future<void> _handleGuildUpdate(GuildUpdateEvent event) async {
     await database.guildDao.upsertServer(guildFromSdk(event.guild.guild));
     _emit(() => onGuildPermissionsChanged?.call(event.guild.guild.id));
@@ -2858,6 +2906,7 @@ class GatewayEventHandler {
         event.roleId,
       );
     });
+    messageMentionContextCache?.invalidateGuild(event.guildId);
     _emit(() => onGuildPermissionsChanged?.call(event.guildId));
   }
 
@@ -2884,56 +2933,62 @@ class GatewayEventHandler {
           (_guildAvailabilityGenerations[guildId] ?? 0) + 1;
 
   Future<void> _handleGuildDelete(GuildDeleteEvent event) async {
-    _bumpGuildAvailability(event.guildId);
+    final String guildId = event.guildId;
+    _bumpGuildAvailability(guildId);
     _emit(
       () => onGuildAvailabilityChanged?.call(
-        event.guildId,
+        guildId,
         unavailable: event.unavailable,
         unavailableHidden: event.unavailableHidden,
       ),
     );
-    _emit(() => onGuildVoiceEnded?.call(event.guildId));
-    if (event.unavailable) {
-      await clearGuildContentButKeepServer(database, event.guildId);
-      await database.guildDao.markUnavailable(event.guildId);
-      _emit(() => onGuildPermissionsEvict?.call(event.guildId));
+    _emit(() => onGuildVoiceEnded?.call(guildId));
+    _emit(() => onGuildDegradedChanged?.call(guildId, degraded: false));
+    if (!event.unavailable) {
+      _emit(() => onGuildThreadsActive?.call(guildId, active: false));
+      await _removeGuildLocally(guildId);
       return;
     }
-    await _removeGuildLocally(event.guildId);
+    final List<String> channelIds = await clearGuildContentButKeepServer(
+      database,
+      guildId,
+    );
+    _forgetGuildChannels(guildId, channelIds);
+    _emit(() => onGuildPermissionsEvict?.call(guildId, channelIds));
   }
 
   Future<void> _removeGuildLocally(String guildId) async {
-    await removeGuildFromLocalDb(database, guildId);
-    _emit(() => onGuildPermissionsEvict?.call(guildId));
+    final List<String> channelIds = await removeGuildFromLocalDb(
+      database,
+      guildId,
+    );
+    _forgetGuildChannels(guildId, channelIds);
+    _emit(() => onGuildPermissionsEvict?.call(guildId, channelIds));
     _emit(() => onGuildRemove?.call(guildId));
   }
 
-  void _handleRelationshipUpsert(RelationshipResponse relationship) {
-    unawaited(
-      database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
-        userFromPartialSdk(relationship.user),
-      ]),
-    );
-    unawaited(() async {
-      await database.relationshipDao.upsertRelationships([
-        db.RelationshipsCompanion.insert(
-          userId: relationship.user.id,
-          type: relationship.type.json ?? 1,
-          nickname: Value(relationship.nickname),
-          since: Value(relationship.since),
-        ),
-      ]);
-      await readStateWriteBatcher?.flushAll();
-      _emit(() => onRelationshipsChanged?.call());
-    }());
+  Future<void> _handleRelationshipUpsert(
+    RelationshipResponse relationship,
+  ) async {
+    await database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
+      userFromPartialSdk(relationship.user),
+    ]);
+    await database.relationshipDao.upsertRelationships([
+      db.RelationshipsCompanion.insert(
+        userId: relationship.user.id,
+        type: relationship.type.json ?? 1,
+        nickname: Value(relationship.nickname),
+        since: Value(relationship.since),
+      ),
+    ]);
+    await readStateWriteBatcher?.flushAll();
+    _emit(() => onRelationshipsChanged?.call());
   }
 
-  void _handleRelationshipRemove(RelationshipRemoveEvent event) {
-    unawaited(() async {
-      await database.relationshipDao.deleteRelationship(event.userId);
-      await readStateWriteBatcher?.flushAll();
-      _emit(() => onRelationshipsChanged?.call());
-    }());
+  Future<void> _handleRelationshipRemove(RelationshipRemoveEvent event) async {
+    await database.relationshipDao.deleteRelationship(event.userId);
+    await readStateWriteBatcher?.flushAll();
+    _emit(() => onRelationshipsChanged?.call());
   }
 
   Future<void> _handleReactionAdd(MessageReactionAddEvent event) async {
@@ -2976,7 +3031,7 @@ class GatewayEventHandler {
     String? userId,
   }) async {
     final bool isCurrentUser =
-        userId != null && currentUserId != null && userId == currentUserId;
+        userId != null && _selfUserId != null && userId == _selfUserId;
     if (reactionWriteBatcher != null) {
       reactionWriteBatcher!.enqueue(
         messageId: messageId,
@@ -2996,33 +3051,33 @@ class GatewayEventHandler {
     );
   }
 
-  void _handleReactionRemoveAll(MessageReactionRemoveAllEvent event) {
-    unawaited(() async {
-      await reactionWriteBatcher?.flush(event.channelId, event.messageId);
-      await database.messageDao.updateReactions(
-        event.channelId,
-        event.messageId,
-        '[]',
-      );
-      _emit(
-        () => onMessageReactionChange?.call(event.channelId, event.messageId),
-      );
-    }());
+  Future<void> _handleReactionRemoveAll(
+    MessageReactionRemoveAllEvent event,
+  ) async {
+    await reactionWriteBatcher?.flush(event.channelId, event.messageId);
+    await database.messageDao.updateReactions(
+      event.channelId,
+      event.messageId,
+      '[]',
+    );
+    _emit(
+      () => onMessageReactionChange?.call(event.channelId, event.messageId),
+    );
   }
 
-  void _handleReactionRemoveEmoji(MessageReactionRemoveEmojiEvent event) {
-    unawaited(() async {
-      await reactionWriteBatcher?.flush(event.channelId, event.messageId);
-      await _removeEmojiReaction(
-        event.channelId,
-        event.messageId,
-        event.emoji.name,
-        event.emoji.id,
-      );
-      _emit(
-        () => onMessageReactionChange?.call(event.channelId, event.messageId),
-      );
-    }());
+  Future<void> _handleReactionRemoveEmoji(
+    MessageReactionRemoveEmojiEvent event,
+  ) async {
+    await reactionWriteBatcher?.flush(event.channelId, event.messageId);
+    await _removeEmojiReaction(
+      event.channelId,
+      event.messageId,
+      event.emoji.name,
+      event.emoji.id,
+    );
+    _emit(
+      () => onMessageReactionChange?.call(event.channelId, event.messageId),
+    );
   }
 
   Future<void> _modifyReaction(
@@ -3032,14 +3087,17 @@ class GatewayEventHandler {
     required bool isAdd,
     String? userId,
   }) async {
-    final msg = await database.messageDao.getMessage(channelId, messageId);
-    if (msg == null) {
+    final String? reactionsJson = await database.messageDao.getReactionsJson(
+      channelId,
+      messageId,
+    );
+    if (reactionsJson == null) {
       return;
     }
 
-    final reactions = decodeMessageReactionsJson(msg.reactionsJson);
+    final reactions = decodeMessageReactionsJson(reactionsJson);
     final isCurrentUser =
-        userId != null && currentUserId != null && userId == currentUserId;
+        userId != null && _selfUserId != null && userId == _selfUserId;
 
     if (!applyMessageReactionDelta(
       reactions,
@@ -3063,12 +3121,15 @@ class GatewayEventHandler {
     String emojiName,
     String? emojiId,
   ) async {
-    final msg = await database.messageDao.getMessage(channelId, messageId);
-    if (msg == null) {
+    final String? reactionsJson = await database.messageDao.getReactionsJson(
+      channelId,
+      messageId,
+    );
+    if (reactionsJson == null) {
       return;
     }
 
-    final reactions = decodeMessageReactionsJson(msg.reactionsJson)
+    final reactions = decodeMessageReactionsJson(reactionsJson)
       ..removeWhere(
         (r) =>
             (r['emoji'] as String?) == emojiName &&
@@ -3193,41 +3254,39 @@ class GatewayEventHandler {
     return newSticky;
   }
 
-  void _handleReactionAddMany(MessageReactionAddManyEvent event) {
-    unawaited(() async {
-      await reactionWriteBatcher?.flush(event.channelId, event.messageId);
-      final msg = await database.messageDao.getMessage(
-        event.channelId,
-        event.messageId,
-      );
-      if (msg == null) {
-        return;
+  Future<void> _handleReactionAddMany(MessageReactionAddManyEvent event) async {
+    await reactionWriteBatcher?.flush(event.channelId, event.messageId);
+    final String? reactionsJson = await database.messageDao.getReactionsJson(
+      event.channelId,
+      event.messageId,
+    );
+    if (reactionsJson == null) {
+      return;
+    }
+    final reactions = decodeMessageReactionsJson(reactionsJson);
+    for (final r in event.reactions) {
+      final emoji = r['emoji'] as Map<String, dynamic>?;
+      if (emoji == null) {
+        continue;
       }
-      final reactions = decodeMessageReactionsJson(msg.reactionsJson);
-      for (final r in event.reactions) {
-        final emoji = r['emoji'] as Map<String, dynamic>?;
-        if (emoji == null) {
-          continue;
-        }
-        applyMessageReactionDelta(
-          reactions,
-          ReactionEmoji(
-            name: emoji['name'] as String? ?? '',
-            id: emoji['id'] as String?,
-          ),
-          isAdd: true,
-          isCurrentUser: false,
-        );
-      }
-      await database.messageDao.updateReactions(
-        event.channelId,
-        event.messageId,
-        jsonEncode(reactions),
+      applyMessageReactionDelta(
+        reactions,
+        ReactionEmoji(
+          name: emoji['name'] as String? ?? '',
+          id: emoji['id'] as String?,
+        ),
+        isAdd: true,
+        isCurrentUser: false,
       );
-      _emit(
-        () => onMessageReactionChange?.call(event.channelId, event.messageId),
-      );
-    }());
+    }
+    await database.messageDao.updateReactions(
+      event.channelId,
+      event.messageId,
+      jsonEncode(reactions),
+    );
+    _emit(
+      () => onMessageReactionChange?.call(event.channelId, event.messageId),
+    );
   }
 
   Future<void> _handlePassiveUpdates(PassiveUpdatesEvent event) async {
@@ -3264,8 +3323,13 @@ class GatewayEventHandler {
     required Map<String, String> channels,
   }) async {
     final updates = <String, String>{};
+    final Map<String, db.Channel> known = <String, db.Channel>{
+      for (final db.Channel channel
+          in await database.channelDao.getChannelsByIds(channels.keys.toList()))
+        channel.id: channel,
+    };
     for (final entry in channels.entries) {
-      final channel = await database.channelDao.getChannelById(entry.key);
+      final db.Channel? channel = known[entry.key];
       if (channel == null ||
           channel.guildId != guildId ||
           !(isGuildTextBasedChannel(channel.type) ||
@@ -3363,20 +3427,6 @@ db.FavoriteMemesTableCompanion? _favoriteMemeCompanion(
   );
 }
 
-Map<String, dynamic> _selfUserPartialJson(UserPrivateResponse user) =>
-    <String, dynamic>{
-      'id': user.id,
-      'username': user.username,
-      'discriminator': user.discriminator,
-      'global_name': user.globalName,
-      'avatar': user.avatar,
-      'avatar_color': user.avatarColor,
-      'flags': user.flags,
-      'bot': user.bot,
-      'system': user.system,
-      'mention_flags': user.mentionFlags?.json,
-    };
-
 String? _gatewaySnowflakeId(Object? value) {
   if (value is String) {
     final trimmed = value.trim();
@@ -3391,23 +3441,8 @@ String? _gatewaySnowflakeId(Object? value) {
   return null;
 }
 
-List<GuildMemberResponse> guildMembersWithVoiceStates(
-  List<GuildMemberResponse> members,
-  List<VoiceState> voiceStates,
-) {
-  if (voiceStates.isEmpty) {
-    return members;
-  }
-  final Map<String, GuildMemberResponse> byUserId =
-      <String, GuildMemberResponse>{
-        for (final GuildMemberResponse member in members)
-          member.user.id: member,
-      };
-  for (final VoiceState voiceState in voiceStates) {
-    final GuildMemberResponse? member = voiceState.member;
-    if (member != null) {
-      byUserId[member.user.id] = member;
-    }
-  }
-  return byUserId.values.toList();
-}
+Map<String, List<T>> _withoutEmptyLists<T>(Map<String, List<T>> lists) =>
+    <String, List<T>>{
+      for (final MapEntry<String, List<T>> entry in lists.entries)
+        if (entry.value.isNotEmpty) entry.key: entry.value,
+    };

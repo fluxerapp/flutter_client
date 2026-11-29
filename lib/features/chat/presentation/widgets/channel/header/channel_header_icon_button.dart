@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -12,6 +13,8 @@ class ChannelHeaderIconButton extends ConsumerWidget {
     required this.onPressed,
     this.isActive = false,
     this.showIndicator = false,
+    this.keybindAction,
+    this.enabled = true,
     super.key,
   });
 
@@ -20,6 +23,8 @@ class ChannelHeaderIconButton extends ConsumerWidget {
   final VoidCallback onPressed;
   final bool isActive;
   final bool showIndicator;
+  final KeybindAction? keybindAction;
+  final bool enabled;
 
   static const double _visualSize = 32;
   static const double _iconSize = 24;
@@ -33,6 +38,8 @@ class ChannelHeaderIconButton extends ConsumerWidget {
         onPressed: onPressed,
         isActive: isActive,
         showIndicator: showIndicator,
+        keybindAction: keybindAction,
+        enabled: enabled,
       );
     }
     final bool touchPrimary = isTouchPrimaryInput(ref);
@@ -51,7 +58,7 @@ class ChannelHeaderIconButton extends ConsumerWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: onPressed,
+            onTap: enabled ? onPressed : null,
             borderRadius: BorderRadius.circular(hitSize / 2),
             child: SizedBox(
               width: hitSize,
@@ -91,6 +98,8 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
     required this.onPressed,
     required this.isActive,
     required this.showIndicator,
+    this.keybindAction,
+    this.enabled = true,
   });
 
   final IconData icon;
@@ -98,13 +107,44 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isActive;
   final bool showIndicator;
+  final KeybindAction? keybindAction;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    if (!enabled) {
+      return FluxerTooltip(
+        message: label,
+        position: FluxerTooltipPosition.below,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.forbidden,
+          child: Semantics(
+            button: true,
+            enabled: false,
+            label: label,
+            excludeSemantics: true,
+            child: Opacity(
+              opacity: 0.5,
+              child: SizedBox.square(
+                dimension: ChannelHeaderIconButton._visualSize,
+                child: Center(
+                  child: PhosphorIcon(
+                    icon,
+                    size: ChannelHeaderIconButton._iconSize,
+                    color: colors.textPrimaryMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return FluxerTooltip(
       message: label,
       position: FluxerTooltipPosition.below,
+      keybindAction: keybindAction,
       child: FluxerTappable(
         onTap: onPressed,
         selected: isActive,

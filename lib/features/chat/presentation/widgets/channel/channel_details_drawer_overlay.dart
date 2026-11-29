@@ -39,6 +39,7 @@ class _ChannelDetailsDrawerOverlayState
   double _lastWidth = 0;
   bool _interactiveDragActive = false;
   bool _closeAnimationRunning = false;
+  Future<void>? _closeAnimation;
 
   @override
   void initState() {
@@ -147,7 +148,9 @@ class _ChannelDetailsDrawerOverlayState
       }
       return;
     }
-    unawaited(_moveToClosed());
+    final Future<void> closeAnimation = _moveToClosed();
+    _closeAnimation = closeAnimation;
+    unawaited(closeAnimation);
   }
 
   @override
@@ -160,12 +163,32 @@ class _ChannelDetailsDrawerOverlayState
     }
     _interactiveDragActive = true;
     unawaited(
-      ref
-          .read(channelDetailsDrawerProvider.notifier)
-          .open(channel: channel, dm: dm),
+      _jumpAfterClose(
+        ref
+            .read(channelDetailsDrawerProvider.notifier)
+            .open(channel: channel, dm: dm),
+      ),
     );
     _content = ref.read(channelDetailsDrawerProvider);
     _translateController.value = 0;
+  }
+
+  Future<void> _jumpAfterClose(
+    Future<ChannelDetailsJumpRequest?> result,
+  ) async {
+    final ProviderContainer container = ref.container;
+    final ChannelDetailsJumpRequest? request = await result;
+    if (request == null || !mounted) {
+      return;
+    }
+    await _closeAnimation;
+    if (!mounted) {
+      return;
+    }
+    await executeChannelDetailsJumpRequest(
+      container: container,
+      request: request,
+    );
   }
 
   @override

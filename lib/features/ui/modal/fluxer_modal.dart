@@ -7,7 +7,9 @@ import 'package:fluxer_app/features/shell/utils/shell_popup_presentation.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
+import 'package:fluxer_app/features/ui/modal/fluxer_modal_size.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_overlay_back_handler.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_autofocus.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -36,14 +38,16 @@ class FluxerModal {
     Widget? trailing,
     VoidCallback? onBack,
     bool centered = false,
+    FluxerModalSize size = FluxerModalSize.small,
     bool? useRootNavigator,
   }) {
-    return showDialog<T>(
-      context: context,
-      useRootNavigator:
-          useRootNavigator ?? resolveShellPopupUseRootNavigator(context),
-      barrierColor: Colors.transparent,
-      builder: (dialogContext) {
+    final bool desktopRoute =
+        usesDesktopPointerUi(context) && (centered || !isMobileLayout(context));
+    return _presentFluxerModal<T>(
+      context,
+      desktopRoute: desktopRoute,
+      useRootNavigator: useRootNavigator,
+      builder: (BuildContext dialogContext) {
         void close() => Navigator.of(dialogContext).pop();
         void pop([T? result]) => Navigator.of(dialogContext).pop(result);
         final List<Widget> footerActions =
@@ -103,7 +107,9 @@ class FluxerModal {
 
           return ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: desktop ? 440 : 400,
+              maxWidth: desktop
+                  ? size.desktopWidth(mediaQuery.size.width)
+                  : 400,
               maxHeight: dialogMaxHeight,
             ),
             child: Column(
@@ -166,71 +172,164 @@ class FluxerModal {
           child: buildModalContent(mobileFullscreen: false),
         );
 
-        return wrapFluxerOverlayBackHandler(
-          canDismiss: true,
+        return _buildFluxerModalOverlay(
+          dialogContext,
+          close: close,
           onBack: onBack,
-          onDismiss: close,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: FluxerGestureDetector(
-                  onTap: close,
-                  child: ColoredBox(
+          routeBackdrop: desktopRoute,
+          child: useMobileFullscreen
+              ? SafeArea(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: layout.s2),
+                      child: Material(
+                        color: dialogTheme.backgroundColor,
+                        surfaceTintColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: layout.radiusXxl.topLeft,
+                          ),
+                          side: themeShape?.side ?? BorderSide.none,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: buildModalContent(mobileFullscreen: true),
+                      ),
+                    ),
+                  ),
+                )
+              : keyboardInset > 0
+              ? Align(alignment: Alignment.bottomCenter, child: centeredDialog)
+              : CreaseAwareAlign(child: centeredDialog),
+        );
+      },
+    );
+  }
+
+  static Future<T?> showBare<T>(
+    BuildContext context, {
+    required String semanticLabel,
+    required FluxerModalBuilder builder,
+    FluxerModalSize size = FluxerModalSize.small,
+    bool? useRootNavigator,
+  }) {
+    final bool desktopRoute = usesDesktopPointerUi(context);
+    return _presentFluxerModal<T>(
+      context,
+      desktopRoute: desktopRoute,
+      useRootNavigator: useRootNavigator,
+      builder: (BuildContext dialogContext) {
+        void close() => Navigator.of(dialogContext).pop();
+        final layout = dialogContext.layout;
+        final RoundedRectangleBorder? themeShape =
+            DialogTheme.of(dialogContext).shape as RoundedRectangleBorder?;
+        return _buildFluxerModalOverlay(
+          dialogContext,
+          close: close,
+          routeBackdrop: desktopRoute,
+          child: CreaseAwareAlign(
+            child: Dialog(
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: layout.radiusLg,
+                side: themeShape?.side ?? BorderSide.none,
+              ),
+              child: Semantics(
+                scopesRoute: true,
+                namesRoute: true,
+                explicitChildNodes: true,
+                label: semanticLabel,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: desktopRoute
+                        ? size.desktopWidth(
+                            MediaQuery.sizeOf(dialogContext).width,
+                          )
+                        : 440,
+                  ),
+                  child: SingleChildScrollView(
+                    child: builder(dialogContext, close),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+Future<T?> _presentFluxerModal<T>(
+  BuildContext context, {
+  required bool desktopRoute,
+  required bool? useRootNavigator,
+  required WidgetBuilder builder,
+}) {
+  final bool useRoot =
+      useRootNavigator ?? resolveShellPopupUseRootNavigator(context);
+  if (desktopRoute) {
+    return pushFluxerDesktopRoute<T>(
+      context,
+      navigator: Navigator.of(context, rootNavigator: useRoot),
+      surface: FluxerDesktopSurface.modal,
+      builder: builder,
+    );
+  }
+  return showDialog<T>(
+    context: context,
+    useRootNavigator: useRoot,
+    barrierColor: Colors.transparent,
+    builder: builder,
+  );
+}
+
+Widget _buildFluxerModalOverlay(
+  BuildContext context, {
+  required VoidCallback close,
+  required Widget child,
+  required bool routeBackdrop,
+  VoidCallback? onBack,
+}) {
+  return wrapFluxerOverlayBackHandler(
+    canDismiss: true,
+    onBack: onBack,
+    onDismiss: close,
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: FluxerGestureDetector(
+            onTap: close,
+            behavior: HitTestBehavior.opaque,
+            child: routeBackdrop
+                ? const SizedBox.expand()
+                : ColoredBox(
                     color: Colors.black.withValues(alpha: 0.35),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                       child: const SizedBox.expand(),
                     ),
                   ),
-                ),
-              ),
-
-              AnimatedPadding(
-                duration: dialogContext.motion.normal,
-                curve: dialogContext.motion.curve,
-                padding: EdgeInsets.only(bottom: keyboardInset),
-                child: MediaQuery.removeViewInsets(
-                  context: dialogContext,
-                  removeBottom: true,
-                  child: useMobileFullscreen
-                      ? SafeArea(
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: layout.s2,
-                              ),
-                              child: Material(
-                                color: dialogTheme.backgroundColor,
-                                surfaceTintColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: layout.radiusXxl.topLeft,
-                                  ),
-                                  side: themeShape?.side ?? BorderSide.none,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: buildModalContent(
-                                  mobileFullscreen: true,
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : keyboardInset > 0
-                      ? Align(
-                          alignment: Alignment.bottomCenter,
-                          child: centeredDialog,
-                        )
-                      : CreaseAwareAlign(child: centeredDialog),
-                ),
-              ),
-            ],
           ),
-        );
-      },
-    );
-  }
+        ),
+        AnimatedPadding(
+          duration: context.motion.normal,
+          curve: context.motion.curve,
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: child,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class FluxerConfirmModal {
@@ -270,22 +369,23 @@ class FluxerConfirmModal {
         );
       },
       actionsBuilder: (pop) => [
-        if (isDanger)
-          FluxerButton.dangerPrimary(
-            onPressed: () {
-              onConfirm();
-              pop(true);
-            },
-            label: resolvedConfirmLabel,
-          )
-        else
-          FluxerButton.primary(
-            onPressed: () {
-              onConfirm();
-              pop(true);
-            },
-            label: resolvedConfirmLabel,
-          ),
+        FluxerAutofocus(
+          child: isDanger
+              ? FluxerButton.dangerPrimary(
+                  onPressed: () {
+                    onConfirm();
+                    pop(true);
+                  },
+                  label: resolvedConfirmLabel,
+                )
+              : FluxerButton.primary(
+                  onPressed: () {
+                    onConfirm();
+                    pop(true);
+                  },
+                  label: resolvedConfirmLabel,
+                ),
+        ),
         const SizedBox(height: 8),
         FluxerButton.secondary(onPressed: () => pop(false), label: l10n.cancel),
       ],

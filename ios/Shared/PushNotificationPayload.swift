@@ -10,6 +10,7 @@ enum PushNotificationPayload {
   static let messageReplyCategoryId = "fluxer_message"
   static let groupDmTitleSuffix = " (Group DM)"
   static let messageReplyActionId = "fluxer_reply"
+  static let messageMarkReadActionId = "fluxer_mark_read"
 
   static func canReply(from userInfo: [AnyHashable: Any]) -> Bool {
     if isClearPayload(from: userInfo) || isCallRingPayload(from: userInfo) {
@@ -276,6 +277,25 @@ enum PushNotificationPayload {
         return nil
       }
       return entry.identifier
+    }
+  }
+
+  static func deliveredNotificationIdentifiers(
+    from notifications: [UNNotification],
+    channelId: String,
+    messageIds: Set<String>
+  ) -> [String] {
+    notifications.compactMap { notification in
+      guard notificationMatchesChannel(notification, channelId: channelId),
+        let messageId = resolveMessageIdForDeliveredNotification(
+          notification.request.content,
+          channelId: channelId
+        ),
+        messageIds.contains(messageId)
+      else {
+        return nil
+      }
+      return notification.request.identifier
     }
   }
 

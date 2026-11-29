@@ -1680,7 +1680,7 @@ class FluxerBottomSheetHeader extends StatelessWidget {
                           ? context.textStyles.channelName.copyWith(
                               color: colors.textPrimary,
                               fontSize: 18,
-                              height: 20 / 18,
+                              height: 1.3,
                             )
                           : context.textStyles.channelName.copyWith(
                               color: colors.textPrimary,
@@ -1954,11 +1954,13 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
   final Color? labelColor;
   final bool dense;
   final Widget? labelBadge;
+  final FluxerSelectCallback? onSelect;
 
   const FluxerBottomSheetMenuItem({
     required this.label,
     required this.onTap,
     super.key,
+    this.onSelect,
     this.hint,
     this.leading,
     this.icon,
@@ -1985,7 +1987,7 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
 
     return FluxerTappable(
       enabled: enabled,
-      onTap: onTap,
+      onTap: _activate,
       selected: isSelected,
       toggled: toggled,
       semanticLabel: hint != null ? '$label. $hint' : label,
@@ -2105,6 +2107,15 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
     );
   }
 
+  void _activate() {
+    final FluxerSelectCallback? onSelect = this.onSelect;
+    if (onSelect != null) {
+      onSelect(FluxerKeyModifiers.current());
+      return;
+    }
+    onTap();
+  }
+
   Widget _buildDesktopRow(BuildContext context) {
     final colors = context.colors;
     final Color baseColor =
@@ -2125,6 +2136,7 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
       label: label,
       hint: hint,
       onTap: onTap,
+      onSelect: onSelect,
       isDanger: isDanger,
       enabled: enabled,
       selected: isSelected,
@@ -2145,6 +2157,10 @@ class FluxerBottomSheetSubmenuItem extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final VoidCallback onTap;
+  final WidgetBuilder? submenuBuilder;
+  final FluxerSelectCallback? onTriggerSelect;
+  final bool enabled;
+  final bool isDanger;
 
   const FluxerBottomSheetSubmenuItem({
     required this.label,
@@ -2152,18 +2168,37 @@ class FluxerBottomSheetSubmenuItem extends StatelessWidget {
     this.hint,
     this.icon,
     this.leading,
+    this.submenuBuilder,
+    this.onTriggerSelect,
+    this.enabled = true,
+    this.isDanger = false,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool inMenu = FluxerDesktopSurfaceScope.isMenu(context);
+    final WidgetBuilder? submenuBuilder = this.submenuBuilder;
+    if (inMenu && submenuBuilder != null) {
+      return FluxerDesktopSubmenuRow(
+        label: label,
+        hint: hint,
+        leading: leading,
+        isDanger: isDanger,
+        enabled: enabled,
+        onTriggerSelect: onTriggerSelect,
+        builder: submenuBuilder,
+      );
+    }
     return FluxerBottomSheetMenuItem(
       label: label,
       hint: hint,
       icon: icon,
       leading: leading,
+      enabled: enabled,
+      isDanger: isDanger,
       onTap: onTap,
-      trailing: FluxerDesktopSurfaceScope.isMenu(context)
+      trailing: inMenu
           ? PhosphorIcon(
               PhosphorIconsBold.caretRight,
               size: kFluxerDesktopMenuCaretSize,
@@ -2184,11 +2219,13 @@ class FluxerBottomSheetMenuRadioItem extends StatelessWidget {
     required this.onTap,
     required this.isSelected,
     super.key,
+    this.icon,
     this.hint,
     this.enabled = true,
   });
 
   final String label;
+  final IconData? icon;
   final String? hint;
   final VoidCallback onTap;
   final bool isSelected;
@@ -2205,7 +2242,10 @@ class FluxerBottomSheetMenuRadioItem extends StatelessWidget {
         onTap: onTap,
         enabled: enabled,
         selected: isSelected,
-        trailing: FluxerRadioIndicator(selected: isSelected),
+        leading: icon == null
+            ? null
+            : PhosphorIcon(icon!, size: kFluxerDesktopMenuRadioIconSize),
+        trailing: FluxerDesktopMenuRadio(selected: isSelected),
       );
     }
 
@@ -2235,6 +2275,14 @@ class FluxerBottomSheetMenuRadioItem extends StatelessWidget {
               ),
               child: Row(
                 children: <Widget>[
+                  if (icon != null) ...<Widget>[
+                    PhosphorIcon(
+                      icon!,
+                      size: 20,
+                      color: enabled ? colors.textPrimary : colors.textTertiary,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2300,11 +2348,13 @@ class FluxerBottomSheetCheckboxItem extends StatelessWidget {
   final String label;
   final bool isChecked;
   final VoidCallback onTap;
+  final bool enabled;
 
   const FluxerBottomSheetCheckboxItem({
     required this.label,
     required this.isChecked,
     required this.onTap,
+    this.enabled = true,
     super.key,
   });
 
@@ -2316,6 +2366,7 @@ class FluxerBottomSheetCheckboxItem extends StatelessWidget {
       return FluxerDesktopMenuRow(
         label: label,
         onTap: onTap,
+        enabled: enabled,
         checked: isChecked,
         trailing: FluxerDesktopMenuCheckbox(isChecked: isChecked),
       );
@@ -2323,6 +2374,7 @@ class FluxerBottomSheetCheckboxItem extends StatelessWidget {
 
     return FluxerTappable(
       onTap: onTap,
+      enabled: enabled,
       semanticLabel: label,
       checked: isChecked,
       excludeChildSemantics: true,

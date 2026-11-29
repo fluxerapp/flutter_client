@@ -13,6 +13,7 @@ import 'package:fluxer_markdown/src/renderers/fluxer_markdown_element_tags.dart'
 import 'package:fluxer_markdown/src/utils/ansi_palette.dart';
 import 'package:fluxer_markdown/src/utils/bounded_text.dart';
 import 'package:fluxer_markdown/src/utils/code_block_highlight.dart';
+import 'package:fluxer_markdown/src/utils/concealed_spoiler_selection.dart';
 import 'package:fluxer_markdown/src/utils/first_strong_text_direction.dart';
 import 'package:fluxer_markdown/src/utils/highlight_languages.dart';
 import 'package:fluxer_markdown/src/utils/jumbo_emoji.dart';
@@ -283,7 +284,9 @@ Widget buildFluxerMarkdownProvidedAst({
       !config.spoilersInitiallyRevealed &&
       _containsInlineSpoiler(nodes);
   final Widget body = hostSpoilers
-      ? _FluxerSpoilerRevealHost(config: config, builder: buildBody)
+      ? ConcealedSpoilerSelectionScope(
+          child: _FluxerSpoilerRevealHost(config: config, builder: buildBody),
+        )
       : buildBody(context);
   return wrapFluxerMarkdownSelectable(
     body: body,
@@ -1449,17 +1452,32 @@ class _MarkdownInlineRenderer {
     } finally {
       _linkDepth--;
     }
-    final children = _attachLinkRecognizers(labelSpans, href);
+    final children = _attachLinkRecognizers(
+      labelSpans,
+      href,
+      masked: applyMaskedGuards,
+    );
     return TextSpan(style: linkStyle, children: children);
   }
 
-  List<InlineSpan> _attachLinkRecognizers(List<InlineSpan> spans, String href) {
+  List<InlineSpan> _attachLinkRecognizers(
+    List<InlineSpan> spans,
+    String href, {
+    bool masked = false,
+  }) {
     return spans
-        .map((InlineSpan span) => _attachLinkRecognizerToSpan(span, href))
+        .map(
+          (InlineSpan span) =>
+              _attachLinkRecognizerToSpan(span, href, masked: masked),
+        )
         .toList();
   }
 
-  InlineSpan _attachLinkRecognizerToSpan(InlineSpan span, String href) {
+  InlineSpan _attachLinkRecognizerToSpan(
+    InlineSpan span,
+    String href, {
+    bool masked = false,
+  }) {
     if (span is! TextSpan) {
       return span;
     }
@@ -1469,6 +1487,19 @@ class _MarkdownInlineRenderer {
         unawaited(_handleLinkTap(href));
       }
 
+      final FluxerMaskedLinkHoverHandler? hover = masked
+          ? config.onMaskedLinkHover
+          : null;
+      final BuildContext hoverContext = context;
+      final PointerEnterEventListener? onEnter = hover == null
+          ? null
+          : (PointerEnterEvent event) =>
+                hover(hoverContext, href, event, entered: true);
+      final PointerExitEventListener? onExit = hover == null
+          ? null
+          : (PointerExitEvent event) =>
+                hover(hoverContext, href, event, entered: false);
+
       final FluxerMarkdownLinkRegistry? registry =
           FluxerMarkdownLinkRegistry.maybeOf(context);
       if (registry != null) {
@@ -1476,6 +1507,8 @@ class _MarkdownInlineRenderer {
           text: span.text,
           style: span.style,
           mouseCursor: SystemMouseCursors.click,
+          onEnter: onEnter,
+          onExit: onExit,
           recognizer: registry.obtainRecognizer(href, onTap),
         );
       }
@@ -1483,12 +1516,14 @@ class _MarkdownInlineRenderer {
         text: span.text,
         style: span.style,
         mouseCursor: SystemMouseCursors.click,
+        onEnter: onEnter,
+        onExit: onExit,
         recognizer: FluxerMarkdownLinkRecognizer(href: href)..onTap = onTap,
       );
     }
     return TextSpan(
       style: span.style,
-      children: _attachLinkRecognizers(children, href),
+      children: _attachLinkRecognizers(children, href, masked: masked),
     );
   }
 
@@ -1936,6 +1971,11 @@ class _FluxerSpoilerRevealHostState extends State<_FluxerSpoilerRevealHost>
   ) {
     final FluxerMarkdownLinkRecognizer recognizer =
         FluxerMarkdownLinkRecognizer(href: href)..onTap = onTap;
+    final FluxerLinkTapHandler? onMiddleClick = widget.config.onMiddleClickLink;
+    if (onMiddleClick != null) {
+      recognizer.onTertiaryTapUp = (_) =>
+          unawaited(onMiddleClick(context, href));
+    }
     _recognizers.add(recognizer);
     return recognizer;
   }
@@ -2107,8 +2147,16 @@ InlineSpan _concealSpoilerInlineSpan(
         ),
       );
     }
-    return TextSpan(
-      text: span.text,
+    final String? text = span.text;
+    if (text == null) {
+      return TextSpan(
+        style: _concealedSpoilerTextStyle(span.style, hiddenBackground),
+        mouseCursor: onTap == null ? null : SystemMouseCursors.click,
+        recognizer: onTap == null ? null : obtainTapRecognizer(onTap),
+      );
+    }
+    return ConcealedSpoilerTextSpan(
+      text: text,
       style: _concealedSpoilerTextStyle(span.style, hiddenBackground),
       mouseCursor: onTap == null ? null : SystemMouseCursors.click,
       recognizer: onTap == null ? null : obtainTapRecognizer(onTap),
@@ -2295,7 +2343,12 @@ class _FluxerSpoilerSpanState extends State<_FluxerSpoilerSpan>
         children: [
           IgnorePointer(
             ignoring: !_isRevealed,
-            child: FadeTransition(opacity: _opacity, child: widget.child),
+            child: FadeTransition(
+              opacity: _opacity,
+              child: _isRevealed
+                  ? widget.child
+                  : SelectionContainer.disabled(child: widget.child),
+            ),
           ),
           if (!_isRevealed)
             Positioned.fill(child: ColoredBox(color: hiddenBackground)),

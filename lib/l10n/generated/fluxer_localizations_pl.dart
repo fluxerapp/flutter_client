@@ -9,9 +9,6 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   FluxerLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
-  String get reconnectingTitle => 'Coś się zepsuło!';
-
-  @override
   String get chatJumpToPresent => 'Przejdź do najnowszych';
 
   @override
@@ -87,6 +84,31 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   @override
   String get reconnectingBody =>
       'Coś jest nie tak z instancją.\nZaraz powinno być naprawione!';
+
+  @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
 
   @override
   String get gatewayReconnectingToast => 'Ponowne łączenie…';
@@ -6411,6 +6433,23 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   }
 
   @override
+  String voiceParticipantOptionsFor(String name) {
+    return 'Participant options for $name';
+  }
+
+  @override
+  String get voiceParticipantCollapseDevices => 'Collapse devices';
+
+  @override
+  String get voiceFocusShowMembers => 'Show members';
+
+  @override
+  String get voiceFocusHideMembers => 'Hide members';
+
+  @override
+  String get voiceFocusResizeMembersRow => 'Resize members row';
+
+  @override
   String get voicePipReturnToCallLabel => 'Return to call';
 
   @override
@@ -6713,6 +6752,102 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get voiceScreenShareExitFullscreenTooltip => 'Wyjdź z pełnego ekranu';
+
+  @override
+  String get voiceScreenSharePickerTitle => 'Choose something to share';
+
+  @override
+  String get voiceScreenSharePickerChangeTitle => 'Change stream source';
+
+  @override
+  String get voiceScreenSharePickerApplicationsTab => 'Applications';
+
+  @override
+  String get voiceScreenSharePickerEntireScreenTab => 'Entire screen';
+
+  @override
+  String get voiceScreenSharePickerShareAction => 'Share screen';
+
+  @override
+  String get voiceScreenSharePickerWindowFallback => 'App window';
+
+  @override
+  String get voiceScreenSharePickerDisplayFallback => 'Display';
+
+  @override
+  String get voiceScreenSharePickerNoWindowsTitle =>
+      'No application windows found';
+
+  @override
+  String get voiceScreenSharePickerNoWindowsBody =>
+      'Open an application window, then try again.';
+
+  @override
+  String get voiceScreenSharePickerNoDisplaysTitle => 'No displays found';
+
+  @override
+  String get voiceScreenSharePickerNoDisplaysBody =>
+      'Connect a display, then try again.';
+
+  @override
+  String get voiceScreenSharePickerLoadFailed =>
+      'Failed to load shareable sources.';
+
+  @override
+  String get voiceScreenSharePickerStreamSettings => 'Stream settings';
+
+  @override
+  String get voiceScreenSharePickerSmootherVideo => 'Smoother video';
+
+  @override
+  String get voiceScreenSharePickerClearerText => 'Clearer text';
+
+  @override
+  String get voiceScreenShareAudioEntireSystem => 'Entire system';
+
+  @override
+  String get voiceScreenShareAudioNone => 'No audio';
+
+  @override
+  String get voiceScreenSharePickerCheckingPermission =>
+      'Checking screen recording permission...';
+
+  @override
+  String get voiceScreenSharePickerPermissionRequired =>
+      'Screen recording permission required';
+
+  @override
+  String voiceScreenSharePickerPermissionBody(String productName) {
+    return 'Open System Settings → Privacy & Security → Screen Recording, then allow $productName.';
+  }
+
+  @override
+  String get voiceScreenSharePickerPermissionWaiting =>
+      'Still waiting for screen recording access';
+
+  @override
+  String voiceScreenSharePickerPermissionRelaunchBody(String productName) {
+    return 'Allow $productName under Screen Recording in System Settings. If it is already allowed, relaunch $productName so macOS applies it.';
+  }
+
+  @override
+  String get voiceScreenShareHidePreviewThumbnail => 'Hide preview thumbnail';
+
+  @override
+  String get voiceScreenShareChangeStream => 'Change stream';
+
+  @override
+  String get voiceScreenShareStreamQuality => 'Stream quality';
+
+  @override
+  String get voiceScreenShareResolution => 'Resolution';
+
+  @override
+  String get voiceScreenShareEndTooltip => 'End screen share';
+
+  @override
+  String get voiceScreenShareConfigureTooltip =>
+      'Configure or end screen share';
 
   @override
   String voiceVideoZoomLevel(String scale) {
@@ -7475,6 +7610,9 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get chatMessageAddReaction => 'Dodaj reakcję';
 
   @override
+  String get chatMessageOtherReaction => 'Other reaction…';
+
+  @override
   String get doubleTapReactionHint => 'Dwukrotnie stuknij wiadomość, aby';
 
   @override
@@ -7561,6 +7699,9 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get notificationReplyFailed => 'Nie udało się wysłać odpowiedzi';
+
+  @override
+  String get notificationMarkReadFailed => 'Couldn\'t mark as read';
 
   @override
   String get notificationChannelMessages => 'Wiadomości';
@@ -10705,6 +10846,9 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Kontroluj monity potwierdzenia podczas rozmów głosowych i wideo.';
 
   @override
+  String get audioAndVideoInputAndOutputTitle => 'Input and output';
+
+  @override
   String get audioAndVideoInputDeviceLabel => 'Urządzenie wejściowe';
 
   @override
@@ -10754,12 +10898,6 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get audioAndVideoNoiseSuppressionSectionTitle => 'Tłumienie szumów';
 
   @override
-  String get audioAndVideoNoiseSuppressionEnhancedLabel => 'Ulepszone';
-
-  @override
-  String get audioAndVideoNoiseSuppressionStandardLabel => 'Standardowy';
-
-  @override
   String get audioAndVideoNoiseSuppressionNoneLabel => 'Brak';
 
   @override
@@ -10770,8 +10908,66 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Automatyczna regulacja wzmocnienia';
 
   @override
-  String get audioAndVideoAutomaticGainControlDescription =>
-      'Wyrównuje głośność mikrofonu. Wyłączone, gdy włączone jest wzmocnione tłumienie.';
+  String get audioAndVideoAutoGainControlDescription =>
+      'Evens out your mic volume so you are not too quiet.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
+
+  @override
+  String get audioAndVideoNoiseSuppressionNoneDescription =>
+      'Keeps all background noise.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionStandardDescription =>
+      'Reduces steady sounds like fans.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionGateDescription =>
+      'Mutes your mic while you\'re quiet. Doesn\'t remove noise while you talk.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
+      'Recommended. Removes noise like typing and fans while you talk.';
+
+  @override
+  String audioAndVideoNoiseSuppressionFallback(
+    String requested,
+    String effective,
+  ) {
+    return '$requested could not start. Using $effective instead.';
+  }
+
+  @override
+  String get audioAndVideoEchoCancellationDescription =>
+      'Stops your speakers from looping back into your mic.';
+
+  @override
+  String get voiceAudioProcessingDirectInput =>
+      'Audio processing (direct input, raw)';
+
+  @override
+  String get voiceAudioProcessingFocusedVoice =>
+      'Audio processing (focused voice)';
+
+  @override
+  String get voiceAudioProcessingCustomEnhanced =>
+      'Audio processing (custom, enhanced)';
+
+  @override
+  String get voiceAudioProcessingCustom => 'Audio processing (custom)';
+
+  @override
+  String get voiceAudioProcessingCustomNoSuppression =>
+      'Audio processing (custom, no suppression)';
+
+  @override
+  String audioAndVideoExternalProcessorWarning(String processor) {
+    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+  }
+
+  @override
+  String get audioAndVideoSwitchToDirectInput => 'Switch to direct input';
 
   @override
   String get audioAndVideoMicTestSectionTitle => 'Test mikrofonu';
@@ -10817,8 +11013,122 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get audioAndVideoFrameRate60Label => '60 kl./s';
 
   @override
-  String get audioAndVideoInstanceVideoQualityLimit =>
-      'Ta instancja pozwala obecnie na udostępnianie ekranu w rozdzielczości do 720p przy 30 FPS.';
+  String get audioAndVideoFrameRate120Label => '120 FPS';
+
+  @override
+  String get audioAndVideoQuality1440pLabel => '1440p';
+
+  @override
+  String get audioAndVideoQualitySourceLabel => 'Source';
+
+  @override
+  String get audioAndVideoStreamingModeSectionTitle => 'Streaming mode';
+
+  @override
+  String get audioAndVideoStreamingModeGaming => 'Gaming';
+
+  @override
+  String get audioAndVideoStreamingModeScreenShare => 'Screen share';
+
+  @override
+  String get audioAndVideoStreamingModeCustom => 'Custom';
+
+  @override
+  String audioAndVideoStreamingModeGamingDescription(
+    int frameRate,
+    String resolution,
+  ) {
+    return 'Smooth $frameRate FPS at up to $resolution';
+  }
+
+  @override
+  String audioAndVideoStreamingModeScreenShareDescription(
+    String resolution,
+    int frameRate,
+  ) {
+    return 'Sharp text at up to $resolution, $frameRate FPS';
+  }
+
+  @override
+  String get audioAndVideoStreamingModeCustomDescription =>
+      'Dial in your own numbers';
+
+  @override
+  String audioAndVideoScreenSharePresetOwned(String preset) {
+    return 'Set by the $preset preset. Picking a value here switches to Custom.';
+  }
+
+  @override
+  String audioAndVideoScreenShareSavedNeedsPremium(
+    String savedResolution,
+    int savedFrameRate,
+    String premiumProductName,
+    String resolution,
+    int frameRate,
+  ) {
+    return 'Your saved $savedResolution at $savedFrameRate FPS needs $premiumProductName, so shares use $resolution at $frameRate FPS.';
+  }
+
+  @override
+  String get audioAndVideoScreenShareGroupTitle => 'Screen share';
+
+  @override
+  String audioAndVideoScreenShareUpsellTitle(String premiumProductName) {
+    return 'Unlock HD screen share with $premiumProductName';
+  }
+
+  @override
+  String get audioAndVideoScreenShareUpsellDescription =>
+      'Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.';
+
+  @override
+  String get audioAndVideoScreenShareUpsellDescriptionMobile =>
+      'Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.';
+
+  @override
+  String audioAndVideoGetPremium(String premiumProductName) {
+    return 'Get $premiumProductName';
+  }
+
+  @override
+  String get audioAndVideoAdvancedVideoSettingsLabel =>
+      'Advanced video settings';
+
+  @override
+  String get audioAndVideoOpenAdvancedMediaSettings =>
+      'Open advanced media settings';
+
+  @override
+  String audioAndVideoHighFrameRateRequiresPremium(String premiumProductName) {
+    return 'Frame rates above 30 FPS require $premiumProductName';
+  }
+
+  @override
+  String audioAndVideoInstanceScreenShareLimit(
+    String resolution,
+    int frameRate,
+  ) {
+    return 'This instance currently allows screen sharing up to $resolution at $frameRate FPS.';
+  }
+
+  @override
+  String get audioAndVideoIosScreenShareLimit =>
+      'Screen sharing on iOS is limited to 1080p.';
+
+  @override
+  String get audioAndVideoScreenShareBitrateLabel => 'Bitrate';
+
+  @override
+  String get audioAndVideoScreenShareBitrateDescription =>
+      'With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.';
+
+  @override
+  String get audioAndVideoScreenShareBitrateAutomatic => 'Automatic';
+
+  @override
+  String audioAndVideoScreenShareBitrateMbps(String bitrate) {
+    return '$bitrate Mbps';
+  }
 
   @override
   String get audioAndVideoSkipHideOwnCameraConfirmLabel =>
@@ -11115,6 +11425,16 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryGatewayLabel => 'Brama';
+
+  @override
+  String get notificationsPushDeliveryBackgroundLabel => 'Background delivery';
+
+  @override
+  String get notificationsPushDeliveryBackgroundRestricted => 'Restricted';
+
+  @override
+  String get notificationsPushDeliveryBackgroundAllowAccessibility =>
+      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Przekaźnik Fluxer Push';
@@ -12159,6 +12479,12 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get uiReset => 'Resetuj';
 
   @override
+  String get uiUnsavedChangesCareful => 'Careful — you have unsaved changes';
+
+  @override
+  String get uiSaveChanges => 'Save changes';
+
+  @override
   String get uiOpenColorPicker => 'Otwórz próbnik kolorów';
 
   @override
@@ -12306,6 +12632,16 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get discoveryFilterByLanguage => 'Filtruj według języka';
 
   @override
+  String discoveryFilteringByLanguage(String language) {
+    return 'Filtering by $language';
+  }
+
+  @override
+  String discoverySearchResultsFor(String query) {
+    return 'Search results for “$query”';
+  }
+
+  @override
   String get discoveryAllLanguages => 'Wszystkie języki';
 
   @override
@@ -12343,6 +12679,17 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get discoveryJoinCommunity => 'Dołącz do społeczności';
+
+  @override
+  String get discoveryOpenCommunity => 'Open community';
+
+  @override
+  String get discoveryPublicCommunity => 'Public community';
+
+  @override
+  String discoveryPreviewCommunity(String communityName) {
+    return 'Preview $communityName';
+  }
 
   @override
   String get discoveryJoined => 'Dołączono';
@@ -12749,6 +13096,10 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String guildNavbarInviteRecipientsChannel(String channelName) {
     return 'Odbiorcy zostaną przekierowani do #$channelName';
   }
+
+  @override
+  String get guildNavbarInvitesPausedWarning =>
+      'Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.';
 
   @override
   String get guildNavbarSearchFriends => 'Szukaj znajomych';
@@ -13507,6 +13858,27 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   @override
   String get permissionSendMessagesInThreadsDescription =>
       'Wysyłaj wiadomości w wątkach i postach na forum.';
+
+  @override
+  String get permissionCreatePosts => 'Create posts';
+
+  @override
+  String get permissionCreatePostsDescription =>
+      'Allows members to create posts in this channel.';
+
+  @override
+  String get permissionSendMessagesInPosts => 'Send messages in posts';
+
+  @override
+  String get permissionSendMessagesInPostsDescription =>
+      'Allows members to send messages in posts.';
+
+  @override
+  String get permissionManagePosts => 'Manage posts';
+
+  @override
+  String get permissionManagePostsDescription =>
+      'Allows members to rename, close, lock, pin and delete posts, and to edit their tags.';
 
   @override
   String get threadErrorArchived => 'Ten wątek jest zarchiwizowany.';
@@ -17623,6 +17995,63 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   }
 
   @override
+  String get desktopDownloadsView => 'View downloads';
+
+  @override
+  String desktopDownloadsViewActive(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString downloads in progress',
+      one: '$countString download in progress',
+    );
+    return 'View downloads. $_temp0';
+  }
+
+  @override
+  String get desktopDownloadsTitle => 'Downloads';
+
+  @override
+  String get desktopDownloadsClear => 'Clear list';
+
+  @override
+  String get desktopDownloadsShowInFolder => 'Show in folder';
+
+  @override
+  String get desktopDownloadsCancel => 'Cancel download';
+
+  @override
+  String get desktopDownloadsRemove => 'Remove from list';
+
+  @override
+  String get desktopDownloadsCompleted => 'Completed';
+
+  @override
+  String get desktopDownloadsCancelled =>
+      'Cancelled. The partial file was deleted.';
+
+  @override
+  String get desktopDownloadsFileMissing => 'The file was moved or deleted.';
+
+  @override
+  String get desktopDownloadsFailed => 'Failed';
+
+  @override
+  String get desktopDownloadsStarting => 'Starting';
+
+  @override
+  String desktopDownloadsProgress(String progress, String total) {
+    return '$progress of $total';
+  }
+
+  @override
+  String get desktopDownloadCompleteToast => 'Download complete';
+
+  @override
   String desktopTrayShow(String productName) {
     return 'Show $productName';
   }
@@ -17714,4 +18143,1593 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get desktopSettingsCloseToMenuBar => 'Close to menu bar';
+
+  @override
+  String get desktopSettingsLaunchAtLogin => 'Launch at login';
+
+  @override
+  String get desktopSettingsStartMinimized => 'Start minimized';
+
+  @override
+  String get desktopSettingsStartMinimizedTrayDescription =>
+      'When launched at login, start in the system tray instead of opening the window';
+
+  @override
+  String get desktopSettingsStartMinimizedMenuBarDescription =>
+      'When launched at login, start in the menu bar instead of opening the window';
+
+  @override
+  String get desktopSettingsRememberWindowState =>
+      'Remember window size and position';
+
+  @override
+  String get desktopSettingsColoredTrayIcon => 'Use colored tray icon';
+
+  @override
+  String get desktopSettingsColoredTrayIconDescription =>
+      'Show the full-color icon instead of a monochrome one that matches your taskbar.';
+
+  @override
+  String get desktopSettingsUnreadLauncherBadge =>
+      'Badge the app icon for unread messages';
+
+  @override
+  String get desktopSettingsUnreadLauncherBadgeDescription =>
+      'Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.';
+
+  @override
+  String get desktopSettingsDarkTaskbarBadge => 'Use dark taskbar badge';
+
+  @override
+  String get desktopSettingsDarkTaskbarBadgeDescription =>
+      'Draw the unread badge on the taskbar button in dark gray instead of red.';
+
+  @override
+  String get desktopSettingsUseNativeTitleBar => 'Use native title bar';
+
+  @override
+  String get desktopSettingsRestartRequiredDescription =>
+      'Takes effect after you restart the app.';
+
+  @override
+  String get desktopSettingsTrayIconColorTitle => 'Tray icon color';
+
+  @override
+  String get desktopSettingsTrayIconColorColoredNotice =>
+      'Turn off the colored tray icon to choose a color here.';
+
+  @override
+  String get desktopSettingsTrayIconColorAuto => 'Match the taskbar';
+
+  @override
+  String get desktopSettingsTrayIconColorAutoDescription =>
+      'Pick white or black from the color of your taskbar or panel.';
+
+  @override
+  String get desktopSettingsTrayIconColorWhite => 'White';
+
+  @override
+  String get desktopSettingsTrayIconColorBlack => 'Black';
+
+  @override
+  String get desktopBadgeUnreadMessagesNoCount => 'Unread messages';
+
+  @override
+  String get notificationsUnreadMessageBadgeLabel =>
+      'Enable unread message badge';
+
+  @override
+  String get keybindActionPushToTalk => 'Push to talk';
+
+  @override
+  String get keybindActionPushToMute => 'Push to mute';
+
+  @override
+  String get keybindActionToggleVoiceActivity =>
+      'Toggle voice activity / push-to-talk';
+
+  @override
+  String get keybindRecorderSemanticLabel => 'Record keybind';
+
+  @override
+  String get keybindRecorderRecording =>
+      'Press a key combination or mouse button…';
+
+  @override
+  String get keybindRecorderUnassigned => 'Not assigned';
+
+  @override
+  String get keybindMouseButtonLeft => 'Left mouse button';
+
+  @override
+  String get keybindMouseButtonMiddle => 'Middle mouse button';
+
+  @override
+  String get keybindMouseButtonRight => 'Right mouse button';
+
+  @override
+  String get keybindMouseButtonBack => 'Mouse back button';
+
+  @override
+  String get keybindMouseButtonForward => 'Mouse forward button';
+
+  @override
+  String keybindMouseButtonNumber(int button) {
+    return 'Mouse button $button';
+  }
+
+  @override
+  String get keybindsCustomSectionTitle => 'Custom keybinds';
+
+  @override
+  String get keybindsCustomSectionDescription =>
+      'Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.';
+
+  @override
+  String get keybindsAddKeybind => 'Add keybind';
+
+  @override
+  String get keybindsRemoveKeybind => 'Remove keybind';
+
+  @override
+  String get keybindsChooseAction => 'Choose an action';
+
+  @override
+  String get keybindsDisableBuiltinLabel => 'Disable built-in shortcuts';
+
+  @override
+  String get keybindsDisableBuiltinDescription =>
+      'Only your custom keybinds will work.';
+
+  @override
+  String get keybindsSyncAcrossDevicesLabel => 'Sync keybinds across devices';
+
+  @override
+  String get keybindsSyncAcrossDevicesDescription =>
+      'Use the same custom keybinds and push-to-talk settings on every device signed in to this account.';
+
+  @override
+  String get audioAndVideoInputModeTitle => 'Input mode';
+
+  @override
+  String get audioAndVideoPushToTalkLabel => 'Push-to-talk';
+
+  @override
+  String get audioAndVideoPushToTalkDescription =>
+      'Your microphone only transmits while you hold the push-to-talk key and the app is focused.';
+
+  @override
+  String get audioAndVideoPushToTalkKeybindLabel => 'Push-to-talk keybind';
+
+  @override
+  String get audioAndVideoReleaseDelayLabel => 'Release delay';
+
+  @override
+  String get audioAndVideoReleaseDelayDescription =>
+      'How long your microphone stays on after you let go of the key.';
+
+  @override
+  String audioAndVideoReleaseDelayMilliseconds(int milliseconds) {
+    return '$milliseconds ms';
+  }
+
+  @override
+  String audioAndVideoReleaseDelaySeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get audioAndVideoAutoActivityThresholdLabel =>
+      'Auto-set activity threshold';
+
+  @override
+  String get audioAndVideoAutoActivityThresholdDescription =>
+      'Turn off to choose how loud you need to be before your microphone transmits.';
+
+  @override
+  String get audioAndVideoActivityThresholdLabel => 'Activity threshold';
+
+  @override
+  String get audioAndVideoActivityThresholdDescription =>
+      'Your microphone transmits when your input is above this level. Use the mic test to check your levels.';
+
+  @override
+  String get audioAndVideoShowConnectionIdsLabel => 'Show connection IDs';
+
+  @override
+  String get audioAndVideoShowConnectionIdsDescription =>
+      'Show the connection ID in the voice connection panel, useful when reporting call problems.';
+
+  @override
+  String get advancedSettingDisableScreenSharePipLabel =>
+      'Disable picture-in-picture popout for screen shares';
+
+  @override
+  String get advancedSettingScreenShareAv1OptInLabel =>
+      'Allow AV1 screen sharing';
+
+  @override
+  String get advancedSettingScreenShareHevcOptInLabel =>
+      'Allow H.265 (HEVC) screen sharing';
+
+  @override
+  String get advancedSettingScreenShareOptInDescription =>
+      'Off by default because it may cause compatibility issues for viewers.';
+
+  @override
+  String get entranceSoundSectionTitle => 'Entrance sound';
+
+  @override
+  String get entranceSoundSectionDescription =>
+      'Play a short sound for everyone when you join a voice channel.';
+
+  @override
+  String get entranceSoundUnavailable =>
+      'Custom entrance sounds aren\'t available on your account.';
+
+  @override
+  String get entranceSoundLoadFailed => 'Couldn\'t load your entrance sounds.';
+
+  @override
+  String get entranceSoundUploadFailed =>
+      'Couldn\'t upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.';
+
+  @override
+  String get entranceSoundUpdateFailed =>
+      'Couldn\'t update your entrance sound.';
+
+  @override
+  String get entranceSoundTooLarge => 'That file is larger than 1 MB.';
+
+  @override
+  String get entranceSoundAppliesTo => 'Applies to';
+
+  @override
+  String get entranceSoundScopeGlobal => 'All communities and DMs';
+
+  @override
+  String get entranceSoundScopeGlobalDescription =>
+      'Used by default unless a community or DM sound overrides it.';
+
+  @override
+  String get entranceSoundScopeGuilds => 'All communities';
+
+  @override
+  String get entranceSoundScopeGuildsDescription =>
+      'Used in communities that do not have their own sound.';
+
+  @override
+  String get entranceSoundScopeDms => 'Direct messages';
+
+  @override
+  String get entranceSoundScopeDmsDescription =>
+      'Used for all direct-message calls.';
+
+  @override
+  String get entranceSoundScopeGuildDescription =>
+      'Used only in this community.';
+
+  @override
+  String get entranceSoundNone => 'No sound';
+
+  @override
+  String entranceSoundDuration(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get entranceSoundPreview => 'Play sound';
+
+  @override
+  String get entranceSoundDelete => 'Delete from library';
+
+  @override
+  String get entranceSoundUpload => 'Upload new';
+
+  @override
+  String entranceSoundLibraryCount(int count, int max) {
+    return 'Library: $count of $max';
+  }
+
+  @override
+  String get streamerModeSectionTitle => 'Streamer mode';
+
+  @override
+  String get streamerModeSectionDescription =>
+      'Hide personal details and quiet the app while you stream or share your screen.';
+
+  @override
+  String get streamerModeEnableLabel => 'Enable streamer mode';
+
+  @override
+  String get streamerModeAutoEnableLabel =>
+      'Automatically enable streamer mode';
+
+  @override
+  String get streamerModeAutoEnableDescription =>
+      'Turns on when OBS or XSplit is running.';
+
+  @override
+  String get streamerModeHidePersonalLabel => 'Hide personal information';
+
+  @override
+  String get streamerModeHidePersonalDescription =>
+      'Hides your email, profile connections and notes.';
+
+  @override
+  String get streamerModeHideInviteLinksLabel => 'Hide invite links';
+
+  @override
+  String get streamerModeHideInviteLinksDescription =>
+      'Invite links are hidden but can still be copied.';
+
+  @override
+  String get streamerModeDisableSoundsLabel => 'Disable all sound effects';
+
+  @override
+  String get streamerModeDisableNotificationsLabel => 'Disable notifications';
+
+  @override
+  String get streamerModeNagbarMessage =>
+      'Streamer mode is on. Personal details are hidden.';
+
+  @override
+  String get streamerModeNagbarDisable => 'Turn off';
+
+  @override
+  String get languageAndTimeRegionalFormatTitle => 'Regional format';
+
+  @override
+  String get languageAndTimeRegionalFormatDescription =>
+      'Dates, times and numbers follow this format. Prices stay in the currency of your billing country.';
+
+  @override
+  String get languageAndTimeRegionalFormatSearch => 'Search formats…';
+
+  @override
+  String get languageAndTimeRegionalFormatSameAsLanguage => 'Same as language';
+
+  @override
+  String get languageAndTimeRegionalFormatSystem => 'System format';
+
+  @override
+  String get languageAndTimeDateFormatTitle => 'Date format';
+
+  @override
+  String get languageAndTimeDateFormatAuto => 'Auto';
+
+  @override
+  String get languageAndTimeDateFormatIso => 'ISO 8601';
+
+  @override
+  String get languageAndTimeDateFormatDayFirst => 'Day first';
+
+  @override
+  String get languageAndTimeDateFormatMonthFirst => 'Month first';
+
+  @override
+  String get languageAndTimeFormatSyncFailed =>
+      'Couldn\'t save your format. Try again.';
+
+  @override
+  String get advancedSettingSequentialFileSendLabel =>
+      'Send file messages in order';
+
+  @override
+  String get advancedSettingSequentialFileSendDescription =>
+      'Wait for earlier uploads to finish so messages with files arrive in the order you sent them.';
+
+  @override
+  String get advancedSettingKeepAttachmentsOnEmptyEditLabel =>
+      'Keep attachments when clearing an edit';
+
+  @override
+  String get advancedSettingKeepAttachmentsOnEmptyEditDescription =>
+      'Saving an edit with no text keeps the attachments instead of doing nothing.';
+
+  @override
+  String get advancedSettingDoubleClickActionsLabel =>
+      'Double-click a message to edit or reply';
+
+  @override
+  String get advancedSettingDoubleClickActionsDescription =>
+      'Double-click your own message to edit it, or someone else\'s to reply.';
+
+  @override
+  String get messagesMediaConvertEmoticonsLabel => 'Convert emoticons to emoji';
+
+  @override
+  String get messagesMediaConvertEmoticonsDescription =>
+      'Turns text like :) into 🙂 when you send a message.';
+
+  @override
+  String get languageAndTimeSpellcheckTitle => 'Spellcheck';
+
+  @override
+  String get languageAndTimeSpellcheckLabel => 'Enable spellcheck';
+
+  @override
+  String get languageAndTimeSpellcheckDescription =>
+      'Underline misspelled words while you type messages.';
+
+  @override
+  String get securityPasskeyTwoFactorLabel =>
+      'Require a passkey as your second factor';
+
+  @override
+  String get securityPasskeyTwoFactorDescription =>
+      'Ask for a passkey after your password when you sign in.';
+
+  @override
+  String get securityPasskeyTwoFactorFailed =>
+      'Couldn\'t update passkey two-factor authentication.';
+
+  @override
+  String get advancedSettingShowHelpButtonLabel => 'Show help center button';
+
+  @override
+  String get advancedSettingShowHelpButtonDescription =>
+      'Show the question mark button at the bottom of the community list.';
+
+  @override
+  String get advancedSettingsCategoryExperimental => 'Experimental';
+
+  @override
+  String get advancedSettingHideBlockedMessagesLabel =>
+      'Hide messages from blocked users';
+
+  @override
+  String get advancedSettingHideBlockedMessagesDescription =>
+      'Blocked messages are removed from the chat instead of showing a collapsed row.';
+
+  @override
+  String get accessibilityAnimateGifPickerLabel =>
+      'Play GIFs in the GIF picker';
+
+  @override
+  String get guildVanityUrlTitle => 'Vanity URL';
+
+  @override
+  String get guildVanityUrlDescription =>
+      'Give your community a custom invite link. Leave it empty to remove it.';
+
+  @override
+  String get guildVanityUrlHint => 'your-community';
+
+  @override
+  String get guildVanityUrlSave => 'Save';
+
+  @override
+  String guildVanityUrlUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uses',
+      one: '1 use',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guildVanityUrlSaved => 'Vanity URL saved.';
+
+  @override
+  String get guildVanityUrlRemoved => 'Your vanity URL has been removed.';
+
+  @override
+  String get guildVanityUrlSaveFailed =>
+      'Couldn\'t save the vanity URL. It may already be taken.';
+
+  @override
+  String get guildVanityUrlLoadFailed =>
+      'Failed to load vanity URL. Try again.';
+
+  @override
+  String get guildVanityUrlTooShort =>
+      'Vanity URL must be at least 2 characters long.';
+
+  @override
+  String get guildVanityUrlTooLong =>
+      'Vanity URL must be no more than 32 characters long.';
+
+  @override
+  String get guildVanityUrlInvalidCharacters =>
+      'Vanity URL can only contain letters, numbers and hyphens between them.';
+
+  @override
+  String get operatorPassWallTitle => 'Operators\' wall';
+
+  @override
+  String get operatorPassWallShowMeLabel => 'Show me on the wall';
+
+  @override
+  String get operatorPassWallSendChangesLabel =>
+      'Send profile changes to the wall';
+
+  @override
+  String get operatorPassWallReleaseListLabel =>
+      'Add my name to the yearly Operators list';
+
+  @override
+  String get operatorPassWallReleaseListDescription =>
+      'Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can\'t be recalled.';
+
+  @override
+  String get operatorPassLabsTitle => 'Fluxer Labs';
+
+  @override
+  String get operatorPassLabsDescription =>
+      'Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.';
+
+  @override
+  String get operatorPassShowOperatorsLabel => 'Show #operators';
+
+  @override
+  String get operatorPassShowOperatorsDescription =>
+      'Turning this off takes away your access to #operators until you turn it on again.';
+
+  @override
+  String get operatorPassGreetingLabel => 'Welcome me in #operators';
+
+  @override
+  String get operatorPassGreetingDescription =>
+      'We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.';
+
+  @override
+  String get operatorPassUpdateFailed =>
+      'Couldn\'t update your Operator Pass settings.';
+
+  @override
+  String get macPermissionMicrophone => 'Microphone';
+
+  @override
+  String get macPermissionCamera => 'Camera';
+
+  @override
+  String get macPermissionScreenRecording => 'Screen Recording';
+
+  @override
+  String get macPermissionInputMonitoring => 'Input Monitoring';
+
+  @override
+  String get macPermissionMicrophonePurpose => 'Lets people hear you in calls.';
+
+  @override
+  String get macPermissionCameraPurpose => 'Lets people see you on video.';
+
+  @override
+  String get macPermissionScreenRecordingPurpose =>
+      'Lets you share your screen or a window.';
+
+  @override
+  String get macPermissionInputMonitoringPurpose =>
+      'Lets push-to-talk and keybinds work in other apps.';
+
+  @override
+  String get macPermissionAllow => 'Allow';
+
+  @override
+  String get macPermissionOpenSystemSettings => 'Open System Settings';
+
+  @override
+  String macPermissionQuitPromptAdvice(String productName) {
+    return 'If macOS asks to quit and reopen $productName, choose Later.';
+  }
+
+  @override
+  String get macPermissionAllowed => 'Allowed';
+
+  @override
+  String get macPermissionNotAllowed => 'Not allowed';
+
+  @override
+  String get macPermissionNotNow => 'Not now';
+
+  @override
+  String get macPermissionRelaunchToApply => 'Relaunch to apply';
+
+  @override
+  String macPermissionProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get macPermissionsSettingsTitle => 'macOS permissions';
+
+  @override
+  String macPermissionsSettingsDescription(String productName) {
+    return 'Review the permissions $productName uses for voice, video, screen sharing, and keybinds.';
+  }
+
+  @override
+  String audioAndVideoEnablePlatformPermission(String permissionName) {
+    return 'Enable $permissionName permission';
+  }
+
+  @override
+  String audioAndVideoPushToTalkPermissionLimited(
+    String productName,
+    String permissionName,
+  ) {
+    return 'Push-to-talk only works while $productName is focused until $permissionName is enabled.';
+  }
+
+  @override
+  String get audioAndVideoPushToTalkGlobalDescription =>
+      'Your microphone only transmits while you hold the push-to-talk key.';
+
+  @override
+  String get mediaPermissionBlockedMicrophoneTitle =>
+      'Microphone permission required';
+
+  @override
+  String get mediaPermissionBlockedCameraTitle => 'Camera permission required';
+
+  @override
+  String get mediaPermissionBlockedScreenTitle =>
+      'Screen recording permission required';
+
+  @override
+  String mediaPermissionBlockedMicrophoneBody(String productName) {
+    return '$productName needs access to your microphone. Allow microphone access in your operating system privacy settings and restart the app.';
+  }
+
+  @override
+  String mediaPermissionBlockedCameraBody(String productName) {
+    return '$productName needs access to your camera. Allow camera access in your operating system privacy settings and restart the app.';
+  }
+
+  @override
+  String mediaPermissionBlockedScreenBody(String productName) {
+    return '$productName needs screen recording access. Allow screen recording in your operating system privacy settings and restart the app.';
+  }
+
+  @override
+  String get messageAuthorMenuMention => 'Mention';
+
+  @override
+  String get messageAuthorMenuCopyWebhookId => 'Copy webhook ID';
+
+  @override
+  String reactionTooltipReactedBy(String emojiName, String reactors) {
+    return '$emojiName reacted by $reactors';
+  }
+
+  @override
+  String reactionTooltipOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reactionTooltipListPair(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String reactionTooltipListMany(String items, String last) {
+    return '$items, and $last';
+  }
+
+  @override
+  String get reactionTooltipViewAll => 'Click to view all reactions';
+
+  @override
+  String get emojiMenuFavorite => 'Favorite emoji';
+
+  @override
+  String get emojiMenuUnfavorite => 'Unfavorite emoji';
+
+  @override
+  String get emojiMenuCopyUrl => 'Copy emoji URL';
+
+  @override
+  String get emojiMenuOpenInBrowser => 'Open emoji in browser';
+
+  @override
+  String get emojiMenuCopyId => 'Copy emoji ID';
+
+  @override
+  String get stickerMenuFavorite => 'Favorite sticker';
+
+  @override
+  String get stickerMenuUnfavorite => 'Unfavorite sticker';
+
+  @override
+  String get stickerMenuCopyId => 'Copy sticker ID';
+
+  @override
+  String get stickerMenuCopyUrl => 'Copy sticker URL';
+
+  @override
+  String get stickerMenuOpenInBrowser => 'Open sticker in browser';
+
+  @override
+  String get emojiMenuCloneTo => 'Clone emoji to…';
+
+  @override
+  String get stickerMenuCloneTo => 'Clone sticker to…';
+
+  @override
+  String get expressionMenuEmojiSlotsFull => 'Emoji slots full';
+
+  @override
+  String get expressionMenuStickerSlotsFull => 'Sticker slots full';
+
+  @override
+  String emojiClonedToast(String sourceName, String targetName) {
+    return 'Cloned :$sourceName: to $targetName';
+  }
+
+  @override
+  String stickerClonedToast(String stickerName, String targetName) {
+    return 'Cloned sticker $stickerName to $targetName';
+  }
+
+  @override
+  String get gifPickerImportFavorites => 'Import GIFs';
+
+  @override
+  String get gifPickerExportFavorites => 'Export GIF URLs';
+
+  @override
+  String get gifExportFailed => 'Couldn\'t export GIF URLs';
+
+  @override
+  String get gifImportTitle => 'Import favorite GIFs';
+
+  @override
+  String get gifImportUrlsLabel => 'GIF URLs';
+
+  @override
+  String get gifImportInstructions => 'Paste GIF URLs below, one per line.';
+
+  @override
+  String get gifImportLimitReached => 'You\'re at the favorite GIF limit.';
+
+  @override
+  String get gifImportStart => 'Import';
+
+  @override
+  String get gifImportCancel => 'Cancel import';
+
+  @override
+  String get gifImportClose => 'Close';
+
+  @override
+  String get gifImportDone => 'Done';
+
+  @override
+  String get gifImportMore => 'Import more';
+
+  @override
+  String get gifImportBackground =>
+      'You can close this modal. The import will continue in the background.';
+
+  @override
+  String gifImportProgress(
+    int processedCount,
+    int totalCount,
+    int importedCount,
+  ) {
+    return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
+  }
+
+  @override
+  String gifImportComplete(int importedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      importedCount,
+      locale: localeName,
+      other: 'Import complete. Added $importedCount GIFs.',
+      one: 'Import complete. Added 1 GIF.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gifImportCompleteWithSkipped(int importedCount, int skippedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      importedCount,
+      locale: localeName,
+      other:
+          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
+      one:
+          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mediaViewerDownload => 'Download media';
+
+  @override
+  String get mediaViewerRotateClockwise => 'Rotate clockwise';
+
+  @override
+  String get mediaViewerRotateCounterclockwise => 'Rotate counterclockwise';
+
+  @override
+  String get mediaViewerResetPosition => 'Reset media position';
+
+  @override
+  String get keybindActionReplyAdjacent => 'Reply to messages above or below';
+
+  @override
+  String get keybindActionEditAdjacent => 'Edit your messages above or below';
+
+  @override
+  String get keybindActionToggleEmbeds => 'Toggle embed suppression';
+
+  @override
+  String get chatMediaUrlCopied => 'URL copied to clipboard';
+
+  @override
+  String get chatMediaMoreActions => 'More media actions';
+
+  @override
+  String get chatMediaReverseImageSearch => 'Reverse image search';
+
+  @override
+  String get chatMediaCopyAttachmentId => 'Copy attachment ID';
+
+  @override
+  String get chatMessageRemoveReactions => 'Remove reactions';
+
+  @override
+  String get searchProviderDefaultHint => 'Default';
+
+  @override
+  String get chatMessageCopySelection => 'Copy';
+
+  @override
+  String get chatMessageSearchWeb => 'Search the web';
+
+  @override
+  String chatMediaCopy(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'image': 'Copy image',
+      'gif': 'Copy GIF',
+      'gifv': 'Copy GIF',
+      'video': 'Copy video',
+      'audio': 'Copy audio',
+      'file': 'Copy link',
+      'other': 'Copy media',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chatMediaCopyLink(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'image': 'Copy image link',
+      'gif': 'Copy GIF link',
+      'gifv': 'Copy GIF link',
+      'video': 'Copy video link',
+      'audio': 'Copy audio link',
+      'file': 'Copy file link',
+      'other': 'Copy link',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chatMediaOpenLink(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'image': 'Open image link',
+      'gif': 'Open GIF link',
+      'gifv': 'Open GIF link',
+      'video': 'Open video link',
+      'audio': 'Open audio link',
+      'file': 'Open file link',
+      'other': 'Open link',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chatMediaDownload(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'image': 'Download image',
+      'gif': 'Download GIF',
+      'gifv': 'Download GIF',
+      'video': 'Download video',
+      'audio': 'Download audio',
+      'file': 'Download file',
+      'other': 'Download media',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chatMessagePressShortcutToReact(String shortcut) {
+    return 'Press $shortcut to react';
+  }
+
+  @override
+  String get railMenuMarkAllDmsRead => 'Mark all DMs as read';
+
+  @override
+  String get railMenuShowInlineDmList => 'Show inline DM list';
+
+  @override
+  String get railMenuCollapseInlineDmList => 'Collapse inline DM list';
+
+  @override
+  String get railMenuShowUnreadDmCountWhenCollapsed =>
+      'Show unread DM count when collapsed';
+
+  @override
+  String get railMenuShowIncomingFriendRequestCount =>
+      'Show incoming friend request count';
+
+  @override
+  String get railMenuMarkAllCommunitiesRead => 'Mark all communities as read';
+
+  @override
+  String get railMenuMuteDms => 'Mute DMs';
+
+  @override
+  String get railMenuUnmuteDms => 'Unmute DMs';
+
+  @override
+  String get railMenuDmNotificationSettings => 'DM notification settings';
+
+  @override
+  String get railMenuDmPrivacySettings => 'DM privacy settings';
+
+  @override
+  String get railMenuIncomingCallsNobody => 'Incoming calls: nobody';
+
+  @override
+  String get railMenuIncomingCallsFriendsOnly => 'Incoming calls: friends only';
+
+  @override
+  String get railMenuIncomingCallsEveryone => 'Incoming calls: everyone';
+
+  @override
+  String get railMenuGroupChatAddsNobody => 'Group chat adds: nobody';
+
+  @override
+  String get railMenuGroupChatAddsFriendsOnly =>
+      'Group chat adds: friends only';
+
+  @override
+  String get railMenuGroupChatAddsEveryone => 'Group chat adds: everyone';
+
+  @override
+  String get railMenuHideHelpButton => 'Hide help center button';
+
+  @override
+  String get channelHeaderShowMembers => 'Show members';
+
+  @override
+  String get channelHeaderHideMembers => 'Hide members';
+
+  @override
+  String get channelHeaderMembersUnavailable =>
+      'Member list unavailable at this screen width';
+
+  @override
+  String chatInlineEditEscapeHint(String action) {
+    return 'Escape to $action';
+  }
+
+  @override
+  String chatInlineEditEnterHint(String action) {
+    return 'Enter to $action';
+  }
+
+  @override
+  String get chatInlineEditCancelAction => 'cancel';
+
+  @override
+  String get chatInlineEditSaveAction => 'save';
+
+  @override
+  String chatReplyJumpToMessage(String authorName) {
+    return 'Jump to the message from $authorName';
+  }
+
+  @override
+  String get composerPlusMenuOpen => 'Open menu';
+
+  @override
+  String get composerPlusUploadFile => 'Upload file';
+
+  @override
+  String get composerPlusUploadAsFile => 'Upload your message as a file';
+
+  @override
+  String get composerPlusSendGift => 'Send gift';
+
+  @override
+  String get composerPlusSendVoiceMessage => 'Send voice message';
+
+  @override
+  String get composerPlusCustomize => 'Customize';
+
+  @override
+  String get composerPlusCannotUploadFiles =>
+      'You can\'t upload files in this channel.';
+
+  @override
+  String get composerPendingStickerRemove => 'Remove sticker';
+
+  @override
+  String uploadDropTitle(String destination) {
+    return 'Upload to $destination';
+  }
+
+  @override
+  String uploadDropDirectTitle(String destination) {
+    return 'Upload directly to $destination';
+  }
+
+  @override
+  String get uploadDropDescription =>
+      'You can add comments before uploading. Hold Shift to upload directly.';
+
+  @override
+  String get uploadDropDirectDescription =>
+      'Files will be sent immediately without preview.';
+
+  @override
+  String get uploadDropSlowmodeDescription =>
+      'You can add comments before uploading. Direct upload is disabled during slowmode.';
+
+  @override
+  String get uploadDropDirectActive => 'Direct upload active';
+
+  @override
+  String get uploadDropHoldHint => 'Hold for instant upload';
+
+  @override
+  String get userMenuViewProfile => 'View profile';
+
+  @override
+  String get userMenuMention => 'Mention';
+
+  @override
+  String get userMenuMessage => 'Message';
+
+  @override
+  String get userMenuStartVoiceCall => 'Start voice call';
+
+  @override
+  String get userMenuAddNote => 'Add note';
+
+  @override
+  String get userMenuChangeFriendNickname => 'Change friend nickname';
+
+  @override
+  String get userMenuInviteToCommunity => 'Invite to community';
+
+  @override
+  String get userMenuAddFriend => 'Add friend';
+
+  @override
+  String get userMenuFriendRequestSent => 'Friend request sent';
+
+  @override
+  String get userMenuAcceptFriendRequest => 'Accept friend request';
+
+  @override
+  String get userMenuIgnoreFriendRequest => 'Ignore friend request';
+
+  @override
+  String get userMenuCancelFriendRequest => 'Cancel friend request';
+
+  @override
+  String get userMenuRemoveFriend => 'Remove friend';
+
+  @override
+  String get userMenuReportMessage => 'Report message';
+
+  @override
+  String get userMenuReportProfile => 'Report profile';
+
+  @override
+  String get userMenuBlock => 'Block';
+
+  @override
+  String get userMenuUnblock => 'Unblock';
+
+  @override
+  String get userMenuRemoveFromThread => 'Remove from thread';
+
+  @override
+  String get userMenuDebugUser => 'Debug user';
+
+  @override
+  String get userMenuDebugMember => 'Debug member';
+
+  @override
+  String get userMenuCopyUserId => 'Copy user ID';
+
+  @override
+  String get confirmShiftSkipTipLabel => 'Pro tip:';
+
+  @override
+  String confirmShiftSkipTipBody(String key) {
+    return 'Hold $key while choosing this action to skip this confirmation.';
+  }
+
+  @override
+  String get confirmShiftKeyLabel => 'Shift';
+
+  @override
+  String get roleMenuCopyId => 'Copy role ID';
+
+  @override
+  String get roleMenuDuplicate => 'Duplicate role';
+
+  @override
+  String roleDuplicateName(String name) {
+    return '$name copy';
+  }
+
+  @override
+  String get userProfileEditNoteLabel => 'Edit note';
+
+  @override
+  String get userProfileLimitedNotice =>
+      'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
+
+  @override
+  String get userProfileVoiceInVoice => 'In voice';
+
+  @override
+  String get userProfileVoiceStreaming => 'Streaming';
+
+  @override
+  String get userProfileVoiceJoin => 'Join voice';
+
+  @override
+  String get userProfileVoiceOpen => 'Open voice';
+
+  @override
+  String get userProfileVoiceActivityCall => 'Call';
+
+  @override
+  String userProfileVoiceOtherCalls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'And $count other calls',
+      one: 'And 1 other call',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userProfileCopyAvatarUrl => 'Copy avatar URL';
+
+  @override
+  String get userProfileOpenAvatar => 'Open avatar in browser';
+
+  @override
+  String get userProfileReverseSearchAvatar => 'Reverse search avatar';
+
+  @override
+  String get userProfileCopyBannerUrl => 'Copy banner URL';
+
+  @override
+  String get userProfileOpenBanner => 'Open banner in browser';
+
+  @override
+  String get userProfileReverseSearchBanner => 'Reverse search banner';
+
+  @override
+  String get userProfileTabOverview => 'Overview';
+
+  @override
+  String userProfileTabMutualGroups(int count) {
+    return 'Mutual groups ($count)';
+  }
+
+  @override
+  String userProfileTabMutualPlaces(int count) {
+    return 'Mutual places ($count)';
+  }
+
+  @override
+  String userProfileGroupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userProfileVoiceNoPreview => 'No preview yet';
+
+  @override
+  String get userProfileVoiceWatching => 'Watching';
+
+  @override
+  String get userProfileVoiceCannotJoin => 'You can\'t join this voice channel';
+
+  @override
+  String get userProfileNotePlaceholder => 'Click to add a note';
+
+  @override
+  String get userProfileMutualPlacesTitle => 'Mutual places';
+
+  @override
+  String get userProfileMutualGroupsTitle => 'Mutual groups';
+
+  @override
+  String get keybindCheatsheetTitle => 'Keybinds';
+
+  @override
+  String get keybindSectionAccounts => 'Accounts';
+
+  @override
+  String get keybindActionSwitchVoiceChannel => 'Switch voice channel';
+
+  @override
+  String get keybindActionToggleDownloads => 'Toggle the downloads panel';
+
+  @override
+  String get keybindActionOpenAccountSwitcher => 'Open account switcher';
+
+  @override
+  String get keybindActionSwitchAccountNext => 'Switch to next account';
+
+  @override
+  String get keybindActionSwitchAccountPrevious => 'Switch to previous account';
+
+  @override
+  String get keybindActionSwitchAccountRecent => 'Switch back to last account';
+
+  @override
+  String get keybindActionJumpOtherAccountMention =>
+      'Jump to newest mention on another account';
+
+  @override
+  String get keybindActionSearchOtherAccounts => 'Search other accounts';
+
+  @override
+  String keybindActionSwitchAccountSlot(int slot) {
+    return 'Switch to account $slot';
+  }
+
+  @override
+  String get keybindsNoOtherAccountMentions =>
+      'No new mentions on your other accounts.';
+
+  @override
+  String get quickSwitcherSectionOtherAccounts => 'Other accounts';
+
+  @override
+  String get quickSwitcherSearchingAllUsers => 'Searching all users';
+
+  @override
+  String quickSwitcherSearchingCommunityUsers(String communityName) {
+    return 'Searching users in $communityName';
+  }
+
+  @override
+  String quickSwitcherAccountOnHost(String accountName, String host) {
+    return '$accountName on $host';
+  }
+
+  @override
+  String get quickSwitcherAccountSessionExpired => 'Session expired';
+
+  @override
+  String get keybindsMoreOptions => 'More keybind options';
+
+  @override
+  String get keybindsCustomOptions => 'Custom keybind options';
+
+  @override
+  String get keybindsSetCustom => 'Set custom keybind';
+
+  @override
+  String keybindsSetCustomFor(String label) {
+    return 'Set custom keybind for \"$label\"';
+  }
+
+  @override
+  String get keybindsDisableBuiltin => 'Disable built-in keybind';
+
+  @override
+  String get keybindsReEnableBuiltin => 'Re-enable built-in keybind';
+
+  @override
+  String get keybindsResetToBuiltin => 'Reset to built-in';
+
+  @override
+  String keybindsResetActionToBuiltin(String label) {
+    return 'Reset \"$label\" to built-in';
+  }
+
+  @override
+  String get keybindsAddAnotherCustom => 'Add another custom keybind';
+
+  @override
+  String get keybindsGlobalKeybind => 'Global keybind';
+
+  @override
+  String get keybindsDeleteKeybind => 'Delete keybind';
+
+  @override
+  String get keybindsResetToDefaults => 'Reset to defaults';
+
+  @override
+  String get keybindsResetAllTitle => 'Reset all keybinds?';
+
+  @override
+  String get keybindsResetAllDescription =>
+      'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
+
+  @override
+  String keybindsConflictsWith(String label) {
+    return 'Conflicts with $label';
+  }
+
+  @override
+  String get keybindsUnassignedAction => '(unassigned)';
+
+  @override
+  String get keybindsNoCustomYet => 'No custom keybinds yet.';
+
+  @override
+  String get keybindsNoCustomMatch => 'No custom keybinds match that search.';
+
+  @override
+  String get keybindsNoDefaultsMatch => 'No keybinds match that search.';
+
+  @override
+  String get keybindsChipOverridden => 'Overridden';
+
+  @override
+  String get keybindsChipDisabled => 'Disabled';
+
+  @override
+  String get keybindsChipUnassigned => 'Unassigned';
+
+  @override
+  String get keybindsPausedWhileRecording =>
+      'Keybinds are paused while recording.';
+
+  @override
+  String get keybindRecorderClear => 'Clear keybind';
+
+  @override
+  String get keybindsChooseActionHint => 'Choose an action.';
+
+  @override
+  String get accountSwitcherSlotHint => 'Press 1 to 9 to switch directly.';
+
+  @override
+  String get accountSwitcherOpenHint => 'Open this anytime with';
+
+  @override
+  String get accountSwitcherManageHint =>
+      'Choose an account to manage it, or drag accounts to reorder them.';
+
+  @override
+  String get accountSwitcherDone => 'Done';
+
+  @override
+  String get accountSwitcherCurrentAccount => 'Current account';
+
+  @override
+  String accountSwitcherSlotPosition(int slot) {
+    return 'Press $slot';
+  }
+
+  @override
+  String get accountSwitcherMoveLeft => 'Move left';
+
+  @override
+  String get accountSwitcherMoveRight => 'Move right';
+
+  @override
+  String accountSwitcherMoved(String displayName, int position, int count) {
+    return 'Moved $displayName to position $position of $count';
+  }
+
+  @override
+  String get accountSwitcherSearch => 'Search accounts';
+
+  @override
+  String accountSwitcherNoMatches(String query) {
+    return 'No accounts match \"$query\".';
+  }
+
+  @override
+  String userAreaPushToTalkOn(String pushToTalkHint) {
+    return 'Push to talk is on. Hold $pushToTalkHint to speak.';
+  }
+
+  @override
+  String get userAreaPushToTalkOnNoKey =>
+      'Push-to-talk is on. Hold your push-to-talk key to speak.';
+
+  @override
+  String get voiceMutedByModerators => 'Muted by moderators';
+
+  @override
+  String get voiceDeafenedByModerators => 'Deafened by moderators';
+
+  @override
+  String get voiceNoSpeakPermission => 'You can\'t speak in this channel';
+
+  @override
+  String get voiceMenuInputProfile => 'Input profile';
+
+  @override
+  String get voiceMenuInputLevel => 'Input level';
+
+  @override
+  String get voiceMenuVideoSettings => 'Video settings';
+
+  @override
+  String get voiceMenuPreviewCamera => 'Preview camera';
+
+  @override
+  String get voiceMenuShowMyScreenShare => 'Show my screen share';
+
+  @override
+  String get voiceMenuVoiceRegionFailed => 'Couldn\'t change the voice region.';
+
+  @override
+  String get voiceMenuMoveTo => 'Move to…';
+
+  @override
+  String get voiceMenuSwitchTo => 'Switch to…';
+
+  @override
+  String get voiceMenuMuteEntranceSound => 'Mute entrance sound';
+
+  @override
+  String get voiceMenuEntranceSoundVolume => 'Entrance sound volume';
+
+  @override
+  String get voiceMenuDisableVideoLocally => 'Disable video locally';
+
+  @override
+  String get voiceMenuShowNonVideoParticipants => 'Show non-video participants';
+
+  @override
+  String voiceMenuDevices(int count) {
+    return 'Devices ($count)';
+  }
+
+  @override
+  String get voiceMenuThisDevice => 'This device';
+
+  @override
+  String get voiceMenuDesktopDevice => 'Desktop';
+
+  @override
+  String get voiceMenuMobileDevice => 'Mobile';
+
+  @override
+  String get voiceMenuMuteDevice => 'Mute device';
+
+  @override
+  String get voiceMenuDeafenDevice => 'Deafen device';
+
+  @override
+  String get voiceMenuTurnOffDeviceCamera => 'Turn off device camera';
+
+  @override
+  String get voiceMenuTurnOffDeviceStream => 'Turn off device stream';
+
+  @override
+  String get voiceMenuDisconnectDevice => 'Disconnect device';
+
+  @override
+  String get voiceMenuCopyDeviceId => 'Copy device ID';
+
+  @override
+  String voiceMenuExpandDevices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expand $count other devices',
+      one: 'Expand 1 other device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceMenuCollapseDevices => 'Collapse devices';
+
+  @override
+  String get voiceStreamDoubleClickTip =>
+      'Double-click someone to watch their stream.';
+
+  @override
+  String get voicePipResize => 'Resize picture-in-picture';
+
+  @override
+  String get voicePipDisableScreenSharePopouts =>
+      'Disable screen share picture-in-picture popouts';
+
+  @override
+  String get voicePipDisableScreenSharePopoutsTitle =>
+      'Disable screen share picture-in-picture popouts?';
+
+  @override
+  String voicePipDisableScreenSharePopoutsDescription(String settingsPath) {
+    return 'This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in $settingsPath.';
+  }
+
+  @override
+  String get voicePipDisableScreenSharePopoutsConfirm => 'Disable popouts';
+
+  @override
+  String get voiceScreenShareShareAudio => 'Share audio';
+
+  @override
+  String get voiceScreenSharePreviewsEnabled =>
+      'Screen share previews are enabled.';
+
+  @override
+  String get voiceScreenSharePreviewsDisabled =>
+      'Screen share previews are disabled.';
+
+  @override
+  String get voiceScreenSharePreviewsDisable => 'Disable';
+
+  @override
+  String get voiceScreenSharePreviewsEnable => 'Enable';
+
+  @override
+  String get voiceScreenSharePreviewsLearnMore =>
+      'Learn about screen share previews';
+
+  @override
+  String get voiceScreenSharePreviewsTitle => 'Screen share previews';
+
+  @override
+  String get voiceScreenSharePreviewsToggleDescription =>
+      'Upload preview frames for screen shares.';
+
+  @override
+  String voiceScreenSharePreviewsInfoGuild(String productName) {
+    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsInfoGroupDm(String productName) {
+    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so other people in this group DM can see a thumbnail before they watch.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsInfoDm(String productName) {
+    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsPrivacyGuild(String productName) {
+    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsPrivacyGroupDm(String productName) {
+    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.';
+  }
+
+  @override
+  String voiceScreenSharePreviewsPrivacyDm(String productName) {
+    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. Disable previews if you do not want screen-share frames uploaded for thumbnails.';
+  }
+
+  @override
+  String get voiceScreenSharePreviewsDisableBody =>
+      'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.';
 }

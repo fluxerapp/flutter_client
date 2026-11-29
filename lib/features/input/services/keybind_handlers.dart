@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
@@ -21,6 +22,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression
 import 'package:fluxer_app/features/chat/providers/channel/channel_header_search_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_embed_suppression.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_link.dart';
 import 'package:fluxer_app/features/dm/presentation/create_dm_flow.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
@@ -32,25 +34,30 @@ import 'package:fluxer_app/features/input/providers/chat_keybind_effects_provide
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
 import 'package:fluxer_app/features/input/providers/focused_message_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
+import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
+import 'package:fluxer_app/features/input/services/keybind_app_handlers.dart';
+import 'package:fluxer_app/features/input/services/keybind_message_actions.dart';
 import 'package:fluxer_app/features/input/services/keybind_navigation.dart';
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_channel.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
-import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
-import 'package:fluxer_app/features/voice/utils/audio/push_to_talk_utils.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/incoming_call_actions.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
@@ -65,6 +72,34 @@ void registerKeybindHandlers({
   final ComposerFocusCoordinator composerFocus = ref.read(
     composerFocusCoordinatorProvider,
   );
+
+  bool toggleExpressionPicker(ExpressionPickerTab tab) {
+    if (!isMobileLayout(context)) {
+      return composerFocus.toggleExpressionPicker(tab);
+    }
+    ref.read(expressionPanelTabProvider.notifier).setTab(tab);
+    ref.read(expressionPanelProvider.notifier).open();
+    return true;
+  }
+
+  Future<bool> jumpUnread({
+    required bool previous,
+    required bool mentionsOnly,
+  }) async {
+    if (!context.mounted) {
+      return false;
+    }
+    final List<QuickSwitcherUnreadChannel> unread = await _loadUnread(ref);
+    if (!context.mounted) {
+      return false;
+    }
+    return await nav.goUnreadChannel(
+      context: context,
+      previous: previous,
+      mentionsOnly: mentionsOnly,
+      unread: unread,
+    );
+  }
 
   Message? focusedMessage() {
     return lookupFocusedMessage(
@@ -85,7 +120,12 @@ void registerKeybindHandlers({
 
   registry
     ..register(KeybindAction.systemToggleShortcutsOverlay, () async {
-      if (!context.mounted) {
+      if (KeyboardShortcutsCheatsheetModal.closeIfOpen()) {
+        return true;
+      }
+      final BuildContext? rootContext = rootNavigatorKey.currentContext;
+      if (!context.mounted ||
+          (rootContext != null && Navigator.of(rootContext).canPop())) {
         return false;
       }
       await KeyboardShortcutsCheatsheetModal.show(context);
@@ -102,10 +142,7 @@ void registerKeybindHandlers({
       if (!context.mounted) {
         return false;
       }
-      if (ref.read(quickSwitcherProvider).isOpen) {
-        return false;
-      }
-      await QuickSwitcherBottomSheet.show(context, ref);
+      await QuickSwitcherBottomSheet.toggle(context, ref);
       return true;
     })
     ..register(KeybindAction.navAddGuild, () async {
@@ -141,15 +178,13 @@ void registerKeybindHandlers({
       if (!context.mounted) {
         return false;
       }
-      await nav.goHistory(context: context, back: true);
-      return true;
+      return await nav.goHistory(context: context, back: true);
     })
     ..register(KeybindAction.navHistoryForward, () async {
       if (!context.mounted) {
         return false;
       }
-      await nav.goHistory(context: context, back: false);
-      return true;
+      return await nav.goHistory(context: context, back: false);
     })
     ..register(KeybindAction.navToggleLastGuildDms, () async {
       nav.toggleLastGuildAndDms();
@@ -221,27 +256,22 @@ void registerKeybindHandlers({
           .toggleMemberList(channelId: channelId, channelType: channel?.type);
       return true;
     })
-    ..register(KeybindAction.chatToggleEmoji, () async {
-      ref
-          .read(expressionPanelTabProvider.notifier)
-          .setTab(ExpressionPickerTab.emojis);
-      ref.read(expressionPanelProvider.notifier).open();
-      return true;
-    })
-    ..register(KeybindAction.chatToggleGif, () async {
-      ref
-          .read(expressionPanelTabProvider.notifier)
-          .setTab(ExpressionPickerTab.gifs);
-      ref.read(expressionPanelProvider.notifier).open();
-      return true;
-    })
-    ..register(KeybindAction.chatToggleSticker, () async {
-      ref
-          .read(expressionPanelTabProvider.notifier)
-          .setTab(ExpressionPickerTab.stickers);
-      ref.read(expressionPanelProvider.notifier).open();
-      return true;
-    })
+    ..register(
+      KeybindAction.chatToggleEmoji,
+      () async => toggleExpressionPicker(ExpressionPickerTab.emojis),
+    )
+    ..register(
+      KeybindAction.chatToggleGif,
+      () async => toggleExpressionPicker(ExpressionPickerTab.gifs),
+    )
+    ..register(
+      KeybindAction.chatToggleSticker,
+      () async => toggleExpressionPicker(ExpressionPickerTab.stickers),
+    )
+    ..register(
+      KeybindAction.chatToggleSavedMedia,
+      () async => toggleExpressionPicker(ExpressionPickerTab.memes),
+    )
     ..register(KeybindAction.chatTogglePins, () async {
       ref
           .read(chatKeybindEffectsProvider.notifier)
@@ -380,13 +410,10 @@ void registerKeybindHandlers({
       if (!ref.read(voiceSessionProvider).isConnected) {
         return false;
       }
-      await ref
-          .read(voiceSessionProvider.notifier)
-          .toggleSelfStream(
-            screenShareNotificationText: ref
-                .read(appLocalizationsProvider)
-                .voiceScreenShareNotificationText,
-          );
+      if (!context.mounted) {
+        return false;
+      }
+      await startOrStopScreenShare(context, ref);
       return true;
     })
     ..register(KeybindAction.voiceDisconnect, () async {
@@ -416,17 +443,38 @@ void registerKeybindHandlers({
       await executeDeclineIncomingVoiceCall(ref, context, pending.first);
       return true;
     })
-    ..register(KeybindAction.voicePushToTalkPriority, () async {
-      if (!isPushToTalkEffective()) {
+    ..register(KeybindAction.voicePushToTalk, () async {
+      if (!ref.read(voicePushToTalkActiveProvider)) {
         return false;
       }
+      ref.read(voiceTransmitHoldProvider.notifier).pressPushToTalk();
+      return true;
+    })
+    ..register(KeybindAction.voicePushToMute, () async {
+      if (!ref.read(voiceSessionProvider).isInVoice) {
+        return false;
+      }
+      ref
+          .read(voiceTransmitHoldProvider.notifier)
+          .setPushToMuteHeld(held: true);
+      return true;
+    })
+    ..register(KeybindAction.voiceToggleVad, () async {
+      await ref.read(keybindPreferencesProvider.notifier).toggleTransmitMode();
+      return true;
+    })
+    ..register(KeybindAction.voicePushToTalkPriority, () async {
+      if (!ref.read(voicePushToTalkActiveProvider)) {
+        return false;
+      }
+      ref.read(voiceTransmitHoldProvider.notifier).pressPushToTalk();
       ref
           .read(voicePrioritySpeakerProvider.notifier)
           .setPrioritySpeakerHeld(held: true);
       return true;
     })
     ..register(KeybindAction.voicePriorityVad, () async {
-      if (isPushToTalkEffective()) {
+      if (ref.read(voicePushToTalkActiveProvider)) {
         return false;
       }
       ref
@@ -434,10 +482,32 @@ void registerKeybindHandlers({
           .setPrioritySpeakerHeld(held: true);
       return true;
     })
+    ..registerRelease(KeybindAction.voicePushToTalk, () {
+      ref.read(voiceTransmitHoldProvider.notifier).releasePushToTalk();
+    })
+    ..registerRelease(KeybindAction.voicePushToMute, () {
+      ref
+          .read(voiceTransmitHoldProvider.notifier)
+          .setPushToMuteHeld(held: false);
+    })
+    ..registerRelease(KeybindAction.voicePushToTalkPriority, () {
+      ref.read(voiceTransmitHoldProvider.notifier).releasePushToTalk();
+      ref
+          .read(voicePrioritySpeakerProvider.notifier)
+          .setPrioritySpeakerHeld(held: false);
+    })
+    ..registerRelease(KeybindAction.voicePriorityVad, () {
+      ref
+          .read(voicePrioritySpeakerProvider.notifier)
+          .setPrioritySpeakerHeld(held: false);
+    })
     ..register(KeybindAction.messageEdit, () {
       return withFocusedMessage((Message message) {
-        ref.read(chatViewModelProvider.notifier).startEdit(message);
-        composerFocus.requestComposerFocus();
+        final ChatViewModel chat = ref.read(chatViewModelProvider.notifier)
+          ..startEdit(message);
+        if (!chat.isInlineEditActive) {
+          composerFocus.requestComposerFocus();
+        }
         return true;
       });
     })
@@ -524,76 +594,107 @@ void registerKeybindHandlers({
         return true;
       });
     })
+    ..register(KeybindAction.messageReplyPrev, () async {
+      final bool handled = stepAdjacentReply(ref, direction: -1);
+      if (handled) {
+        composerFocus.requestComposerFocus();
+      }
+      return handled;
+    })
+    ..register(KeybindAction.messageReplyNext, () async {
+      final bool handled = stepAdjacentReply(ref, direction: 1);
+      if (handled) {
+        composerFocus.requestComposerFocus();
+      }
+      return handled;
+    })
+    ..register(KeybindAction.messageEditPrev, () async {
+      final bool handled = stepAdjacentEdit(ref, direction: -1);
+      if (handled) {
+        composerFocus.requestComposerFocus();
+      }
+      return handled;
+    })
+    ..register(KeybindAction.messageEditNext, () async {
+      final bool handled = stepAdjacentEdit(ref, direction: 1);
+      if (handled) {
+        composerFocus.requestComposerFocus();
+      }
+      return handled;
+    })
+    ..register(KeybindAction.messageBookmark, () {
+      return withFocusedMessage((Message message) async {
+        if (!message.isUserMessage ||
+            !message.supportsInteractiveActions ||
+            !context.mounted) {
+          return false;
+        }
+        await toggleSavedMessageBookmark(
+          ref: ref,
+          l10n: FluxerLocalizations.of(context),
+          channelId: message.channelId,
+          messageId: message.id,
+        );
+        return true;
+      });
+    })
+    ..register(KeybindAction.messageToggleEmbeds, () {
+      return withFocusedMessage((Message message) async {
+        if (!canToggleEmbedsFromKeybind(ref, message)) {
+          return false;
+        }
+        await toggleMessageEmbedSuppression(ref: ref, message: message);
+        return true;
+      });
+    })
+    ..register(KeybindAction.messageCopyLink, () {
+      return withFocusedMessage((Message message) async {
+        if (!message.supportsInteractiveActions || !context.mounted) {
+          return false;
+        }
+        await copyToClipboard(
+          context: context,
+          value: messageLink(
+            channelId: message.channelId,
+            messageId: message.id,
+            guildId: ref.read(activeGuildIdProvider),
+          ),
+        );
+        return true;
+      });
+    })
+    ..register(KeybindAction.messageCopyId, () {
+      return withFocusedMessage((Message message) async {
+        if (!context.mounted) {
+          return false;
+        }
+        await copyToClipboard(context: context, value: message.id);
+        return true;
+      });
+    })
     ..register(KeybindAction.messageFocusTextarea, () async {
       ref.read(keyboardModeProvider.notifier).exit();
       ref.read(focusedMessageProvider.notifier).clear();
       composerFocus.requestComposerFocus();
       return true;
     })
-    ..register(KeybindAction.navUnreadPrev, () async {
-      if (!context.mounted) {
-        return false;
-      }
-      final List<QuickSwitcherUnreadChannel> unread = await _loadUnread(ref);
-      if (!context.mounted) {
-        return false;
-      }
-      await nav.goUnreadChannel(
-        context: context,
-        previous: true,
-        mentionsOnly: false,
-        unread: unread,
-      );
-      return true;
-    })
-    ..register(KeybindAction.navUnreadNext, () async {
-      if (!context.mounted) {
-        return false;
-      }
-      final List<QuickSwitcherUnreadChannel> unread = await _loadUnread(ref);
-      if (!context.mounted) {
-        return false;
-      }
-      await nav.goUnreadChannel(
-        context: context,
-        previous: false,
-        mentionsOnly: false,
-        unread: unread,
-      );
-      return true;
-    })
-    ..register(KeybindAction.navMentionPrev, () async {
-      if (!context.mounted) {
-        return false;
-      }
-      final List<QuickSwitcherUnreadChannel> unread = await _loadUnread(ref);
-      if (!context.mounted) {
-        return false;
-      }
-      await nav.goUnreadChannel(
-        context: context,
-        previous: true,
-        mentionsOnly: true,
-        unread: unread,
-      );
-      return true;
-    })
-    ..register(KeybindAction.navMentionNext, () async {
-      if (!context.mounted) {
-        return false;
-      }
-      final List<QuickSwitcherUnreadChannel> unread = await _loadUnread(ref);
-      if (!context.mounted) {
-        return false;
-      }
-      await nav.goUnreadChannel(
-        context: context,
-        previous: false,
-        mentionsOnly: true,
-        unread: unread,
-      );
-      return true;
-    });
+    ..register(
+      KeybindAction.navUnreadPrev,
+      () => jumpUnread(previous: true, mentionsOnly: false),
+    )
+    ..register(
+      KeybindAction.navUnreadNext,
+      () => jumpUnread(previous: false, mentionsOnly: false),
+    )
+    ..register(
+      KeybindAction.navMentionPrev,
+      () => jumpUnread(previous: true, mentionsOnly: true),
+    )
+    ..register(
+      KeybindAction.navMentionNext,
+      () => jumpUnread(previous: false, mentionsOnly: true),
+    );
+  registerAppKeybindHandlers(ref: ref, context: context, registry: registry);
 }
 
 Future<List<QuickSwitcherUnreadChannel>> _loadUnread(WidgetRef ref) {

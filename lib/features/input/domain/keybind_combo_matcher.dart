@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
+import 'package:fluxer_app/features/input/domain/keybind_key_names.dart';
 
 String normalizeShortcutKey(String key) {
   if (key == ' ') {
@@ -24,6 +25,9 @@ bool _isPrintableNonLetterShortcutKey(String? key) {
 }
 
 bool keyboardEventTriggerMatchesCombo(KeybindCombo combo, KeyEvent event) {
+  if (combo.mouseButton != null) {
+    return false;
+  }
   final String? expectedLayoutKey = combo.key.isNotEmpty
       ? combo.key
       : combo.code;
@@ -32,7 +36,9 @@ bool keyboardEventTriggerMatchesCombo(KeybindCombo combo, KeyEvent event) {
         ? event.character!
         : event.logicalKey.keyLabel;
     if (normalizeShortcutKey(eventKey) ==
-        normalizeShortcutKey(expectedLayoutKey)) {
+            normalizeShortcutKey(expectedLayoutKey) ||
+        normalizeShortcutKey(webKeyForKeyEvent(event)) ==
+            normalizeShortcutKey(expectedLayoutKey)) {
       return true;
     }
     if (combo.code != null &&
@@ -54,6 +60,10 @@ bool keyboardEventTriggerMatchesCombo(KeybindCombo combo, KeyEvent event) {
 }
 
 String? _physicalKeyName(KeyEvent event) {
+  final String? webCode = webCodeForPhysicalKey(event.physicalKey);
+  if (webCode != null) {
+    return webCode;
+  }
   final String debugName = event.physicalKey.debugName ?? '';
   if (debugName.startsWith('PhysicalKeyboardKey.')) {
     return debugName.substring('PhysicalKeyboardKey.'.length);
@@ -61,26 +71,31 @@ String? _physicalKeyName(KeyEvent event) {
   return debugName.isEmpty ? null : debugName;
 }
 
-bool keyboardEventMatchesCombo(KeybindCombo combo, KeyEvent event) {
-  if (!combo.hasTrigger) {
-    return false;
-  }
+bool _commandModifiersMatchCombo(KeybindCombo combo) {
   final bool isMacOS = isMacOsKeybindPlatform;
   final bool expectsCtrl = combo.ctrl || (combo.ctrlOrMeta && !isMacOS);
   final bool expectsMeta = combo.meta || (combo.ctrlOrMeta && isMacOS);
   final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-  if (keyboard.isControlPressed != expectsCtrl) {
+  return keyboard.isControlPressed == expectsCtrl &&
+      keyboard.isMetaPressed == expectsMeta &&
+      keyboard.isAltPressed == combo.alt;
+}
+
+bool mouseButtonTriggerMatchesCombo(KeybindCombo combo, int button) =>
+    combo.mouseButton == button;
+
+bool mouseButtonMatchesCombo(KeybindCombo combo, int button) =>
+    mouseButtonTriggerMatchesCombo(combo, button) &&
+    _commandModifiersMatchCombo(combo) &&
+    HardwareKeyboard.instance.isShiftPressed == combo.shift;
+
+bool keyboardEventMatchesCombo(KeybindCombo combo, KeyEvent event) {
+  if (!combo.hasTrigger ||
+      !_commandModifiersMatchCombo(combo) ||
+      !keyboardEventTriggerMatchesCombo(combo, event)) {
     return false;
   }
-  if (keyboard.isMetaPressed != expectsMeta) {
-    return false;
-  }
-  if (keyboard.isAltPressed != combo.alt) {
-    return false;
-  }
-  if (!keyboardEventTriggerMatchesCombo(combo, event)) {
-    return false;
-  }
+  final HardwareKeyboard keyboard = HardwareKeyboard.instance;
   if (keyboard.isShiftPressed != combo.shift) {
     if (combo.shift ||
         !keyboard.isShiftPressed ||

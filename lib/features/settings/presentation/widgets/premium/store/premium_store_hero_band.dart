@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/content_width.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_shapes.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_style.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -50,7 +51,7 @@ class PremiumStoreHeroBand extends StatelessWidget {
                       scrollController: scrollController,
                     ),
                   ),
-                  Padding(
+                  PremiumStoreContentWidth(
                     padding: EdgeInsets.fromLTRB(16, 28, 16, waveHeight + 24),
                     child: Column(
                       children: [

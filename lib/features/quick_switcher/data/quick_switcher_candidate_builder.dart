@@ -226,6 +226,9 @@ QuickSwitcherCandidateSets buildQuickSwitcherCandidateSets(
     guilds: guildCandidates,
     virtualGuilds: virtualGuilds,
     settings: settings,
+    guildMemberIds: <String>{
+      for (final Member member in input.guildMembers) member.id,
+    },
   );
 }
 

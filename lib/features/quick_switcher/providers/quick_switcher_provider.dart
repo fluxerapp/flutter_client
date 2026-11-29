@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_mention_query.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -45,6 +48,7 @@ class QuickSwitcherState {
     this.friendsSearchQuery = '',
     this.l10n,
     this.unreadByChannelId = const <String, QuickSwitcherUnreadChannel>{},
+    this.scope = QuickSwitcherScope.all,
   });
 
   final bool isOpen;
@@ -58,6 +62,7 @@ class QuickSwitcherState {
   final String friendsSearchQuery;
   final FluxerLocalizations? l10n;
   final Map<String, QuickSwitcherUnreadChannel> unreadByChannelId;
+  final QuickSwitcherScope scope;
 
   QuickSwitcherState copyWith({
     bool? isOpen,
@@ -73,6 +78,7 @@ class QuickSwitcherState {
     String? friendsSearchQuery,
     FluxerLocalizations? l10n,
     Map<String, QuickSwitcherUnreadChannel>? unreadByChannelId,
+    QuickSwitcherScope? scope,
   }) {
     return QuickSwitcherState(
       isOpen: isOpen ?? this.isOpen,
@@ -88,6 +94,7 @@ class QuickSwitcherState {
       friendsSearchQuery: friendsSearchQuery ?? this.friendsSearchQuery,
       l10n: l10n ?? this.l10n,
       unreadByChannelId: unreadByChannelId ?? this.unreadByChannelId,
+      scope: scope ?? this.scope,
     );
   }
 }
@@ -110,13 +117,21 @@ class QuickSwitcher extends _$QuickSwitcher {
     return const QuickSwitcherState();
   }
 
-  void open(FluxerLocalizations l10n) {
+  void open(
+    FluxerLocalizations l10n, {
+    QuickSwitcherScope scope = QuickSwitcherScope.all,
+  }) {
     _memberSearchResults = const <Member>[];
     _unreadChannels = const <QuickSwitcherUnreadChannel>[];
     _guildChannels = const <Channel>[];
     _conversations = const <DmConversation>[];
     _excludedParentChannelId = null;
-    state = QuickSwitcherState(isOpen: true, l10n: l10n);
+    state = QuickSwitcherState(isOpen: true, l10n: l10n, scope: scope);
+    unawaited(_loadAccountsAndRecompute());
+    if (scope == QuickSwitcherScope.otherAccounts) {
+      _recomputeResults();
+      return;
+    }
     unawaited(_warmCandidatesAndRecompute());
   }
 
@@ -177,6 +192,17 @@ class QuickSwitcher extends _$QuickSwitcher {
     );
     _triggerMemberSearchIfNeeded(query, queryMode);
     _recomputeResults();
+  }
+
+  Future<void> _loadAccountsAndRecompute() async {
+    try {
+      await ref.read(accountManagerProvider.notifier).loadAccounts();
+    } on Object {
+      return;
+    }
+    if (state.isOpen) {
+      _recomputeResults();
+    }
   }
 
   Future<void> _warmCandidatesAndRecompute() async {
@@ -257,13 +283,34 @@ class QuickSwitcher extends _$QuickSwitcher {
     );
   }
 
+  List<StoredAccount> _otherAccounts() {
+    final String? currentUserId = ref.read(currentUserIdProvider);
+    return ref
+        .read(switcherAccountsProvider)
+        .where((StoredAccount account) => account.userId != currentUserId)
+        .toList(growable: false);
+  }
+
   void _recomputeResults() {
-    final QuickSwitcherCandidateSets? sets = state.candidateSets;
-    if (sets == null) {
-      return;
-    }
     final FluxerLocalizations? l10n = state.l10n;
     if (l10n == null) {
+      return;
+    }
+    if (state.scope == QuickSwitcherScope.otherAccounts) {
+      final List<QuickSwitcherResult> accountResults =
+          generateQuickSwitcherAccountResults(
+            search: state.query,
+            accounts: _otherAccounts(),
+            l10n: l10n,
+          );
+      state = state.copyWith(
+        results: accountResults,
+        selectedIndex: getFirstSelectableQuickSwitcherIndex(accountResults),
+      );
+      return;
+    }
+    final QuickSwitcherCandidateSets? sets = state.candidateSets;
+    if (sets == null) {
       return;
     }
     final String? currentChannelId = ref.read(activeChannelIdProvider);
@@ -295,8 +342,9 @@ class QuickSwitcher extends _$QuickSwitcher {
         ),
       );
     } else if (state.queryMode != null) {
-      final String rawSearch = state.query.substring(1).trim();
+      final String rawSearch = quickSwitcherQueryModeSearch(state.query);
       results = generateQuickSwitcherQueryModeResults(
+        communityName: _userQueryCommunityName(),
         queryMode: state.queryMode!,
         search: rawSearch,
         sets: sets,
@@ -309,11 +357,18 @@ class QuickSwitcher extends _$QuickSwitcher {
         ),
       );
     } else {
-      results = generateQuickSwitcherGeneralResults(
-        search: trimmed,
-        sets: sets,
-        l10n: l10n,
-      );
+      results = <QuickSwitcherResult>[
+        ...generateQuickSwitcherGeneralResults(
+          search: trimmed,
+          sets: sets,
+          l10n: l10n,
+        ),
+        ...generateQuickSwitcherAccountResults(
+          search: trimmed,
+          accounts: _otherAccounts(),
+          l10n: l10n,
+        ),
+      ];
     }
     state = state.copyWith(
       results: results,
@@ -324,6 +379,23 @@ class QuickSwitcher extends _$QuickSwitcher {
   }
 
   List<QuickSwitcherUnreadChannel> _loadUnreadChannels() => _unreadChannels;
+
+  String? _userQueryCommunityName() {
+    if (quickSwitcherUserQueryVariant(state.query) ==
+        QuickSwitcherUserQueryVariant.allUsers) {
+      return null;
+    }
+    final String? guildId = ref.read(activeGuildIdProvider);
+    if (guildId == null || guildId.isEmpty) {
+      return null;
+    }
+    for (final Guild guild in ref.read(guildListViewModelProvider).guilds) {
+      if (guild.id == guildId) {
+        return guild.name;
+      }
+    }
+    return null;
+  }
 
   Set<String> _excludedChannelIds(String? currentChannelId) {
     final Set<String> excluded = <String>{};
@@ -348,7 +420,7 @@ class QuickSwitcher extends _$QuickSwitcher {
       state = state.copyWith(isLoadingMembers: false);
       return;
     }
-    final String rawSearch = query.length > 1 ? query.substring(1).trim() : '';
+    final String rawSearch = quickSwitcherQueryModeSearch(query);
     if (rawSearch.isEmpty) {
       _memberSearchResults = const <Member>[];
       state = state.copyWith(isLoadingMembers: false);

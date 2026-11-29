@@ -4,16 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/input_profile_items.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/region_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_change_audio_output_row.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_p2p_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
+import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
@@ -58,9 +65,9 @@ Future<void> confirmSwitchToStandardVoiceCall(
   ref.read(voiceSessionProvider.notifier).switchToStandardCall();
 }
 
-Future<void> setVoicePanelNoiseSuppressionTier(
+Future<void> setVoicePanelNoiseSuppression(
   WidgetRef ref,
-  NoiseSuppressionTier tier,
+  NoiseSuppressionBackend backend,
 ) async {
   final VoiceSettings settingsNotifier = ref.read(
     voiceSettingsProvider.notifier,
@@ -69,7 +76,7 @@ Future<void> setVoicePanelNoiseSuppressionTier(
   if (settings.voiceProcessingMode != VoiceProcessingMode.custom) {
     await settingsNotifier.setVoiceProcessingMode(VoiceProcessingMode.custom);
   }
-  await settingsNotifier.setNoiseSuppressionTier(tier);
+  await settingsNotifier.setNoiseSuppressionBackend(backend);
 }
 
 bool watchCanSwitchToStandardVoiceCall(
@@ -85,20 +92,8 @@ bool watchCanSwitchToStandardVoiceCall(
   return !(ref.watch(channelByIdProvider(channelId)).value?.rtcP2p ?? false);
 }
 
-(NoiseSuppressionTier, bool) watchVoicePanelNoiseSuppression(WidgetRef ref) {
-  final bool supported = ref
-      .watch(voiceNoiseFilterProvider)
-      .maybeWhen(
-        data: (VoiceNoiseFilterState value) => value.isSupported,
-        orElse: () => false,
-      );
-  return (
-    effectiveVoicePanelNoiseSuppressionTier(
-      settings: ref.watch(voiceSettingsProvider),
-      noiseFilterSupported: supported,
-    ),
-    supported,
-  );
+NoiseSuppressionBackend watchVoicePanelNoiseSuppression(WidgetRef ref) {
+  return requestedNoiseSuppressionBackend(ref.watch(voiceSettingsProvider));
 }
 
 class VoiceChannelControlPanelSettings extends ConsumerWidget {
@@ -129,12 +124,8 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
     final VoiceCallLayout callLayoutNotifier = ref.read(
       voiceCallLayoutProvider.notifier,
     );
-    final (
-      NoiseSuppressionTier noiseSuppressionTier,
-      bool noiseFilterSupported,
-    ) = watchVoicePanelNoiseSuppression(
-      ref,
-    );
+    final NoiseSuppressionBackend noiseSuppressionBackend =
+        watchVoicePanelNoiseSuppression(ref);
     final String? channelId = this.channelId;
     final bool showChatRow =
         channelId != null &&
@@ -145,6 +136,11 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
       channelId: channelId,
     );
     final bool canSwitchSpeaker = AudioManager.instance.canSwitchSpeakerphone;
+    final String? sessionGuildId = ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.guildId),
+    );
+    final bool isDmCall =
+        channelId != null && (sessionGuildId == null || sessionGuildId.isEmpty);
     return Padding(
       key: kVoiceControlPanelSettingsKey,
       padding: EdgeInsets.fromLTRB(layout.s4, layout.s2, layout.s4, layout.s6),
@@ -202,6 +198,47 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
             children: <Widget>[
               if (showNativeVoiceAudioRoutePicker() || canSwitchSpeaker)
                 const VoiceChangeAudioOutputPanelRow(),
+              Builder(
+                builder: (BuildContext anchor) => FluxerListRow(
+                  leading: const VoicePanelListIcon(
+                    icon: PhosphorIconsFill.microphone,
+                  ),
+                  title: l10n.voiceControlInputSettings,
+                  subtitle: voiceInputProfileLabel(
+                    l10n,
+                    settings.voiceProcessingMode,
+                  ),
+                  onTap: () => unawaited(
+                    showVoiceDeviceSettingsMenu(
+                      anchor,
+                      ref,
+                      kind: VoiceMenuDeviceKind.input,
+                      position: contextMenuPositionAtCenter(anchor),
+                    ),
+                  ),
+                ),
+              ),
+              if (isDmCall)
+                Builder(
+                  builder: (BuildContext anchor) => FluxerListRow(
+                    leading: const VoicePanelListIcon(
+                      icon: PhosphorIconsFill.globe,
+                    ),
+                    title: l10n.channelSettingsVoiceRegion,
+                    subtitle: watchVoiceCallRegionLabel(
+                      l10n,
+                      ref,
+                      channelId: channelId,
+                    ),
+                    onTap: () => unawaited(
+                      showVoiceRegionMenu(
+                        anchor,
+                        channelId: channelId,
+                        position: contextMenuPositionAtCenter(anchor),
+                      ),
+                    ),
+                  ),
+                ),
               VoicePanelSettingSwitchRow(
                 key: kVoiceControlPanelOnlyShowVideosKey,
                 icon: PhosphorIconsFill.videoCamera,
@@ -219,6 +256,14 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
                 value: displayPreferences.showOwnCamera,
                 onChanged: (bool value) {
                   displayNotifier.setShowOwnCamera(value: value);
+                },
+              ),
+              VoicePanelSettingSwitchRow(
+                icon: PhosphorIconsFill.monitor,
+                label: l10n.voiceMenuShowMyScreenShare,
+                value: displayPreferences.showOwnScreenShare,
+                onChanged: (bool value) {
+                  displayNotifier.setShowOwnScreenShare(value: value);
                 },
               ),
               VoicePanelSettingSwitchRow(
@@ -266,25 +311,22 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
             children: <Widget>[
               Padding(
                 padding: EdgeInsets.all(layout.s4),
-                child: FluxerRadioGroup<NoiseSuppressionTier>(
-                  value: noiseSuppressionTier,
-                  onChanged: (NoiseSuppressionTier value) {
-                    unawaited(setVoicePanelNoiseSuppressionTier(ref, value));
+                child: FluxerRadioGroup<NoiseSuppressionBackend>(
+                  value: noiseSuppressionBackend,
+                  onChanged: (NoiseSuppressionBackend value) {
+                    unawaited(setVoicePanelNoiseSuppression(ref, value));
                   },
-                  items: <FluxerRadioItem<NoiseSuppressionTier>>[
-                    FluxerRadioItem(
-                      value: NoiseSuppressionTier.enhanced,
-                      label: l10n.audioAndVideoNoiseSuppressionEnhancedLabel,
-                      enabled: noiseFilterSupported,
-                    ),
-                    FluxerRadioItem(
-                      value: NoiseSuppressionTier.standard,
-                      label: l10n.audioAndVideoNoiseSuppressionStandardLabel,
-                    ),
-                    FluxerRadioItem(
-                      value: NoiseSuppressionTier.none,
-                      label: l10n.audioAndVideoNoiseSuppressionNoneLabel,
-                    ),
+                  items: <FluxerRadioItem<NoiseSuppressionBackend>>[
+                    for (final NoiseSuppressionBackend backend
+                        in NoiseSuppressionBackend.values)
+                      FluxerRadioItem(
+                        value: backend,
+                        label: noiseSuppressionBackendLabel(l10n, backend),
+                        description: noiseSuppressionBackendDescription(
+                          l10n,
+                          backend,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -309,22 +351,6 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
         ],
       ),
     );
-  }
-}
-
-NoiseSuppressionTier effectiveVoicePanelNoiseSuppressionTier({
-  required VoiceSettingsState settings,
-  required bool noiseFilterSupported,
-}) {
-  switch (settings.voiceProcessingMode) {
-    case VoiceProcessingMode.studio:
-      return NoiseSuppressionTier.none;
-    case VoiceProcessingMode.voice:
-      return noiseFilterSupported
-          ? NoiseSuppressionTier.enhanced
-          : NoiseSuppressionTier.standard;
-    case VoiceProcessingMode.custom:
-      return settings.noiseSuppressionTier;
   }
 }
 

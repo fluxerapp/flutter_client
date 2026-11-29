@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as database;
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -337,7 +338,7 @@ String voiceChannelGridStructure(Ref ref, String guildChannelKey) {
   );
   final List<String> parts = <String>[];
   for (final VoiceState vs in inChannel) {
-    final String identity = vs.connectionId ?? vs.sessionId ?? vs.userId;
+    final String identity = voiceParticipantIdentity(vs);
     parts.add('${vs.userId}|$identity|${vs.selfVideo}|${vs.selfStream}');
   }
   parts.sort();

@@ -1,0 +1,212 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_kind.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
+import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
+import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
+import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sheet.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/account_switcher/overlay.dart';
+import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/providers/chat_keybind_effects_provider.dart';
+import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
+import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
+import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
+import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
+import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
+import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/panel_toggle.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
+import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
+import 'package:go_router/go_router.dart';
+
+void registerAppKeybindHandlers({
+  required WidgetRef ref,
+  required BuildContext context,
+  required KeybindHandlerRegistry registry,
+}) {
+  final AccountSwitchActions accounts = AccountSwitchActions(ref);
+
+  KeybindActionHandler whenMounted(
+    Future<bool> Function(BuildContext context) run,
+  ) =>
+      () async => context.mounted && await run(context);
+
+  Future<bool> adjustZoom(int direction) async {
+    final ThemePreference theme = ref.read(themePreferenceProvider.notifier);
+    final double current = ref.read(themePreferenceProvider).scaleFactor;
+    final double next = direction == 0
+        ? 1
+        : nextLayoutZoomLevel(current, direction);
+    if (next == current) {
+      return true;
+    }
+    await theme.setScaleFactor(next);
+    return true;
+  }
+
+  DmConversation? activeDm() {
+    if (ref.read(activeGuildIdProvider) != null) {
+      return null;
+    }
+    final String? channelId = extractChannelId(
+      ref.read(currentLocationProvider),
+    );
+    if (channelId == null) {
+      return null;
+    }
+    return findDmById(ref.read(dmViewModelProvider).conversations, channelId);
+  }
+
+  registry
+    ..register(KeybindAction.systemZoomIn, () => adjustZoom(1))
+    ..register(KeybindAction.systemZoomOut, () => adjustZoom(-1))
+    ..register(KeybindAction.systemZoomReset, () => adjustZoom(0))
+    ..register(
+      KeybindAction.miscHelp,
+      whenMounted((BuildContext context) async {
+        await handleExternalLinkTap(context, InstanceConstants.helpCenterUrl);
+        return true;
+      }),
+    )
+    ..register(KeybindAction.voiceToggleCompactCallView, () async {
+      final String location = ref.read(currentLocationProvider);
+      final String? channelId = extractChannelId(location);
+      if (channelId == null) {
+        return false;
+      }
+      final GoRouter router = ref.read(fluxerRouterProvider);
+      if (location == RoutePaths.dmChannelCall(channelId)) {
+        if (router.canPop()) {
+          router.pop();
+        } else {
+          router.go(RoutePaths.dmChannel(channelId));
+        }
+        return true;
+      }
+      final voice = ref.read(voiceSessionProvider);
+      if (activeDm() == null ||
+          !voice.isConnected ||
+          voice.channelId != channelId) {
+        return false;
+      }
+      unawaited(router.push(RoutePaths.dmChannelCall(channelId)));
+      return true;
+    })
+    ..register(KeybindAction.voiceStartDmCall, () async {
+      final DmConversation? dm = activeDm();
+      if (dm == null || !canStartDmCall(dm) || !context.mounted) {
+        return false;
+      }
+      await startOutboundDmCall(ref, context, dm);
+      return true;
+    })
+    ..register(KeybindAction.voiceSwitchChannel, () async {
+      final String? guildId = ref.read(activeGuildIdProvider);
+      final String? channelId = ref.read(activeChannelIdProvider);
+      if (guildId == null || channelId == null) {
+        return false;
+      }
+      final Channel? channel = ref.read(channelByIdProvider(channelId)).value;
+      if (channel == null || channel.type != ChannelType.guildVoice) {
+        return false;
+      }
+      await ref
+          .read(voiceSessionProvider.notifier)
+          .connectToVoiceChannel(guildId: guildId, channelId: channelId);
+      return true;
+    })
+    ..register(KeybindAction.chatSendVoiceMessage, () async {
+      if (ref.read(activeChannelIdProvider) == null) {
+        return false;
+      }
+      ref
+          .read(chatKeybindEffectsProvider.notifier)
+          .emit(ChatKeybindEffect.sendVoiceMessage);
+      return true;
+    })
+    ..register(KeybindAction.chatMarkAllInboxRead, () async {
+      final List<UnreadInboxEntry> entries = await ref.read(
+        unreadInboxChannelListProvider.future,
+      );
+      if (entries.isEmpty) {
+        return false;
+      }
+      final NotificationsRepository repo = ref.read(
+        notificationsRepositoryProvider,
+      );
+      await repo.markAllInboxChannelsAsRead(entries);
+      ref.invalidate(unreadInboxChannelListProvider);
+      return true;
+    })
+    ..register(
+      KeybindAction.systemOpenThemeStudioPopout,
+      whenMounted((BuildContext context) async {
+        await UserSettingsModal.show(
+          context,
+          initialSection: UserSettingsSection.themeColors,
+        );
+        return true;
+      }),
+    )
+    ..register(
+      KeybindAction.systemToggleDownloads,
+      () async => NativeDownloadsToggle.request(),
+    )
+    ..register(
+      KeybindAction.navQuickSwitcherAccounts,
+      whenMounted((BuildContext context) async {
+        await QuickSwitcherBottomSheet.toggle(
+          context,
+          ref,
+          scope: QuickSwitcherScope.otherAccounts,
+        );
+        return true;
+      }),
+    )
+    ..register(
+      KeybindAction.systemOpenAccountSwitcher,
+      whenMounted((BuildContext context) async {
+        if (usesDesktopPointerUi(context)) {
+          await AccountSwitcherOverlay.toggle(context);
+        } else {
+          await AccountSwitcherSheet.toggle(context);
+        }
+        return true;
+      }),
+    )
+    ..register(
+      KeybindAction.systemSwitchAccountNext,
+      () => accounts.switchAdjacent(direction: 1),
+    )
+    ..register(
+      KeybindAction.systemSwitchAccountPrev,
+      () => accounts.switchAdjacent(direction: -1),
+    )
+    ..register(KeybindAction.systemSwitchAccountRecent, accounts.switchRecent)
+    ..register(
+      KeybindAction.systemJumpAccountMention,
+      accounts.jumpToNewestOtherAccountMention,
+    );
+  for (int i = 0; i < kAccountSwitcherSlotActions.length; i++) {
+    registry.register(
+      kAccountSwitcherSlotActions[i],
+      () => accounts.switchSlot(i),
+    );
+  }
+}

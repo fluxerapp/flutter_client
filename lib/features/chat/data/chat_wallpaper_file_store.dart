@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/core/utils/move_file.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as path_lib;
 import 'package:path_provider/path_provider.dart';
@@ -123,8 +125,10 @@ class ChatWallpaperFileStore {
 
   Future<String?> pathForUser(String userId) async {
     try {
-      final Directory dir = await getApplicationDocumentsDirectory();
-      return path_lib.join(dir.path, 'chat_wallpaper', '$userId.jpg');
+      final Directory dir = isFluxerDesktopClassOs
+          ? await getApplicationSupportDirectory()
+          : await getApplicationDocumentsDirectory();
+      return _wallpaperPath(dir, userId);
     } on Object {
       return null;
     }
@@ -139,10 +143,32 @@ class ChatWallpaperFileStore {
       if (File(path).existsSync()) {
         return path;
       }
+      return await _moveLegacyDesktopWallpaper(userId, path);
     } on Object {
       return null;
     }
-    return null;
+  }
+
+  Future<String?> _moveLegacyDesktopWallpaper(
+    String userId,
+    String path,
+  ) async {
+    if (!isFluxerDesktopClassOs) {
+      return null;
+    }
+    final Directory documents = await getApplicationDocumentsDirectory();
+    final File legacy = File(_wallpaperPath(documents, userId));
+    if (!legacy.existsSync()) {
+      return null;
+    }
+    try {
+      await File(path).parent.create(recursive: true);
+      await moveFile(legacy, path);
+    } on Object {
+      return legacy.path;
+    }
+    await deleteDirectoryIfEmpty(legacy.parent);
+    return path;
   }
 
   Future<double?> sampleExistingLuminance(String userId) async {
@@ -176,4 +202,8 @@ class ChatWallpaperFileStore {
       return null;
     }
   }
+}
+
+String _wallpaperPath(Directory root, String userId) {
+  return path_lib.join(root.path, 'chat_wallpaper', '$userId.jpg');
 }

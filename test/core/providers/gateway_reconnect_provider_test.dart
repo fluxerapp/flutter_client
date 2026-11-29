@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/providers/instance/instance_maintenance_active_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
@@ -792,6 +793,94 @@ void main() {
 
         connection.emit(GatewayState.connected);
         expect(container.read(gatewayDeviceOfflineProvider), isFalse);
+
+        container.dispose();
+        unawaited(connection.dispose());
+      });
+    });
+
+    test('backoff flapping does not postpone the takeover', () {
+      fakeAsync((FakeAsync async) {
+        final _ForceReconnectGatewayConnection connection =
+            _ForceReconnectGatewayConnection();
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            gatewayConnectionProvider.overrideWithValue(connection),
+            appUiForegroundProvider.overrideWithValue(true),
+            gatewayConnectivityCheckProvider.overrideWithValue(
+              () async => true,
+            ),
+          ],
+        )..read(gatewayStateListenerProvider);
+
+        connection.emit(GatewayState.reconnecting);
+        for (var i = 0; i < 8; i++) {
+          async.elapse(const Duration(seconds: 2));
+          connection.emit(
+            i.isEven ? GatewayState.connecting : GatewayState.reconnecting,
+          );
+        }
+        async.flushMicrotasks();
+        expect(container.read(gatewayConnectionFailedProvider), isTrue);
+
+        container.dispose();
+        unawaited(connection.dispose());
+      });
+    });
+
+    test('maintenance takes over a reconnecting gateway right away', () {
+      fakeAsync((FakeAsync async) {
+        final _TestGatewayConnection connection = _TestGatewayConnection();
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            gatewayConnectionProvider.overrideWithValue(connection),
+            appUiForegroundProvider.overrideWithValue(true),
+            gatewayConnectivityCheckProvider.overrideWithValue(
+              () async => true,
+            ),
+          ],
+        )..read(gatewayStateListenerProvider);
+
+        connection.emit(GatewayState.reconnecting);
+        async.flushMicrotasks();
+        expect(container.read(gatewayConnectionFailedProvider), isFalse);
+
+        container
+            .read(instanceMaintenanceActiveProvider.notifier)
+            .setActive(value: true);
+        async.flushMicrotasks();
+        expect(container.read(gatewayConnectionFailedProvider), isTrue);
+
+        container.dispose();
+        unawaited(connection.dispose());
+      });
+    });
+
+    test('maintenance never blocks a connected gateway', () {
+      fakeAsync((FakeAsync async) {
+        final _TestGatewayConnection connection = _TestGatewayConnection();
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            gatewayConnectionProvider.overrideWithValue(connection),
+            appUiForegroundProvider.overrideWithValue(true),
+            gatewayConnectivityCheckProvider.overrideWithValue(
+              () async => true,
+            ),
+          ],
+        )..read(gatewayStateListenerProvider);
+
+        connection.emit(GatewayState.connected);
+        container
+            .read(instanceMaintenanceActiveProvider.notifier)
+            .setActive(value: true);
+        async
+          ..elapse(const Duration(minutes: 2))
+          ..flushMicrotasks();
+        expect(container.read(gatewayConnectionFailedProvider), isFalse);
+
+        connection.emit(GatewayState.reconnecting);
+        async.flushMicrotasks();
+        expect(container.read(gatewayConnectionFailedProvider), isTrue);
 
         container.dispose();
         unawaited(connection.dispose());

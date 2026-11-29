@@ -348,7 +348,7 @@ class AuthRepository {
     }
     await _db.authSessionDao.removeSession(userId);
     await _tokenStorage.deleteToken(userId);
-    await _db.clearUserData();
+    await _db.clearUserData(userId);
   }
 
   Future<IpAuthPollResult> pollIpAuthorization(String ticket) async {
@@ -773,12 +773,14 @@ class AuthRepository {
           userId: s.userId,
           isValid: s.isValid,
           username: s.username,
+          globalName: s.globalName,
           discriminator: s.discriminator,
           avatar: s.avatar,
           displayDomain: _resolveDisplayDomain(s.instanceSnapshotJson),
           mediaBaseUrl: _resolveMediaBaseUrl(s.instanceSnapshotJson),
           email: s.email,
           usernameSignIn: _resolveUsernameSignIn(s.instanceSnapshotJson),
+          createdAt: s.createdAt,
         ),
       );
     }

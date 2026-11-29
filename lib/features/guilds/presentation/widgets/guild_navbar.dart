@@ -69,8 +69,15 @@ import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/guild_rail_drag_auto_scroll.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/guild_scroll_indicator.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/rail_menus/add_community.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/rail_menus/favorites.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/rail_menus/help.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/rail_menus/home.dart';
 import 'package:fluxer_app/features/guilds/providers/add_guild_enabled_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_availability_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
@@ -82,6 +89,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_voice_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/visible_unavailable_guild_count_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_folder_icon.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_folder_menu_actions.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_settings_actions.dart';
@@ -92,11 +100,13 @@ import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_format.dart';
+import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/moderation/domain/iar_context.dart';
 import 'package:fluxer_app/features/moderation/presentation/report_flow/open_report_flow.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/synced_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
@@ -104,8 +114,8 @@ import 'package:fluxer_app/features/shell/navigation/root_overlay_navigation.dar
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip_keybind_hint.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
-import 'package:fluxer_app/features/ui/warning_alert/fluxer_warning_alert.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
@@ -157,7 +167,9 @@ class _NavbarListEntry {
 }
 
 class GuildNavbar extends ConsumerStatefulWidget {
-  const GuildNavbar({super.key});
+  const GuildNavbar({this.showEndBorder = true, super.key});
+
+  final bool showEndBorder;
 
   @override
   ConsumerState<GuildNavbar> createState() => _GuildNavbarState();
@@ -286,6 +298,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
     required bool showAddCommunity,
     required bool showExplore,
     required bool hideDirectMessages,
+    bool showHelp = true,
   }) {
     final List<_NavbarListEntry> entries = <_NavbarListEntry>[];
     if (!hideDirectMessages) {
@@ -347,7 +360,9 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
         const _NavbarListEntry(kind: _NavbarListEntryKind.addCommunity),
       );
     }
-    entries.add(const _NavbarListEntry(kind: _NavbarListEntryKind.help));
+    if (showHelp) {
+      entries.add(const _NavbarListEntry(kind: _NavbarListEntryKind.help));
+    }
     return entries;
   }
 
@@ -427,9 +442,6 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
   Widget build(BuildContext context) {
     _scrollStore = ref.read(guildNavbarScrollStoreProvider);
     final organizedItems = ref.watch(organizedGuildListProvider);
-    final unavailableCount = ref.watch(
-      guildAvailabilityProvider.select((Set<String> ids) => ids.length),
-    );
     final pendingUnavailableCount = ref.watch(
       visibleUnavailableGuildCountProvider,
     );
@@ -509,6 +521,11 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       showAddCommunity: showAddCommunity,
       showExplore: showExplore,
       hideDirectMessages: hideDirectMessages,
+      showHelp: !ref.watch(
+        syncedExtrasPreferencesProvider.select(
+          (SyncedExtrasState state) => state.hideHelpButton,
+        ),
+      ),
     );
     _indicatorEntries = navbarEntries;
     _indicatorFolderGuilds = guildNavbarScrollIndicatorFolderGuilds(
@@ -530,7 +547,6 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           context,
           entry: navbarEntries[index],
           collapseDMs: collapseDMs,
-          unavailableCount: unavailableCount,
         );
       },
     );
@@ -540,9 +556,11 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       width: kGuildNavbarWidth,
       decoration: BoxDecoration(
         color: context.colors.serverSidebarBackground,
-        border: BorderDirectional(
-          end: BorderSide(color: context.colors.borderColor),
-        ),
+        border: widget.showEndBorder
+            ? BorderDirectional(
+                end: BorderSide(color: context.colors.borderColor),
+              )
+            : null,
       ),
       child: ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
@@ -553,7 +571,10 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           child: GuildRailDragAutoScroll(
             controller: _scrollController,
             topInset: topPadding,
-            child: guildListView,
+            child: FluxerRovingFocusList(
+              enabled: ref.watch(keyboardModeProvider),
+              child: guildListView,
+            ),
           ),
         ),
       ),
@@ -564,7 +585,6 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
     BuildContext context, {
     required _NavbarListEntry entry,
     required bool collapseDMs,
-    required int unavailableCount,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     switch (entry.kind) {
@@ -660,12 +680,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
                       );
                     },
               ),
-              child: _buildGuildItem(
-                context,
-                guild: guild,
-                unavailableCount: unavailableCount,
-                itemKey: itemKey,
-              ),
+              child: _buildGuildItem(context, guild: guild, itemKey: itemKey),
             );
           },
         );
@@ -677,7 +692,6 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           child: _GuildFolderWidget(
             key: ValueKey<String>('folder-${folderItem.id}'),
             folder: folderItem,
-            unavailableCount: unavailableCount,
             resolveGuildItemKey: (String guildId) =>
                 _itemKeys.putIfAbsent(
                       guildId,
@@ -708,13 +722,19 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           label: l10n.guildNavbarAddCommunity,
           icon: PhosphorIconsBold.plus,
           onTap: () => unawaited(showAddGuildModal(context, ref)),
+          onContextMenu: (Offset position) =>
+              showAddGuildButtonMenu(context, ref, position: position),
+          keybindAction: KeybindAction.navAddGuild,
         );
       case _NavbarListEntryKind.help:
         return _DashedGuildIcon(
           label: l10n.guildNavbarHelp,
           icon: PhosphorIconsBold.questionMark,
+          keybindAction: KeybindAction.miscHelp,
           onTap: () =>
               handleExternalLinkTap(context, InstanceConstants.helpCenterUrl),
+          onContextMenu: (Offset position) =>
+              showHelpButtonMenu(context, ref, position: position),
         );
     }
   }
@@ -863,7 +883,6 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
   Widget _buildGuildItem(
     BuildContext context, {
     required Guild guild,
-    required int unavailableCount,
     required GlobalKey<_GuildListItemState> itemKey,
   }) {
     return Consumer(
@@ -899,7 +918,6 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           isOwner: guild.ownerId == currentUserId,
           iconUrl: guild.iconUrl,
           isUnavailable: guild.unavailable,
-          unavailableCount: unavailableCount,
           isMuted: muteState?.isMuted ?? false,
           muteEndTime: muteState?.muteEndTime,
           hideMutedChannels: muteState?.hideMutedChannels ?? false,

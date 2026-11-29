@@ -18,6 +18,8 @@ import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_window.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/observability/fluxer_measure_root.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/observability/measure_log_redaction.dart';
@@ -63,6 +65,7 @@ void _configureImagePicker() {
 const Duration _kCachedLaunchFirstFrameLimit = Duration(milliseconds: 1500);
 const Duration _kWarmProcessFirstFrameLimit = Duration(milliseconds: 300);
 const Duration _kWarmProcessMinAge = Duration(seconds: 10);
+const Duration _kExitDatabaseCloseTimeout = Duration(seconds: 2);
 
 Duration _cachedLaunchFirstFrameLimit(Duration? processAge) {
   if (processAge != null && processAge > _kWarmProcessMinAge) {
@@ -102,6 +105,39 @@ void _bootstrapChatAttachmentAudioAfterSplashReveal(
       ),
     );
   });
+}
+
+void _registerAppLifecycleHandlers(
+  LocalSettingsStore store,
+  ProviderContainer container,
+) {
+  AppLifecycleListener(
+    onStateChange: (AppLifecycleState state) {
+      if (state != AppLifecycleState.resumed) {
+        unawaited(store.flush());
+      }
+    },
+    onExitRequested: () async {
+      await store.flush();
+      await _closeDatabaseForExit(container);
+      return AppExitResponse.exit;
+    },
+  );
+}
+
+Future<void> _closeDatabaseForExit(ProviderContainer container) async {
+  try {
+    await container
+        .read(fluxerDatabaseProvider)
+        .close()
+        .timeout(_kExitDatabaseCloseTimeout);
+  } on Object catch (error, stack) {
+    FluxerObservability.instance.reportUncaughtError(
+      error,
+      stack,
+      library: 'app.exit.database_close',
+    );
+  }
 }
 
 void _runFluxerApp(ProviderContainer container) {
@@ -171,6 +207,14 @@ Future<void> _bootstrapFluxer(List<String> args) async {
   }
   await Future.wait<void>([
     rootCertificates,
+    _bootstrapStep('app.bootstrap.local_settings', () async {
+      final LocalSettingsStore store = container.read(
+        localSettingsStoreProvider,
+      );
+      await store.load();
+      _registerAppLifecycleHandlers(store, container);
+      container.read(localSettingsProvider);
+    }),
     () async {
       await _bootstrapStep(
         'app.bootstrap.foreground_session',
@@ -180,7 +224,6 @@ Future<void> _bootstrapFluxer(List<String> args) async {
         await Future.wait<void>([
           container.read(observabilityReportingProvider.notifier).load(),
           container.read(pushRelayConsentProvider.notifier).load(),
-          container.read(localSettingsProvider.notifier).load(),
           loadMessageStickerAspectRatios(),
         ]);
         await loadObservabilityReportingPrompt(container);
@@ -203,7 +246,10 @@ Future<void> _bootstrapFluxer(List<String> args) async {
 
   if (isFluxerDesktopOs) {
     await _bootstrapStep('app.bootstrap.window', () async {
-      await configureDesktopWindow();
+      await configureDesktopWindow(
+        args,
+        localSettings: container.read(localSettingsStoreProvider),
+      );
     });
     await _bootstrapStep('app.bootstrap.tray', () async {
       await DesktopTray.start(container);

@@ -5,6 +5,7 @@ enum KeybindSection {
   dragAndDrop,
   chat,
   voiceAndVideo,
+  accounts,
   misc,
 }
 
@@ -23,8 +24,10 @@ extension KeybindSectionOrder on KeybindSection {
         return 4;
       case KeybindSection.voiceAndVideo:
         return 5;
-      case KeybindSection.misc:
+      case KeybindSection.accounts:
         return 6;
+      case KeybindSection.misc:
+        return 7;
     }
   }
 }

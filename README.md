@@ -25,7 +25,7 @@
   </a>
 </p>
 
-This is the repo for the official Fluxer mobile / tablet app powered by Flutter (desktop is in the works also but mobile is the main focus currently).
+This is the repo for the official Fluxer mobile, tablet, and desktop app powered by [Flutter framework](https://flutter.dev).
 
 You can follow what is planned in the [Fluxer roadmap](https://fluxer.app/blog/roadmap-2026).
 
@@ -37,6 +37,11 @@ Join here: [Join Link](https://fluxer.gg/fluxer-labs)
 
 ## Download
 
+> [!WARNING]
+> [Fluxer Oxygen](https://fluxer.com/help/fluxer-oxygen) desktop client is currently in an open Canary (Alpha), we are not accepting bug reports for it at this time. Any reports for Oxygen on the feedback site will be closed.
+>
+> This is a Canary so there will be bugs and things can break at any moment.
+
 | Platform | Channel | Status | Get it |
 | --- | --- | --- | --- |
 | iOS | App Store | In App Store review | — |
@@ -47,6 +52,9 @@ Join here: [Join Link](https://fluxer.gg/fluxer-labs)
 | Android | Obtainium | Stable / Beta | [Auto-updates from GitHub](#auto-updates-with-obtainium) |
 | Android | F-Droid | Soon | — |
 | Android | Accrescent | Waiting for Accrescent submissions to be open | — |
+| macOS (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/macos) - [Portable](https://pkgs.fluxer.com/oxygen/latest/macos-portable) |
+| Windows (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/windows) - [Portable](https://pkgs.fluxer.com/oxygen/latest/windows-portable) |
+| Linux (Oxygen) | Direct | Coming soon | — |
 
 ### Android (APK)
 

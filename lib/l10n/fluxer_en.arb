@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "reconnectingTitle": "We fluxed up!",
-  "@reconnectingTitle": {
-    "description": "Title on the reconnecting / instance error screen."
-  },
   "chatJumpToPresent": "Jump to present",
   "@chatJumpToPresent": {
     "description": "Bottom bar action that returns the message list to the newest messages."
@@ -77,6 +73,45 @@
   "reconnectingBody": "Something is wrong with the instance.\nShould be fixed in a second!",
   "@reconnectingBody": {
     "description": "Subtitle on the reconnecting screen explaining a temporary instance outage."
+  },
+  "instanceUnavailableTitle": "Can't reach {domain}",
+  "@instanceUnavailableTitle": {
+    "description": "Title on the full-screen block shown when the active instance is down while the device is online.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "instanceUnavailableBody": "Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.",
+  "@instanceUnavailableBody": {
+    "description": "Body on the full-screen block shown when the active instance is down. The app retries on its own and the user can switch accounts."
+  },
+  "instanceMaintenanceTitle": "Down for maintenance",
+  "@instanceMaintenanceTitle": {
+    "description": "Title on the full-screen block shown while the active instance is down for maintenance."
+  },
+  "instanceMaintenanceBody": "{domain} is undergoing maintenance. Fluxer reconnects on its own once it's back.",
+  "@instanceMaintenanceBody": {
+    "description": "Body on the full-screen block shown while the active instance is down for maintenance.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "instanceMaintenanceExpectedBack": "Expected back around {time}.",
+  "@instanceMaintenanceExpectedBack": {
+    "description": "Line under the maintenance body with the local time maintenance is expected to end.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "instanceMaintenanceDetails": "View maintenance details",
+  "@instanceMaintenanceDetails": {
+    "description": "Link on the maintenance block screen that opens the maintenance page on the status site."
   },
   "gatewayReconnectingToast": "Reconnecting…",
   "@gatewayReconnectingToast": {
@@ -1625,7 +1660,7 @@
   },
   "privacyMutualDmsDisabled": "The community admins have disabled receiving direct messages solely from mutual members in this community.",
   "@privacyMutualDmsDisabled": {
-    "description": "Warning shown when guild has DISABLE_MUTUAL_DMS feature."
+    "description": "Description for the DM toggle in guild privacy settings when the community admins have turned off direct messages between members who are not friends, so the toggle is locked off and has no effect."
   },
   "communityDebug": "Community debug",
   "@communityDebug": {
@@ -8078,6 +8113,31 @@
       }
     }
   },
+  "voiceParticipantOptionsFor": "Participant options for {name}",
+  "@voiceParticipantOptionsFor": {
+    "description": "Accessible label for the menu button on a voice participant tile.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceParticipantCollapseDevices": "Collapse devices",
+  "@voiceParticipantCollapseDevices": {
+    "description": "Tooltip for the chip on a participant tile that collapses that participant's expanded devices back into one tile."
+  },
+  "voiceFocusShowMembers": "Show members",
+  "@voiceFocusShowMembers": {
+    "description": "Tooltip for the button that shows the row of call members below a focused tile."
+  },
+  "voiceFocusHideMembers": "Hide members",
+  "@voiceFocusHideMembers": {
+    "description": "Tooltip for the button that hides the row of call members below a focused tile."
+  },
+  "voiceFocusResizeMembersRow": "Resize members row",
+  "@voiceFocusResizeMembersRow": {
+    "description": "Accessible label for the draggable divider between a focused tile and the row of call members below it."
+  },
   "voicePipReturnToCallLabel": "Return to call",
   "@voicePipReturnToCallLabel": {
     "description": "Screen reader label for the floating picture-in-picture call window."
@@ -8471,6 +8531,128 @@
   "voiceScreenShareExitFullscreenTooltip": "Exit full screen",
   "@voiceScreenShareExitFullscreenTooltip": {
     "description": "Tooltip for leaving full screen while watching a screen share."
+  },
+  "voiceScreenSharePickerTitle": "Choose something to share",
+  "@voiceScreenSharePickerTitle": {
+    "description": "Accessible title of the screen share source picker."
+  },
+  "voiceScreenSharePickerChangeTitle": "Change stream source",
+  "@voiceScreenSharePickerChangeTitle": {
+    "description": "Accessible title of the screen share source picker when switching what is being shared."
+  },
+  "voiceScreenSharePickerApplicationsTab": "Applications",
+  "@voiceScreenSharePickerApplicationsTab": {
+    "description": "Picker tab listing application windows to share."
+  },
+  "voiceScreenSharePickerEntireScreenTab": "Entire screen",
+  "@voiceScreenSharePickerEntireScreenTab": {
+    "description": "Picker tab listing whole displays to share."
+  },
+  "voiceScreenSharePickerShareAction": "Share screen",
+  "@voiceScreenSharePickerShareAction": {
+    "description": "Label shown over a source card when hovering it in the screen share picker."
+  },
+  "voiceScreenSharePickerWindowFallback": "App window",
+  "@voiceScreenSharePickerWindowFallback": {
+    "description": "Name shown for an application window that has no title."
+  },
+  "voiceScreenSharePickerDisplayFallback": "Display",
+  "@voiceScreenSharePickerDisplayFallback": {
+    "description": "Name shown for a display that has no name."
+  },
+  "voiceScreenSharePickerNoWindowsTitle": "No application windows found",
+  "@voiceScreenSharePickerNoWindowsTitle": {
+    "description": "Empty state title when there are no windows to share."
+  },
+  "voiceScreenSharePickerNoWindowsBody": "Open an application window, then try again.",
+  "@voiceScreenSharePickerNoWindowsBody": {
+    "description": "Empty state body when there are no windows to share."
+  },
+  "voiceScreenSharePickerNoDisplaysTitle": "No displays found",
+  "@voiceScreenSharePickerNoDisplaysTitle": {
+    "description": "Empty state title when there are no displays to share."
+  },
+  "voiceScreenSharePickerNoDisplaysBody": "Connect a display, then try again.",
+  "@voiceScreenSharePickerNoDisplaysBody": {
+    "description": "Empty state body when there are no displays to share."
+  },
+  "voiceScreenSharePickerLoadFailed": "Failed to load shareable sources.",
+  "@voiceScreenSharePickerLoadFailed": {
+    "description": "Error shown when the list of windows and displays could not be loaded."
+  },
+  "voiceScreenSharePickerStreamSettings": "Stream settings",
+  "@voiceScreenSharePickerStreamSettings": {
+    "description": "Tooltip for the gear button in the screen share picker footer."
+  },
+  "voiceScreenSharePickerSmootherVideo": "Smoother video",
+  "@voiceScreenSharePickerSmootherVideo": {
+    "description": "Picker footer chip describing the Gaming streaming mode."
+  },
+  "voiceScreenSharePickerClearerText": "Clearer text",
+  "@voiceScreenSharePickerClearerText": {
+    "description": "Picker footer chip describing the Screen share streaming mode."
+  },
+  "voiceScreenShareAudioEntireSystem": "Entire system",
+  "@voiceScreenShareAudioEntireSystem": {
+    "description": "Picker footer chip saying the stream includes all system audio."
+  },
+  "voiceScreenShareAudioNone": "No audio",
+  "@voiceScreenShareAudioNone": {
+    "description": "Picker footer chip saying the stream has no audio."
+  },
+  "voiceScreenSharePickerCheckingPermission": "Checking screen recording permission...",
+  "@voiceScreenSharePickerCheckingPermission": {
+    "description": "Loading state in the screen share picker while checking macOS screen recording permission."
+  },
+  "voiceScreenSharePickerPermissionRequired": "Screen recording permission required",
+  "@voiceScreenSharePickerPermissionRequired": {
+    "description": "Heading in the screen share picker when macOS screen recording permission is missing."
+  },
+  "voiceScreenSharePickerPermissionBody": "Open System Settings → Privacy & Security → Screen Recording, then allow {productName}.",
+  "@voiceScreenSharePickerPermissionBody": {
+    "description": "Body in the screen share picker when macOS screen recording permission is missing. Keep System Settings, Privacy & Security and Screen Recording as macOS shows them in this language.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePickerPermissionWaiting": "Still waiting for screen recording access",
+  "@voiceScreenSharePickerPermissionWaiting": {
+    "description": "Heading in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet."
+  },
+  "voiceScreenSharePickerPermissionRelaunchBody": "Allow {productName} under Screen Recording in System Settings. If it is already allowed, relaunch {productName} so macOS applies it.",
+  "@voiceScreenSharePickerPermissionRelaunchBody": {
+    "description": "Body in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet. Keep Screen Recording and System Settings as macOS shows them in this language.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenShareHidePreviewThumbnail": "Hide preview thumbnail",
+  "@voiceScreenShareHidePreviewThumbnail": {
+    "description": "Checkbox in the stream settings menu that stops sharing a preview image of your stream."
+  },
+  "voiceScreenShareChangeStream": "Change stream",
+  "@voiceScreenShareChangeStream": {
+    "description": "Menu item that reopens the picker to share a different window or display."
+  },
+  "voiceScreenShareStreamQuality": "Stream quality",
+  "@voiceScreenShareStreamQuality": {
+    "description": "Submenu that holds the live frame rate and resolution options while streaming."
+  },
+  "voiceScreenShareResolution": "Resolution",
+  "@voiceScreenShareResolution": {
+    "description": "Section header for screen share resolution options."
+  },
+  "voiceScreenShareEndTooltip": "End screen share",
+  "@voiceScreenShareEndTooltip": {
+    "description": "Tooltip for the screen share button while sharing."
+  },
+  "voiceScreenShareConfigureTooltip": "Configure or end screen share",
+  "@voiceScreenShareConfigureTooltip": {
+    "description": "Tooltip for the sidebar screen share button while sharing."
   },
   "voiceVideoZoomLevel": "Zoom {scale}",
   "@voiceVideoZoomLevel": {
@@ -9354,6 +9536,10 @@
   "@chatMessageAddReaction": {
     "description": "Action label for opening reaction picker for a message."
   },
+  "chatMessageOtherReaction": "Other reaction…",
+  "@chatMessageOtherReaction": {
+    "description": "Last item in the Add reaction submenu that opens the full emoji picker."
+  },
   "doubleTapReactionHint": "Double tap a message to",
   "@doubleTapReactionHint": {
     "description": "Hint under quick reactions explaining double-tap to react."
@@ -9453,6 +9639,10 @@
   "notificationReplyFailed": "Couldn't send reply",
   "@notificationReplyFailed": {
     "description": "Body of the local notification shown when a notification reply fails to send."
+  },
+  "notificationMarkReadFailed": "Couldn't mark as read",
+  "@notificationMarkReadFailed": {
+    "description": "Body of the local notification shown when the mark as read notification action fails."
   },
   "notificationChannelMessages": "Messages",
   "@notificationChannelMessages": {
@@ -13011,6 +13201,10 @@
   "@audioAndVideoInCallBehaviorSectionDescription": {
     "description": "Settings section description for in-call behavior prompts."
   },
+  "audioAndVideoInputAndOutputTitle": "Input and output",
+  "@audioAndVideoInputAndOutputTitle": {
+    "description": "Subsection title above the input and output device pickers in voice settings."
+  },
   "audioAndVideoInputDeviceLabel": "Input device",
   "@audioAndVideoInputDeviceLabel": {
     "description": "Label for microphone input device selection."
@@ -13069,15 +13263,7 @@
   },
   "audioAndVideoNoiseSuppressionSectionTitle": "Noise suppression",
   "@audioAndVideoNoiseSuppressionSectionTitle": {
-    "description": "Subsection title for noise suppression tier selection."
-  },
-  "audioAndVideoNoiseSuppressionEnhancedLabel": "Enhanced",
-  "@audioAndVideoNoiseSuppressionEnhancedLabel": {
-    "description": "Enhanced noise suppression option using AI filtering."
-  },
-  "audioAndVideoNoiseSuppressionStandardLabel": "Standard",
-  "@audioAndVideoNoiseSuppressionStandardLabel": {
-    "description": "Standard browser or platform noise suppression option."
+    "description": "Subsection title for the noise suppression backend selection."
   },
   "audioAndVideoNoiseSuppressionNoneLabel": "None",
   "@audioAndVideoNoiseSuppressionNoneLabel": {
@@ -13091,9 +13277,78 @@
   "@audioAndVideoAutomaticGainControlLabel": {
     "description": "Toggle label for automatic gain control."
   },
-  "audioAndVideoAutomaticGainControlDescription": "Evens out your mic volume. Off when enhanced suppression is on.",
-  "@audioAndVideoAutomaticGainControlDescription": {
+  "audioAndVideoAutoGainControlDescription": "Evens out your mic volume so you are not too quiet.",
+  "@audioAndVideoAutoGainControlDescription": {
     "description": "Description for automatic gain control toggle."
+  },
+  "audioAndVideoNoiseSuppressionGateLabel": "Noise gate",
+  "@audioAndVideoNoiseSuppressionGateLabel": {
+    "description": "Noise suppression option for the noise gate backend."
+  },
+  "audioAndVideoNoiseSuppressionNoneDescription": "Keeps all background noise.",
+  "@audioAndVideoNoiseSuppressionNoneDescription": {
+    "description": "Explains the option that turns noise suppression off."
+  },
+  "audioAndVideoNoiseSuppressionStandardDescription": "Reduces steady sounds like fans.",
+  "@audioAndVideoNoiseSuppressionStandardDescription": {
+    "description": "Explains the WebRTC noise suppression option."
+  },
+  "audioAndVideoNoiseSuppressionGateDescription": "Mutes your mic while you're quiet. Doesn't remove noise while you talk.",
+  "@audioAndVideoNoiseSuppressionGateDescription": {
+    "description": "Explains the noise gate option."
+  },
+  "audioAndVideoNoiseSuppressionRnnoiseDescription": "Recommended. Removes noise like typing and fans while you talk.",
+  "@audioAndVideoNoiseSuppressionRnnoiseDescription": {
+    "description": "Explains the RNNoise noise suppression option."
+  },
+  "audioAndVideoNoiseSuppressionFallback": "{requested} could not start. Using {effective} instead.",
+  "@audioAndVideoNoiseSuppressionFallback": {
+    "description": "Shown when the requested noise suppression backend failed. {requested} and {effective} are backend names such as RNNoise and WebRTC.",
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "effective": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAndVideoEchoCancellationDescription": "Stops your speakers from looping back into your mic.",
+  "@audioAndVideoEchoCancellationDescription": {
+    "description": "Description for echo cancellation toggle."
+  },
+  "voiceAudioProcessingDirectInput": "Audio processing (direct input, raw)",
+  "@voiceAudioProcessingDirectInput": {
+    "description": "Tooltip in the voice status for the direct input profile."
+  },
+  "voiceAudioProcessingFocusedVoice": "Audio processing (focused voice)",
+  "@voiceAudioProcessingFocusedVoice": {
+    "description": "Tooltip in the voice status for the focused voice profile."
+  },
+  "voiceAudioProcessingCustomEnhanced": "Audio processing (custom, enhanced)",
+  "@voiceAudioProcessingCustomEnhanced": {
+    "description": "Tooltip in the voice status for the custom profile with enhanced noise suppression."
+  },
+  "voiceAudioProcessingCustom": "Audio processing (custom)",
+  "@voiceAudioProcessingCustom": {
+    "description": "Tooltip in the voice status for the custom profile with standard noise suppression."
+  },
+  "voiceAudioProcessingCustomNoSuppression": "Audio processing (custom, no suppression)",
+  "@voiceAudioProcessingCustomNoSuppression": {
+    "description": "Tooltip in the voice status for the custom profile without noise suppression."
+  },
+  "audioAndVideoExternalProcessorWarning": "Looks like you're using {processor}. Stacking Fluxer's processing on top can cause pumping or distortion. Direct input passes your audio through untouched.",
+  "@audioAndVideoExternalProcessorWarning": {
+    "description": "Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast.",
+    "placeholders": {
+      "processor": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAndVideoSwitchToDirectInput": "Switch to direct input",
+  "@audioAndVideoSwitchToDirectInput": {
+    "description": "Button that switches voice processing to the direct input profile."
   },
   "audioAndVideoMicTestSectionTitle": "Mic test",
   "@audioAndVideoMicTestSectionTitle": {
@@ -13151,9 +13406,184 @@
   "@audioAndVideoFrameRate60Label": {
     "description": "Screen share frame rate option for 60 FPS."
   },
-  "audioAndVideoInstanceVideoQualityLimit": "This instance currently allows screen share up to 720p at 30 FPS.",
-  "@audioAndVideoInstanceVideoQualityLimit": {
-    "description": "Note shown when instance limits block higher screen share quality."
+  "audioAndVideoFrameRate120Label": "120 FPS",
+  "@audioAndVideoFrameRate120Label": {
+    "description": "Screen share frame rate option for 120 FPS."
+  },
+  "audioAndVideoQuality1440pLabel": "1440p",
+  "@audioAndVideoQuality1440pLabel": {
+    "description": "Screen share quality option for 1440p resolution."
+  },
+  "audioAndVideoQualitySourceLabel": "Source",
+  "@audioAndVideoQualitySourceLabel": {
+    "description": "Screen share quality option that sends the native screen resolution, up to 4K. Keep it short."
+  },
+  "audioAndVideoStreamingModeSectionTitle": "Streaming mode",
+  "@audioAndVideoStreamingModeSectionTitle": {
+    "description": "Subsection title for picking a screen share quality preset."
+  },
+  "audioAndVideoStreamingModeGaming": "Gaming",
+  "@audioAndVideoStreamingModeGaming": {
+    "description": "Screen share preset that favours smooth motion."
+  },
+  "audioAndVideoStreamingModeScreenShare": "Screen share",
+  "@audioAndVideoStreamingModeScreenShare": {
+    "description": "Screen share preset that favours sharp text."
+  },
+  "audioAndVideoStreamingModeCustom": "Custom",
+  "@audioAndVideoStreamingModeCustom": {
+    "description": "Screen share preset where the user picks resolution and frame rate."
+  },
+  "audioAndVideoStreamingModeGamingDescription": "Smooth {frameRate} FPS at up to {resolution}",
+  "@audioAndVideoStreamingModeGamingDescription": {
+    "description": "Description of the Gaming preset. FPS is a technical token.",
+    "placeholders": {
+      "frameRate": {
+        "type": "int"
+      },
+      "resolution": {
+        "type": "String",
+        "example": "1440p"
+      }
+    }
+  },
+  "audioAndVideoStreamingModeScreenShareDescription": "Sharp text at up to {resolution}, {frameRate} FPS",
+  "@audioAndVideoStreamingModeScreenShareDescription": {
+    "description": "Description of the Screen share preset. FPS is a technical token.",
+    "placeholders": {
+      "resolution": {
+        "type": "String",
+        "example": "1080p"
+      },
+      "frameRate": {
+        "type": "int"
+      }
+    }
+  },
+  "audioAndVideoStreamingModeCustomDescription": "Dial in your own numbers",
+  "@audioAndVideoStreamingModeCustomDescription": {
+    "description": "Description of the Custom preset. Lightly playful."
+  },
+  "audioAndVideoScreenSharePresetOwned": "Set by the {preset} preset. Picking a value here switches to Custom.",
+  "@audioAndVideoScreenSharePresetOwned": {
+    "description": "Note under screen share quality while a preset decides resolution and frame rate.",
+    "placeholders": {
+      "preset": {
+        "type": "String",
+        "example": "Gaming"
+      }
+    }
+  },
+  "audioAndVideoScreenShareSavedNeedsPremium": "Your saved {savedResolution} at {savedFrameRate} FPS needs {premiumProductName}, so shares use {resolution} at {frameRate} FPS.",
+  "@audioAndVideoScreenShareSavedNeedsPremium": {
+    "description": "Note shown when the saved screen share quality is above what this account can send. FPS is a technical token.",
+    "placeholders": {
+      "savedResolution": {
+        "type": "String"
+      },
+      "savedFrameRate": {
+        "type": "int"
+      },
+      "premiumProductName": {
+        "type": "String",
+        "example": "Plutonium"
+      },
+      "resolution": {
+        "type": "String"
+      },
+      "frameRate": {
+        "type": "int"
+      }
+    }
+  },
+  "audioAndVideoScreenShareGroupTitle": "Screen share",
+  "@audioAndVideoScreenShareGroupTitle": {
+    "description": "Video settings group title for screen share quality options."
+  },
+  "audioAndVideoScreenShareUpsellTitle": "Unlock HD screen share with {premiumProductName}",
+  "@audioAndVideoScreenShareUpsellTitle": {
+    "description": "Premium upsell title in video settings.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String",
+        "example": "Plutonium"
+      }
+    }
+  },
+  "audioAndVideoScreenShareUpsellDescription": "Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.",
+  "@audioAndVideoScreenShareUpsellDescription": {
+    "description": "Premium upsell body in video settings. FPS is a technical token."
+  },
+  "audioAndVideoScreenShareUpsellDescriptionMobile": "Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.",
+  "@audioAndVideoScreenShareUpsellDescriptionMobile": {
+    "description": "Premium upsell body in video settings on phones, where screen share stops at 1080p. FPS is a technical token."
+  },
+  "audioAndVideoGetPremium": "Get {premiumProductName}",
+  "@audioAndVideoGetPremium": {
+    "description": "Button in the video settings upsell that opens the premium page.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String",
+        "example": "Plutonium"
+      }
+    }
+  },
+  "audioAndVideoAdvancedVideoSettingsLabel": "Advanced video settings",
+  "@audioAndVideoAdvancedVideoSettingsLabel": {
+    "description": "Row label in video settings that leads to advanced media settings."
+  },
+  "audioAndVideoOpenAdvancedMediaSettings": "Open advanced media settings",
+  "@audioAndVideoOpenAdvancedMediaSettings": {
+    "description": "Button in video settings that jumps to the advanced media settings."
+  },
+  "audioAndVideoHighFrameRateRequiresPremium": "Frame rates above 30 FPS require {premiumProductName}",
+  "@audioAndVideoHighFrameRateRequiresPremium": {
+    "description": "Video settings note shown when higher frame rates need premium. FPS is a technical token.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String",
+        "example": "Plutonium"
+      }
+    }
+  },
+  "audioAndVideoInstanceScreenShareLimit": "This instance currently allows screen sharing up to {resolution} at {frameRate} FPS.",
+  "@audioAndVideoInstanceScreenShareLimit": {
+    "description": "Neutral note shown when instance limits cap screen share quality. FPS is a technical token.",
+    "placeholders": {
+      "resolution": {
+        "type": "String",
+        "example": "1080p"
+      },
+      "frameRate": {
+        "type": "int"
+      }
+    }
+  },
+  "audioAndVideoIosScreenShareLimit": "Screen sharing on iOS is limited to 1080p.",
+  "@audioAndVideoIosScreenShareLimit": {
+    "description": "Note in video settings on iOS, where the system broadcast sends at most 1080p."
+  },
+  "audioAndVideoScreenShareBitrateLabel": "Bitrate",
+  "@audioAndVideoScreenShareBitrateLabel": {
+    "description": "Label for the screen share video bitrate select."
+  },
+  "audioAndVideoScreenShareBitrateDescription": "With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.",
+  "@audioAndVideoScreenShareBitrateDescription": {
+    "description": "Description under the screen share bitrate select. Automatic is the default option label."
+  },
+  "audioAndVideoScreenShareBitrateAutomatic": "Automatic",
+  "@audioAndVideoScreenShareBitrateAutomatic": {
+    "description": "Default option of the screen share bitrate select."
+  },
+  "audioAndVideoScreenShareBitrateMbps": "{bitrate} Mbps",
+  "@audioAndVideoScreenShareBitrateMbps": {
+    "description": "Option of the screen share bitrate select. Mbps is a technical unit token.",
+    "placeholders": {
+      "bitrate": {
+        "type": "String",
+        "example": "4.5"
+      }
+    }
   },
   "audioAndVideoSkipHideOwnCameraConfirmLabel": "Don't ask when hiding my camera",
   "@audioAndVideoSkipHideOwnCameraConfirmLabel": {
@@ -13528,6 +13958,18 @@
   "notificationsPushDeliveryGatewayLabel": "Gateway",
   "@notificationsPushDeliveryGatewayLabel": {
     "description": "Label for the UnifiedPush gateway host on notification settings."
+  },
+  "notificationsPushDeliveryBackgroundLabel": "Background delivery",
+  "@notificationsPushDeliveryBackgroundLabel": {
+    "description": "Label for the UnifiedPush background delivery status row on notification settings."
+  },
+  "notificationsPushDeliveryBackgroundRestricted": "Restricted",
+  "@notificationsPushDeliveryBackgroundRestricted": {
+    "description": "Shown when Android blocked Fluxer from handling a push in the background because of battery restrictions."
+  },
+  "notificationsPushDeliveryBackgroundAllowAccessibility": "Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time",
+  "@notificationsPushDeliveryBackgroundAllowAccessibility": {
+    "description": "Accessibility label for the row that opens the system prompt to lift battery restrictions."
   },
   "notificationsPushDeliveryRelayLabel": "Fluxer Push relay",
   "@notificationsPushDeliveryRelayLabel": {
@@ -14335,6 +14777,14 @@
   "@uiReset": {
     "description": "Reset action label for settings save bars."
   },
+  "uiUnsavedChangesCareful": "Careful — you have unsaved changes",
+  "@uiUnsavedChangesCareful": {
+    "description": "Warning shown in the desktop settings header when the current page has unsaved edits."
+  },
+  "uiSaveChanges": "Save changes",
+  "@uiSaveChanges": {
+    "description": "Primary action in the desktop settings header that saves unsaved edits."
+  },
   "uiOpenColorPicker": "Open color picker",
   "@uiOpenColorPicker": {
     "description": "Accessible label for the color picker trigger button."
@@ -14543,6 +14993,24 @@
   "@discoveryFilterByLanguage": {
     "description": "Label for the language filter on the Explore page."
   },
+  "discoveryFilteringByLanguage": "Filtering by {language}",
+  "@discoveryFilteringByLanguage": {
+    "description": "Label for the Explore language filter button once a language is chosen.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverySearchResultsFor": "Search results for “{query}”",
+  "@discoverySearchResultsFor": {
+    "description": "Heading in the Explore navigation bar when a search is active.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "discoveryAllLanguages": "All languages",
   "@discoveryAllLanguages": {
     "description": "Option label for showing communities in all languages."
@@ -14594,6 +15062,23 @@
   "discoveryJoinCommunity": "Join community",
   "@discoveryJoinCommunity": {
     "description": "Button label to join a community listed in Explore."
+  },
+  "discoveryOpenCommunity": "Open community",
+  "@discoveryOpenCommunity": {
+    "description": "Button label in the Explore community preview popup shown when the user is already a member."
+  },
+  "discoveryPublicCommunity": "Public community",
+  "@discoveryPublicCommunity": {
+    "description": "Line shown above the community name in the Explore community preview popup."
+  },
+  "discoveryPreviewCommunity": "Preview {communityName}",
+  "@discoveryPreviewCommunity": {
+    "description": "Accessible label for an Explore community card, which opens a preview of the community.",
+    "placeholders": {
+      "communityName": {
+        "type": "String"
+      }
+    }
   },
   "discoveryJoined": "Joined",
   "@discoveryJoined": {
@@ -15093,6 +15578,10 @@
         "type": "String"
       }
     }
+  },
+  "guildNavbarInvitesPausedWarning": "Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.",
+  "@guildNavbarInvitesPausedWarning": {
+    "description": "Warning in the invite members modal when community admins have paused invites, explaining the created link can't be used until invites are re-enabled."
   },
   "guildNavbarSearchFriends": "Search friends",
   "@guildNavbarSearchFriends": {
@@ -16058,6 +16547,30 @@
   "permissionSendMessagesInThreadsDescription": "Send messages in threads and forum posts.",
   "@permissionSendMessagesInThreadsDescription": {
     "description": "Permission description."
+  },
+  "permissionCreatePosts": "Create posts",
+  "@permissionCreatePosts": {
+    "description": "Permission name in forum and media channel permissions. Lets members create posts."
+  },
+  "permissionCreatePostsDescription": "Allows members to create posts in this channel.",
+  "@permissionCreatePostsDescription": {
+    "description": "Description of the Create posts permission in forum and media channel permissions."
+  },
+  "permissionSendMessagesInPosts": "Send messages in posts",
+  "@permissionSendMessagesInPosts": {
+    "description": "Permission name in forum and media channel permissions. Lets members reply in posts."
+  },
+  "permissionSendMessagesInPostsDescription": "Allows members to send messages in posts.",
+  "@permissionSendMessagesInPostsDescription": {
+    "description": "Description of the Send messages in posts permission in forum and media channel permissions."
+  },
+  "permissionManagePosts": "Manage posts",
+  "@permissionManagePosts": {
+    "description": "Permission name in forum and media channel permissions. Lets members moderate posts."
+  },
+  "permissionManagePostsDescription": "Allows members to rename, close, lock, pin and delete posts, and to edit their tags.",
+  "@permissionManagePostsDescription": {
+    "description": "Description of the Manage posts permission in forum and media channel permissions."
   },
   "threadErrorArchived": "This thread is archived.",
   "@threadErrorArchived": {
@@ -20674,6 +21187,76 @@
       }
     }
   },
+  "desktopDownloadsView": "View downloads",
+  "@desktopDownloadsView": {
+    "description": "Accessible label of the desktop titlebar button that opens the downloads panel."
+  },
+  "desktopDownloadsViewActive": "View downloads. {count, plural, one{{count} download in progress} other{{count} downloads in progress}}",
+  "@desktopDownloadsViewActive": {
+    "description": "Accessible label of the desktop titlebar button that opens the downloads panel, used while downloads are running. count is the number of downloads in progress.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "desktopDownloadsTitle": "Downloads",
+  "@desktopDownloadsTitle": {
+    "description": "Heading of the desktop downloads panel."
+  },
+  "desktopDownloadsClear": "Clear list",
+  "@desktopDownloadsClear": {
+    "description": "Button that removes finished downloads from the desktop downloads panel. Downloaded files stay on disk and in-progress downloads stay in the list."
+  },
+  "desktopDownloadsShowInFolder": "Show in folder",
+  "@desktopDownloadsShowInFolder": {
+    "description": "Accessible label of the button that opens the folder containing a downloaded file."
+  },
+  "desktopDownloadsCancel": "Cancel download",
+  "@desktopDownloadsCancel": {
+    "description": "Accessible label of the button that stops an in-progress download and deletes the partial file."
+  },
+  "desktopDownloadsRemove": "Remove from list",
+  "@desktopDownloadsRemove": {
+    "description": "Accessible label of the button that removes a finished download from the desktop downloads panel."
+  },
+  "desktopDownloadsCompleted": "Completed",
+  "@desktopDownloadsCompleted": {
+    "description": "Status under a file name in the desktop downloads panel once the file has finished downloading. Keep it short."
+  },
+  "desktopDownloadsCancelled": "Cancelled. The partial file was deleted.",
+  "@desktopDownloadsCancelled": {
+    "description": "Status under a file name in the desktop downloads panel after the user cancels the download. The part of the file that had already downloaded is deleted."
+  },
+  "desktopDownloadsFileMissing": "The file was moved or deleted.",
+  "@desktopDownloadsFileMissing": {
+    "description": "Status under a file name in the desktop downloads panel when the download finished but the file is no longer where it was saved."
+  },
+  "desktopDownloadsFailed": "Failed",
+  "@desktopDownloadsFailed": {
+    "description": "Status under a file name in the desktop downloads panel when the download did not finish. Keep it short."
+  },
+  "desktopDownloadsStarting": "Starting",
+  "@desktopDownloadsStarting": {
+    "description": "Status under a file name in the desktop downloads panel while the download is starting and no data has arrived yet. Keep it short."
+  },
+  "desktopDownloadsProgress": "{progress} of {total}",
+  "@desktopDownloadsProgress": {
+    "description": "Download progress under a file name in the desktop downloads panel. progress is the formatted percentage downloaded so far, for example 42%. total is the formatted size of the whole file, for example 3.2 MB.",
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopDownloadCompleteToast": "Download complete",
+  "@desktopDownloadCompleteToast": {
+    "description": "Toast shown on desktop when a file finishes downloading and the in-app titlebar with the downloads panel is turned off."
+  },
   "desktopTrayShow": "Show {productName}",
   "@desktopTrayShow": {
     "description": "Desktop tray/menu bar menu item that shows the hidden app window.",
@@ -20809,5 +21392,2053 @@
   "desktopSettingsCloseToMenuBar": "Close to menu bar",
   "@desktopSettingsCloseToMenuBar": {
     "description": "Desktop setting toggle on macOS; closing the window keeps the app running in the menu bar."
+  },
+  "desktopSettingsLaunchAtLogin": "Launch at login",
+  "@desktopSettingsLaunchAtLogin": {
+    "description": "Desktop setting toggle that starts the app automatically when the user signs in to the computer."
+  },
+  "desktopSettingsStartMinimized": "Start minimized",
+  "@desktopSettingsStartMinimized": {
+    "description": "Desktop setting toggle; when the app is launched at login it starts hidden."
+  },
+  "desktopSettingsStartMinimizedTrayDescription": "When launched at login, start in the system tray instead of opening the window",
+  "@desktopSettingsStartMinimizedTrayDescription": {
+    "description": "Description under the start minimized toggle on Windows and Linux."
+  },
+  "desktopSettingsStartMinimizedMenuBarDescription": "When launched at login, start in the menu bar instead of opening the window",
+  "@desktopSettingsStartMinimizedMenuBarDescription": {
+    "description": "Description under the start minimized toggle on macOS."
+  },
+  "desktopSettingsRememberWindowState": "Remember window size and position",
+  "@desktopSettingsRememberWindowState": {
+    "description": "Desktop setting toggle that restores the window size and position on the next launch."
+  },
+  "desktopSettingsColoredTrayIcon": "Use colored tray icon",
+  "@desktopSettingsColoredTrayIcon": {
+    "description": "Desktop setting toggle on Windows and Linux. Switches the system tray icon from monochrome to the full-color app icon."
+  },
+  "desktopSettingsColoredTrayIconDescription": "Show the full-color icon instead of a monochrome one that matches your taskbar.",
+  "@desktopSettingsColoredTrayIconDescription": {
+    "description": "Description under the colored tray icon toggle on Windows and Linux."
+  },
+  "desktopSettingsUnreadLauncherBadge": "Badge the app icon for unread messages",
+  "@desktopSettingsUnreadLauncherBadge": {
+    "description": "Desktop setting toggle on Linux. Controls whether unread messages without mentions put a badge on the app icon."
+  },
+  "desktopSettingsUnreadLauncherBadgeDescription": "Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.",
+  "@desktopSettingsUnreadLauncherBadgeDescription": {
+    "description": "Description under the Linux unread app icon badge toggle."
+  },
+  "desktopSettingsDarkTaskbarBadge": "Use dark taskbar badge",
+  "@desktopSettingsDarkTaskbarBadge": {
+    "description": "Desktop setting toggle on Windows. Switches the unread badge drawn over the taskbar button from red to dark gray."
+  },
+  "desktopSettingsDarkTaskbarBadgeDescription": "Draw the unread badge on the taskbar button in dark gray instead of red.",
+  "@desktopSettingsDarkTaskbarBadgeDescription": {
+    "description": "Description under the dark taskbar badge toggle on Windows."
+  },
+  "desktopSettingsUseNativeTitleBar": "Use native title bar",
+  "@desktopSettingsUseNativeTitleBar": {
+    "description": "Desktop setting toggle on Windows and Linux that uses the operating system's window title bar instead of the app's own."
+  },
+  "desktopSettingsRestartRequiredDescription": "Takes effect after you restart the app.",
+  "@desktopSettingsRestartRequiredDescription": {
+    "description": "Description under desktop settings that only apply after the app restarts."
+  },
+  "desktopSettingsTrayIconColorTitle": "Tray icon color",
+  "@desktopSettingsTrayIconColorTitle": {
+    "description": "Desktop settings section title on Windows and Linux for choosing the color of the monochrome system tray icon."
+  },
+  "desktopSettingsTrayIconColorColoredNotice": "Turn off the colored tray icon to choose a color here.",
+  "@desktopSettingsTrayIconColorColoredNotice": {
+    "description": "Section description shown when the colored tray icon is on, so the monochrome color choice has no effect."
+  },
+  "desktopSettingsTrayIconColorAuto": "Match the taskbar",
+  "@desktopSettingsTrayIconColorAuto": {
+    "description": "Tray icon color option. The app picks white or black from the taskbar or panel color."
+  },
+  "desktopSettingsTrayIconColorAutoDescription": "Pick white or black from the color of your taskbar or panel.",
+  "@desktopSettingsTrayIconColorAutoDescription": {
+    "description": "Description under the automatic tray icon color option."
+  },
+  "desktopSettingsTrayIconColorWhite": "White",
+  "@desktopSettingsTrayIconColorWhite": {
+    "description": "Tray icon color option for a white monochrome tray icon, for dark taskbars and panels."
+  },
+  "desktopSettingsTrayIconColorBlack": "Black",
+  "@desktopSettingsTrayIconColorBlack": {
+    "description": "Tray icon color option for a black monochrome tray icon, for light taskbars and panels."
+  },
+  "desktopBadgeUnreadMessagesNoCount": "Unread messages",
+  "@desktopBadgeUnreadMessagesNoCount": {
+    "description": "Accessible description of the taskbar badge dot shown when there are unread messages but no mentions."
+  },
+  "notificationsUnreadMessageBadgeLabel": "Enable unread message badge",
+  "@notificationsUnreadMessageBadgeLabel": {
+    "description": "Notification setting toggle on desktop. Shows a dot on the app icon when there are unread messages without mentions."
+  },
+  "keybindActionPushToTalk": "Push to talk",
+  "@keybindActionPushToTalk": {
+    "description": "Keybind action label; hold the key to transmit your microphone while push-to-talk is on."
+  },
+  "keybindActionPushToMute": "Push to mute",
+  "@keybindActionPushToMute": {
+    "description": "Keybind action label; hold the key to mute your microphone temporarily."
+  },
+  "keybindActionToggleVoiceActivity": "Toggle voice activity / push-to-talk",
+  "@keybindActionToggleVoiceActivity": {
+    "description": "Keybind action label that switches between voice activity and push-to-talk."
+  },
+  "keybindRecorderSemanticLabel": "Record keybind",
+  "@keybindRecorderSemanticLabel": {
+    "description": "Accessibility label for the button that records a new keyboard shortcut."
+  },
+  "keybindRecorderRecording": "Press a key combination or mouse button…",
+  "@keybindRecorderRecording": {
+    "description": "Shown inside the keybind recorder while it is waiting for keys or a mouse button. Escape cancels, Backspace clears."
+  },
+  "keybindRecorderUnassigned": "Not assigned",
+  "@keybindRecorderUnassigned": {
+    "description": "Shown inside the keybind recorder when no keys are set."
+  },
+  "keybindMouseButtonLeft": "Left mouse button",
+  "@keybindMouseButtonLeft": {
+    "description": "Keybind chip label for a shortcut bound to the left mouse button."
+  },
+  "keybindMouseButtonMiddle": "Middle mouse button",
+  "@keybindMouseButtonMiddle": {
+    "description": "Keybind chip label for a shortcut bound to the middle mouse button (scroll wheel click)."
+  },
+  "keybindMouseButtonRight": "Right mouse button",
+  "@keybindMouseButtonRight": {
+    "description": "Keybind chip label for a shortcut bound to the right mouse button."
+  },
+  "keybindMouseButtonBack": "Mouse back button",
+  "@keybindMouseButtonBack": {
+    "description": "Keybind chip label for a shortcut bound to the mouse side button that navigates back."
+  },
+  "keybindMouseButtonForward": "Mouse forward button",
+  "@keybindMouseButtonForward": {
+    "description": "Keybind chip label for a shortcut bound to the mouse side button that navigates forward."
+  },
+  "keybindMouseButtonNumber": "Mouse button {button}",
+  "@keybindMouseButtonNumber": {
+    "description": "Keybind chip label for a shortcut bound to an extra mouse button without a common name.",
+    "placeholders": {
+      "button": {
+        "type": "int"
+      }
+    }
+  },
+  "keybindsCustomSectionTitle": "Custom keybinds",
+  "@keybindsCustomSectionTitle": {
+    "description": "Section title in keyboard shortcut settings for user-defined keybinds."
+  },
+  "keybindsCustomSectionDescription": "Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.",
+  "@keybindsCustomSectionDescription": {
+    "description": "Description under the custom keybinds section title."
+  },
+  "keybindsAddKeybind": "Add keybind",
+  "@keybindsAddKeybind": {
+    "description": "Button that adds a new custom keybind row."
+  },
+  "keybindsRemoveKeybind": "Remove keybind",
+  "@keybindsRemoveKeybind": {
+    "description": "Accessibility label for the button that deletes a custom keybind."
+  },
+  "keybindsChooseAction": "Choose an action",
+  "@keybindsChooseAction": {
+    "description": "Placeholder in the action picker of a custom keybind row."
+  },
+  "keybindsDisableBuiltinLabel": "Disable built-in shortcuts",
+  "@keybindsDisableBuiltinLabel": {
+    "description": "Toggle that turns off all default keyboard shortcuts so only custom keybinds work."
+  },
+  "keybindsDisableBuiltinDescription": "Only your custom keybinds will work.",
+  "@keybindsDisableBuiltinDescription": {
+    "description": "Description under the disable built-in shortcuts toggle."
+  },
+  "keybindsSyncAcrossDevicesLabel": "Sync keybinds across devices",
+  "@keybindsSyncAcrossDevicesLabel": {
+    "description": "Toggle that syncs custom keybinds and push-to-talk settings to the account."
+  },
+  "keybindsSyncAcrossDevicesDescription": "Use the same custom keybinds and push-to-talk settings on every device signed in to this account.",
+  "@keybindsSyncAcrossDevicesDescription": {
+    "description": "Description under the sync keybinds toggle."
+  },
+  "audioAndVideoInputModeTitle": "Input mode",
+  "@audioAndVideoInputModeTitle": {
+    "description": "Voice settings subsection title for choosing voice activity or push-to-talk."
+  },
+  "audioAndVideoPushToTalkLabel": "Push-to-talk",
+  "@audioAndVideoPushToTalkLabel": {
+    "description": "Voice settings toggle that only transmits the microphone while a key is held."
+  },
+  "audioAndVideoPushToTalkDescription": "Your microphone only transmits while you hold the push-to-talk key and the app is focused.",
+  "@audioAndVideoPushToTalkDescription": {
+    "description": "Description under the push-to-talk toggle."
+  },
+  "audioAndVideoPushToTalkKeybindLabel": "Push-to-talk keybind",
+  "@audioAndVideoPushToTalkKeybindLabel": {
+    "description": "Voice settings label for the key that activates push-to-talk."
+  },
+  "audioAndVideoReleaseDelayLabel": "Release delay",
+  "@audioAndVideoReleaseDelayLabel": {
+    "description": "Voice settings label for how long the microphone stays on after releasing the push-to-talk key."
+  },
+  "audioAndVideoReleaseDelayDescription": "How long your microphone stays on after you let go of the key.",
+  "@audioAndVideoReleaseDelayDescription": {
+    "description": "Description for the push-to-talk release delay."
+  },
+  "audioAndVideoReleaseDelayMilliseconds": "{milliseconds} ms",
+  "@audioAndVideoReleaseDelayMilliseconds": {
+    "description": "Push-to-talk release delay option in milliseconds.",
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "audioAndVideoReleaseDelaySeconds": "{seconds} s",
+  "@audioAndVideoReleaseDelaySeconds": {
+    "description": "Push-to-talk release delay option in seconds; seconds may contain a decimal.",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAndVideoAutoActivityThresholdLabel": "Auto-set activity threshold",
+  "@audioAndVideoAutoActivityThresholdLabel": {
+    "description": "Voice settings toggle in the custom profile that lets the app decide when you are speaking."
+  },
+  "audioAndVideoAutoActivityThresholdDescription": "Turn off to choose how loud you need to be before your microphone transmits.",
+  "@audioAndVideoAutoActivityThresholdDescription": {
+    "description": "Description under the auto-set activity threshold toggle."
+  },
+  "audioAndVideoActivityThresholdLabel": "Activity threshold",
+  "@audioAndVideoActivityThresholdLabel": {
+    "description": "Voice settings slider label for the input level that opens the microphone."
+  },
+  "audioAndVideoActivityThresholdDescription": "Your microphone transmits when your input is above this level. Use the mic test to check your levels.",
+  "@audioAndVideoActivityThresholdDescription": {
+    "description": "Description for the activity threshold slider."
+  },
+  "audioAndVideoShowConnectionIdsLabel": "Show connection IDs",
+  "@audioAndVideoShowConnectionIdsLabel": {
+    "description": "Voice settings toggle that shows connection IDs in the voice connection panel."
+  },
+  "audioAndVideoShowConnectionIdsDescription": "Show the connection ID in the voice connection panel, useful when reporting call problems.",
+  "@audioAndVideoShowConnectionIdsDescription": {
+    "description": "Description under the show connection IDs toggle."
+  },
+  "advancedSettingDisableScreenSharePipLabel": "Disable picture-in-picture popout for screen shares",
+  "@advancedSettingDisableScreenSharePipLabel": {
+    "description": "Advanced setting toggle that keeps screen shares out of the floating picture-in-picture view."
+  },
+  "advancedSettingScreenShareAv1OptInLabel": "Allow AV1 screen sharing",
+  "@advancedSettingScreenShareAv1OptInLabel": {
+    "description": "Advanced setting toggle that opts in to the AV1 codec for screen sharing."
+  },
+  "advancedSettingScreenShareHevcOptInLabel": "Allow H.265 (HEVC) screen sharing",
+  "@advancedSettingScreenShareHevcOptInLabel": {
+    "description": "Advanced setting toggle that opts in to the H.265 codec for screen sharing."
+  },
+  "advancedSettingScreenShareOptInDescription": "Off by default because it may cause compatibility issues for viewers.",
+  "@advancedSettingScreenShareOptInDescription": {
+    "description": "Description under the AV1 and H.265 screen share opt-in toggles."
+  },
+  "entranceSoundSectionTitle": "Entrance sound",
+  "@entranceSoundSectionTitle": {
+    "description": "Voice settings subsection title for the sound others hear when you join a voice channel."
+  },
+  "entranceSoundSectionDescription": "Play a short sound for everyone when you join a voice channel.",
+  "@entranceSoundSectionDescription": {
+    "description": "Description of the entrance sound subsection."
+  },
+  "entranceSoundUnavailable": "Custom entrance sounds aren't available on your account.",
+  "@entranceSoundUnavailable": {
+    "description": "Shown in voice settings when the account cannot use entrance sounds."
+  },
+  "entranceSoundLoadFailed": "Couldn't load your entrance sounds.",
+  "@entranceSoundLoadFailed": {
+    "description": "Error shown when the entrance sound library fails to load."
+  },
+  "entranceSoundUploadFailed": "Couldn't upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.",
+  "@entranceSoundUploadFailed": {
+    "description": "Toast shown when uploading an entrance sound fails."
+  },
+  "entranceSoundUpdateFailed": "Couldn't update your entrance sound.",
+  "@entranceSoundUpdateFailed": {
+    "description": "Toast shown when selecting or deleting an entrance sound fails."
+  },
+  "entranceSoundTooLarge": "That file is larger than 1 MB.",
+  "@entranceSoundTooLarge": {
+    "description": "Toast shown when the chosen entrance sound file is too big."
+  },
+  "entranceSoundAppliesTo": "Applies to",
+  "@entranceSoundAppliesTo": {
+    "description": "Label for the picker that chooses where an entrance sound is used."
+  },
+  "entranceSoundScopeGlobal": "All communities and DMs",
+  "@entranceSoundScopeGlobal": {
+    "description": "Entrance sound scope option used everywhere unless overridden."
+  },
+  "entranceSoundScopeGlobalDescription": "Used by default unless a community or DM sound overrides it.",
+  "@entranceSoundScopeGlobalDescription": {
+    "description": "Description of the global entrance sound scope."
+  },
+  "entranceSoundScopeGuilds": "All communities",
+  "@entranceSoundScopeGuilds": {
+    "description": "Entrance sound scope option for communities without their own sound."
+  },
+  "entranceSoundScopeGuildsDescription": "Used in communities that do not have their own sound.",
+  "@entranceSoundScopeGuildsDescription": {
+    "description": "Description of the all-communities entrance sound scope."
+  },
+  "entranceSoundScopeDms": "Direct messages",
+  "@entranceSoundScopeDms": {
+    "description": "Entrance sound scope option for direct-message calls."
+  },
+  "entranceSoundScopeDmsDescription": "Used for all direct-message calls.",
+  "@entranceSoundScopeDmsDescription": {
+    "description": "Description of the DM entrance sound scope."
+  },
+  "entranceSoundScopeGuildDescription": "Used only in this community.",
+  "@entranceSoundScopeGuildDescription": {
+    "description": "Description of a single-community entrance sound scope."
+  },
+  "entranceSoundNone": "No sound",
+  "@entranceSoundNone": {
+    "description": "Entrance sound option that clears the sound for the chosen scope."
+  },
+  "entranceSoundDuration": "{seconds} s",
+  "@entranceSoundDuration": {
+    "description": "Duration of an entrance sound in seconds, may contain a decimal.",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "entranceSoundPreview": "Play sound",
+  "@entranceSoundPreview": {
+    "description": "Accessibility label for the button that previews an entrance sound."
+  },
+  "entranceSoundDelete": "Delete from library",
+  "@entranceSoundDelete": {
+    "description": "Accessibility label for the button that removes an entrance sound from the library."
+  },
+  "entranceSoundUpload": "Upload new",
+  "@entranceSoundUpload": {
+    "description": "Button that uploads a new entrance sound."
+  },
+  "entranceSoundLibraryCount": "Library: {count} of {max}",
+  "@entranceSoundLibraryCount": {
+    "description": "Shows how many entrance sounds are saved out of the maximum allowed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "streamerModeSectionTitle": "Streamer mode",
+  "@streamerModeSectionTitle": {
+    "description": "Look and feel settings section for hiding private information while streaming."
+  },
+  "streamerModeSectionDescription": "Hide personal details and quiet the app while you stream or share your screen.",
+  "@streamerModeSectionDescription": {
+    "description": "Description of the streamer mode settings section."
+  },
+  "streamerModeEnableLabel": "Enable streamer mode",
+  "@streamerModeEnableLabel": {
+    "description": "Toggle that turns streamer mode on manually."
+  },
+  "streamerModeAutoEnableLabel": "Automatically enable streamer mode",
+  "@streamerModeAutoEnableLabel": {
+    "description": "Desktop toggle that turns streamer mode on when streaming software is running."
+  },
+  "streamerModeAutoEnableDescription": "Turns on when OBS or XSplit is running.",
+  "@streamerModeAutoEnableDescription": {
+    "description": "Description under the automatic streamer mode toggle."
+  },
+  "streamerModeHidePersonalLabel": "Hide personal information",
+  "@streamerModeHidePersonalLabel": {
+    "description": "Streamer mode option that hides emails, connections and notes."
+  },
+  "streamerModeHidePersonalDescription": "Hides your email, profile connections and notes.",
+  "@streamerModeHidePersonalDescription": {
+    "description": "Description under the hide personal information streamer mode option."
+  },
+  "streamerModeHideInviteLinksLabel": "Hide invite links",
+  "@streamerModeHideInviteLinksLabel": {
+    "description": "Streamer mode option that hides invite links so viewers can't join."
+  },
+  "streamerModeHideInviteLinksDescription": "Invite links are hidden but can still be copied.",
+  "@streamerModeHideInviteLinksDescription": {
+    "description": "Description under the hide invite links streamer mode option."
+  },
+  "streamerModeDisableSoundsLabel": "Disable all sound effects",
+  "@streamerModeDisableSoundsLabel": {
+    "description": "Streamer mode option that mutes app sound effects."
+  },
+  "streamerModeDisableNotificationsLabel": "Disable notifications",
+  "@streamerModeDisableNotificationsLabel": {
+    "description": "Streamer mode option that stops desktop notifications."
+  },
+  "streamerModeNagbarMessage": "Streamer mode is on. Personal details are hidden.",
+  "@streamerModeNagbarMessage": {
+    "description": "Banner shown at the top of the app while streamer mode is active."
+  },
+  "streamerModeNagbarDisable": "Turn off",
+  "@streamerModeNagbarDisable": {
+    "description": "Banner button that turns streamer mode off."
+  },
+  "languageAndTimeRegionalFormatTitle": "Regional format",
+  "@languageAndTimeRegionalFormatTitle": {
+    "description": "Language settings section for the locale used to write dates, times and numbers."
+  },
+  "languageAndTimeRegionalFormatDescription": "Dates, times and numbers follow this format. Prices stay in the currency of your billing country.",
+  "@languageAndTimeRegionalFormatDescription": {
+    "description": "Description of the regional format section."
+  },
+  "languageAndTimeRegionalFormatSearch": "Search formats…",
+  "@languageAndTimeRegionalFormatSearch": {
+    "description": "Search placeholder in the regional format picker."
+  },
+  "languageAndTimeRegionalFormatSameAsLanguage": "Same as language",
+  "@languageAndTimeRegionalFormatSameAsLanguage": {
+    "description": "Regional format option that follows the app language."
+  },
+  "languageAndTimeRegionalFormatSystem": "System format",
+  "@languageAndTimeRegionalFormatSystem": {
+    "description": "Regional format option that follows the device locale."
+  },
+  "languageAndTimeDateFormatTitle": "Date format",
+  "@languageAndTimeDateFormatTitle": {
+    "description": "Language settings section for how dates are written."
+  },
+  "languageAndTimeDateFormatAuto": "Auto",
+  "@languageAndTimeDateFormatAuto": {
+    "description": "Date format option that follows the regional format."
+  },
+  "languageAndTimeDateFormatIso": "ISO 8601",
+  "@languageAndTimeDateFormatIso": {
+    "description": "Date format option year-month-day."
+  },
+  "languageAndTimeDateFormatDayFirst": "Day first",
+  "@languageAndTimeDateFormatDayFirst": {
+    "description": "Date format option day/month/year."
+  },
+  "languageAndTimeDateFormatMonthFirst": "Month first",
+  "@languageAndTimeDateFormatMonthFirst": {
+    "description": "Date format option month/day/year."
+  },
+  "languageAndTimeFormatSyncFailed": "Couldn't save your format. Try again.",
+  "@languageAndTimeFormatSyncFailed": {
+    "description": "Toast shown when saving the regional or date format fails."
+  },
+  "advancedSettingSequentialFileSendLabel": "Send file messages in order",
+  "@advancedSettingSequentialFileSendLabel": {
+    "description": "Advanced chat setting; messages with attachments are delivered in the order you sent them."
+  },
+  "advancedSettingSequentialFileSendDescription": "Wait for earlier uploads to finish so messages with files arrive in the order you sent them.",
+  "@advancedSettingSequentialFileSendDescription": {
+    "description": "Description under the sequential file send setting."
+  },
+  "advancedSettingKeepAttachmentsOnEmptyEditLabel": "Keep attachments when clearing an edit",
+  "@advancedSettingKeepAttachmentsOnEmptyEditLabel": {
+    "description": "Advanced chat setting; saving an edit with no text keeps the message's attachments."
+  },
+  "advancedSettingKeepAttachmentsOnEmptyEditDescription": "Saving an edit with no text keeps the attachments instead of doing nothing.",
+  "@advancedSettingKeepAttachmentsOnEmptyEditDescription": {
+    "description": "Description under the keep attachments setting."
+  },
+  "advancedSettingDoubleClickActionsLabel": "Double-click a message to edit or reply",
+  "@advancedSettingDoubleClickActionsLabel": {
+    "description": "Advanced chat setting for mouse users; double-clicking your own message edits it, others are replied to."
+  },
+  "advancedSettingDoubleClickActionsDescription": "Double-click your own message to edit it, or someone else's to reply.",
+  "@advancedSettingDoubleClickActionsDescription": {
+    "description": "Description under the double-click message actions setting."
+  },
+  "messagesMediaConvertEmoticonsLabel": "Convert emoticons to emoji",
+  "@messagesMediaConvertEmoticonsLabel": {
+    "description": "Chat input setting that turns text emoticons such as :) into emoji when sending."
+  },
+  "messagesMediaConvertEmoticonsDescription": "Turns text like :) into 🙂 when you send a message.",
+  "@messagesMediaConvertEmoticonsDescription": {
+    "description": "Description under the convert emoticons setting."
+  },
+  "languageAndTimeSpellcheckTitle": "Spellcheck",
+  "@languageAndTimeSpellcheckTitle": {
+    "description": "Language settings section for spellcheck."
+  },
+  "languageAndTimeSpellcheckLabel": "Enable spellcheck",
+  "@languageAndTimeSpellcheckLabel": {
+    "description": "Toggle that underlines misspelled words in the message composer."
+  },
+  "languageAndTimeSpellcheckDescription": "Underline misspelled words while you type messages.",
+  "@languageAndTimeSpellcheckDescription": {
+    "description": "Description under the spellcheck toggle."
+  },
+  "securityPasskeyTwoFactorLabel": "Require a passkey as your second factor",
+  "@securityPasskeyTwoFactorLabel": {
+    "description": "Security setting toggle that asks for a passkey after the password when signing in."
+  },
+  "securityPasskeyTwoFactorDescription": "Ask for a passkey after your password when you sign in.",
+  "@securityPasskeyTwoFactorDescription": {
+    "description": "Description under the passkey second factor toggle."
+  },
+  "securityPasskeyTwoFactorFailed": "Couldn't update passkey two-factor authentication.",
+  "@securityPasskeyTwoFactorFailed": {
+    "description": "Toast shown when changing the passkey second factor setting fails."
+  },
+  "advancedSettingShowHelpButtonLabel": "Show help center button",
+  "@advancedSettingShowHelpButtonLabel": {
+    "description": "Advanced appearance setting that shows the help center button in the community list."
+  },
+  "advancedSettingShowHelpButtonDescription": "Show the question mark button at the bottom of the community list.",
+  "@advancedSettingShowHelpButtonDescription": {
+    "description": "Description under the show help center button setting."
+  },
+  "advancedSettingsCategoryExperimental": "Experimental",
+  "@advancedSettingsCategoryExperimental": {
+    "description": "Advanced settings section title for experimental features."
+  },
+  "advancedSettingHideBlockedMessagesLabel": "Hide messages from blocked users",
+  "@advancedSettingHideBlockedMessagesLabel": {
+    "description": "Experimental setting that removes blocked users' messages from channels instead of collapsing them."
+  },
+  "advancedSettingHideBlockedMessagesDescription": "Blocked messages are removed from the chat instead of showing a collapsed row.",
+  "@advancedSettingHideBlockedMessagesDescription": {
+    "description": "Description under the hide blocked messages setting."
+  },
+  "accessibilityAnimateGifPickerLabel": "Play GIFs in the GIF picker",
+  "@accessibilityAnimateGifPickerLabel": {
+    "description": "Accessibility toggle; when off, GIFs in the picker stay still until sent."
+  },
+  "guildVanityUrlTitle": "Vanity URL",
+  "@guildVanityUrlTitle": {
+    "description": "Community invite settings section for the custom invite link."
+  },
+  "guildVanityUrlDescription": "Give your community a custom invite link. Leave it empty to remove it.",
+  "@guildVanityUrlDescription": {
+    "description": "Description of the vanity URL section."
+  },
+  "guildVanityUrlHint": "your-community",
+  "@guildVanityUrlHint": {
+    "description": "Placeholder for the vanity URL code input."
+  },
+  "guildVanityUrlSave": "Save",
+  "@guildVanityUrlSave": {
+    "description": "Button that saves the vanity URL."
+  },
+  "guildVanityUrlUses": "{count, plural, =1{1 use} other{{count} uses}}",
+  "@guildVanityUrlUses": {
+    "description": "How many times the vanity URL has been used.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guildVanityUrlSaved": "Vanity URL saved.",
+  "@guildVanityUrlSaved": {
+    "description": "Toast shown after saving a vanity URL."
+  },
+  "guildVanityUrlRemoved": "Your vanity URL has been removed.",
+  "@guildVanityUrlRemoved": {
+    "description": "Toast shown after removing the vanity URL."
+  },
+  "guildVanityUrlSaveFailed": "Couldn't save the vanity URL. It may already be taken.",
+  "@guildVanityUrlSaveFailed": {
+    "description": "Error shown when saving the vanity URL fails."
+  },
+  "guildVanityUrlLoadFailed": "Failed to load vanity URL. Try again.",
+  "@guildVanityUrlLoadFailed": {
+    "description": "Error shown when loading the vanity URL fails."
+  },
+  "guildVanityUrlTooShort": "Vanity URL must be at least 2 characters long.",
+  "@guildVanityUrlTooShort": {
+    "description": "Validation error for a too short vanity URL."
+  },
+  "guildVanityUrlTooLong": "Vanity URL must be no more than 32 characters long.",
+  "@guildVanityUrlTooLong": {
+    "description": "Validation error for a too long vanity URL."
+  },
+  "guildVanityUrlInvalidCharacters": "Vanity URL can only contain letters, numbers and hyphens between them.",
+  "@guildVanityUrlInvalidCharacters": {
+    "description": "Validation error for invalid characters in the vanity URL."
+  },
+  "operatorPassWallTitle": "Operators' wall",
+  "@operatorPassWallTitle": {
+    "description": "Operator Pass settings section for the public wall of pass holders. Operators are people with an Operator Pass."
+  },
+  "operatorPassWallShowMeLabel": "Show me on the wall",
+  "@operatorPassWallShowMeLabel": {
+    "description": "Operator Pass setting toggle; when off, the user is left off the Operators' wall."
+  },
+  "operatorPassWallSendChangesLabel": "Send profile changes to the wall",
+  "@operatorPassWallSendChangesLabel": {
+    "description": "Operator Pass setting; new profile names and avatars go to the Operators' wall right away."
+  },
+  "operatorPassWallReleaseListLabel": "Add my name to the yearly Operators list",
+  "@operatorPassWallReleaseListLabel": {
+    "description": "Operator Pass setting, off by default, that adds the wall name to the published yearly Operators list."
+  },
+  "operatorPassWallReleaseListDescription": "Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can't be recalled.",
+  "@operatorPassWallReleaseListDescription": {
+    "description": "Description under the yearly Operators list toggle."
+  },
+  "operatorPassLabsTitle": "Fluxer Labs",
+  "@operatorPassLabsTitle": {
+    "description": "Operator Pass settings section for the Fluxer Labs community."
+  },
+  "operatorPassLabsDescription": "Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.",
+  "@operatorPassLabsDescription": {
+    "description": "Description of the Fluxer Labs section. #operators is a channel name, keep it as is."
+  },
+  "operatorPassShowOperatorsLabel": "Show #operators",
+  "@operatorPassShowOperatorsLabel": {
+    "description": "Operator Pass toggle; #operators is a channel name, keep it as is."
+  },
+  "operatorPassShowOperatorsDescription": "Turning this off takes away your access to #operators until you turn it on again.",
+  "@operatorPassShowOperatorsDescription": {
+    "description": "Description under the Show #operators toggle."
+  },
+  "operatorPassGreetingLabel": "Welcome me in #operators",
+  "@operatorPassGreetingLabel": {
+    "description": "Operator Pass toggle that greets the user by name in #operators once."
+  },
+  "operatorPassGreetingDescription": "We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.",
+  "@operatorPassGreetingDescription": {
+    "description": "Description under the greeting toggle."
+  },
+  "operatorPassUpdateFailed": "Couldn't update your Operator Pass settings.",
+  "@operatorPassUpdateFailed": {
+    "description": "Toast shown when saving Operator Pass settings fails."
+  },
+  "macPermissionMicrophone": "Microphone",
+  "@macPermissionMicrophone": {
+    "description": "Name of the macOS Microphone permission. Use the name macOS shows under System Settings, Privacy & Security in this language."
+  },
+  "macPermissionCamera": "Camera",
+  "@macPermissionCamera": {
+    "description": "Name of the macOS Camera permission. Use the name macOS shows under System Settings, Privacy & Security in this language."
+  },
+  "macPermissionScreenRecording": "Screen Recording",
+  "@macPermissionScreenRecording": {
+    "description": "Name of the macOS screen recording permission. Use the name macOS shows under System Settings, Privacy & Security in this language."
+  },
+  "macPermissionInputMonitoring": "Input Monitoring",
+  "@macPermissionInputMonitoring": {
+    "description": "Name of the macOS Input Monitoring permission. Use the name macOS shows under System Settings, Privacy & Security in this language."
+  },
+  "macPermissionMicrophonePurpose": "Lets people hear you in calls.",
+  "@macPermissionMicrophonePurpose": {
+    "description": "One sentence explaining what the macOS Microphone permission is used for."
+  },
+  "macPermissionCameraPurpose": "Lets people see you on video.",
+  "@macPermissionCameraPurpose": {
+    "description": "One sentence explaining what the macOS Camera permission is used for."
+  },
+  "macPermissionScreenRecordingPurpose": "Lets you share your screen or a window.",
+  "@macPermissionScreenRecordingPurpose": {
+    "description": "One sentence explaining what the macOS screen recording permission is used for."
+  },
+  "macPermissionInputMonitoringPurpose": "Lets push-to-talk and keybinds work in other apps.",
+  "@macPermissionInputMonitoringPurpose": {
+    "description": "One sentence explaining what the macOS Input Monitoring permission is used for."
+  },
+  "macPermissionAllow": "Allow",
+  "@macPermissionAllow": {
+    "description": "Button label that makes macOS ask the user for a permission."
+  },
+  "macPermissionOpenSystemSettings": "Open System Settings",
+  "@macPermissionOpenSystemSettings": {
+    "description": "Button label that opens the macOS System Settings app at the pane for one permission. Use the name macOS gives System Settings in this language."
+  },
+  "macPermissionQuitPromptAdvice": "If macOS asks to quit and reopen {productName}, choose Later.",
+  "@macPermissionQuitPromptAdvice": {
+    "description": "Advice shown after the user asks for the macOS Screen Recording or Input Monitoring permission. macOS then shows its own dialog with the buttons Quit & Reopen and Later. Use the button name macOS shows in this language.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "macPermissionAllowed": "Allowed",
+  "@macPermissionAllowed": {
+    "description": "Short status shown once a macOS permission has been granted."
+  },
+  "macPermissionNotAllowed": "Not allowed",
+  "@macPermissionNotAllowed": {
+    "description": "Screen reader status for a macOS permission that has not been granted."
+  },
+  "macPermissionNotNow": "Not now",
+  "@macPermissionNotNow": {
+    "description": "Quiet secondary button that skips one macOS permission for now."
+  },
+  "macPermissionRelaunchToApply": "Relaunch to apply",
+  "@macPermissionRelaunchToApply": {
+    "description": "Button label that restarts the desktop app so macOS applies a permission change."
+  },
+  "macPermissionProgress": "Step {current} of {total}",
+  "@macPermissionProgress": {
+    "description": "Screen reader text for the progress dots under a macOS permission screen in the desktop first-run setup.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "macPermissionsSettingsTitle": "macOS permissions",
+  "@macPermissionsSettingsTitle": {
+    "description": "Title of the macOS permissions section in desktop settings."
+  },
+  "macPermissionsSettingsDescription": "Review the permissions {productName} uses for voice, video, screen sharing, and keybinds.",
+  "@macPermissionsSettingsDescription": {
+    "description": "Description of the macOS permissions section in user settings.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAndVideoEnablePlatformPermission": "Enable {permissionName} permission",
+  "@audioAndVideoEnablePlatformPermission": {
+    "description": "Voice settings button that opens a platform permission prompt.",
+    "placeholders": {
+      "permissionName": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAndVideoPushToTalkPermissionLimited": "Push-to-talk only works while {productName} is focused until {permissionName} is enabled.",
+  "@audioAndVideoPushToTalkPermissionLimited": {
+    "description": "Voice settings warning shown when macOS Input Monitoring is required for system-wide push-to-talk.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "permissionName": {
+        "type": "String"
+      }
+    }
+  },
+  "audioAndVideoPushToTalkGlobalDescription": "Your microphone only transmits while you hold the push-to-talk key.",
+  "@audioAndVideoPushToTalkGlobalDescription": {
+    "description": "Description under the push-to-talk toggle on platforms where push-to-talk also works while other apps are focused."
+  },
+  "mediaPermissionBlockedMicrophoneTitle": "Microphone permission required",
+  "@mediaPermissionBlockedMicrophoneTitle": {
+    "description": "Title of the modal shown when microphone permission is denied. Keep tone plain."
+  },
+  "mediaPermissionBlockedCameraTitle": "Camera permission required",
+  "@mediaPermissionBlockedCameraTitle": {
+    "description": "Title of the modal shown when camera permission is denied. Keep tone plain."
+  },
+  "mediaPermissionBlockedScreenTitle": "Screen recording permission required",
+  "@mediaPermissionBlockedScreenTitle": {
+    "description": "Title of the modal shown when screen recording permission is denied. Keep tone plain."
+  },
+  "mediaPermissionBlockedMicrophoneBody": "{productName} needs access to your microphone. Allow microphone access in your operating system privacy settings and restart the app.",
+  "@mediaPermissionBlockedMicrophoneBody": {
+    "description": "Body of the microphone-permission-denied modal on Windows and Linux.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaPermissionBlockedCameraBody": "{productName} needs access to your camera. Allow camera access in your operating system privacy settings and restart the app.",
+  "@mediaPermissionBlockedCameraBody": {
+    "description": "Body of the camera-permission-denied modal on Windows and Linux.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaPermissionBlockedScreenBody": "{productName} needs screen recording access. Allow screen recording in your operating system privacy settings and restart the app.",
+  "@mediaPermissionBlockedScreenBody": {
+    "description": "Body of the screen-permission-denied modal on Windows and Linux.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "messageAuthorMenuMention": "Mention",
+  "@messageAuthorMenuMention": {
+    "description": "Context menu item on a message author that inserts a mention of them into the composer."
+  },
+  "messageAuthorMenuCopyWebhookId": "Copy webhook ID",
+  "@messageAuthorMenuCopyWebhookId": {
+    "description": "Context menu item on a webhook message author that copies the webhook ID."
+  },
+  "reactionTooltipReactedBy": "{emojiName} reacted by {reactors}",
+  "@reactionTooltipReactedBy": {
+    "description": "Reaction pill tooltip. Order the parts so the emoji never reads as the one doing the reacting.",
+    "placeholders": {
+      "emojiName": {
+        "type": "String"
+      },
+      "reactors": {
+        "type": "String"
+      }
+    }
+  },
+  "reactionTooltipOthers": "{count, plural, =1{1 other} other{{count} others}}",
+  "@reactionTooltipOthers": {
+    "description": "Count of additional reactors appended to the reaction tooltip list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reactionTooltipListPair": "{first} and {second}",
+  "@reactionTooltipListPair": {
+    "description": "Joins two reactor names in the reaction tooltip.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "reactionTooltipListMany": "{items}, and {last}",
+  "@reactionTooltipListMany": {
+    "description": "Joins three or more reactor names in the reaction tooltip; items is already comma-separated.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "reactionTooltipViewAll": "Click to view all reactions",
+  "@reactionTooltipViewAll": {
+    "description": "Second line in the reaction pill tooltip."
+  },
+  "emojiMenuFavorite": "Favorite emoji",
+  "@emojiMenuFavorite": {
+    "description": "Emoji context menu action that adds the emoji to favorites."
+  },
+  "emojiMenuUnfavorite": "Unfavorite emoji",
+  "@emojiMenuUnfavorite": {
+    "description": "Emoji context menu action that removes the emoji from favorites."
+  },
+  "emojiMenuCopyUrl": "Copy emoji URL",
+  "@emojiMenuCopyUrl": {
+    "description": "Emoji context menu action that copies the emoji image URL."
+  },
+  "emojiMenuOpenInBrowser": "Open emoji in browser",
+  "@emojiMenuOpenInBrowser": {
+    "description": "Emoji context menu action that opens the emoji image URL in a browser."
+  },
+  "emojiMenuCopyId": "Copy emoji ID",
+  "@emojiMenuCopyId": {
+    "description": "Developer-mode emoji context menu action that copies the emoji ID."
+  },
+  "stickerMenuFavorite": "Favorite sticker",
+  "@stickerMenuFavorite": {
+    "description": "Sticker context menu action that adds the sticker to favorites."
+  },
+  "stickerMenuUnfavorite": "Unfavorite sticker",
+  "@stickerMenuUnfavorite": {
+    "description": "Sticker context menu action that removes the sticker from favorites."
+  },
+  "stickerMenuCopyId": "Copy sticker ID",
+  "@stickerMenuCopyId": {
+    "description": "Sticker context menu action that copies the sticker ID."
+  },
+  "stickerMenuCopyUrl": "Copy sticker URL",
+  "@stickerMenuCopyUrl": {
+    "description": "Sticker context menu action that copies the sticker image URL."
+  },
+  "stickerMenuOpenInBrowser": "Open sticker in browser",
+  "@stickerMenuOpenInBrowser": {
+    "description": "Sticker context menu action that opens the sticker image URL in a browser."
+  },
+  "emojiMenuCloneTo": "Clone emoji to…",
+  "@emojiMenuCloneTo": {
+    "description": "Submenu label listing communities the emoji can be cloned to."
+  },
+  "stickerMenuCloneTo": "Clone sticker to…",
+  "@stickerMenuCloneTo": {
+    "description": "Submenu label listing communities the sticker can be cloned to."
+  },
+  "expressionMenuEmojiSlotsFull": "Emoji slots full",
+  "@expressionMenuEmojiSlotsFull": {
+    "description": "Hint on a clone target community that has no free emoji slots."
+  },
+  "expressionMenuStickerSlotsFull": "Sticker slots full",
+  "@expressionMenuStickerSlotsFull": {
+    "description": "Hint on a clone target community that has no free sticker slots."
+  },
+  "emojiClonedToast": "Cloned :{sourceName}: to {targetName}",
+  "@emojiClonedToast": {
+    "description": "Toast confirming an emoji was cloned to another community.",
+    "placeholders": {
+      "sourceName": {
+        "type": "String"
+      },
+      "targetName": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerClonedToast": "Cloned sticker {stickerName} to {targetName}",
+  "@stickerClonedToast": {
+    "description": "Toast confirming a sticker was cloned to another community.",
+    "placeholders": {
+      "stickerName": {
+        "type": "String"
+      },
+      "targetName": {
+        "type": "String"
+      }
+    }
+  },
+  "gifPickerImportFavorites": "Import GIFs",
+  "@gifPickerImportFavorites": {
+    "description": "Tooltip on the button in the favorite GIFs header that opens the GIF import modal."
+  },
+  "gifPickerExportFavorites": "Export GIF URLs",
+  "@gifPickerExportFavorites": {
+    "description": "Tooltip on the button in the favorite GIFs header that saves favorite GIF URLs to a text file."
+  },
+  "gifExportFailed": "Couldn't export GIF URLs",
+  "@gifExportFailed": {
+    "description": "Toast shown when saving the favorite GIF URL list fails."
+  },
+  "gifImportTitle": "Import favorite GIFs",
+  "@gifImportTitle": {
+    "description": "Title of the favorite GIF import modal."
+  },
+  "gifImportUrlsLabel": "GIF URLs",
+  "@gifImportUrlsLabel": {
+    "description": "Label of the text area in the favorite GIF import modal."
+  },
+  "gifImportInstructions": "Paste GIF URLs below, one per line.",
+  "@gifImportInstructions": {
+    "description": "Instruction text in the favorite GIF import modal."
+  },
+  "gifImportLimitReached": "You're at the favorite GIF limit.",
+  "@gifImportLimitReached": {
+    "description": "Shown in the favorite GIF import modal when no more favorites can be added."
+  },
+  "gifImportStart": "Import",
+  "@gifImportStart": {
+    "description": "Primary button in the favorite GIF import modal that starts the import."
+  },
+  "gifImportCancel": "Cancel import",
+  "@gifImportCancel": {
+    "description": "Danger button in the favorite GIF import modal that stops the running import."
+  },
+  "gifImportClose": "Close",
+  "@gifImportClose": {
+    "description": "Button that closes the favorite GIF import modal while the import keeps running."
+  },
+  "gifImportDone": "Done",
+  "@gifImportDone": {
+    "description": "Button that closes the favorite GIF import modal after the import finished."
+  },
+  "gifImportMore": "Import more",
+  "@gifImportMore": {
+    "description": "Button in the favorite GIF import modal after a completed import."
+  },
+  "gifImportBackground": "You can close this modal. The import will continue in the background.",
+  "@gifImportBackground": {
+    "description": "Informational text in the favorite GIF import modal while the import is running."
+  },
+  "gifImportProgress": "Importing… {processedCount} / {totalCount} processed, {importedCount} added.",
+  "@gifImportProgress": {
+    "description": "Progress text in the favorite GIF import modal.",
+    "placeholders": {
+      "processedCount": {
+        "type": "int"
+      },
+      "totalCount": {
+        "type": "int"
+      },
+      "importedCount": {
+        "type": "int"
+      }
+    }
+  },
+  "gifImportComplete": "{importedCount, plural, =1{Import complete. Added 1 GIF.} other{Import complete. Added {importedCount} GIFs.}}",
+  "@gifImportComplete": {
+    "description": "Completion text in the favorite GIF import modal.",
+    "placeholders": {
+      "importedCount": {
+        "type": "int"
+      }
+    }
+  },
+  "gifImportCompleteWithSkipped": "{importedCount, plural, =1{Import complete. Added 1 GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}",
+  "@gifImportCompleteWithSkipped": {
+    "description": "Completion text in the favorite GIF import modal when some URLs were skipped.",
+    "placeholders": {
+      "importedCount": {
+        "type": "int"
+      },
+      "skippedCount": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaViewerDownload": "Download media",
+  "@mediaViewerDownload": {
+    "description": "Tooltip on the media download button in the media viewer and on inline media."
+  },
+  "mediaViewerRotateClockwise": "Rotate clockwise",
+  "@mediaViewerRotateClockwise": {
+    "description": "Tooltip on the media viewer button that rotates the media 90 degrees clockwise."
+  },
+  "mediaViewerRotateCounterclockwise": "Rotate counterclockwise",
+  "@mediaViewerRotateCounterclockwise": {
+    "description": "Tooltip on the media viewer button that rotates the media 90 degrees counterclockwise."
+  },
+  "mediaViewerResetPosition": "Reset media position",
+  "@mediaViewerResetPosition": {
+    "description": "Tooltip on the media viewer button that resets zoom and pan."
+  },
+  "keybindActionReplyAdjacent": "Reply to messages above or below",
+  "@keybindActionReplyAdjacent": {
+    "description": "Keybind action label for replying to the previous or next message from the composer."
+  },
+  "keybindActionEditAdjacent": "Edit your messages above or below",
+  "@keybindActionEditAdjacent": {
+    "description": "Keybind action label for editing your previous or next message from the composer."
+  },
+  "keybindActionToggleEmbeds": "Toggle embed suppression",
+  "@keybindActionToggleEmbeds": {
+    "description": "Keybind action label that hides or shows link previews on the focused message."
+  },
+  "chatMediaUrlCopied": "URL copied to clipboard",
+  "@chatMediaUrlCopied": {
+    "description": "Toast shown when media is copied to the clipboard as its URL."
+  },
+  "chatMediaMoreActions": "More media actions",
+  "@chatMediaMoreActions": {
+    "description": "Message context menu submenu label with additional media actions."
+  },
+  "chatMediaReverseImageSearch": "Reverse image search",
+  "@chatMediaReverseImageSearch": {
+    "description": "Media context menu action that searches the web for the image."
+  },
+  "chatMediaCopyAttachmentId": "Copy attachment ID",
+  "@chatMediaCopyAttachmentId": {
+    "description": "Media context menu action that copies the attachment ID to the clipboard."
+  },
+  "chatMessageRemoveReactions": "Remove reactions",
+  "@chatMessageRemoveReactions": {
+    "description": "Message context menu submenu that removes every reaction of one emoji from a message."
+  },
+  "searchProviderDefaultHint": "Default",
+  "@searchProviderDefaultHint": {
+    "description": "Hint next to the default search provider in a provider submenu."
+  },
+  "chatMessageCopySelection": "Copy",
+  "@chatMessageCopySelection": {
+    "description": "Message context menu action that copies the selected text."
+  },
+  "chatMessageSearchWeb": "Search the web",
+  "@chatMessageSearchWeb": {
+    "description": "Message context menu action that searches the web for the selected text."
+  },
+  "chatMediaCopy": "{kind, select, image{Copy image} gif{Copy GIF} gifv{Copy GIF} video{Copy video} audio{Copy audio} file{Copy link} other{Copy media}}",
+  "@chatMediaCopy": {
+    "description": "Media context menu action that copies the media. {kind} is the media type.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMediaCopyLink": "{kind, select, image{Copy image link} gif{Copy GIF link} gifv{Copy GIF link} video{Copy video link} audio{Copy audio link} file{Copy file link} other{Copy link}}",
+  "@chatMediaCopyLink": {
+    "description": "Media context menu action that copies the media URL. {kind} is the media type.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMediaOpenLink": "{kind, select, image{Open image link} gif{Open GIF link} gifv{Open GIF link} video{Open video link} audio{Open audio link} file{Open file link} other{Open link}}",
+  "@chatMediaOpenLink": {
+    "description": "Media context menu action that opens the media URL in a browser. {kind} is the media type.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMediaDownload": "{kind, select, image{Download image} gif{Download GIF} gifv{Download GIF} video{Download video} audio{Download audio} file{Download file} other{Download media}}",
+  "@chatMediaDownload": {
+    "description": "Media context menu action that downloads the media. {kind} is the media type.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMessagePressShortcutToReact": "Press {shortcut} to react",
+  "@chatMessagePressShortcutToReact": {
+    "description": "Tooltip hint on a quick reaction in the message context menu. {shortcut} is a key such as 1.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "railMenuMarkAllDmsRead": "Mark all DMs as read",
+  "@railMenuMarkAllDmsRead": {
+    "description": "Rail home button menu action that marks every direct message conversation as read."
+  },
+  "railMenuShowInlineDmList": "Show inline DM list",
+  "@railMenuShowInlineDmList": {
+    "description": "Rail home button menu action that shows unread DMs inline in the community rail."
+  },
+  "railMenuCollapseInlineDmList": "Collapse inline DM list",
+  "@railMenuCollapseInlineDmList": {
+    "description": "Rail home button menu action that collapses the inline DM list in the community rail."
+  },
+  "railMenuShowUnreadDmCountWhenCollapsed": "Show unread DM count when collapsed",
+  "@railMenuShowUnreadDmCountWhenCollapsed": {
+    "description": "Rail home button menu checkbox that shows an unread badge while the inline DM list is collapsed."
+  },
+  "railMenuShowIncomingFriendRequestCount": "Show incoming friend request count",
+  "@railMenuShowIncomingFriendRequestCount": {
+    "description": "Rail home button menu checkbox that shows a badge for incoming friend requests."
+  },
+  "railMenuMarkAllCommunitiesRead": "Mark all communities as read",
+  "@railMenuMarkAllCommunitiesRead": {
+    "description": "Rail home button menu action that marks every community as read."
+  },
+  "railMenuMuteDms": "Mute DMs",
+  "@railMenuMuteDms": {
+    "description": "Rail home button submenu that mutes notifications for all direct messages."
+  },
+  "railMenuUnmuteDms": "Unmute DMs",
+  "@railMenuUnmuteDms": {
+    "description": "Rail home button action that re-enables notifications for all direct messages."
+  },
+  "railMenuDmNotificationSettings": "DM notification settings",
+  "@railMenuDmNotificationSettings": {
+    "description": "Rail home button submenu that groups DM notification options."
+  },
+  "railMenuDmPrivacySettings": "DM privacy settings",
+  "@railMenuDmPrivacySettings": {
+    "description": "Rail home button submenu that groups DM privacy options."
+  },
+  "railMenuIncomingCallsNobody": "Incoming calls: nobody",
+  "@railMenuIncomingCallsNobody": {
+    "description": "Option for an incoming call privacy setting that allows nobody."
+  },
+  "railMenuIncomingCallsFriendsOnly": "Incoming calls: friends only",
+  "@railMenuIncomingCallsFriendsOnly": {
+    "description": "Option for an incoming call privacy setting that allows friends only."
+  },
+  "railMenuIncomingCallsEveryone": "Incoming calls: everyone",
+  "@railMenuIncomingCallsEveryone": {
+    "description": "Option for an incoming call privacy setting that allows everyone."
+  },
+  "railMenuGroupChatAddsNobody": "Group chat adds: nobody",
+  "@railMenuGroupChatAddsNobody": {
+    "description": "Option for who can add the current user to group DMs (nobody)."
+  },
+  "railMenuGroupChatAddsFriendsOnly": "Group chat adds: friends only",
+  "@railMenuGroupChatAddsFriendsOnly": {
+    "description": "Option for who can add the current user to group DMs (friends only)."
+  },
+  "railMenuGroupChatAddsEveryone": "Group chat adds: everyone",
+  "@railMenuGroupChatAddsEveryone": {
+    "description": "Option for who can add the current user to group DMs (everyone)."
+  },
+  "railMenuHideHelpButton": "Hide help center button",
+  "@railMenuHideHelpButton": {
+    "description": "Rail help button menu action that hides the help center button."
+  },
+  "channelHeaderShowMembers": "Show members",
+  "@channelHeaderShowMembers": {
+    "description": "Channel header button label that shows the member list."
+  },
+  "channelHeaderHideMembers": "Hide members",
+  "@channelHeaderHideMembers": {
+    "description": "Channel header button label that hides the member list."
+  },
+  "channelHeaderMembersUnavailable": "Member list unavailable at this screen width",
+  "@channelHeaderMembersUnavailable": {
+    "description": "Tooltip on the disabled member list button when the window is too narrow."
+  },
+  "chatInlineEditEscapeHint": "Escape to {action}",
+  "@chatInlineEditEscapeHint": {
+    "description": "Footer hint under the inline message editor. {action} is a clickable word that cancels the edit.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "chatInlineEditEnterHint": "Enter to {action}",
+  "@chatInlineEditEnterHint": {
+    "description": "Footer hint under the inline message editor. {action} is a clickable word that saves the edit.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "chatInlineEditCancelAction": "cancel",
+  "@chatInlineEditCancelAction": {
+    "description": "Clickable word in the inline message editor footer that cancels the edit."
+  },
+  "chatInlineEditSaveAction": "save",
+  "@chatInlineEditSaveAction": {
+    "description": "Clickable word in the inline message editor footer that saves the edit."
+  },
+  "chatReplyJumpToMessage": "Jump to the message from {authorName}",
+  "@chatReplyJumpToMessage": {
+    "description": "Accessible label for the reply bar target that scrolls to the replied message.",
+    "placeholders": {
+      "authorName": {
+        "type": "String"
+      }
+    }
+  },
+  "composerPlusMenuOpen": "Open menu",
+  "@composerPlusMenuOpen": {
+    "description": "Tooltip and label for the composer plus button that opens the upload and customization menu."
+  },
+  "composerPlusUploadFile": "Upload file",
+  "@composerPlusUploadFile": {
+    "description": "Composer plus menu item that opens the file picker."
+  },
+  "composerPlusUploadAsFile": "Upload your message as a file",
+  "@composerPlusUploadAsFile": {
+    "description": "Composer plus menu item that turns the typed message into a .txt attachment."
+  },
+  "composerPlusSendGift": "Send gift",
+  "@composerPlusSendGift": {
+    "description": "Composer plus menu item that opens the gift purchase flow."
+  },
+  "composerPlusSendVoiceMessage": "Send voice message",
+  "@composerPlusSendVoiceMessage": {
+    "description": "Composer plus menu item that starts recording a voice message."
+  },
+  "composerPlusCustomize": "Customize",
+  "@composerPlusCustomize": {
+    "description": "Composer plus menu submenu with toggles for the composer buttons."
+  },
+  "composerPlusCannotUploadFiles": "You can't upload files in this channel.",
+  "@composerPlusCannotUploadFiles": {
+    "description": "Hint on disabled composer plus menu items when the user can't attach files."
+  },
+  "composerPendingStickerRemove": "Remove sticker",
+  "@composerPendingStickerRemove": {
+    "description": "Tooltip and label for the button that removes the sticker staged in the composer."
+  },
+  "uploadDropTitle": "Upload to {destination}",
+  "@uploadDropTitle": {
+    "description": "Title of the file drop overlay. {destination} is the channel or conversation name.",
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadDropDirectTitle": "Upload directly to {destination}",
+  "@uploadDropDirectTitle": {
+    "description": "Title of the file drop overlay while Shift is held. {destination} is the channel or conversation name.",
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadDropDescription": "You can add comments before uploading. Hold Shift to upload directly.",
+  "@uploadDropDescription": {
+    "description": "Helper text in the file drop overlay."
+  },
+  "uploadDropDirectDescription": "Files will be sent immediately without preview.",
+  "@uploadDropDirectDescription": {
+    "description": "Helper text in the file drop overlay while Shift is held."
+  },
+  "uploadDropSlowmodeDescription": "You can add comments before uploading. Direct upload is disabled during slowmode.",
+  "@uploadDropSlowmodeDescription": {
+    "description": "Helper text in the file drop overlay during slowmode."
+  },
+  "uploadDropDirectActive": "Direct upload active",
+  "@uploadDropDirectActive": {
+    "description": "Status line in the file drop overlay while Shift is held."
+  },
+  "uploadDropHoldHint": "Hold for instant upload",
+  "@uploadDropHoldHint": {
+    "description": "Status line in the file drop overlay explaining Shift for direct upload."
+  },
+  "userMenuViewProfile": "View profile",
+  "@userMenuViewProfile": {
+    "description": "User context menu item that opens the user's profile."
+  },
+  "userMenuMention": "Mention",
+  "@userMenuMention": {
+    "description": "User context menu item that inserts a mention of the user into the composer."
+  },
+  "userMenuMessage": "Message",
+  "@userMenuMessage": {
+    "description": "User context menu item that opens a direct message with the user."
+  },
+  "userMenuStartVoiceCall": "Start voice call",
+  "@userMenuStartVoiceCall": {
+    "description": "User context menu item that starts a direct voice call with the user."
+  },
+  "userMenuAddNote": "Add note",
+  "@userMenuAddNote": {
+    "description": "User context menu item that opens the user's profile with the note field focused."
+  },
+  "userMenuChangeFriendNickname": "Change friend nickname",
+  "@userMenuChangeFriendNickname": {
+    "description": "User context menu item that edits the nickname you gave a friend."
+  },
+  "userMenuInviteToCommunity": "Invite to community",
+  "@userMenuInviteToCommunity": {
+    "description": "User context menu submenu listing communities you can send the user an invite to."
+  },
+  "userMenuAddFriend": "Add friend",
+  "@userMenuAddFriend": {
+    "description": "User context menu item that sends a friend request."
+  },
+  "userMenuFriendRequestSent": "Friend request sent",
+  "@userMenuFriendRequestSent": {
+    "description": "Disabled user context menu item shown while your friend request is pending."
+  },
+  "userMenuAcceptFriendRequest": "Accept friend request",
+  "@userMenuAcceptFriendRequest": {
+    "description": "User context menu item that accepts an incoming friend request."
+  },
+  "userMenuIgnoreFriendRequest": "Ignore friend request",
+  "@userMenuIgnoreFriendRequest": {
+    "description": "User context menu item that ignores an incoming friend request."
+  },
+  "userMenuCancelFriendRequest": "Cancel friend request",
+  "@userMenuCancelFriendRequest": {
+    "description": "User context menu item that cancels your outgoing friend request."
+  },
+  "userMenuRemoveFriend": "Remove friend",
+  "@userMenuRemoveFriend": {
+    "description": "User context menu item that removes the user from your friends."
+  },
+  "userMenuReportMessage": "Report message",
+  "@userMenuReportMessage": {
+    "description": "User context menu item that reports the message the menu was opened from."
+  },
+  "userMenuReportProfile": "Report profile",
+  "@userMenuReportProfile": {
+    "description": "User context menu item that reports the user's profile."
+  },
+  "userMenuBlock": "Block",
+  "@userMenuBlock": {
+    "description": "User context menu item that blocks the user."
+  },
+  "userMenuUnblock": "Unblock",
+  "@userMenuUnblock": {
+    "description": "User context menu item that unblocks the user."
+  },
+  "userMenuRemoveFromThread": "Remove from thread",
+  "@userMenuRemoveFromThread": {
+    "description": "Destructive user context menu item that removes the member from the current thread."
+  },
+  "userMenuDebugUser": "Debug user",
+  "@userMenuDebugUser": {
+    "description": "Developer mode user context menu item that shows the raw user record."
+  },
+  "userMenuDebugMember": "Debug member",
+  "@userMenuDebugMember": {
+    "description": "Developer mode user context menu item that shows the raw community member record."
+  },
+  "userMenuCopyUserId": "Copy user ID",
+  "@userMenuCopyUserId": {
+    "description": "User context menu item that copies the user's ID."
+  },
+  "confirmShiftSkipTipLabel": "Pro tip:",
+  "@confirmShiftSkipTipLabel": {
+    "description": "Bold green prefix before the tip explaining Shift skips this confirmation. Includes the trailing colon."
+  },
+  "confirmShiftSkipTipBody": "Hold {key} while choosing this action to skip this confirmation.",
+  "@confirmShiftSkipTipBody": {
+    "description": "Tip shown in confirmation dialogs for actions that run immediately when Shift is held. {key} is the Shift key label.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmShiftKeyLabel": "Shift",
+  "@confirmShiftKeyLabel": {
+    "description": "Name of the Shift key, used in the skip-confirmation tip."
+  },
+  "roleMenuCopyId": "Copy role ID",
+  "@roleMenuCopyId": {
+    "description": "Role context menu item that copies the role's ID."
+  },
+  "roleMenuDuplicate": "Duplicate role",
+  "@roleMenuDuplicate": {
+    "description": "Role context menu item in community role settings that creates a copy of the role."
+  },
+  "roleDuplicateName": "{name} copy",
+  "@roleDuplicateName": {
+    "description": "Name given to a duplicated role. {name} is the original role name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userProfileEditNoteLabel": "Edit note",
+  "@userProfileEditNoteLabel": {
+    "description": "Accessibility label for the profile popout note button when a note already exists."
+  },
+  "userProfileLimitedNotice": "This user has limited their profile. Some details are hidden from people who aren't their friends.",
+  "@userProfileLimitedNotice": {
+    "description": "Warning shown on a profile when the user has limited what non-friends can see."
+  },
+  "userProfileVoiceInVoice": "In voice",
+  "@userProfileVoiceInVoice": {
+    "description": "Label on the profile voice activity card when the user is in a voice channel or call."
+  },
+  "userProfileVoiceStreaming": "Streaming",
+  "@userProfileVoiceStreaming": {
+    "description": "Label on the profile voice activity card when the user is sharing their screen."
+  },
+  "userProfileVoiceJoin": "Join voice",
+  "@userProfileVoiceJoin": {
+    "description": "Button on the profile voice activity card that joins the user's voice channel."
+  },
+  "userProfileVoiceOpen": "Open voice",
+  "@userProfileVoiceOpen": {
+    "description": "Button on the profile voice activity card when you are already in that voice channel."
+  },
+  "userProfileVoiceActivityCall": "Call",
+  "@userProfileVoiceActivityCall": {
+    "description": "Channel label on the profile voice activity card for a direct or group call."
+  },
+  "userProfileVoiceOtherCalls": "{count, plural, =1{And 1 other call} other{And {count} other calls}}",
+  "@userProfileVoiceOtherCalls": {
+    "description": "Line under the profile voice activity card when the user is in more calls.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileCopyAvatarUrl": "Copy avatar URL",
+  "@userProfileCopyAvatarUrl": {
+    "description": "Context menu item on a profile avatar."
+  },
+  "userProfileOpenAvatar": "Open avatar in browser",
+  "@userProfileOpenAvatar": {
+    "description": "Context menu item on a profile avatar."
+  },
+  "userProfileReverseSearchAvatar": "Reverse search avatar",
+  "@userProfileReverseSearchAvatar": {
+    "description": "Context menu item on a profile avatar that runs a reverse image search."
+  },
+  "userProfileCopyBannerUrl": "Copy banner URL",
+  "@userProfileCopyBannerUrl": {
+    "description": "Context menu item on a profile banner."
+  },
+  "userProfileOpenBanner": "Open banner in browser",
+  "@userProfileOpenBanner": {
+    "description": "Context menu item on a profile banner."
+  },
+  "userProfileReverseSearchBanner": "Reverse search banner",
+  "@userProfileReverseSearchBanner": {
+    "description": "Context menu item on a profile banner that runs a reverse image search."
+  },
+  "userProfileTabOverview": "Overview",
+  "@userProfileTabOverview": {
+    "description": "Tab in the full profile modal with the user's bio, roles and note."
+  },
+  "userProfileTabMutualGroups": "Mutual groups ({count})",
+  "@userProfileTabMutualGroups": {
+    "description": "Tab in the full profile modal listing group DMs you share.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileTabMutualPlaces": "Mutual places ({count})",
+  "@userProfileTabMutualPlaces": {
+    "description": "Tab in the full profile modal listing both the group DMs and the communities you share. \"Places\" means shared communities and groups.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileGroupMemberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@userProfileGroupMemberCount": {
+    "description": "Subtitle under a mutual group DM in the full profile modal.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userProfileVoiceNoPreview": "No preview yet",
+  "@userProfileVoiceNoPreview": {
+    "description": "Shown in the stream preview on the profile voice activity card before a preview image is available."
+  },
+  "userProfileVoiceWatching": "Watching",
+  "@userProfileVoiceWatching": {
+    "description": "Label on the profile stream preview when you are already watching this stream."
+  },
+  "userProfileVoiceCannotJoin": "You can't join this voice channel",
+  "@userProfileVoiceCannotJoin": {
+    "description": "Tooltip on the disabled join button of the profile voice activity card."
+  },
+  "userProfileNotePlaceholder": "Click to add a note",
+  "@userProfileNotePlaceholder": {
+    "description": "Placeholder in the note field of the full profile modal."
+  },
+  "userProfileMutualPlacesTitle": "Mutual places",
+  "@userProfileMutualPlacesTitle": {
+    "description": "Title of the list of group DMs and communities you share with a user. \"Places\" means shared communities and groups."
+  },
+  "userProfileMutualGroupsTitle": "Mutual groups",
+  "@userProfileMutualGroupsTitle": {
+    "description": "Title of the list of group DMs you share with a user."
+  },
+  "keybindCheatsheetTitle": "Keybinds",
+  "@keybindCheatsheetTitle": {
+    "description": "Screen-reader title of the keyboard shortcuts cheatsheet modal."
+  },
+  "keybindSectionAccounts": "Accounts",
+  "@keybindSectionAccounts": {
+    "description": "Section heading for shortcuts that switch between signed-in accounts."
+  },
+  "keybindActionSwitchVoiceChannel": "Switch voice channel",
+  "@keybindActionSwitchVoiceChannel": {
+    "description": "Keybind action that joins the voice channel you are viewing."
+  },
+  "keybindActionToggleDownloads": "Toggle the downloads panel",
+  "@keybindActionToggleDownloads": {
+    "description": "Keybind action that opens or closes the desktop downloads panel."
+  },
+  "keybindActionOpenAccountSwitcher": "Open account switcher",
+  "@keybindActionOpenAccountSwitcher": {
+    "description": "Keybind action that opens the account switcher."
+  },
+  "keybindActionSwitchAccountNext": "Switch to next account",
+  "@keybindActionSwitchAccountNext": {
+    "description": "Keybind action that switches to the next signed-in account."
+  },
+  "keybindActionSwitchAccountPrevious": "Switch to previous account",
+  "@keybindActionSwitchAccountPrevious": {
+    "description": "Keybind action that switches to the previous signed-in account."
+  },
+  "keybindActionSwitchAccountRecent": "Switch back to last account",
+  "@keybindActionSwitchAccountRecent": {
+    "description": "Keybind action that switches to the account you used most recently."
+  },
+  "keybindActionJumpOtherAccountMention": "Jump to newest mention on another account",
+  "@keybindActionJumpOtherAccountMention": {
+    "description": "Keybind action that switches to another signed-in account and opens its newest mention."
+  },
+  "keybindActionSearchOtherAccounts": "Search other accounts",
+  "@keybindActionSearchOtherAccounts": {
+    "description": "Keybind action that opens the quick switcher limited to your other signed-in accounts."
+  },
+  "keybindActionSwitchAccountSlot": "Switch to account {slot}",
+  "@keybindActionSwitchAccountSlot": {
+    "description": "Keybind action that switches to the signed-in account at a numbered position.",
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "keybindsNoOtherAccountMentions": "No new mentions on your other accounts.",
+  "@keybindsNoOtherAccountMentions": {
+    "description": "Toast shown when the jump to mention shortcut finds no mention on any other signed-in account."
+  },
+  "quickSwitcherSectionOtherAccounts": "Other accounts",
+  "@quickSwitcherSectionOtherAccounts": {
+    "description": "Quick switcher section heading for your other signed-in accounts."
+  },
+  "quickSwitcherSearchingAllUsers": "Searching all users",
+  "@quickSwitcherSearchingAllUsers": {
+    "description": "Quick switcher heading shown while the query starts with @ outside a community, or with @@."
+  },
+  "quickSwitcherSearchingCommunityUsers": "Searching users in {communityName}",
+  "@quickSwitcherSearchingCommunityUsers": {
+    "description": "Quick switcher heading shown while the query starts with @ inside a community.",
+    "placeholders": {
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "quickSwitcherAccountOnHost": "{accountName} on {host}",
+  "@quickSwitcherAccountOnHost": {
+    "description": "Quick switcher row title for another signed-in account when accounts span several instances.",
+    "placeholders": {
+      "accountName": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "quickSwitcherAccountSessionExpired": "Session expired",
+  "@quickSwitcherAccountSessionExpired": {
+    "description": "Quick switcher row subtitle for another account whose session expired."
+  },
+  "keybindsMoreOptions": "More keybind options",
+  "@keybindsMoreOptions": {
+    "description": "Accessibility label for the options button on a built-in keybind row."
+  },
+  "keybindsCustomOptions": "Custom keybind options",
+  "@keybindsCustomOptions": {
+    "description": "Accessibility label for the options button on a custom keybind row."
+  },
+  "keybindsSetCustom": "Set custom keybind",
+  "@keybindsSetCustom": {
+    "description": "Menu item that adds a custom keybind for a built-in action."
+  },
+  "keybindsSetCustomFor": "Set custom keybind for \"{label}\"",
+  "@keybindsSetCustomFor": {
+    "description": "Menu item that adds a custom keybind for one action of a merged row.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keybindsDisableBuiltin": "Disable built-in keybind",
+  "@keybindsDisableBuiltin": {
+    "description": "Menu item that turns off one built-in keybind."
+  },
+  "keybindsReEnableBuiltin": "Re-enable built-in keybind",
+  "@keybindsReEnableBuiltin": {
+    "description": "Menu item that turns a disabled built-in keybind back on."
+  },
+  "keybindsResetToBuiltin": "Reset to built-in",
+  "@keybindsResetToBuiltin": {
+    "description": "Menu item that removes custom keybinds for an action."
+  },
+  "keybindsResetActionToBuiltin": "Reset \"{label}\" to built-in",
+  "@keybindsResetActionToBuiltin": {
+    "description": "Menu item that removes custom keybinds for one action of a merged row.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keybindsAddAnotherCustom": "Add another custom keybind",
+  "@keybindsAddAnotherCustom": {
+    "description": "Menu item that adds one more custom keybind for an action."
+  },
+  "keybindsGlobalKeybind": "Global keybind",
+  "@keybindsGlobalKeybind": {
+    "description": "Checkbox menu item. When on, the keybind works even when Fluxer is not focused."
+  },
+  "keybindsDeleteKeybind": "Delete keybind",
+  "@keybindsDeleteKeybind": {
+    "description": "Menu item that deletes a custom keybind."
+  },
+  "keybindsResetToDefaults": "Reset to defaults",
+  "@keybindsResetToDefaults": {
+    "description": "Button that removes every custom keybind and re-enables all built-in keybinds."
+  },
+  "keybindsResetAllTitle": "Reset all keybinds?",
+  "@keybindsResetAllTitle": {
+    "description": "Title of the confirmation for resetting keybinds."
+  },
+  "keybindsResetAllDescription": "This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.",
+  "@keybindsResetAllDescription": {
+    "description": "Description of the confirmation for resetting keybinds."
+  },
+  "keybindsConflictsWith": "Conflicts with {label}",
+  "@keybindsConflictsWith": {
+    "description": "Warning under a custom keybind that uses the same keys as another one.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "keybindsUnassignedAction": "(unassigned)",
+  "@keybindsUnassignedAction": {
+    "description": "Name used in a conflict warning when the other keybind has no action."
+  },
+  "keybindsNoCustomYet": "No custom keybinds yet.",
+  "@keybindsNoCustomYet": {
+    "description": "Empty state of the custom keybinds list."
+  },
+  "keybindsNoCustomMatch": "No custom keybinds match that search.",
+  "@keybindsNoCustomMatch": {
+    "description": "Empty state of the custom keybinds list when the search has no results."
+  },
+  "keybindsNoDefaultsMatch": "No keybinds match that search.",
+  "@keybindsNoDefaultsMatch": {
+    "description": "Empty state of the built-in keybinds list when the search has no results."
+  },
+  "keybindsChipOverridden": "Overridden",
+  "@keybindsChipOverridden": {
+    "description": "Status next to a built-in keybind that a custom keybind replaces."
+  },
+  "keybindsChipDisabled": "Disabled",
+  "@keybindsChipDisabled": {
+    "description": "Status next to a built-in keybind the user turned off."
+  },
+  "keybindsChipUnassigned": "Unassigned",
+  "@keybindsChipUnassigned": {
+    "description": "Shown instead of keys for a built-in action with no default keybind."
+  },
+  "keybindsPausedWhileRecording": "Keybinds are paused while recording.",
+  "@keybindsPausedWhileRecording": {
+    "description": "Helper text under the custom keybinds title."
+  },
+  "keybindRecorderClear": "Clear keybind",
+  "@keybindRecorderClear": {
+    "description": "Accessibility label for the button that removes the keys from a custom keybind."
+  },
+  "keybindsChooseActionHint": "Choose an action.",
+  "@keybindsChooseActionHint": {
+    "description": "Hint under a custom keybind row that has no action yet."
+  },
+  "accountSwitcherSlotHint": "Press 1 to 9 to switch directly.",
+  "@accountSwitcherSlotHint": {
+    "description": "Hint under the account switcher heading. Pressing a number key from 1 to 9 switches to the account in that position."
+  },
+  "accountSwitcherOpenHint": "Open this anytime with",
+  "@accountSwitcherOpenHint": {
+    "description": "Hint under the account switcher heading, followed by the keyboard shortcut that opens the account switcher."
+  },
+  "accountSwitcherManageHint": "Choose an account to manage it, or drag accounts to reorder them.",
+  "@accountSwitcherManageHint": {
+    "description": "Hint under the account switcher heading while manage mode is on. The order of accounts also sets which number key switches to each one."
+  },
+  "accountSwitcherDone": "Done",
+  "@accountSwitcherDone": {
+    "description": "Button that leaves manage mode in the account switcher."
+  },
+  "accountSwitcherCurrentAccount": "Current account",
+  "@accountSwitcherCurrentAccount": {
+    "description": "Screen reader status for the account in use, read out on its tile in the account switcher."
+  },
+  "accountSwitcherSlotPosition": "Press {slot}",
+  "@accountSwitcherSlotPosition": {
+    "description": "Screen reader hint on an account tile in the account switcher. Pressing that number key switches to the account.",
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSwitcherMoveLeft": "Move left",
+  "@accountSwitcherMoveLeft": {
+    "description": "Menu item for one account in the account switcher. It moves the account one place to the left, which also changes its number key."
+  },
+  "accountSwitcherMoveRight": "Move right",
+  "@accountSwitcherMoveRight": {
+    "description": "Menu item for one account in the account switcher. It moves the account one place to the right, which also changes its number key."
+  },
+  "accountSwitcherMoved": "Moved {displayName} to position {position} of {count}",
+  "@accountSwitcherMoved": {
+    "description": "Screen reader announcement after an account is moved in the account switcher.",
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSwitcherSearch": "Search accounts",
+  "@accountSwitcherSearch": {
+    "description": "Placeholder and accessible label of the search field above the account grid in the account switcher."
+  },
+  "accountSwitcherNoMatches": "No accounts match \"{query}\".",
+  "@accountSwitcherNoMatches": {
+    "description": "Shown in the account switcher when the account search finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "userAreaPushToTalkOn": "Push to talk is on. Hold {pushToTalkHint} to speak.",
+  "@userAreaPushToTalkOn": {
+    "description": "Mic button tooltip in the user area when push-to-talk is active. {pushToTalkHint} is the configured key combo.",
+    "placeholders": {
+      "pushToTalkHint": {
+        "type": "String"
+      }
+    }
+  },
+  "userAreaPushToTalkOnNoKey": "Push-to-talk is on. Hold your push-to-talk key to speak.",
+  "@userAreaPushToTalkOnNoKey": {
+    "description": "Mic button tooltip in the user area when push-to-talk is on but the key has no displayable name."
+  },
+  "voiceMutedByModerators": "Muted by moderators",
+  "@voiceMutedByModerators": {
+    "description": "Mic tooltip when a community moderator has muted you."
+  },
+  "voiceDeafenedByModerators": "Deafened by moderators",
+  "@voiceDeafenedByModerators": {
+    "description": "Label shown when a community moderator has deafened you."
+  },
+  "voiceNoSpeakPermission": "You can't speak in this channel",
+  "@voiceNoSpeakPermission": {
+    "description": "Mic tooltip when you lack permission to speak in the voice channel."
+  },
+  "voiceMenuInputProfile": "Input profile",
+  "@voiceMenuInputProfile": {
+    "description": "Voice settings menu submenu for the microphone processing profile."
+  },
+  "voiceMenuInputLevel": "Input level",
+  "@voiceMenuInputLevel": {
+    "description": "Read-only microphone level meter in the voice settings menu."
+  },
+  "voiceMenuVideoSettings": "Video settings",
+  "@voiceMenuVideoSettings": {
+    "description": "Menu item that opens video settings."
+  },
+  "voiceMenuPreviewCamera": "Preview camera",
+  "@voiceMenuPreviewCamera": {
+    "description": "Menu item and modal title for a local camera preview."
+  },
+  "voiceMenuShowMyScreenShare": "Show my screen share",
+  "@voiceMenuShowMyScreenShare": {
+    "description": "Checkbox in the call options menu that shows or hides your own screen share tile."
+  },
+  "voiceMenuVoiceRegionFailed": "Couldn't change the voice region.",
+  "@voiceMenuVoiceRegionFailed": {
+    "description": "Toast shown when changing a DM call's voice region fails."
+  },
+  "voiceMenuMoveTo": "Move to…",
+  "@voiceMenuMoveTo": {
+    "description": "Submenu that moves a voice participant to another voice channel."
+  },
+  "voiceMenuSwitchTo": "Switch to…",
+  "@voiceMenuSwitchTo": {
+    "description": "Submenu that moves yourself to another voice channel."
+  },
+  "voiceMenuMuteEntranceSound": "Mute entrance sound",
+  "@voiceMenuMuteEntranceSound": {
+    "description": "Checkbox in a participant's entrance sound submenu."
+  },
+  "voiceMenuEntranceSoundVolume": "Entrance sound volume",
+  "@voiceMenuEntranceSoundVolume": {
+    "description": "Slider in a participant's entrance sound submenu."
+  },
+  "voiceMenuDisableVideoLocally": "Disable video locally",
+  "@voiceMenuDisableVideoLocally": {
+    "description": "Checkbox that stops showing a participant's camera on this device only."
+  },
+  "voiceMenuShowNonVideoParticipants": "Show non-video participants",
+  "@voiceMenuShowNonVideoParticipants": {
+    "description": "Checkbox that shows participants without a camera in the call grid."
+  },
+  "voiceMenuDevices": "Devices ({count})",
+  "@voiceMenuDevices": {
+    "description": "Submenu listing a participant's connected devices. {count} is the number of devices.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceMenuThisDevice": "This device",
+  "@voiceMenuThisDevice": {
+    "description": "Hint next to the device you are using in the devices submenu."
+  },
+  "voiceMenuDesktopDevice": "Desktop",
+  "@voiceMenuDesktopDevice": {
+    "description": "Label for a voice connection from a desktop device."
+  },
+  "voiceMenuMobileDevice": "Mobile",
+  "@voiceMenuMobileDevice": {
+    "description": "Label for a voice connection from a mobile device."
+  },
+  "voiceMenuMuteDevice": "Mute device",
+  "@voiceMenuMuteDevice": {
+    "description": "Checkbox that mutes one of your own voice devices."
+  },
+  "voiceMenuDeafenDevice": "Deafen device",
+  "@voiceMenuDeafenDevice": {
+    "description": "Checkbox that deafens one of your own voice devices."
+  },
+  "voiceMenuTurnOffDeviceCamera": "Turn off device camera",
+  "@voiceMenuTurnOffDeviceCamera": {
+    "description": "Menu item that turns off the camera on another of your devices."
+  },
+  "voiceMenuTurnOffDeviceStream": "Turn off device stream",
+  "@voiceMenuTurnOffDeviceStream": {
+    "description": "Menu item that stops the screen share on another of your devices."
+  },
+  "voiceMenuDisconnectDevice": "Disconnect device",
+  "@voiceMenuDisconnectDevice": {
+    "description": "Menu item that disconnects one voice device."
+  },
+  "voiceMenuCopyDeviceId": "Copy device ID",
+  "@voiceMenuCopyDeviceId": {
+    "description": "Menu item that copies a voice connection ID."
+  },
+  "voiceMenuExpandDevices": "{count, plural, =1{Expand 1 other device} other{Expand {count} other devices}}",
+  "@voiceMenuExpandDevices": {
+    "description": "Menu item that shows a participant's other devices as separate tiles.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceMenuCollapseDevices": "Collapse devices",
+  "@voiceMenuCollapseDevices": {
+    "description": "Menu item that merges a participant's device tiles back into one."
+  },
+  "voiceStreamDoubleClickTip": "Double-click someone to watch their stream.",
+  "@voiceStreamDoubleClickTip": {
+    "description": "Tip under the stream preview card in the channel list."
+  },
+  "voicePipResize": "Resize picture-in-picture",
+  "@voicePipResize": {
+    "description": "Label for the picture-in-picture resize grip."
+  },
+  "voicePipDisableScreenSharePopouts": "Disable screen share picture-in-picture popouts",
+  "@voicePipDisableScreenSharePopouts": {
+    "description": "Context menu item on the picture-in-picture window."
+  },
+  "voicePipDisableScreenSharePopoutsTitle": "Disable screen share picture-in-picture popouts?",
+  "@voicePipDisableScreenSharePopoutsTitle": {
+    "description": "Confirmation title before disabling screen share picture-in-picture popouts."
+  },
+  "voicePipDisableScreenSharePopoutsDescription": "This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in {settingsPath}.",
+  "@voicePipDisableScreenSharePopoutsDescription": {
+    "description": "Confirmation body. {settingsPath} is the settings page name.",
+    "placeholders": {
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePipDisableScreenSharePopoutsConfirm": "Disable popouts",
+  "@voicePipDisableScreenSharePopoutsConfirm": {
+    "description": "Confirm button that disables screen share picture-in-picture popouts."
+  },
+  "voiceScreenShareShareAudio": "Share audio",
+  "@voiceScreenShareShareAudio": {
+    "description": "Checkbox in stream settings that includes system audio in your screen share."
+  },
+  "voiceScreenSharePreviewsEnabled": "Screen share previews are enabled.",
+  "@voiceScreenSharePreviewsEnabled": {
+    "description": "Status line in the screen share picker footer."
+  },
+  "voiceScreenSharePreviewsDisabled": "Screen share previews are disabled.",
+  "@voiceScreenSharePreviewsDisabled": {
+    "description": "Status line in the screen share picker footer."
+  },
+  "voiceScreenSharePreviewsDisable": "Disable",
+  "@voiceScreenSharePreviewsDisable": {
+    "description": "Footer action that disables screen share preview uploads."
+  },
+  "voiceScreenSharePreviewsEnable": "Enable",
+  "@voiceScreenSharePreviewsEnable": {
+    "description": "Footer action that enables screen share preview uploads."
+  },
+  "voiceScreenSharePreviewsLearnMore": "Learn about screen share previews",
+  "@voiceScreenSharePreviewsLearnMore": {
+    "description": "Label for the info button next to the screen share preview status."
+  },
+  "voiceScreenSharePreviewsTitle": "Screen share previews",
+  "@voiceScreenSharePreviewsTitle": {
+    "description": "Title of the screen share previews info modal and toggle."
+  },
+  "voiceScreenSharePreviewsToggleDescription": "Upload preview frames for screen shares.",
+  "@voiceScreenSharePreviewsToggleDescription": {
+    "description": "Description for the screen share previews toggle."
+  },
+  "voiceScreenSharePreviewsInfoGuild": "When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.",
+  "@voiceScreenSharePreviewsInfoGuild": {
+    "description": "Preview explanation in a community voice channel.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsInfoGroupDm": "When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so other people in this group DM can see a thumbnail before they watch.",
+  "@voiceScreenSharePreviewsInfoGroupDm": {
+    "description": "Preview explanation in a group DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsInfoDm": "When previews are enabled, {productName} uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.",
+  "@voiceScreenSharePreviewsInfoDm": {
+    "description": "Preview explanation in a DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsPrivacyGuild": "Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.",
+  "@voiceScreenSharePreviewsPrivacyGuild": {
+    "description": "Preview privacy note in a community voice channel.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsPrivacyGroupDm": "Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.",
+  "@voiceScreenSharePreviewsPrivacyGroupDm": {
+    "description": "Preview privacy note in a group DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsPrivacyDm": "Preview images are stored by {productName} temporarily for delivery and are not end-to-end encrypted. Disable previews if you do not want screen-share frames uploaded for thumbnails.",
+  "@voiceScreenSharePreviewsPrivacyDm": {
+    "description": "Preview privacy note in a DM call.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceScreenSharePreviewsDisableBody": "Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.",
+  "@voiceScreenSharePreviewsDisableBody": {
+    "description": "Explains what happens after disabling screen share previews."
   }
 }

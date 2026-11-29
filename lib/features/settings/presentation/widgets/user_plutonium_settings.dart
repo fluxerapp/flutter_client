@@ -8,12 +8,14 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_pricing_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_purchase_disclaimer.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/content_width.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_board.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_art.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_band.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_highlights.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_style.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/user_operator_pass_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/premium_settings_state_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -168,17 +170,20 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (isMobileLayout(context)) const UserOperatorPassSection(),
             if (user?.hasUnreadGiftInventory ?? false) ...[
               Padding(
                 padding: settingsScrollPadding(context),
-                child: _GiftInventoryBanner(
-                  count: user?.unreadGiftInventoryCount ?? 1,
-                  onViewGifts:
-                      widget.onOpenGifts ??
-                      () => openUserBillingSettings(
-                        context,
-                        UserSettingsSection.giftsAndCodes,
-                      ),
+                child: PremiumStoreContentWidth(
+                  child: _GiftInventoryBanner(
+                    count: user?.unreadGiftInventoryCount ?? 1,
+                    onViewGifts:
+                        widget.onOpenGifts ??
+                        () => openUserBillingSettings(
+                          context,
+                          UserSettingsSection.giftsAndCodes,
+                        ),
+                  ),
                 ),
               ),
               SizedBox(height: layout.s4),
@@ -190,7 +195,7 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
               scrollController: widget.scrollController,
               highlights: const PremiumStoreHeroHighlights(),
             ),
-            Padding(
+            PremiumStoreContentWidth(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

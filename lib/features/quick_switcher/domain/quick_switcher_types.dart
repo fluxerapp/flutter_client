@@ -1,3 +1,4 @@
+import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show ChannelType;
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -12,7 +13,14 @@ enum QuickSwitcherResultType {
   guild,
   virtualGuild,
   settings,
+  account,
 }
+
+enum QuickSwitcherScope { all, otherAccounts }
+
+enum QuickSwitcherUserQueryVariant { community, allUsers }
+
+const String kQuickSwitcherAllUsersPrefix = '@@';
 
 enum QuickSwitcherVirtualGuildType { home, favorites }
 
@@ -151,6 +159,30 @@ class QuickSwitcherLinkResult extends QuickSwitcherResult {
   final String title;
   final String? subtitle;
   final String path;
+}
+
+class QuickSwitcherAccountResult extends QuickSwitcherResult {
+  const QuickSwitcherAccountResult({
+    required this.title,
+    required this.account,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final StoredAccount account;
+}
+
+QuickSwitcherUserQueryVariant quickSwitcherUserQueryVariant(String query) =>
+    query.startsWith(kQuickSwitcherAllUsersPrefix)
+    ? QuickSwitcherUserQueryVariant.allUsers
+    : QuickSwitcherUserQueryVariant.community;
+
+String quickSwitcherQueryModeSearch(String query) {
+  if (query.startsWith(kQuickSwitcherAllUsersPrefix)) {
+    return query.substring(kQuickSwitcherAllUsersPrefix.length).trim();
+  }
+  return query.isEmpty ? '' : query.substring(1).trim();
 }
 
 bool isQuickSwitcherExecutable(QuickSwitcherResult result) =>

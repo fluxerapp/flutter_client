@@ -99,6 +99,7 @@ Future<List<QuickReactionItem>?> loadQuickReactionItems(
   WidgetRef ref, {
   required String channelId,
   required String? guildId,
+  int count = kQuickReactionCount,
 }) async {
   try {
     final db = ref.read(fluxerDatabaseProvider);
@@ -121,6 +122,7 @@ Future<List<QuickReactionItem>?> loadQuickReactionItems(
       },
       canUseCustomEmoji: (emoji) =>
           hasGlobalEmojiAccess || emoji.guildId == guildId,
+      count: count,
     );
   } on Object catch (e, st) {
     talker.error('Failed to load quick reaction items', e, st);
@@ -202,6 +204,7 @@ class MessageQuickReactionRow extends StatelessWidget {
     required this.guildId,
     required this.onReaction,
     this.onAddMore,
+    this.menuShortcuts = false,
     super.key,
   });
 
@@ -209,6 +212,7 @@ class MessageQuickReactionRow extends StatelessWidget {
   final String? guildId;
   final ValueChanged<QuickReactionItem> onReaction;
   final VoidCallback? onAddMore;
+  final bool menuShortcuts;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +224,7 @@ class MessageQuickReactionRow extends StatelessWidget {
             items: items,
             onReaction: onReaction,
             onAddMore: onAddMore,
+            menuShortcuts: menuShortcuts,
           ),
     );
   }

@@ -189,6 +189,7 @@ class _GuildMembersTabContentState
             groupName: header.name,
             count: header.count,
             iconRole: header.iconRole,
+            roleId: header.roleId,
           );
         }
         final MemberListViewportRow? row = listState.rows[rowIndex];

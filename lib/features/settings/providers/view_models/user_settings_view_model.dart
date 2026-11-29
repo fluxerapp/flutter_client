@@ -375,6 +375,8 @@ class UserSettingsViewState {
 
   bool get hasTotpMfa => authenticatorTypes.contains(0);
 
+  bool get hasPasskeyMfa => authenticatorTypes.contains(2);
+
   bool get lacksMfa =>
       isProfileLoaded && !mfaEnabled && authenticatorTypes.isEmpty;
 
@@ -1377,6 +1379,11 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         .set(profile.premiumType?.json ?? 0);
     if (state.lacksMfa != lacksMfaBefore) {
       clearAllPermissionCaches(ref);
+      unawaited(
+        ref
+            .read(guildPermissionsProvider(readAccountUserId(ref)).notifier)
+            .revalidate(),
+      );
     }
   }
 

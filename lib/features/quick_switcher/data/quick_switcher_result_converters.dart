@@ -112,6 +112,7 @@ String quickSwitcherHeaderTitle(
   QuickSwitcherResultType.guild ||
   QuickSwitcherResultType.virtualGuild => l10n.quickSwitcherSectionCommunities,
   QuickSwitcherResultType.settings => l10n.quickSwitcherSectionSettings,
+  QuickSwitcherResultType.account => l10n.quickSwitcherSectionOtherAccounts,
 };
 
 String? _resolveChannelSubtitle(
