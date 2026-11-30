@@ -196,9 +196,13 @@ Future<List<String>> integrateLinuxDesktop({
     desktopFileName: desktopFileName,
   );
   if (mimeappsContent != null) {
-    await mimeapps.parent.create(recursive: true);
-    // In place: the list is the user's file and may be a symlink.
-    await mimeapps.writeAsString(mimeappsContent);
+    // The list may be a symlink: replace its target, not the link.
+    await _replace(
+      mimeapps.existsSync()
+          ? File(await mimeapps.resolveSymbolicLinks())
+          : mimeapps,
+      utf8.encode(mimeappsContent),
+    );
     changed.add(mimeapps.path);
   }
   return changed;
@@ -317,11 +321,23 @@ Future<bool> _writeIfChanged(File file, List<int> bytes) async {
   if (file.existsSync() && listEquals(await file.readAsBytes(), bytes)) {
     return false;
   }
-  await file.parent.create(recursive: true);
-  final File partial = File('${file.path}.partial');
-  await partial.writeAsBytes(bytes, flush: true);
-  await partial.rename(file.path);
+  await _replace(file, bytes);
   return true;
+}
+
+Future<void> _replace(File file, List<int> bytes) async {
+  await file.parent.create(recursive: true);
+  // Per process: canary and stable may publish the same list at once.
+  final File partial = File('${file.path}.$pid.partial');
+  try {
+    await partial.writeAsBytes(bytes, flush: true);
+    await partial.rename(file.path);
+  } on Object {
+    if (partial.existsSync()) {
+      await partial.delete();
+    }
+    rethrow;
+  }
 }
 
 Future<void> _updateDesktopDatabase(

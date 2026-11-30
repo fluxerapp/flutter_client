@@ -23,6 +23,8 @@ final String _canaryBundledEntry = _bundledEntryFor(
   'Fluxer Oxygen Canary',
 );
 final File _icon = File('linux/runner/resources/app_icon.png');
+final bool _isRoot =
+    Process.runSync('id', <String>['-u']).stdout.toString().trim() == '0';
 
 String _expectedEntry(String exec, String tryExec) =>
     '''
@@ -205,6 +207,80 @@ void main() {
         'x-scheme-handler/fluxer=com.fluxer.oxygen.desktop\n'
         'text/html=firefox.desktop\n',
         reason: 'the other groups and defaults stay as they were',
+      );
+    });
+
+    test('keeps a symlinked list a link', () async {
+      final File dotfile = File(home.path('dotfiles/mimeapps.list'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('[Default Applications]\n');
+      Directory(home.path('config')).createSync(recursive: true);
+      final Link link = Link(home.path('config/mimeapps.list'))
+        ..createSync(dotfile.path);
+
+      await home.integrate();
+
+      expect(
+        FileSystemEntity.isLinkSync(link.path),
+        isTrue,
+        reason: 'a dotfile manager keeps owning the list',
+      );
+      expect(
+        dotfile.readAsStringSync(),
+        '[Default Applications]\n'
+        'x-scheme-handler/fluxer=com.fluxer.oxygen.desktop\n',
+        reason: 'the handler lands in the file the link points at',
+      );
+    });
+
+    test('leaves the list as it was when it cannot be replaced', () async {
+      final Directory config = Directory(home.path('config'))
+        ..createSync(recursive: true);
+      final File mimeapps = File(home.path('config/mimeapps.list'))
+        ..writeAsStringSync('[Default Applications]\ntext/html=a.desktop\n');
+      await Process.run('chmod', <String>['555', config.path]);
+      addTearDown(() => Process.runSync('chmod', <String>['755', config.path]));
+
+      await expectLater(
+        home.integrate(),
+        throwsA(isA<FileSystemException>()),
+        reason: 'a read-only directory cannot take the new list',
+      );
+      expect(
+        mimeapps.readAsStringSync(),
+        '[Default Applications]\ntext/html=a.desktop\n',
+        reason: 'the list is replaced whole or not at all',
+      );
+    }, skip: _isRoot ? 'root ignores directory permissions' : false);
+
+    test('leaves no partial list when the rename fails', () async {
+      Directory(home.path('config/mimeapps.list')).createSync(recursive: true);
+
+      await expectLater(
+        home.integrate(),
+        throwsA(isA<FileSystemException>()),
+        reason: 'a file cannot replace a directory',
+      );
+      expect(
+        Directory(
+          home.path('config'),
+        ).listSync().map((FileSystemEntity entity) => p.basename(entity.path)),
+        <String>['mimeapps.list'],
+        reason: 'a failed publish cleans up its temporary file',
+      );
+    });
+
+    test('leaves the temporary list of another process alone', () async {
+      final File other = File(home.path('config/mimeapps.list.partial'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('[Default Applications]\n');
+
+      await home.integrate();
+
+      expect(
+        other.readAsStringSync(),
+        '[Default Applications]\n',
+        reason: 'canary and stable may publish the list at the same time',
       );
     });
 
