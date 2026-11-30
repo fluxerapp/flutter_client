@@ -170,15 +170,22 @@ Future<List<String>> integrateLinuxDesktop({
     environment: environment,
     resolvedExecutable: resolvedExecutable,
   );
-  if (await _writeIfChanged(
-    userEntry,
-    utf8.encode(
-      linuxLauncherEntry(
-        bundledEntry: bundledDesktopEntry,
-        executable: executable,
-      ),
-    ),
-  )) {
+  // We only write regular files, so any link (stow, home-manager) is the
+  // user's, even one adopted from our output or dangling.
+  final bool userWroteEntry =
+      FileSystemEntity.isLinkSync(userEntry.path) ||
+      (userEntry.existsSync() &&
+          !(await userEntry.readAsLines()).contains(_kPortableMarker));
+  if (!userWroteEntry &&
+      await _writeIfChanged(
+        userEntry,
+        utf8.encode(
+          linuxLauncherEntry(
+            bundledEntry: bundledDesktopEntry,
+            executable: executable,
+          ),
+        ),
+      )) {
     changed.add(userEntry.path);
     await _updateDesktopDatabase(environment, userEntry.parent.path);
   }

@@ -321,6 +321,66 @@ void main() {
       );
     });
 
+    test('keeps a launcher entry the user wrote', () async {
+      home.entry
+        ..createSync(recursive: true)
+        ..writeAsStringSync('[Desktop Entry]\nName=My own\nExec=fluxer %u\n');
+
+      await home.integrate();
+
+      expect(
+        home.entry.readAsStringSync(),
+        '[Desktop Entry]\nName=My own\nExec=fluxer %u\n',
+        reason: 'only entries carrying X-Fluxer-Portable are ours',
+      );
+    });
+
+    test('keeps a launcher entry linked by a dotfile manager', () async {
+      final File managed = File(home.path('dotfiles/fluxer.desktop'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('[Desktop Entry]\nName=My own\n');
+      home.entry.parent.createSync(recursive: true);
+      Link(home.entry.path).createSync(managed.path);
+
+      await home.integrate();
+
+      expect(
+        FileSystemEntity.isLinkSync(home.entry.path),
+        isTrue,
+        reason: 'replacing the link would detach it from the dotfiles',
+      );
+    });
+
+    test('keeps a dangling launcher link', () async {
+      home.entry.parent.createSync(recursive: true);
+      Link(home.entry.path).createSync(home.path('dotfiles/missing.desktop'));
+
+      await home.integrate();
+
+      expect(
+        FileSystemEntity.isLinkSync(home.entry.path),
+        isTrue,
+        reason: 'a dotfile manager may not have deployed the target yet',
+      );
+    });
+
+    test('keeps a launcher link to an adopted copy of its entry', () async {
+      await home.integrate();
+      final File adopted = File(home.path('dotfiles/fluxer.desktop'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(home.entry.readAsStringSync());
+      home.entry.deleteSync();
+      Link(home.entry.path).createSync(adopted.path);
+
+      await home.integrate(executable: '/home/u/fluxer/fluxer_oxygen');
+
+      expect(
+        FileSystemEntity.isLinkSync(home.entry.path),
+        isTrue,
+        reason: "the link is the user's even when its target has our marker",
+      );
+    });
+
     test('leaves integration to a system package', () async {
       File(home.path('system/applications/com.fluxer.oxygen.desktop'))
         ..createSync(recursive: true)
