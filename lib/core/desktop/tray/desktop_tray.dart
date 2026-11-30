@@ -48,8 +48,13 @@ class DesktopTray with TrayListener, WindowListener {
     await tray._start();
   }
 
-  static void quit() {
-    _instance?._quit();
+  static void quit(ProviderContainer container) {
+    final DesktopTray? tray = _instance;
+    if (tray == null) {
+      unawaited(quitDesktopApp(container));
+      return;
+    }
+    tray._quit();
   }
 
   DesktopBehaviorPreferencesState get _preferences =>

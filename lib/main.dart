@@ -256,7 +256,7 @@ Future<void> _bootstrapFluxer(List<String> args) async {
       await DesktopTray.start(container);
     });
     if (Platform.isLinux) {
-      ProcessSignal.sigterm.watch().listen((_) => DesktopTray.quit());
+      ProcessSignal.sigterm.watch().listen((_) => DesktopTray.quit(container));
     }
   }
 
