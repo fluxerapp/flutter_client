@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_dart/export.dart';
+import 'package:fluxer_handoff/fluxer_handoff.dart';
 
 const String _channel =
     'dev.flutter.pigeon.fluxer_handoff.HandoffHostApi.setHandoffTarget';
@@ -51,6 +52,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('publishes route changes while the binding is only read', () async {
+    debugSetHandoffSupported(value: true);
+    addTearDown(() => debugSetHandoffSupported(value: null));
     final List<Object?> sent = <Object?>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMessageHandler(_channel, (ByteData? data) async {
