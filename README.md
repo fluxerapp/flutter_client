@@ -46,7 +46,7 @@ Join here: [Join Link](https://fluxer.gg/fluxer-labs)
 | --- | --- | --- | --- |
 | iOS | App Store | Stable | [Download](https://apps.apple.com/app/id6761338365) |
 | iOS | AltStore PAL | Soon | — |
-| iOS | TestFlight | Available | [Join TestFlight](https://testflight.apple.com/join/PKZR6pK9) |
+| iOS | TestFlight | Unavailable (Apple-side bug, support contacted) | [Join TestFlight](https://testflight.apple.com/join/PKZR6pK9) |
 | Android | Google Play | Stable / Beta | [Download](https://play.google.com/store/apps/details?id=com.fluxer) |
 | Android | GitHub APK | Stable / Beta | [Releases](https://github.com/fluxerapp/flutter_client/releases) (FCM/OSS below) |
 | Android | Obtainium | Stable / Beta | [Auto-updates from GitHub](#auto-updates-with-obtainium) |
