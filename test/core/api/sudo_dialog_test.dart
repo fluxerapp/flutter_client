@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/sudo_dialog.dart';
 import 'package:fluxer_app/core/api/sudo_interceptor.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -15,6 +16,7 @@ import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:talker/talker.dart';
 
 class _NoRequestAdapter implements HttpClientAdapter {
   const _NoRequestAdapter();
@@ -37,7 +39,13 @@ Dio _dio() =>
       ..httpClientAdapter = const _NoRequestAdapter();
 
 class _PasskeyOptionsAdapter implements HttpClientAdapter {
-  const _PasskeyOptionsAdapter();
+  const _PasskeyOptionsAdapter({
+    required this.statusCode,
+    required this.challenge,
+  });
+
+  final int statusCode;
+  final Object challenge;
 
   @override
   Future<ResponseBody> fetch(
@@ -52,10 +60,10 @@ class _PasskeyOptionsAdapter implements HttpClientAdapter {
     );
     return ResponseBody.fromString(
       jsonEncode(<String, dynamic>{
-        'challenge': 'Y2hhbGxlbmdl',
+        'challenge': challenge,
         'rpId': 'fluxer.com',
       }),
-      200,
+      statusCode,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>[Headers.jsonContentType],
       },
@@ -65,6 +73,51 @@ class _PasskeyOptionsAdapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+Future<FluxerLocalizations> _verifyWithPasskey(
+  WidgetTester tester,
+  _PasskeyOptionsAdapter adapter,
+) async {
+  final navigatorKey = GlobalKey<NavigatorState>();
+  await tester.pumpWidget(_app(navigatorKey));
+  await tester.pumpAndSettle();
+  unawaited(
+    showSudoVerificationSheet(
+      navigatorKey: navigatorKey,
+      dio: Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+        ..httpClientAdapter = adapter,
+      challenge: const SudoChallenge(
+        hasMfa: true,
+        password: false,
+        totp: false,
+        webauthn: true,
+        backupCodes: false,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final l10n = FluxerLocalizations.of(navigatorKey.currentContext!);
+  await tester.tap(find.text(l10n.mfaMethodWebauthn));
+  await tester.pumpAndSettle();
+  return l10n;
+}
+
+// Keeps the history the assertions read while nothing prints.
+void _recordTalkerQuietly() {
+  final TalkerSettings settings = talker.settings;
+  talker
+    ..configure(settings: settings.copyWith(useConsoleLogs: false))
+    ..cleanHistory();
+  addTearDown(() {
+    talker
+      ..cleanHistory()
+      ..configure(settings: settings);
+  });
+}
+
+Iterable<TalkerData> _reportedErrors() => talker.history.where(
+  (TalkerData entry) => entry is TalkerError || entry is TalkerException,
+);
 
 Widget _app(GlobalKey<NavigatorState> navigatorKey) {
   final colorTheme = buildDarkColorTheme();
@@ -302,37 +355,47 @@ void main() {
     },
   );
 
-  testWidgets('shows a passkey failure that the plugin raises as an Error', (
+  testWidgets('shows a failed passkey request without reporting it', (
     tester,
   ) async {
-    final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(_app(navigatorKey));
-    await tester.pumpAndSettle();
+    _recordTalkerQuietly();
 
-    unawaited(
-      showSudoVerificationSheet(
-        navigatorKey: navigatorKey,
-        dio: Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
-          ..httpClientAdapter = const _PasskeyOptionsAdapter(),
-        challenge: const SudoChallenge(
-          hasMfa: true,
-          password: false,
-          totp: false,
-          webauthn: true,
-          backupCodes: false,
-        ),
-      ),
+    final l10n = await _verifyWithPasskey(
+      tester,
+      const _PasskeyOptionsAdapter(statusCode: 500, challenge: 'Y2hhbGxlbmdl'),
     );
-    await tester.pumpAndSettle();
-
-    final l10n = FluxerLocalizations.of(navigatorKey.currentContext!);
-    await tester.tap(find.text(l10n.mfaMethodWebauthn));
-    await tester.pumpAndSettle();
 
     expect(
       find.text(l10n.sudoVerificationFailed),
       findsOneWidget,
-      reason: 'the unregistered plugin throws UnimplementedError, as on Linux',
+      reason: 'a server error ends the passkey attempt with a message',
+    );
+    expect(
+      _reportedErrors(),
+      isEmpty,
+      reason: 'an expected failure stays a warning',
+    );
+  });
+
+  testWidgets('shows and reports a passkey failure raised as an Error', (
+    tester,
+  ) async {
+    _recordTalkerQuietly();
+
+    final l10n = await _verifyWithPasskey(
+      tester,
+      const _PasskeyOptionsAdapter(statusCode: 200, challenge: 42),
+    );
+
+    expect(
+      find.text(l10n.sudoVerificationFailed),
+      findsOneWidget,
+      reason: 'a malformed options response still ends with a message',
+    );
+    expect(
+      _reportedErrors().map((TalkerData entry) => entry.error),
+      <Matcher>[isA<TypeError>()],
+      reason: 'the TypeError from parsing the options reaches error reporting',
     );
   });
 
