@@ -7742,6 +7742,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   }
 
   @override
+  String get notificationOpenAction => 'Open';
+
+  @override
   String get chatMessageForward => 'Переслать';
 
   @override

@@ -9710,6 +9710,10 @@
       }
     }
   },
+  "notificationOpenAction": "Open",
+  "@notificationOpenAction": {
+    "description": "Label of the default action of a Linux desktop message notification, which opens the message's conversation. Some notification servers show it in an action menu."
+  },
   "chatMessageForward": "Forward",
   "@chatMessageForward": {
     "description": "Action label for forwarding a message."

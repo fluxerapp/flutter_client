@@ -7604,6 +7604,9 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   }
 
   @override
+  String get notificationOpenAction => 'Open';
+
+  @override
   String get chatMessageForward => 'ส่งต่อ';
 
   @override

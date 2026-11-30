@@ -7630,6 +7630,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   }
 
   @override
+  String get notificationOpenAction => 'Open';
+
+  @override
   String get chatMessageForward => 'Forward';
 
   @override

@@ -7719,6 +7719,9 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
+  String get notificationOpenAction => 'Open';
+
+  @override
   String get chatMessageForward => 'Továbbítás';
 
   @override

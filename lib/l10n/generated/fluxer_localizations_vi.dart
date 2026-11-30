@@ -7653,6 +7653,9 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   }
 
   @override
+  String get notificationOpenAction => 'Open';
+
+  @override
   String get chatMessageForward => 'Chuyển tiếp';
 
   @override

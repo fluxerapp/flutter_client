@@ -123,8 +123,9 @@ final class LocalPushNotifications {
             : null,
         iOS: defaultTargetPlatform == TargetPlatform.iOS ? darwin : null,
         macOS: defaultTargetPlatform == TargetPlatform.macOS ? darwin : null,
+        // Unsent: linuxNotificationDetails supplies the localized label.
         linux: defaultTargetPlatform == TargetPlatform.linux
-            ? const LinuxInitializationSettings(defaultActionName: 'Open')
+            ? const LinuxInitializationSettings(defaultActionName: '')
             : null,
         windows: defaultTargetPlatform == TargetPlatform.windows
             ? WindowsInitializationSettings(
@@ -768,6 +769,7 @@ final class LocalPushNotifications {
     required String title,
     required String body,
     required Map<String, String> payload,
+    required FluxerLocalizations l10n,
     String? subtitle,
     String? iconPath,
   }) async {
@@ -787,6 +789,7 @@ final class LocalPushNotifications {
             )
           : null,
       linux: linuxNotificationDetails(
+        l10n: l10n,
         suppressSound: true,
         category: LinuxNotificationCategory.imReceived,
         imagePath: iconPath,
@@ -905,7 +908,11 @@ final class LocalPushNotifications {
           ),
         );
       case TargetPlatform.linux:
-        return NotificationDetails(linux: linuxNotificationDetails());
+        return NotificationDetails(
+          linux: linuxNotificationDetails(
+            l10n: pushNotificationLocalizations(),
+          ),
+        );
       case TargetPlatform.windows:
         return const NotificationDetails(windows: WindowsNotificationDetails());
       case TargetPlatform.fuchsia:

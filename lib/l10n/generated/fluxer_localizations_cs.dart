@@ -7704,6 +7704,9 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   }
 
   @override
+  String get notificationOpenAction => 'Open';
+
+  @override
   String get chatMessageForward => 'Přeposlat';
 
   @override

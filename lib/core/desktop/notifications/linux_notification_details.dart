@@ -7,14 +7,17 @@ import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 /// Linux details naming this build's channel, null on other platforms.
 LinuxNotificationDetails? linuxNotificationDetails({
+  required FluxerLocalizations l10n,
   LinuxNotificationCategory? category,
   bool suppressSound = false,
   String? imagePath,
 }) => linuxNotificationDetailsFor(
   AppBuildConfig.environment,
+  l10n: l10n,
   category: category,
   suppressSound: suppressSound,
   imagePath: imagePath,
@@ -23,6 +26,7 @@ LinuxNotificationDetails? linuxNotificationDetails({
 @visibleForTesting
 LinuxNotificationDetails? linuxNotificationDetailsFor(
   AppBuildEnvironment environment, {
+  required FluxerLocalizations l10n,
   LinuxNotificationCategory? category,
   bool suppressSound = false,
   String? imagePath,
@@ -31,6 +35,7 @@ LinuxNotificationDetails? linuxNotificationDetailsFor(
     return null;
   }
   return LinuxNotificationDetails(
+    defaultActionName: l10n.notificationOpenAction,
     category: category,
     urgency: LinuxNotificationUrgency.normal,
     suppressSound: suppressSound,

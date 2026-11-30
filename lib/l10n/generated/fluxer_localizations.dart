@@ -12319,6 +12319,12 @@ abstract class FluxerLocalizations {
   /// **'Sticker: {name}'**
   String notificationStickerPreview(String name);
 
+  /// Label of the default action of a Linux desktop message notification, which opens the message's conversation. Some notification servers show it in an action menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpenAction;
+
   /// Action label for forwarding a message.
   ///
   /// In en, this message translates to:
