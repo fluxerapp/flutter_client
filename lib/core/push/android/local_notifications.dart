@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fluxer_app/core/badge/push_badge_count_parser.dart';
+import 'package:fluxer_app/core/desktop/notifications/linux_notification_details.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 import 'package:fluxer_app/core/push/android/channels.dart';
 import 'package:fluxer_app/core/push/android/conversation/history.dart';
@@ -781,14 +782,11 @@ final class LocalPushNotifications {
               attachments: await _darwinAttachment(iconPath),
             )
           : null,
-      linux: defaultTargetPlatform == TargetPlatform.linux
-          ? LinuxNotificationDetails(
-              suppressSound: true,
-              category: LinuxNotificationCategory.imReceived,
-              urgency: LinuxNotificationUrgency.normal,
-              icon: iconPath == null ? null : FilePathLinuxIcon(iconPath),
-            )
-          : null,
+      linux: linuxNotificationDetails(
+        suppressSound: true,
+        category: LinuxNotificationCategory.imReceived,
+        imagePath: iconPath,
+      ),
       windows: defaultTargetPlatform == TargetPlatform.windows
           ? WindowsNotificationDetails(
               audio: WindowsNotificationAudio.silent(),
@@ -903,11 +901,7 @@ final class LocalPushNotifications {
           ),
         );
       case TargetPlatform.linux:
-        return const NotificationDetails(
-          linux: LinuxNotificationDetails(
-            urgency: LinuxNotificationUrgency.normal,
-          ),
-        );
+        return NotificationDetails(linux: linuxNotificationDetails());
       case TargetPlatform.windows:
         return const NotificationDetails(windows: WindowsNotificationDetails());
       case TargetPlatform.fuchsia:

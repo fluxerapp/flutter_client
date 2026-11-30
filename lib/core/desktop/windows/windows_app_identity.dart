@@ -51,7 +51,6 @@ String windowsNotificationActivatorGuidFor(AppBuildEnvironment environment) {
   };
 }
 
-@visibleForTesting
 String windowsAppDisplayNameFor(AppBuildEnvironment environment) {
   return switch (environment) {
     AppBuildEnvironment.stable => 'Fluxer Oxygen',
