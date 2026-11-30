@@ -6,7 +6,6 @@ import 'package:flutter_local_notifications_linux/src/model/hint.dart'
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
-import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 /// Linux details naming this build's channel, null on other platforms.
@@ -47,7 +46,7 @@ LinuxNotificationDetails? linuxNotificationDetailsFor(
       // Plasma shows app_name, which the plugin fixes to the pubspec name.
       LinuxNotificationCustomHint(
         name: 'x-kde-display-appname',
-        value: LinuxHintStringValue(windowsAppDisplayNameFor(environment)),
+        value: LinuxHintStringValue(environment.desktopDisplayName),
       ),
       // GNOME Shell ignores app_icon once desktop-entry resolves the app.
       if (imagePath != null)

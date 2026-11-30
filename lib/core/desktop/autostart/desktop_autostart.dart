@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_registry.dart';
@@ -163,7 +164,7 @@ final class DesktopAutostart {
         linuxAutostartEntry(
           executable: executable,
           applicationId: linuxApplicationId(),
-          name: windowsAppDisplayName(),
+          name: AppBuildConfig.environment.desktopDisplayName,
         ),
       ),
     );

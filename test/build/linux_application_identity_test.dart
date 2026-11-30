@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
-import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 
 typedef _Channel = ({String id, String name});
 
@@ -44,7 +44,7 @@ void main() {
       test('gives ${environment.name} the display name Dart uses', () {
         expect(
           cmakeChannel(environment.name).name,
-          windowsAppDisplayNameFor(environment),
+          environment.desktopDisplayName,
           reason: 'the launcher and autostart entries show the same name',
         );
       });
@@ -61,7 +61,7 @@ void main() {
     test('gives a build without a define the display name Dart uses', () {
       expect(
         cmakeChannel(defaultEnvironment).name,
-        windowsAppDisplayName(),
+        AppBuildConfig.environment.desktopDisplayName,
         reason: 'both default APP_ENVIRONMENT when no define is passed',
       );
     });
