@@ -213,27 +213,25 @@ void main() {
       },
     );
 
-    test(
-      'a finished sound in the foreground puts back the mixable media session',
-      () async {
-        final AppMediaAudioSession session = buildSession(
-          platform: AppAudioSessionPlatform.ios,
-        );
+    test('a finished sound in the foreground only puts back the mixable media '
+        'category without reconfiguring or activating the session', () async {
+      final AppMediaAudioSession session = buildSession(
+        platform: AppAudioSessionPlatform.ios,
+      );
 
-        await session.setForeground(foreground: true);
-        calls.clear();
-        await session.restoreAfterSfx();
+      await session.setForeground(foreground: true);
+      calls.clear();
+      await session.restoreAfterSfx();
 
-        expect(calls, <Object>[
-          kAppMediaAudioContext,
-          kAppMediaAudioSessionConfig,
-          'active',
-        ]);
-      },
-    );
+      expect(calls, <Object>[kAppMediaAudioContext]);
+      expect(
+        kAppMediaAudioContext.iOS.options,
+        contains(audioplayers.AVAudioSessionOptions.mixWithOthers),
+      );
+    });
 
     test(
-      'a sound that finishes in the background releases the session',
+      'a sound that finishes in the background leaves the session alone',
       () async {
         final AppMediaAudioSession session = buildSession(
           platform: AppAudioSessionPlatform.ios,
@@ -244,11 +242,7 @@ void main() {
         calls.clear();
         await session.restoreAfterSfx();
 
-        expect(calls, <Object>[
-          kAppMediaAudioContext,
-          'inactive',
-          kMixableIdleAudioSessionConfig,
-        ]);
+        expect(calls, isEmpty);
       },
     );
 

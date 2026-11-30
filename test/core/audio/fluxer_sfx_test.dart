@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -25,8 +26,51 @@ void main() {
   late MockAudioPlayer mockOneShotPlayer;
   late FluxerSFX sfx;
   late StreamController<void> oneShotCompleteController;
+  late int restoreCount;
+
+  void stubPlayer(MockAudioPlayer player) {
+    when(player.setAudioContext(any)).thenAnswer((_) async {
+      return;
+    });
+    when(player.setReleaseMode(any)).thenAnswer((_) async {
+      return;
+    });
+    when(player.setSource(any)).thenAnswer((_) async {
+      return;
+    });
+    when(player.stop()).thenAnswer((_) async {
+      return;
+    });
+    when(player.setVolume(any)).thenAnswer((_) async {
+      return;
+    });
+    when(player.resume()).thenAnswer((_) async {
+      return;
+    });
+    when(player.play(any)).thenAnswer((_) async {
+      return;
+    });
+  }
+
+  Future<void> claimAttachment({required bool playing}) {
+    return ChatAttachmentAudioSession.instance.claim(
+      hostId: 'host',
+      mediaItem: const MediaItem(id: 'attachment', title: 'Voice message'),
+      callbacks: ChatAttachmentAudioHostCallbacks(
+        onPauseRequested: () async {},
+        onResumeRequested: () async {},
+        onSeekRequested: (Duration _) async {},
+        onStopRequested: () async {},
+      ),
+      playing: playing,
+      position: Duration.zero,
+      bufferedPosition: Duration.zero,
+      speed: 1,
+    );
+  }
 
   setUp(() {
+    restoreCount = 0;
     mockLoopPlayer = MockAudioPlayer();
     mockOneShotPlayer = MockAudioPlayer();
     oneShotCompleteController = StreamController<void>.broadcast();
@@ -36,6 +80,9 @@ void main() {
     sfx = FluxerSFX(
       loopPlayer: mockLoopPlayer,
       oneShotPlayer: mockOneShotPlayer,
+      restoreAfterNotification: () async {
+        restoreCount++;
+      },
     );
   });
 
@@ -98,41 +145,17 @@ void main() {
     });
   });
 
-  group('shouldRestorePreferredAudioAfterOneShot', () {
-    test('only incoming ring restores preferred audio session', () {
-      expect(
-        shouldRestorePreferredAudioAfterOneShot(kNotificationSfxContext),
-        isFalse,
-      );
-      expect(
-        shouldRestorePreferredAudioAfterOneShot(kIncomingRingLoopContext),
-        isTrue,
-      );
-      expect(
-        shouldRestorePreferredAudioAfterOneShot(kSessionFeedbackSfxContext),
-        isFalse,
-      );
-    });
-  });
-
   group('playOneShot', () {
-    test('uses notification context for message sounds', () async {
-      when(mockOneShotPlayer.setAudioContext(any)).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.setReleaseMode(any)).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.stop()).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.setVolume(any)).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.play(any)).thenAnswer((_) async {
-        return;
-      });
+    setUp(() {
+      stubPlayer(mockOneShotPlayer);
+    });
 
+    test('turns off the per-frame position updater on both players', () {
+      verify(mockOneShotPlayer.positionUpdater = null).called(1);
+      verify(mockLoopPlayer.positionUpdater = null).called(1);
+    });
+
+    test('uses notification context for message sounds', () async {
       await sfx.playOneShot(FluxerSfxClip.message);
 
       verify(
@@ -140,56 +163,133 @@ void main() {
       ).called(1);
     });
 
-    test(
-      'reapplies notification context for back to back message sounds',
-      () async {
-        when(mockOneShotPlayer.setAudioContext(any)).thenAnswer((_) async {
-          return;
-        });
-        when(mockOneShotPlayer.setReleaseMode(any)).thenAnswer((_) async {
-          return;
-        });
-        when(mockOneShotPlayer.stop()).thenAnswer((_) async {
-          return;
-        });
-        when(mockOneShotPlayer.setVolume(any)).thenAnswer((_) async {
-          return;
-        });
-        when(mockOneShotPlayer.play(any)).thenAnswer((_) async {
-          return;
-        });
+    test('keeps the loaded clip and only rewinds it between pings', () async {
+      await sfx.playOneShot(FluxerSfxClip.message);
+      await sfx.playOneShot(FluxerSfxClip.message);
 
-        await sfx.playOneShot(FluxerSfxClip.message);
-        await sfx.playOneShot(FluxerSfxClip.message);
+      verify(mockOneShotPlayer.setReleaseMode(ReleaseMode.stop)).called(1);
+      verify(mockOneShotPlayer.setSource(any)).called(1);
+      verify(mockOneShotPlayer.setVolume(any)).called(1);
+      verify(mockOneShotPlayer.stop()).called(1);
+      verify(mockOneShotPlayer.resume()).called(2);
+      verifyNever(mockOneShotPlayer.play(any));
+    });
 
-        verify(
-          mockOneShotPlayer.setAudioContext(kNotificationSfxContext),
-        ).called(2);
-      },
-    );
+    test('loads a new source when the clip changes', () async {
+      await sfx.playOneShot(FluxerSfxClip.message);
+      await sfx.playOneShot(FluxerSfxClip.sameChannelMessage);
+
+      verify(mockOneShotPlayer.setSource(any)).called(2);
+      verify(mockOneShotPlayer.resume()).called(2);
+    });
 
     test('uses session feedback context for voice ui sounds', () async {
-      when(mockOneShotPlayer.setAudioContext(any)).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.setReleaseMode(any)).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.stop()).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.setVolume(any)).thenAnswer((_) async {
-        return;
-      });
-      when(mockOneShotPlayer.play(any)).thenAnswer((_) async {
-        return;
-      });
-
       await sfx.playOneShot(FluxerSfxClip.mute);
 
       verify(
         mockOneShotPlayer.setAudioContext(kSessionFeedbackSfxContext),
       ).called(1);
+    });
+  });
+
+  group('Android message pings', () {
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      ChatAttachmentAudioSession.instance.resetForTest();
+      stubPlayer(mockOneShotPlayer);
+    });
+
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      ChatAttachmentAudioSession.instance.resetForTest();
+    });
+
+    test('back to back pings apply the notification context once', () async {
+      await sfx.playOneShot(FluxerSfxClip.message);
+      await sfx.playOneShot(FluxerSfxClip.message);
+
+      verify(
+        mockOneShotPlayer.setAudioContext(kNotificationSfxContext),
+      ).called(1);
+    });
+
+    test('a finished ping never restores the audio session', () async {
+      await claimAttachment(playing: false);
+
+      await sfx.playOneShot(FluxerSfxClip.message);
+      oneShotCompleteController.add(null);
+      await pumpEventQueue();
+
+      expect(restoreCount, 0);
+    });
+  });
+
+  group('iOS message pings', () {
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      ChatAttachmentAudioSession.instance.resetForTest();
+      stubPlayer(mockOneShotPlayer);
+    });
+
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      ChatAttachmentAudioSession.instance.resetForTest();
+    });
+
+    test('every ping applies the ringer respecting context', () async {
+      await sfx.playOneShot(FluxerSfxClip.message);
+      await sfx.playOneShot(FluxerSfxClip.message);
+
+      verify(
+        mockOneShotPlayer.setAudioContext(kNotificationSfxContext),
+      ).called(2);
+    });
+
+    test('a finished ping restores the media category once', () async {
+      await sfx.playOneShot(FluxerSfxClip.message);
+      expect(restoreCount, 0);
+
+      oneShotCompleteController.add(null);
+      await pumpEventQueue();
+
+      expect(restoreCount, 1);
+    });
+
+    test('only the latest of overlapping pings restores', () async {
+      await sfx.playOneShot(FluxerSfxClip.message);
+      await sfx.playOneShot(FluxerSfxClip.message);
+
+      oneShotCompleteController.add(null);
+      await pumpEventQueue();
+
+      expect(restoreCount, 1);
+    });
+
+    test('a paused attachment does not stop the ping from mixing', () async {
+      await claimAttachment(playing: false);
+
+      expect(ChatAttachmentAudioSession.instance.isPlaying, isFalse);
+      await sfx.playOneShot(FluxerSfxClip.message);
+      oneShotCompleteController.add(null);
+      await pumpEventQueue();
+
+      verify(
+        mockOneShotPlayer.setAudioContext(kNotificationSfxContext),
+      ).called(1);
+      expect(restoreCount, 1);
+    });
+
+    test('a playing attachment keeps its session during a ping', () async {
+      await claimAttachment(playing: true);
+
+      expect(ChatAttachmentAudioSession.instance.isPlaying, isTrue);
+      await sfx.playOneShot(FluxerSfxClip.message);
+      oneShotCompleteController.add(null);
+      await pumpEventQueue();
+
+      verifyNever(mockOneShotPlayer.setAudioContext(any));
+      verify(mockOneShotPlayer.resume()).called(1);
+      expect(restoreCount, 0);
     });
   });
 
@@ -292,21 +392,7 @@ void main() {
         mockOneShotPlayer,
         mockLoopPlayer,
       ]) {
-        when(player.setAudioContext(any)).thenAnswer((_) async {
-          return;
-        });
-        when(player.setReleaseMode(any)).thenAnswer((_) async {
-          return;
-        });
-        when(player.stop()).thenAnswer((_) async {
-          return;
-        });
-        when(player.setVolume(any)).thenAnswer((_) async {
-          return;
-        });
-        when(player.play(any)).thenAnswer((_) async {
-          return;
-        });
+        stubPlayer(player);
       }
     });
 
@@ -325,7 +411,7 @@ void main() {
 
       verifyNever(mockOneShotPlayer.setAudioContext(any));
       verifyNever(mockLoopPlayer.setAudioContext(any));
-      verify(mockOneShotPlayer.play(any)).called(2);
+      verify(mockOneShotPlayer.resume()).called(2);
       verify(mockLoopPlayer.play(any)).called(1);
     });
 
@@ -350,21 +436,7 @@ void main() {
         mockOneShotPlayer,
         mockLoopPlayer,
       ]) {
-        when(player.setAudioContext(any)).thenAnswer((_) async {
-          return;
-        });
-        when(player.setReleaseMode(any)).thenAnswer((_) async {
-          return;
-        });
-        when(player.stop()).thenAnswer((_) async {
-          return;
-        });
-        when(player.setVolume(any)).thenAnswer((_) async {
-          return;
-        });
-        when(player.play(any)).thenAnswer((_) async {
-          return;
-        });
+        stubPlayer(player);
       }
     });
 
@@ -382,7 +454,7 @@ void main() {
       await sfx.playOneShot(FluxerSfxClip.mute, ignoreRingerPolicy: true);
 
       verifyNever(mockOneShotPlayer.setAudioContext(any));
-      verify(mockOneShotPlayer.play(any)).called(3);
+      verify(mockOneShotPlayer.resume()).called(3);
     });
 
     test('sound contexts apply again once the call ends', () async {

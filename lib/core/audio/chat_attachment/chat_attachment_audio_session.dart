@@ -39,22 +39,16 @@ class ChatAttachmentAudioSession {
   ChatAttachmentAudioHostCallbacks? _activeCallbacks;
   MediaItem? _activeMediaItem;
   bool _voiceCallActive = false;
+  bool _playing = false;
   int _publishGeneration = 0;
 
   bool get isAvailable => _handler != null;
 
-  bool get hasActivePlayback => _activeCallbacks != null;
+  bool get isPlaying => _activeCallbacks != null && _playing;
 
   bool get isVoiceCallActive => _voiceCallActive;
 
   bool isActiveHost(String hostId) => _activeHostId == hostId;
-
-  Future<void> reactivateAudioSessionIfActive() async {
-    if (!hasActivePlayback) {
-      return;
-    }
-    await activateChatAttachmentAudioSession();
-  }
 
   ChatAttachmentAudioPublisher? get registerPublisher => _handler;
 
@@ -86,6 +80,7 @@ class ChatAttachmentAudioSession {
     _activeHostId = hostId;
     _activeCallbacks = callbacks;
     _activeMediaItem = mediaItem;
+    _playing = playing || loading;
     await configureChatAttachmentAudioSession();
     await activateChatAttachmentAudioSession();
     await _publish(
@@ -112,6 +107,7 @@ class ChatAttachmentAudioSession {
       return;
     }
     _activeMediaItem = mediaItem;
+    _trackPlaying(playing || loading);
     unawaited(
       _publish(
         hostId: hostId,
@@ -135,6 +131,7 @@ class ChatAttachmentAudioSession {
     if (_activeHostId != hostId || _activeMediaItem == null) {
       return;
     }
+    _trackPlaying(playing);
     unawaited(
       _publishPosition(
         hostId: hostId,
@@ -179,6 +176,7 @@ class ChatAttachmentAudioSession {
     _activeCallbacks = null;
     _activeMediaItem = null;
     _voiceCallActive = false;
+    _playing = false;
     _publishGeneration = 0;
   }
 
@@ -211,10 +209,19 @@ class ChatAttachmentAudioSession {
     await action(callbacks);
   }
 
+  void _trackPlaying(bool playing) {
+    final bool resumed = playing && !_playing;
+    _playing = playing;
+    if (resumed) {
+      unawaited(activateChatAttachmentAudioSession());
+    }
+  }
+
   void _clearActiveHost() {
     _activeHostId = null;
     _activeCallbacks = null;
     _activeMediaItem = null;
+    _playing = false;
   }
 
   void _invalidatePendingPublishes() {

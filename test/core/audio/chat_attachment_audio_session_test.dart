@@ -393,4 +393,45 @@ void main() {
       expect(handler.playbackState.value.playing, isTrue);
     },
   );
+
+  test('a paused attachment no longer counts as playing', () async {
+    await session.claim(
+      hostId: 'a',
+      mediaItem: itemA,
+      callbacks: callbacksFor(
+        onPause: () {},
+        onResume: () {},
+        onSeek: (_) {},
+        onStop: () {},
+      ),
+      playing: true,
+      position: Duration.zero,
+      bufferedPosition: const Duration(seconds: 30),
+      speed: 1,
+    );
+    expect(session.isPlaying, isTrue);
+
+    session.update(
+      hostId: 'a',
+      mediaItem: itemA,
+      playing: false,
+      position: const Duration(seconds: 3),
+      bufferedPosition: const Duration(seconds: 30),
+      speed: 1,
+    );
+    expect(session.isPlaying, isFalse);
+    expect(session.isActiveHost('a'), isTrue);
+
+    session.updatePosition(
+      hostId: 'a',
+      position: const Duration(seconds: 3),
+      bufferedPosition: const Duration(seconds: 30),
+      playing: true,
+      speed: 1,
+    );
+    expect(session.isPlaying, isTrue);
+
+    session.release('a');
+    expect(session.isPlaying, isFalse);
+  });
 }

@@ -118,7 +118,7 @@ class AppMediaAudioSession {
     isClaimedElsewhere: () =>
         ChatAttachmentAudioSession.instance.isVoiceCallActive ||
         FluxerVoiceAudioSession.instance.isActive ||
-        ChatAttachmentAudioSession.instance.hasActivePlayback,
+        ChatAttachmentAudioSession.instance.isPlaying,
   );
 
   final AppAudioSessionPlatform platform;
@@ -210,11 +210,10 @@ class AppMediaAudioSession {
       return Future<void>.value();
     }
     return _enqueue(() async {
-      if (_foreground) {
-        await _applyForegroundTransition(true);
+      if (!_foreground || !await _shouldManageSession()) {
         return;
       }
-      await _releaseNow();
+      await _applyGlobalAudioContext();
     });
   }
 

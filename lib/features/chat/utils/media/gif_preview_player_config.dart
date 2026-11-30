@@ -8,6 +8,7 @@ const PlayerConfiguration gifPreviewPlayerConfiguration = PlayerConfiguration(
   muted: true,
   bufferSize: gifPreviewPlayerBufferSize,
   title: 'Fluxer GIF preview',
+  iosManageAudioSession: false,
 );
 
 mkv.VideoControllerConfiguration gifPreviewVideoControllerConfiguration() =>
