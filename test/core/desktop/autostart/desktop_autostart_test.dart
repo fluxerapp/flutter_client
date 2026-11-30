@@ -27,6 +27,53 @@ void main() {
         reason: 'XDG_CONFIG_HOME defaults to ~/.config',
       );
     });
+
+    test('has no path without a home', () {
+      expect(
+        linuxAutostartEntryPath(
+          environment: const <String, String>{},
+          applicationId: 'com.fluxer.oxygen',
+        ),
+        isNull,
+        reason: 'a relative path would land in the working directory',
+      );
+    });
+
+    test('ignores a relative XDG_CONFIG_HOME', () {
+      expect(
+        linuxAutostartEntryPath(
+          environment: const <String, String>{
+            'HOME': '/home/u',
+            'XDG_CONFIG_HOME': 'rel',
+          },
+          applicationId: 'com.fluxer.oxygen',
+        ),
+        '/home/u/.config/autostart/com.fluxer.oxygen.desktop',
+        reason: 'the XDG spec says to ignore relative values',
+      );
+    });
+
+    test('has no path with only a relative XDG_CONFIG_HOME', () {
+      expect(
+        linuxAutostartEntryPath(
+          environment: const <String, String>{'XDG_CONFIG_HOME': 'rel'},
+          applicationId: 'com.fluxer.oxygen',
+        ),
+        isNull,
+        reason: 'neither value names an absolute directory',
+      );
+    });
+
+    test('uses an absolute XDG_CONFIG_HOME without a home', () {
+      expect(
+        linuxAutostartEntryPath(
+          environment: const <String, String>{'XDG_CONFIG_HOME': '/srv/cfg'},
+          applicationId: 'com.fluxer.oxygen',
+        ),
+        '/srv/cfg/autostart/com.fluxer.oxygen.desktop',
+        reason: 'the spec needs HOME only for the default',
+      );
+    });
   });
 
   test('starts the channel at login under its window class', () {

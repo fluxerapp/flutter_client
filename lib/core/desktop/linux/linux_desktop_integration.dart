@@ -118,17 +118,18 @@ Future<List<String>> integrateLinuxDesktop({
   required String bundledDesktopEntry,
   required File icon,
 }) async {
-  final String? home = environment['HOME'];
-  if (linuxDesktopIsSandboxed(environment) || home == null || home.isEmpty) {
-    return const <String>[];
-  }
-  final String dataHome = _xdgHome(environment, 'XDG_DATA_HOME', home, [
+  final String? dataHome = linuxXdgDirectory(environment, 'XDG_DATA_HOME', [
     '.local',
     'share',
   ]);
-  final String configHome = _xdgHome(environment, 'XDG_CONFIG_HOME', home, [
+  final String? configHome = linuxXdgDirectory(environment, 'XDG_CONFIG_HOME', [
     '.config',
   ]);
+  if (linuxDesktopIsSandboxed(environment) ||
+      dataHome == null ||
+      configHome == null) {
+    return const <String>[];
+  }
   final String desktopFileName = '$applicationId.desktop';
   final File userEntry = File(
     p.join(dataHome, 'applications', desktopFileName),
@@ -197,7 +198,7 @@ Future<List<String>> integrateLinuxDesktop({
   );
   if (mimeappsContent != null) {
     // The list may be a symlink: replace its target, not the link.
-    await _replace(
+    await writeFileAtomically(
       mimeapps.existsSync()
           ? File(await mimeapps.resolveSymbolicLinks())
           : mimeapps,
@@ -285,16 +286,21 @@ String? mimeappsWithDefaultHandler(
   return '${lines.join('\n')}\n';
 }
 
-String _xdgHome(
+/// An XDG base directory, or null when neither [variable] nor `HOME` is an
+/// absolute path. The spec says to ignore relative values.
+String? linuxXdgDirectory(
   Map<String, String> environment,
   String variable,
-  String home,
   List<String> fallback,
 ) {
   final String? value = environment[variable];
-  return value != null && p.isAbsolute(value)
-      ? value
-      : p.joinAll(<String>[home, ...fallback]);
+  if (value != null && p.isAbsolute(value)) {
+    return value;
+  }
+  final String? home = environment['HOME'];
+  return home != null && p.isAbsolute(home)
+      ? p.joinAll(<String>[home, ...fallback])
+      : null;
 }
 
 bool _hasSystemEntry(
@@ -321,11 +327,11 @@ Future<bool> _writeIfChanged(File file, List<int> bytes) async {
   if (file.existsSync() && listEquals(await file.readAsBytes(), bytes)) {
     return false;
   }
-  await _replace(file, bytes);
+  await writeFileAtomically(file, bytes);
   return true;
 }
 
-Future<void> _replace(File file, List<int> bytes) async {
+Future<void> writeFileAtomically(File file, List<int> bytes) async {
   await file.parent.create(recursive: true);
   // Per process: canary and stable may publish the same list at once.
   final File partial = File('${file.path}.$pid.partial');

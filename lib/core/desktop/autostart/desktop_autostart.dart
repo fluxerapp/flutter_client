@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -16,15 +17,16 @@ const MethodChannel _macPlatformChannel = MethodChannel(
 );
 
 @visibleForTesting
-String linuxAutostartEntryPath({
+String? linuxAutostartEntryPath({
   required Map<String, String> environment,
   required String applicationId,
 }) {
-  final String? xdgConfigHome = environment['XDG_CONFIG_HOME'];
-  final String base = xdgConfigHome != null && xdgConfigHome.isNotEmpty
-      ? xdgConfigHome
-      : p.join(environment['HOME'] ?? '', '.config');
-  return p.join(base, 'autostart', '$applicationId.desktop');
+  final String? configHome = linuxXdgDirectory(environment, 'XDG_CONFIG_HOME', [
+    '.config',
+  ]);
+  return configHome == null
+      ? null
+      : p.join(configHome, 'autostart', '$applicationId.desktop');
 }
 
 @visibleForTesting
@@ -73,7 +75,8 @@ final class DesktopAutostart {
 
   static bool get isSupported {
     if (Platform.isLinux) {
-      return !linuxDesktopIsSandboxed(Platform.environment);
+      return !linuxDesktopIsSandboxed(Platform.environment) &&
+          _linuxEntryPath() != null;
     }
     return Platform.isMacOS || Platform.isWindows;
   }
@@ -94,7 +97,8 @@ final class DesktopAutostart {
             false;
       }
       if (Platform.isLinux) {
-        return File(_linuxEntryPath()).existsSync();
+        final String? path = _linuxEntryPath();
+        return path != null && File(path).existsSync();
       }
     } on Object catch (error, stackTrace) {
       talker.warning('[Autostart] Status check failed', error, stackTrace);
@@ -132,13 +136,17 @@ final class DesktopAutostart {
     }
   }
 
-  static String _linuxEntryPath() => linuxAutostartEntryPath(
+  static String? _linuxEntryPath() => linuxAutostartEntryPath(
     environment: Platform.environment,
     applicationId: linuxApplicationId(),
   );
 
   static Future<void> _setLinux({required bool enabled}) async {
-    final File entry = File(_linuxEntryPath());
+    final String? path = _linuxEntryPath();
+    if (path == null) {
+      return;
+    }
+    final File entry = File(path);
     if (!enabled) {
       if (entry.existsSync()) {
         await entry.delete();
@@ -149,12 +157,14 @@ final class DesktopAutostart {
       environment: Platform.environment,
       resolvedExecutable: Platform.resolvedExecutable,
     );
-    await entry.parent.create(recursive: true);
-    await entry.writeAsString(
-      linuxAutostartEntry(
-        executable: executable,
-        applicationId: linuxApplicationId(),
-        name: windowsAppDisplayName(),
+    await writeFileAtomically(
+      entry,
+      utf8.encode(
+        linuxAutostartEntry(
+          executable: executable,
+          applicationId: linuxApplicationId(),
+          name: windowsAppDisplayName(),
+        ),
       ),
     );
   }
