@@ -32,6 +32,7 @@ void main() {
             resolvedExecutable: '/tmp/.mount_fluxerAbc/fluxer_oxygen',
             environment: const <String, String>{
               'APPIMAGE': '/home/user/Fluxer.AppImage',
+              'APPDIR': '/tmp/.mount_fluxerAbc',
             },
           );
 
@@ -39,6 +40,56 @@ void main() {
         command.executable,
         '/home/user/Fluxer.AppImage',
         reason: 'the mount is gone once the old instance exits',
+      );
+    });
+
+    test('ignores an appimage inherited without a mount', () {
+      final ({String executable, List<String> arguments}) command =
+          desktopRelaunchCommand(
+            operatingSystem: 'linux',
+            resolvedExecutable: '/opt/fluxer/fluxer_oxygen',
+            environment: const <String, String>{
+              'APPIMAGE': '/home/user/Apps/Editor.AppImage',
+            },
+          );
+
+      expect(
+        command.executable,
+        '/opt/fluxer/fluxer_oxygen',
+        reason: 'a parent appimage leaks APPIMAGE into every child',
+      );
+    });
+
+    test('ignores an appimage whose mount does not hold this binary', () {
+      final ({String executable, List<String> arguments}) command =
+          desktopRelaunchCommand(
+            operatingSystem: 'linux',
+            resolvedExecutable: '/opt/fluxer/fluxer_oxygen',
+            environment: const <String, String>{
+              'APPIMAGE': '/home/user/Apps/Editor.AppImage',
+              'APPDIR': '/tmp/.mount_EditorXyz',
+            },
+          );
+
+      expect(
+        command.executable,
+        '/opt/fluxer/fluxer_oxygen',
+        reason: 'the inherited mount belongs to the parent appimage',
+      );
+    });
+
+    test('relaunches its own binary when APPIMAGE is empty', () {
+      final ({String executable, List<String> arguments}) command =
+          desktopRelaunchCommand(
+            operatingSystem: 'linux',
+            resolvedExecutable: '/opt/fluxer/fluxer_oxygen',
+            environment: const <String, String>{'APPIMAGE': ''},
+          );
+
+      expect(
+        command.executable,
+        '/opt/fluxer/fluxer_oxygen',
+        reason: 'an empty executable path cannot be started',
       );
     });
 

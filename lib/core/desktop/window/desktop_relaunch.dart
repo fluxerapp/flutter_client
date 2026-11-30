@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/talker.dart';
 
 bool _relaunching = false;
@@ -24,8 +25,10 @@ const String _kLinuxRelaunchArg = '--relaunch';
       ],
     ),
     'linux' => (
-      // The AppImage mount goes away with this process.
-      executable: environment['APPIMAGE'] ?? resolvedExecutable,
+      executable: linuxLaunchExecutable(
+        environment: environment,
+        resolvedExecutable: resolvedExecutable,
+      ),
       arguments: const <String>[_kLinuxRelaunchArg],
     ),
     _ => (executable: resolvedExecutable, arguments: const <String>[]),

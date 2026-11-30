@@ -239,13 +239,49 @@ void main() {
     test('launches the appimage instead of its mount', () async {
       await home.integrate(
         executable: '/tmp/.mount_fluxer/fluxer_oxygen',
-        extra: <String, String>{'APPIMAGE': '/home/u/Fluxer.AppImage'},
+        extra: <String, String>{
+          'APPIMAGE': '/home/u/Fluxer.AppImage',
+          'APPDIR': '/tmp/.mount_fluxer',
+        },
       );
 
       expect(
         home.entry.readAsStringSync(),
         _expectedEntry('"/home/u/Fluxer.AppImage"', '/home/u/Fluxer.AppImage'),
         reason: 'the mount disappears when the appimage exits',
+      );
+    });
+
+    test('ignores an appimage inherited without a mount', () async {
+      await home.integrate(
+        extra: <String, String>{'APPIMAGE': '/home/u/Apps/Editor.AppImage'},
+      );
+
+      expect(
+        home.entry.readAsStringSync(),
+        _expectedEntry(
+          '"/opt/fluxer/fluxer_oxygen"',
+          '/opt/fluxer/fluxer_oxygen',
+        ),
+        reason: 'a parent appimage leaks APPIMAGE into every child',
+      );
+    });
+
+    test('ignores an appimage whose mount does not hold this binary', () async {
+      await home.integrate(
+        extra: <String, String>{
+          'APPIMAGE': '/home/u/Apps/Editor.AppImage',
+          'APPDIR': '/tmp/.mount_EditorXyz',
+        },
+      );
+
+      expect(
+        home.entry.readAsStringSync(),
+        _expectedEntry(
+          '"/opt/fluxer/fluxer_oxygen"',
+          '/opt/fluxer/fluxer_oxygen',
+        ),
+        reason: 'the inherited mount belongs to the parent appimage',
       );
     });
 

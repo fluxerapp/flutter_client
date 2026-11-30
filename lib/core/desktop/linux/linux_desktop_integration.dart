@@ -59,7 +59,14 @@ String linuxLaunchExecutable({
   required String resolvedExecutable,
 }) {
   final String? appImage = environment['APPIMAGE'];
-  return appImage != null && appImage.isNotEmpty
+  final String? appDir = environment['APPDIR'];
+  // Children of any AppImage inherit both variables. Only the mount that
+  // holds this executable proves the AppImage is this app.
+  return appImage != null &&
+          appImage.isNotEmpty &&
+          appDir != null &&
+          p.isAbsolute(appDir) &&
+          p.isWithin(appDir, resolvedExecutable)
       ? appImage
       : resolvedExecutable;
 }
