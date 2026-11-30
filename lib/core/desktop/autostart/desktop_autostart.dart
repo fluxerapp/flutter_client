@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_registry.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:path/path.dart' as p;
 
 const String kDesktopAutostartLaunchArg = '--autostart';
-const String _kLinuxApplicationId = 'com.fluxer.oxygen';
 const String _kWindowsRunKey = r'Software\Microsoft\Windows\CurrentVersion\Run';
 const MethodChannel _macPlatformChannel = MethodChannel(
   'fluxer_app/desktop_platform',
@@ -41,7 +41,7 @@ final class DesktopAutostart {
 
   static bool get isSupported {
     if (Platform.isLinux) {
-      return !Platform.environment.containsKey('FLATPAK_ID');
+      return !linuxDesktopIsSandboxed(Platform.environment);
     }
     return Platform.isMacOS || Platform.isWindows;
   }
@@ -109,16 +109,7 @@ final class DesktopAutostart {
   }
 
   static String _linuxEntryPath() =>
-      p.join(_linuxAutostartDir(), '$_kLinuxApplicationId.desktop');
-
-  static String _quoteExec(String value) {
-    final String escaped = value
-        .replaceAll(r'\', r'\\')
-        .replaceAll('"', r'\"')
-        .replaceAll(r'$', r'\$')
-        .replaceAll('`', r'\`');
-    return '"$escaped"';
-  }
+      p.join(_linuxAutostartDir(), '$kLinuxApplicationId.desktop');
 
   static Future<void> _setLinux({required bool enabled}) async {
     final File entry = File(_linuxEntryPath());
@@ -128,19 +119,22 @@ final class DesktopAutostart {
       }
       return;
     }
-    final String executable =
-        Platform.environment['APPIMAGE'] ?? Platform.resolvedExecutable;
+    final String executable = linuxLaunchExecutable(
+      environment: Platform.environment,
+      resolvedExecutable: Platform.resolvedExecutable,
+    );
+    final String exec = desktopEntryExecArgument(executable);
     await entry.parent.create(recursive: true);
     await entry.writeAsString(
       <String>[
         '[Desktop Entry]',
         'Type=Application',
         'Name=${windowsAppDisplayName()}',
-        'Exec=${_quoteExec(executable)} $kDesktopAutostartLaunchArg',
-        'TryExec=$executable',
+        'Exec=$exec $kDesktopAutostartLaunchArg',
+        'TryExec=${desktopEntryString(executable)}',
         'Terminal=false',
         'Categories=Network;InstantMessaging;',
-        'StartupWMClass=$_kLinuxApplicationId',
+        'StartupWMClass=$kLinuxApplicationId',
         'X-GNOME-Autostart-enabled=true',
         'StartupNotify=false',
         '',

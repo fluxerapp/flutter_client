@@ -16,6 +16,7 @@ import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/push_provider_assert.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
+import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_window.dart';
@@ -241,6 +242,15 @@ Future<void> _bootstrapFluxer(List<String> args) async {
     if (Platform.isLinux) {
       ProcessSignal.sigterm.watch().listen((_) => DesktopTray.quit(container));
     }
+  }
+
+  if (Platform.isLinux) {
+    unawaited(
+      _bootstrapStep(
+        'app.bootstrap.desktop_integration',
+        integrateLinuxDesktopForCurrentUser,
+      ),
+    );
   }
 
   if (PushProviderGuard.isUnifiedPush) {
