@@ -1,13 +1,27 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:path/path.dart' as p;
 
-final String _bundledEntry = File(
-  'linux/runner/resources/com.fluxer.oxygen.desktop',
+final String _template = File(
+  'linux/runner/resources/application.desktop.in',
 ).readAsStringSync();
+
+String _bundledEntryFor(String applicationId, String name) => _template
+    .replaceAll('@APPLICATION_ID@', applicationId)
+    .replaceAll('@APPLICATION_NAME@', name);
+
+final String _bundledEntry = _bundledEntryFor(
+  'com.fluxer.oxygen',
+  'Fluxer Oxygen',
+);
+final String _canaryBundledEntry = _bundledEntryFor(
+  'com.fluxer.oxygen.canary',
+  'Fluxer Oxygen Canary',
+);
 final File _icon = File('linux/runner/resources/app_icon.png');
 
 String _expectedEntry(String exec, String tryExec) =>
@@ -50,11 +64,19 @@ final class _Home {
   Future<List<String>> integrate({
     String executable = '/opt/fluxer/fluxer_oxygen',
     Map<String, String> extra = const {},
+    String applicationId = 'com.fluxer.oxygen',
+    String? bundledEntry,
   }) => integrateLinuxDesktop(
     environment: environment(extra),
     resolvedExecutable: executable,
-    bundledDesktopEntry: _bundledEntry,
+    applicationId: applicationId,
+    bundledDesktopEntry: bundledEntry ?? _bundledEntry,
     icon: _icon,
+  );
+
+  Future<List<String>> integrateCanary() => integrate(
+    applicationId: 'com.fluxer.oxygen.canary',
+    bundledEntry: _canaryBundledEntry,
   );
 
   List<String> files() => root.existsSync()
@@ -74,6 +96,32 @@ void main() {
     addTearDown(talker.enable);
     home = _Home();
     addTearDown(() => home.root.deleteSync(recursive: true));
+  });
+
+  group('linuxApplicationIdFor', () {
+    test('gives stable the base id', () {
+      expect(
+        linuxApplicationIdFor(AppBuildEnvironment.stable),
+        'com.fluxer.oxygen',
+        reason: 'stable keeps the id earlier linux builds used',
+      );
+    });
+
+    test('gives beta the stable id', () {
+      expect(
+        linuxApplicationIdFor(AppBuildEnvironment.beta),
+        'com.fluxer.oxygen',
+        reason: 'the macOS beta bundle id is the stable one too',
+      );
+    });
+
+    test('gives canary its own id', () {
+      expect(
+        linuxApplicationIdFor(AppBuildEnvironment.canary),
+        'com.fluxer.oxygen.canary',
+        reason: 'the macOS bundle and windows pack id of canary',
+      );
+    });
   });
 
   group('integrateLinuxDesktop', () {
@@ -289,6 +337,93 @@ void main() {
       expect(home.files(), isEmpty, reason: 'flatpak exports its own entry');
     });
 
+    test('installs the canary launcher entry under the canary id', () async {
+      await home.integrateCanary();
+
+      expect(
+        File(
+          home.path('data/applications/com.fluxer.oxygen.canary.desktop'),
+        ).readAsStringSync(),
+        '[Desktop Entry]\n'
+        'Type=Application\n'
+        'Name=Fluxer Oxygen Canary\n'
+        'GenericName=Chat\n'
+        'Comment=Chat with friends and communities on Fluxer\n'
+        'Exec="/opt/fluxer/fluxer_oxygen" %u\n'
+        'TryExec=/opt/fluxer/fluxer_oxygen\n'
+        'X-Fluxer-Portable=true\n'
+        'Icon=com.fluxer.oxygen.canary\n'
+        'Terminal=false\n'
+        'Categories=Network;InstantMessaging;Chat;\n'
+        'MimeType=x-scheme-handler/fluxer;\n'
+        'StartupWMClass=com.fluxer.oxygen.canary\n'
+        'StartupNotify=true\n',
+        reason:
+            'the shell matches windows to the entry whose file name and '
+            'StartupWMClass equal the Wayland app id',
+      );
+    });
+
+    test('installs the canary icon under the canary id', () async {
+      await home.integrateCanary();
+
+      expect(
+        File(
+          home.path(
+            'data/icons/hicolor/512x512/apps/com.fluxer.oxygen.canary.png',
+          ),
+        ).existsSync(),
+        isTrue,
+        reason: 'Icon=com.fluxer.oxygen.canary resolves by the file name',
+      );
+    });
+
+    test('makes the canary entry the fluxer:// default handler', () async {
+      await home.integrateCanary();
+
+      expect(
+        File(home.path('config/mimeapps.list')).readAsStringSync(),
+        '[Default Applications]\n'
+        'x-scheme-handler/fluxer=com.fluxer.oxygen.canary.desktop\n',
+        reason: 'the default names the canary entry file',
+      );
+    });
+
+    test('keeps the stable entry and handler when canary integrates', () async {
+      await home.integrate();
+      final String stableEntry = home.entry.readAsStringSync();
+
+      await home.integrateCanary();
+
+      expect(
+        home.entry.readAsStringSync(),
+        stableEntry,
+        reason: 'each channel writes only the entry named by its own id',
+      );
+      expect(
+        File(home.path('config/mimeapps.list')).readAsStringSync(),
+        '[Default Applications]\n'
+        'x-scheme-handler/fluxer=com.fluxer.oxygen.desktop\n',
+        reason: 'the channel that registered first keeps fluxer:// links',
+      );
+    });
+
+    test('integrates canary next to a stable system package', () async {
+      File(home.path('system/applications/com.fluxer.oxygen.desktop'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(_bundledEntry);
+
+      await home.integrateCanary();
+
+      expect(
+        File(
+          home.path('data/applications/com.fluxer.oxygen.canary.desktop'),
+        ).existsSync(),
+        isTrue,
+        reason: 'a stable package provides no canary entry',
+      );
+    });
+
     test('completes without update-desktop-database', () async {
       final Map<String, String> environment = home.environment()
         ..remove('PATH');
@@ -296,6 +431,7 @@ void main() {
       await integrateLinuxDesktop(
         environment: environment,
         resolvedExecutable: '/opt/fluxer/fluxer_oxygen',
+        applicationId: 'com.fluxer.oxygen',
         bundledDesktopEntry: _bundledEntry,
         icon: _icon,
       );

@@ -1,18 +1,54 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
+import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/build/app_build_config.dart';
+import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:path/path.dart' as p;
 
-const String kLinuxApplicationId = 'com.fluxer.oxygen';
-const String _kDesktopFileName = '$kLinuxApplicationId.desktop';
 const String _kUrlMimeType = 'x-scheme-handler/fluxer';
 const String _kDebugOptIn = 'FLUXER_DESKTOP_INTEGRATION';
 // Marks a launcher entry this app wrote for a portable bundle.
 const String _kPortableMarker = 'X-Fluxer-Portable=true';
 const Duration _kToolTimeout = Duration(seconds: 10);
+
+/// The application id linux/CMakeLists.txt gives a build of [environment].
+String linuxApplicationIdFor(AppBuildEnvironment environment) =>
+    switch (environment) {
+      AppBuildEnvironment.canary => 'com.fluxer.oxygen.canary',
+      AppBuildEnvironment.beta ||
+      AppBuildEnvironment.stable => 'com.fluxer.oxygen',
+    };
+
+String linuxApplicationId() =>
+    linuxApplicationIdFor(AppBuildConfig.environment);
+
+/// Throws when the runner registered under another id than this build's
+/// channel, so the launcher and autostart entries would name another app.
+void checkLinuxRunnerApplicationId() {
+  final DynamicLibrary process = DynamicLibrary.process();
+  final Pointer<Void> application = process
+      .lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>(
+        'g_application_get_default',
+      )();
+  final Pointer<Utf8> id = application == nullptr
+      ? nullptr
+      : process.lookupFunction<
+          Pointer<Utf8> Function(Pointer<Void>),
+          Pointer<Utf8> Function(Pointer<Void>)
+        >('g_application_get_application_id')(application);
+  final String? runnerId = id == nullptr ? null : id.toDartString();
+  if (runnerId != linuxApplicationId()) {
+    throw StateError(
+      'The runner registered as $runnerId, the '
+      '${AppBuildConfig.environment.name} channel is ${linuxApplicationId()}',
+    );
+  }
+}
 
 bool linuxDesktopIsSandboxed(Map<String, String> environment) =>
     environment.containsKey('FLATPAK_ID') || environment.containsKey('SNAP');
@@ -46,15 +82,18 @@ String desktopEntryExecArgument(String argument) {
 /// Installs the launcher entry, icon and `fluxer://` handler for this
 /// installation in the current user's XDG directories.
 Future<void> integrateLinuxDesktopForCurrentUser() async {
+  checkLinuxRunnerApplicationId();
   if (kDebugMode && Platform.environment[_kDebugOptIn] != '1') {
     return;
   }
+  final String applicationId = linuxApplicationId();
   final String data = p.join(p.dirname(Platform.resolvedExecutable), 'data');
   final List<String> changed = await integrateLinuxDesktop(
     environment: Platform.environment,
     resolvedExecutable: Platform.resolvedExecutable,
+    applicationId: applicationId,
     bundledDesktopEntry: await File(
-      p.join(data, _kDesktopFileName),
+      p.join(data, '$applicationId.desktop'),
     ).readAsString(),
     icon: File(p.join(data, 'app_icon.png')),
   );
@@ -68,6 +107,7 @@ Future<void> integrateLinuxDesktopForCurrentUser() async {
 Future<List<String>> integrateLinuxDesktop({
   required Map<String, String> environment,
   required String resolvedExecutable,
+  required String applicationId,
   required String bundledDesktopEntry,
   required File icon,
 }) async {
@@ -82,12 +122,13 @@ Future<List<String>> integrateLinuxDesktop({
   final String configHome = _xdgHome(environment, 'XDG_CONFIG_HOME', home, [
     '.config',
   ]);
+  final String desktopFileName = '$applicationId.desktop';
   final File userEntry = File(
-    p.join(dataHome, 'applications', _kDesktopFileName),
+    p.join(dataHome, 'applications', desktopFileName),
   );
   final List<String> changed = <String>[];
 
-  if (_hasSystemEntry(environment, dataHome)) {
+  if (_hasSystemEntry(environment, dataHome, desktopFileName)) {
     // The user entry would shadow the package's entry.
     if (userEntry.existsSync() &&
         (await userEntry.readAsLines()).contains(_kPortableMarker)) {
@@ -110,7 +151,7 @@ Future<List<String>> integrateLinuxDesktop({
         'hicolor',
         '${size}x$size',
         'apps',
-        '$kLinuxApplicationId.png',
+        '$applicationId.png',
       ),
     );
     if (await _writeIfChanged(iconTarget, iconBytes)) {
@@ -138,6 +179,7 @@ Future<List<String>> integrateLinuxDesktop({
   final File mimeapps = File(p.join(configHome, 'mimeapps.list'));
   final String? mimeappsContent = mimeappsWithDefaultHandler(
     mimeapps.existsSync() ? await mimeapps.readAsString() : null,
+    desktopFileName: desktopFileName,
   );
   if (mimeappsContent != null) {
     await mimeapps.parent.create(recursive: true);
@@ -194,9 +236,12 @@ int? squarePngSize(List<int> bytes) {
 /// [content] of a `mimeapps.list` with this app as the `fluxer://` default,
 /// or null when a default is already set, including one the user chose.
 @visibleForTesting
-String? mimeappsWithDefaultHandler(String? content) {
+String? mimeappsWithDefaultHandler(
+  String? content, {
+  required String desktopFileName,
+}) {
   const String group = '[Default Applications]';
-  const String entry = '$_kUrlMimeType=$_kDesktopFileName';
+  final String entry = '$_kUrlMimeType=$desktopFileName';
   final List<String> lines = content == null
       ? <String>[]
       : const LineSplitter().convert(content);
@@ -234,7 +279,11 @@ String _xdgHome(
       : p.joinAll(<String>[home, ...fallback]);
 }
 
-bool _hasSystemEntry(Map<String, String> environment, String dataHome) {
+bool _hasSystemEntry(
+  Map<String, String> environment,
+  String dataHome,
+  String desktopFileName,
+) {
   final String? value = environment['XDG_DATA_DIRS'];
   final Iterable<String> dirs = value == null || value.isEmpty
       ? const <String>['/usr/local/share', '/usr/share']
@@ -243,7 +292,7 @@ bool _hasSystemEntry(Map<String, String> environment, String dataHome) {
     if (p.equals(dir, dataHome)) {
       continue;
     }
-    if (File(p.join(dir, 'applications', _kDesktopFileName)).existsSync()) {
+    if (File(p.join(dir, 'applications', desktopFileName)).existsSync()) {
       return true;
     }
   }

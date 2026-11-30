@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
@@ -13,6 +14,37 @@ const String _kWindowsRunKey = r'Software\Microsoft\Windows\CurrentVersion\Run';
 const MethodChannel _macPlatformChannel = MethodChannel(
   'fluxer_app/desktop_platform',
 );
+
+@visibleForTesting
+String linuxAutostartEntryPath({
+  required Map<String, String> environment,
+  required String applicationId,
+}) {
+  final String? xdgConfigHome = environment['XDG_CONFIG_HOME'];
+  final String base = xdgConfigHome != null && xdgConfigHome.isNotEmpty
+      ? xdgConfigHome
+      : p.join(environment['HOME'] ?? '', '.config');
+  return p.join(base, 'autostart', '$applicationId.desktop');
+}
+
+@visibleForTesting
+String linuxAutostartEntry({
+  required String executable,
+  required String applicationId,
+  required String name,
+}) => <String>[
+  '[Desktop Entry]',
+  'Type=Application',
+  'Name=$name',
+  'Exec=${desktopEntryExecArgument(executable)} $kDesktopAutostartLaunchArg',
+  'TryExec=${desktopEntryString(executable)}',
+  'Terminal=false',
+  'Categories=Network;InstantMessaging;',
+  'StartupWMClass=$applicationId',
+  'X-GNOME-Autostart-enabled=true',
+  'StartupNotify=false',
+  '',
+].join('\n');
 
 final class DesktopAutostart {
   const DesktopAutostart._();
@@ -100,16 +132,10 @@ final class DesktopAutostart {
     }
   }
 
-  static String _linuxAutostartDir() {
-    final String? xdgConfigHome = Platform.environment['XDG_CONFIG_HOME'];
-    final String base = xdgConfigHome != null && xdgConfigHome.isNotEmpty
-        ? xdgConfigHome
-        : p.join(Platform.environment['HOME'] ?? '', '.config');
-    return p.join(base, 'autostart');
-  }
-
-  static String _linuxEntryPath() =>
-      p.join(_linuxAutostartDir(), '$kLinuxApplicationId.desktop');
+  static String _linuxEntryPath() => linuxAutostartEntryPath(
+    environment: Platform.environment,
+    applicationId: linuxApplicationId(),
+  );
 
   static Future<void> _setLinux({required bool enabled}) async {
     final File entry = File(_linuxEntryPath());
@@ -123,22 +149,13 @@ final class DesktopAutostart {
       environment: Platform.environment,
       resolvedExecutable: Platform.resolvedExecutable,
     );
-    final String exec = desktopEntryExecArgument(executable);
     await entry.parent.create(recursive: true);
     await entry.writeAsString(
-      <String>[
-        '[Desktop Entry]',
-        'Type=Application',
-        'Name=${windowsAppDisplayName()}',
-        'Exec=$exec $kDesktopAutostartLaunchArg',
-        'TryExec=${desktopEntryString(executable)}',
-        'Terminal=false',
-        'Categories=Network;InstantMessaging;',
-        'StartupWMClass=$kLinuxApplicationId',
-        'X-GNOME-Autostart-enabled=true',
-        'StartupNotify=false',
-        '',
-      ].join('\n'),
+      linuxAutostartEntry(
+        executable: executable,
+        applicationId: linuxApplicationId(),
+        name: windowsAppDisplayName(),
+      ),
     );
   }
 }

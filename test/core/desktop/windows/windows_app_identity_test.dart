@@ -26,4 +26,21 @@ void main() {
         .toSet();
     expect(names, hasLength(AppBuildEnvironment.values.length));
   });
+
+  test('names each channel like its macOS bundle', () {
+    expect(
+      <String>[
+        for (final AppBuildEnvironment environment in <AppBuildEnvironment>[
+          AppBuildEnvironment.stable,
+          AppBuildEnvironment.beta,
+          AppBuildEnvironment.canary,
+        ])
+          windowsAppDisplayNameFor(environment),
+      ],
+      <String>['Fluxer Oxygen', 'Fluxer Oxygen Beta', 'Fluxer Oxygen Canary'],
+      reason:
+          'the linux autostart entry uses these names next to the launcher '
+          'entry names linux/CMakeLists.txt sets',
+    );
+  });
 }
