@@ -308,6 +308,10 @@ final class LocalPushNotifications {
   }
 
   Future<String?> _readLaunchPayloadJson() async {
+    // The Linux plugin does not implement launch details and throws.
+    if (defaultTargetPlatform == TargetPlatform.linux) {
+      return null;
+    }
     final NotificationAppLaunchDetails? details = await _plugin
         .getNotificationAppLaunchDetails();
     final NotificationResponse? response = details?.notificationResponse;
