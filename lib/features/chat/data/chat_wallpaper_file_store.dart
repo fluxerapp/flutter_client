@@ -1,4 +1,4 @@
-import 'dart:io' show Directory, File;
+import 'dart:io' show Directory, File, Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -153,7 +153,9 @@ class ChatWallpaperFileStore {
     String userId,
     String path,
   ) async {
-    if (!isFluxerDesktopClassOs) {
+    // Linux never stored wallpapers in Documents, and resolving it needs
+    // xdg-user-dir.
+    if (!isFluxerDesktopClassOs || Platform.isLinux) {
       return null;
     }
     final Directory documents = await getApplicationDocumentsDirectory();

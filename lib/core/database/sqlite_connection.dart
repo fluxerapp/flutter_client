@@ -54,10 +54,15 @@ const List<String> _sqliteFileSuffixes = <String>[
 Future<File> _resolveDatabaseFile() async {
   if (Platform.isIOS || isFluxerDesktopClassOs) {
     final Directory support = await getApplicationSupportDirectory();
-    final Directory documents = await getApplicationDocumentsDirectory();
     final File target = File(
       p.join(support.path, 'database', _databaseFileName),
     );
+    if (Platform.isLinux) {
+      // The Linux client never kept data in Documents, and resolving that
+      // folder runs xdg-user-dir, which minimal setups lack.
+      return target;
+    }
+    final Directory documents = await getApplicationDocumentsDirectory();
     final List<File> legacyFiles = Platform.isIOS
         ? <File>[File(p.join(documents.path, _databaseFileName))]
         : <File>[
