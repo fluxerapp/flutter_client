@@ -19,9 +19,13 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/deskt
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/focused_stream_volume.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/bar.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/join_empty_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/mobile_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_chat_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_join_empty_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
+import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -177,6 +181,12 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
           widget.channelId,
         );
     final String name = channel?.name ?? '';
+    final bool isStage = channel?.type.isStage ?? false;
+    if (isStage) {
+      ref.watch(
+        stageWatchSubscriptionProvider(widget.guildId, widget.channelId),
+      );
+    }
     final bool inThisChannel = ref.watch(
       voiceSessionProvider.select(
         (VoiceSessionState s) => s.isInVoice && s.channelId == widget.channelId,
@@ -204,6 +214,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
                 context,
                 usePhoneVoiceOverlay: usePhoneVoiceOverlay,
                 showChatToggle: !usePhoneVoiceOverlay && textChatSupported,
+                stageChannel: isStage ? channel : null,
               )
             : _buildEmpty(channel: channel);
         if (usePhoneVoiceOverlay) {
@@ -267,6 +278,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   Widget _buildDesktopStage(
     BuildContext context, {
     required bool showChatToggle,
+    required Channel? stageChannel,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
@@ -276,6 +288,9 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
         channelId: widget.channelId,
         forceVoiceCallStyle: true,
       ),
+      banner: stageChannel == null
+          ? null
+          : VoiceStageBar(channel: stageChannel),
       cornerControls: <Widget>[
         if (focusedStreamKey != null)
           VoiceFocusedStreamVolumeControl(
@@ -323,6 +338,12 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   }
 
   Widget _buildEmpty({required Channel? channel}) {
+    if (channel != null && channel.type.isStage) {
+      return VoiceStageJoinEmptyState(
+        guildId: widget.guildId,
+        channel: channel,
+      );
+    }
     return VoiceChannelJoinEmptyState(
       guildId: widget.guildId,
       channelId: widget.channelId,
@@ -334,22 +355,34 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     BuildContext context, {
     required bool usePhoneVoiceOverlay,
     required bool showChatToggle,
+    required Channel? stageChannel,
   }) {
     return LocalCameraOrientationSync(
       child: ColoredBox(
         color: context.colors.chatBackground,
         child: usePhoneVoiceOverlay
-            ? VoiceCallMobilePageLayout(
-                channelId: widget.channelId,
-                child: RepaintBoundary(
-                  child: VoiceParticipantGrid(
-                    key: const ValueKey<String>('voice-participant-grid'),
-                    guildId: widget.guildId,
-                    channelId: widget.channelId,
-                  ),
-                ),
-              )
-            : _buildDesktopStage(context, showChatToggle: showChatToggle),
+            ? _buildPhone(stageChannel: stageChannel)
+            : _buildDesktopStage(
+                context,
+                showChatToggle: showChatToggle,
+                stageChannel: stageChannel,
+              ),
+      ),
+    );
+  }
+
+  Widget _buildPhone({required Channel? stageChannel}) {
+    return VoiceCallMobilePageLayout(
+      channelId: widget.channelId,
+      topBanner: stageChannel == null
+          ? null
+          : VoiceStageMobileCard(channel: stageChannel),
+      child: RepaintBoundary(
+        child: VoiceParticipantGrid(
+          key: const ValueKey<String>('voice-participant-grid'),
+          guildId: widget.guildId,
+          channelId: widget.channelId,
+        ),
       ),
     );
   }

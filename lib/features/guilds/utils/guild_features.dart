@@ -15,6 +15,8 @@ abstract final class GuildFeatures {
   static const String cloneStickerDisabled = 'CLONE_STICKER_DISABLED';
   static const String expressionPurgeAllowed = 'EXPRESSION_PURGE_ALLOWED';
   static const String memberDmsDisabled = 'MEMBER_DMS_DISABLED';
+  static const String stageChannels = 'STAGE_CHANNELS';
+  static const String stageChannelsDisabled = 'STAGE_CHANNELS_DISABLED';
 }
 
 bool isCloneEmojiAllowed(List<String> features) {

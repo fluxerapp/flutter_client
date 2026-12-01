@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/system_permissions/media_permission_error.dart';
@@ -84,6 +86,7 @@ import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart'
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
@@ -96,6 +99,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'voice_session_provider.g.dart';
 
 const Duration _kVoiceJoinWatchdogDuration = Duration(seconds: 15);
+const int _kQueuedJoinMaxRetryMs = 30000;
+const int _kQueuedJoinMinJitterMs = 250;
+const int _kQueuedJoinMaxRetries = 30;
 const Duration _kDeferredServerDisconnectDuration = Duration(seconds: 5);
 const List<Duration> _kMicPublishRetryDelays = <Duration>[
   Duration(seconds: 2),
@@ -183,6 +189,10 @@ class VoiceSession extends _$VoiceSession {
   bool _isRecoveringAudioRoute = false;
   int? _lastChannelBitrate;
   VoiceChannelPermissions? _channelPermissions;
+  String? _voiceServerRoom;
+  Timer? _queuedJoinRetryTimer;
+  int _queuedJoinAttemptGeneration = -1;
+  int _queuedJoinRetries = 0;
   VoiceJoinTiming? _joinTiming;
   Future<void>? _liveKitTeardownTail;
   bool _preJoinPermissionsInFlight = false;
@@ -318,6 +328,8 @@ class VoiceSession extends _$VoiceSession {
   void _cancelConnectWatchdog() {
     _connectWatchdogTimer?.cancel();
     _connectWatchdogTimer = null;
+    _queuedJoinRetryTimer?.cancel();
+    _queuedJoinRetryTimer = null;
   }
 
   void _cancelLiveKitConnectWatchdog() {
@@ -1051,6 +1063,8 @@ class VoiceSession extends _$VoiceSession {
       incomingToken: event.token,
       incomingChannelId: event.channelId,
       e2eeKey: event.e2eeKey,
+      currentRoom: _voiceServerRoom,
+      incomingRoom: event.room,
     )) {
       if (existingRoom == null) {
         talker.warning(
@@ -1100,6 +1114,8 @@ class VoiceSession extends _$VoiceSession {
       incomingToken: event.token,
       incomingChannelId: event.channelId,
       e2eeKey: event.e2eeKey,
+      currentRoom: _voiceServerRoom,
+      incomingRoom: event.room,
     )) {
       talker.info(
         '[Voice] Ignoring VOICE_SERVER_UPDATE: already connected to '
@@ -1592,10 +1608,25 @@ class VoiceSession extends _$VoiceSession {
       micShouldPublish: audio.micShouldPublish,
       effectiveDeaf: audio.effectiveDeaf,
     );
-    if (audioKey == _lastSelfAudioKey) {
+    final bool isStage = ref
+        .read(stageChannelIndexProvider(readAccountUserId(ref)))
+        .isStage(voiceState.channelId);
+    if (isStage &&
+        state.isConnected &&
+        voiceState.selfVideo &&
+        !isStageSpeakerState(voiceState)) {
+      unawaited(toggleSelfVideo());
+    }
+    final bool canPublish = _canPublishAudioInChannel();
+    final bool stagePublishChanged =
+        isStage && canPublish != _lastCanPublishAudio;
+    if (audioKey == _lastSelfAudioKey && !stagePublishChanged) {
       return;
     }
     _lastSelfAudioKey = audioKey;
+    if (isStage) {
+      _lastCanPublishAudio = canPublish;
+    }
     if (state.isConnected || state.isConnecting) {
       _runVoiceAsync(
         () => _reconcileRemoteAudioSubscriptions(
@@ -1650,6 +1681,67 @@ class VoiceSession extends _$VoiceSession {
       ref
           .read(entranceSoundPlayerProvider)
           .play(url: event.url, volume: volume),
+    );
+  }
+
+  void handleVoiceJoinQueued(VoiceJoinQueuedEvent event) {
+    if (state.isConnected || !state.isConnecting) {
+      return;
+    }
+    if (_expectedChannelId != event.channelId ||
+        _normalizeVoiceGuildId(event.guildId) != _expectedGuildId) {
+      return;
+    }
+    final int generation = _connectGeneration;
+    _queuedJoinRetries = _queuedJoinAttemptGeneration == generation
+        ? _queuedJoinRetries + 1
+        : 1;
+    _queuedJoinAttemptGeneration = generation;
+    _cancelConnectWatchdog();
+    if (_queuedJoinRetries > _kQueuedJoinMaxRetries) {
+      talker.warning(
+        '[Voice] Join stayed queued too long, giving up '
+        '(channelId=${event.channelId}, retries=$_queuedJoinRetries).',
+      );
+      handleGatewayError(
+        const GatewayErrorEvent(code: 'STAGE_FULL', message: ''),
+      );
+      return;
+    }
+    final int baseDelay = event.retryAfterMs.clamp(0, _kQueuedJoinMaxRetryMs);
+    final int jitter = Random().nextInt(
+      max(_kQueuedJoinMinJitterMs, baseDelay ~/ 2),
+    );
+    talker.info(
+      '[Voice] Join queued, retrying in ${baseDelay + jitter}ms '
+      '(channelId=${event.channelId}).',
+    );
+    final String channelId = event.channelId;
+    _queuedJoinRetryTimer = Timer(
+      Duration(milliseconds: baseDelay + jitter),
+      () {
+        if (!ref.mounted ||
+            _connectGeneration != generation ||
+            state.isConnected ||
+            !state.isConnecting ||
+            _expectedChannelId != channelId) {
+          return;
+        }
+        _armConnectWatchdog(generation);
+        ref
+            .read(gatewayConnectionProvider)
+            .updateVoiceState(
+              GatewayVoiceStateUpdate(
+                guildId: _expectedGuildId,
+                channelId: channelId,
+                selfMute: _pendingSelfMute,
+                selfDeaf: _pendingSelfDeaf,
+                selfVideo: false,
+                selfStream: false,
+                isMobile: isFluxerNativeMobileOs,
+              ),
+            );
+      },
     );
   }
 
@@ -1802,6 +1894,7 @@ class VoiceSession extends _$VoiceSession {
     }
     final String? resolvedGuildId =
         _normalizeVoiceGuildId(event.guildId) ?? _expectedGuildId;
+    _voiceServerRoom = event.room;
     state = state.copyWith(
       isConnecting: true,
       isReconnecting: false,
@@ -2043,6 +2136,7 @@ class VoiceSession extends _$VoiceSession {
       committed = true;
       final String? resolvedGuildId =
           _normalizeVoiceGuildId(event.guildId) ?? state.guildId;
+      _voiceServerRoom = event.room;
       state = state.copyWith(
         voiceServerEndpoint: event.endpoint,
         activeConnectionId: event.connectionId,
@@ -4738,6 +4832,10 @@ class VoiceSession extends _$VoiceSession {
     _scheduleMicPublishFailureRetry();
   }
 
+  bool _isInStageChannel() => ref
+      .read(stageChannelIndexProvider(readAccountUserId(ref)))
+      .isStage(state.channelId);
+
   bool _canPublishAudioInChannel() {
     final String? channelId = state.channelId;
     final String? guildId = state.guildId;
@@ -4746,6 +4844,11 @@ class VoiceSession extends _$VoiceSession {
     }
     if (guildId == null) {
       return true;
+    }
+    if (ref
+        .read(stageChannelIndexProvider(readAccountUserId(ref)))
+        .isStage(channelId)) {
+      return isStageSpeakerState(_selfConnectionVoiceState());
     }
     final int? bits = ref
         .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
@@ -4878,6 +4981,9 @@ class VoiceSession extends _$VoiceSession {
         if (selfIdentity != null && evt.participant.identity == selfIdentity) {
           return;
         }
+        if (_isInStageChannel()) {
+          return;
+        }
         final bool isUserParticipant = evt.participant.identity.startsWith(
           'user_',
         );
@@ -4897,6 +5003,9 @@ class VoiceSession extends _$VoiceSession {
           return;
         }
         if (selfIdentity != null && evt.participant.identity == selfIdentity) {
+          return;
+        }
+        if (_isInStageChannel()) {
           return;
         }
         final bool isUserParticipant = evt.participant.identity.startsWith(

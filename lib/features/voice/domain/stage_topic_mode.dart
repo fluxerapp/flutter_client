@@ -1,0 +1,1 @@
+enum StageTopicMode { start, edit }

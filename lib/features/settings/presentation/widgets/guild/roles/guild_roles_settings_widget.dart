@@ -30,6 +30,7 @@ import 'package:fluxer_app/features/ui/settings/fluxer_settings_sheet.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
@@ -202,7 +203,10 @@ class _GuildRolesSettingsWidgetState
           );
         };
         final List<GuildPermissionCategorySpec> permissionSpecs =
-            generateGuildPermissionSpec(l10n);
+            generateGuildPermissionSpec(
+              l10n,
+              stages: ref.watch(stageGuildEnabledProvider(widget.guildId)),
+            );
         final List<GuildPermissionCategorySpec> filteredPermissionSpecs =
             filterGuildPermissionSpec(
               specs: permissionSpecs,

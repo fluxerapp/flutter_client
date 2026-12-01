@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/features/ui/radio_group/fluxer_radio_group.dart';
 import 'package:fluxer_app/features/ui/text/fluxer_field_label.dart';
 import 'package:fluxer_app/features/ui/toggle_switch/fluxer_toggle_switch.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -66,6 +67,28 @@ class CreateChannelSheet {
               deny: o.deny,
             ),
         ],
+        contentWarningLevel: ContentWarningLevelInput.inherit,
+      ),
+      13 => ChannelCreateRequest13(
+        name: name,
+        type: GuildStageVoiceChannelCreateRequestTypeType.guildStageVoice,
+        parentId: parentId,
+        bitrate: bitrate,
+        userLimit: userLimit,
+        permissionOverwrites: overwrites.isEmpty
+            ? null
+            : <GuildStageVoiceChannelCreateRequestPermissionOverwrites>[
+                for (final CreateChannelOverwrite o in overwrites)
+                  GuildStageVoiceChannelCreateRequestPermissionOverwrites(
+                    id: o.id,
+                    type:
+                        GuildStageVoiceChannelCreateRequestPermissionOverwritesTypeType.fromJson(
+                          o.type,
+                        ),
+                    allow: o.allow,
+                    deny: o.deny,
+                  ),
+              ],
         contentWarningLevel: ContentWarningLevelInput.inherit,
       ),
       5 => ChannelCreateRequest5(
@@ -425,7 +448,7 @@ class _CreateChannelMobileFlowState extends State<_CreateChannelMobileFlow> {
   }
 }
 
-class _CreateChannelFields extends StatelessWidget {
+class _CreateChannelFields extends ConsumerWidget {
   const _CreateChannelFields({required this.draft, this.nameFirst = false});
 
   final _ChannelDraft draft;
@@ -461,10 +484,14 @@ class _CreateChannelFields extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final layout = context.layout;
     final ChannelType selectedType = ChannelType.fromWire(draft.type);
+    final String? draftGuildId = draft.guildId;
+    final bool stagesEnabled =
+        draftGuildId != null &&
+        ref.watch(stageGuildEnabledProvider(draftGuildId));
     final List<Widget> typeSection = <Widget>[
       FluxerFieldLabel(l10n.guildNavbarChannelType),
       SizedBox(height: layout.s2),
@@ -488,6 +515,13 @@ class _CreateChannelFields extends StatelessWidget {
                 l10n.guildNavbarVoiceChannel,
                 l10n.guildNavbarVoiceChannelDescription,
               ),
+              if (stagesEnabled)
+                _typeItem(
+                  context,
+                  ChannelType.guildStageVoice,
+                  l10n.channelTypeStage,
+                  l10n.createChannelTypeStageDescription,
+                ),
               _typeItem(
                 context,
                 ChannelType.guildAnnouncement,

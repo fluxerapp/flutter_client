@@ -15,6 +15,7 @@ part 'gateway_connection_provider.g.dart';
 const int kGatewayDebounceMessageReactions = 1 << 1;
 
 const int kGatewayChannelThreads = 1 << 2;
+const int kGatewayStageChannels = 1 << 4;
 
 @Riverpod(keepAlive: true)
 bool gatewayHasAuthToken(Ref ref) {
@@ -70,7 +71,10 @@ GatewayConnection gatewayConnection(Ref ref) {
     dio: dio,
     gatewayUrl: ref.watch(activeInstanceGatewayUrlProvider),
     initialGuildId: initialGuildId,
-    flags: kGatewayDebounceMessageReactions | kGatewayChannelThreads,
+    flags:
+        kGatewayDebounceMessageReactions |
+        kGatewayChannelThreads |
+        kGatewayStageChannels,
     traceAsync: FluxerObservability.instance.traceAsync,
     traceSync: FluxerObservability.instance.traceSync,
     properties: buildGatewayIdentifyProperties(clientProperties),

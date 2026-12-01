@@ -534,8 +534,7 @@ class ChannelHeader extends ConsumerWidget {
                       channel != null &&
                       showsThreadHeaderActions(channel))
                     ThreadHeaderMobileButton(channel: channel),
-                  if (channel != null &&
-                      channel.type == ChannelType.guildVoice) ...[
+                  if (channel != null && channel.type.isVoiceLike) ...[
                     ChatButton(
                       channelId: channel.id,
                       channelName: channel.name.isNotEmpty
@@ -582,7 +581,7 @@ class ChannelHeader extends ConsumerWidget {
       final Map<String, VoiceState> voiceStates = ref.watch(
         voiceStatesMapProvider(readAccountUserId(ref)),
       );
-      final bool isVoiceChannel = channel.type == ChannelType.guildVoice;
+      final bool isVoiceChannel = channel.type.isVoiceLike;
       final Guild? guild = ref
           .watch(guildListViewModelProvider)
           .guilds
@@ -733,7 +732,7 @@ class ChannelHeader extends ConsumerWidget {
     if (forceVoiceCallStyle) {
       return true;
     }
-    if (channel?.type != ChannelType.guildVoice) {
+    if (!(channel?.type.isVoiceLike ?? false)) {
       return false;
     }
     final VoiceSessionState voice = ref.watch(voiceSessionProvider);

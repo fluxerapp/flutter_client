@@ -297,6 +297,7 @@ ChannelUpdateRequestBodyVariant1 buildChannelPermissionOverwritesUpdate({
     ChannelType.guildText ||
     ChannelType.guildAnnouncement ||
     ChannelType.guildVoice ||
+    ChannelType.guildStageVoice ||
     ChannelType.guildCategory ||
     ChannelType.guildForum ||
     ChannelType.guildMedia ||

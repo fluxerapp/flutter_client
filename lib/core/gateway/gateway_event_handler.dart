@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/gateway/gateway_ready_guild_parser.dart';
 import 'package:fluxer_app/core/gateway/message_mention_context_cache.dart';
 import 'package:fluxer_app/core/gateway/presence_store.dart';
 import 'package:fluxer_app/core/gateway/presence_update_batcher.dart';
+import 'package:fluxer_app/core/gateway/stage_channel_index.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
@@ -131,6 +132,21 @@ typedef GatewayErrorCallback = void Function(GatewayErrorEvent event);
 typedef ThreadMemberListUpdateCallback =
     void Function(ThreadMemberListUpdateEvent event);
 typedef ForumUnreadsCallback = void Function(ForumUnreadsEvent event);
+typedef StageChannelsReadyCallback =
+    void Function({
+      required bool supported,
+      required List<GuildCreateData> guilds,
+    });
+typedef StageGuildCreateCallback = void Function(GuildCreateData guild);
+typedef StageGuildUpdateCallback = void Function(GuildResponse guild);
+typedef StageInstanceCallback = void Function(GatewayStageInstance instance);
+typedef StageCountsCallback =
+    void Function(String guildId, List<GatewayStageCounts> counts);
+typedef StageAudienceListUpdateCallback =
+    void Function(StageAudienceListUpdateEvent event);
+typedef VoiceJoinQueuedCallback = void Function(VoiceJoinQueuedEvent event);
+typedef StageVoiceStatesSyncCallback =
+    void Function(String guildId, String channelId, List<VoiceState> states);
 
 String? _presenceCustomStatusFromMap(Map<String, dynamic> presence) {
   final Map<String, dynamic>? customStatusMap =
@@ -159,6 +175,7 @@ class GatewayEventHandler {
     this.messageMentionContextCache,
     this.messageWriteBatcher,
     this.channelLastMessageIndex,
+    this.stageChannelIndex,
     this.mentionFeedWriteBatcher,
     this.resolveMentionFilters,
     this.reactionWriteBatcher,
@@ -177,6 +194,17 @@ class GatewayEventHandler {
     this.onVoiceServerUpdate,
     this.onVoiceServerP2pUpdate,
     this.onVoiceSignal,
+    this.onStageChannelsReady,
+    this.onStageGuildCreate,
+    this.onStageGuildUpdate,
+    this.onStageGuildDelete,
+    this.onStageChannelDelete,
+    this.onStageInstanceUpsert,
+    this.onStageInstanceDelete,
+    this.onStageCounts,
+    this.onStageAudienceListUpdate,
+    this.onStageVoiceStatesSync,
+    this.onVoiceJoinQueued,
     this.onGatewayError,
     this.onCallCreate,
     this.onCallUpdate,
@@ -253,6 +281,7 @@ class GatewayEventHandler {
   final MessageMentionContextCache? messageMentionContextCache;
   final MessageWriteBatcher? messageWriteBatcher;
   final ChannelLastMessageIndex? channelLastMessageIndex;
+  final StageChannelIndex? stageChannelIndex;
   final MentionFeedWriteBatcher? mentionFeedWriteBatcher;
   final MentionFilters Function()? resolveMentionFilters;
   final ReactionWriteBatcher? reactionWriteBatcher;
@@ -271,6 +300,17 @@ class GatewayEventHandler {
   final VoiceServerUpdateCallback? onVoiceServerUpdate;
   final VoiceServerP2pUpdateCallback? onVoiceServerP2pUpdate;
   final VoiceSignalCallback? onVoiceSignal;
+  final StageChannelsReadyCallback? onStageChannelsReady;
+  final StageGuildCreateCallback? onStageGuildCreate;
+  final StageGuildUpdateCallback? onStageGuildUpdate;
+  final GuildCallback? onStageGuildDelete;
+  final GuildCallback? onStageChannelDelete;
+  final StageInstanceCallback? onStageInstanceUpsert;
+  final StageInstanceCallback? onStageInstanceDelete;
+  final StageCountsCallback? onStageCounts;
+  final StageAudienceListUpdateCallback? onStageAudienceListUpdate;
+  final StageVoiceStatesSyncCallback? onStageVoiceStatesSync;
+  final VoiceJoinQueuedCallback? onVoiceJoinQueued;
   final GatewayErrorCallback? onGatewayError;
   final CallCreateCallback? onCallCreate;
   final CallUpdateCallback? onCallUpdate;
@@ -682,7 +722,8 @@ class GatewayEventHandler {
         if (voiceGuildId != null && voiceMember != null) {
           await _hydrateMemberIfMissing(voiceGuildId, voiceMember);
         }
-        _emit(() => onVoiceStateUpdate?.call(event.state));
+        final VoiceState storedVoiceState = _storedStageVoiceState(event.state);
+        _emit(() => onVoiceStateUpdate?.call(storedVoiceState));
       case final VoiceServerUpdateEvent e:
         talker.info(
           '[Gateway] VOICE_SERVER_UPDATE guildId=${e.guildId} '
@@ -697,6 +738,29 @@ class GatewayEventHandler {
         _emit(() => onVoiceServerP2pUpdate?.call(e));
       case final VoiceSignalEvent e:
         _emit(() => onVoiceSignal?.call(e));
+      case StageInstanceCreateEvent():
+        _emit(() => onStageInstanceUpsert?.call(event.instance));
+      case StageInstanceUpdateEvent():
+        _emit(() => onStageInstanceUpsert?.call(event.instance));
+      case StageInstanceDeleteEvent():
+        _emit(() => onStageInstanceDelete?.call(event.instance));
+      case StageCountsUpdateEvent():
+        _emit(
+          () => onStageCounts?.call(event.guildId, <GatewayStageCounts>[
+            event.counts,
+          ]),
+        );
+      case StageAudienceListUpdateEvent():
+        _hydrateStageAudienceMembers(event);
+        _emit(() => onStageAudienceListUpdate?.call(event));
+      case StageVoiceStatesSyncEvent():
+        _handleStageVoiceStatesSync(event);
+      case VoiceJoinQueuedEvent():
+        talker.info(
+          '[Gateway] VOICE_JOIN_QUEUED channelId=${event.channelId} '
+          'retryAfterMs=${event.retryAfterMs}',
+        );
+        _emit(() => onVoiceJoinQueued?.call(event));
       case CallCreateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] CALL_CREATE: ${event.channelId}'),
@@ -866,6 +930,10 @@ class GatewayEventHandler {
         : (isSameUserReconnect ? 'incremental' : 'cache');
     if (!isSameUserReconnect) {
       _emit(onSessionChanging);
+    }
+    stageChannelIndex?.clear();
+    for (final GuildCreateData guild in event.guilds) {
+      stageChannelIndex?.replaceGuild(guild.guild.id, guild.channels);
     }
     talker.info(
       '[Gateway] READY received (session: ${event.sessionId}),'
@@ -1335,9 +1403,16 @@ class GatewayEventHandler {
             guild.id,
         },
       );
+      onStageChannelsReady?.call(
+        supported: event.stageChannels,
+        guilds: event.guilds,
+      );
       onReady?.call();
-      if (readyRows.voiceStates.isNotEmpty) {
-        onVoiceStatesBulk?.call(readyRows.voiceStates);
+      final List<VoiceState> readyVoiceStates =
+          stageChannelIndex?.filterStored(readyRows.voiceStates, _selfUserId) ??
+          readyRows.voiceStates;
+      if (readyVoiceStates.isNotEmpty) {
+        onVoiceStatesBulk?.call(readyVoiceStates);
       }
     });
     final int postMs = postPhase.elapsedMilliseconds;
@@ -2280,6 +2355,7 @@ class GatewayEventHandler {
   }
 
   Future<void> _handleChannelUpsert(ChannelResponse channel) async {
+    stageChannelIndex?.upsertChannel(channel);
     final guildId = channel.guildId;
     if (guildId != null) {
       await database.channelDao.upsertChannel(channelFromSdk(channel, guildId));
@@ -2312,6 +2388,7 @@ class GatewayEventHandler {
     final List<db.ChannelsCompanion> guildChannels = <db.ChannelsCompanion>[];
     final Set<String> guildIds = <String>{};
     for (final ChannelResponse channel in channels) {
+      stageChannelIndex?.upsertChannel(channel);
       final String? guildId = channel.guildId;
       if (guildId == null) {
         await _upsertPrivateChannel(channel);
@@ -2354,6 +2431,8 @@ class GatewayEventHandler {
       await database.dmChannelDao.deleteDmChannel(channelId);
     });
     _emit(() => onChannelDelete?.call(channelId));
+    stageChannelIndex?.removeChannel(channelId);
+    _emit(() => onStageChannelDelete?.call(channelId));
     await _deleteThreadsForParent(channelId);
   }
 
@@ -2833,7 +2912,12 @@ class GatewayEventHandler {
       }
     }
     _emit(() => onGuildPermissionsChanged?.call(guildId));
-    _emit(() => onGuildVoiceStatesSnapshot?.call(guildId, guild.voiceStates));
+    stageChannelIndex?.replaceGuild(guildId, guild.channels);
+    _emit(() => onStageGuildCreate?.call(guild));
+    final List<VoiceState> guildVoiceStates =
+        stageChannelIndex?.filterStored(guild.voiceStates, _selfUserId) ??
+        guild.voiceStates;
+    _emit(() => onGuildVoiceStatesSnapshot?.call(guildId, guildVoiceStates));
     _emit(
       () => onGuildThreadsActive?.call(guildId, active: guild.threads != null),
     );
@@ -2891,6 +2975,7 @@ class GatewayEventHandler {
 
   Future<void> _handleGuildUpdate(GuildUpdateEvent event) async {
     await database.guildDao.upsertServer(guildFromSdk(event.guild.guild));
+    _emit(() => onStageGuildUpdate?.call(event.guild.guild));
     _emit(() => onGuildPermissionsChanged?.call(event.guild.guild.id));
   }
 
@@ -2943,6 +3028,8 @@ class GatewayEventHandler {
       ),
     );
     _emit(() => onGuildVoiceEnded?.call(guildId));
+    stageChannelIndex?.dropGuild(guildId);
+    _emit(() => onStageGuildDelete?.call(guildId));
     _emit(() => onGuildDegradedChanged?.call(guildId, degraded: false));
     if (!event.unavailable) {
       _emit(() => onGuildThreadsActive?.call(guildId, active: false));
@@ -3314,8 +3401,61 @@ class GatewayEventHandler {
           voiceState.member,
         );
       }
-      _emit(() => onPassiveVoiceStates?.call(voiceStates));
+      final List<VoiceState> storedVoiceStates = <VoiceState>[
+        for (final VoiceState voiceState in voiceStates)
+          _storedStageVoiceState(
+            voiceState.guildId == null
+                ? voiceState.withGuildId(event.guildId)
+                : voiceState,
+          ),
+      ];
+      _emit(() => onPassiveVoiceStates?.call(storedVoiceStates));
     }
+    final List<GatewayStageCounts>? stageCounts = event.stageCounts;
+    if (stageCounts != null && stageCounts.isNotEmpty) {
+      _emit(() => onStageCounts?.call(event.guildId, stageCounts));
+    }
+  }
+
+  VoiceState _storedStageVoiceState(VoiceState voiceState) {
+    final StageChannelIndex? index = stageChannelIndex;
+    if (index == null) {
+      return voiceState;
+    }
+    return index.storedVoiceState(voiceState, _selfUserId) ??
+        voiceState.withChannelId(null);
+  }
+
+  void _hydrateStageAudienceMembers(StageAudienceListUpdateEvent event) {
+    for (final GatewayStageAudienceOp op in event.ops) {
+      final Iterable<GatewayStageAudienceItem> items = switch (op) {
+        GatewayStageAudienceSyncOp() => op.items,
+        GatewayStageAudienceInsertOp() => <GatewayStageAudienceItem>[op.item],
+        GatewayStageAudienceUpdateOp() => <GatewayStageAudienceItem>[op.item],
+        GatewayStageAudienceDeleteOp() => const <GatewayStageAudienceItem>[],
+      };
+      for (final GatewayStageAudienceItem item in items) {
+        _hydrateEmbeddedMember(
+          event.guildId,
+          item.member ?? item.voiceState.member,
+        );
+      }
+    }
+  }
+
+  void _handleStageVoiceStatesSync(StageVoiceStatesSyncEvent event) {
+    final String? selfUserId = _selfUserId;
+    final List<VoiceState> synced = <VoiceState>[
+      for (final VoiceState voiceState in event.voiceStates)
+        if (voiceState.connectionId != null &&
+            voiceState.userId != selfUserId &&
+            voiceState.channelId == event.channelId)
+          voiceState.withGuildId(voiceState.guildId ?? event.guildId),
+    ];
+    _emit(
+      () =>
+          onStageVoiceStatesSync?.call(event.guildId, event.channelId, synced),
+    );
   }
 
   Future<void> _applyPassiveLastMessageUpdates({

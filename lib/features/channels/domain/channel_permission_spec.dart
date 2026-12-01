@@ -7,7 +7,11 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
   FluxerLocalizations l10n,
   ChannelType channelType, {
   required bool threads,
+  bool stages = false,
 }) {
+  if (channelType == ChannelType.guildStageVoice) {
+    return _stageChannelPermissionSpec(l10n);
+  }
   final bool isPostChannel =
       threads &&
       (channelType == ChannelType.guildForum ||
@@ -75,6 +79,13 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
               _channelEntry(l10n, permission),
       ],
     ),
+    if (channelType == ChannelType.guildCategory && stages)
+      GuildPermissionCategorySpec(
+        title: l10n.permissionCategoryStage,
+        permissions: <GuildPermissionEntry>[
+          _channelEntry(l10n, Permission.requestToSpeak),
+        ],
+      ),
     if (includeVoicePermissions)
       GuildPermissionCategorySpec(
         title: l10n.permissionCategoryAudioVideo,
@@ -90,6 +101,56 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
           _channelEntry(l10n, Permission.updateRtcRegion),
         ],
       ),
+  ];
+}
+
+List<GuildPermissionCategorySpec> _stageChannelPermissionSpec(
+  FluxerLocalizations l10n,
+) {
+  return <GuildPermissionCategorySpec>[
+    GuildPermissionCategorySpec(
+      title: l10n.permissionCategoryChannelAccess,
+      permissions: <GuildPermissionEntry>[
+        _channelEntry(l10n, Permission.viewChannel),
+        _channelEntry(l10n, Permission.viewChannelMembers),
+      ],
+    ),
+    GuildPermissionCategorySpec(
+      title: l10n.permissionCategoryChannelManagement,
+      permissions: <GuildPermissionEntry>[
+        _channelEntry(l10n, Permission.createInstantInvite),
+        _channelEntry(l10n, Permission.manageChannels),
+        _channelEntry(l10n, Permission.manageRoles),
+        _channelEntry(l10n, Permission.manageWebhooks),
+      ],
+    ),
+    GuildPermissionCategorySpec(
+      title: l10n.permissionCategoryMessagesMedia,
+      permissions: <GuildPermissionEntry>[
+        _channelEntry(l10n, Permission.sendMessages),
+        _channelEntry(l10n, Permission.manageMessages),
+        _channelEntry(l10n, Permission.pinMessages),
+        _channelEntry(l10n, Permission.embedLinks),
+        _channelEntry(l10n, Permission.attachFiles),
+        _channelEntry(l10n, Permission.readMessageHistory),
+        _channelEntry(l10n, Permission.mentionEveryone),
+        _channelEntry(l10n, Permission.useExternalEmojis),
+        _channelEntry(l10n, Permission.useExternalStickers),
+        _channelEntry(l10n, Permission.addReactions),
+        _channelEntry(l10n, Permission.bypassSlowmode),
+      ],
+    ),
+    GuildPermissionCategorySpec(
+      title: l10n.permissionCategoryStage,
+      permissions: <GuildPermissionEntry>[
+        _channelEntry(l10n, Permission.connect),
+        _channelEntry(l10n, Permission.stream),
+        _channelEntry(l10n, Permission.requestToSpeak),
+        _channelEntry(l10n, Permission.muteMembers),
+        _channelEntry(l10n, Permission.moveMembers),
+        _channelEntry(l10n, Permission.updateRtcRegion),
+      ],
+    ),
   ];
 }
 
@@ -125,6 +186,8 @@ String? channelPermissionDescription(
       l10n.permissionViewChannelMembersChannelDescription,
     Permission.createInstantInvite =>
       l10n.permissionCreateInviteLinksChannelDescription,
+    Permission.requestToSpeak =>
+      l10n.permissionRequestToSpeakChannelDescription,
     _ => permissionDescription(l10n, permission),
   };
 }

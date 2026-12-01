@@ -18948,6 +18948,300 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get voiceScreenSharePreviewsDisableBody =>
       'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.';
+
+  @override
+  String stageListeningCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString listening',
+      one: '$countString listening',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stageAudienceHeading => 'Audience';
+
+  @override
+  String stageRequestCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString requests to speak',
+      one: '$countString request to speak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stageNotStarted => 'This stage hasn\'t started yet';
+
+  @override
+  String get stageEnded => 'The stage has ended';
+
+  @override
+  String get stageNotStartedModeratorHint =>
+      'Join the stage, then start it when you are ready. Anyone who joins before then can already hear the speakers.';
+
+  @override
+  String get stageNotEncrypted => 'Stages are not end-to-end encrypted';
+
+  @override
+  String get stageJoin => 'Join stage';
+
+  @override
+  String get stageStart => 'Start stage';
+
+  @override
+  String get stageEnd => 'End stage';
+
+  @override
+  String get stageEndConfirmTitle => 'End the stage for everyone?';
+
+  @override
+  String get stageEndConfirmBody =>
+      'Everyone in the stage is disconnected, and the topic is cleared.';
+
+  @override
+  String get stageEditTopic => 'Edit topic';
+
+  @override
+  String get stageTopicLabel => 'Topic';
+
+  @override
+  String get stageTopicPlaceholder => 'What is this stage about?';
+
+  @override
+  String get stageTopicRequired => 'Add a topic for the stage.';
+
+  @override
+  String stageTopicTooLong(int max) {
+    return 'Keep the topic to $max characters or fewer.';
+  }
+
+  @override
+  String get stageNotifyEveryone => 'Notify everyone';
+
+  @override
+  String get stageNotifyEveryoneDescription =>
+      'Posts a message that mentions everyone in this community.';
+
+  @override
+  String get stageSaveTopic => 'Save topic';
+
+  @override
+  String get stageRequestToSpeak => 'Request to speak';
+
+  @override
+  String get stageCancelRequest => 'Cancel request';
+
+  @override
+  String get stageLeaveQuietly => 'Leave quietly';
+
+  @override
+  String get stageMoveToAudience => 'Move to audience';
+
+  @override
+  String get stageBecomeSpeaker => 'Become a speaker';
+
+  @override
+  String get stageInviteToSpeak => 'Invite to speak';
+
+  @override
+  String get stageCancelInvite => 'Cancel invite';
+
+  @override
+  String get stageDismissRequest => 'Dismiss';
+
+  @override
+  String get stageRemoveFromStage => 'Remove from stage';
+
+  @override
+  String get stageInvitedToSpeak => 'You\'re invited to speak';
+
+  @override
+  String get stageJoinAsSpeaker => 'Join as speaker';
+
+  @override
+  String get stageStayInAudience => 'Stay in the audience';
+
+  @override
+  String get stageHandRaised => 'Asked to speak';
+
+  @override
+  String get stageInvitedStatus => 'Invited to speak';
+
+  @override
+  String get stageYouAreListening => 'You\'re in the audience';
+
+  @override
+  String get stageYouAskedToSpeak =>
+      'You asked to speak. A moderator will see your request.';
+
+  @override
+  String get stageYouAreSpeaker => 'You\'re a speaker';
+
+  @override
+  String stageVideoLimit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Video is off while more than $countString people are in this stage.';
+  }
+
+  @override
+  String get stageLive => 'Live';
+
+  @override
+  String get stageActionFailedTitle => 'Couldn\'t update the stage';
+
+  @override
+  String get stageSpeakersFull =>
+      'This stage already has as many speakers as it can have. Move someone to the audience first.';
+
+  @override
+  String get stageRequestQueueFull =>
+      'Too many people are asking to speak right now. Try again in a moment.';
+
+  @override
+  String get stageNotLive => 'This stage isn\'t live.';
+
+  @override
+  String get stageUnavailable =>
+      'Stages aren\'t available in this community right now.';
+
+  @override
+  String get stageNotInStage => 'This member isn\'t in the stage anymore.';
+
+  @override
+  String get stageRequestClock =>
+      'Your device\'s clock is set too far ahead. Check its date and time, then raise your hand again.';
+
+  @override
+  String get stageJoinFull =>
+      'This stage is full right now. Try again in a little while.';
+
+  @override
+  String get stageJoinClientUnsupported =>
+      'This stage can\'t be joined from this connection yet. Restart Fluxer and try again.';
+
+  @override
+  String get channelTypeStage => 'Stage';
+
+  @override
+  String get stageChannelLabel => 'Stage channel';
+
+  @override
+  String get createChannelTypeStageDescription =>
+      'Host talks and events for a large audience';
+
+  @override
+  String get channelA11yStageKind => 'stage channel';
+
+  @override
+  String get channelA11yStageLive => 'live';
+
+  @override
+  String duplicateChannelStageHelper(String channel) {
+    return 'The new stage channel will reuse the permissions, participant limit, and bitrate from $channel.';
+  }
+
+  @override
+  String systemStageStartedWithTopic(String username, String topic) {
+    return '$username started the stage $topic.';
+  }
+
+  @override
+  String systemStageStarted(String username) {
+    return '$username started the stage.';
+  }
+
+  @override
+  String systemStageEnded(String username) {
+    return '$username ended the stage.';
+  }
+
+  @override
+  String systemStageEndedWithTopic(String username, String topic) {
+    return '$username ended the stage $topic.';
+  }
+
+  @override
+  String get systemStageEndedAutomatically => 'The stage ended.';
+
+  @override
+  String systemStageEndedAutomaticallyWithTopic(String topic) {
+    return 'The stage $topic ended.';
+  }
+
+  @override
+  String systemStageSpeaker(String username) {
+    return '$username is now a speaker.';
+  }
+
+  @override
+  String systemStageRaiseHand(String username) {
+    return '$username requested to speak.';
+  }
+
+  @override
+  String systemStageTopic(String username, String topic) {
+    return '$username changed the stage topic to $topic.';
+  }
+
+  @override
+  String get permissionRequestToSpeak => 'Request to speak';
+
+  @override
+  String get permissionRequestToSpeakDescription =>
+      'Ask to speak in stage channels. Stage moderators decide who becomes a speaker.';
+
+  @override
+  String get permissionRequestToSpeakChannelDescription =>
+      'Ask to speak in this stage. Stage moderators decide who becomes a speaker.';
+
+  @override
+  String get permissionCategoryStage => 'Stage';
+
+  @override
+  String get auditLogActionStageInstanceCreate => 'Stage started';
+
+  @override
+  String get auditLogActionStageInstanceUpdate => 'Stage updated';
+
+  @override
+  String get auditLogActionStageInstanceDelete => 'Stage ended';
+
+  @override
+  String auditLogSummaryStageInstanceCreate(String actor, String channel) {
+    return '$actor started the stage in $channel.';
+  }
+
+  @override
+  String auditLogSummaryStageInstanceUpdate(String actor, String channel) {
+    return '$actor updated the stage in $channel.';
+  }
+
+  @override
+  String auditLogSummaryStageInstanceDelete(String actor, String channel) {
+    return '$actor ended the stage in $channel.';
+  }
+
+  @override
+  String get stageJoinConnect => 'Connect to stage';
+
+  @override
+  String get stageNoSpeakers => 'No one is speaking yet';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

@@ -72,7 +72,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         ref.watch(channelSidebarIconConnectBitsProvider(channel.id)).value;
     final int? effectivePermissionBits = cachedPermissionBits;
 
-    final bool isVoice = channel.type == ChannelType.guildVoice;
+    final bool isVoice = channel.type.isVoiceLike;
     final String? connectedVoiceGuildId = isVoice
         ? ref.watch(
             voiceSessionProvider.select((VoiceSessionState s) => s.guildId),
@@ -138,7 +138,10 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
 
     final int voiceUserLimit = channel.userLimit ?? 0;
     final bool showVoiceUserCount =
-        isVoice && voiceUserLimit > 0 && !isSelected && mentionCount == 0;
+        channel.type == ChannelType.guildVoice &&
+        voiceUserLimit > 0 &&
+        !isSelected &&
+        mentionCount == 0;
     final int voiceCurrentCount = showVoiceUserCount
         ? ref.watch(
             voiceChannelMemberCountProvider(
@@ -178,7 +181,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool dimForVoiceDrag =
         activeDrag is ChannelReorderDragItem &&
-        activeDrag.channelType == ChannelType.guildVoice.wireValue &&
+        isGuildVoiceLikeChannelType(activeDrag.channelType) &&
         !isVoice &&
         channel.parentId != null &&
         !isSelected;
@@ -209,7 +212,14 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
           ),
           semanticLabel: navigationItemSemanticLabel(
             l10n: l10n,
-            name: channel.name,
+            name: channel.type.isStage
+                ? <String>[
+                    channel.name,
+                    l10n.channelA11yStageKind,
+                    if (ref.watch(stageLiveProvider(channel.id)))
+                      l10n.channelA11yStageLive,
+                  ].join(', ')
+                : channel.name,
             isSelected: isSelected,
             hasUnread: showUnreadIndicator,
             mentionCount: showMentionBadge ? mentionCount : 0,

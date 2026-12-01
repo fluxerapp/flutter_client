@@ -156,7 +156,7 @@ class DrawerNavigationCoordinator {
     }
     if (channel.type == ChannelType.guildCategory ||
         channel.type == ChannelType.guildLink ||
-        channel.type == ChannelType.guildVoice ||
+        channel.type.isVoiceLike ||
         channel.type == ChannelType.unknown) {
       return null;
     }

@@ -9,8 +9,12 @@ import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_variant.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
+import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/audience.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
@@ -18,6 +22,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
+import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -65,7 +70,13 @@ double voiceChannelControlMorphingCollapsedWidth({required int buttonCount}) {
       (kVoiceControlMorphingBarBorderWidth * 2);
 }
 
-int voiceChannelControlButtonCount({required bool canScreenShare}) {
+int voiceChannelControlButtonCount({
+  required bool canScreenShare,
+  StageListenerAction? stageAction,
+}) {
+  if (stageAction != null) {
+    return stageAction == StageListenerAction.none ? 3 : 4;
+  }
   return canScreenShare ? 5 : 4;
 }
 
@@ -206,102 +217,141 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
         ref
             .watch(screenShareCapabilityProvider)
             .maybeWhen(data: (bool value) => value, orElse: () => false);
+    final bool stageMediaBlocked = ref.watch(stageSessionMediaBlockedProvider);
     final bool isEmbedded = style == VoiceChannelControlBarStyle.embedded;
     final double buttonSize = useCompactControls
         ? kVoiceControlCompactCircleSize
         : kVoiceControlCircleSize;
+    final StageListenerAction? stageAction = ref.watch(
+      stageSessionListenerActionProvider,
+    );
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: canScreenShare,
+      stageAction: stageAction,
     );
     void onControlPressed(VoidCallback action) {
       ref.read(voiceCallOverlayProvider.notifier).reveal();
       action();
     }
 
-    final List<Widget> controlButtons = <Widget>[
-      _VoiceControlCircle(
-        size: buttonSize,
-        color: isMuted
-            ? context.colors.statusDanger
-            : context.colors.backgroundTertiary,
-        tooltip: isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
-        semanticLabel: l10n.voiceControlMute,
-        icon: isMuted
-            ? PhosphorIconsFill.microphoneSlash
-            : PhosphorIconsFill.microphone,
-        toggled: isMuted,
-        onPressed: () {
-          onControlPressed(() {
-            unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfMute());
-          });
-        },
-      ),
-      _VoiceControlCircle(
-        size: buttonSize,
-        color: isDeafened
-            ? context.colors.statusDanger
-            : context.colors.backgroundTertiary,
-        tooltip: isDeafened
-            ? l10n.voiceControlUndeafen
-            : l10n.voiceControlDeafen,
-        semanticLabel: l10n.voiceControlDeafen,
-        icon: isDeafened
-            ? PhosphorIconsFill.speakerSlash
-            : PhosphorIconsFill.speakerHigh,
-        toggled: isDeafened,
-        onPressed: () {
-          onControlPressed(() {
-            unawaited(
-              ref.read(voiceSessionProvider.notifier).toggleSelfDeafen(),
-            );
-          });
-        },
-      ),
-      _VoiceControlCircle(
-        size: buttonSize,
-        color: isVideoOn
-            ? context.colors.statusOnline
-            : context.colors.backgroundTertiary,
-        tooltip: l10n.voiceControlVideo,
-        icon: PhosphorIconsFill.videoCamera,
-        toggled: isVideoOn,
-        onPressed: isConnected
-            ? () {
+    final Widget deafenButton = _VoiceControlCircle(
+      size: buttonSize,
+      color: isDeafened
+          ? context.colors.statusDanger
+          : context.colors.backgroundTertiary,
+      tooltip: isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
+      semanticLabel: l10n.voiceControlDeafen,
+      icon: isDeafened
+          ? PhosphorIconsFill.speakerSlash
+          : PhosphorIconsFill.speakerHigh,
+      toggled: isDeafened,
+      onPressed: () {
+        onControlPressed(() {
+          unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfDeafen());
+        });
+      },
+    );
+    final Widget disconnectButton = _VoiceControlCircle(
+      size: buttonSize,
+      color: context.colors.statusDanger,
+      tooltip: l10n.voiceControlDisconnect,
+      icon: PhosphorIconsFill.phoneDisconnect,
+      onPressed: () {
+        unawaited(endPhoneVoiceCall(context: context, ref: ref));
+      },
+    );
+    final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
+    final List<Widget> controlButtons = stageAction != null && stage != null
+        ? <Widget>[
+            ?_stageActionButton(
+              context,
+              ref,
+              action: stageAction,
+              stage: stage,
+              size: buttonSize,
+              onControlPressed: onControlPressed,
+            ),
+            deafenButton,
+            _VoiceControlCircle(
+              size: buttonSize,
+              color: context.colors.backgroundTertiary,
+              tooltip: l10n.stageAudienceHeading,
+              icon: PhosphorIconsFill.users,
+              onPressed: () => onControlPressed(
+                () => unawaited(
+                  showVoiceStageAudience(
+                    context,
+                    guildId: stage.guildId,
+                    channelId: stage.channelId,
+                  ),
+                ),
+              ),
+            ),
+            disconnectButton,
+          ]
+        : <Widget>[
+            _VoiceControlCircle(
+              size: buttonSize,
+              color: isMuted
+                  ? context.colors.statusDanger
+                  : context.colors.backgroundTertiary,
+              tooltip: isMuted
+                  ? l10n.voiceControlUnmute
+                  : l10n.voiceControlMute,
+              semanticLabel: l10n.voiceControlMute,
+              icon: isMuted
+                  ? PhosphorIconsFill.microphoneSlash
+                  : PhosphorIconsFill.microphone,
+              toggled: isMuted,
+              onPressed: () {
                 onControlPressed(() {
                   unawaited(
-                    ref.read(voiceSessionProvider.notifier).toggleSelfVideo(),
+                    ref.read(voiceSessionProvider.notifier).toggleSelfMute(),
                   );
                 });
-              }
-            : null,
-      ),
-      if (canScreenShare)
-        _VoiceControlCircle(
-          size: buttonSize,
-          color: isScreenSharing
-              ? context.colors.statusOnline
-              : context.colors.backgroundTertiary,
-          tooltip: l10n.voiceControlScreenShare,
-          icon: PhosphorIconsFill.monitor,
-          toggled: isScreenSharing,
-          onPressed: isConnected
-              ? () {
-                  onControlPressed(() {
-                    unawaited(startOrStopScreenShare(context, ref));
-                  });
-                }
-              : null,
-        ),
-      _VoiceControlCircle(
-        size: buttonSize,
-        color: context.colors.statusDanger,
-        tooltip: l10n.voiceControlDisconnect,
-        icon: PhosphorIconsFill.phoneDisconnect,
-        onPressed: () {
-          unawaited(endPhoneVoiceCall(context: context, ref: ref));
-        },
-      ),
-    ];
+              },
+            ),
+            deafenButton,
+            _VoiceControlCircle(
+              size: buttonSize,
+              color: isVideoOn
+                  ? context.colors.statusOnline
+                  : context.colors.backgroundTertiary,
+              tooltip: l10n.voiceControlVideo,
+              icon: PhosphorIconsFill.videoCamera,
+              toggled: isVideoOn,
+              onPressed: isConnected && (isVideoOn || !stageMediaBlocked)
+                  ? () {
+                      onControlPressed(() {
+                        unawaited(
+                          ref
+                              .read(voiceSessionProvider.notifier)
+                              .toggleSelfVideo(),
+                        );
+                      });
+                    }
+                  : null,
+            ),
+            if (canScreenShare)
+              _VoiceControlCircle(
+                size: buttonSize,
+                color: isScreenSharing
+                    ? context.colors.statusOnline
+                    : context.colors.backgroundTertiary,
+                tooltip: l10n.voiceControlScreenShare,
+                icon: PhosphorIconsFill.monitor,
+                toggled: isScreenSharing,
+                onPressed:
+                    isConnected && (isScreenSharing || !stageMediaBlocked)
+                    ? () {
+                        onControlPressed(() {
+                          unawaited(startOrStopScreenShare(context, ref));
+                        });
+                      }
+                    : null,
+              ),
+            disconnectButton,
+          ];
     final Widget controls;
     if (isEmbedded && barInnerWidth != null && expansion != null) {
       const double embeddedHorizontalPadding = 10;
@@ -363,6 +413,70 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       ),
     );
   }
+}
+
+Widget? _stageActionButton(
+  BuildContext context,
+  WidgetRef ref, {
+  required StageListenerAction action,
+  required StageSessionChannel stage,
+  required double size,
+  required void Function(VoidCallback action) onControlPressed,
+}) {
+  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  final StageCommands commands = StageCommands(ref);
+  final String guildId = stage.guildId;
+  final String channelId = stage.channelId;
+  final (
+    Color color,
+    PhosphorIconData icon,
+    String tooltip,
+    Future<bool> Function() run,
+  )?
+  spec = switch (action) {
+    StageListenerAction.none => null,
+    StageListenerAction.raiseHand => (
+      context.colors.backgroundTertiary,
+      PhosphorIconsFill.handPalm,
+      l10n.stageRequestToSpeak,
+      () => commands.requestToSpeak(guildId, channelId),
+    ),
+    StageListenerAction.lowerHand => (
+      context.colors.brandPrimary,
+      PhosphorIconsFill.handPalm,
+      l10n.stageCancelRequest,
+      () => commands.cancelRequestToSpeak(guildId, channelId),
+    ),
+    StageListenerAction.becomeSpeaker => (
+      context.colors.backgroundTertiary,
+      PhosphorIconsFill.microphone,
+      l10n.stageBecomeSpeaker,
+      () => commands.becomeSpeaker(guildId, channelId),
+    ),
+    StageListenerAction.acceptInvite => (
+      context.colors.statusOnline,
+      PhosphorIconsFill.microphone,
+      l10n.stageJoinAsSpeaker,
+      () => commands.acceptSpeakerInvite(guildId, channelId),
+    ),
+  };
+  if (spec == null) {
+    return null;
+  }
+  final (
+    Color color,
+    PhosphorIconData icon,
+    String tooltip,
+    Future<bool> Function() run,
+  ) = spec;
+  return _VoiceControlCircle(
+    size: size,
+    color: color,
+    tooltip: tooltip,
+    icon: icon,
+    toggled: action == StageListenerAction.lowerHand,
+    onPressed: () => onControlPressed(() => unawaited(run())),
+  );
 }
 
 class _VoiceControlCircle extends StatefulWidget {

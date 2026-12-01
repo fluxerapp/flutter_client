@@ -26,6 +26,7 @@ bool isChannelEveryonePrivateForIcon({
   final BigInt deny = everyoneOverwrite.deny;
   switch (type) {
     case ChannelType.guildVoice:
+    case ChannelType.guildStageVoice:
       final BigInt connectMask = BigInt.from(Permission.connect.value);
       return (allow == BigInt.zero) && (deny & connectMask) == connectMask;
     case ChannelType.guildText:

@@ -63,6 +63,8 @@ import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinat
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -277,6 +279,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     channelLastMessageIndex: ref.read(
       channelLastMessageIndexProvider(readAccountUserId(ref)),
     ),
+    stageChannelIndex: ref.read(
+      stageChannelIndexProvider(readAccountUserId(ref)),
+    ),
     mentionFeedWriteBatcher: ref.read(mentionFeedWriteBatcherProvider),
     resolveMentionFilters: () => ref.read(mentionFiltersPreferencesProvider),
     reactionWriteBatcher: ref.read(reactionWriteBatcherProvider),
@@ -402,6 +407,75 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onVoiceSignal: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleVoiceSignal(event);
+    }),
+    onStageChannelsReady: ({required supported, required guilds}) =>
+        ifMounted(() {
+          ref
+              .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+              .handleReady(supported: supported, guilds: guilds);
+          ref
+              .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+              .resend();
+        }),
+    onStageGuildCreate: (guild) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleGuildCreate(guild);
+    }),
+    onStageGuildUpdate: (guild) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleGuildUpdate(guild);
+    }),
+    onStageGuildDelete: (guildId) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleGuildDelete(guildId);
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleGuildDelete(guildId);
+    }),
+    onStageChannelDelete: (channelId) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleChannelDelete(channelId);
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleChannelDelete(channelId);
+    }),
+    onStageInstanceUpsert: (instance) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .upsertInstance(instance);
+    }),
+    onStageInstanceDelete: (instance) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .deleteInstance(id: instance.id, channelId: instance.channelId);
+    }),
+    onStageCounts: (guildId, counts) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .applyPassiveCounts(guildId, counts);
+    }),
+    onStageAudienceListUpdate: (event) => ifMounted(() {
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .apply(event);
+    }),
+    onStageVoiceStatesSync: (guildId, channelId, states) => ifMounted(() {
+      final String? currentUserId = ref.read(currentUserIdProvider);
+      ref
+          .read(voiceStatesMapProvider(readAccountUserId(ref)).notifier)
+          .syncStageChannel(
+            guildId: guildId,
+            channelId: channelId,
+            states: states,
+            currentUserId: currentUserId,
+          );
+    }),
+    onVoiceJoinQueued: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleVoiceJoinQueued(event);
     }),
     onCallCreate: (event) => ifMounted(() {
       ref

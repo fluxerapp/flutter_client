@@ -24,6 +24,7 @@ const int messageFlagIsCrosspost = 1 << 1;
 const int messageFlagSuppressEmbeds = 1 << 2;
 const int messageFlagSourceMessageDeleted = 1 << 3;
 const int messageFlagSuppressNotifications = 1 << 12;
+const int messageFlagStageEndedAutomatically = 1 << 24;
 const int messageFlagHasThread = 1 << 5;
 const int messageFlagFailedToMentionSomeRolesInThread = 1 << 8;
 const int attachmentFlagIsSpoiler = 1 << 3;
@@ -42,6 +43,11 @@ const int messageTypeChannelFollowAdd = 12;
 const int messageTypeThreadCreated = 18;
 const int messageTypeReply = 19;
 const int messageTypeThreadStarterMessage = 21;
+const int messageTypeStageStart = 27;
+const int messageTypeStageEnd = 28;
+const int messageTypeStageSpeaker = 29;
+const int messageTypeStageRaiseHand = 30;
+const int messageTypeStageTopic = 31;
 const int messageTypeClientSystem = 99;
 
 class EmbedAuthor {
@@ -951,7 +957,12 @@ bool isKnownSystemMessageType(int type) {
     messageTypeChannelIconChange ||
     messageTypeChannelPinnedMessage ||
     messageTypeUserJoin ||
-    messageTypeChannelFollowAdd => true,
+    messageTypeChannelFollowAdd ||
+    messageTypeStageStart ||
+    messageTypeStageEnd ||
+    messageTypeStageSpeaker ||
+    messageTypeStageRaiseHand ||
+    messageTypeStageTopic => true,
     _ => false,
   };
 }

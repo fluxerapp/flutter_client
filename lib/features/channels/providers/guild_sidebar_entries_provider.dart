@@ -207,7 +207,7 @@ List<GuildSidebarEntry> flattenGuildSidebarEntries({
       if (!connectedInGroup) {
         final List<String> voiceChannelIds = <String>[
           for (final Channel channel in base)
-            if (channel.type == ChannelType.guildVoice) channel.id,
+            if (channel.type.isVoiceLike) channel.id,
         ];
         if (voiceChannelIds.isNotEmpty) {
           entries.add(
@@ -243,8 +243,7 @@ List<GuildSidebarEntry> flattenGuildSidebarEntries({
               channel: channel,
             ),
           );
-          if (channel.id == connectedChannelId &&
-              channel.type == ChannelType.guildVoice) {
+          if (channel.id == connectedChannelId && channel.type.isVoiceLike) {
             entries.add(
               GuildSidebarEntry(
                 kind: GuildSidebarEntryKind.collapsedVoiceParticipants,
@@ -268,7 +267,7 @@ List<GuildSidebarEntry> flattenGuildSidebarEntries({
         ),
       );
       addThreads(channel, onlySelected: false);
-      if (channel.type == ChannelType.guildVoice) {
+      if (channel.type.isVoiceLike) {
         entries.add(
           GuildSidebarEntry(
             kind: GuildSidebarEntryKind.voiceParticipants,

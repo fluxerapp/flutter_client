@@ -31,8 +31,9 @@ const List<Permission> threadPermissionOrder = <Permission>[
 ];
 
 List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
-  FluxerLocalizations l10n,
-) {
+  FluxerLocalizations l10n, {
+  bool stages = false,
+}) {
   return <GuildPermissionCategorySpec>[
     GuildPermissionCategorySpec(
       title: l10n.permissionCategoryCommunityWide,
@@ -98,6 +99,13 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
         _entry(l10n, Permission.updateRtcRegion),
       ],
     ),
+    if (stages)
+      GuildPermissionCategorySpec(
+        title: l10n.permissionCategoryStage,
+        permissions: <GuildPermissionEntry>[
+          _entry(l10n, Permission.requestToSpeak),
+        ],
+      ),
   ];
 }
 
@@ -148,6 +156,7 @@ String permissionTitle(FluxerLocalizations l10n, Permission permission) {
     Permission.deafenMembers => l10n.permissionDeafenMembers,
     Permission.moveMembers => l10n.permissionMoveMembers,
     Permission.updateRtcRegion => l10n.permissionSetVoiceRegion,
+    Permission.requestToSpeak => l10n.permissionRequestToSpeak,
     Permission.manageThreads => l10n.permissionManageThreads,
     Permission.createPublicThreads => l10n.permissionCreatePublicThreads,
     Permission.createPrivateThreads => l10n.permissionCreatePrivateThreads,
@@ -180,6 +189,7 @@ String? permissionDescription(FluxerLocalizations l10n, Permission permission) {
       l10n.permissionViewChannelMembersDescription,
     Permission.useVad => l10n.permissionUseVoiceActivityDescription,
     Permission.moveMembers => l10n.permissionMoveMembersDescription,
+    Permission.requestToSpeak => l10n.permissionRequestToSpeakDescription,
     Permission.manageThreads => l10n.permissionManageThreadsDescription,
     Permission.createPublicThreads =>
       l10n.permissionCreatePublicThreadsDescription,

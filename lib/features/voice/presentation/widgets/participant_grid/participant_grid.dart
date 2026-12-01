@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as database;
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
@@ -15,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/speaking_ordered_tiles.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/viewer_stream_sync.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/no_speakers.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_layout.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
@@ -119,7 +122,12 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
     final bool missingSelf = !joined.any(
       (VoiceChannelParticipantData p) => p.userId == currentUserId,
     );
-    final String? connectingUserId = inThisCall && missingSelf
+    final bool isStage =
+        guildId != null &&
+        ref
+            .read(stageChannelIndexProvider(readAccountUserId(ref)))
+            .isStage(channelId);
+    final String? connectingUserId = inThisCall && missingSelf && !isStage
         ? currentUserId
         : null;
     return (
@@ -204,13 +212,27 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       localConnectionId: call.localConnectionId,
     );
     if (participants.isEmpty) {
-      return Center(
-        child: Text(
-          FluxerLocalizations.of(context).voiceChannelStatusConnecting,
-          textAlign: TextAlign.center,
-          style: context.textStyles.bodyMedium.copyWith(
-            color: context.colors.textSecondary,
-          ),
+      final bool stageListener =
+          call.isConnected &&
+          widget.guildId != null &&
+          ref
+              .read(stageChannelIndexProvider(readAccountUserId(ref)))
+              .isStage(widget.channelId);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: handheld
+            ? ref.read(voiceCallOverlayProvider.notifier).toggle
+            : null,
+        child: Center(
+          child: stageListener
+              ? const VoiceStageNoSpeakers()
+              : Text(
+                  FluxerLocalizations.of(context).voiceChannelStatusConnecting,
+                  textAlign: TextAlign.center,
+                  style: context.textStyles.bodyMedium.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
         ),
       );
     }

@@ -143,7 +143,7 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
     );
     final bool isLinkChannel = channel?.type == ChannelType.guildLink;
     final bool isCategoryChannel = channel?.type == ChannelType.guildCategory;
-    final bool isVoiceChannel = channel?.type == ChannelType.guildVoice;
+    final bool isVoiceChannel = channel?.type.isVoiceLike ?? false;
     final bool isUnrecognizedChannel = channel?.type == ChannelType.unknown;
     final bool isMobile = isMobileLayout(context);
     final AsyncValue<bool> showGateAsync = ref.watch(

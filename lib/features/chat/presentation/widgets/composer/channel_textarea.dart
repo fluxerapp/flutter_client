@@ -537,7 +537,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       chatViewModelProvider.select((ChatViewState state) => state.channelId),
     );
     final String? routeChannelId = ref.read(activeChannelIdProvider);
-    if (resolveGuildChannel(ref, vmChannelId)?.type == ChannelType.guildVoice) {
+    if (resolveGuildChannel(ref, vmChannelId)?.type.isVoiceLike ?? false) {
       return vmChannelId;
     }
     if (routeChannelId != null &&

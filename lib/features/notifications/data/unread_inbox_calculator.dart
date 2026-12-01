@@ -7,7 +7,7 @@ import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart'
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show
         isGuildCategoryChannelType,
-        isGuildVoiceChannelType,
+        isGuildVoiceLikeChannelType,
         isThreadChannelType,
         isThreadOnlyChannelType;
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart'
@@ -150,7 +150,7 @@ class UnreadInboxCalculator {
       final String guildId = channel.guildId;
       final ReadState? readState = readStateMap[channel.id];
       final int mentions = readState?.mentionCount ?? 0;
-      final bool isVoice = isGuildVoiceChannelType(channel.type);
+      final bool isVoice = isGuildVoiceLikeChannelType(channel.type);
       final bool isThread = isThreadChannelType(channel.type);
       final unreadSettings = resolveUnreadSettings(
         channel: channel,

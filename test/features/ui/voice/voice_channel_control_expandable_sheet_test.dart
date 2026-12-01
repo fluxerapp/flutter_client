@@ -188,6 +188,52 @@ void main() {
   });
 
   group('VoiceCallMobilePageLayout', () {
+    testWidgets('expanded controls paint over the top banner', (tester) async {
+      await tester.binding.setSurfaceSize(_kMobileViewport);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      int bannerTaps = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: _voiceTestOverrides(),
+          child: MaterialApp(
+            locale: kTestLocale,
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: Scaffold(
+              body: VoiceCallMobilePageLayout(
+                channelId: 'voice-1',
+                topBanner: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => bannerTaps++,
+                  child: const SizedBox(key: Key('banner'), height: 400),
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(kVoiceControlSheetDragHandleKey),
+        const Offset(0, -600),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      final Rect overlap = tester
+          .getRect(find.byKey(const Key('banner')))
+          .intersect(tester.getRect(find.byKey(kVoiceControlMorphingBarKey)));
+      expect(overlap.isEmpty, isFalse);
+      await tester.tapAt(overlap.center);
+      await tester.pumpAndSettle();
+      expect(bannerTaps, 0);
+    });
+
     testWidgets(
       'keeps the call stage full height when the overlay shows, expands, or hides',
       (tester) async {

@@ -261,7 +261,7 @@ class _ChannelHeaderLeftSectionState
       final Map<String, VoiceState> voiceStates = ref.watch(
         voiceStatesMapProvider(readAccountUserId(ref)),
       );
-      final bool isVoiceChannel = channel.type == ChannelType.guildVoice;
+      final bool isVoiceChannel = channel.type.isVoiceLike;
       final Guild? guild = ref
           .watch(guildListViewModelProvider)
           .guilds

@@ -167,7 +167,7 @@ Future<void> openGuildChannelContent({
     return;
   }
 
-  final bool isVoiceChannel = channel.type == ChannelType.guildVoice;
+  final bool isVoiceChannel = channel.type.isVoiceLike;
   final bool isInCurrentVoiceChannel =
       isVoiceChannel &&
       _isInVoiceChannel(ref, guildId: guildId, channelId: channel.id);
@@ -362,7 +362,7 @@ void _openGuildChannelRoute({
   required String chatPath,
   String? targetMessageId,
 }) {
-  if (channel.type != ChannelType.guildVoice) {
+  if (!channel.type.isVoiceLike) {
     ref
         .read(recentChannelVisitsProvider.notifier)
         .recordVisit(

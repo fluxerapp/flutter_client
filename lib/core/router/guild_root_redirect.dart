@@ -139,7 +139,7 @@ Future<bool> isGuildTextChannelRouteTarget(
     return false;
   }
   final int type = channel.type;
-  return !isGuildVoiceChannelType(type) &&
+  return !isGuildVoiceLikeChannelType(type) &&
       !isGuildCategoryChannelType(type) &&
       !isGuildLinkChannelType(type);
 }
@@ -293,7 +293,7 @@ Future<void> persistGuildLastChannelIfText(
   if (channel == null || channel.guildId != guildId) {
     return;
   }
-  if (isGuildVoiceChannelType(channel.type)) {
+  if (isGuildVoiceLikeChannelType(channel.type)) {
     return;
   }
   await db.guildLastChannelDao.setLastChannel(guildId, channelId);

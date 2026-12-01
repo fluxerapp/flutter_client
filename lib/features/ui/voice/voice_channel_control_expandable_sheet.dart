@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/voice_call_system_ui_sync.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_bar.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_panel_settings.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
@@ -32,11 +33,13 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
   const VoiceCallMobilePageLayout({
     required this.channelId,
     required this.child,
+    this.topBanner,
     super.key,
   });
 
   final String? channelId;
   final Widget child;
+  final Widget? topBanner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -148,6 +151,13 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (topBanner != null)
+                  Positioned(
+                    top: context.layout.headerHeight + context.layout.s4,
+                    left: 0,
+                    right: 0,
+                    child: topBanner!,
+                  ),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -514,6 +524,7 @@ class _VoiceChannelControlExpandableSheetState
     final double maxBarWidth = widget.parentWidth - 16;
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: _canScreenShare,
+      stageAction: ref.watch(stageSessionListenerActionProvider),
     );
     final double collapsedWidth = voiceChannelControlMorphingCollapsedWidth(
       buttonCount: buttonCount,

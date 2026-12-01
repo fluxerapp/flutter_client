@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
@@ -101,6 +103,12 @@ class _VoiceChannelJoinSheetContent extends ConsumerWidget {
       voiceChannelTextChatSupportedProvider(channelId),
     );
     final bool showChatButton = textChatSupportedAsync.value ?? false;
+    final String connectLabel =
+        ref
+            .read(stageChannelIndexProvider(readAccountUserId(ref)))
+            .isStage(channelId)
+        ? l10n.stageJoinConnect
+        : l10n.voiceChannelJoinConnect;
     final bool canJoinVoice =
         ref.watch(voiceJoinEligibilityProvider(channelId)).value?.canJoin ??
         true;
@@ -122,7 +130,7 @@ class _VoiceChannelJoinSheetContent extends ConsumerWidget {
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           child: canJoinVoice
               ? FluxerButton.primary(
-                  label: l10n.voiceChannelJoinConnect,
+                  label: connectLabel,
                   onPressed: () {
                     Navigator.of(context).pop(
                       VoiceChannelJoinConnectResult(
@@ -134,9 +142,7 @@ class _VoiceChannelJoinSheetContent extends ConsumerWidget {
                 )
               : Tooltip(
                   message: l10n.voiceChannelNoConnectPermission,
-                  child: FluxerButton.primary(
-                    label: l10n.voiceChannelJoinConnect,
-                  ),
+                  child: FluxerButton.primary(label: connectLabel),
                 ),
         ),
         Padding(

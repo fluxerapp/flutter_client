@@ -147,7 +147,8 @@ String _matureBody(
     return l10n.matureCategoryBody;
   }
   return switch (channelType) {
-    ChannelType.guildVoice => l10n.matureVoiceChannelBody,
+    ChannelType.guildVoice ||
+    ChannelType.guildStageVoice => l10n.matureVoiceChannelBody,
     ChannelType.guildLink => l10n.matureLinkChannelBody,
     _ => l10n.matureChannelBody,
   };

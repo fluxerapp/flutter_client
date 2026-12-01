@@ -37,7 +37,17 @@ const String kVoiceSessionErrorConnectionLimit = 'VOICE_ERR_CONNECTION_LIMIT';
 const String kVoiceSessionErrorChannelUnavailable =
     'VOICE_ERR_CHANNEL_UNAVAILABLE';
 
+const String kVoiceSessionErrorStageFull = 'VOICE_ERR_STAGE_FULL';
+
+const String kVoiceSessionErrorStageClientUnsupported =
+    'VOICE_ERR_STAGE_CLIENT_UNSUPPORTED';
+
+const String kVoiceSessionErrorStageUnavailable = 'VOICE_ERR_STAGE_UNAVAILABLE';
+
 const Map<String, String> kVoiceGatewayJoinErrors = <String, String>{
+  'STAGE_FULL': kVoiceSessionErrorStageFull,
+  'STAGE_CLIENT_UNSUPPORTED': kVoiceSessionErrorStageClientUnsupported,
+  'STAGE_CHANNELS_UNAVAILABLE': kVoiceSessionErrorStageUnavailable,
   'VOICE_E2EE_REQUIRED': kVoiceSessionErrorE2eeRequired,
   'VOICE_P2P_CONSENT_REQUIRED': kVoiceSessionErrorP2pConsentRequired,
   'VOICE_P2P_UNAVAILABLE': kVoiceSessionErrorP2pUnavailable,
@@ -113,6 +123,12 @@ String resolveVoiceSessionErrorMessage(
       return l10n.voiceJoinConnectionLimit;
     case kVoiceSessionErrorChannelUnavailable:
       return l10n.voiceJoinChannelUnavailable;
+    case kVoiceSessionErrorStageFull:
+      return l10n.stageJoinFull;
+    case kVoiceSessionErrorStageClientUnsupported:
+      return l10n.stageJoinClientUnsupported;
+    case kVoiceSessionErrorStageUnavailable:
+      return l10n.stageUnavailable;
     default:
       return message;
   }

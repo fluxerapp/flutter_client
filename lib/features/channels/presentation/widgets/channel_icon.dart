@@ -41,7 +41,7 @@ ChannelIconAccessOverlay resolveChannelIconAccessOverlay({
   if (channel.nsfw) {
     return ChannelIconAccessOverlay.nsfw;
   }
-  final bool isVoiceLike = channel.type == ChannelType.guildVoice;
+  final bool isVoiceLike = channel.type.isVoiceLike;
   final int? connectBits = canConnectPermissionBits ?? effectivePermissionBits;
   if (isVoiceLike &&
       connectBits != null &&
@@ -88,6 +88,11 @@ String? _svgAssetForChannelVisual({
       ChannelIconAccessOverlay.lock => _kAssetVoiceLocked,
       ChannelIconAccessOverlay.none => _kAssetVoice,
     };
+  }
+  if (type == ChannelType.guildStageVoice) {
+    return overlay == ChannelIconAccessOverlay.noConnect
+        ? _kAssetVoiceNoConnect
+        : null;
   }
   if (type == ChannelType.guildAnnouncement) {
     return switch (overlay) {
@@ -167,6 +172,8 @@ class ChannelIcon extends StatelessWidget {
         return PhosphorIconsBold.megaphone;
       case ChannelType.guildVoice:
         return PhosphorIconsFill.speakerHigh;
+      case ChannelType.guildStageVoice:
+        return PhosphorIconsFill.microphoneStage;
       case ChannelType.guildCategory:
         return PhosphorIconsFill.folder;
       case ChannelType.guildLink:

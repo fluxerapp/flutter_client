@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/strea
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -47,6 +48,11 @@ class VoiceDesktopControlBar extends ConsumerWidget {
         .watch(screenShareCapabilityProvider)
         .maybeWhen(data: (bool value) => value, orElse: () => false);
     final VoiceSession session = ref.read(voiceSessionProvider.notifier);
+    final bool stageMediaBlocked = ref.watch(stageSessionMediaBlockedProvider);
+    final bool canToggleVideo =
+        isConnected && (isVideoOn || !stageMediaBlocked);
+    final bool canToggleShare =
+        isConnected && (isScreenSharing || !stageMediaBlocked);
 
     void openSettings() => unawaited(openVoiceVideoSettings(context, ref));
 
@@ -152,7 +158,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
               tone: isVideoOn ? VoiceHudTone.success : VoiceHudTone.neutral,
               tooltip: l10n.voiceControlVideo,
               toggled: isVideoOn,
-              onPressed: isConnected
+              onPressed: canToggleVideo
                   ? (_) => unawaited(session.toggleSelfVideo())
                   : null,
               onSecondaryPressed: isConnected ? openCameraMenu : null,
@@ -170,7 +176,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
                     : l10n.voiceControlStartScreenShare,
                 semanticLabel: l10n.voiceControlScreenShare,
                 toggled: isScreenSharing,
-                onPressed: isConnected ? (_) => toggleScreenShare() : null,
+                onPressed: canToggleShare ? (_) => toggleScreenShare() : null,
                 onSecondaryPressed: isConnected ? openScreenShareMenu : null,
                 settingsTooltip: l10n.voiceControlScreenShareSettings,
                 onSettingsPressed: isConnected ? openScreenShareMenu : null,

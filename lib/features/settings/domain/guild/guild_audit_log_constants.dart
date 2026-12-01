@@ -68,6 +68,12 @@ class GuildAuditLogConstants {
         l10n.auditLogActionMessageBulkDelete,
       AuditLogActionType.messagePin => l10n.auditLogActionMessagePin,
       AuditLogActionType.messageUnpin => l10n.auditLogActionMessageUnpin,
+      AuditLogActionType.stageInstanceCreate =>
+        l10n.auditLogActionStageInstanceCreate,
+      AuditLogActionType.stageInstanceUpdate =>
+        l10n.auditLogActionStageInstanceUpdate,
+      AuditLogActionType.stageInstanceDelete =>
+        l10n.auditLogActionStageInstanceDelete,
       AuditLogActionType.threadCreate => l10n.auditLogActionThreadCreate,
       AuditLogActionType.threadUpdate => l10n.auditLogActionThreadUpdate,
       AuditLogActionType.threadDelete => l10n.auditLogActionThreadDelete,
@@ -97,6 +103,9 @@ class GuildAuditLogConstants {
       AuditLogActionType.messageUnpin ||
       AuditLogActionType.threadCreate ||
       AuditLogActionType.threadUpdate ||
+      AuditLogActionType.stageInstanceCreate ||
+      AuditLogActionType.stageInstanceUpdate ||
+      AuditLogActionType.stageInstanceDelete ||
       AuditLogActionType.threadDelete => AuditLogTargetType.channel,
       AuditLogActionType.memberKick ||
       AuditLogActionType.memberPrune ||
@@ -137,6 +146,7 @@ class GuildAuditLogConstants {
       AuditLogActionType.stickerCreate ||
       AuditLogActionType.botAdd ||
       AuditLogActionType.threadCreate ||
+      AuditLogActionType.stageInstanceCreate ||
       AuditLogActionType.memberBanRemove => AuditLogActionKind.create,
       AuditLogActionType.channelDelete ||
       AuditLogActionType.channelOverwriteDelete ||
@@ -149,6 +159,7 @@ class GuildAuditLogConstants {
       AuditLogActionType.memberBanAdd ||
       AuditLogActionType.messageDelete ||
       AuditLogActionType.threadDelete ||
+      AuditLogActionType.stageInstanceDelete ||
       AuditLogActionType.messageBulkDelete => AuditLogActionKind.delete,
       AuditLogActionType.guildUpdate ||
       AuditLogActionType.channelUpdate ||
@@ -164,6 +175,7 @@ class GuildAuditLogConstants {
       AuditLogActionType.stickerUpdate ||
       AuditLogActionType.messagePin ||
       AuditLogActionType.threadUpdate ||
+      AuditLogActionType.stageInstanceUpdate ||
       AuditLogActionType.messageUnpin => AuditLogActionKind.update,
       AuditLogActionType.memberPrune ||
       AuditLogActionType.$unknown => AuditLogActionKind.other,

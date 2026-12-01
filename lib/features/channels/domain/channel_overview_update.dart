@@ -1,5 +1,6 @@
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
+import 'package:fluxer_app/features/voice/domain/stage_limits.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 const int kMaxChannelTopicLength = 1024;
@@ -231,13 +232,13 @@ ChannelUpdateRequestBodyVariant1 buildChannelOverviewUpdate({
       : null;
   final int? bitrate =
       canManageChannel &&
-          channel.type == ChannelType.guildVoice &&
+          channel.type.isVoiceLike &&
           current.bitrateKbps != original.bitrateKbps
-      ? current.bitrateKbps * 1000
+      ? _bitrateForPatch(channel.type, current.bitrateKbps)
       : null;
   final int? userLimit =
       canManageChannel &&
-          channel.type == ChannelType.guildVoice &&
+          channel.type.isVoiceLike &&
           current.userLimit != original.userLimit
       ? current.userLimit
       : null;
@@ -249,7 +250,7 @@ ChannelUpdateRequestBodyVariant1 buildChannelOverviewUpdate({
       : null;
   final String? rtcRegion =
       canUpdateRtcRegion &&
-          channel.type == ChannelType.guildVoice &&
+          channel.type.isVoiceLike &&
           current.rtcRegion != original.rtcRegion
       ? current.rtcRegion
       : null;
@@ -271,6 +272,7 @@ ChannelUpdateRequestBodyVariant1 buildChannelOverviewUpdate({
     ChannelType.guildText ||
     ChannelType.guildAnnouncement ||
     ChannelType.guildVoice ||
+    ChannelType.guildStageVoice ||
     ChannelType.guildCategory ||
     ChannelType.guildLink => ChannelUpdateRequestBodyVariant1(
       topic: topic,
@@ -291,6 +293,17 @@ ChannelUpdateRequestBodyVariant1 buildChannelOverviewUpdate({
       'Channel overview updates are not supported for ${channel.type}',
     ),
   };
+}
+
+int _bitrateForPatch(ChannelType type, int kbps) {
+  if (!type.isStage) {
+    return kbps * 1000;
+  }
+  return kbps.clamp(
+        StageLimits.minBitrate ~/ 1000,
+        StageLimits.maxBitrate ~/ 1000,
+      ) *
+      1000;
 }
 
 Set<String> overviewUpdateIncludeNullFields({

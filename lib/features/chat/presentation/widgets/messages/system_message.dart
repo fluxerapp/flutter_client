@@ -398,6 +398,16 @@ class SystemMessage extends ConsumerWidget {
         return (PhosphorIconsFill.pushPin, mutedColor, false);
       case messageTypeThreadCreated:
         return (PhosphorIconsBold.chatsCircle, mutedColor, false);
+      case messageTypeStageStart:
+        return (PhosphorIconsFill.broadcast, mutedColor, false);
+      case messageTypeStageEnd:
+        return (PhosphorIconsFill.stopCircle, mutedColor, false);
+      case messageTypeStageSpeaker:
+        return (PhosphorIconsFill.microphone, mutedColor, false);
+      case messageTypeStageRaiseHand:
+        return (PhosphorIconsFill.handPalm, mutedColor, false);
+      case messageTypeStageTopic:
+        return (PhosphorIconsFill.pencilSimple, mutedColor, false);
       case messageTypeRecipientAdd:
         return (
           PhosphorIconsBold.userPlus,
@@ -433,7 +443,7 @@ class SystemMessage extends ConsumerWidget {
         }
         return (PhosphorIconsFill.phone, _kSystemMessageOnlineIconColor, false);
       case messageTypeChannelNameChange:
-        return (PhosphorIconsBold.pencilSimple, mutedColor, false);
+        return (PhosphorIconsFill.pencilSimple, mutedColor, false);
       case messageTypeChannelIconChange:
         return (PhosphorIconsBold.imageSquare, mutedColor, false);
       default:

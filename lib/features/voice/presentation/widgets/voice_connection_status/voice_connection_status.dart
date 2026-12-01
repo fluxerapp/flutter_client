@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -16,6 +18,7 @@ import 'package:fluxer_app/features/ui/popout/fluxer_popout.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/panel_prompt.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_audio_processing_modal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_avatar_stack.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_details_popout.dart';
@@ -424,6 +427,14 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
               ],
             ),
           ],
+          if (voice.isConnected && _isGuildVoice && channelId != null)
+            if (ref
+                .read(stageChannelIndexProvider(readAccountUserId(ref)))
+                .isStage(channelId))
+              VoiceStagePanelPrompt(
+                guildId: voice.guildId!,
+                channelId: channelId,
+              ),
           if (showAvatars) ...<Widget>[
             SizedBox(height: layout.s2),
             VoiceConnectionAvatarStack(
