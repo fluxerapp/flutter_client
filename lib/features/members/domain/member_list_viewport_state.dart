@@ -39,6 +39,22 @@ class MemberListViewportRow {
   final MemberListMember? listMember;
 }
 
+@immutable
+class MemberListMotion {
+  const MemberListMotion({
+    this.seq = 0,
+    this.animate = false,
+    this.anchor = false,
+  });
+
+  final int seq;
+  final bool animate;
+  final bool anchor;
+
+  MemberListMotion next({required bool animate, required bool anchor}) =>
+      MemberListMotion(seq: seq + 1, animate: animate, anchor: anchor);
+}
+
 class MemberListViewportListState {
   const MemberListViewportListState({
     this.groups = const <MemberListGroup>[],
@@ -48,6 +64,7 @@ class MemberListViewportListState {
     this.onlineCount = 0,
     this.totalRows = 0,
     this.hasReceivedInitialPayload = false,
+    this.motion = const MemberListMotion(),
   });
 
   final List<MemberListGroup> groups;
@@ -57,6 +74,7 @@ class MemberListViewportListState {
   final int onlineCount;
   final int totalRows;
   final bool hasReceivedInitialPayload;
+  final MemberListMotion motion;
 
   MemberListViewportListState copyWith({
     List<MemberListGroup>? groups,
@@ -66,6 +84,7 @@ class MemberListViewportListState {
     int? onlineCount,
     int? totalRows,
     bool? hasReceivedInitialPayload,
+    MemberListMotion? motion,
   }) {
     return MemberListViewportListState(
       groups: groups ?? this.groups,
@@ -76,6 +95,7 @@ class MemberListViewportListState {
       totalRows: totalRows ?? this.totalRows,
       hasReceivedInitialPayload:
           hasReceivedInitialPayload ?? this.hasReceivedInitialPayload,
+      motion: motion ?? this.motion,
     );
   }
 }
