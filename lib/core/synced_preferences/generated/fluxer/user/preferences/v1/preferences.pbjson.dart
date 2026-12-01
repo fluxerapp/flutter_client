@@ -1065,6 +1065,8 @@ const NagbarDismissals$json = {
       '10': 'legacyPriceOptIn'
     },
     {'1': 'android_app', '3': 20, '4': 1, '5': 8, '10': 'androidApp'},
+    {'1': 'ios_app', '3': 21, '4': 1, '5': 8, '10': 'iosApp'},
+    {'1': 'mobile_app', '3': 22, '4': 1, '5': 8, '10': 'mobileApp'},
   ],
   '3': [
     NagbarDismissals_PendingBulkDeletionEntry$json,
@@ -1150,14 +1152,15 @@ final $typed_data.Uint8List nagbarDismissalsDescriptor = $convert.base64Decode(
     'ZlcmVuY2VzLnYxLk5hZ2JhckRpc21pc3NhbHMuUHJpY2VBbm5vdW5jZW1lbnRFbnRyeVIRcHJp'
     'Y2VBbm5vdW5jZW1lbnQScQoTbGVnYWN5X3ByaWNlX29wdF9pbhgTIAMoCzJCLmZsdXhlci51c2'
     'VyLnByZWZlcmVuY2VzLnYxLk5hZ2JhckRpc21pc3NhbHMuTGVnYWN5UHJpY2VPcHRJbkVudHJ5'
-    'UhBsZWdhY3lQcmljZU9wdEluEh8KC2FuZHJvaWRfYXBwGBQgASgIUgphbmRyb2lkQXBwGkYKGF'
-    'BlbmRpbmdCdWxrRGVsZXRpb25FbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEo'
-    'CFIFdmFsdWU6AjgBGkIKFEludml0ZXNEaXNhYmxlZEVudHJ5EhAKA2tleRgBIAEoCVIDa2V5Eh'
-    'QKBXZhbHVlGAIgASgIUgV2YWx1ZToCOAEaRgoYR3VpbGRNZmFSZXF1aXJlbWVudEVudHJ5EhAK'
-    'A2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgIUgV2YWx1ZToCOAEaRAoWUHJpY2VBbm5vdW'
-    '5jZW1lbnRFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoCFIFdmFsdWU6AjgB'
-    'GkMKFUxlZ2FjeVByaWNlT3B0SW5FbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIA'
-    'EoCFIFdmFsdWU6AjgBSgQIDhAP');
+    'UhBsZWdhY3lQcmljZU9wdEluEh8KC2FuZHJvaWRfYXBwGBQgASgIUgphbmRyb2lkQXBwEhcKB2'
+    'lvc19hcHAYFSABKAhSBmlvc0FwcBIdCgptb2JpbGVfYXBwGBYgASgIUgltb2JpbGVBcHAaRgoY'
+    'UGVuZGluZ0J1bGtEZWxldGlvbkVudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgAS'
+    'gIUgV2YWx1ZToCOAEaQgoUSW52aXRlc0Rpc2FibGVkRW50cnkSEAoDa2V5GAEgASgJUgNrZXkS'
+    'FAoFdmFsdWUYAiABKAhSBXZhbHVlOgI4ARpGChhHdWlsZE1mYVJlcXVpcmVtZW50RW50cnkSEA'
+    'oDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAhSBXZhbHVlOgI4ARpEChZQcmljZUFubm91'
+    'bmNlbWVudEVudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgIUgV2YWx1ZToCOA'
+    'EaQwoVTGVnYWN5UHJpY2VPcHRJbkVudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIg'
+    'ASgIUgV2YWx1ZToCOAFKBAgOEA8=');
 
 @$core.Deprecated('Use dismissedUpsellsDescriptor instead')
 const DismissedUpsells$json = {
