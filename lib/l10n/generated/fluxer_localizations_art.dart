@@ -9,7 +9,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   FluxerLocalizationsArt([String locale = 'art']) : super(locale);
 
   @override
-  String get chatJumpToPresent => 'Jump to present';
+  String get chatJumpToPresent => 'o lukin e tenpo lon';
 
   @override
   String get chatViewingOlderMessages => 'You\'re viewing older messages';
@@ -3848,12 +3848,12 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String typingIndicatorOne(String name) {
-    return '$name is typing...';
+    return '$name li sitelen...';
   }
 
   @override
   String typingIndicatorTwo(String name1, String name2) {
-    return '$name1 and $name2 are typing...';
+    return '$name1 en $name2 li sitelen...';
   }
 
   @override
@@ -3862,7 +3862,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   }
 
   @override
-  String get typingIndicatorMultiple => 'Several people are typing...';
+  String get typingIndicatorMultiple => 'jan mute li sitelen...';
 
   @override
   String get typingIndicatorHandful =>
