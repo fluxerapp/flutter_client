@@ -13,6 +13,7 @@ class VoiceDesktopStage extends ConsumerWidget {
     required this.child,
     this.header,
     this.banner,
+    this.bannerOnTop = false,
     this.cornerControls = const <Widget>[],
     super.key,
   });
@@ -20,6 +21,7 @@ class VoiceDesktopStage extends ConsumerWidget {
   final Widget child;
   final Widget? header;
   final Widget? banner;
+  final bool bannerOnTop;
   final List<Widget> cornerControls;
 
   @override
@@ -28,7 +30,7 @@ class VoiceDesktopStage extends ConsumerWidget {
       voiceCallOverlayProvider.notifier,
     );
     final Widget? banner = this.banner;
-    final bool pinnedTop = banner != null;
+    final bool pinnedTop = banner != null && bannerOnTop;
     final double headerHeight = header == null || pinnedTop
         ? 0
         : context.layout.headerHeight;
@@ -45,8 +47,9 @@ class VoiceDesktopStage extends ConsumerWidget {
             overlay.notePointerActivity(kind: event.kind),
         child: ColoredBox(
           color: kVoiceHudSurface,
-          child: _withPinnedTop(
+          child: _withBanner(
             banner: banner,
+            pinnedTop: pinnedTop,
             child: LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
                 final ({double end, double bottom}) corner = _cornerInsets(
@@ -95,17 +98,19 @@ class VoiceDesktopStage extends ConsumerWidget {
     );
   }
 
-  Widget _withPinnedTop({required Widget? banner, required Widget child}) {
+  Widget _withBanner({
+    required Widget? banner,
+    required bool pinnedTop,
+    required Widget child,
+  }) {
     if (banner == null) {
       return child;
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ?header,
-        banner,
-        Expanded(child: child),
-      ],
+      children: pinnedTop
+          ? <Widget>[?header, banner, Expanded(child: child)]
+          : <Widget>[Expanded(child: child), banner],
     );
   }
 

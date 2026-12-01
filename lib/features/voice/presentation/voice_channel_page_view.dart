@@ -291,6 +291,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
       banner: stageChannel == null
           ? null
           : VoiceStageBar(channel: stageChannel),
+      bannerOnTop: fullScreen,
       cornerControls: <Widget>[
         if (focusedStreamKey != null)
           VoiceFocusedStreamVolumeControl(
