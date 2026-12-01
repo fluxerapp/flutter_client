@@ -72,7 +72,7 @@
     "@logIn": {
         "description": "Primary login submit action."
     },
-    "logInWithPasskey": "Parolana ile giriş yap",
+    "logInWithPasskey": "Geçiş anahtarı (passkey) ile giriş yap",
     "@logInWithPasskey": {
         "description": "Secondary login using a passkey."
     },
@@ -677,23 +677,23 @@
     "@registerHaveAccount": {
         "description": "Text before the login link on the register screen."
     },
-    "passkeyNoCredentials": "Bu uygulama için kayıtlı parola anahtarı bulunamadı. Bunun yerine e-posta ve şifre ile giriş yapın.",
+    "passkeyNoCredentials": "Bu uygulama için kayıtlı geçiş anahtarı bulunamadı. Bunun yerine e-posta ve şifre ile giriş yapın.",
     "@passkeyNoCredentials": {
         "description": "Error when user has no passkeys registered and tries passkey login."
     },
-    "passkeyDeviceNotSupported": "Parola anahtarları bu cihazda desteklenmiyor.",
+    "passkeyDeviceNotSupported": "Geçiş anahtarları bu cihazda desteklenmiyor.",
     "@passkeyDeviceNotSupported": {
         "description": "Error when device does not support passkeys."
     },
-    "passkeyDomainNotAssociated": "Bu uygulama için parola anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yapın.",
+    "passkeyDomainNotAssociated": "Bu uygulama için geçiş anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yapın.",
     "@passkeyDomainNotAssociated": {
         "description": "Error when passkey domain association is missing."
     },
-    "passkeyTimeout": "Parola anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar deneyin.",
+    "passkeyTimeout": "Geçiş anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar deneyin.",
     "@passkeyTimeout": {
         "description": "Error when passkey authentication times out."
     },
-    "passkeyFailed": "Parola anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
+    "passkeyFailed": "Geçiş anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
     "@passkeyFailed": {
         "description": "Generic fallback error for passkey authentication."
     },
@@ -778,7 +778,7 @@
     "@inviteAcceptInvitesPaused": {
         "description": "Disabled action label when community invites are paused."
     },
-    "inviteAcceptNotFoundTitle": "Davetiye Geçersiz",
+    "inviteAcceptNotFoundTitle": "Davetiye bulunamadı",
     "@inviteAcceptNotFoundTitle": {
         "description": "Title when an invite link is expired or invalid."
     },
@@ -2022,7 +2022,7 @@
     "@securitySectionTitle": {
         "description": "Top-level Security section heading in Security & Login settings."
     },
-    "securitySectionDescription": "Hesabını iki faktörlü kimlik doğrulama ve parolalarla koru",
+    "securitySectionDescription": "Hesabını iki faktörlü kimlik doğrulama ve geçiş anahtarlarıyla koru",
     "@securitySectionDescription": {
         "description": "Description for Security section heading."
     },
@@ -2289,7 +2289,7 @@
     "@securityPasskeysSectionTitle": {
         "description": "Title for passkeys section."
     },
-    "securityPasskeysSectionDescription": "Parolasız oturum açma ve iki faktörlü kimlik doğrulama için parola anahtarlarını kullanın",
+    "securityPasskeysSectionDescription": "Parolasız oturum açma ve iki faktörlü kimlik doğrulama için geçiş anahtarlarını kullanın",
     "@securityPasskeysSectionDescription": {
         "description": "Description for passkeys section."
     },
@@ -2297,7 +2297,7 @@
     "@securityPasskeysRegistered": {
         "description": "Label for registered passkeys row."
     },
-    "securityPasskeysNone": "Hiçbir parola anahtarı kayıtlı değil",
+    "securityPasskeysNone": "Hiçbir geçiş anahtarı kayıtlı değil",
     "@securityPasskeysNone": {
         "description": "Shown when no passkeys are registered."
     },
@@ -2340,7 +2340,7 @@
     "@securityPasskeysDeleteTitle": {
         "description": "Title for passkey delete confirmation."
     },
-    "securityPasskeysDeleteDescription": "Parola anahtarı \"{name}\"yi silmek istediğinizden emin misiniz?",
+    "securityPasskeysDeleteDescription": "\"{name}\" adlı geçiş anahtarını silmek istediğinden emin misin?",
     "@securityPasskeysDeleteDescription": {
         "description": "Description for passkey delete confirmation.",
         "placeholders": {
@@ -2369,7 +2369,7 @@
     "@securityClaimDescription": {
         "description": "Description prompting user to claim account."
     },
-    "securityVerifyEmailRequired": "İki faktörlü kimlik doğrulamayı veya parolaları ayarlamadan önce e-posta adresinizi doğrulamanız gerekir.",
+    "securityVerifyEmailRequired": "İki faktörlü kimlik doğrulamayı veya geçiş anahtarı ayarlamadan önce e-posta adresinizi doğrulamanız gerekir.",
     "@securityVerifyEmailRequired": {
         "description": "Warning when email is not verified."
     },
@@ -4284,11 +4284,11 @@
     "@lookAndFeelHideKeyboardHintsDescription": {
         "description": "Toggle description for the hide-keyboard-hints switch."
     },
-    "lookAndFeelGuildSidebarTitle": "Sunucu kenar çubuğu",
+    "lookAndFeelGuildSidebarTitle": "Topluluk listesi",
     "@lookAndFeelGuildSidebarTitle": {
         "description": "Subsection title under Interface — guild sidebar config."
     },
-    "lookAndFeelGuildSidebarDescription": "Doğrudan mesajların sunucu kenar çubuğunda nasıl görüntüleneceğini yapılandırın.",
+    "lookAndFeelGuildSidebarDescription": "Doğrudan mesajların topluluk kenar çubuğunda nasıl görüntüleneceğini yapılandırın.",
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
@@ -4305,7 +4305,7 @@
     "@lookAndFeelCollapseDMsLabel": {
         "description": "Toggle label — collapse unread DMs into the Fluxer button folder."
     },
-    "lookAndFeelCollapseDMsDescription": "Etkinleştirildiğinde, sunucu kenar çubuğundaki okunmamış DM'ler {productName} düğmesindeki bir klasöre daraltılır. Klasörü genişletmek veya daraltmak için DM'ler sayfasındayken {productName} düğmesine tıklayın.",
+    "lookAndFeelCollapseDMsDescription": "Etkinleştirildiğinde, topluluk listesindeki okunmamış DM'ler {productName} düğmesindeki bir klasöre daraltılır. Klasörü genişletmek veya daraltmak için DM'ler sayfasındayken {productName} düğmesine tıkla.",
     "@lookAndFeelCollapseDMsDescription": {
         "description": "Toggle description for the DM folder collapse behavior.",
         "placeholders": {
@@ -4611,7 +4611,7 @@
     "@messagesMediaSpoilersIfModeratorName": {
         "description": "Spoiler reveal option — auto-show in channels with Manage Messages."
     },
-    "messagesMediaSpoilersIfModeratorDescription": "\"Mesajları Yönet\" izniniz olan kanallarda gizli içeriği her zaman göster",
+    "messagesMediaSpoilersIfModeratorDescription": "\"Mesajları Yönet\" iznin olan kanallarda gizli içeriği her zaman göster",
     "@messagesMediaSpoilersIfModeratorDescription": {
         "description": "Spoiler reveal option description for moderator-only auto-show."
     },
@@ -5253,7 +5253,7 @@
     "@privacyDashboardCommunicationSection": {
         "description": "Section title for communication privacy settings in the privacy dashboard."
     },
-    "chatMessageDeleteFailed": "Mesaj silme başarısız",
+    "chatMessageDeleteFailed": "Başarısız mesajı sil",
     "@chatMessageDeleteFailed": {
         "description": "Action label for deleting a failed outgoing chat message."
     },
@@ -5966,7 +5966,7 @@
     "@purgePersonalNotesFailed": {
         "description": "Toast or error title when the purge personal notes API call fails."
     },
-    "userSettingsGroupYourAccount": "Hesabınız",
+    "userSettingsGroupYourAccount": "Hesabın",
     "@userSettingsGroupYourAccount": {
         "description": "Section heading for account-related items in user settings navigation."
     },
@@ -6534,7 +6534,7 @@
     "@guildNavbarChannelType": {
         "description": "Section label for channel type selection in create channel modal."
     },
-    "guildNavbarTextChannel": "Metin kanalı",
+    "guildNavbarTextChannel": "Metin",
     "@guildNavbarTextChannel": {
         "description": "Label for the text channel type option."
     },
@@ -6542,7 +6542,7 @@
     "@guildNavbarTextChannelDescription": {
         "description": "Description for the text channel type option."
     },
-    "guildNavbarVoiceChannel": "Sesli kanal",
+    "guildNavbarVoiceChannel": "Ses",
     "@guildNavbarVoiceChannel": {
         "description": "Label for the voice channel type option."
     },
@@ -6550,7 +6550,7 @@
     "@guildNavbarVoiceChannelDescription": {
         "description": "Description for the voice channel type option."
     },
-    "guildNavbarLinkChannel": "Bağlantı Kanalı",
+    "guildNavbarLinkChannel": "Bağlantı",
     "@guildNavbarLinkChannel": {
         "description": "Label for the link channel type option."
     },
@@ -9180,7 +9180,7 @@
     "@voiceMultiDeviceDisconnectFailed": {
         "description": "Shown when switch-to-this-device times out waiting for other sessions to leave."
     },
-    "voiceJoinFailedTitle": "Sesli sohbete katılamadık",
+    "voiceJoinFailedTitle": "Sesli sohbete katılınamadı",
     "@voiceJoinFailedTitle": {
         "description": "Title for the modal shown when a voice join attempt fails."
     },
@@ -9818,7 +9818,7 @@
     "@channelSettingsTopicPlaceholder": {
         "description": "Placeholder for channel topic field."
     },
-    "channelSettingsSlowmodeDescription": "Mesajlar arasında bekleme süresi. \"{bypassSlowmodePermissionLabel}\" bunu geçersiz kılabilir.",
+    "channelSettingsSlowmodeDescription": "Mesajlar arasında bekleme süresi. \"{bypassSlowmodePermissionLabel}\" sahibi üyeler bunu geçersiz kılabilir.",
     "@channelSettingsSlowmodeDescription": {
         "description": "Description under the slowmode select in channel settings.",
         "placeholders": {
@@ -11627,7 +11627,7 @@
     "@pushRelayConsentNoticePrefix": {
         "description": "Text before the push relay privacy notice link in the consent sheet."
     },
-    "pushRelayConsentNoticeLink": "anlık bildirim aktarıcısı gizlilik bildirimini",
+    "pushRelayConsentNoticeLink": "Anlık bildirim aktarıcısı gizlilik bildirimini",
     "@pushRelayConsentNoticeLink": {
         "description": "Link text for the supplemental push relay privacy notice."
     },
@@ -13257,7 +13257,7 @@
     "@privacyDashboardDmConfirmBlockBotsDesc": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmPerCommunityHint": "Topluluk adına bu ayarı değiştirmek için topluluk adına uzun basın ve Gizlilik Ayarları'nı seçin.",
+    "privacyDashboardDmConfirmPerCommunityHint": "Topluluk bazında bu ayarı değiştirmek için topluluk adına uzun basın ve Gizlilik Ayarları'nı seçin.",
     "@privacyDashboardDmConfirmPerCommunityHint": {
         "description": "Confirmation prompt hint in the connections tab."
     },
@@ -17516,7 +17516,7 @@
     "@bannerUploadFailedTitle": {
         "description": "Title of the dialog shown when a profile banner can't be used."
     },
-    "passkeyDeleteFailedTitle": "Parola anahtarı silinemedi",
+    "passkeyDeleteFailedTitle": "Geçiş anahtarı silinemedi",
     "@passkeyDeleteFailedTitle": {
         "description": "Title of the dialog shown when deleting a passkey fails."
     },
@@ -19578,7 +19578,7 @@
     "@friendsPageTitle": {
         "description": "Title of the friends page on tablets and desktop."
     },
-    "friendsActiveNowTitle": "Şu an aktif",
+    "friendsActiveNowTitle": "Şu an seslide",
     "@friendsActiveNowTitle": {
         "description": "Heading of the active now panel on the friends page."
     },
@@ -19642,7 +19642,7 @@
     "@friendsEmptyAllTitle": {
         "description": "Title shown on the all tab of the friends page when the user has no friends."
     },
-    "friendsEmptyAllBody": "Gideceğimiz yere daha çok arkadaş lazım.",
+    "friendsEmptyAllBody": "Kullanıcı adını ve etiketini kullanarak bir arkadaş ekle.",
     "@friendsEmptyAllBody": {
         "description": "Body shown on the all tab of the friends page when the user has no friends. A light film reference, translate the joke freely."
     },
@@ -19906,5 +19906,1785 @@
     "voiceDiagnosticsInCallHint": "In a call",
     "@voiceDiagnosticsInCallHint": {
         "description": "Muted hint next to the copy voice diagnostics action when the user is currently connected to a voice call."
+    },
+    "incomingVoiceCallNotificationChannel": "Gelen aramalar",
+    "@incomingVoiceCallNotificationChannel": {
+        "description": "Android notification channel name for ringing incoming calls, shown in system notification settings."
+    },
+    "missedVoiceCallNotificationChannel": "Cevapsız aramalar",
+    "@missedVoiceCallNotificationChannel": {
+        "description": "Android notification channel name for missed call notifications, shown in system notification settings."
+    },
+    "connectionConnectWithProvider": "{providerName} ile bağlan",
+    "@connectionConnectWithProvider": {
+        "description": "Button label for starting an external account connection. providerName is the provider display name.",
+        "placeholders": {
+            "providerName": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceControlCameraSettings": "Kamera ayarları",
+    "@voiceControlCameraSettings": {
+        "description": "Tooltip: small caret on the camera button that opens camera options in the desktop voice call control bar."
+    },
+    "voiceControlScreenShareSettings": "Ekran paylaşımı ayarları",
+    "@voiceControlScreenShareSettings": {
+        "description": "Tooltip: small caret on the screen share button that opens screen share options in the desktop voice call control bar."
+    },
+    "voiceControlStartScreenShare": "Ekranını paylaş",
+    "@voiceControlStartScreenShare": {
+        "description": "Menu item in the desktop screen share options menu that starts sharing the screen."
+    },
+    "forumPostHasNewMessages": "Yeni mesajlar",
+    "@forumPostHasNewMessages": {
+        "description": "Screen reader label in the footer of a forum post card when it has new messages but the number is unknown."
+    },
+    "appLockSettingTitle": "Uygulama kilidi",
+    "@appLockSettingTitle": {
+        "description": "App lock: appLockSettingTitle"
+    },
+    "appLockBiometricGeneric": "biyometri",
+    "@appLockBiometricGeneric": {
+        "description": "App lock: appLockBiometricGeneric"
+    },
+    "incomingVoiceCallSubtitle": "Sesli arama",
+    "@incomingVoiceCallSubtitle": {
+        "description": "Subtitle under the caller name on the desktop incoming call card."
+    },
+    "lookAndFeelUseSystemDynamicColorsDescription": "Temayı cihazınızın sistem renkleriyle renklendirin.",
+    "@lookAndFeelUseSystemDynamicColorsDescription": {
+        "description": "Description for the Material You dynamic colors toggle."
+    },
+    "lookAndFeelPixelsAccessibleValue": "{value} piksel",
+    "@lookAndFeelPixelsAccessibleValue": {
+        "description": "Value that screen readers announce for the chat font size and message group spacing sliders. Shown on screen as, for example, 16px.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "connectionsEmptyDescriptionAccounts": "Profilinizde görüntülemek için hesaplarınızı bağlayın veya alan adı sahipliğini doğrulayın.",
+    "@connectionsEmptyDescriptionAccounts": {
+        "description": "Empty-state description when the instance offers account connections besides domains."
+    },
+    "connectionsAddProviderAriaLabel": "{providerName} bağlantısı ekle",
+    "@connectionsAddProviderAriaLabel": {
+        "description": "Semantic label for an instance connection provider's add-connection tile. providerName is the provider display name.",
+        "placeholders": {
+            "providerName": {
+                "type": "String"
+            }
+        }
+    },
+    "connectionProviderInstructions": "{providerName} tarayıcınızda açılır. Hesabınızı bağlamak için orada oturum açın.",
+    "@connectionProviderInstructions": {
+        "description": "Explains the browser sign-in step for an instance connection provider. providerName is the provider display name.",
+        "placeholders": {
+            "providerName": {
+                "type": "String"
+            }
+        }
+    },
+    "connectionProviderAuthorizeFailed": "{providerName} yetkilendirmesi başlatılamadı.",
+    "@connectionProviderAuthorizeFailed": {
+        "description": "Error shown when starting the sign-in flow for a connection provider fails. providerName is the provider display name.",
+        "placeholders": {
+            "providerName": {
+                "type": "String"
+            }
+        }
+    },
+    "connectionUnavailable": "Artık kullanılabilir değil",
+    "@connectionUnavailable": {
+        "description": "Label for a linked account whose provider this instance removed or turned off. The account is hidden from the profile."
+    },
+    "lookAndFeelUseSystemDynamicColorsLabel": "Material You renklerini kullan",
+    "@lookAndFeelUseSystemDynamicColorsLabel": {
+        "description": "Label for the Android toggle that tints the app theme with the system's Material You (dynamic) colors."
+    },
+    "matureContentIosWebOptInInstanceBody": "Tarayıcınızda {webAddress} adresinden veya masaüstü uygulamasından yaş kısıtlamalı toplulukları ve kanalları açın. Bunu yapana kadar bu topluluklar ve kanallar iOS uygulamasında gizli kalır.",
+    "@matureContentIosWebOptInInstanceBody": {
+        "description": "Body when mature access must be enabled on web or desktop instead of in the iOS app. webAddress is the web app address of the instance the user is signed in to, such as fluxer.com or chat.example.com.",
+        "placeholders": {
+            "webAddress": {
+                "type": "String",
+                "example": "chat.example.com"
+            }
+        }
+    },
+    "voiceControlMoreOptions": "Diğer seçenekler",
+    "@voiceControlMoreOptions": {
+        "description": "Tooltip: opens the overflow menu of call options in the desktop voice call control bar."
+    },
+    "voiceControlInputSettings": "Giriş ayarları",
+    "@voiceControlInputSettings": {
+        "description": "Tooltip: small caret on the mute button that opens microphone device options in the desktop voice call control bar."
+    },
+    "voiceControlOutputSettings": "Çıkış ayarları",
+    "@voiceControlOutputSettings": {
+        "description": "Tooltip: small caret on the deafen button that opens speaker device options in the desktop voice call control bar."
+    },
+    "discoveryPublicCommunity": "Herkese açık topluluk",
+    "@discoveryPublicCommunity": {
+        "description": "Line shown above the community name in the Explore community preview popup."
+    },
+    "voiceControlStopScreenShare": "Ekran paylaşımını durdur",
+    "@voiceControlStopScreenShare": {
+        "description": "Menu item in the desktop screen share options menu that stops the active screen share."
+    },
+    "loginHeading": "{productName} hesabında oturum aç",
+    "@loginHeading": {
+        "description": "Heading on the sign-in screen. {productName} is the name of the instance the user is signing in to, for example Fluxer.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "loginNewAccountPrompt": "**{productName} kurulumunda yeni misiniz? ",
+    "@loginNewAccountPrompt": {
+        "description": "Lead text before the create account link on the sign-in screen. The trailing space keeps spacing before the link.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "loginCreateAccountLink": "Hesap oluştur",
+    "@loginCreateAccountLink": {
+        "description": "Link on the sign-in screen that opens the registration screen."
+    },
+    "uiSaveChanges": "Değişiklikleri kaydet",
+    "@uiSaveChanges": {
+        "description": "Primary action in the desktop settings header that saves unsaved edits."
+    },
+    "discoveryFilteringByLanguage": "{language} diline göre filtreleniyor",
+    "@discoveryFilteringByLanguage": {
+        "description": "Label for the Explore language filter button once a language is chosen.",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceScreenSharePickerTitle": "Paylaşılacak bir şey seç",
+    "@voiceScreenSharePickerTitle": {
+        "description": "Accessible title of the screen share source picker."
+    },
+    "voiceScreenSharePickerChangeTitle": "Yayın kaynağını değiştir",
+    "@voiceScreenSharePickerChangeTitle": {
+        "description": "Accessible title of the screen share source picker when switching what is being shared."
+    },
+    "voiceScreenSharePickerApplicationsTab": "Uygulamalar",
+    "@voiceScreenSharePickerApplicationsTab": {
+        "description": "Picker tab listing application windows to share."
+    },
+    "voiceScreenSharePickerEntireScreenTab": "Tüm ekran",
+    "@voiceScreenSharePickerEntireScreenTab": {
+        "description": "Picker tab listing whole displays to share."
+    },
+    "voiceScreenSharePickerShareAction": "Ekranı paylaş",
+    "@voiceScreenSharePickerShareAction": {
+        "description": "Label shown over a source card when hovering it in the screen share picker."
+    },
+    "voiceScreenSharePickerWindowFallback": "Uygulama penceresi",
+    "@voiceScreenSharePickerWindowFallback": {
+        "description": "Name shown for an application window that has no title."
+    },
+    "voiceScreenSharePickerDisplayFallback": "Ekran",
+    "@voiceScreenSharePickerDisplayFallback": {
+        "description": "Name shown for a display that has no name."
+    },
+    "voiceScreenSharePickerNoWindowsTitle": "Uygulama penceresi bulunamadı",
+    "@voiceScreenSharePickerNoWindowsTitle": {
+        "description": "Empty state title when there are no windows to share."
+    },
+    "voiceScreenSharePickerNoWindowsBody": "Bir uygulama penceresi açın ve tekrar deneyin.",
+    "@voiceScreenSharePickerNoWindowsBody": {
+        "description": "Empty state body when there are no windows to share."
+    },
+    "voiceScreenSharePickerNoDisplaysTitle": "Ekran bulunamadı",
+    "@voiceScreenSharePickerNoDisplaysTitle": {
+        "description": "Empty state title when there are no displays to share."
+    },
+    "voiceScreenSharePickerNoDisplaysBody": "Bir ekran bağlayın ve tekrar deneyin",
+    "@voiceScreenSharePickerNoDisplaysBody": {
+        "description": "Empty state body when there are no displays to share."
+    },
+    "voiceScreenSharePickerLoadFailed": "Paylaşılabilir kaynaklar yüklenemedi.",
+    "@voiceScreenSharePickerLoadFailed": {
+        "description": "Error shown when the list of windows and displays could not be loaded."
+    },
+    "voiceScreenSharePickerStreamSettings": "Yayın ayarları",
+    "@voiceScreenSharePickerStreamSettings": {
+        "description": "Tooltip for the gear button in the screen share picker footer."
+    },
+    "voiceScreenSharePickerSmootherVideo": "Daha akıcı görüntü",
+    "@voiceScreenSharePickerSmootherVideo": {
+        "description": "Picker footer chip describing the Gaming streaming mode."
+    },
+    "voiceScreenSharePickerClearerText": "Daha net metin",
+    "@voiceScreenSharePickerClearerText": {
+        "description": "Picker footer chip describing the Screen share streaming mode."
+    },
+    "voiceScreenShareAudioEntireSystem": "Tüm sistem",
+    "@voiceScreenShareAudioEntireSystem": {
+        "description": "Picker footer chip saying the stream includes all system audio."
+    },
+    "voiceScreenShareAudioNone": "Ses yok",
+    "@voiceScreenShareAudioNone": {
+        "description": "Picker footer chip saying the stream has no audio."
+    },
+    "voiceScreenSharePickerCheckingPermission": "Ekran kaydı izni kontrol ediliyor...",
+    "@voiceScreenSharePickerCheckingPermission": {
+        "description": "Loading state in the screen share picker while checking macOS screen recording permission."
+    },
+    "voiceScreenSharePickerPermissionRequired": "Ekran kaydı izni gerekli",
+    "@voiceScreenSharePickerPermissionRequired": {
+        "description": "Heading in the screen share picker when macOS screen recording permission is missing."
+    },
+    "voiceScreenSharePickerPermissionBody": "Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünü açın ve {productName} uygulamasına izin verin.",
+    "@voiceScreenSharePickerPermissionBody": {
+        "description": "Body in the screen share picker when macOS screen recording permission is missing. Keep System Settings, Privacy & Security and Screen Recording as macOS shows them in this language.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceScreenSharePickerPermissionWaiting": "Ekran kaydı erişimi hâlâ bekleniyor",
+    "@voiceScreenSharePickerPermissionWaiting": {
+        "description": "Heading in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet."
+    },
+    "voiceScreenSharePickerPermissionRelaunchBody": "Sistem Ayarları'nda Ekran Kaydı altında {productName} uygulamasına izin verin. İzin zaten verilmişse macOS'in değişikliği uygulaması için {productName} uygulamasını yeniden başlatın.",
+    "@voiceScreenSharePickerPermissionRelaunchBody": {
+        "description": "Body in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet. Keep Screen Recording and System Settings as macOS shows them in this language.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceScreenShareHidePreviewThumbnail": "Önizleme küçük resmini gizle",
+    "@voiceScreenShareHidePreviewThumbnail": {
+        "description": "Checkbox in the stream settings menu that stops sharing a preview image of your stream."
+    },
+    "voiceScreenShareChangeStream": "Yayını değiş",
+    "@voiceScreenShareChangeStream": {
+        "description": "Menu item that reopens the picker to share a different window or display."
+    },
+    "voiceScreenShareStreamQuality": "Yayın kalitesi",
+    "@voiceScreenShareStreamQuality": {
+        "description": "Submenu that holds the live frame rate and resolution options while streaming."
+    },
+    "voiceScreenShareResolution": "Çözünürlük",
+    "@voiceScreenShareResolution": {
+        "description": "Section header for screen share resolution options."
+    },
+    "voiceScreenShareEndTooltip": "Ekran paylaşımını sonlandır",
+    "@voiceScreenShareEndTooltip": {
+        "description": "Tooltip for the screen share button while sharing."
+    },
+    "voiceScreenShareConfigureTooltip": "Ekran paylaşımını yapılandır veya sonlandır",
+    "@voiceScreenShareConfigureTooltip": {
+        "description": "Tooltip for the sidebar screen share button while sharing."
+    },
+    "chatMessageOtherReaction": "Diğer tepki…",
+    "@chatMessageOtherReaction": {
+        "description": "Last item in the Add reaction submenu that opens the full emoji picker."
+    },
+    "notificationMarkReadFailed": "Okundu olarak işaretlenemedi",
+    "@notificationMarkReadFailed": {
+        "description": "Body of the local notification shown when the mark as read notification action fails."
+    },
+    "notificationAttachmentPreview": "Ek: {filename}",
+    "@notificationAttachmentPreview": {
+        "description": "Desktop notification body for a message that only contains an attachment.",
+        "placeholders": {
+            "filename": {
+                "type": "String"
+            }
+        }
+    },
+    "notificationStickerPreview": "Çıkartma: {name}",
+    "@notificationStickerPreview": {
+        "description": "Desktop notification body for a message that only contains stickers.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "dmEmptyStateTitle": "Henüz mesaj yok",
+    "@dmEmptyStateTitle": {
+        "description": "Title shown in an empty one-to-one direct message before anyone has sent a message."
+    },
+    "dmEmptyStateBody": "Sohbeti başlatmak için bir mesaj gönder.",
+    "@dmEmptyStateBody": {
+        "description": "Body shown under the title in an empty one-to-one direct message."
+    },
+    "audioAndVideoInputAndOutputTitle": "Giriş ve çıkış",
+    "@audioAndVideoInputAndOutputTitle": {
+        "description": "Subsection title above the input and output device pickers in voice settings."
+    },
+    "audioAndVideoAutoGainControlDescription": "Çok kısık duyulmaman için mikrofon ses düzeyini dengeler.",
+    "@audioAndVideoAutoGainControlDescription": {
+        "description": "Description for automatic gain control toggle."
+    },
+    "audioAndVideoNoiseSuppressionGateLabel": "Gürültü geçidi",
+    "@audioAndVideoNoiseSuppressionGateLabel": {
+        "description": "Noise suppression option for the noise gate backend."
+    },
+    "audioAndVideoNoiseSuppressionNoneDescription": "Tüm arka plan gürültüsünü korur.",
+    "@audioAndVideoNoiseSuppressionNoneDescription": {
+        "description": "Explains the option that turns noise suppression off."
+    },
+    "audioAndVideoNoiseSuppressionStandardDescription": "Vantilatör gibi sabit sesleri azaltır.",
+    "@audioAndVideoNoiseSuppressionStandardDescription": {
+        "description": "Explains the WebRTC noise suppression option."
+    },
+    "audioAndVideoNoiseSuppressionGateDescription": "Sessiz olduğunda mikrofonunun sesini kapatır. Konuşurken gürültüyü kaldırmaz.",
+    "@audioAndVideoNoiseSuppressionGateDescription": {
+        "description": "Explains the noise gate option."
+    },
+    "audioAndVideoNoiseSuppressionRnnoiseDescription": "Önerilir. Konuşurken klavye sesi ve fan uğultusu gibi gürültüleri kaldırır.",
+    "@audioAndVideoNoiseSuppressionRnnoiseDescription": {
+        "description": "Explains the RNNoise noise suppression option."
+    },
+    "audioAndVideoNoiseSuppressionFallback": "{requested} başlatılamadı. Bunun yerine {effective} kullanılıyor.",
+    "@audioAndVideoNoiseSuppressionFallback": {
+        "description": "Shown when the requested noise suppression backend failed. {requested} and {effective} are backend names such as RNNoise and WebRTC.",
+        "placeholders": {
+            "requested": {
+                "type": "String"
+            },
+            "effective": {
+                "type": "String"
+            }
+        }
+    },
+    "audioAndVideoEchoCancellationDescription": "Hoparlör sesinin mikrofona geri gitmesini engeller.",
+    "@audioAndVideoEchoCancellationDescription": {
+        "description": "Description for echo cancellation toggle."
+    },
+    "voiceAudioProcessingDirectInput": "Ses işleme (doğrudan ve ham giriş)",
+    "@voiceAudioProcessingDirectInput": {
+        "description": "Tooltip in the voice status for the direct input profile."
+    },
+    "voiceAudioProcessingFocusedVoice": "Ses işleme (odaklanmış ses)",
+    "@voiceAudioProcessingFocusedVoice": {
+        "description": "Tooltip in the voice status for the focused voice profile."
+    },
+    "voiceAudioProcessingCustomEnhanced": "Ses işleme (özel, gelişmiş)",
+    "@voiceAudioProcessingCustomEnhanced": {
+        "description": "Tooltip in the voice status for the custom profile with enhanced noise suppression."
+    },
+    "voiceAudioProcessingCustom": "Ses işleme (özel)",
+    "@voiceAudioProcessingCustom": {
+        "description": "Tooltip in the voice status for the custom profile with standard noise suppression."
+    },
+    "voiceAudioProcessingCustomNoSuppression": "Ses işleme (özel, gürültü engelleme yok)",
+    "@voiceAudioProcessingCustomNoSuppression": {
+        "description": "Tooltip in the voice status for the custom profile without noise suppression."
+    },
+    "audioAndVideoExternalProcessorWarning": "Görünüşe göre {processor} kullanıyorsunuz. Üzerine Fluxer'ın ses işlemesini de eklemek sesin dalgalanmasına veya bozulmasına neden olabilir. Doğrudan giriş, sesini hiç değiştirmeden aktarır.",
+    "@audioAndVideoExternalProcessorWarning": {
+        "description": "Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast.",
+        "placeholders": {
+            "processor": {
+                "type": "String"
+            }
+        }
+    },
+    "audioAndVideoSwitchToDirectInput": "Doğrudan girişe geç",
+    "@audioAndVideoSwitchToDirectInput": {
+        "description": "Button that switches voice processing to the direct input profile."
+    },
+    "audioAndVideoStreamingModeCustomDescription": "Kendi değerlerini belirle",
+    "@audioAndVideoStreamingModeCustomDescription": {
+        "description": "Description of the Custom preset. Lightly playful."
+    },
+    "audioAndVideoScreenSharePresetOwned": "{preset} ön ayarı tarafından belirlenir. Buradan bir değer seçmek Özel moduna geçiş yapar.",
+    "@audioAndVideoScreenSharePresetOwned": {
+        "description": "Note under screen share quality while a preset decides resolution and frame rate.",
+        "placeholders": {
+            "preset": {
+                "type": "String",
+                "example": "Gaming"
+            }
+        }
+    },
+    "audioAndVideoScreenShareSavedNeedsPremium": "Kaydettiğin {savedResolution} çözünürlük ve {savedFrameRate} FPS ayarı {premiumProductName} gerektiriyor; bu yüzden paylaşımlar {resolution} çözünürlük ve {frameRate} FPS ile yapılıyor.",
+    "@audioAndVideoScreenShareSavedNeedsPremium": {
+        "description": "Note shown when the saved screen share quality is above what this account can send. FPS is a technical token.",
+        "placeholders": {
+            "savedResolution": {
+                "type": "String"
+            },
+            "savedFrameRate": {
+                "type": "int"
+            },
+            "premiumProductName": {
+                "type": "String",
+                "example": "Plutonium"
+            },
+            "resolution": {
+                "type": "String"
+            },
+            "frameRate": {
+                "type": "int"
+            }
+        }
+    },
+    "audioAndVideoScreenShareGroupTitle": "Ekran paylaşımı",
+    "@audioAndVideoScreenShareGroupTitle": {
+        "description": "Video settings group title for screen share quality options."
+    },
+    "audioAndVideoScreenShareUpsellTitle": "{premiumProductName} ile HD ekran paylaşımının kilidini aç",
+    "@audioAndVideoScreenShareUpsellTitle": {
+        "description": "Premium upsell title in video settings.",
+        "placeholders": {
+            "premiumProductName": {
+                "type": "String",
+                "example": "Plutonium"
+            }
+        }
+    },
+    "audioAndVideoScreenShareUpsellDescription": "Ekranını yüksek çözünürlükte (1080p), Quad HD (1440p) veya orijinal kaynak çözünürlüğünde, 60 FPS'e kadar paylaşın.",
+    "@audioAndVideoScreenShareUpsellDescription": {
+        "description": "Premium upsell body in video settings. FPS is a technical token."
+    },
+    "audioAndVideoScreenShareUpsellDescriptionMobile": "Uygulamada ekranını 1080p çözünürlükte, masaüstü uygulamasında ise Quad HD (1440p) veya orijinal kaynak çözünürlüğünde 60 FPS'e kadar paylaş.",
+    "@audioAndVideoScreenShareUpsellDescriptionMobile": {
+        "description": "Premium upsell body in video settings on phones, where screen share stops at 1080p. FPS is a technical token."
+    },
+    "audioAndVideoGetPremium": "{premiumProductName} al",
+    "@audioAndVideoGetPremium": {
+        "description": "Button in the video settings upsell that opens the premium page.",
+        "placeholders": {
+            "premiumProductName": {
+                "type": "String",
+                "example": "Plutonium"
+            }
+        }
+    },
+    "audioAndVideoAdvancedVideoSettingsLabel": "Gelişmiş video ayarları",
+    "@audioAndVideoAdvancedVideoSettingsLabel": {
+        "description": "Row label in video settings that leads to advanced media settings."
+    },
+    "audioAndVideoOpenAdvancedMediaSettings": "Gelişmiş medya ayarlarını aç",
+    "@audioAndVideoOpenAdvancedMediaSettings": {
+        "description": "Button in video settings that jumps to the advanced media settings."
+    },
+    "audioAndVideoHighFrameRateRequiresPremium": "Daha yüksek kare hızları {premiumProductName} gerektirir",
+    "@audioAndVideoHighFrameRateRequiresPremium": {
+        "description": "Video settings note shown when higher frame rates need premium. FPS is a technical token.",
+        "placeholders": {
+            "premiumProductName": {
+                "type": "String",
+                "example": "Plutonium"
+            }
+        }
+    },
+    "audioAndVideoInstanceScreenShareLimit": "Bu kurulum şu anda {resolution} çözünürlükte ve {frameRate} FPS'e kadar ekran paylaşımına izin veriyor.",
+    "@audioAndVideoInstanceScreenShareLimit": {
+        "description": "Neutral note shown when instance limits cap screen share quality. FPS is a technical token.",
+        "placeholders": {
+            "resolution": {
+                "type": "String",
+                "example": "1080p"
+            },
+            "frameRate": {
+                "type": "int"
+            }
+        }
+    },
+    "audioAndVideoIosScreenShareLimit": "iOS üzerinde ekran paylaşımı 1080p ile sınırlandırılmıştır.",
+    "@audioAndVideoIosScreenShareLimit": {
+        "description": "Note in video settings on iOS, where the system broadcast sends at most 1080p."
+    },
+    "audioAndVideoScreenShareBitrateLabel": "Bitrate",
+    "@audioAndVideoScreenShareBitrateLabel": {
+        "description": "Label for the screen share video bitrate select."
+    },
+    "audioAndVideoScreenShareBitrateDescription": "Otomatik modda bitrate, çözünürlüğüne ve kare hızına göre belirlenir. Yüksek değerler hızlı sahneleri daha net gösterir ancak daha fazla yükleme hızı harcar.",
+    "@audioAndVideoScreenShareBitrateDescription": {
+        "description": "Description under the screen share bitrate select. Automatic is the default option label."
+    },
+    "audioAndVideoScreenShareBitrateAutomatic": "Otomatik",
+    "@audioAndVideoScreenShareBitrateAutomatic": {
+        "description": "Default option of the screen share bitrate select."
+    },
+    "audioAndVideoScreenShareBitrateMbps": "{bitrate} Mbps",
+    "@audioAndVideoScreenShareBitrateMbps": {
+        "description": "Option of the screen share bitrate select. Mbps is a technical unit token.",
+        "placeholders": {
+            "bitrate": {
+                "type": "String",
+                "example": "4.5"
+            }
+        }
+    },
+    "discoverySidebarThemes": "Temalar",
+    "@discoverySidebarThemes": {
+        "description": "Short label in the Explore page sidebar. Keep it concise."
+    },
+    "appLockSetPinButton": "PIN ayarla",
+    "@appLockSetPinButton": {
+        "description": "App lock: appLockSetPinButton"
+    },
+    "appLockSignOutConfirmTitle": "Çıkış yapılıp uygulama kilidi kapatılsın mı?",
+    "@appLockSignOutConfirmTitle": {
+        "description": "App lock: appLockSignOutConfirmTitle"
+    },
+    "voiceParticipantOptionsFor": "{name} için katılımcı seçenekleri",
+    "@voiceParticipantOptionsFor": {
+        "description": "Accessible label for the menu button on a voice participant tile.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceParticipantCollapseDevices": "Cihazları daralt",
+    "@voiceParticipantCollapseDevices": {
+        "description": "Tooltip for the chip on a participant tile that collapses that participant's expanded devices back into one tile."
+    },
+    "voiceFocusShowMembers": "Üyeleri göster",
+    "@voiceFocusShowMembers": {
+        "description": "Tooltip for the button that shows the row of call members below a focused tile."
+    },
+    "voiceFocusHideMembers": "Üyeleri gizle",
+    "@voiceFocusHideMembers": {
+        "description": "Tooltip for the button that hides the row of call members below a focused tile."
+    },
+    "voiceFocusResizeMembersRow": "Üyeler satırını yeniden boyutlandır",
+    "@voiceFocusResizeMembersRow": {
+        "description": "Accessible label for the draggable divider between a focused tile and the row of call members below it."
+    },
+    "audioAndVideoFrameRate120Label": "120 FPS",
+    "@audioAndVideoFrameRate120Label": {
+        "description": "Screen share frame rate option for 120 FPS."
+    },
+    "audioAndVideoQuality1440pLabel": "1440p",
+    "@audioAndVideoQuality1440pLabel": {
+        "description": "Screen share quality option for 1440p resolution."
+    },
+    "audioAndVideoQualitySourceLabel": "Kaynak",
+    "@audioAndVideoQualitySourceLabel": {
+        "description": "Screen share quality option that sends the native screen resolution, up to 4K. Keep it short."
+    },
+    "audioAndVideoStreamingModeSectionTitle": "Yayın modu",
+    "@audioAndVideoStreamingModeSectionTitle": {
+        "description": "Subsection title for picking a screen share quality preset."
+    },
+    "audioAndVideoStreamingModeGaming": "Oyun",
+    "@audioAndVideoStreamingModeGaming": {
+        "description": "Screen share preset that favours smooth motion."
+    },
+    "audioAndVideoStreamingModeScreenShare": "Ekran paylaşımı",
+    "@audioAndVideoStreamingModeScreenShare": {
+        "description": "Screen share preset that favours sharp text."
+    },
+    "audioAndVideoStreamingModeCustom": "Özel",
+    "@audioAndVideoStreamingModeCustom": {
+        "description": "Screen share preset where the user picks resolution and frame rate."
+    },
+    "audioAndVideoStreamingModeGamingDescription": "{resolution} çözünürlüğe kadar akıcı {frameRate} FPS",
+    "@audioAndVideoStreamingModeGamingDescription": {
+        "description": "Description of the Gaming preset. FPS is a technical token.",
+        "placeholders": {
+            "frameRate": {
+                "type": "int"
+            },
+            "resolution": {
+                "type": "String",
+                "example": "1440p"
+            }
+        }
+    },
+    "audioAndVideoStreamingModeScreenShareDescription": "{resolution} çözünürlüğe kadar, {frameRate} FPS hızında keskin metinler",
+    "@audioAndVideoStreamingModeScreenShareDescription": {
+        "description": "Description of the Screen share preset. FPS is a technical token.",
+        "placeholders": {
+            "resolution": {
+                "type": "String",
+                "example": "1080p"
+            },
+            "frameRate": {
+                "type": "int"
+            }
+        }
+    },
+    "appLockForgotPin": "PIN kodunu mu unuttun? Çıkış yap",
+    "@appLockForgotPin": {
+        "description": "App lock: appLockForgotPin"
+    },
+    "notificationsPushDeliveryBackgroundLabel": "Arka plan teslimatı",
+    "@notificationsPushDeliveryBackgroundLabel": {
+        "description": "Label for the UnifiedPush background delivery status row on notification settings."
+    },
+    "notificationsPushDeliveryBackgroundRestricted": "Kısıtlı",
+    "@notificationsPushDeliveryBackgroundRestricted": {
+        "description": "Shown when Android blocked Fluxer from handling a push in the background because of battery restrictions."
+    },
+    "notificationsPushDeliveryBackgroundAllowAccessibility": "Arka plan teslimatı kısıtlandı. Bildirimlerin zamanında gelmesi için Fluxer uygulamasının arka planda çalışmasına izin ver",
+    "@notificationsPushDeliveryBackgroundAllowAccessibility": {
+        "description": "Accessibility label for the row that opens the system prompt to lift battery restrictions."
+    },
+    "quickSwitcherTitle": "Hızlı geçiş",
+    "@quickSwitcherTitle": {
+        "description": "Label for the button in the desktop direct messages sidebar header that opens the quick switcher."
+    },
+    "quickSwitcherFooterPrefixHint": "Sonuçları daraltmak için {peoplePrefix} {textChannelPrefix} {voiceChannelPrefix} {communityPrefix} ile aramaya başla",
+    "@quickSwitcherFooterPrefixHint": {
+        "description": "Footer hint in the desktop quick switcher. Each placeholder is a prefix symbol shown as a small key chip.",
+        "placeholders": {
+            "peoplePrefix": {
+                "type": "String",
+                "example": "@"
+            },
+            "textChannelPrefix": {
+                "type": "String",
+                "example": "#"
+            },
+            "voiceChannelPrefix": {
+                "type": "String",
+                "example": "!"
+            },
+            "communityPrefix": {
+                "type": "String",
+                "example": "*"
+            }
+        }
+    },
+    "discoverySidebarApps": "Uygulamalar",
+    "@discoverySidebarApps": {
+        "description": "Short label in the Explore page sidebar. Keep it concise."
+    },
+    "discoverySidebarComingSoon": "Çok yakında",
+    "@discoverySidebarComingSoon": {
+        "description": "Small badge on disabled Explore sidebar navigation items for sections not available yet."
+    },
+    "discoverySidebarComingSoonItem": "{itemLabel}, çok yakında",
+    "@discoverySidebarComingSoonItem": {
+        "description": "Accessible label for a disabled Explore sidebar navigation item.",
+        "placeholders": {
+            "itemLabel": {
+                "type": "String",
+                "example": "Apps"
+            }
+        }
+    },
+    "uiUnsavedChangesCareful": "Dikkat — kaydedilmemiş değişikliklerin var",
+    "@uiUnsavedChangesCareful": {
+        "description": "Warning shown in the desktop settings header when the current page has unsaved edits."
+    },
+    "discoverySearchResultsFor": "“{query}” için arama sonuçları",
+    "@discoverySearchResultsFor": {
+        "description": "Heading in the Explore navigation bar when a search is active.",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            }
+        }
+    },
+    "discoveryOpenCommunity": "Topluluğu aç",
+    "@discoveryOpenCommunity": {
+        "description": "Button label in the Explore community preview popup shown when the user is already a member."
+    },
+    "discoveryPreviewCommunity": "{communityName} önizlemesi",
+    "@discoveryPreviewCommunity": {
+        "description": "Accessible label for an Explore community card, which opens a preview of the community.",
+        "placeholders": {
+            "communityName": {
+                "type": "String"
+            }
+        }
+    },
+    "permissionCreatePosts": "Gönderi oluştur",
+    "@permissionCreatePosts": {
+        "description": "Permission name in forum and media channel permissions. Lets members create posts."
+    },
+    "permissionCreatePostsDescription": "Üyelerin bu kanalda gönderi oluşturmasına izin verir.",
+    "@permissionCreatePostsDescription": {
+        "description": "Description of the Create posts permission in forum and media channel permissions."
+    },
+    "permissionSendMessagesInPosts": "Gönderilere yanıt ver",
+    "@permissionSendMessagesInPosts": {
+        "description": "Permission name in forum and media channel permissions. Lets members reply in posts."
+    },
+    "permissionSendMessagesInPostsDescription": "Üyelerin gönderilere yanıt vermesine izin verir.",
+    "@permissionSendMessagesInPostsDescription": {
+        "description": "Description of the Send messages in posts permission in forum and media channel permissions."
+    },
+    "permissionManagePosts": "Gönderileri yönet",
+    "@permissionManagePosts": {
+        "description": "Permission name in forum and media channel permissions. Lets members moderate posts."
+    },
+    "permissionManagePostsDescription": "Üyelerin gönderileri yeniden adlandırmasına, kapatmasına, kilitlemesine, sabitlemesine ve silmesine, ayrıca etiketlerini düzenlemesine izin verir.",
+    "@permissionManagePostsDescription": {
+        "description": "Description of the Manage posts permission in forum and media channel permissions."
+    },
+    "forumPostNewMessagesShort": "{count, plural, =1{1 yeni} other{{count} yeni}}",
+    "@forumPostNewMessagesShort": {
+        "description": "Short label in the footer of a forum post card, meaning a number of new messages. Keep it as short as possible, it shares one line with the message count and the time.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "forumPostHasNewMessagesShort": "Yeni",
+    "@forumPostHasNewMessagesShort": {
+        "description": "Short label in the footer of a forum post card when it has new messages but the number is unknown. Keep it as short as possible."
+    },
+    "appLockConfigure": "Yapılandır",
+    "@appLockConfigure": {
+        "description": "App lock: appLockConfigure"
+    },
+    "appLockSettingDescription": "Fluxer, seçtiğiniz süre boyunca arka planda kaldıktan sonra PIN kodunuzu sorar. Uygulama kilidi, bu cihazdaki her hesap için geçerlidir.",
+    "@appLockSettingDescription": {
+        "description": "App lock: appLockSettingDescription"
+    },
+    "appLockTimeoutLabel": "Şu süre sonra kilitle",
+    "@appLockTimeoutLabel": {
+        "description": "App lock: appLockTimeoutLabel"
+    },
+    "appLockTimeoutImmediately": "Hemen",
+    "@appLockTimeoutImmediately": {
+        "description": "App lock: appLockTimeoutImmediately"
+    },
+    "appLockTimeoutThirtySeconds": "30 saniye",
+    "@appLockTimeoutThirtySeconds": {
+        "description": "App lock: appLockTimeoutThirtySeconds"
+    },
+    "appLockTimeoutOneMinute": "1 dakika",
+    "@appLockTimeoutOneMinute": {
+        "description": "App lock: appLockTimeoutOneMinute"
+    },
+    "appLockTimeoutFiveMinutes": "5 dakika",
+    "@appLockTimeoutFiveMinutes": {
+        "description": "App lock: appLockTimeoutFiveMinutes"
+    },
+    "appLockTimeoutFifteenMinutes": "15 dakika",
+    "@appLockTimeoutFifteenMinutes": {
+        "description": "App lock: appLockTimeoutFifteenMinutes"
+    },
+    "appLockTimeoutOneHour": "1 saat",
+    "@appLockTimeoutOneHour": {
+        "description": "App lock: appLockTimeoutOneHour"
+    },
+    "appLockTurnOff": "Uygulama kilidini kapat",
+    "@appLockTurnOff": {
+        "description": "App lock: appLockTurnOff"
+    },
+    "appLockTurnOffConfirmTitle": "Uygulama kilidini kapat?",
+    "@appLockTurnOffConfirmTitle": {
+        "description": "App lock: appLockTurnOffConfirmTitle"
+    },
+    "appLockTurnOffConfirmBody": "Fluxer PIN sormadan açılacak.",
+    "@appLockTurnOffConfirmBody": {
+        "description": "App lock: appLockTurnOffConfirmBody"
+    },
+    "appLockEnterCurrentPinTitle": "PIN girin",
+    "@appLockEnterCurrentPinTitle": {
+        "description": "App lock: appLockEnterCurrentPinTitle"
+    },
+    "appLockEnterCurrentPinSubtitle": "Devam etmek için mevcut {digits} haneli PIN'ini gir.",
+    "@appLockEnterCurrentPinSubtitle": {
+        "description": "App lock: appLockEnterCurrentPinSubtitle",
+        "placeholders": {
+            "digits": {
+                "type": "int"
+            }
+        }
+    },
+    "appLockSetPinTitle": "PIN belirle",
+    "@appLockSetPinTitle": {
+        "description": "App lock: appLockSetPinTitle"
+    },
+    "appLockCreatePinSubtitle": "{digits} haneli bir PIN seç.",
+    "@appLockCreatePinSubtitle": {
+        "description": "App lock: appLockCreatePinSubtitle",
+        "placeholders": {
+            "digits": {
+                "type": "int"
+            }
+        }
+    },
+    "appLockConfirmPinSubtitle": "Onaylamak için PIN kodunu tekrar gir",
+    "@appLockConfirmPinSubtitle": {
+        "description": "App lock: appLockConfirmPinSubtitle"
+    },
+    "appLockPinMismatch": "PIN'ler eşleşmiyor. Tekrar dene.",
+    "@appLockPinMismatch": {
+        "description": "App lock: appLockPinMismatch"
+    },
+    "appLockTooManyAttemptsShort": "Çok fazla denediniz. Tekrar denemeden önce bir süre bekleyin.",
+    "@appLockTooManyAttemptsShort": {
+        "description": "App lock: appLockTooManyAttemptsShort"
+    },
+    "appLockUnlockTitle": "Fluxer'ın kilidini aç",
+    "@appLockUnlockTitle": {
+        "description": "App lock: appLockUnlockTitle"
+    },
+    "appLockUnlockSubtitlePin": "{digits} haneli PIN kodunu gir",
+    "@appLockUnlockSubtitlePin": {
+        "description": "App lock: appLockUnlockSubtitlePin",
+        "placeholders": {
+            "digits": {
+                "type": "int"
+            }
+        }
+    },
+    "appLockCooldownMessage": "Çok fazla deneme yapıldı. {time} sonra tekrar dene.",
+    "@appLockCooldownMessage": {
+        "description": "App lock: appLockCooldownMessage",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "appLockWrongPin": "Hatalı PIN",
+    "@appLockWrongPin": {
+        "description": "App lock: appLockWrongPin"
+    },
+    "appLockSignOutConfirmBody": "Bu cihazdaki her hesaptan çıkış yapılacak ve uygulama kilidi kapatılacak.",
+    "@appLockSignOutConfirmBody": {
+        "description": "App lock: appLockSignOutConfirmBody"
+    },
+    "appLockBiometricReason": "Fluxer'ın kilidini aç",
+    "@appLockBiometricReason": {
+        "description": "App lock: appLockBiometricReason"
+    },
+    "appLockPinFieldLabel": "PIN",
+    "@appLockPinFieldLabel": {
+        "description": "App lock: appLockPinFieldLabel"
+    },
+    "appLockBiometricFailed": "Eşleşmedi. Tekrar dene.",
+    "@appLockBiometricFailed": {
+        "description": "App lock: appLockBiometricFailed"
+    },
+    "appLockBiometricFaceId": "Face ID",
+    "@appLockBiometricFaceId": {
+        "description": "App lock: appLockBiometricFaceId"
+    },
+    "appLockBiometricFaceUnlock": "Yüz Kilidi",
+    "@appLockBiometricFaceUnlock": {
+        "description": "App lock: appLockBiometricFaceUnlock"
+    },
+    "appLockBiometricFingerprint": "parmak izi",
+    "@appLockBiometricFingerprint": {
+        "description": "App lock: appLockBiometricFingerprint"
+    },
+    "appLockBiometricTouchId": "Touch ID",
+    "@appLockBiometricTouchId": {
+        "description": "App lock: appLockBiometricTouchId"
+    },
+    "appLockUseBiometric": "{method} kullan",
+    "@appLockUseBiometric": {
+        "description": "App lock: appLockUseBiometric",
+        "placeholders": {
+            "method": {
+                "type": "String"
+            }
+        }
+    },
+    "appLockUnlockSubtitleWithBiometric": "{method} kullan veya PIN kodunu gir",
+    "@appLockUnlockSubtitleWithBiometric": {
+        "description": "App lock: appLockUnlockSubtitleWithBiometric",
+        "placeholders": {
+            "method": {
+                "type": "String"
+            }
+        }
+    },
+    "appLockBiometricSwitchLabel": "{method} ile kilit aç",
+    "@appLockBiometricSwitchLabel": {
+        "description": "App lock: appLockBiometricSwitchLabel",
+        "placeholders": {
+            "method": {
+                "type": "String"
+            }
+        }
+    },
+    "appLockChangePinButton": "PIN değiştir",
+    "@appLockChangePinButton": {
+        "description": "App lock: appLockChangePinButton"
+    },
+    "appLockRowDescription": "Fluxer'ı açmak için PIN iste",
+    "@appLockRowDescription": {
+        "description": "App lock: appLockRowDescription"
+    },
+    "appLockRowDescriptionEnabled": "Açık. Arka planda {duration} sonra kilitlenir.",
+    "@appLockRowDescriptionEnabled": {
+        "description": "App lock: settings row description while app lock is on",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "securityPasskeyTwoFactorLabel": "İkinci faktör olarak bir geçiş anahtarı iste",
+    "@securityPasskeyTwoFactorLabel": {
+        "description": "Security setting toggle that asks for a passkey after the password when signing in."
+    },
+    "securityPasskeyTwoFactorDescription": "Oturum açarken şifrenden sonra bir geçiş anahtarı iste.",
+    "@securityPasskeyTwoFactorDescription": {
+        "description": "Description under the passkey second factor toggle."
+    },
+    "securityPasskeyTwoFactorFailed": "Geçiş anahtarı iki aşamalı doğrulaması güncellenemedi.",
+    "@securityPasskeyTwoFactorFailed": {
+        "description": "Toast shown when changing the passkey second factor setting fails."
+    },
+    "nagbarGuildMfaRequirement": "{communityName} topluluğundaki moderasyon işlemleri iki aşamalı doğrulama gerektirir. Burada üyeleri topluluktan atmak, yasaklamak, zaman aşımı uygulamak veya mesajları silmek için 2FA'yı etkinleştir.",
+    "@nagbarGuildMfaRequirement": {
+        "description": "Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.",
+        "placeholders": {
+            "communityName": {
+                "type": "String"
+            }
+        }
+    },
+    "signInWithBrowser": "Tarayıcı ile giriş yap",
+    "@signInWithBrowser": {
+        "description": "Button on the iOS sign-in and verification screens for a self-hosted instance. It opens the instance's web sign-in in a browser sheet, where the user can use a passkey, and signs the app in when they finish."
+    },
+    "signInWithBrowserPasskeyHint": "Bu kurulumda bir geçiş anahtarı kullanmak için tarayıcınla giriş yap.",
+    "@signInWithBrowserPasskeyHint": {
+        "description": "Short note under the Sign in with your browser button on iOS for a self-hosted instance, where passkeys only work in the browser."
+    },
+    "browserSignInFailed": "Tarayıcınla oturum açlamadı. Tekrar dene.",
+    "@browserSignInFailed": {
+        "description": "Error on the sign-in screen when signing in through the browser sheet fails."
+    },
+    "instanceUnavailableTitle": "{domain} kurulumuna ulaşılamıyor",
+    "@instanceUnavailableTitle": {
+        "description": "Title on the full-screen block shown when the active instance is down while the device is online.",
+        "placeholders": {
+            "domain": {
+                "type": "String"
+            }
+        }
+    },
+    "instanceUnavailableBody": "Fluxer yeniden bağlanmayı denemeye devam ediyor. Bu sırada başka bir kurulumdaki hesaba geçebilirsiniz.",
+    "@instanceUnavailableBody": {
+        "description": "Body on the full-screen block shown when the active instance is down. The app retries on its own and the user can switch accounts."
+    },
+    "instanceMaintenanceTitle": "Bakım nedeniyle hizmet dışı",
+    "@instanceMaintenanceTitle": {
+        "description": "Title on the full-screen block shown while the active instance is down for maintenance."
+    },
+    "instanceMaintenanceBody": "{domain} kurulumunda bakım yapılıyor. Kurulum tekrar erişilebilir olduğunda Fluxer kendiliğinden yeniden bağlanacaktır.",
+    "@instanceMaintenanceBody": {
+        "description": "Body on the full-screen block shown while the active instance is down for maintenance.",
+        "placeholders": {
+            "domain": {
+                "type": "String"
+            }
+        }
+    },
+    "instanceMaintenanceExpectedBack": "Tahmini yeniden erişim zamanı: {time}.",
+    "@instanceMaintenanceExpectedBack": {
+        "description": "Line under the maintenance body with the local time maintenance is expected to end.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "instanceMaintenanceDetails": "Bakım ayrıntılarını görüntüle",
+    "@instanceMaintenanceDetails": {
+        "description": "Link on the maintenance block screen that opens the maintenance page on the status site."
+    },
+    "mfaPasskeyUnavailableOnLinux": "Bu uygulama Linux üzerinde geçiş anahtarı (passkey) kullanamaz ve hesabınızda başka bir doğrulama yöntemi bulunmuyor. Başka bir cihazdan hesabınıza bir kimlik doğrulayıcı uygulama ekleyin ve ardından buradaki kodu kullanarak giriş yapın.",
+    "@mfaPasskeyUnavailableOnLinux": {
+        "description": "Shown on the sign-in verification screen on Linux when a passkey is the account's only verification method."
+    },
+    "sudoPasskeyUnavailableOnLinux": "Bu uygulama Linux üzerinde geçiş anahtarlarını kullanamaz. Bu işlemi bunun yerine web üzerinden veya başka bir cihazda onaylayın.",
+    "@sudoPasskeyUnavailableOnLinux": {
+        "description": "Shown in the identity check sheet on Linux when a passkey is the only way to confirm."
+    },
+    "notificationOpenAction": "Aç",
+    "@notificationOpenAction": {
+        "description": "Label of the default action of a Linux desktop message notification, which opens the message's conversation. Some notification servers show it in an action menu."
+    },
+    "guildNavbarInvitesPausedWarning": "Yönetici bu toplulukta davetleri durdurdu. Bağlantı oluşturulabilir fakat davetler açılana dek kullanılamaz.",
+    "@guildNavbarInvitesPausedWarning": {
+        "description": "Warning in the invite members modal when community admins have paused invites, explaining the created link can't be used until invites are re-enabled."
+    },
+    "ageRangeUnlockBodyGoogle": "Bulunduğun yerde yasalar gereği uygulamaya girdiğin doğum tarihi yetişkinlere yönelik içerikler için yeterli değil ve bu içeriklerin kilidini açmak için Google Hesabındaki yaş aralığını kullanabilirsin. Fluxer yaş aralığını yalnızca 18 veya üzerindeyse alır. 18'in altındaki bir yaş aralığı bu cihazda kalır.",
+    "@ageRangeUnlockBodyGoogle": {
+        "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over."
+    },
+    "voiceAnnounceServerUnmuted": "Bir moderatör susturmanı kaldırdı",
+    "@voiceAnnounceServerUnmuted": {
+        "description": "Screen reader announcement when a moderator removes your server mute."
+    },
+    "accessibilityAnnounceCallJoinsAndLeavesDescription": "İçinde bulunduğun sesli görüşmeye kimlerin katıldığını veya ayrıldığını ekran okuyucuların seslendirmesine izin ver. Bağlantı değişiklikleri ve moderatör eylemleri her zaman duyurulur.",
+    "@accessibilityAnnounceCallJoinsAndLeavesDescription": {
+        "description": "Toggle description for screen reader announcements when people join or leave your voice call."
+    },
+    "ageRangeUnlockBody": "Bulunduğun yerdeki yasalar gereği uygulamaya girdiğin doğum tarihi yetişkinlere yönelik içerikler için yeterli değil ve bu içeriklerin kilidini açmak için Apple Hesabındaki yaş aralığını kullanabilirsin. Fluxer yaş aralığını yalnızca 18 veya üzerindeyse alır. 18'in altındaki bir yaş aralığı bu cihazda kalır.",
+    "@ageRangeUnlockBody": {
+        "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over."
+    },
+    "ageRangeUnlockUnderAdultGoogle": "Google Hesabındaki yaş aralığı 18'in altında olduğu için yetişkin içerikleri kapalı kalır. Yaş aralığı bu cihazda kalır ve Fluxer'a gönderilmez.",
+    "@ageRangeUnlockUnderAdultGoogle": {
+        "description": "Shown in the sensitive content settings on Android when the age range from the Google Account is under 18. The app keeps it on the device and never sends it."
+    },
+    "ageRangeUnlockUnderAdult": "Apple Hesabındaki yaş aralığı 18'in altında olduğu için yetişkin içerikleri kapalı kalır. Yaş aralığı bu cihazda kalır ve Fluxer'a gönderilmez.",
+    "@ageRangeUnlockUnderAdult": {
+        "description": "Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it."
+    },
+    "sensitiveContentFinishInPlayHint": "Google Play'in yaş aralığını paylaşabilmesi için bir adıma daha ihtiyacı var. Bitirmek için Play Store'u aç, ardından geri gel ve tekrar \"Yetişkin içeriklerin kilidini aç\" düğmesine tıkla.",
+    "@sensitiveContentFinishInPlayHint": {
+        "description": "Hint under the \"Unlock mature content\" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton."
+    },
+    "voiceAnnounceUsersJoined": "{count, plural, =1{1 kişi katıldı} other{{count} kişi katıldı}}",
+    "@voiceAnnounceUsersJoined": {
+        "description": "Screen reader announcement when several people join the voice call at once.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "voiceAnnounceSomeone": "Birisi",
+    "@voiceAnnounceSomeone": {
+        "description": "Fallback name in voice call announcements when the participant's name is not loaded yet."
+    },
+    "voiceAnnounceConnected": "Sese bağlanıldı",
+    "@voiceAnnounceConnected": {
+        "description": "Screen reader announcement when the voice call connects."
+    },
+    "voiceAnnounceServerDeafened": "Bir moderatör sesini kapattı",
+    "@voiceAnnounceServerDeafened": {
+        "description": "Screen reader announcement when a moderator deafens you in a voice channel."
+    },
+    "accessibilityAnnounceCallJoinsAndLeavesLabel": "Aramaya katılanları ve ayrılanları duyur",
+    "@accessibilityAnnounceCallJoinsAndLeavesLabel": {
+        "description": "Toggle label for screen reader announcements when people join or leave your voice call."
+    },
+    "voiceCallBarOpenCallHint": "Aramayı açar",
+    "@voiceCallBarOpenCallHint": {
+        "description": "Accessibility hint on the minimized call bar, describing that activating it opens the call screen."
+    },
+    "voiceParticipantSpeaking": "Konuşuyor",
+    "@voiceParticipantSpeaking": {
+        "description": "Screen reader state added to a voice participant tile while that participant is talking."
+    },
+    "voicePipReturnToCallLabel": "Aramaya dön",
+    "@voicePipReturnToCallLabel": {
+        "description": "Screen reader label for the floating picture-in-picture call window."
+    },
+    "voiceAnnounceUserLeft": "{name} ayrıldı",
+    "@voiceAnnounceUserLeft": {
+        "description": "Screen reader announcement when someone leaves the voice call.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceAnnounceReconnected": "Sese tekrar bağlanıldı",
+    "@voiceAnnounceReconnected": {
+        "description": "Screen reader announcement when the voice connection recovers."
+    },
+    "voiceAnnounceServerMuted": "Bir moderatör seni susturdu",
+    "@voiceAnnounceServerMuted": {
+        "description": "Screen reader announcement when a moderator mutes you in a voice channel."
+    },
+    "voiceAnnounceMicUnmuted": "Mikrofon geri açıldı",
+    "@voiceAnnounceMicUnmuted": {
+        "description": "Screen reader announcement after unmuting with the screen reader gesture."
+    },
+    "voiceAnnounceServerUndeafened": "Bir moderatör sesini geri açtı",
+    "@voiceAnnounceServerUndeafened": {
+        "description": "Screen reader announcement when a moderator removes your server deafen."
+    },
+    "sensitiveContentInstallFromPlayHint": "Google Hesabıyla yetişkin içeriklerinin kilidini açmak için Fluxer'ın Google Play kopyası gerekir.",
+    "@sensitiveContentInstallFromPlayHint": {
+        "description": "Hint under the \"Unlock mature content\" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play."
+    },
+    "ageRangeUnlockHelpLink": "Yetişkin içeriklerinin kilidinin açılması nasıl çalışır",
+    "@ageRangeUnlockHelpLink": {
+        "description": "Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings."
+    },
+    "ageRangeUnlockButton": "Yetişkin içleriklerin kilidini aç",
+    "@ageRangeUnlockButton": {
+        "description": "Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first."
+    },
+    "ageRangeUnlockFailed": "Fluxer yetişkin içeriklerin kilidini açamadı. Lütfen daha sonra tekrar dene.",
+    "@ageRangeUnlockFailed": {
+        "description": "Shown under the \"Unlock mature content\" button when sending an age range of 18 or over to Fluxer failed."
+    },
+    "ageRangeUnlockDateOfBirthRequired": "Fluxer yaş aralığını kullanabilmeden önce hesabının bir doğum tarihine ihtiyacı var.",
+    "@ageRangeUnlockDateOfBirthRequired": {
+        "description": "Shown under the \"Unlock mature content\" button when the account has no date of birth, which Fluxer needs before it accepts an age range."
+    },
+    "voiceParticipantOptionsAction": "Katılımcı seçenekleri",
+    "@voiceParticipantOptionsAction": {
+        "description": "Screen reader action on a voice participant tile that opens the participant menu."
+    },
+    "voiceAnnounceUserJoined": "{name} katıldı",
+    "@voiceAnnounceUserJoined": {
+        "description": "Screen reader announcement when someone joins the voice call.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceAnnounceMoved": "Şimdi başka bir ses kanalındasın",
+    "@voiceAnnounceMoved": {
+        "description": "Screen reader announcement when your voice connection switches to a different channel, whether you or a moderator moved you."
+    },
+    "voiceAnnounceMicMuted": "Mikrofon susturuldu",
+    "@voiceAnnounceMicMuted": {
+        "description": "Screen reader announcement after muting with the screen reader gesture."
+    },
+    "voiceOutputRouteBluetoothLe": "Bluetooth LE",
+    "@voiceOutputRouteBluetoothLe": {
+        "description": "Connection type of a Bluetooth Low Energy audio device that can play call audio."
+    },
+    "voiceOutputRouteHearingAid": "İşitme cihazı",
+    "@voiceOutputRouteHearingAid": {
+        "description": "Connection type of a connected hearing aid that can play call audio."
+    },
+    "voiceOutputRouteUsb": "USB kulaklık",
+    "@voiceOutputRouteUsb": {
+        "description": "Connection type of a USB headset that can play call audio."
+    },
+    "voiceParticipantOtherDevicesLabel": "{count, plural, =1{1 diğer cihazı göster} other{{count} diğer cihazı göster}}",
+    "@voiceParticipantOtherDevicesLabel": {
+        "description": "Screen reader label for the chip on a participant tile that reveals that participant's other connected devices.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "voiceAnnounceDisconnected": "Sesli sohbet bağlantısı kesildi",
+    "@voiceAnnounceDisconnected": {
+        "description": "Screen reader announcement when you leave or are removed from the voice call."
+    },
+    "ageRangeUnderMinimumBodyGoogle": "Google Hesabının paylaştığı yaş aralığı 13'ün altında. Fluxer yalnızca 13 yaş ve üzeri kişiler içindir.",
+    "@ageRangeUnderMinimumBodyGoogle": {
+        "description": "Body of the full-screen page shown on Android when the age range shared through Google Play is under 13."
+    },
+    "voiceAnnounceUsersLeft": "{count, plural, =1{1 kişi ayrıldı} other{{count} kişi ayrıldı}}",
+    "@voiceAnnounceUsersLeft": {
+        "description": "Screen reader announcement when several people leave the voice call at once.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "errorTwoFactorRequiredSetUp": "2FA'yı kur",
+    "@errorTwoFactorRequiredSetUp": {
+        "description": "Button in the two-factor required dialog that opens the security settings."
+    },
+    "voiceAnnounceReconnecting": "Sese tekrar bağlanılıyor",
+    "@voiceAnnounceReconnecting": {
+        "description": "Screen reader announcement when the voice connection drops and starts reconnecting."
+    },
+    "pushRelayConsentDeclinedToastAction": "Ayarları aç",
+    "@pushRelayConsentDeclinedToastAction": {
+        "description": "Toast action that opens the notification settings at the push relay toggle."
+    },
+    "errorTwoFactorRequiredTitle": "İki faktörlü doğrulama gerekli",
+    "@errorTwoFactorRequiredTitle": {
+        "description": "Title of the dialog shown when a community requires two-factor authentication for a moderation action and the account has none set up."
+    },
+    "desktopTrayOpenSettings": "Ayarları aç",
+    "@desktopTrayOpenSettings": {
+        "description": "Desktop tray/menu bar menu item that opens user settings."
+    },
+    "desktopDownloadCompleteToast": "İndirme tamamlandı",
+    "@desktopDownloadCompleteToast": {
+        "description": "Toast shown on desktop when a file finishes downloading and the in-app titlebar with the downloads panel is turned off."
+    },
+    "oxygenUpdateAvailable": "Güncelleme mevcut",
+    "@oxygenUpdateAvailable": {
+        "description": "Tooltip and accessible label on the channel header updater icon in the desktop app. Clicking it downloads the update, then restarts the app."
+    },
+    "oxygenUpdatingProgress": "Güncelleniyor... %{percent}",
+    "@oxygenUpdatingProgress": {
+        "description": "Tooltip and accessible label on the channel header updater icon in the desktop app while an update is downloading and its progress is known. percent is a whole number from 0 to 100. The app restarts by itself when it is done.",
+        "placeholders": {
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "desktopDownloadsView": "İndirilenleri görüntüle",
+    "@desktopDownloadsView": {
+        "description": "Accessible label of the desktop titlebar button that opens the downloads panel."
+    },
+    "desktopDownloadsClear": "Listeyi temizle",
+    "@desktopDownloadsClear": {
+        "description": "Button that removes finished downloads from the desktop downloads panel. Downloaded files stay on disk and in-progress downloads stay in the list."
+    },
+    "desktopDownloadsShowInFolder": "Klasörde göster",
+    "@desktopDownloadsShowInFolder": {
+        "description": "Accessible label of the button that opens the folder containing a downloaded file."
+    },
+    "desktopDownloadsCancel": "İndirmeyi iptal et",
+    "@desktopDownloadsCancel": {
+        "description": "Accessible label of the button that stops an in-progress download and deletes the partial file."
+    },
+    "desktopDownloadsRemove": "Listeden kaldır",
+    "@desktopDownloadsRemove": {
+        "description": "Accessible label of the button that removes a finished download from the desktop downloads panel."
+    },
+    "desktopDownloadsCompleted": "Tamamlandı",
+    "@desktopDownloadsCompleted": {
+        "description": "Status under a file name in the desktop downloads panel once the file has finished downloading. Keep it short."
+    },
+    "desktopDownloadsFailed": "Başarısız",
+    "@desktopDownloadsFailed": {
+        "description": "Status under a file name in the desktop downloads panel when the download did not finish. Keep it short."
+    },
+    "desktopDownloadsStarting": "Başlıyor",
+    "@desktopDownloadsStarting": {
+        "description": "Status under a file name in the desktop downloads panel while the download is starting and no data has arrived yet. Keep it short."
+    },
+    "desktopTrayStatus": "Durum",
+    "@desktopTrayStatus": {
+        "description": "Desktop tray/menu bar submenu label for changing the user's presence status."
+    },
+    "desktopTrayAccounts": "Hesaplar",
+    "@desktopTrayAccounts": {
+        "description": "Desktop tray/menu bar submenu label for switching between signed-in accounts."
+    },
+    "desktopTrayCheckForUpdates": "Güncellemeleri kontrol et",
+    "@desktopTrayCheckForUpdates": {
+        "description": "Desktop tray/menu bar menu item that checks for an app update."
+    },
+    "userSettingsNavDesktop": "Masaüstü",
+    "@userSettingsNavDesktop": {
+        "description": "User settings navigation item for desktop app window and tray behavior."
+    },
+    "desktopSettingsTrayIconColorWhite": "Beyaz",
+    "@desktopSettingsTrayIconColorWhite": {
+        "description": "Tray icon color option for a white monochrome tray icon, for dark taskbars and panels."
+    },
+    "desktopSettingsTrayIconColorBlack": "Siyah",
+    "@desktopSettingsTrayIconColorBlack": {
+        "description": "Tray icon color option for a black monochrome tray icon, for light taskbars and panels."
+    },
+    "desktopBadgeUnreadMessagesNoCount": "Okunmamış mesajlar",
+    "@desktopBadgeUnreadMessagesNoCount": {
+        "description": "Accessible description of the taskbar badge dot shown when there are unread messages but no mentions."
+    },
+    "entranceSoundSectionTitle": "Giriş sesi",
+    "@entranceSoundSectionTitle": {
+        "description": "Voice settings subsection title for the sound others hear when you join a voice channel."
+    },
+    "entranceSoundDuration": "{seconds}sn",
+    "@entranceSoundDuration": {
+        "description": "Duration of an entrance sound in seconds, may contain a decimal.",
+        "placeholders": {
+            "seconds": {
+                "type": "String"
+            }
+        }
+    },
+    "streamerModeHideInviteLinksLabel": "Davetiye bağlantılarını gizle",
+    "@streamerModeHideInviteLinksLabel": {
+        "description": "Streamer mode option that hides invite links so viewers can't join."
+    },
+    "giftLinkExpiredMessage": "Bu hediye bağlantısının süresi doldu.",
+    "@giftLinkExpiredMessage": {
+        "description": "Shown on a gift and as a claim error when the sender set the gift link to stop working after a time."
+    },
+    "giftForSomeoneElse": "Bu hediye başkası için.",
+    "@giftForSomeoneElse": {
+        "description": "Shown on a gift and as a claim error when the sender chose one specific person who can claim it."
+    },
+    "giftCommunityMembersOnly": "Yalnızca {communityName} üyeleri bu hediyeyi alabilir.",
+    "@giftCommunityMembersOnly": {
+        "description": "Shown on a gift and as a claim error when only members of one community can claim it.",
+        "placeholders": {
+            "communityName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftCommunityMembersOnlyUnknown": "Yalnızca bu hediyenin ait olduğu topluluğun üyeleri bunu alabilir.",
+    "@giftCommunityMembersOnlyUnknown": {
+        "description": "Claim error when only members of one community can claim a gift and the community name is not known."
+    },
+    "giftNonPremiumOnlyMessage": "Bu hediye henüz {productName} sahibi olmayan kişiler içindir.",
+    "@giftNonPremiumOnlyMessage": {
+        "description": "Shown on a gift and as a claim error when people who already have the paid plan cannot claim it.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftForUser": "{name} için",
+    "@giftForUser": {
+        "description": "Line on a gift that says which one person can claim it.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "giftForCommunityMembers": "{communityName} üyeleri için",
+    "@giftForCommunityMembers": {
+        "description": "Line on a gift that says only members of one community can claim it.",
+        "placeholders": {
+            "communityName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftForAnyone": "Bağlantıya sahip herkes",
+    "@giftForAnyone": {
+        "description": "Line or option that says anyone who has the gift link can claim it."
+    },
+    "giftOnlyWithoutPremium": "Yalnızca {productName} olmayanlar",
+    "@giftOnlyWithoutPremium": {
+        "description": "Gift claim rule label. When on, people who already have the paid plan cannot claim the gift.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftBusy": "Şu anda biri bu hediyeyi alıyor. Birazdan tekrar dene.",
+    "@giftBusy": {
+        "description": "Error when the sender changes a gift while another person is claiming it."
+    },
+    "giftUpdateFailedTitle": "Hediye güncellenemedi",
+    "@giftUpdateFailedTitle": {
+        "description": "Title of the error shown when changing a gift link or who can claim a gift fails."
+    },
+    "giftUpdateFailedMessage": "Birazdan tekrar dene.",
+    "@giftUpdateFailedMessage": {
+        "description": "Body of the error shown when changing a gift fails for an unknown reason."
+    },
+    "giftManage": "Hediyeyi yönet",
+    "@giftManage": {
+        "description": "Button on a gift the viewer sent. Opens the gift list in settings at that gift."
+    },
+    "giftLinkExpiresInMinutes": "{count, plural, =1{Bağlantının süresi 1 dakika içinde doluyor} other{Bağlantının süresi {count} dakika içinde doluyor}}",
+    "@giftLinkExpiresInMinutes": {
+        "description": "Line in the gift list saying when a gift link stops working.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftLinkExpiresInHours": "{count, plural, =1{Bağlantının süresi 1 saat içinde doluyor} other{Bağlantının süresi {count} saat içinde doluyor}}",
+    "@giftLinkExpiresInHours": {
+        "description": "Line in the gift list saying when a gift link stops working.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftLinkExpiresInDays": "{count, plural, =1{Bağlantının süresi 1 gün içinde doluyor} other{Bağlantının süresi {count} gün içinde doluyor}}",
+    "@giftLinkExpiresInDays": {
+        "description": "Line in the gift list saying when a gift link stops working.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftLinkExpiredShort": "Bağlantının süresi doldu",
+    "@giftLinkExpiredShort": {
+        "description": "Line in the gift list when the gift link has stopped working. The gift can still be sent again."
+    },
+    "giftNewLinkMade": "Yeni bağlantı oluşturuldu. Eskisi çalışmıyor.",
+    "@giftNewLinkMade": {
+        "description": "Toast after making a new gift link."
+    },
+    "giftLengthDays": "{count, plural, =1{1 gün} other{{count} gün}}",
+    "@giftLengthDays": {
+        "description": "Short gift length in the gift list, where every gift is Plutonium.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftLengthWeeks": "{count, plural, =1{1 hafta} other{{count} hafta}}",
+    "@giftLengthWeeks": {
+        "description": "Short gift length in the gift list, where every gift is Plutonium.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftLengthMonths": "{count, plural, =1{1 ay} other{{count} ay}}",
+    "@giftLengthMonths": {
+        "description": "Short gift length in the gift list, where every gift is Plutonium.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftLengthYears": "{count, plural, =1{1 yıl} other{{count} yıl}}",
+    "@giftLengthYears": {
+        "description": "Short gift length in the gift list, where every gift is Plutonium.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftInventoryReadyTitle": "Göndermek için hazır",
+    "@giftInventoryReadyTitle": {
+        "description": "Heading of the gift list section with bought gifts that have not been sent yet."
+    },
+    "giftInventoryReadyDescription": "Sen gönderene kadar kimse bunları alamaz.",
+    "@giftInventoryReadyDescription": {
+        "description": "Description of the gift list section with bought gifts that have not been sent yet."
+    },
+    "giftInventoryReadyCount": "{count} adet hazır",
+    "@giftInventoryReadyCount": {
+        "description": "Line on a gift length in the gift list. count is how many gifts of that length wait to be sent.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftInventoryReadyMenuTitle": "{length}, {count} adet gönderilmeye hazır",
+    "@giftInventoryReadyMenuTitle": {
+        "description": "Title of the action sheet for gifts that wait to be sent. length is the gift length, like 1 month.",
+        "placeholders": {
+            "length": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftInventorySentMenuTitleForAnyone": "{length}, bağlantıya sahip herkes",
+    "@giftInventorySentMenuTitleForAnyone": {
+        "description": "Title of the action sheet for a sent gift that anyone with the link can claim.",
+        "placeholders": {
+            "length": {
+                "type": "String"
+            }
+        }
+    },
+    "giftInventorySendOne": "Bir tane gönder",
+    "@giftInventorySendOne": {
+        "description": "Button on a gift length in the gift list. Opens the send dialog with the oldest unsent gift of that length."
+    },
+    "giftInventorySendSeveral": "Birkaç tane gönder",
+    "@giftInventorySendSeveral": {
+        "description": "Button on a gift length in the gift list. Opens the send dialog to make links for several gifts at once."
+    },
+    "giftInventoryCopyLinks": "Bağlantıları kopyala",
+    "@giftInventoryCopyLinks": {
+        "description": "Button that copies the links of several gifts, one link per line."
+    },
+    "giftInventoryDownloadLinks": "Bağlantıları indir",
+    "@giftInventoryDownloadLinks": {
+        "description": "Button that saves several gift links as a spreadsheet file."
+    },
+    "giftInventoryLinksSaved": "Hediye bağlantıları kaydedildi",
+    "@giftInventoryLinksSaved": {
+        "description": "Toast after saving gift links as a spreadsheet file."
+    },
+    "giftInventoryMoreActions": "Diğer işlemler",
+    "@giftInventoryMoreActions": {
+        "description": "Accessible label of the button that opens more actions for a gift in the gift list."
+    },
+    "giftInventoryRedeemOneForYourself": "Kendin için bir tane kullan",
+    "@giftInventoryRedeemOneForYourself": {
+        "description": "Menu action on a gift length in the gift list. Redeems one unsent gift on your own account."
+    },
+    "giftInventoryRedeemConfirmTitle": "Bu hediyeyi kendin için al?",
+    "@giftInventoryRedeemConfirmTitle": {
+        "description": "Title of the confirmation before the buyer redeems one of their own gifts."
+    },
+    "giftInventoryRedeemConfirmBody": "Hesabına {duration} ekler ve sonrasında bunu kimseye gönderemezsin.",
+    "@giftInventoryRedeemConfirmBody": {
+        "description": "Body of the confirmation before the buyer redeems one of their own gifts. duration is like 1 month of Plutonium.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "giftInventorySentTitle": "Gönderildi",
+    "@giftInventorySentTitle": {
+        "description": "Heading of the gift list section with gifts that have a working link and were not claimed yet."
+    },
+    "giftInventoryClaimedTitle": "Alındı",
+    "@giftInventoryClaimedTitle": {
+        "description": "Heading of the gift list section with gifts claimed in the last 7 days."
+    },
+    "giftInventoryClaimedDescription": "Son 7 günde alınan hediyeler.",
+    "@giftInventoryClaimedDescription": {
+        "description": "Description of the gift list section with recently claimed gifts."
+    },
+    "giftInventoryClaimedBy": "{date} tarihinde {name} tarafından alındı",
+    "@giftInventoryClaimedBy": {
+        "description": "Line on a claimed gift in the gift list.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "giftInventoryClaimedOn": "{date} tarihinde alındı",
+    "@giftInventoryClaimedOn": {
+        "description": "Line on a claimed gift when the person who claimed it is not known.",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "giftInventoryCopyLink": "Bağlantıyı kopyala",
+    "@giftInventoryCopyLink": {
+        "description": "Button on a sent gift in the gift list. Copies the gift link."
+    },
+    "giftInventoryEdit": "Düzenle",
+    "@giftInventoryEdit": {
+        "description": "Menu action on a sent gift. Opens the dialog to change who can claim it."
+    },
+    "giftInventoryNewLink": "Yeni bağlantı",
+    "@giftInventoryNewLink": {
+        "description": "Menu action on a sent gift. Makes a new link and the old link stops working at once."
+    },
+    "giftInventoryStopLink": "Bağlantıyı durdur",
+    "@giftInventoryStopLink": {
+        "description": "Menu action on a sent gift. The link stops working and the gift goes back to ready to send."
+    },
+    "giftInventoryLinkStopped": "Bağlantı durduruldu. Hediye tekrar gönderilmeye hazır.",
+    "@giftInventoryLinkStopped": {
+        "description": "Toast after stopping a gift link."
+    },
+    "giftInventoryCantBeClaimed": "Şu anda alınamaz. Başkasını seçmek için düzenle.",
+    "@giftInventoryCantBeClaimed": {
+        "description": "Line on a sent gift when the only person who can claim it deleted their account."
+    },
+    "giftInventoryLinkCopied": "Hediye bağlantısı kopyalandı",
+    "@giftInventoryLinkCopied": {
+        "description": "Toast after copying a gift link."
+    },
+    "giftSendTitle": "Bir hediye gönder",
+    "@giftSendTitle": {
+        "description": "Title of the dialog that sends a gift to a person, a community or anyone with the link."
+    },
+    "giftSendDurationTitle": "{duration} gönder",
+    "@giftSendDurationTitle": {
+        "description": "Title of the send dialog when only one gift length is ready. duration is like 1 month of Plutonium.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "giftEditTitle": "Hediyeyi düzenle",
+    "@giftEditTitle": {
+        "description": "Title of the dialog that changes who can claim a gift that was already sent."
+    },
+    "giftSendGiftField": "Hediye",
+    "@giftSendGiftField": {
+        "description": "Label of the field in the send dialog that picks which gift length to send."
+    },
+    "giftSendReadyOption": "{duration},{count} tane hazır",
+    "@giftSendReadyOption": {
+        "description": "Option in the send dialog for one gift length.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "giftSendWhoCanClaim": "Kim alabilir",
+    "@giftSendWhoCanClaim": {
+        "description": "Label of the field in the send dialog that picks who can claim the gift."
+    },
+    "giftSendSpecificPerson": "Belirli bir kişi",
+    "@giftSendSpecificPerson": {
+        "description": "Option in the send dialog. Only one chosen person can claim the gift."
+    },
+    "giftSendCommunityMembers": "Bir topluluğun üyeleri",
+    "@giftSendCommunityMembers": {
+        "description": "Option in the send dialog. Only members of one chosen community can claim the gift."
+    },
+    "giftSendPersonField": "Kişi",
+    "@giftSendPersonField": {
+        "description": "Label of the field in the send dialog that picks the one person who can claim the gift."
+    },
+    "giftSendChoosePerson": "Bir kişi seç",
+    "@giftSendChoosePerson": {
+        "description": "Placeholder of the person picker in the gift send dialog."
+    },
+    "giftSendSearchPeople": "Kişi ara",
+    "@giftSendSearchPeople": {
+        "description": "Search field hint in the person picker of the gift send dialog."
+    },
+    "giftSendNoPeople": "Kişi bulunamadı",
+    "@giftSendNoPeople": {
+        "description": "Shown in the person picker of the gift send dialog when nobody matches."
+    },
+    "giftSendChooseCommunity": "Bir topluluk seç",
+    "@giftSendChooseCommunity": {
+        "description": "Placeholder of the community picker in the gift send dialog."
+    },
+    "giftSendAnyoneNote": "Bağlantıyı gören herkes bunu alabilir, bir komut dosyasıyla bile.",
+    "@giftSendAnyoneNote": {
+        "description": "Note in the gift send dialog when anyone with the link can claim the gift."
+    },
+    "giftSendLinkExpires": "Bağlantının çalışmayı durdurduğu zaman",
+    "@giftSendLinkExpires": {
+        "description": "Label of the field that picks when the gift link stops working. The gift itself never expires."
+    },
+    "giftSendKeepCurrent": "Mevcut olanı koru",
+    "@giftSendKeepCurrent": {
+        "description": "Option in the gift link expiry field when editing a gift. Keeps the link and its current expiry."
+    },
+    "giftSendNever": "Asla",
+    "@giftSendNever": {
+        "description": "Option in the gift link expiry field. The link keeps working until the gift is claimed."
+    },
+    "giftSendPostInChannel": "#{channelName} kanalında paylaş",
+    "@giftSendPostInChannel": {
+        "description": "Button that posts the gift in the channel the dialog was opened from.",
+        "placeholders": {
+            "channelName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftSendSend": "Gönder",
+    "@giftSendSend": {
+        "description": "Button that sends the gift in the direct message the dialog was opened from."
+    },
+    "giftSendAsDm": "DM olarak gönder",
+    "@giftSendAsDm": {
+        "description": "Button that sends the gift to the chosen person in a direct message."
+    },
+    "giftSendBuyMore": "Daha fazla satın al",
+    "@giftSendBuyMore": {
+        "description": "Button in the gift send dialog that opens the gift purchase dialog with the last choice."
+    },
+    "giftSendBuyGift": "Bir hediye al",
+    "@giftSendBuyGift": {
+        "description": "Button in the gift send dialog when no gifts are ready to send."
+    },
+    "giftSendNoGiftsReady": "Göndermeye hazır hediyeniz yok.",
+    "@giftSendNoGiftsReady": {
+        "description": "Shown in the gift send dialog when the buyer has no unsent gifts left."
+    },
+    "giftSendSentTitle": "Hediye gönderildi",
+    "@giftSendSentTitle": {
+        "description": "Title of the gift send dialog after the gift was posted in a channel or direct message."
+    },
+    "giftSendLinkCopiedTitle": "Hediye bağlantısı kopyalandı",
+    "@giftSendLinkCopiedTitle": {
+        "description": "Title of the gift send dialog after the gift link was copied."
+    },
+    "giftSendLinkReadyTitle": "Hediye bağlantısı hazır",
+    "@giftSendLinkReadyTitle": {
+        "description": "Title of the gift send dialog when the link was made but posting or copying it failed."
+    },
+    "giftSendDone": "Tamam",
+    "@giftSendDone": {
+        "description": "Button that closes the gift send dialog after sending."
+    },
+    "giftQuantityLabel": "Kaç tane",
+    "@giftQuantityLabel": {
+        "description": "Label of the control that sets how many gifts to buy or send at once."
+    },
+    "giftQuantityDecrease": "Bir hediye daha az",
+    "@giftQuantityDecrease": {
+        "description": "Accessible label of the button that lowers the number of gifts by one."
+    },
+    "giftQuantityIncrease": "Bir hediye daha fazla",
+    "@giftQuantityIncrease": {
+        "description": "Accessible label of the button that raises the number of gifts by one."
+    },
+    "giftPurchaseOneYear": "1 yıl",
+    "@giftPurchaseOneYear": {
+        "description": "Gift purchase option for a one-year gift."
+    },
+    "giftPurchaseSixMonths": "6 ay",
+    "@giftPurchaseSixMonths": {
+        "description": "Gift purchase option for a six-month gift."
+    },
+    "giftChatSend": "Gönder",
+    "@giftChatSend": {
+        "description": "Button above the message box that sends the gift just bought into the conversation."
+    },
+    "giftSendAnother": "Bir tane daha gönder",
+    "@giftSendAnother": {
+        "description": "Button after a gift was sent. Keeps the same settings and clears the person."
+    },
+    "giftSendNotDelivered": "Hediye bağlantısı hazır ancak gönderilemedi. Bağlantıyı kopyala ve kendin gönder.",
+    "@giftSendNotDelivered": {
+        "description": "Shown when the gift link was made but posting or copying it failed."
+    },
+    "giftSendUpdated": "Hediye güncellendi",
+    "@giftSendUpdated": {
+        "description": "Toast after saving changes to who can claim a gift."
+    },
+    "giftPurchaseTitle": "Hediye {productName}",
+    "@giftPurchaseTitle": {
+        "description": "Title of the gift purchase dialog.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftPurchaseUnavailable": "Hediyeler şu anda mevcut değil.",
+    "@giftPurchaseUnavailable": {
+        "description": "Message in the gift purchase dialog when gifts cannot be bought."
+    },
+    "premiumSixMonthGift": "6 aylık hediye",
+    "@premiumSixMonthGift": {
+        "description": "Title of the six-month gift card in the Plutonium settings."
+    },
+    "giftCsvLength": "Uzunluk",
+    "@giftCsvLength": {
+        "description": "Column heading in the downloaded spreadsheet of gift links."
+    },
+    "giftCsvLink": "Bağlantı",
+    "@giftCsvLink": {
+        "description": "Column heading in the downloaded spreadsheet of gift links."
+    },
+    "giftCsvStatus": "Durum",
+    "@giftCsvStatus": {
+        "description": "Column heading in the downloaded spreadsheet of gift links."
+    },
+    "giftCsvReady": "Göndermeye hazır",
+    "@giftCsvReady": {
+        "description": "Status in the spreadsheet of gift links. The gift has no working link."
+    },
+    "giftCsvNever": "Asla",
+    "@giftCsvNever": {
+        "description": "Value in the link expiry column when the link never stops working."
     }
 }
