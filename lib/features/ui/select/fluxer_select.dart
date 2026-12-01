@@ -44,6 +44,7 @@ class FluxerSelect<T> extends StatefulWidget {
     required ValueChanged<T> onChanged,
     this.value,
     this.label,
+    this.semanticLabel,
     this.sheetTitle,
     this.hint,
     this.description,
@@ -65,6 +66,7 @@ class FluxerSelect<T> extends StatefulWidget {
   final ValueChanged<Object?> _onChanged;
   final T? value;
   final String? label;
+  final String? semanticLabel;
   final String? sheetTitle;
   final String? hint;
   final String? description;
@@ -120,7 +122,8 @@ class _FluxerSelectState<T> extends State<FluxerSelect<T>> {
       orElse: () => null,
     );
 
-    final String triggerLabel = label ?? hint ?? l10n.uiSelectPlaceholder;
+    final String triggerLabel =
+        label ?? widget.semanticLabel ?? hint ?? l10n.uiSelectPlaceholder;
 
     if (usesDesktopPointerUi(context)) {
       return _buildDesktop(context, selectedItem, triggerLabel);

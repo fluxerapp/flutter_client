@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/gifts/domain/claim_status.dart';
 import 'package:fluxer_app/features/gifts/presentation/widgets/gift_icon_circle.dart';
 import 'package:fluxer_app/features/gifts/providers/gift_embed_provider.dart';
+import 'package:fluxer_app/features/gifts/providers/viewer_provider.dart';
 import 'package:fluxer_app/features/gifts/services/gift_redeem_service.dart';
+import 'package:fluxer_app/features/gifts/utils/claim_rules.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
+import 'package:fluxer_app/features/gifts/utils/open_inventory.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/claim_account_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -109,7 +113,6 @@ class _GiftAcceptModalBody extends ConsumerWidget {
             code: code,
             l10n: l10n,
             isUnclaimed: isUnclaimed,
-            ref: ref,
           ),
         },
       ),
@@ -117,32 +120,130 @@ class _GiftAcceptModalBody extends ConsumerWidget {
   }
 }
 
-class _GiftContent extends StatelessWidget {
+enum _GiftAcceptMode { close, manage, claim }
+
+class _GiftAcceptView {
+  const _GiftAcceptView({
+    required this.subtitles,
+    required this.help,
+    required this.mode,
+    required this.muted,
+  });
+
+  factory _GiftAcceptView.resolve({
+    required FluxerLocalizations l10n,
+    required GiftCodeResponse gift,
+    required GiftViewer viewer,
+    required bool isUnclaimed,
+  }) {
+    final UserPartialResponse? creator = gift.createdBy;
+    final List<String> subtitles = <String>[
+      if (creator != null) l10n.embedGiftFrom(giftCreatorDisplayName(creator)),
+      if (!gift.redeemed)
+        ...giftRuleLines(
+          l10n,
+          gift.rules,
+          includeAnyone: false,
+          guildNames: viewer.guildNames,
+        ),
+    ];
+    if (gift.redeemed) {
+      return _GiftAcceptView(
+        subtitles: subtitles,
+        help: l10n.giftAcceptAlreadyClaimed,
+        mode: _GiftAcceptMode.close,
+        muted: true,
+      );
+    }
+    final GiftClaimStatus status = giftClaimStatus(l10n, gift, viewer);
+    return switch (status) {
+      GiftClaimBlocked(:final String reason) => _GiftAcceptView(
+        subtitles: subtitles,
+        help: reason,
+        mode: _GiftAcceptMode.close,
+        muted: true,
+      ),
+      GiftSentByViewer() => _GiftAcceptView(
+        subtitles: subtitles,
+        help: l10n.giftAcceptClaimSubscription(kPremiumProductName),
+        mode: _GiftAcceptMode.manage,
+        muted: false,
+      ),
+      GiftClaimable() when giftClaimBlockedInApp(gift) => _GiftAcceptView(
+        subtitles: subtitles,
+        help: l10n.giftAcceptLifetimeNotInApp,
+        mode: _GiftAcceptMode.close,
+        muted: false,
+      ),
+      GiftClaimable() => _GiftAcceptView(
+        subtitles: subtitles,
+        help: isUnclaimed
+            ? l10n.embedGiftClaimAccountHelp
+            : l10n.giftAcceptClaimSubscription(kPremiumProductName),
+        mode: _GiftAcceptMode.claim,
+        muted: false,
+      ),
+    };
+  }
+
+  final List<String> subtitles;
+  final String help;
+  final _GiftAcceptMode mode;
+  final bool muted;
+}
+
+void _manageGift(BuildContext context, WidgetRef ref, String code) {
+  final NavigatorState navigator = Navigator.of(context);
+  final BuildContext rootContext = Navigator.of(
+    context,
+    rootNavigator: true,
+  ).context;
+  navigator.pop();
+  unawaited(openGiftInventoryAt(rootContext, ref, code));
+}
+
+void _claimGift(
+  BuildContext context,
+  WidgetRef ref,
+  String code, {
+  required bool isUnclaimed,
+  required VoidCallback onClaimed,
+}) {
+  if (isUnclaimed) {
+    unawaited(ClaimAccountSheet.show(context, ref));
+    return;
+  }
+  unawaited(
+    redeemGiftCode(
+      context: context,
+      ref: ref,
+      code: code,
+      onSuccess: onClaimed,
+    ),
+  );
+}
+
+class _GiftContent extends ConsumerWidget {
   const _GiftContent({
     required this.gift,
     required this.code,
     required this.l10n,
     required this.isUnclaimed,
-    required this.ref,
   });
 
   final GiftCodeResponse gift;
   final String code;
   final FluxerLocalizations l10n;
   final bool isUnclaimed;
-  final WidgetRef ref;
 
   @override
-  Widget build(BuildContext context) {
-    final creator = gift.createdBy;
-    final bool blocked = giftClaimBlockedInApp(gift);
-    final helpText = gift.redeemed
-        ? l10n.giftAcceptAlreadyClaimed
-        : blocked
-        ? l10n.giftAcceptLifetimeNotInApp
-        : isUnclaimed
-        ? l10n.embedGiftClaimAccountHelp
-        : l10n.giftAcceptClaimSubscription(kPremiumProductName);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final _GiftAcceptView view = _GiftAcceptView.resolve(
+      l10n: l10n,
+      gift: gift,
+      viewer: ref.watch(giftViewerProvider),
+      isUnclaimed: isUnclaimed,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -153,7 +254,7 @@ class _GiftContent extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GiftIconCircle(size: 48, redeemed: gift.redeemed),
+              GiftIconCircle(size: 48, redeemed: view.muted),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -162,15 +263,15 @@ class _GiftContent extends StatelessWidget {
                     Text(
                       giftDurationText(l10n, gift),
                       style: context.textStyles.heading.copyWith(
-                        color: gift.redeemed
+                        color: view.muted
                             ? context.colors.textTertiary
                             : context.colors.textPrimary,
                       ),
                     ),
-                    if (creator != null) ...[
+                    for (final String line in view.subtitles) ...[
                       const SizedBox(height: 4),
                       Text(
-                        l10n.embedGiftFrom(giftCreatorDisplayName(creator)),
+                        line,
                         style: context.textStyles.embedFooter.copyWith(
                           color: context.colors.textSecondary,
                           height: 1.25,
@@ -179,7 +280,7 @@ class _GiftContent extends StatelessWidget {
                     ],
                     const SizedBox(height: 8),
                     Text(
-                      helpText,
+                      view.help,
                       style: context.textStyles.bodySmall.copyWith(
                         color: context.colors.textTertiary,
                         height: 1.35,
@@ -196,36 +297,37 @@ class _GiftContent extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Expanded(
-                child: FluxerButton.secondary(
-                  onPressed: () => Navigator.of(context).pop(),
-                  label: gift.redeemed || isUnclaimed || blocked
-                      ? l10n.uiClose
-                      : l10n.giftAcceptMaybeLater,
+              if (view.mode != _GiftAcceptMode.manage)
+                Expanded(
+                  child: FluxerButton.secondary(
+                    onPressed: () => Navigator.of(context).pop(),
+                    label: view.mode == _GiftAcceptMode.claim && !isUnclaimed
+                        ? l10n.giftAcceptMaybeLater
+                        : l10n.uiClose,
+                  ),
                 ),
-              ),
-              if (!gift.redeemed && !blocked) ...[
+              if (view.mode == _GiftAcceptMode.manage)
+                Expanded(
+                  child: FluxerButton.primary(
+                    onPressed: () => _manageGift(context, ref, code),
+                    label: l10n.giftManage,
+                  ),
+                ),
+              if (view.mode == _GiftAcceptMode.claim) ...[
                 const SizedBox(width: 12),
                 Expanded(
                   child: FluxerButton.primary(
-                    onPressed: () {
-                      if (isUnclaimed) {
-                        unawaited(ClaimAccountSheet.show(context, ref));
-                        return;
-                      }
-                      unawaited(
-                        redeemGiftCode(
-                          context: context,
-                          ref: ref,
-                          code: code,
-                          onSuccess: () {
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                            }
-                          },
-                        ),
-                      );
-                    },
+                    onPressed: () => _claimGift(
+                      context,
+                      ref,
+                      code,
+                      isUnclaimed: isUnclaimed,
+                      onClaimed: () {
+                        if (context.mounted) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    ),
                     label: isUnclaimed
                         ? l10n.embedGiftClaimAccount
                         : l10n.embedGiftClaim,
@@ -347,23 +449,18 @@ class _GiftAcceptDesktopBody extends ConsumerWidget {
     GiftCodeResponse gift,
     bool isUnclaimed,
   ) {
-    final creator = gift.createdBy;
-    final bool blocked = giftClaimBlockedInApp(gift);
-    final String helpText = gift.redeemed
-        ? l10n.giftAcceptAlreadyClaimed
-        : blocked
-        ? l10n.giftAcceptLifetimeNotInApp
-        : isUnclaimed
-        ? l10n.embedGiftClaimAccountHelp
-        : l10n.giftAcceptClaimSubscription(kPremiumProductName);
+    final _GiftAcceptView view = _GiftAcceptView.resolve(
+      l10n: l10n,
+      gift: gift,
+      viewer: ref.watch(giftViewerProvider),
+      isUnclaimed: isUnclaimed,
+    );
     final Widget card = _GiftDesktopCard(
-      icon: GiftIconCircle(size: 48, redeemed: gift.redeemed),
+      icon: GiftIconCircle(size: 48, redeemed: view.muted),
       title: giftDurationText(l10n, gift),
-      titleColor: gift.redeemed ? colors.textTertiary : colors.textPrimary,
-      subtitle: creator == null
-          ? null
-          : l10n.embedGiftFrom(giftCreatorDisplayName(creator)),
-      help: helpText,
+      titleColor: view.muted ? colors.textTertiary : colors.textPrimary,
+      subtitles: view.subtitles,
+      help: view.help,
     );
     if (gift.redeemed) {
       return card;
@@ -383,30 +480,30 @@ class _GiftAcceptDesktopBody extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               spacing: 8,
               children: <Widget>[
-                FluxerButton.secondary(
-                  onPressed: onClose,
-                  fitContent: true,
-                  label: isUnclaimed || blocked
-                      ? l10n.uiClose
-                      : l10n.giftAcceptMaybeLater,
-                ),
-                if (!blocked)
+                if (view.mode != _GiftAcceptMode.manage)
+                  FluxerButton.secondary(
+                    onPressed: onClose,
+                    fitContent: true,
+                    label: view.mode == _GiftAcceptMode.claim && !isUnclaimed
+                        ? l10n.giftAcceptMaybeLater
+                        : l10n.uiClose,
+                  ),
+                if (view.mode == _GiftAcceptMode.manage)
                   FluxerButton.primary(
                     fitContent: true,
-                    onPressed: () {
-                      if (isUnclaimed) {
-                        unawaited(ClaimAccountSheet.show(context, ref));
-                        return;
-                      }
-                      unawaited(
-                        redeemGiftCode(
-                          context: context,
-                          ref: ref,
-                          code: code,
-                          onSuccess: onClose,
-                        ),
-                      );
-                    },
+                    onPressed: () => _manageGift(context, ref, code),
+                    label: l10n.giftManage,
+                  ),
+                if (view.mode == _GiftAcceptMode.claim)
+                  FluxerButton.primary(
+                    fitContent: true,
+                    onPressed: () => _claimGift(
+                      context,
+                      ref,
+                      code,
+                      isUnclaimed: isUnclaimed,
+                      onClaimed: onClose,
+                    ),
                     label: isUnclaimed
                         ? l10n.embedGiftClaimAccount
                         : l10n.embedGiftClaim,
@@ -426,14 +523,14 @@ class _GiftDesktopCard extends StatelessWidget {
     required this.title,
     required this.titleColor,
     required this.help,
-    this.subtitle,
+    this.subtitles = const <String>[],
   });
 
   final Widget icon;
   final String title;
   final Color titleColor;
   final String help;
-  final String? subtitle;
+  final List<String> subtitles;
 
   @override
   Widget build(BuildContext context) {
@@ -456,9 +553,9 @@ class _GiftDesktopCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textStyles.channelName.copyWith(color: titleColor),
                 ),
-                if (subtitle != null)
+                for (final String subtitle in subtitles)
                   Text(
-                    subtitle!,
+                    subtitle,
                     style: textStyles.bodySmall.copyWith(
                       fontSize: 12.8,
                       height: 1.25,

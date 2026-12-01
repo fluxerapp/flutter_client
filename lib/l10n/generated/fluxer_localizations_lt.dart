@@ -10251,6 +10251,518 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get giftSettingsShareWithFriend => 'Bendrinti su draugu';
 
   @override
+  String get giftLinkExpiredMessage => 'This gift link has expired.';
+
+  @override
+  String get giftForSomeoneElse => 'This gift is for someone else.';
+
+  @override
+  String giftCommunityMembersOnly(String communityName) {
+    return 'Only members of $communityName can claim this gift.';
+  }
+
+  @override
+  String get giftCommunityMembersOnlyUnknown =>
+      'Only members of the community this gift is for can claim it.';
+
+  @override
+  String giftNonPremiumOnlyMessage(String productName) {
+    return 'This gift is for people who don\'t have $productName yet.';
+  }
+
+  @override
+  String giftForUser(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String giftForCommunityMembers(String communityName) {
+    return 'For members of $communityName';
+  }
+
+  @override
+  String get giftForAnyone => 'Anyone with the link';
+
+  @override
+  String giftOnlyWithoutPremium(String productName) {
+    return 'Only people without $productName';
+  }
+
+  @override
+  String get giftBusy =>
+      'Someone is claiming this gift right now. Try again in a moment.';
+
+  @override
+  String get giftUpdateFailedTitle => 'Couldn\'t update gift';
+
+  @override
+  String get giftUpdateFailedMessage => 'Try again in a moment.';
+
+  @override
+  String get giftManage => 'Manage gift';
+
+  @override
+  String giftLinkExpiresInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link stops working in $count minutes',
+      one: 'Link stops working in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLinkExpiresInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link stops working in $count hours',
+      one: 'Link stops working in 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLinkExpiresInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link stops working in $count days',
+      one: 'Link stops working in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftLinkExpiredShort => 'Link expired';
+
+  @override
+  String get giftNewLinkMade => 'New link made. The old link no longer works.';
+
+  @override
+  String giftLengthDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftInventoryReadyTitle => 'Ready to send';
+
+  @override
+  String get giftInventoryReadyDescription =>
+      'Nobody can claim these until you send them.';
+
+  @override
+  String giftInventoryReadyCount(int count) {
+    return '$count ready';
+  }
+
+  @override
+  String giftInventoryReadyMenuTitle(String length, int count) {
+    return '$length, $count ready';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForUser(String length, String name) {
+    return '$length for $name';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForCommunity(
+    String length,
+    String communityName,
+  ) {
+    return '$length for members of $communityName';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForAnyone(String length) {
+    return '$length, anyone with the link';
+  }
+
+  @override
+  String get giftInventorySendOne => 'Send one';
+
+  @override
+  String get giftInventorySendSeveral => 'Send several';
+
+  @override
+  String get giftInventoryCopyLinks => 'Copy links';
+
+  @override
+  String get giftInventoryDownloadLinks => 'Download links';
+
+  @override
+  String get giftInventoryLinksSaved => 'Gift links saved';
+
+  @override
+  String get giftInventoryMoreActions => 'More actions';
+
+  @override
+  String get giftInventoryRedeemOneForYourself => 'Redeem one for yourself';
+
+  @override
+  String get giftInventoryRedeemConfirmTitle =>
+      'Redeem this gift for yourself?';
+
+  @override
+  String giftInventoryRedeemConfirmBody(String duration) {
+    return 'It adds $duration to your account, and you can\'t send it to anyone afterwards.';
+  }
+
+  @override
+  String get giftInventorySentTitle => 'Sent';
+
+  @override
+  String get giftInventoryClaimedTitle => 'Claimed';
+
+  @override
+  String get giftInventoryClaimedDescription =>
+      'Gifts claimed in the last 7 days.';
+
+  @override
+  String giftInventoryClaimedBy(String name, String date) {
+    return 'Claimed by $name on $date';
+  }
+
+  @override
+  String giftInventoryClaimedOn(String date) {
+    return 'Claimed on $date';
+  }
+
+  @override
+  String get giftInventoryCopyLink => 'Copy link';
+
+  @override
+  String get giftInventoryEdit => 'Edit';
+
+  @override
+  String get giftInventoryNewLink => 'New link';
+
+  @override
+  String get giftInventoryStopLink => 'Stop link';
+
+  @override
+  String get giftInventoryLinkStopped =>
+      'Link stopped. The gift is ready to send again.';
+
+  @override
+  String get giftInventoryCantBeClaimed =>
+      'Can\'t be claimed right now. Edit it to choose someone else.';
+
+  @override
+  String get giftInventoryLinkCopied => 'Gift link copied';
+
+  @override
+  String get giftSendTitle => 'Send a gift';
+
+  @override
+  String giftSendDurationTitle(String duration) {
+    return 'Send $duration';
+  }
+
+  @override
+  String get giftEditTitle => 'Edit gift';
+
+  @override
+  String get giftSendGiftField => 'Gift';
+
+  @override
+  String giftSendReadyOption(String duration, int count) {
+    return '$duration, $count ready';
+  }
+
+  @override
+  String get giftSendWhoCanClaim => 'Who can claim it';
+
+  @override
+  String get giftSendSpecificPerson => 'A specific person';
+
+  @override
+  String get giftSendCommunityMembers => 'Members of a community';
+
+  @override
+  String get giftSendPersonField => 'Person';
+
+  @override
+  String get giftSendChoosePerson => 'Choose a person';
+
+  @override
+  String get giftSendSearchPeople => 'Search people';
+
+  @override
+  String get giftSendNoPeople => 'No people found';
+
+  @override
+  String get giftSendCommunityField => 'Community';
+
+  @override
+  String get giftSendChooseCommunity => 'Choose a community';
+
+  @override
+  String get giftSendAnyoneNote =>
+      'Anyone who sees the link can claim it, even with a script.';
+
+  @override
+  String get giftSendLinkExpires => 'Link stops working';
+
+  @override
+  String get giftSendKeepCurrent => 'Keep current';
+
+  @override
+  String get giftSendNever => 'Never';
+
+  @override
+  String get giftSendOneHour => '1 hour';
+
+  @override
+  String get giftSendOneDay => '1 day';
+
+  @override
+  String get giftSendSevenDays => '7 days';
+
+  @override
+  String get giftSendThirtyDays => '30 days';
+
+  @override
+  String giftSendPostInChannel(String channelName) {
+    return 'Post in #$channelName';
+  }
+
+  @override
+  String get giftSendSend => 'Send';
+
+  @override
+  String get giftSendAsDm => 'Send as DM';
+
+  @override
+  String get giftSendAnother => 'Send another';
+
+  @override
+  String get giftSendBuyMore => 'Buy more';
+
+  @override
+  String get giftSendBuyGift => 'Buy a gift';
+
+  @override
+  String get giftSendNoGiftsReady => 'You have no gifts ready to send.';
+
+  @override
+  String get giftSendSentTitle => 'Gift sent';
+
+  @override
+  String get giftSendLinkCopiedTitle => 'Gift link copied';
+
+  @override
+  String get giftSendLinkReadyTitle => 'Gift link ready';
+
+  @override
+  String get giftSendNotDelivered =>
+      'The gift link is ready, but it couldn\'t be sent. Copy it and send it yourself.';
+
+  @override
+  String get giftSendCopy => 'Copy';
+
+  @override
+  String get giftSendUpdated => 'Gift updated';
+
+  @override
+  String get giftSendSave => 'Save';
+
+  @override
+  String get giftSendCancel => 'Cancel';
+
+  @override
+  String get giftSendDone => 'Done';
+
+  @override
+  String get giftSendHowMany => 'How many';
+
+  @override
+  String giftSendMakeLinks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Make $count links',
+      one: 'Make 1 link',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftSendLinksReadyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links ready',
+      one: '1 link ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftSendFewerReady(int requested) {
+    String _temp0 = intl.Intl.pluralLogic(
+      requested,
+      locale: localeName,
+      other: 'You chose $requested gifts, but fewer were ready.',
+      one: 'You chose 1 gift, but fewer were ready.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftSendDownload => 'Download';
+
+  @override
+  String get giftSendPostFailedTitle => 'Couldn\'t post the gift';
+
+  @override
+  String get giftSendPostFailedMessage => 'Try again in a moment.';
+
+  @override
+  String get giftQuantityLabel => 'How many';
+
+  @override
+  String get giftQuantityDecrease => 'One gift fewer';
+
+  @override
+  String get giftQuantityIncrease => 'One gift more';
+
+  @override
+  String giftPurchaseTitle(String productName) {
+    return 'Gift $productName';
+  }
+
+  @override
+  String get giftPurchaseLength => 'Gift length';
+
+  @override
+  String get giftPurchaseOneYear => '1 year';
+
+  @override
+  String get giftPurchaseSixMonths => '6 months';
+
+  @override
+  String get giftPurchaseOneMonth => '1 month';
+
+  @override
+  String giftPurchaseSavePercent(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String giftPurchaseBuyGifts(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Buy $count gifts for $total',
+      one: 'Buy 1 gift for $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftPurchaseUnavailable => 'Gifts aren\'t available right now.';
+
+  @override
+  String get premiumSixMonthGift => '6 month gift';
+
+  @override
+  String giftChatSendToPerson(int count, String length, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send your $count gifts to $name?',
+      one: 'Send your $length gift to $name?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftChatSendHere(int count, String length) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send your $count gifts here?',
+      one: 'Send your $length gift here?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftChatSend => 'Send';
+
+  @override
+  String get giftChatNotNow => 'Not now';
+
+  @override
+  String get giftCsvLength => 'Length';
+
+  @override
+  String get giftCsvLink => 'Link';
+
+  @override
+  String get giftCsvRules => 'Who can claim it';
+
+  @override
+  String get giftCsvExpires => 'Link stops working';
+
+  @override
+  String get giftCsvStatus => 'Status';
+
+  @override
+  String get giftCsvNotClaimed => 'Not claimed yet';
+
+  @override
+  String get giftCsvClaimed => 'Claimed';
+
+  @override
+  String get giftCsvReady => 'Ready to send';
+
+  @override
+  String get giftCsvNever => 'Never';
+
+  @override
   String get premiumPlutoniumTagline =>
       'Atrakinkite didesnius limitus ir išskirtines funkcijas, kartu palaikydami nepriklausomą komunikacijos platformą.';
 

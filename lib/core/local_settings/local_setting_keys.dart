@@ -224,6 +224,24 @@ abstract final class LocalSettingKeys {
   static const AccountFlag recoveryKitPromptShown = AccountFlag(
     'recovery_kit_prompt_shown',
   );
+  static const AccountSettingKey<LocalSettingJson> giftLastPurchaseChoice =
+      AccountSettingKey<LocalSettingJson>(
+        'gift_last_purchase_choice',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> giftChatSendIntent =
+      AccountSettingKey<LocalSettingJson>(
+        'gift_chat_send_intent',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> giftChatSendOffers =
+      AccountSettingKey<LocalSettingJson>(
+        'gift_chat_send_offers',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
 
   static const DeviceSettingKey<List<String>> dismissedScheduledMaintenance =
       DeviceSettingKey<List<String>>(

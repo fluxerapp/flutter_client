@@ -16551,6 +16551,729 @@ abstract class FluxerLocalizations {
   /// **'Share with a friend'**
   String get giftSettingsShareWithFriend;
 
+  /// Shown on a gift and as a claim error when the sender set the gift link to stop working after a time.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift link has expired.'**
+  String get giftLinkExpiredMessage;
+
+  /// Shown on a gift and as a claim error when the sender chose one specific person who can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift is for someone else.'**
+  String get giftForSomeoneElse;
+
+  /// Shown on a gift and as a claim error when only members of one community can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members of {communityName} can claim this gift.'**
+  String giftCommunityMembersOnly(String communityName);
+
+  /// Claim error when only members of one community can claim a gift and the community name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members of the community this gift is for can claim it.'**
+  String get giftCommunityMembersOnlyUnknown;
+
+  /// Shown on a gift and as a claim error when people who already have the paid plan cannot claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift is for people who don\'t have {productName} yet.'**
+  String giftNonPremiumOnlyMessage(String productName);
+
+  /// Line on a gift that says which one person can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String giftForUser(String name);
+
+  /// Line on a gift that says only members of one community can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'For members of {communityName}'**
+  String giftForCommunityMembers(String communityName);
+
+  /// Line or option that says anyone who has the gift link can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link'**
+  String get giftForAnyone;
+
+  /// Gift claim rule label. When on, people who already have the paid plan cannot claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people without {productName}'**
+  String giftOnlyWithoutPremium(String productName);
+
+  /// Error when the sender changes a gift while another person is claiming it.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is claiming this gift right now. Try again in a moment.'**
+  String get giftBusy;
+
+  /// Title of the error shown when changing a gift link or who can claim a gift fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update gift'**
+  String get giftUpdateFailedTitle;
+
+  /// Body of the error shown when changing a gift fails for an unknown reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a moment.'**
+  String get giftUpdateFailedMessage;
+
+  /// Button on a gift the viewer sent. Opens the gift list in settings at that gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage gift'**
+  String get giftManage;
+
+  /// Line in the gift list saying when a gift link stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Link stops working in 1 minute} other{Link stops working in {count} minutes}}'**
+  String giftLinkExpiresInMinutes(int count);
+
+  /// Line in the gift list saying when a gift link stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Link stops working in 1 hour} other{Link stops working in {count} hours}}'**
+  String giftLinkExpiresInHours(int count);
+
+  /// Line in the gift list saying when a gift link stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Link stops working in 1 day} other{Link stops working in {count} days}}'**
+  String giftLinkExpiresInDays(int count);
+
+  /// Line in the gift list when the gift link has stopped working. The gift can still be sent again.
+  ///
+  /// In en, this message translates to:
+  /// **'Link expired'**
+  String get giftLinkExpiredShort;
+
+  /// Toast after making a new gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'New link made. The old link no longer works.'**
+  String get giftNewLinkMade;
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String giftLengthDays(int count);
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String giftLengthWeeks(int count);
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String giftLengthMonths(int count);
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String giftLengthYears(int count);
+
+  /// Heading of the gift list section with bought gifts that have not been sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send'**
+  String get giftInventoryReadyTitle;
+
+  /// Description of the gift list section with bought gifts that have not been sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can claim these until you send them.'**
+  String get giftInventoryReadyDescription;
+
+  /// Line on a gift length in the gift list. count is how many gifts of that length wait to be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ready'**
+  String giftInventoryReadyCount(int count);
+
+  /// Title of the action sheet for gifts that wait to be sent. length is the gift length, like 1 month.
+  ///
+  /// In en, this message translates to:
+  /// **'{length}, {count} ready'**
+  String giftInventoryReadyMenuTitle(String length, int count);
+
+  /// Title of the action sheet for a sent gift that one person can claim.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} for {name}'**
+  String giftInventorySentMenuTitleForUser(String length, String name);
+
+  /// Title of the action sheet for a sent gift that only members of one community can claim.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} for members of {communityName}'**
+  String giftInventorySentMenuTitleForCommunity(
+    String length,
+    String communityName,
+  );
+
+  /// Title of the action sheet for a sent gift that anyone with the link can claim.
+  ///
+  /// In en, this message translates to:
+  /// **'{length}, anyone with the link'**
+  String giftInventorySentMenuTitleForAnyone(String length);
+
+  /// Button on a gift length in the gift list. Opens the send dialog with the oldest unsent gift of that length.
+  ///
+  /// In en, this message translates to:
+  /// **'Send one'**
+  String get giftInventorySendOne;
+
+  /// Button on a gift length in the gift list. Opens the send dialog to make links for several gifts at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Send several'**
+  String get giftInventorySendSeveral;
+
+  /// Button that copies the links of several gifts, one link per line.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy links'**
+  String get giftInventoryCopyLinks;
+
+  /// Button that saves several gift links as a spreadsheet file.
+  ///
+  /// In en, this message translates to:
+  /// **'Download links'**
+  String get giftInventoryDownloadLinks;
+
+  /// Toast after saving gift links as a spreadsheet file.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift links saved'**
+  String get giftInventoryLinksSaved;
+
+  /// Accessible label of the button that opens more actions for a gift in the gift list.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get giftInventoryMoreActions;
+
+  /// Menu action on a gift length in the gift list. Redeems one unsent gift on your own account.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem one for yourself'**
+  String get giftInventoryRedeemOneForYourself;
+
+  /// Title of the confirmation before the buyer redeems one of their own gifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem this gift for yourself?'**
+  String get giftInventoryRedeemConfirmTitle;
+
+  /// Body of the confirmation before the buyer redeems one of their own gifts. duration is like 1 month of Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'It adds {duration} to your account, and you can\'t send it to anyone afterwards.'**
+  String giftInventoryRedeemConfirmBody(String duration);
+
+  /// Heading of the gift list section with gifts that have a working link and were not claimed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get giftInventorySentTitle;
+
+  /// Heading of the gift list section with gifts claimed in the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get giftInventoryClaimedTitle;
+
+  /// Description of the gift list section with recently claimed gifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts claimed in the last 7 days.'**
+  String get giftInventoryClaimedDescription;
+
+  /// Line on a claimed gift in the gift list.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed by {name} on {date}'**
+  String giftInventoryClaimedBy(String name, String date);
+
+  /// Line on a claimed gift when the person who claimed it is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed on {date}'**
+  String giftInventoryClaimedOn(String date);
+
+  /// Button on a sent gift in the gift list. Copies the gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get giftInventoryCopyLink;
+
+  /// Menu action on a sent gift. Opens the dialog to change who can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get giftInventoryEdit;
+
+  /// Menu action on a sent gift. Makes a new link and the old link stops working at once.
+  ///
+  /// In en, this message translates to:
+  /// **'New link'**
+  String get giftInventoryNewLink;
+
+  /// Menu action on a sent gift. The link stops working and the gift goes back to ready to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop link'**
+  String get giftInventoryStopLink;
+
+  /// Toast after stopping a gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link stopped. The gift is ready to send again.'**
+  String get giftInventoryLinkStopped;
+
+  /// Line on a sent gift when the only person who can claim it deleted their account.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be claimed right now. Edit it to choose someone else.'**
+  String get giftInventoryCantBeClaimed;
+
+  /// Toast after copying a gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link copied'**
+  String get giftInventoryLinkCopied;
+
+  /// Title of the dialog that sends a gift to a person, a community or anyone with the link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a gift'**
+  String get giftSendTitle;
+
+  /// Title of the send dialog when only one gift length is ready. duration is like 1 month of Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {duration}'**
+  String giftSendDurationTitle(String duration);
+
+  /// Title of the dialog that changes who can claim a gift that was already sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit gift'**
+  String get giftEditTitle;
+
+  /// Label of the field in the send dialog that picks which gift length to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get giftSendGiftField;
+
+  /// Option in the send dialog for one gift length.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration}, {count} ready'**
+  String giftSendReadyOption(String duration, int count);
+
+  /// Label of the field in the send dialog that picks who can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can claim it'**
+  String get giftSendWhoCanClaim;
+
+  /// Option in the send dialog. Only one chosen person can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'A specific person'**
+  String get giftSendSpecificPerson;
+
+  /// Option in the send dialog. Only members of one chosen community can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of a community'**
+  String get giftSendCommunityMembers;
+
+  /// Label of the field in the send dialog that picks the one person who can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get giftSendPersonField;
+
+  /// Placeholder of the person picker in the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get giftSendChoosePerson;
+
+  /// Search field hint in the person picker of the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get giftSendSearchPeople;
+
+  /// Shown in the person picker of the gift send dialog when nobody matches.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found'**
+  String get giftSendNoPeople;
+
+  /// Label of the field in the send dialog that picks the community whose members can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get giftSendCommunityField;
+
+  /// Placeholder of the community picker in the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a community'**
+  String get giftSendChooseCommunity;
+
+  /// Note in the gift send dialog when anyone with the link can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who sees the link can claim it, even with a script.'**
+  String get giftSendAnyoneNote;
+
+  /// Label of the field that picks when the gift link stops working. The gift itself never expires.
+  ///
+  /// In en, this message translates to:
+  /// **'Link stops working'**
+  String get giftSendLinkExpires;
+
+  /// Option in the gift link expiry field when editing a gift. Keeps the link and its current expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current'**
+  String get giftSendKeepCurrent;
+
+  /// Option in the gift link expiry field. The link keeps working until the gift is claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get giftSendNever;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get giftSendOneHour;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get giftSendOneDay;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get giftSendSevenDays;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get giftSendThirtyDays;
+
+  /// Button that posts the gift in the channel the dialog was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Post in #{channelName}'**
+  String giftSendPostInChannel(String channelName);
+
+  /// Button that sends the gift in the direct message the dialog was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get giftSendSend;
+
+  /// Button that sends the gift to the chosen person in a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as DM'**
+  String get giftSendAsDm;
+
+  /// Button after a gift was sent. Keeps the same settings and clears the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another'**
+  String get giftSendAnother;
+
+  /// Button in the gift send dialog that opens the gift purchase dialog with the last choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy more'**
+  String get giftSendBuyMore;
+
+  /// Button in the gift send dialog when no gifts are ready to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy a gift'**
+  String get giftSendBuyGift;
+
+  /// Shown in the gift send dialog when the buyer has no unsent gifts left.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no gifts ready to send.'**
+  String get giftSendNoGiftsReady;
+
+  /// Title of the gift send dialog after the gift was posted in a channel or direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift sent'**
+  String get giftSendSentTitle;
+
+  /// Title of the gift send dialog after the gift link was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link copied'**
+  String get giftSendLinkCopiedTitle;
+
+  /// Title of the gift send dialog when the link was made but posting or copying it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link ready'**
+  String get giftSendLinkReadyTitle;
+
+  /// Shown when the gift link was made but posting or copying it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gift link is ready, but it couldn\'t be sent. Copy it and send it yourself.'**
+  String get giftSendNotDelivered;
+
+  /// Button next to a gift link that copies it.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get giftSendCopy;
+
+  /// Toast after saving changes to who can claim a gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift updated'**
+  String get giftSendUpdated;
+
+  /// Button that saves changes to a sent gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get giftSendSave;
+
+  /// Button that closes the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get giftSendCancel;
+
+  /// Button that closes the gift send dialog after sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get giftSendDone;
+
+  /// Label of the field that sets how many gifts of one length to send at once.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get giftSendHowMany;
+
+  /// Button that makes one link for each of the chosen number of gifts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Make 1 link} other{Make {count} links}}'**
+  String giftSendMakeLinks(int count);
+
+  /// Title after several gift links were made at once.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 link ready} other{{count} links ready}}'**
+  String giftSendLinksReadyTitle(int count);
+
+  /// Shown under new gift links when fewer gifts were ready than the number chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{requested, plural, =1{You chose 1 gift, but fewer were ready.} other{You chose {requested} gifts, but fewer were ready.}}'**
+  String giftSendFewerReady(int requested);
+
+  /// Button that saves new gift links as a spreadsheet file.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get giftSendDownload;
+
+  /// Title of the error shown when posting a gift link fails. The gift link still works.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t post the gift'**
+  String get giftSendPostFailedTitle;
+
+  /// Body of the error shown when posting a gift link fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a moment.'**
+  String get giftSendPostFailedMessage;
+
+  /// Label of the control that sets how many gifts to buy or send at once.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get giftQuantityLabel;
+
+  /// Accessible label of the button that lowers the number of gifts by one.
+  ///
+  /// In en, this message translates to:
+  /// **'One gift fewer'**
+  String get giftQuantityDecrease;
+
+  /// Accessible label of the button that raises the number of gifts by one.
+  ///
+  /// In en, this message translates to:
+  /// **'One gift more'**
+  String get giftQuantityIncrease;
+
+  /// Title of the gift purchase dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift {productName}'**
+  String giftPurchaseTitle(String productName);
+
+  /// Label of the gift length select in the gift purchase dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift length'**
+  String get giftPurchaseLength;
+
+  /// Gift purchase option for a one-year gift.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get giftPurchaseOneYear;
+
+  /// Gift purchase option for a six-month gift.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get giftPurchaseSixMonths;
+
+  /// Gift purchase option for a one-month gift.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get giftPurchaseOneMonth;
+
+  /// Savings badge on a gift length compared with buying single months.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String giftPurchaseSavePercent(int percent);
+
+  /// Checkout button when more than one gift is chosen. total is the formatted price of all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Buy 1 gift for {total}} other{Buy {count} gifts for {total}}}'**
+  String giftPurchaseBuyGifts(int count, String total);
+
+  /// Message in the gift purchase dialog when gifts cannot be bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts aren\'t available right now.'**
+  String get giftPurchaseUnavailable;
+
+  /// Title of the six-month gift card in the Plutonium settings.
+  ///
+  /// In en, this message translates to:
+  /// **'6 month gift'**
+  String get premiumSixMonthGift;
+
+  /// Question above the message box after buying a gift from a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send your {length} gift to {name}?} other{Send your {count} gifts to {name}?}}'**
+  String giftChatSendToPerson(int count, String length, String name);
+
+  /// Question above the message box after buying a gift from a group or community channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send your {length} gift here?} other{Send your {count} gifts here?}}'**
+  String giftChatSendHere(int count, String length);
+
+  /// Button above the message box that sends the gift just bought into the conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get giftChatSend;
+
+  /// Button above the message box that hides the send gift question. The gift stays ready to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get giftChatNotNow;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get giftCsvLength;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get giftCsvLink;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can claim it'**
+  String get giftCsvRules;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Link stops working'**
+  String get giftCsvExpires;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get giftCsvStatus;
+
+  /// Status in the spreadsheet of gift links. The link works and nobody has claimed it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not claimed yet'**
+  String get giftCsvNotClaimed;
+
+  /// Status in the spreadsheet of gift links. Someone claimed the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get giftCsvClaimed;
+
+  /// Status in the spreadsheet of gift links. The gift has no working link.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send'**
+  String get giftCsvReady;
+
+  /// Value in the link expiry column when the link never stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get giftCsvNever;
+
   /// No description provided for @premiumPlutoniumTagline.
   ///
   /// In en, this message translates to:
