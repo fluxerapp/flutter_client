@@ -83,11 +83,15 @@ class FluxerSFX {
     AudioPlayer? loopPlayer,
     AudioPlayer? oneShotPlayer,
     Future<void> Function()? restoreAfterNotification,
+    void Function()? onSfxCategoryApplied,
   }) : _loopPlayer = loopPlayer ?? AudioPlayer(),
        _oneShotPlayer = oneShotPlayer ?? AudioPlayer(),
        _restoreAfterNotification =
            restoreAfterNotification ??
-           AppMediaAudioSession.instance.restoreAfterSfx {
+           AppMediaAudioSession.instance.restoreAfterSfx,
+       _onSfxCategoryApplied =
+           onSfxCategoryApplied ??
+           AppMediaAudioSession.instance.markSfxCategoryApplied {
     _loopPlayer.positionUpdater = null;
     _oneShotPlayer.positionUpdater = null;
   }
@@ -95,6 +99,7 @@ class FluxerSFX {
   final AudioPlayer _loopPlayer;
   final AudioPlayer _oneShotPlayer;
   final Future<void> Function() _restoreAfterNotification;
+  final void Function() _onSfxCategoryApplied;
   FluxerSfxClip? _activeLoopClip;
   bool _loopPlaybackActive = false;
   AudioContext? _lastOneShotContext;
@@ -210,6 +215,7 @@ class FluxerSFX {
         return false;
       }
       _lastOneShotContext = context;
+      _onSfxCategoryApplied();
       return true;
     }
     if (_lastOneShotContext == context) {

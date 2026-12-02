@@ -117,8 +117,8 @@ void main() {
       await session.setForeground(foreground: false);
 
       expect(calls, <Object>[
-        kAppMediaAudioContext,
         'inactive',
+        kAppMediaAudioContext,
         kMixableIdleAudioSessionConfig,
       ]);
     });
@@ -135,8 +135,8 @@ void main() {
         await session.release();
 
         expect(calls, <Object>[
-          kAppMediaAudioContext,
           'inactive',
+          kAppMediaAudioContext,
           kAppMediaAudioSessionConfig,
           'active',
         ]);
@@ -151,8 +151,8 @@ void main() {
       await session.release();
 
       expect(calls, <Object>[
-        kAppMediaAudioContext,
         'inactive',
+        kAppMediaAudioContext,
         kMixableIdleAudioSessionConfig,
       ]);
     });
@@ -206,15 +206,33 @@ void main() {
           kAppMediaAudioContext,
           kAppMediaAudioSessionConfig,
           'active',
-          kAppMediaAudioContext,
           'inactive',
+          kAppMediaAudioContext,
           kMixableIdleAudioSessionConfig,
         ]);
       },
     );
 
-    test('a finished sound in the foreground only puts back the mixable media '
-        'category without reconfiguring or activating the session', () async {
+    test('a finished sound in the foreground deactivates before restoring the '
+        'mixable media category, since switching an active ambient session '
+        'back to playback stops other apps music', () async {
+      final AppMediaAudioSession session = buildSession(
+        platform: AppAudioSessionPlatform.ios,
+      );
+
+      await session.setForeground(foreground: true);
+      calls.clear();
+      session.markSfxCategoryApplied();
+      await session.restoreAfterSfx();
+
+      expect(calls, <Object>['inactive', kAppMediaAudioContext, 'active']);
+      expect(
+        kAppMediaAudioContext.iOS.options,
+        contains(audioplayers.AVAudioSessionOptions.mixWithOthers),
+      );
+    });
+
+    test('a restore without a sound category change does nothing', () async {
       final AppMediaAudioSession session = buildSession(
         platform: AppAudioSessionPlatform.ios,
       );
@@ -223,12 +241,30 @@ void main() {
       calls.clear();
       await session.restoreAfterSfx();
 
-      expect(calls, <Object>[kAppMediaAudioContext]);
-      expect(
-        kAppMediaAudioContext.iOS.options,
-        contains(audioplayers.AVAudioSessionOptions.mixWithOthers),
-      );
+      expect(calls, isEmpty);
     });
+
+    test(
+      'a foreground sync after a sound deactivates before changing category',
+      () async {
+        final AppMediaAudioSession session = buildSession(
+          platform: AppAudioSessionPlatform.ios,
+        );
+
+        await session.setForeground(foreground: true);
+        calls.clear();
+        session.markSfxCategoryApplied();
+        await session.syncForegroundSession();
+        await session.restoreAfterSfx();
+
+        expect(calls, <Object>[
+          'inactive',
+          kAppMediaAudioContext,
+          kAppMediaAudioSessionConfig,
+          'active',
+        ]);
+      },
+    );
 
     test(
       'a sound that finishes in the background leaves the session alone',
@@ -240,6 +276,7 @@ void main() {
         await session.setForeground(foreground: true);
         await session.setForeground(foreground: false);
         calls.clear();
+        session.markSfxCategoryApplied();
         await session.restoreAfterSfx();
 
         expect(calls, isEmpty);
@@ -254,6 +291,7 @@ void main() {
       await session.setForeground(foreground: true);
       calls.clear();
       claimedElsewhere = true;
+      session.markSfxCategoryApplied();
       await session.restoreAfterSfx();
 
       expect(calls, isEmpty);
@@ -382,7 +420,7 @@ void main() {
       calls.clear();
       await session.release();
 
-      expect(calls, <Object>[kAppMediaAudioContext, 'inactive']);
+      expect(calls, <Object>['inactive', kAppMediaAudioContext]);
     });
   });
 

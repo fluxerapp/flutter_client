@@ -27,6 +27,7 @@ void main() {
   late FluxerSFX sfx;
   late StreamController<void> oneShotCompleteController;
   late int restoreCount;
+  late int categoryAppliedCount;
 
   void stubPlayer(MockAudioPlayer player) {
     when(player.setAudioContext(any)).thenAnswer((_) async {
@@ -71,6 +72,7 @@ void main() {
 
   setUp(() {
     restoreCount = 0;
+    categoryAppliedCount = 0;
     mockLoopPlayer = MockAudioPlayer();
     mockOneShotPlayer = MockAudioPlayer();
     oneShotCompleteController = StreamController<void>.broadcast();
@@ -82,6 +84,9 @@ void main() {
       oneShotPlayer: mockOneShotPlayer,
       restoreAfterNotification: () async {
         restoreCount++;
+      },
+      onSfxCategoryApplied: () {
+        categoryAppliedCount++;
       },
     );
   });
@@ -247,6 +252,7 @@ void main() {
 
     test('a finished ping restores the media category once', () async {
       await sfx.playOneShot(FluxerSfxClip.message);
+      expect(categoryAppliedCount, 1);
       expect(restoreCount, 0);
 
       oneShotCompleteController.add(null);
@@ -289,6 +295,7 @@ void main() {
 
       verifyNever(mockOneShotPlayer.setAudioContext(any));
       verify(mockOneShotPlayer.resume()).called(1);
+      expect(categoryAppliedCount, 0);
       expect(restoreCount, 0);
     });
   });
