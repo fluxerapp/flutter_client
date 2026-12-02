@@ -255,6 +255,9 @@ final class ApplePushBridge: NSObject, FlutterStreamHandler {
       completionHandler([.banner, .list, .sound])
       return
     }
+    if let channelId = PushNotificationPayload.resolveChannelId(from: resolved) {
+      PushNotificationPayload.resetNotificationSoundCooldown(channelId: channelId)
+    }
     let identifier = notification.request.identifier
     completionHandler([])
     UNUserNotificationCenter.current().removeDeliveredNotifications(
@@ -324,6 +327,7 @@ final class ApplePushBridge: NSObject, FlutterStreamHandler {
   }
 
   func removeAllDeliveredNotifications() {
+    PushNotificationPayload.resetAllNotificationSoundCooldowns()
     UNUserNotificationCenter.current().removeAllDeliveredNotifications()
   }
 
@@ -336,6 +340,7 @@ final class ApplePushBridge: NSObject, FlutterStreamHandler {
       completion?()
       return
     }
+    PushNotificationPayload.resetNotificationSoundCooldown(channelId: channelId)
     UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
       let identifiers = PushNotificationPayload.deliveredNotificationIdentifiersToRemove(
         from: notifications,
@@ -569,6 +574,21 @@ final class ApplePushBridge: NSObject, FlutterStreamHandler {
         message: message,
         directMessage: directMessage
       )
+      result(nil)
+    case "setNotificationSoundCooldown":
+      guard let args = call.arguments as? [String: Any],
+        let cooldownMs = args["cooldownMs"] as? NSNumber
+      else {
+        result(
+          FlutterError(
+            code: "invalid_args",
+            message: "cooldownMs is required",
+            details: nil
+          )
+        )
+        return
+      }
+      PushNotificationPayload.storeNotificationSoundCooldown(ms: cooldownMs.doubleValue)
       result(nil)
     case "setGroupDmNames":
       guard let args = call.arguments as? [String: Any],

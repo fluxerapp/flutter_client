@@ -14447,6 +14447,18 @@
   "@notificationsDisableAllSoundsDescription": {
     "description": "Description for the disable all notification sounds toggle."
   },
+  "notificationsSoundCooldownLabel": "Quiet follow-up messages",
+  "@notificationsSoundCooldownLabel": {
+    "description": "Toggle label for the per-channel notification sound cooldown. Only the first message in a channel plays a sound; later messages within the cooldown stay silent."
+  },
+  "notificationsSoundCooldownDescription": "Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.",
+  "@notificationsSoundCooldownDescription": {
+    "description": "Description for the per-channel notification sound cooldown toggle."
+  },
+  "notificationsSoundCooldownDurationLabel": "Stay quiet for",
+  "@notificationsSoundCooldownDurationLabel": {
+    "description": "Label for choosing how long follow-up messages in the same conversation stay silent after a notification sound."
+  },
   "notificationsShowMoreSoundEffects": "Show more sound effects",
   "@notificationsShowMoreSoundEffects": {
     "description": "Button label to reveal additional sound effect toggles."

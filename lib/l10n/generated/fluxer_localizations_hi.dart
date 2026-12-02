@@ -11678,6 +11678,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       'आपकी मौजूदा नोटिफ़िकेशन साउंड सेटिंग्स सेव रहेंगी।';
 
   @override
+  String get notificationsSoundCooldownLabel => 'Quiet follow-up messages';
+
+  @override
+  String get notificationsSoundCooldownDescription =>
+      'Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.';
+
+  @override
+  String get notificationsSoundCooldownDurationLabel => 'Stay quiet for';
+
+  @override
   String get notificationsShowMoreSoundEffects => 'ज़्यादा ध्वनि प्रभाव दिखाएं';
 
   @override

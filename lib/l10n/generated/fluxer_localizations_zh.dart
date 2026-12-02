@@ -11039,6 +11039,16 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get notificationsDisableAllSoundsDescription => '你现有的通知声音设置将保留。';
 
   @override
+  String get notificationsSoundCooldownLabel => 'Quiet follow-up messages';
+
+  @override
+  String get notificationsSoundCooldownDescription =>
+      'Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.';
+
+  @override
+  String get notificationsSoundCooldownDurationLabel => 'Stay quiet for';
+
+  @override
   String get notificationsShowMoreSoundEffects => '显示更多音效';
 
   @override

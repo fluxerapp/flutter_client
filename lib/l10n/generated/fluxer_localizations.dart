@@ -18966,6 +18966,24 @@ abstract class FluxerLocalizations {
   /// **'Your existing notification sound settings will be preserved.'**
   String get notificationsDisableAllSoundsDescription;
 
+  /// Toggle label for the per-channel notification sound cooldown. Only the first message in a channel plays a sound; later messages within the cooldown stay silent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet follow-up messages'**
+  String get notificationsSoundCooldownLabel;
+
+  /// Description for the per-channel notification sound cooldown toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.'**
+  String get notificationsSoundCooldownDescription;
+
+  /// Label for choosing how long follow-up messages in the same conversation stay silent after a notification sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay quiet for'**
+  String get notificationsSoundCooldownDurationLabel;
+
   /// Button label to reveal additional sound effect toggles.
   ///
   /// In en, this message translates to:

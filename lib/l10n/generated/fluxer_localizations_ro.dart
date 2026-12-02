@@ -11775,6 +11775,16 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
       'Setările tale existente pentru sunetul notificărilor vor fi păstrate.';
 
   @override
+  String get notificationsSoundCooldownLabel => 'Quiet follow-up messages';
+
+  @override
+  String get notificationsSoundCooldownDescription =>
+      'Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.';
+
+  @override
+  String get notificationsSoundCooldownDurationLabel => 'Stay quiet for';
+
+  @override
   String get notificationsShowMoreSoundEffects =>
       'Afișează mai multe efecte sonore';
 

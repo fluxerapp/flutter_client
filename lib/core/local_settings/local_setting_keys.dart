@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 
@@ -68,6 +69,16 @@ abstract final class LocalSettingKeys {
     'notification_prefs_unread_badge',
     defaultValue: true,
   );
+  static const DeviceFlag notificationSoundCooldownEnabled = DeviceFlag(
+    'notification_prefs_sound_cooldown_enabled',
+    defaultValue: true,
+  );
+  static const DeviceSettingKey<int> notificationSoundCooldownMinutes =
+      DeviceSettingKey<int>(
+        'notification_prefs_sound_cooldown_minutes',
+        defaultValue: kDefaultNotificationSoundCooldownMinutes,
+        codec: IntSettingCodec(),
+      );
 
   static const DeviceFlag macPermissionIntroCompleted = DeviceFlag(
     'mac_permission_intro_completed',

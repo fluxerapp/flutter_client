@@ -577,6 +577,62 @@ class RunnerTests: XCTestCase {
     XCTAssertNotNil(PushNotificationPayload.resolveNotificationSound(from: guildPush))
   }
 
+  func testNotificationSoundCoolingDownWindow() {
+    XCTAssertFalse(
+      PushNotificationPayload.isNotificationSoundCoolingDown(lastSoundAtMs: nil, nowMs: 1_000, cooldownMs: 60_000)
+    )
+    XCTAssertTrue(
+      PushNotificationPayload.isNotificationSoundCoolingDown(lastSoundAtMs: 1_000, nowMs: 60_999, cooldownMs: 60_000)
+    )
+    XCTAssertFalse(
+      PushNotificationPayload.isNotificationSoundCoolingDown(lastSoundAtMs: 1_000, nowMs: 61_000, cooldownMs: 60_000)
+    )
+    XCTAssertFalse(
+      PushNotificationPayload.isNotificationSoundCoolingDown(lastSoundAtMs: 1_000, nowMs: 1_001, cooldownMs: 0)
+    )
+  }
+
+  func testNotificationSoundCooldownClaimsPerChannel() {
+    let suiteName = "fluxer.tests.sound-cooldown.\(UUID().uuidString)"
+    guard let defaults = UserDefaults(suiteName: suiteName) else {
+      XCTFail("Unable to create test defaults")
+      return
+    }
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    XCTAssertEqual(
+      PushNotificationPayload.storedNotificationSoundCooldownMs(defaults: defaults),
+      PushNotificationPayload.defaultNotificationSoundCooldownMs
+    )
+    defaults.set(60_000.0, forKey: PushNotificationPayload.notificationSoundCooldownKey)
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c1", nowMs: 0, defaults: defaults)
+    )
+    XCTAssertFalse(
+      PushNotificationPayload.claimNotificationSound(channelId: "c1", nowMs: 1_000, defaults: defaults)
+    )
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c2", nowMs: 1_000, defaults: defaults)
+    )
+    PushNotificationPayload.resetNotificationSoundCooldown(channelId: "c1", defaults: defaults)
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c1", nowMs: 2_000, defaults: defaults)
+    )
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c1", nowMs: 62_000, defaults: defaults)
+    )
+    PushNotificationPayload.resetAllNotificationSoundCooldowns(defaults: defaults)
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c2", nowMs: 2_000, defaults: defaults)
+    )
+    defaults.set(0.0, forKey: PushNotificationPayload.notificationSoundCooldownKey)
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c3", nowMs: 0, defaults: defaults)
+    )
+    XCTAssertTrue(
+      PushNotificationPayload.claimNotificationSound(channelId: "c3", nowMs: 1, defaults: defaults)
+    )
+  }
+
   func testNotificationSoundReadsTargetUserFromNestedData() {
     let settings: [String: Any] = [
       "u1": ["message": true, "direct_message": false]

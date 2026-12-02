@@ -355,7 +355,6 @@ final class LocalPushNotifications {
         title: title,
         body: body,
         payload: enrichedPayload,
-        alert: true,
       );
       return;
     }
@@ -392,7 +391,6 @@ final class LocalPushNotifications {
     required String title,
     required String body,
     required Map<String, String> payload,
-    required bool alert,
   }) async {
     final String? conversationTag = resolvePushGroupTag(payload);
     if (conversationTag == null || conversationTag.isEmpty) {
@@ -403,6 +401,7 @@ final class LocalPushNotifications {
       Map<String, String>.from(payload)
         ..[kLocalNotificationMessageIdKey] = messageId,
     );
+    final Future<int> soundCooldown = readPushNotificationSoundCooldownMs();
     final PushConversationContext context = await loadPushConversationContext(
       payload,
       title: title,
@@ -425,6 +424,7 @@ final class LocalPushNotifications {
         downloadPushNotificationAvatar,
       ),
     ]);
+    final int soundCooldownMs = await soundCooldown;
     final String senderName = resolvePushSenderName(title);
     final PushConversationLine line = PushConversationLine(
       messageId: messageId,
@@ -447,7 +447,7 @@ final class LocalPushNotifications {
       if (active != null) {
         await AndroidPushConversationHistoryStore.retainConversations(active);
       }
-      final PushConversationState state =
+      final ({PushConversationState state, bool alert}) appended =
           await AndroidPushConversationHistoryStore.appendLine(
             conversationTag: conversationTag,
             line: line,
@@ -456,15 +456,16 @@ final class LocalPushNotifications {
               name: context.identity.name,
               iconPath: media[2],
             ),
+            soundCooldownMs: soundCooldownMs,
           );
       await _publishAndroidConversationNotification(
         conversationTag: conversationTag,
-        payload: state.payload,
-        lines: state.lines,
+        payload: appended.state.payload,
+        lines: appended.state.lines,
         title: title,
         badgeCount: badgeCount,
         whenMillis: whenMillis,
-        alert: alert,
+        alert: appended.alert,
       );
     });
   }
