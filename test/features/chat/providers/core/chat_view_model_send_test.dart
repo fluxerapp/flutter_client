@@ -310,7 +310,7 @@ void main() {
     'own send covers the optimistic row with pending auto-ack in the same state',
     () async {
       final String serverMessageId = _snowflakeForUtc(
-        DateTime.utc(2026, 12, 1, 12),
+        DateTime.now().toUtc().add(const Duration(hours: 1)),
       );
       final _SendAdapter adapter = _SendAdapter(
         serverMessageId: serverMessageId,
