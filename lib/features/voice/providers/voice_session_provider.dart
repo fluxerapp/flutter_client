@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -9,6 +10,7 @@ import 'package:fluxer_app/core/api/api_exception.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/desktop/permissions/mac_permission_gate.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
@@ -2236,7 +2238,7 @@ class VoiceSession extends _$VoiceSession {
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator(
       channelId: resolvedChannelId,
     );
-    final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
+    final int channelBitrate = await _bitrateForChannel(resolvedChannelId);
     final EffectiveAudioState audio = _effectiveAudioStateForSelfConnection();
     if (audio.micShouldPublish) {
       await applicator.setMicrophoneEnabled(
@@ -2331,7 +2333,7 @@ class VoiceSession extends _$VoiceSession {
       channelId: resolvedChannelId,
       guildId: guildId,
     );
-    final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
+    final int channelBitrate = await _bitrateForChannel(resolvedChannelId);
     final RoomOptions baseRoomOptions = applicator.buildRoomOptions(
       voiceSettings,
       channelBitrate: channelBitrate,
@@ -4203,20 +4205,27 @@ class VoiceSession extends _$VoiceSession {
     return audio.micShouldPublish && _canPublishAudioInChannel();
   }
 
-  Future<int?> _currentChannelBitrate() {
+  Future<int> _currentChannelBitrate() {
     return _bitrateForChannel(state.channelId ?? _expectedChannelId);
   }
 
-  Future<int?> _bitrateForChannel(String? channelId) async {
-    if (channelId == null || channelId.isEmpty) {
-      return null;
-    }
-    final row = await ref
-        .read(fluxerDatabaseProvider)
-        .channelDao
-        .getChannelById(channelId);
-    _lastChannelBitrate = row?.bitrate;
-    return row?.bitrate;
+  Future<int> _bitrateForChannel(String? channelId) async {
+    final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
+    final db.Channel? row = channelId == null || channelId.isEmpty
+        ? null
+        : await database.channelDao.getChannelById(channelId);
+    final String? guildId = row?.guildId;
+    final db.Server? server = guildId == null || guildId.isEmpty
+        ? null
+        : await database.guildDao.getServerById(guildId);
+    final int bitrate = resolveVoiceChannelAudioBitrateBps(
+      row?.bitrate,
+      server == null
+          ? null
+          : (jsonDecode(server.featuresJson) as List<dynamic>).cast<String>(),
+    );
+    _lastChannelBitrate = bitrate;
+    return bitrate;
   }
 
   Future<void> handleChannelUpdated(String channelId) async {
@@ -4224,7 +4233,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     final int? previous = _lastChannelBitrate;
-    final int? next = await _bitrateForChannel(channelId);
+    final int next = await _bitrateForChannel(channelId);
     if (!ref.mounted ||
         previous == next ||
         !state.isConnected ||
@@ -4270,16 +4279,13 @@ class VoiceSession extends _$VoiceSession {
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
-      final int? channelBitrate = await _currentChannelBitrate();
+      final int channelBitrate = await _currentChannelBitrate();
       mesh.setMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
       await mesh.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
-        maxBitrate: buildMicrophonePublishOptions(
-          channelBitrate: channelBitrate,
-          processingMode: settings.voiceProcessingMode,
-        )?.encoding?.maxBitrate,
+        maxBitrate: channelBitrate,
       );
       return;
     }
