@@ -16,6 +16,9 @@ part 'app_lock_controller.g.dart';
 const Duration _baseCooldown = Duration(seconds: 30);
 const int _attemptsBeforeCooldown = 4;
 const int _maxDoublings = 30;
+const Duration kAppLockLoadTimeout = Duration(seconds: 15);
+const Duration _loadRetryBase = Duration(seconds: 1);
+const Duration _loadRetryMax = Duration(seconds: 30);
 
 Duration appLockCooldownForFailedAttempts(int failedAttempts) {
   final int doublings = failedAttempts - _attemptsBeforeCooldown - 1;
@@ -100,9 +103,14 @@ class AppLockController extends _$AppLockController {
   DateTime? _backgroundedAt;
   bool _loadRequested = false;
   bool _loading = false;
+  Timer? _loadRetry;
+  int _failedLoads = 0;
 
   @override
-  AppLockState build() => const AppLockState();
+  AppLockState build() {
+    ref.onDispose(_cancelLoadRetry);
+    return const AppLockState();
+  }
 
   Future<void> load() async {
     _loadRequested = true;
@@ -110,13 +118,35 @@ class AppLockController extends _$AppLockController {
       return;
     }
     _loading = true;
+    _cancelLoadRetry();
     try {
-      await _load();
+      await _load().timeout(kAppLockLoadTimeout);
+      _failedLoads = 0;
     } on Object catch (error) {
       talker.warning('[AppLock] Failed to load app lock settings: $error');
+      _scheduleLoadRetry();
     } finally {
       _loading = false;
     }
+  }
+
+  void _scheduleLoadRetry() {
+    if (!ref.mounted || state.loaded) {
+      return;
+    }
+    final Duration backoff = _loadRetryBase * (1 << min(_failedLoads, 5));
+    _failedLoads++;
+    _loadRetry = Timer(backoff > _loadRetryMax ? _loadRetryMax : backoff, () {
+      _loadRetry = null;
+      if (ref.mounted) {
+        unawaited(load());
+      }
+    });
+  }
+
+  void _cancelLoadRetry() {
+    _loadRetry?.cancel();
+    _loadRetry = null;
   }
 
   Future<void> _load() async {
@@ -127,6 +157,9 @@ class AppLockController extends _$AppLockController {
       await marker.mark();
     }
     final AppLockSnapshot snapshot = await store.read();
+    if (!ref.mounted || state.loaded) {
+      return;
+    }
     state = AppLockState(
       loaded: true,
       enabled: snapshot.hasPin,

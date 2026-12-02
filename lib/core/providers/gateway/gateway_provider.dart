@@ -13,6 +13,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
+import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
@@ -97,9 +98,17 @@ void gatewayConnectBinding(Ref ref) {
     GatewayConnection next,
   ) {
     if (previous != null) {
+      final bool shellShown =
+          ref.read(gatewayReadyProvider) ||
+          ref.read(startupGatewayFallbackProvider).showsShell;
       ref.read(gatewayReadyProvider.notifier).reset();
       ref.read(guildAvailabilityProvider.notifier).clear();
       ref.read(guildDegradedProvider.notifier).clear();
+      if (shellShown) {
+        ref
+            .read(startupGatewayFallbackProvider.notifier)
+            .keepShellWhileReconnecting();
+      }
     }
     unawaited(backgroundDropGuard?.cancel());
     backgroundDropGuard = next.stateChanges.listen((GatewayState state) {

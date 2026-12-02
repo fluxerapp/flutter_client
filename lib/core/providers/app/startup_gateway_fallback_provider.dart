@@ -80,6 +80,11 @@ class StartupGatewayFallbackNotifier extends Notifier<StartupGatewayFallback> {
     }
   }
 
+  void keepShellWhileReconnecting() {
+    arm();
+    openFromCache();
+  }
+
   void apiUnreachable() {
     if (!_armed) {
       return;

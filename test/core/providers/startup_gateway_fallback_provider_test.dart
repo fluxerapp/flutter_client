@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 
@@ -45,6 +46,46 @@ void main() {
       expect(
         container.read(startupGatewayFallbackProvider),
         StartupGatewayFallback.cachedShell,
+      );
+
+      container.dispose();
+      async.flushMicrotasks();
+      unawaited(db.close());
+      async.flushMicrotasks();
+    });
+  });
+
+  test('a replaced connection keeps the shown shell while reconnecting', () {
+    fakeAsync((FakeAsync async) {
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.memory(),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(db),
+          gatewayConnectivityCheckProvider.overrideWithValue(() async => true),
+        ],
+      );
+      container.read(appUiForegroundProvider.notifier).setResumed(true);
+      container.read(gatewayReadyProvider.notifier).setReady();
+      expect(container.read(shellDataReadyProvider), isTrue);
+
+      container.read(gatewayReadyProvider.notifier).reset();
+      container
+          .read(startupGatewayFallbackProvider.notifier)
+          .keepShellWhileReconnecting();
+
+      expect(container.read(shellDataReadyProvider), isTrue);
+      expect(
+        container.read(startupGatewayFallbackProvider),
+        StartupGatewayFallback.cacheFirst,
+      );
+
+      container.read(gatewayReadyProvider.notifier).setReady();
+      async.flushMicrotasks();
+      expect(
+        container.read(startupGatewayFallbackProvider),
+        StartupGatewayFallback.none,
       );
 
       container.dispose();
