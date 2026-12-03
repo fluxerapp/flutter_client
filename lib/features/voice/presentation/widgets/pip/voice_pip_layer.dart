@@ -59,7 +59,6 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
   var _dragging = false;
   Offset? _dragOrigin;
   var _playedMoveHaptic = false;
-  var _showedPip = false;
   var _wasOnCall = false;
   Rect? _lastSlotRect;
   VoicePipHeroFlight? _flight;
@@ -350,6 +349,35 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       ..value = 0;
     _markPaint();
     _scheduleExpandFlight();
+  }
+
+  void _returnToCall({required String? featuredTileId}) {
+    switch (_phase) {
+      case VoicePipOverlayPhase.pip:
+        _beginExpand(pipRect: _currentPipRect(featuredTileId: featuredTileId));
+      case VoicePipOverlayPhase.collapsing when _holdCollapseAtFullscreen:
+        _hideOverlay();
+      case VoicePipOverlayPhase.collapsing:
+        _reverseCollapse();
+      case VoicePipOverlayPhase.hidden ||
+          VoicePipOverlayPhase.expanding ||
+          VoicePipOverlayPhase.settling:
+        break;
+    }
+  }
+
+  void _reverseCollapse() {
+    armVoicePipSkipPhoneEnter();
+    _resetSettle();
+    _stopMove();
+    _expandWaitFrames = 0;
+    _setPhase(VoicePipOverlayPhase.expanding);
+    _morphController
+      ..stop()
+      ..duration = kVoiceCallPhoneTransitionDuration
+      ..forward();
+    _maybeFollowExpandSlot();
+    _markPaint();
   }
 
   void _onMorphArrivedExpanded() {
@@ -873,12 +901,12 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       });
     }
 
-    if (onCall && _showedPip && _phase == VoicePipOverlayPhase.pip) {
+    if (onCall &&
+        (_phase == VoicePipOverlayPhase.pip ||
+            _phase == VoicePipOverlayPhase.collapsing)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _beginExpand(
-            pipRect: _currentPipRect(featuredTileId: featuredTileId),
-          );
+        if (mounted && ref.read(voicePipOnSessionCallRouteProvider)) {
+          _returnToCall(featuredTileId: featuredTileId);
         }
       });
     }
@@ -889,7 +917,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
             _phase == VoicePipOverlayPhase.settling)) {
       _armCollapse(pipRect: _currentPipRect(featuredTileId: featuredTileId));
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
+        if (!mounted || _phase != VoicePipOverlayPhase.collapsing) {
           return;
         }
         _setPhase(VoicePipOverlayPhase.collapsing);
@@ -910,7 +938,6 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
     }
 
     _wasOnCall = onCall;
-    _showedPip = collapsed && featuredTileId != null;
 
     final bool showOverlay =
         featuredTileId != null &&
