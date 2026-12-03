@@ -154,22 +154,23 @@ StageLayout buildStageRows({
     ),
   );
   top += metrics.headingHeight;
+  final double audienceTop = top + _kStageLayoutHeadingGap;
+  final double audienceHeight = audienceSlots == 0
+      ? _kStageLayoutEmptyAudienceHeight
+      : (audienceSlots / metrics.audienceColumns).ceil() *
+            metrics.audienceHeight;
+  rows.add(
+    StageLayoutRow(
+      kind: audienceSlots == 0
+          ? StageLayoutRowKind.audienceEmpty
+          : StageLayoutRowKind.audienceGrid,
+      top: audienceTop,
+      height: audienceHeight,
+      collapsed: !audienceOpen,
+    ),
+  );
   if (audienceOpen) {
-    top += _kStageLayoutHeadingGap;
-    final double height = audienceSlots == 0
-        ? _kStageLayoutEmptyAudienceHeight
-        : (audienceSlots / metrics.audienceColumns).ceil() *
-              metrics.audienceHeight;
-    rows.add(
-      StageLayoutRow(
-        kind: audienceSlots == 0
-            ? StageLayoutRowKind.audienceEmpty
-            : StageLayoutRowKind.audienceGrid,
-        top: top,
-        height: height,
-      ),
-    );
-    top += height;
+    top = audienceTop + audienceHeight;
   }
   return StageLayout(
     rows: List<StageLayoutRow>.unmodifiable(rows),

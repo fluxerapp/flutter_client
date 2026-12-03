@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/empt
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/enter_fade.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/media_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/section_heading.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/section_reveal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_preview.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/start_row.dart';
@@ -296,19 +297,25 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
                   ? l10n.stageEndedEmpty
                   : l10n.stageWaitingToStart,
             ),
-            StageLayoutRowKind.audienceEmpty => VoiceStageEmptyRow(
-              text: l10n.stageNobodyListening,
+            StageLayoutRowKind.audienceEmpty => VoiceStageSectionReveal(
+              visible: !row.collapsed,
+              height: row.height,
+              child: VoiceStageEmptyRow(text: l10n.stageNobodyListening),
             ),
-            StageLayoutRowKind.audienceGrid => VoiceStageAudienceGrid(
-              guildId: guildId,
-              channelId: _channelId,
-              scroll: _scroll,
-              metrics: metrics,
-              top: row.top,
-              slots: slots,
-              viewportHeight: constraints.maxHeight,
-              speakerIds: speakerIds,
-              selfId: selfId,
+            StageLayoutRowKind.audienceGrid => VoiceStageSectionReveal(
+              visible: !row.collapsed,
+              height: row.height,
+              child: VoiceStageAudienceGrid(
+                guildId: guildId,
+                channelId: _channelId,
+                scroll: _scroll,
+                metrics: metrics,
+                top: row.top,
+                slots: slots,
+                viewportHeight: constraints.maxHeight,
+                speakerIds: speakerIds,
+                selfId: selfId,
+              ),
             ),
             StageLayoutRowKind.speakerRow => null,
           };
@@ -323,7 +330,11 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
               top: row.top,
               left: 0,
               right: 0,
-              height: row.kind == StageLayoutRowKind.title ? null : row.height,
+              height: row.kind == StageLayoutRowKind.title
+                  ? null
+                  : row.collapsed
+                  ? 0
+                  : row.height,
               child: child,
             ),
           );

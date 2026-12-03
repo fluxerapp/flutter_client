@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/prejoin/pre
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/requests/panel.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -50,12 +51,18 @@ class VoiceStageSurface extends ConsumerWidget {
   static const double _kPanelWidth = 340;
   static const double _kNarrowWidth = 672;
 
-  static (bool, int) _mediaSummary(List<StageSpeaker> speakers) {
+  static (bool, int) _mediaSummary(
+    List<StageSpeaker> speakers, {
+    required bool onlyVideos,
+  }) {
     bool media = false;
-    int tiles = speakers.length;
+    int tiles = 0;
     for (final StageSpeaker speaker in speakers) {
       final VoiceState state = speaker.voiceState;
       media = media || state.selfVideo || state.selfStream;
+      if (!onlyVideos || state.selfVideo) {
+        tiles++;
+      }
       if (state.selfStream) {
         tiles++;
       }
@@ -69,9 +76,17 @@ class VoiceStageSurface extends ConsumerWidget {
     final StagePanelKind? panel = mobile
         ? null
         : ref.watch(stageOpenPanelProvider(channel.id));
+    final bool onlyVideos = ref.watch(
+      voiceCallDisplayPreferencesProvider.select(
+        (VoiceCallDisplayPreferencesState s) => s.onlyShowVideos,
+      ),
+    );
     final (bool hasMedia, int mediaTiles) = connected
         ? ref.watch(
-            stageSpeakersProvider(guildId, channel.id).select(_mediaSummary),
+            stageSpeakersProvider(guildId, channel.id).select(
+              (List<StageSpeaker> speakers) =>
+                  _mediaSummary(speakers, onlyVideos: onlyVideos),
+            ),
           )
         : (false, 0);
     final bool light = Theme.of(context).brightness == Brightness.light;

@@ -79,7 +79,12 @@ void main() {
       speakersOpen: false,
       audienceOpen: false,
     );
-    expect(collapsed.rows, hasLength(3));
+    expect(collapsed.rows, hasLength(4));
+    expect(collapsed.rows.last.collapsed, isTrue);
+    expect(
+      collapsed.height,
+      collapsed.rows[2].top + metrics.headingHeight + 16,
+    );
   });
 
   test('speakers in a short row are centred', () {

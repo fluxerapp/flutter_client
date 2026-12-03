@@ -8,12 +8,14 @@ class StageLayoutRow {
     required this.top,
     required this.height,
     this.index = 0,
+    this.collapsed = false,
   });
 
   final StageLayoutRowKind kind;
   final double top;
   final double height;
   final int index;
+  final bool collapsed;
 
   String get key => switch (kind) {
     StageLayoutRowKind.speakerRow => 'speaker-row-$index',
@@ -26,8 +28,9 @@ class StageLayoutRow {
       other.kind == kind &&
       other.top == top &&
       other.height == height &&
-      other.index == index;
+      other.index == index &&
+      other.collapsed == collapsed;
 
   @override
-  int get hashCode => Object.hash(kind, top, height, index);
+  int get hashCode => Object.hash(kind, top, height, index, collapsed);
 }

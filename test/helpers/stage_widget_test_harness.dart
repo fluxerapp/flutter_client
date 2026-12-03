@@ -135,6 +135,7 @@ Future<void> pumpStageTestWidget(
   bool touch = true,
   bool manageSpeakers = true,
   bool animate = false,
+  List<Override> overrides = const <Override>[],
 }) async {
   await tester.pumpWidget(
     pumpFluxerApp(
@@ -142,6 +143,7 @@ Future<void> pumpStageTestWidget(
       overrides: <Override>[
         inputModalityOverride(touch: touch),
         ...stageTestOverrides(role: role, manageSpeakers: manageSpeakers),
+        ...overrides,
       ],
       child: Scaffold(body: child),
     ),
