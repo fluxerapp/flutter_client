@@ -15,6 +15,7 @@ class VoiceTouchFocusView extends StatelessWidget {
     required this.compact,
     required this.call,
     required this.cardBuilder,
+    this.embedded = false,
     super.key,
   });
 
@@ -24,8 +25,12 @@ class VoiceTouchFocusView extends StatelessWidget {
   final bool compact;
   final VoiceGridCallData call;
   final VoiceGridCardBuilder cardBuilder;
+  final bool embedded;
 
   static const double _kFilmstripGap = 10;
+  static const double _kEmbeddedInset = 8;
+
+  double get _inset => embedded ? _kEmbeddedInset : voiceGridEdgePaddingPx;
 
   bool get _landscape => size.width > size.height;
 
@@ -60,8 +65,8 @@ class VoiceTouchFocusView extends StatelessWidget {
         if (secondary.isNotEmpty)
           Padding(
             padding: _landscape
-                ? const EdgeInsetsDirectional.only(end: voiceGridEdgePaddingPx)
-                : const EdgeInsets.only(bottom: voiceGridEdgePaddingPx),
+                ? EdgeInsetsDirectional.only(end: _inset)
+                : EdgeInsets.only(bottom: _inset),
             child: _buildFilmstrip(),
           ),
       ],
@@ -70,15 +75,16 @@ class VoiceTouchFocusView extends StatelessWidget {
 
   Widget _buildStage() {
     final bool hasSecondary = secondary.isNotEmpty;
-    final double sidePadding = main.isScreenShare && !_landscape
+    final double sidePadding = embedded || (main.isScreenShare && !_landscape)
         ? 0
         : voiceGridEdgePaddingPx;
+    final double verticalPadding = embedded ? 0 : voiceGridEdgePaddingPx;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         sidePadding,
-        voiceGridEdgePaddingPx,
+        verticalPadding,
         _landscape && hasSecondary ? 0 : sidePadding,
-        !_landscape && hasSecondary ? 0 : voiceGridEdgePaddingPx,
+        !_landscape && hasSecondary ? 0 : verticalPadding,
       ),
       child: Center(
         child: AspectRatio(
@@ -103,16 +109,16 @@ class VoiceTouchFocusView extends StatelessWidget {
         Positioned.fill(child: stage),
         if (_landscape)
           PositionedDirectional(
-            top: voiceGridEdgePaddingPx,
-            bottom: voiceGridEdgePaddingPx,
-            end: voiceGridEdgePaddingPx,
+            top: 0,
+            bottom: 0,
+            end: _inset,
             child: _buildFilmstrip(),
           )
         else
           Positioned(
             left: 0,
             right: 0,
-            bottom: voiceGridEdgePaddingPx,
+            bottom: _inset,
             child: _buildFilmstrip(),
           ),
       ],
@@ -126,8 +132,10 @@ class VoiceTouchFocusView extends StatelessWidget {
         compact: compact,
         landscape: _landscape,
       ),
+      edgePadding: _inset,
       gridColumns:
-          !_landscape &&
+          !embedded &&
+              !_landscape &&
               voiceFocusShouldUseMiniGrid(
                 compact: compact,
                 containerWidth: size.width,

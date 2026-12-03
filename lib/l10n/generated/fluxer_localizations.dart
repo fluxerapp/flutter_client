@@ -33109,13 +33109,13 @@ abstract class FluxerLocalizations {
   /// **'{actor} ended the stage in {channel}.'**
   String auditLogSummaryStageInstanceDelete(String actor, String channel);
 
-  /// Primary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins and goes straight on stage.
+  /// Primary action before joining a live stage channel, for people who can manage speakers. Joins and goes straight on stage.
   ///
   /// In en, this message translates to:
   /// **'Join as speaker'**
   String get stageJoinAsSpeaker;
 
-  /// Secondary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins as a listener.
+  /// Secondary action before joining a live stage channel, for people who can manage speakers. Joins as a listener.
   ///
   /// In en, this message translates to:
   /// **'Join as audience'**

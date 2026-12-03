@@ -78,7 +78,7 @@ void main() {
     expect(state.counts, isEmpty);
   });
 
-  group('stageSelfRole', () {
+  group('stageSelfState', () {
     ProviderContainer inStage() {
       final ProviderContainer container = ProviderContainer(
         overrides: [
@@ -102,11 +102,15 @@ void main() {
           );
     }
 
-    test('is unknown until the own voice state reaches the stage', () {
+    test('ignores the own voice state until it reaches the stage', () {
       final ProviderContainer container = inStage();
-      expect(container.read(stageSelfRoleProvider('g1', 'c1')), isNull);
+      expect(container.read(stageSelfStateProvider('g1', 'c1')), isNull);
       setSelf(container, 'c2');
-      expect(container.read(stageSelfRoleProvider('g1', 'c1')), isNull);
+      expect(container.read(stageSelfStateProvider('g1', 'c1')), isNull);
+      expect(
+        container.read(stageSelfRoleProvider('g1', 'c1')),
+        StageRole.audience,
+      );
       setSelf(container, 'c1');
       expect(
         container.read(stageSelfRoleProvider('g1', 'c1')),
@@ -114,11 +118,11 @@ void main() {
       );
     });
 
-    test('is unknown once the own voice state leaves', () {
+    test('forgets the own voice state once it leaves', () {
       final ProviderContainer container = inStage();
       setSelf(container, 'c1');
       setSelf(container, null);
-      expect(container.read(stageSelfRoleProvider('g1', 'c1')), isNull);
+      expect(container.read(stageSelfStateProvider('g1', 'c1')), isNull);
     });
   });
 }

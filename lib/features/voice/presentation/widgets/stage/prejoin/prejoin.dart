@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provi
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
+import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 import 'package:fluxer_app/features/voice/utils/stage/speaker_line.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -49,6 +50,7 @@ class VoiceStagePrejoin extends ConsumerWidget {
   static const double _kJoinHeight = 40;
   static const double _kJoinMinWidth = 128;
   static const double _kJoinPadding = 24;
+  static const double _kJoinPairPadding = 16;
   static const double _kJoinRadius = 9999;
   static const double _kJoinFontSize = 15;
 
@@ -60,6 +62,30 @@ class VoiceStagePrejoin extends ConsumerWidget {
         channelId: channel.id,
         channel: channel,
       );
+
+  Future<void> _joinAsSpeaker(BuildContext context, WidgetRef ref) async {
+    final StageCommands commands = StageCommands(ref);
+    final VoiceJoinResult result = await _join(context, ref);
+    if (result == VoiceJoinResult.succeeded) {
+      await commands.speakOnStageOnceJoined(guildId, channel.id);
+    }
+  }
+
+  Widget _liveButton(
+    String label,
+    VoidCallback? onPressed, {
+    bool paired = false,
+    bool secondary = false,
+  }) => VoiceStageLiveButton(
+    label: label,
+    onPressed: onPressed,
+    height: _kJoinHeight,
+    minWidth: _kJoinMinWidth,
+    horizontalPadding: paired ? _kJoinPairPadding : _kJoinPadding,
+    radius: _kJoinRadius,
+    fontSize: _kJoinFontSize,
+    secondary: secondary,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,15 +121,7 @@ class VoiceStagePrejoin extends ConsumerWidget {
         ? 'live'
         : '${permissions.canModerate ? 'moderator' : 'listener'}-'
               '${ended ? 'ended' : 'idle'}';
-    final Widget joinButton = VoiceStageLiveButton(
-      label: l10n.stageJoin,
-      onPressed: join,
-      height: _kJoinHeight,
-      minWidth: _kJoinMinWidth,
-      horizontalPadding: _kJoinPadding,
-      radius: _kJoinRadius,
-      fontSize: _kJoinFontSize,
-    );
+    final Widget joinButton = _liveButton(l10n.stageJoin, join);
     final TextStyle stateTitleStyle = context.textStyles.heading.copyWith(
       color: context.colors.textPrimary,
       fontSize: _kStateTitleSize,
@@ -155,7 +173,32 @@ class VoiceStagePrejoin extends ConsumerWidget {
           ),
         ),
         SizedBox(height: context.layout.s6),
-        joinButton,
+        if (permissions.canManageSpeakers)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: context.layout.s2,
+            children: <Widget>[
+              Flexible(
+                child: _liveButton(
+                  l10n.stageJoinAsSpeaker,
+                  canJoin
+                      ? () => unawaited(_joinAsSpeaker(context, ref))
+                      : null,
+                  paired: true,
+                ),
+              ),
+              Flexible(
+                child: _liveButton(
+                  l10n.stageJoinAsAudience,
+                  join,
+                  paired: true,
+                  secondary: true,
+                ),
+              ),
+            ],
+          )
+        else
+          joinButton,
       ];
     } else if (permissions.canModerate) {
       content = <Widget>[

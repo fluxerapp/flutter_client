@@ -67,7 +67,10 @@ final StageAudienceList kStageTestAudience = StageAudienceList(
 const String kStageTestTopic =
     'A very long stage topic that keeps going so it has to truncate';
 
-List<Override> stageTestOverrides({required StageRole role}) {
+List<Override> stageTestOverrides({
+  required StageRole role,
+  bool manageSpeakers = true,
+}) {
   return <Override>[
     fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
     stageInstanceProvider('c1').overrideWithValue(
@@ -84,12 +87,12 @@ List<Override> stageTestOverrides({required StageRole role}) {
     stageHasEndedProvider('c1').overrideWithValue(false),
     stageLiveProvider('c1').overrideWithValue(true),
     stagePermissionsProvider('c1').overrideWithValue(
-      const StagePermissions(
-        canModerate: true,
-        canManageSpeakers: true,
+      StagePermissions(
+        canModerate: manageSpeakers,
+        canManageSpeakers: manageSpeakers,
         canRequestToSpeak: true,
-        canMoveMembers: true,
-        canMentionEveryone: true,
+        canMoveMembers: manageSpeakers,
+        canMentionEveryone: manageSpeakers,
         canConnect: true,
         canStream: true,
       ),
@@ -130,12 +133,13 @@ Future<void> pumpStageTestWidget(
   required Widget child,
   required StageRole role,
   bool touch = true,
+  bool manageSpeakers = true,
 }) async {
   await tester.pumpWidget(
     pumpFluxerApp(
       overrides: <Override>[
         inputModalityOverride(touch: touch),
-        ...stageTestOverrides(role: role),
+        ...stageTestOverrides(role: role, manageSpeakers: manageSpeakers),
       ],
       child: Scaffold(body: child),
     ),

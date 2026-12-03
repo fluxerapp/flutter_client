@@ -41,14 +41,16 @@ void main() {
   }
 
   for (final Size size in sizes) {
-    testWidgets('prejoin lays out at ${size.width}', (
-      WidgetTester tester,
-    ) async {
+    Future<void> pumpPrejoin(
+      WidgetTester tester, {
+      required bool manageSpeakers,
+    }) async {
       useStageTestView(tester, size);
       await pumpStageTestWidget(
         tester,
         role: StageRole.audience,
         touch: size.width < 768,
+        manageSpeakers: manageSpeakers,
         child: VoiceStageSurface(
           guildId: 'g1',
           channel: kStageTestChannel,
@@ -57,7 +59,23 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+    }
+
+    testWidgets('listeners get one join button at ${size.width}', (
+      WidgetTester tester,
+    ) async {
+      await pumpPrejoin(tester, manageSpeakers: false);
       expect(find.text('Join stage'), findsOneWidget);
+      expect(find.text('Join as audience'), findsNothing);
+    });
+
+    testWidgets('speaker managers choose how to join at ${size.width}', (
+      WidgetTester tester,
+    ) async {
+      await pumpPrejoin(tester, manageSpeakers: true);
+      expect(find.text('Join as speaker'), findsOneWidget);
+      expect(find.text('Join as audience'), findsOneWidget);
+      expect(find.text('Join stage'), findsNothing);
     });
   }
 }

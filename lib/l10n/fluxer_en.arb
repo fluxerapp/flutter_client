@@ -24436,11 +24436,11 @@
   },
   "stageJoinAsSpeaker": "Join as speaker",
   "@stageJoinAsSpeaker": {
-    "description": "Primary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins and goes straight on stage."
+    "description": "Primary action before joining a live stage channel, for people who can manage speakers. Joins and goes straight on stage."
   },
   "stageJoinAsAudience": "Join as audience",
   "@stageJoinAsAudience": {
-    "description": "Secondary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins as a listener."
+    "description": "Secondary action before joining a live stage channel, for people who can manage speakers. Joins as a listener."
   },
   "stageAudienceCount": "{count, plural, one {{count} in audience} other {{count} in audience}}",
   "@stageAudienceCount": {

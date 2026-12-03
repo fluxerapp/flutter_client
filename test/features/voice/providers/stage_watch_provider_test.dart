@@ -74,20 +74,31 @@ void main() {
     expect(connection.watched['g1'], <String>['stage-a']);
   });
 
-  test('a returning guild gets its watch list again', () {
+  test('a watch dropped while offline is cleared once resumed', () async {
     final StageWatches watches = container.read(stageWatchesProvider.notifier)
+      ..claim('g1', 'stage-a');
+    connection.connected = false;
+    watches.release('g1', 'stage-a');
+    expect(connection.watched['g1'], <String>['stage-a']);
+    connection.connected = true;
+    container.read(gatewaySessionRecoveryProvider.notifier).bump();
+    await settle();
+    expect(connection.watched['g1'], isEmpty);
+  });
+
+  test('a returning guild gets its watch list again', () {
+    container.read(stageWatchesProvider.notifier)
       ..claim('g1', 'stage-a')
       ..resendGuild('g1')
       ..resendGuild('g2');
     expect(connection.sent, hasLength(2));
     expect(connection.watched.keys, <String>['g1']);
-    watches.release('g1', 'stage-a');
   });
 
   test('a fresh gateway session sends the watch list again', () async {
     container.read(stageWatchesProvider.notifier).claim('g1', 'stage-a');
     expect(connection.sent, hasLength(1));
-    container.read(gatewaySessionRecoveryProvider.notifier).bump();
+    container.read(gatewayFullRecoveryProvider.notifier).bump();
     await settle();
     expect(connection.sent, hasLength(2));
     expect(connection.watched['g1'], <String>['stage-a']);

@@ -10,6 +10,7 @@ class VoiceTouchFilmstrip extends StatelessWidget {
     required this.gridColumns,
     required this.tiles,
     required this.cardBuilder,
+    this.edgePadding = voiceGridEdgePaddingPx,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class VoiceTouchFilmstrip extends StatelessWidget {
   final int? gridColumns;
   final List<VoiceGridTile> tiles;
   final VoiceGridCardBuilder cardBuilder;
+  final double edgePadding;
 
   static const double _kGap = 8;
   static const ScrollCacheExtent _kCacheExtent = ScrollCacheExtent.pixels(0);
@@ -38,8 +40,8 @@ class VoiceTouchFilmstrip extends StatelessWidget {
         addAutomaticKeepAlives: false,
         scrollDirection: axis,
         padding: vertical
-            ? const EdgeInsets.symmetric(vertical: voiceGridEdgePaddingPx)
-            : const EdgeInsets.symmetric(horizontal: voiceGridEdgePaddingPx),
+            ? EdgeInsets.symmetric(vertical: edgePadding)
+            : EdgeInsets.symmetric(horizontal: edgePadding),
         itemCount: tiles.length,
         separatorBuilder: (BuildContext _, int _) =>
             const SizedBox.square(dimension: _kGap),
@@ -57,7 +59,7 @@ class VoiceTouchFilmstrip extends StatelessWidget {
       scrollCacheExtent: _kCacheExtent,
       addAutomaticKeepAlives: false,
       physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: voiceGridEdgePaddingPx),
+      padding: EdgeInsets.symmetric(horizontal: edgePadding),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
         crossAxisSpacing: _kGap,

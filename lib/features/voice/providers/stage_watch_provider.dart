@@ -20,18 +20,28 @@ class StageWatches extends _$StageWatches {
 
   @override
   void build() {
-    void resend() => scheduleMicrotask(() {
-      _sent.clear();
-      _claims.keys.forEach(_flush);
-    });
+    void resend({required bool fresh}) =>
+        scheduleMicrotask(() => _flushAll(fresh: fresh));
     ref
       ..listen<bool>(
         stageChannelsProvider(
           readAccountUserId(ref),
         ).select((StageChannelsState s) => s.supported),
-        (_, _) => resend(),
+        (_, _) => resend(fresh: true),
       )
-      ..listen<int>(gatewaySessionRecoveryProvider, (_, _) => resend());
+      ..listen<int>(
+        gatewaySessionRecoveryProvider,
+        (_, _) => resend(fresh: false),
+      )
+      ..listen<int>(gatewayFullRecoveryProvider, (_, _) => resend(fresh: true));
+  }
+
+  void _flushAll({required bool fresh}) {
+    final Set<String> guildIds = <String>{..._claims.keys, ..._sent.keys};
+    if (fresh) {
+      _sent.clear();
+    }
+    guildIds.forEach(_flush);
   }
 
   void claim(String guildId, String channelId) {

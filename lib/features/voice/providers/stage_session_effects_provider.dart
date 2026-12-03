@@ -23,8 +23,10 @@ import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_invite_dismissal_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_raise_hand_lines_provider.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'stage_session_effects_provider.g.dart';
@@ -35,12 +37,16 @@ StageSessionRole? stageSessionRole(Ref ref) {
   if (stage == null) {
     return null;
   }
-  final StageRole? role = ref.watch(
-    stageSelfRoleProvider(stage.guildId, stage.channelId),
+  final VoiceState? self = ref.watch(
+    stageSelfStateProvider(stage.guildId, stage.channelId),
   );
-  return role == null
+  return self == null
       ? null
-      : (guildId: stage.guildId, channelId: stage.channelId, role: role);
+      : (
+          guildId: stage.guildId,
+          channelId: stage.channelId,
+          role: resolveStageRole(self),
+        );
 }
 
 @riverpod
