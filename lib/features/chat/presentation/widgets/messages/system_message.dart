@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/raise_hand_actions.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -235,6 +236,16 @@ class SystemMessage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (message.type == messageTypeStageRaiseHand)
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start:
+                      timestampColumnWidth +
+                      kCompactTimestampGap * 2 +
+                      kCompactSystemIconSize,
+                ),
+                child: VoiceStageRaiseHandActions(messageId: message.id),
+              ),
             if (showReactions)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -312,6 +323,13 @@ class SystemMessage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (message.type == messageTypeStageRaiseHand)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: kMessageAvatarColumnWidth,
+                ),
+                child: VoiceStageRaiseHandActions(messageId: message.id),
+              ),
             if (showReactions)
               Padding(
                 padding: const EdgeInsetsDirectional.only(

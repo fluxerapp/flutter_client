@@ -59,7 +59,7 @@ void main() {
       return (svg.bytesLoader as SvgAssetLoader).assetName;
     }
 
-    testWidgets('voice channel uses no-connect asset when connect is denied', (
+    testWidgets('voice channel uses the locked asset when connect is denied', (
       tester,
     ) async {
       const Channel channel = Channel(
@@ -73,7 +73,7 @@ void main() {
         channel: channel,
         connectBits: Permission.viewChannel.value,
       );
-      expect(asset, contains('voice_no_connect'));
+      expect(asset, contains('voice_locked'));
     });
 
     testWidgets('voice channel uses default asset when connect is allowed', (
@@ -91,7 +91,7 @@ void main() {
         connectBits: Permission.viewChannel.value | Permission.connect.value,
       );
       expect(asset, contains('voice.svg'));
-      expect(asset, isNot(contains('voice_no_connect')));
+      expect(asset, isNot(contains('voice_locked')));
     });
   });
 }

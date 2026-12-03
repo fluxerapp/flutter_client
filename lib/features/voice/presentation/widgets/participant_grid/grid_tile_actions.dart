@@ -50,6 +50,8 @@ class VoiceGridTileActions {
     openFullscreen(tile, slot);
   }
 
+  void watchInline(VoiceGridTile tile) => _watchStream(tile);
+
   void stopWatching(VoiceGridTile tile) =>
       ref.read(voiceScreenShareWatchTileProvider.notifier).unwatch(tile.tileId);
 

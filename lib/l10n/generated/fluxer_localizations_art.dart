@@ -19954,50 +19954,13 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
       'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.';
 
   @override
-  String stageListeningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString listening',
-      one: '$countString listening',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get stageAudienceHeading => 'Audience';
-
-  @override
-  String stageRequestCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString requests to speak',
-      one: '$countString request to speak',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get stageNotStarted => 'This stage hasn\'t started yet';
 
   @override
-  String get stageEnded => 'The stage has ended';
-
-  @override
-  String get stageNotStartedModeratorHint =>
-      'Join the stage, then start it when you are ready. Anyone who joins before then can already hear the speakers.';
-
-  @override
-  String get stageNotEncrypted => 'Stages are not end-to-end encrypted';
+  String get stageEnded => 'This stage has ended';
 
   @override
   String get stageJoin => 'Join stage';
@@ -20009,20 +19972,19 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get stageEnd => 'End stage';
 
   @override
-  String get stageEndConfirmTitle => 'End the stage for everyone?';
+  String get stageEndConfirmTitle => 'End the stage?';
 
   @override
-  String get stageEndConfirmBody =>
-      'Everyone in the stage is disconnected, and the topic is cleared.';
+  String get stageEndConfirmBody => 'Everyone in the stage is disconnected.';
 
   @override
   String get stageEditTopic => 'Edit topic';
 
   @override
-  String get stageTopicLabel => 'Topic';
+  String get stageTopicLabel => 'Stage topic';
 
   @override
-  String get stageTopicPlaceholder => 'What is this stage about?';
+  String get stageTopicPlaceholder => 'What will you be talking about?';
 
   @override
   String get stageTopicRequired => 'Add a topic for the stage.';
@@ -20033,14 +19995,14 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   }
 
   @override
-  String get stageNotifyEveryone => 'Notify everyone';
+  String get stageNotifyEveryone => 'Notify @everyone';
 
   @override
   String get stageNotifyEveryoneDescription =>
-      'Posts a message that mentions everyone in this community.';
+      'Mentions everyone in this community.';
 
   @override
-  String get stageSaveTopic => 'Save topic';
+  String get stageSaveTopic => 'Save';
 
   @override
   String get stageRequestToSpeak => 'Request to speak';
@@ -20049,13 +20011,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get stageCancelRequest => 'Cancel request';
 
   @override
-  String get stageLeaveQuietly => 'Leave quietly';
-
-  @override
   String get stageMoveToAudience => 'Move to audience';
-
-  @override
-  String get stageBecomeSpeaker => 'Become a speaker';
 
   @override
   String get stageInviteToSpeak => 'Invite to speak';
@@ -20067,55 +20023,14 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get stageDismissRequest => 'Dismiss';
 
   @override
-  String get stageRemoveFromStage => 'Remove from stage';
-
-  @override
-  String get stageInvitedToSpeak => 'You\'re invited to speak';
-
-  @override
-  String get stageJoinAsSpeaker => 'Join as speaker';
-
-  @override
-  String get stageStayInAudience => 'Stay in the audience';
-
-  @override
-  String get stageHandRaised => 'Asked to speak';
-
-  @override
   String get stageInvitedStatus => 'Invited to speak';
 
   @override
-  String get stageYouAreListening => 'You\'re in the audience';
-
-  @override
-  String get stageYouAskedToSpeak =>
-      'You asked to speak. A moderator will see your request.';
-
-  @override
-  String get stageYouAreSpeaker => 'You\'re a speaker';
-
-  @override
-  String stageVideoLimit(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Video is off while more than $countString people are in this stage.';
-  }
-
-  @override
-  String get stageLive => 'Live';
-
-  @override
-  String get stageActionFailedTitle => 'Couldn\'t update the stage';
-
-  @override
-  String get stageSpeakersFull =>
-      'This stage already has as many speakers as it can have. Move someone to the audience first.';
+  String get stageSpeakersFull => 'The stage is full.';
 
   @override
   String get stageRequestQueueFull =>
-      'Too many people are asking to speak right now. Try again in a moment.';
+      'Too many people are asking to speak right now.';
 
   @override
   String get stageNotLive => 'This stage isn\'t live.';
@@ -20242,8 +20157,306 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   }
 
   @override
-  String get stageJoinConnect => 'Connect to stage';
+  String get stageJoinAsSpeaker => 'Join as speaker';
 
   @override
-  String get stageNoSpeakers => 'No one is speaking yet';
+  String get stageJoinAsAudience => 'Join as audience';
+
+  @override
+  String stageAudienceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString in audience',
+      one: '$countString in audience',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stageSpeakingCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString speaking',
+      one: '$countString speaking',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stageSpeakersHeading => 'Speakers';
+
+  @override
+  String get stageNobodySpeaking => 'Nobody is speaking right now.';
+
+  @override
+  String get stageNobodyListening => 'Nobody is listening yet.';
+
+  @override
+  String get stageWaitingToStart => 'Waiting for the stage to start.';
+
+  @override
+  String get stageEndedEmpty => 'This stage has ended.';
+
+  @override
+  String stageOneSpeaking(String name) {
+    return '$name is speaking';
+  }
+
+  @override
+  String stageTwoSpeaking(String first, String second) {
+    return '$first and $second are speaking';
+  }
+
+  @override
+  String stageManySpeaking(String first, String second, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString others',
+      one: '$countString other',
+    );
+    return '$first, $second and $_temp0 are speaking';
+  }
+
+  @override
+  String get stageSpeakOnStage => 'Speak on stage';
+
+  @override
+  String get stageAcceptInvite => 'Accept';
+
+  @override
+  String get stageDeclineInvite => 'Decline';
+
+  @override
+  String get stageMute => 'Mute stage';
+
+  @override
+  String get stageUnmute => 'Unmute stage';
+
+  @override
+  String get stageMoreOptions => 'More stage options';
+
+  @override
+  String get stageRoleListening => 'Listening';
+
+  @override
+  String get stageRoleHandRaised => 'Hand raised';
+
+  @override
+  String get stageRoleSpeaker => 'Speaker';
+
+  @override
+  String get stageRequestsToSpeak => 'Requests to speak';
+
+  @override
+  String get stageNoRequests => 'No requests';
+
+  @override
+  String get stageNoRequestsDescription =>
+      'Requests to speak will show up here.';
+
+  @override
+  String get stageAllowRequests => 'Allow requests from @everyone';
+
+  @override
+  String get stageShowRequests => 'Show requests';
+
+  @override
+  String get stageHideRequests => 'Hide requests';
+
+  @override
+  String get stageInviteSent => 'Invite sent';
+
+  @override
+  String get stageRaiseHandDisabled => 'Raising your hand is turned off';
+
+  @override
+  String get stageLeaveTheStage => 'Leave the stage';
+
+  @override
+  String get stageEndForEveryone => 'End stage for everyone';
+
+  @override
+  String get stageEndConfirmStayBody =>
+      'Speakers move to the audience and nobody is disconnected.';
+
+  @override
+  String get stageEndTooTitle => 'Do you want to also end the stage?';
+
+  @override
+  String get stageEndTooBody => 'You\'re the last moderator on stage.';
+
+  @override
+  String get stageJustDisconnect => 'No, just disconnect';
+
+  @override
+  String get stageDisconnectAndEnd => 'Disconnect and end';
+
+  @override
+  String get stageInvitedNotice => 'You have been invited to speak.';
+
+  @override
+  String stageAudienceInvitedLabel(String name) {
+    return '$name, invited to speak';
+  }
+
+  @override
+  String stageAudienceHandLabel(String name) {
+    return '$name, hand raised';
+  }
+
+  @override
+  String get stageModeratorsOnlyLine => 'Only stage moderators can see this.';
+
+  @override
+  String get stageDismissMessage => 'Dismiss message';
+
+  @override
+  String stageCollapseSection(String section) {
+    return 'Collapse $section';
+  }
+
+  @override
+  String stageExpandSection(String section) {
+    return 'Expand $section';
+  }
+
+  @override
+  String stageInvitedNotification(String channel, String topic) {
+    return 'You have been invited to speak in $channel about $topic.';
+  }
+
+  @override
+  String stageInvitedNotificationNoTopic(String channel) {
+    return 'You have been invited to speak in $channel.';
+  }
+
+  @override
+  String get stageMovedToAudienceToast =>
+      'A moderator moved you to the audience.';
+
+  @override
+  String get stageStartDescription => 'Pick a topic and go live.';
+
+  @override
+  String get stageJoinWithoutStarting => 'Continue without starting';
+
+  @override
+  String get stageJoinWithoutStartingDescription =>
+      'For mic checks. Start when you\'re ready.';
+
+  @override
+  String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageChat => 'Chat';
+
+  @override
+  String get stageFullScreen => 'Full screen';
+
+  @override
+  String get stageExitFullScreen => 'Exit full screen';
+
+  @override
+  String stageSpeakerTileLabel(String name) {
+    return '$name, speaker';
+  }
+
+  @override
+  String stageSpeakerTileMutedLabel(String name) {
+    return '$name, speaker, muted';
+  }
+
+  @override
+  String get stageModerator => 'Stage moderator';
+
+  @override
+  String get stageLiveNow => 'Live now';
+
+  @override
+  String get stageListenIn => 'Listen in';
+
+  @override
+  String get stageLiveCardDismiss => 'Hide this stage';
+
+  @override
+  String stageSpeakerAndOthers(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString others',
+      one: '$countString other',
+    );
+    return '$name and $_temp0';
+  }
+
+  @override
+  String stageCurrentlySpeaking(String name) {
+    return '$name is currently speaking.';
+  }
+
+  @override
+  String stagePeopleSpeaking(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people are speaking.',
+      one: '$countString person is speaking.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stageInvite => 'Invite';
+
+  @override
+  String get stageInAStage => 'In a stage';
+
+  @override
+  String get stageOpen => 'Open stage';
+
+  @override
+  String get stageCantJoin => 'You can\'t join this stage';
+
+  @override
+  String get stageJoinConfirmBody => 'Join this stage as a listener?';
+
+  @override
+  String stageOtherDevicesPrompt(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'re already in this stage on $countString other devices. What would you like to do?',
+      one:
+          'You\'re already in this stage on $countString other device. What would you like to do?',
+    );
+    return '$_temp0';
+  }
 }

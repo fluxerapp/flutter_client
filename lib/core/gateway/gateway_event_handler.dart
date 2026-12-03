@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/channels/data/read_state_write_batcher.dart'
 import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show isGuildTextBasedChannel, isThreadChannelType, isThreadOnlyChannelType;
+import 'package:fluxer_app/features/channels/utils/quiet_stage_message.dart';
 import 'package:fluxer_app/features/chat/data/message_write_batcher.dart';
 import 'package:fluxer_app/features/chat/data/reaction_delta_utils.dart';
 import 'package:fluxer_app/features/chat/data/reaction_write_batcher.dart';
@@ -751,7 +752,7 @@ class GatewayEventHandler {
           ]),
         );
       case StageAudienceListUpdateEvent():
-        _hydrateStageAudienceMembers(event);
+        unawaited(_cacheStageAudienceUsers(event));
         _emit(() => onStageAudienceListUpdate?.call(event));
       case StageVoiceStatesSyncEvent():
         _handleStageVoiceStatesSync(event);
@@ -1941,6 +1942,10 @@ class GatewayEventHandler {
         messageId: msg.id,
         ackMessageId: ackMessageId,
         previousLastMessageId: previousChannelLastMessageId,
+        quiet: isQuietStageMessage(
+          type: msg.type,
+          mentionEveryone: msg.mentionEveryone,
+        ),
       ),
     );
   }
@@ -1965,6 +1970,7 @@ class GatewayEventHandler {
         return;
       case ReadStateIncomingMessageKind.ackAutomaticMessage:
       case ReadStateIncomingMessageKind.ackBlockedMessage:
+      case ReadStateIncomingMessageKind.ackQuietMessage:
         await _enqueueOrAckReadState(
           channelId: msg.channelId,
           messageId: msg.id,
@@ -1979,6 +1985,7 @@ class GatewayEventHandler {
         );
         return;
       case ReadStateIncomingMessageKind.ignoreBlockedMessage:
+      case ReadStateIncomingMessageKind.ignoreQuietMessage:
       case ReadStateIncomingMessageKind.coveredByAck:
         return;
       case ReadStateIncomingMessageKind.recordUnread:
@@ -3426,21 +3433,45 @@ class GatewayEventHandler {
         voiceState.withChannelId(null);
   }
 
-  void _hydrateStageAudienceMembers(StageAudienceListUpdateEvent event) {
+  Future<void> _cacheStageAudienceUsers(
+    StageAudienceListUpdateEvent event,
+  ) async {
+    final Map<String, GatewayStageAudienceRow> rows =
+        <String, GatewayStageAudienceRow>{};
     for (final GatewayStageAudienceOp op in event.ops) {
-      final Iterable<GatewayStageAudienceItem> items = switch (op) {
-        GatewayStageAudienceSyncOp() => op.items,
-        GatewayStageAudienceInsertOp() => <GatewayStageAudienceItem>[op.item],
-        GatewayStageAudienceUpdateOp() => <GatewayStageAudienceItem>[op.item],
-        GatewayStageAudienceDeleteOp() => const <GatewayStageAudienceItem>[],
-      };
-      for (final GatewayStageAudienceItem item in items) {
-        _hydrateEmbeddedMember(
-          event.guildId,
-          item.member ?? item.voiceState.member,
-        );
+      switch (op) {
+        case GatewayStageAudienceSyncOp():
+          for (final GatewayStageAudienceRow row in op.items) {
+            if (row.user.username != null) {
+              rows[row.userId] = row;
+            }
+          }
       }
     }
+    if (rows.isEmpty) {
+      return;
+    }
+    final Set<String> known = <String>{
+      for (final db.User user in await database.userDao.getUsersByIds(
+        rows.keys.toList(),
+      ))
+        user.id,
+    };
+    final List<db.UsersCompanion> missing = <db.UsersCompanion>[
+      for (final GatewayStageAudienceRow row in rows.values)
+        if (!known.contains(row.userId))
+          db.UsersCompanion.insert(
+            id: row.userId,
+            username: row.user.username!,
+            discriminator: Value(row.user.discriminator ?? '0'),
+            globalName: Value(row.user.globalName),
+            avatar: Value(row.user.avatar),
+            avatarColor: Value(row.user.avatarColor),
+            bot: Value(row.user.bot),
+            memberSince: Value(dateTimeFromUserSnowflakeOrNull(row.userId)),
+          ),
+    ];
+    await database.userDao.insertMissingUsers(missing);
   }
 
   void _handleStageVoiceStatesSync(StageVoiceStatesSyncEvent event) {

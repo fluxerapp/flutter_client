@@ -76,7 +76,7 @@ class VoiceParticipantCard extends ConsumerWidget {
       },
       child: _buildTile(context, ref, data),
     );
-    if (!featured) {
+    if (!featured || call.embedded) {
       return card;
     }
     return VoicePipFeaturedSlot(phase: call.pipPhase, child: card);
@@ -135,10 +135,11 @@ class VoiceParticipantCard extends ConsumerWidget {
       isOwnScreenShare: isOwnScreenShare,
       isWatching: isWatching,
       isFullscreen: isFullscreen,
+      embedded: call.embedded,
       omitVideoTrack:
           !call.isConnected ||
           pausedForFullscreen ||
-          (featured && voicePipHostsFeatured(call.pipPhase)),
+          (!call.embedded && featured && voicePipHostsFeatured(call.pipPhase)),
     );
   }
 

@@ -17,7 +17,6 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/speaking_ordered_tiles.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/viewer_stream_sync.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/no_speakers.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_layout.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
@@ -40,12 +39,14 @@ class VoiceParticipantGrid extends ConsumerStatefulWidget {
     required this.channelId,
     this.guildId,
     this.compact = false,
+    this.embedded = false,
     super.key,
   });
 
   final String? guildId;
   final String channelId;
   final bool compact;
+  final bool embedded;
 
   @override
   ConsumerState<VoiceParticipantGrid> createState() =>
@@ -161,6 +162,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       _featuredTileId = ref.watch(voicePipFeaturedTileIdProvider);
     }
     return VoiceGridCallData(
+      embedded: widget.embedded,
       guildId: widget.guildId,
       channelId: widget.channelId,
       media: ref.watch(
@@ -225,7 +227,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
             : null,
         child: Center(
           child: stageListener
-              ? const VoiceStageNoSpeakers()
+              ? const SizedBox.shrink()
               : Text(
                   FluxerLocalizations.of(context).voiceChannelStatusConnecting,
                   textAlign: TextAlign.center,
@@ -243,11 +245,11 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         media: call.media,
         currentUserId: call.currentUserId,
         localConnectionId: call.localConnectionId,
-        onlyShowVideos: displayPreferences.onlyShowVideos,
+        onlyShowVideos: widget.embedded || displayPreferences.onlyShowVideos,
         showOwnCamera: displayPreferences.showOwnCamera,
         showOwnScreenShare: displayPreferences.showOwnScreenShare,
         expandedUserIds: layout.expandedUserIds,
-        forceShowUserId: connectingUserId,
+        forceShowUserId: widget.embedded ? null : connectingUserId,
       ),
       call: call,
       builder: (BuildContext _, List<VoiceGridTile> tiles) {
@@ -297,6 +299,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         call: call,
         cardBuilder: cardBuilder,
         onBackgroundTap: actions.toggleOverlay,
+        embedded: widget.embedded,
       );
     }
     return VoiceDesktopLayout(

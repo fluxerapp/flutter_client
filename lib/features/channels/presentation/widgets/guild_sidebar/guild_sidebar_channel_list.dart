@@ -511,6 +511,9 @@ class _GuildSidebarChannelListState
                   onChannelDrop: _handleNullSpaceDrop,
                 ),
               ),
+            SliverToBoxAdapter(
+              child: VoiceStageLiveCard(guildId: widget.guildId),
+            ),
             SliverPadding(
               padding: EdgeInsets.only(top: desktopPointer ? 0 : 12),
               sliver: SliverList(
@@ -619,10 +622,10 @@ class _GuildSidebarChannelListState
                         key: ValueKey<String>('stage:${entry.channel!.id}'),
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          VoiceStageSidebarSummary(
+                          participants,
+                          VoiceStageSidebarListening(
                             channelId: entry.channel!.id,
                           ),
-                          participants,
                         ],
                       );
                     case GuildSidebarEntryKind.collapsedVoiceParticipants:

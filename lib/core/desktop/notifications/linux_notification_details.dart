@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-// ignore: implementation_imports, depend_on_referenced_packages -- customHints is public, its type is not exported
+// ignore: implementation_imports -- customHints is public, its type is not exported
 import 'package:flutter_local_notifications_linux/src/model/hint.dart'
     show LinuxHintStringValue, LinuxNotificationCustomHint;
 import 'package:fluxer_app/core/build/app_build_config.dart';

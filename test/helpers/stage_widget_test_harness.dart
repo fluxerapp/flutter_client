@@ -2,12 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_counts.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
+import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
+import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import 'input_modality_override.dart';
@@ -19,6 +26,42 @@ const Channel kStageTestChannel = Channel(
   guildId: 'g1',
   name: 'town-hall',
   type: ChannelType.guildStageVoice,
+);
+
+final List<StageSpeaker> kStageTestSpeakers = <StageSpeaker>[
+  for (int i = 0; i < 5; i++)
+    StageSpeaker(
+      userId: 'speaker-$i',
+      displayName: 'Speaker with a fairly long name $i',
+      identity: 'conn-$i',
+      voiceState: VoiceState(
+        userId: 'speaker-$i',
+        channelId: 'c1',
+        guildId: 'g1',
+        connectionId: 'conn-$i',
+        selfMute: i.isEven,
+      ),
+    ),
+];
+
+final StageAudienceList kStageTestAudience = StageAudienceList(
+  guildId: 'g1',
+  channelId: 'c1',
+  count: 40,
+  loaded: true,
+  fresh: true,
+  items: <StageAudienceRow?>[
+    for (int i = 0; i < 40; i++)
+      if (i.isOdd)
+        null
+      else
+        StageAudienceRow(
+          userId: 'listener-$i',
+          connectionId: 'listener-conn-$i',
+          role: i % 4 == 0 ? StageRole.requesting : StageRole.audience,
+          username: 'listener $i',
+        ),
+  ],
 );
 
 const String kStageTestTopic =
@@ -53,12 +96,31 @@ List<Override> stageTestOverrides({required StageRole role}) {
     ),
     stageSelfRoleProvider('g1', 'c1').overrideWithValue(role),
     stageVideoAllowedProvider('g1', 'c1').overrideWithValue(true),
+    stageLiveCountsProvider(
+      'g1',
+      'c1',
+    ).overrideWithValue((speakers: 3, listeners: 1234)),
     stageMaxVideoUsersProvider('g1').overrideWithValue(300),
+    stageSpeakersProvider('g1', 'c1').overrideWithValue(kStageTestSpeakers),
+    stageAudienceListProvider('c1').overrideWithValue(kStageTestAudience),
+    stageSessionChannelProvider.overrideWithValue((
+      guildId: 'g1',
+      channelId: 'c1',
+    )),
+    stageSessionListenerActionProvider.overrideWithValue(
+      role == StageRole.speaker ? null : StageListenerAction.raiseHand,
+    ),
+    stageSessionCanSpeakOnStageProvider.overrideWithValue(
+      role != StageRole.speaker,
+    ),
+    stageSessionMediaBlockedProvider.overrideWithValue(
+      role != StageRole.speaker,
+    ),
   ];
 }
 
-void useStageTestPhoneView(WidgetTester tester) {
-  tester.view.physicalSize = const Size(375, 812);
+void useStageTestView(WidgetTester tester, [Size size = const Size(375, 812)]) {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
@@ -85,7 +147,7 @@ Future<void> openStageTestSheet(
   WidgetTester tester,
   Future<void> Function(BuildContext context, WidgetRef ref) open,
 ) async {
-  useStageTestPhoneView(tester);
+  useStageTestView(tester);
   await pumpStageTestWidget(
     tester,
     role: StageRole.audience,

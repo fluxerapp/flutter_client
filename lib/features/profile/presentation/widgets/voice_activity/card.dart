@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
@@ -118,6 +121,11 @@ class UserProfileVoiceActivityCard extends ConsumerWidget {
         self.channelId == _channelId &&
         self.guildId == voiceState.guildId;
     final bool streaming = voiceState.selfStream;
+    final bool stage =
+        guildId != null &&
+        ref
+            .read(stageChannelIndexProvider(readAccountUserId(ref)))
+            .isStage(_channelId);
     final bool canJoin =
         connected ||
         guildId == null ||
@@ -160,6 +168,8 @@ class UserProfileVoiceActivityCard extends ConsumerWidget {
                 Text(
                   streaming
                       ? l10n.userProfileVoiceStreaming
+                      : stage
+                      ? l10n.stageInAStage
                       : l10n.userProfileVoiceInVoice,
                   style: labelStyle,
                 ),
@@ -199,12 +209,21 @@ class UserProfileVoiceActivityCard extends ConsumerWidget {
             ],
             const SizedBox(height: _kGap),
             _maybeTooltip(
-              message: canJoin ? null : l10n.userProfileVoiceCannotJoin,
+              message: canJoin
+                  ? null
+                  : stage
+                  ? l10n.stageCantJoin
+                  : l10n.userProfileVoiceCannotJoin,
               child: FluxerButton.primary(
-                label: connected
-                    ? l10n.userProfileVoiceOpen
-                    : l10n.userProfileVoiceJoin,
-                icon: PhosphorIconsFill.phone,
+                label: switch ((stage, connected)) {
+                  (true, true) => l10n.stageOpen,
+                  (true, false) => l10n.stageJoin,
+                  (false, true) => l10n.userProfileVoiceOpen,
+                  (false, false) => l10n.userProfileVoiceJoin,
+                },
+                icon: stage
+                    ? ChannelIcon.iconDataFor(ChannelType.guildStageVoice)
+                    : PhosphorIconsFill.phone,
                 size: FluxerButtonSize.compact,
                 onPressedAsync: canJoin
                     ? () => _joinOrOpen(context, ref, connected: connected)
@@ -291,8 +310,9 @@ class _VoiceActivityContext extends ConsumerWidget {
           ),
           SizedBox(width: layout.s1),
         ],
-        PhosphorIcon(
-          PhosphorIconsFill.speakerHigh,
+        ChannelIcon(
+          type: channel?.type ?? ChannelType.guildVoice,
+          channel: channel,
           size: UserProfileVoiceActivityCard._kContextIconSize,
           color: colors.textTertiary,
         ),

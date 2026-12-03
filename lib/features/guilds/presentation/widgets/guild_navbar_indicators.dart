@@ -56,14 +56,33 @@ class _VoiceActivityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final IconData icon;
+    final Color glyphColor = context.colors.textOnBrandPrimary;
+    final Widget glyph;
     switch (type) {
       case VoiceActivityType.video:
-        icon = PhosphorIconsFill.videoCamera;
+        glyph = PhosphorIcon(
+          PhosphorIconsFill.videoCamera,
+          color: glyphColor,
+          size: 12,
+        );
       case VoiceActivityType.screenshare:
-        icon = PhosphorIconsFill.monitor;
+        glyph = PhosphorIcon(
+          PhosphorIconsBold.monitor,
+          color: glyphColor,
+          size: 12,
+        );
       case VoiceActivityType.voice:
-        icon = PhosphorIconsFill.speakerHigh;
+        glyph = ChannelIcon(
+          type: ChannelType.guildVoice,
+          size: 12,
+          color: glyphColor,
+        );
+      case VoiceActivityType.stage:
+        glyph = ChannelIcon(
+          type: ChannelType.guildStageVoice,
+          size: 12,
+          color: glyphColor,
+        );
       case VoiceActivityType.none:
         return const SizedBox.shrink();
     }
@@ -79,13 +98,7 @@ class _VoiceActivityBadge extends StatelessWidget {
           width: 3,
         ),
       ),
-      child: Center(
-        child: PhosphorIcon(
-          icon,
-          color: context.colors.textOnBrandPrimary,
-          size: 12,
-        ),
-      ),
+      child: Center(child: glyph),
     );
   }
 }

@@ -79,7 +79,9 @@ class VoiceParticipantCardMedia extends ConsumerWidget {
         videoCornerRadius: desktop != null
             ? voiceDesktopTileRadius(desktop)
             : VoiceTouchTile.radius(data.slot),
-        cameraFit: desktop != null ? VideoViewFit.contain : VideoViewFit.cover,
+        cameraFit: desktop != null || data.isFullscreen
+            ? VideoViewFit.contain
+            : VideoViewFit.cover,
         videoBackgroundColor: desktop != null
             ? kVoiceDesktopTileVideoSurface
             : null,

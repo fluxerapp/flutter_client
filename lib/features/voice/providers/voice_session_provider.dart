@@ -3086,6 +3086,19 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  Future<void> stopSelfMedia({
+    required String screenShareNotificationText,
+  }) async {
+    if (_selfConnectionVoiceState()?.selfVideo ?? false) {
+      await toggleSelfVideo();
+    }
+    if (_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      await toggleSelfStream(
+        screenShareNotificationText: screenShareNotificationText,
+      );
+    }
+  }
+
   Future<void> flipCamera() async {
     if (!isMobileVoiceCameraPlatform()) {
       return;

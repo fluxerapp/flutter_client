@@ -10,6 +10,7 @@ class StagePermissions {
     required this.canMentionEveryone,
     required this.canConnect,
     required this.canStream,
+    this.canEditRequestAccess = false,
   });
 
   static const StagePermissions none = StagePermissions(
@@ -29,6 +30,7 @@ class StagePermissions {
   final bool canMentionEveryone;
   final bool canConnect;
   final bool canStream;
+  final bool canEditRequestAccess;
 
   bool get handlesRequests => canModerate || canManageSpeakers;
 
@@ -45,7 +47,8 @@ class StagePermissions {
       other.canMoveMembers == canMoveMembers &&
       other.canMentionEveryone == canMentionEveryone &&
       other.canConnect == canConnect &&
-      other.canStream == canStream;
+      other.canStream == canStream &&
+      other.canEditRequestAccess == canEditRequestAccess;
 
   @override
   int get hashCode => Object.hash(
@@ -56,5 +59,6 @@ class StagePermissions {
     canMentionEveryone,
     canConnect,
     canStream,
+    canEditRequestAccess,
   );
 }

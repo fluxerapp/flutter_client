@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/de
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/input_profile_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/region_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_change_audio_output_row.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
@@ -127,6 +128,7 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
     final NoiseSuppressionBackend noiseSuppressionBackend =
         watchVoicePanelNoiseSuppression(ref);
     final String? channelId = this.channelId;
+    final bool inStage = ref.watch(stageSessionChannelProvider) != null;
     final bool showChatRow =
         channelId != null &&
         (ref.watch(voiceChannelTextChatSupportedProvider(channelId)).value ??
@@ -281,30 +283,32 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: layout.s4),
-          FluxerListSection(
-            header: l10n.voiceCallViewModeLabel,
-            children: <Widget>[
-              Padding(
-                key: kVoiceControlPanelViewModeKey,
-                padding: EdgeInsets.all(layout.s4),
-                child: FluxerRadioGroup<VoiceCallLayoutMode>(
-                  value: callLayout.mode,
-                  onChanged: callLayoutNotifier.setMode,
-                  items: <FluxerRadioItem<VoiceCallLayoutMode>>[
-                    FluxerRadioItem(
-                      value: VoiceCallLayoutMode.grid,
-                      label: l10n.voiceCallViewModeGrid,
-                    ),
-                    FluxerRadioItem(
-                      value: VoiceCallLayoutMode.focus,
-                      label: l10n.voiceCallViewModeFocus,
-                    ),
-                  ],
+          if (!inStage) ...<Widget>[
+            SizedBox(height: layout.s4),
+            FluxerListSection(
+              header: l10n.voiceCallViewModeLabel,
+              children: <Widget>[
+                Padding(
+                  key: kVoiceControlPanelViewModeKey,
+                  padding: EdgeInsets.all(layout.s4),
+                  child: FluxerRadioGroup<VoiceCallLayoutMode>(
+                    value: callLayout.mode,
+                    onChanged: callLayoutNotifier.setMode,
+                    items: <FluxerRadioItem<VoiceCallLayoutMode>>[
+                      FluxerRadioItem(
+                        value: VoiceCallLayoutMode.grid,
+                        label: l10n.voiceCallViewModeGrid,
+                      ),
+                      FluxerRadioItem(
+                        value: VoiceCallLayoutMode.focus,
+                        label: l10n.voiceCallViewModeFocus,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           SizedBox(height: layout.s4),
           FluxerListSection(
             header: l10n.audioAndVideoNoiseSuppressionSectionTitle,

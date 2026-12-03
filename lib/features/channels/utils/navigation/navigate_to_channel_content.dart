@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provi
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
+import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -184,6 +185,7 @@ Future<void> openGuildChannelContent({
   Future<void> joinAndOpen({
     bool initialSelfMute = false,
     bool initialSelfDeaf = false,
+    bool asSpeaker = false,
   }) => _joinGuildVoiceChannelAndOpen(
     context: context,
     ref: ref,
@@ -192,6 +194,7 @@ Future<void> openGuildChannelContent({
     chatPath: chatPath,
     initialSelfMute: initialSelfMute,
     initialSelfDeaf: initialSelfDeaf,
+    asSpeaker: asSpeaker,
   );
 
   if (shouldPresentVoiceChannelJoinSheet(
@@ -242,10 +245,12 @@ Future<void> openGuildChannelContent({
       case VoiceChannelJoinConnectResult(
         :final initialSelfMute,
         :final initialSelfDeaf,
+        :final asSpeaker,
       ):
         await joinAndOpen(
           initialSelfMute: initialSelfMute,
           initialSelfDeaf: initialSelfDeaf,
+          asSpeaker: asSpeaker,
         );
     }
     return;
@@ -332,7 +337,9 @@ Future<void> _joinGuildVoiceChannelAndOpen({
   bool initialSelfMute = false,
   bool initialSelfDeaf = false,
   bool skipConfirmation = false,
+  bool asSpeaker = false,
 }) async {
+  final StageCommands? stage = asSpeaker ? StageCommands(ref) : null;
   final VoiceJoinResult joinResult = await joinVoiceChannelWithConfirmation(
     ref: ref,
     context: context,
@@ -343,6 +350,9 @@ Future<void> _joinGuildVoiceChannelAndOpen({
     initialSelfDeaf: initialSelfDeaf,
     skipConfirmation: skipConfirmation,
   );
+  if (stage != null && joinResult == VoiceJoinResult.succeeded) {
+    unawaited(stage.speakOnStageOnceJoined(guildId, channel.id));
+  }
   if (joinResult.shouldOpenChannel) {
     _openGuildChannelRoute(
       context: context.mounted ? context : null,

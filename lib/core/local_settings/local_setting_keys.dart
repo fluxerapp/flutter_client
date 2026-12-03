@@ -253,6 +253,24 @@ abstract final class LocalSettingKeys {
         defaultValue: <String, Object?>{},
         codec: JsonSettingCodec(),
       );
+  static const AccountSettingKey<List<String>> stageLiveCardDismissed =
+      AccountSettingKey<List<String>>(
+        'stage_live_card_dismissed',
+        defaultValue: <String>[],
+        codec: StringListSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> stageLastTopics =
+      AccountSettingKey<LocalSettingJson>(
+        'stage_last_topics',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> stageNotifyEveryone =
+      AccountSettingKey<LocalSettingJson>(
+        'stage_notify_everyone',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
 
   static const DeviceSettingKey<List<String>> dismissedScheduledMaintenance =
       DeviceSettingKey<List<String>>(

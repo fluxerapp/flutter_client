@@ -11,23 +11,27 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_he
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/chat_route_sync_guard.dart';
+import 'package:fluxer_app/features/shell/navigation/invoke_shell_back.dart';
+import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/voice/local_camera_orientation_sync.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_expandable_sheet.dart';
+import 'package:fluxer_app/features/voice/domain/stage_panel_kind.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/focused_stream_volume.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/bar.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/join_empty_state.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/mobile_card.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_chat_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_join_empty_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/channel_chat_jump.dart';
@@ -135,6 +139,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     required bool textChatSupported,
     required bool useDesktopChat,
     String? channelName,
+    bool isStage = false,
   }) {
     if (jumpTarget == null) {
       _openedUnconsumedJumpTarget = null;
@@ -164,6 +169,15 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
             _jumpSheetOpen = false;
           }),
         );
+        return;
+      }
+      if (isStage) {
+        if (ref.read(stageOpenPanelProvider(widget.channelId)) !=
+            StagePanelKind.chat) {
+          ref
+              .read(stagePanelsProvider.notifier)
+              .toggle(widget.channelId, StagePanelKind.chat);
+        }
         return;
       }
       if (!_isChatPanelOpen) {
@@ -204,9 +218,21 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     _openChatForJumpIfNeeded(
       jumpTarget: jumpTarget,
       textChatSupported: textChatSupported,
-      useDesktopChat: !usePhoneVoiceOverlay,
+      useDesktopChat:
+          !usePhoneVoiceOverlay && !(isStage && isMobileLayout(context)),
       channelName: name,
+      isStage: isStage,
     );
+    if (isStage && channel != null) {
+      return ChatSurfaceTheme(
+        builder: (BuildContext context) => _buildStage(
+          channel: channel,
+          connected: inThisChannel,
+          phone: usePhoneVoiceOverlay,
+          jumpTarget: jumpTarget,
+        ),
+      );
+    }
     return ChatSurfaceTheme(
       builder: (BuildContext context) {
         final Widget content = inThisChannel
@@ -214,7 +240,6 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
                 context,
                 usePhoneVoiceOverlay: usePhoneVoiceOverlay,
                 showChatToggle: !usePhoneVoiceOverlay && textChatSupported,
-                stageChannel: isStage ? channel : null,
               )
             : _buildEmpty(channel: channel);
         if (usePhoneVoiceOverlay) {
@@ -278,7 +303,6 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   Widget _buildDesktopStage(
     BuildContext context, {
     required bool showChatToggle,
-    required Channel? stageChannel,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
@@ -288,10 +312,6 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
         channelId: widget.channelId,
         forceVoiceCallStyle: true,
       ),
-      banner: stageChannel == null
-          ? null
-          : VoiceStageBar(channel: stageChannel),
-      bannerOnTop: fullScreen,
       cornerControls: <Widget>[
         if (focusedStreamKey != null)
           VoiceFocusedStreamVolumeControl(
@@ -338,13 +358,82 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     );
   }
 
-  Widget _buildEmpty({required Channel? channel}) {
-    if (channel != null && channel.type.isStage) {
-      return VoiceStageJoinEmptyState(
-        guildId: widget.guildId,
-        channel: channel,
-      );
+  Widget _buildStage({
+    required Channel channel,
+    required bool connected,
+    required bool phone,
+    required String? jumpTarget,
+  }) {
+    final bool mobile = phone || isMobileLayout(context);
+    final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
+    final Widget surface = VoiceStageSurface(
+      guildId: widget.guildId,
+      channel: channel,
+      connected: connected,
+      mobile: mobile,
+      onBack:
+          mobile && showsChannelHeaderBackButton(context, ref, isThread: false)
+          ? () => invokeShellBack(context, ref)
+          : null,
+      onOpenChat: mobile
+          ? () => unawaited(
+              showVoiceChannelChatSheet(
+                context,
+                channelId: widget.channelId,
+                channelName: channel.name,
+              ),
+            )
+          : null,
+      windowActions: mobile || !connected
+          ? null
+          : (
+              fullScreen: fullScreen,
+              toggleFullScreen: () => unawaited(_fullscreen.toggle()),
+            ),
+      chatTargetMessageId: jumpTarget,
+      showControlStrip: !phone,
+    );
+    final bool streamExpanded =
+        phone &&
+        connected &&
+        resolveVoiceScreenShareExpanded(
+          watchedTileIds: ref.watch(voiceScreenShareWatchTileProvider),
+          landscape: MediaQuery.orientationOf(context) == Orientation.landscape,
+          prefs: ref.watch(voiceScreenShareFullscreenProvider),
+        );
+    final Widget content = !connected
+        ? surface
+        : phone
+        ? LocalCameraOrientationSync(
+            child: VoiceCallMobilePageLayout(
+              channelId: widget.channelId,
+              persistentControls: !streamExpanded,
+              child: streamExpanded
+                  ? RepaintBoundary(
+                      child: VoiceParticipantGrid(
+                        key: const ValueKey<String>('stage-fullscreen-grid'),
+                        guildId: widget.guildId,
+                        channelId: widget.channelId,
+                        embedded: true,
+                      ),
+                    )
+                  : surface,
+            ),
+          )
+        : LocalCameraOrientationSync(child: surface);
+    if (!fullScreen) {
+      return content;
     }
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            unawaited(_fullscreen.exit()),
+      },
+      child: Focus(autofocus: true, child: content),
+    );
+  }
+
+  Widget _buildEmpty({required Channel? channel}) {
     return VoiceChannelJoinEmptyState(
       guildId: widget.guildId,
       channelId: widget.channelId,
@@ -356,28 +445,20 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     BuildContext context, {
     required bool usePhoneVoiceOverlay,
     required bool showChatToggle,
-    required Channel? stageChannel,
   }) {
     return LocalCameraOrientationSync(
       child: ColoredBox(
         color: context.colors.chatBackground,
         child: usePhoneVoiceOverlay
-            ? _buildPhone(stageChannel: stageChannel)
-            : _buildDesktopStage(
-                context,
-                showChatToggle: showChatToggle,
-                stageChannel: stageChannel,
-              ),
+            ? _buildPhone()
+            : _buildDesktopStage(context, showChatToggle: showChatToggle),
       ),
     );
   }
 
-  Widget _buildPhone({required Channel? stageChannel}) {
+  Widget _buildPhone() {
     return VoiceCallMobilePageLayout(
       channelId: widget.channelId,
-      topBanner: stageChannel == null
-          ? null
-          : VoiceStageMobileCard(channel: stageChannel),
       child: RepaintBoundary(
         child: VoiceParticipantGrid(
           key: const ValueKey<String>('voice-participant-grid'),

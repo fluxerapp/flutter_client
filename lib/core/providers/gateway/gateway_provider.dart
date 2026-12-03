@@ -424,12 +424,15 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
               .handleReady(supported: supported, guilds: guilds);
           ref
               .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
-              .resend();
+              .handleReady();
         }),
     onStageGuildCreate: (guild) => ifMounted(() {
       ref
           .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
           .handleGuildCreate(guild);
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleGuildCreate(guild.guild.id);
     }),
     onStageGuildUpdate: (guild) => ifMounted(() {
       ref

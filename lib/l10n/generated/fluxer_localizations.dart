@@ -32773,23 +32773,11 @@ abstract class FluxerLocalizations {
   /// **'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.'**
   String get voiceScreenSharePreviewsDisableBody;
 
-  /// Number of people listening in a stage channel.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {{count} listening} other {{count} listening}}'**
-  String stageListeningCount(int count);
-
   /// Heading for the list of people listening in a stage channel, and the button that opens it.
   ///
   /// In en, this message translates to:
   /// **'Audience'**
   String get stageAudienceHeading;
-
-  /// Number of audience members in a stage channel who asked to speak. Shown to stage moderators.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {{count} request to speak} other {{count} requests to speak}}'**
-  String stageRequestCount(int count);
 
   /// Shown on a stage channel that is not live yet.
   ///
@@ -32800,20 +32788,8 @@ abstract class FluxerLocalizations {
   /// Shown on a stage channel right after its stage ended.
   ///
   /// In en, this message translates to:
-  /// **'The stage has ended'**
+  /// **'This stage has ended'**
   String get stageEnded;
-
-  /// Helper text for stage moderators on the join view of a stage channel that is not live yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Join the stage, then start it when you are ready. Anyone who joins before then can already hear the speakers.'**
-  String get stageNotStartedModeratorHint;
-
-  /// Notice on the join view of a stage channel.
-  ///
-  /// In en, this message translates to:
-  /// **'Stages are not end-to-end encrypted'**
-  String get stageNotEncrypted;
 
   /// Button that joins a stage channel.
   ///
@@ -32836,13 +32812,13 @@ abstract class FluxerLocalizations {
   /// Title of the confirmation shown before ending a stage.
   ///
   /// In en, this message translates to:
-  /// **'End the stage for everyone?'**
+  /// **'End the stage?'**
   String get stageEndConfirmTitle;
 
   /// Body of the confirmation shown before ending a stage.
   ///
   /// In en, this message translates to:
-  /// **'Everyone in the stage is disconnected, and the topic is cleared.'**
+  /// **'Everyone in the stage is disconnected.'**
   String get stageEndConfirmBody;
 
   /// Button and dialog title for changing the topic of a live stage.
@@ -32854,13 +32830,13 @@ abstract class FluxerLocalizations {
   /// Label of the stage topic field.
   ///
   /// In en, this message translates to:
-  /// **'Topic'**
+  /// **'Stage topic'**
   String get stageTopicLabel;
 
   /// Placeholder of the stage topic field.
   ///
   /// In en, this message translates to:
-  /// **'What is this stage about?'**
+  /// **'What will you be talking about?'**
   String get stageTopicPlaceholder;
 
   /// Error shown when the stage topic is empty.
@@ -32878,19 +32854,19 @@ abstract class FluxerLocalizations {
   /// Toggle that mentions everyone when a stage starts.
   ///
   /// In en, this message translates to:
-  /// **'Notify everyone'**
+  /// **'Notify @everyone'**
   String get stageNotifyEveryone;
 
   /// Description of the notify everyone toggle when starting a stage.
   ///
   /// In en, this message translates to:
-  /// **'Posts a message that mentions everyone in this community.'**
+  /// **'Mentions everyone in this community.'**
   String get stageNotifyEveryoneDescription;
 
   /// Button that saves a changed stage topic.
   ///
   /// In en, this message translates to:
-  /// **'Save topic'**
+  /// **'Save'**
   String get stageSaveTopic;
 
   /// Button that asks the stage moderators to become a speaker.
@@ -32905,23 +32881,11 @@ abstract class FluxerLocalizations {
   /// **'Cancel request'**
   String get stageCancelRequest;
 
-  /// Button that leaves a stage without notifying anyone.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave quietly'**
-  String get stageLeaveQuietly;
-
   /// Action that moves a stage speaker back into the audience.
   ///
   /// In en, this message translates to:
   /// **'Move to audience'**
   String get stageMoveToAudience;
-
-  /// Button that lets a stage moderator become a speaker.
-  ///
-  /// In en, this message translates to:
-  /// **'Become a speaker'**
-  String get stageBecomeSpeaker;
 
   /// Action that invites an audience member to become a stage speaker.
   ///
@@ -32941,88 +32905,22 @@ abstract class FluxerLocalizations {
   /// **'Dismiss'**
   String get stageDismissRequest;
 
-  /// Action that disconnects a member from a stage.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from stage'**
-  String get stageRemoveFromStage;
-
-  /// Prompt shown when a moderator invited you to speak in a stage.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re invited to speak'**
-  String get stageInvitedToSpeak;
-
-  /// Button that accepts an invite to speak in a stage.
-  ///
-  /// In en, this message translates to:
-  /// **'Join as speaker'**
-  String get stageJoinAsSpeaker;
-
-  /// Button that declines an invite to speak in a stage.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay in the audience'**
-  String get stageStayInAudience;
-
-  /// Status of an audience member who asked to speak.
-  ///
-  /// In en, this message translates to:
-  /// **'Asked to speak'**
-  String get stageHandRaised;
-
   /// Status of an audience member who was invited to speak.
   ///
   /// In en, this message translates to:
   /// **'Invited to speak'**
   String get stageInvitedStatus;
 
-  /// Your role in a stage while you listen.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re in the audience'**
-  String get stageYouAreListening;
-
-  /// Your status in a stage after asking to speak.
-  ///
-  /// In en, this message translates to:
-  /// **'You asked to speak. A moderator will see your request.'**
-  String get stageYouAskedToSpeak;
-
-  /// Your role in a stage while you are a speaker.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re a speaker'**
-  String get stageYouAreSpeaker;
-
-  /// Shown to stage speakers when the stage is too large for video.
-  ///
-  /// In en, this message translates to:
-  /// **'Video is off while more than {count} people are in this stage.'**
-  String stageVideoLimit(int count);
-
-  /// Label shown next to the topic of a live stage.
-  ///
-  /// In en, this message translates to:
-  /// **'Live'**
-  String get stageLive;
-
-  /// Title of the error shown when a stage action fails.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t update the stage'**
-  String get stageActionFailedTitle;
-
   /// Error shown when a stage has too many speakers.
   ///
   /// In en, this message translates to:
-  /// **'This stage already has as many speakers as it can have. Move someone to the audience first.'**
+  /// **'The stage is full.'**
   String get stageSpeakersFull;
 
   /// Error shown when the stage request-to-speak queue is full.
   ///
   /// In en, this message translates to:
-  /// **'Too many people are asking to speak right now. Try again in a moment.'**
+  /// **'Too many people are asking to speak right now.'**
   String get stageRequestQueueFull;
 
   /// Error shown when a stage action needs a live stage.
@@ -33211,17 +33109,413 @@ abstract class FluxerLocalizations {
   /// **'{actor} ended the stage in {channel}.'**
   String auditLogSummaryStageInstanceDelete(String actor, String channel);
 
-  /// Primary action in the mobile bottom sheet before joining a stage channel from the channel list.
+  /// Primary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins and goes straight on stage.
   ///
   /// In en, this message translates to:
-  /// **'Connect to stage'**
-  String get stageJoinConnect;
+  /// **'Join as speaker'**
+  String get stageJoinAsSpeaker;
 
-  /// Shown in a stage call while nobody is a speaker.
+  /// Secondary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins as a listener.
   ///
   /// In en, this message translates to:
-  /// **'No one is speaking yet'**
-  String get stageNoSpeakers;
+  /// **'Join as audience'**
+  String get stageJoinAsAudience;
+
+  /// Number of people in the audience of a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} in audience} other {{count} in audience}}'**
+  String stageAudienceCount(int count);
+
+  /// Number of speakers in a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} speaking} other {{count} speaking}}'**
+  String stageSpeakingCount(int count);
+
+  /// Heading of the speakers section in a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers'**
+  String get stageSpeakersHeading;
+
+  /// Shown when a live stage has no speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is speaking right now.'**
+  String get stageNobodySpeaking;
+
+  /// Shown when a stage audience is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is listening yet.'**
+  String get stageNobodyListening;
+
+  /// Shown in the speakers section of a stage that has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the stage to start.'**
+  String get stageWaitingToStart;
+
+  /// Shown in the speakers section of a stage that ended.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage has ended.'**
+  String get stageEndedEmpty;
+
+  /// Footer under the start option when one person is speaking in a stage that is not live.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is speaking'**
+  String stageOneSpeaking(String name);
+
+  /// Footer under the start option when two people are speaking in a stage that is not live.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are speaking'**
+  String stageTwoSpeaking(String first, String second);
+
+  /// Footer under the start option when more than two people are speaking in a stage that is not live.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, one {{count} other} other {{count} others}} are speaking'**
+  String stageManySpeaking(String first, String second, int count);
+
+  /// Action for stage moderators to become a speaker themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak on stage'**
+  String get stageSpeakOnStage;
+
+  /// Accepts an invite to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get stageAcceptInvite;
+
+  /// Declines an invite to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get stageDeclineInvite;
+
+  /// Mutes the stage audio for a listener.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute stage'**
+  String get stageMute;
+
+  /// Unmutes the stage audio for a listener.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute stage'**
+  String get stageUnmute;
+
+  /// Label of the stage header menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'More stage options'**
+  String get stageMoreOptions;
+
+  /// Your role in a stage when you are in the audience.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get stageRoleListening;
+
+  /// Your role in a stage when you asked to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand raised'**
+  String get stageRoleHandRaised;
+
+  /// Your role in a stage when you are a speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get stageRoleSpeaker;
+
+  /// Title of the list of people who asked to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests to speak'**
+  String get stageRequestsToSpeak;
+
+  /// Shown when nobody asked to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests'**
+  String get stageNoRequests;
+
+  /// Explains the empty requests list in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests to speak will show up here.'**
+  String get stageNoRequestsDescription;
+
+  /// Switch that lets everyone raise their hand in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow requests from @everyone'**
+  String get stageAllowRequests;
+
+  /// Opens the requests to speak panel in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show requests'**
+  String get stageShowRequests;
+
+  /// Closes the requests to speak panel in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide requests'**
+  String get stageHideRequests;
+
+  /// Shown after inviting someone to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent'**
+  String get stageInviteSent;
+
+  /// Shown when you are not allowed to ask to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Raising your hand is turned off'**
+  String get stageRaiseHandDisabled;
+
+  /// Moves you from speaker to the audience in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the stage'**
+  String get stageLeaveTheStage;
+
+  /// Ends the stage for everyone in it.
+  ///
+  /// In en, this message translates to:
+  /// **'End stage for everyone'**
+  String get stageEndForEveryone;
+
+  /// Body of the end stage confirmation when nobody is disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Speakers move to the audience and nobody is disconnected.'**
+  String get stageEndConfirmStayBody;
+
+  /// Title of the dialog shown when the last stage moderator disconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to also end the stage?'**
+  String get stageEndTooTitle;
+
+  /// Body of the dialog shown when the last stage moderator disconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the last moderator on stage.'**
+  String get stageEndTooBody;
+
+  /// Disconnects without ending the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'No, just disconnect'**
+  String get stageJustDisconnect;
+
+  /// Disconnects and ends the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect and end'**
+  String get stageDisconnectAndEnd;
+
+  /// Shown in the banner when you are invited to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been invited to speak.'**
+  String get stageInvitedNotice;
+
+  /// Screen reader label of an audience member who was invited to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, invited to speak'**
+  String stageAudienceInvitedLabel(String name);
+
+  /// Screen reader label of an audience member who asked to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, hand raised'**
+  String stageAudienceHandLabel(String name);
+
+  /// Note under a chat line that only stage moderators see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only stage moderators can see this.'**
+  String get stageModeratorsOnlyLine;
+
+  /// Hides a chat line that only stage moderators see.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss message'**
+  String get stageDismissMessage;
+
+  /// Collapses a section of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse {section}'**
+  String stageCollapseSection(String section);
+
+  /// Expands a section of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand {section}'**
+  String stageExpandSection(String section);
+
+  /// Notification when you are invited to speak in a stage with a topic.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been invited to speak in {channel} about {topic}.'**
+  String stageInvitedNotification(String channel, String topic);
+
+  /// Notification when you are invited to speak in a stage without a topic.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been invited to speak in {channel}.'**
+  String stageInvitedNotificationNoTopic(String channel);
+
+  /// Toast shown when a moderator moves you to the audience of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator moved you to the audience.'**
+  String get stageMovedToAudienceToast;
+
+  /// Describes the start stage option.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a topic and go live.'**
+  String get stageStartDescription;
+
+  /// Joins a stage without starting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without starting'**
+  String get stageJoinWithoutStarting;
+
+  /// Describes joining a stage without starting it.
+  ///
+  /// In en, this message translates to:
+  /// **'For mic checks. Start when you\'re ready.'**
+  String get stageJoinWithoutStartingDescription;
+
+  /// Shown to listeners on a stage that has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join now and wait.'**
+  String get stageJoinAndWait;
+
+  /// Opens the text chat of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get stageChat;
+
+  /// Shows the stage in full screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get stageFullScreen;
+
+  /// Leaves full screen for the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get stageExitFullScreen;
+
+  /// Screen reader label of a stage speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, speaker'**
+  String stageSpeakerTileLabel(String name);
+
+  /// Screen reader label of a muted stage speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, speaker, muted'**
+  String stageSpeakerTileMutedLabel(String name);
+
+  /// Tooltip on the badge of a stage moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage moderator'**
+  String get stageModerator;
+
+  /// Label of the card for a live stage in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get stageLiveNow;
+
+  /// Joins a live stage from the channel list card.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen in'**
+  String get stageListenIn;
+
+  /// Hides the live stage card in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this stage'**
+  String get stageLiveCardDismiss;
+
+  /// Speakers of a live stage when there is more than one.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, one {{count} other} other {{count} others}}'**
+  String stageSpeakerAndOthers(String name, int count);
+
+  /// Shown before joining a stage with one speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is currently speaking.'**
+  String stageCurrentlySpeaking(String name);
+
+  /// Shown before joining a stage with several speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} person is speaking.} other {{count} people are speaking.}}'**
+  String stagePeopleSpeaking(int count);
+
+  /// Opens the invite dialog from a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get stageInvite;
+
+  /// Voice activity label when someone is in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'In a stage'**
+  String get stageInAStage;
+
+  /// Opens the stage you are already in.
+  ///
+  /// In en, this message translates to:
+  /// **'Open stage'**
+  String get stageOpen;
+
+  /// Tooltip when you cannot join a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this stage'**
+  String get stageCantJoin;
+
+  /// Body of the confirmation before joining a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join this stage as a listener?'**
+  String get stageJoinConfirmBody;
+
+  /// Asked when you join a stage you are already in on other devices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {You\'re already in this stage on {count} other device. What would you like to do?} other {You\'re already in this stage on {count} other devices. What would you like to do?}}'**
+  String stageOtherDevicesPrompt(int count);
 }
 
 class _FluxerLocalizationsDelegate

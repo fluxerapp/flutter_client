@@ -25,6 +25,7 @@ class VoiceTouchTileHud extends StatelessWidget {
   final VoiceGridTileActions actions;
 
   static const double _kNameplateInset = 8;
+  static const double _kCompactWidth = 240;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +33,11 @@ class VoiceTouchTileHud extends StatelessWidget {
       participant: data.participant,
       enabled:
           data.slot.fillContainer &&
-          (data.isScreenShare || data.voice.selfVideo),
-      useStreamAspectRatio: data.isFullscreen && data.isScreenShare,
+          (data.embedded
+              ? data.isScreenShare
+              : data.isScreenShare || data.voice.selfVideo),
+      useStreamAspectRatio:
+          data.isScreenShare && (data.isFullscreen || data.embedded),
       refreshStats: data.isWatching,
       builder: (BuildContext _, double? aspectRatio) => LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
@@ -51,6 +55,10 @@ class VoiceTouchTileHud extends StatelessWidget {
                 child: _buildHud(
                   context,
                   inset: voiceTileMetricsForSize(frame.size).inset,
+                  compact:
+                      data.embedded &&
+                      !data.isFullscreen &&
+                      frame.width < _kCompactWidth,
                 ),
               ),
             ],
@@ -60,7 +68,11 @@ class VoiceTouchTileHud extends StatelessWidget {
     );
   }
 
-  Widget _buildHud(BuildContext context, {required double inset}) {
+  Widget _buildHud(
+    BuildContext context, {
+    required double inset,
+    required bool compact,
+  }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Stack(
       clipBehavior: Clip.none,
@@ -93,7 +105,7 @@ class VoiceTouchTileHud extends StatelessWidget {
                     child: VoiceTouchTileButton(
                       tooltip: l10n.voiceStopWatchingCurrentStreamTooltip,
                       icon: PhosphorIconsFill.eyeSlash,
-                      label: l10n.voiceStopWatching,
+                      label: compact ? null : l10n.voiceStopWatching,
                       onPressed: () => actions.stopWatching(data.tile),
                     ),
                   ),
@@ -108,15 +120,18 @@ class VoiceTouchTileHud extends StatelessWidget {
                       ),
                     ),
                   ),
-                PositionedDirectional(
-                  start: _kNameplateInset,
-                  end: _kNameplateInset + VoiceTouchTileControls.widthFor(data),
-                  bottom: _kNameplateInset,
-                  child: VoiceTouchTileNameplate(
-                    voice: data.voice,
-                    display: data.display,
+                if (!compact)
+                  PositionedDirectional(
+                    start: _kNameplateInset,
+                    end:
+                        _kNameplateInset +
+                        VoiceTouchTileControls.widthFor(data),
+                    bottom: _kNameplateInset,
+                    child: VoiceTouchTileNameplate(
+                      voice: data.voice,
+                      display: data.display,
+                    ),
                   ),
-                ),
                 if (!data.slot.isFilmstrip)
                   PositionedDirectional(
                     end: inset,

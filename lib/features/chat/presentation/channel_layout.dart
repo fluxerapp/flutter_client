@@ -144,6 +144,7 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
     final bool isLinkChannel = channel?.type == ChannelType.guildLink;
     final bool isCategoryChannel = channel?.type == ChannelType.guildCategory;
     final bool isVoiceChannel = channel?.type.isVoiceLike ?? false;
+    final bool isStageChannel = channel?.type.isStage ?? false;
     final bool isUnrecognizedChannel = channel?.type == ChannelType.unknown;
     final bool isMobile = isMobileLayout(context);
     final AsyncValue<bool> showGateAsync = ref.watch(
@@ -242,7 +243,9 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
             forceVoiceCallStyle: forceVoiceCallStyle,
           );
     final bool hideableVoiceHeader =
-        forceVoiceCallStyle && isHandheldVoiceOverlay(context);
+        forceVoiceCallStyle &&
+        !isStageChannel &&
+        isHandheldVoiceOverlay(context);
     final bool fullScreenStream =
         isVoiceChannel && ref.watch(voiceDesktopFullscreenProvider);
     final bool showsVoiceOverlay =
@@ -282,6 +285,7 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                     builder: (context, constraints) {
                       final bool showMemberList =
                           isWide &&
+                          !isStageChannel &&
                           !fullScreenStream &&
                           isMemberListVisible &&
                           !isSearchActive &&
@@ -296,7 +300,7 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                               guild != null &&
                               guild.mfaLevel == guildMfaLevelElevated)
                             GuildMfaRequirementNagbar(guild: guild),
-                          if (!forceVoiceCallStyle)
+                          if (!forceVoiceCallStyle && !isStageChannel)
                             ChannelMemberListAvailability(
                               available:
                                   constraints.maxWidth >=

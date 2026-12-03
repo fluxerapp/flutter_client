@@ -18,5 +18,7 @@ StagePermissions resolveStagePermissions(int? bits) {
     canMentionEveryone: can(Permission.mentionEveryone),
     canConnect: can(Permission.connect),
     canStream: can(Permission.stream),
+    canEditRequestAccess:
+        can(Permission.manageChannels) && can(Permission.manageRoles),
   );
 }

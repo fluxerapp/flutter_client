@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/bulk_upsert.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 
@@ -35,9 +36,10 @@ class UserDao extends DatabaseAccessor<FluxerDatabase> with _$UserDaoMixin {
     if (ids.isEmpty) {
       return Stream<List<User>>.value(const <User>[]);
     }
-    return (select(
-      users,
-    )..where((u) => u.id.isIn(ids))).watch().suppressDriftCancellation;
+    return (select(users)..where((u) => u.id.isIn(ids)))
+        .watch()
+        .distinct(listEquals)
+        .suppressDriftCancellation;
   }
 
   Future<void> upsertUser(UsersCompanion user) =>
@@ -48,6 +50,16 @@ class UserDao extends DatabaseAccessor<FluxerDatabase> with _$UserDaoMixin {
       return;
     }
     await batch((Batch b) => batchUpsert(b, attachedDatabase, users, userList));
+  }
+
+  Future<void> insertMissingUsers(List<UsersCompanion> userList) async {
+    if (userList.isEmpty) {
+      return;
+    }
+    await batch(
+      (Batch b) =>
+          b.insertAll(users, userList, mode: InsertMode.insertOrIgnore),
+    );
   }
 
   Future<void> upsertUserIfChanged(UsersCompanion user) =>

@@ -22,13 +22,14 @@ bool isChannelEveryonePrivateForIcon({
   if (everyoneOverwrite == null) {
     return false;
   }
-  final BigInt allow = everyoneOverwrite.allow;
   final BigInt deny = everyoneOverwrite.deny;
+  final BigInt viewMask = BigInt.from(Permission.viewChannel.value);
   switch (type) {
     case ChannelType.guildVoice:
     case ChannelType.guildStageVoice:
       final BigInt connectMask = BigInt.from(Permission.connect.value);
-      return (allow == BigInt.zero) && (deny & connectMask) == connectMask;
+      return (deny & viewMask) == viewMask ||
+          (deny & connectMask) == connectMask;
     case ChannelType.guildText:
     case ChannelType.guildAnnouncement:
     case ChannelType.guildLink:

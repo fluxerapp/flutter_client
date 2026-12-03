@@ -1821,7 +1821,11 @@ class Message {
 
   bool get isClientSystemMessage => type == messageTypeClientSystem;
 
-  bool get supportsInteractiveActions => !isClientSystemMessage;
+  bool get isLocalStageLine =>
+      type == messageTypeStageRaiseHand && clientNonce == id;
+
+  bool get supportsInteractiveActions =>
+      !isClientSystemMessage && !isLocalStageLine;
 
   bool get isSending => deliveryState == MessageDeliveryState.sending;
   bool get hasFailed => deliveryState == MessageDeliveryState.failed;

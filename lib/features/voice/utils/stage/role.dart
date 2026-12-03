@@ -14,3 +14,13 @@ StageRole resolveStageRole(VoiceState? voiceState) {
 
 bool isStageSpeakerState(VoiceState? voiceState) =>
     resolveStageRole(voiceState) == StageRole.speaker;
+
+StageRole resolveStageRoleFromWire({
+  required bool suppress,
+  required String? requestToSpeakTimestamp,
+}) {
+  if (requestToSpeakTimestamp == null) {
+    return StageRole.audience;
+  }
+  return suppress ? StageRole.requesting : StageRole.invited;
+}

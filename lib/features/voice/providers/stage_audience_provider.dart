@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,186 +8,201 @@ import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.da
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_channels_state.dart';
+import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'stage_audience_provider.g.dart';
 
-class _AudienceSubscription {
-  const _AudienceSubscription({
-    required this.guildId,
-    required this.channelId,
-    required this.ranges,
-  });
-
-  final String guildId;
-  final String channelId;
-  final StageAudienceRanges ranges;
-}
+const StageAudienceRanges _kDefaultAudienceRanges = <(int, int)>[(0, 99)];
 
 @Riverpod(keepAlive: true)
 class StageAudience extends _$StageAudience {
-  _AudienceSubscription? _subscription;
+  StageSessionChannel? _joined;
+  StageAudienceRanges _ranges = _kDefaultAudienceRanges;
+  StageSessionChannel? _sent;
 
   @override
   StageAudienceList? build(String accountUserId) => null;
 
-  void subscribe(String guildId, String channelId, StageAudienceRanges ranges) {
+  StageSessionChannel? get joinedStage => _joined;
+
+  void setJoinedStage(String? guildId, String? channelId) {
     if (!ref.mounted) {
       return;
     }
-    final _AudienceSubscription? current = _subscription;
-    if (current != null &&
-        current.guildId == guildId &&
-        current.channelId == channelId &&
-        listEquals(current.ranges, ranges)) {
+    final StageSessionChannel? next = guildId != null && channelId != null
+        ? (guildId: guildId, channelId: channelId)
+        : null;
+    final StageSessionChannel? current = _joined;
+    if (current == next) {
       return;
     }
-    if (current != null &&
-        (current.guildId != guildId || current.channelId != channelId)) {
+    if (current != null && _sent != null) {
       _send(current.guildId, current.channelId, const <(int, int)>[]);
     }
-    final StageAudienceList? list = state;
-    if (list == null ||
-        list.channelId != channelId ||
-        list.guildId != guildId) {
-      state = StageAudienceList(
-        guildId: guildId,
-        channelId: channelId,
-        count: 0,
-        items: const <StageAudienceEntry?>[],
-      );
-    }
-    _subscription = _AudienceSubscription(
-      guildId: guildId,
-      channelId: channelId,
-      ranges: ranges,
-    );
-    _send(guildId, channelId, ranges);
+    _joined = next;
+    _sent = null;
+    _ranges = _kDefaultAudienceRanges;
+    state = next == null
+        ? null
+        : StageAudienceList(
+            guildId: next.guildId,
+            channelId: next.channelId,
+            count:
+                ref
+                    .read(stageChannelsProvider(accountUserId))
+                    .counts[next.channelId]
+                    ?.listenerCount ??
+                0,
+            items: const <StageAudienceRow?>[],
+          );
+    _sendSubscription();
   }
 
-  void unsubscribe(String guildId, String channelId) {
+  void setAudienceRanges(String channelId, StageAudienceRanges ranges) {
+    if (!ref.mounted ||
+        _joined?.channelId != channelId ||
+        listEquals(_ranges, ranges)) {
+      return;
+    }
+    _ranges = ranges;
+    _sent = null;
+    _sendSubscription();
+  }
+
+  void handleReady() {
     if (!ref.mounted) {
       return;
     }
-    final _AudienceSubscription? current = _subscription;
-    if (current == null ||
-        current.guildId != guildId ||
-        current.channelId != channelId) {
-      return;
-    }
-    _subscription = null;
-    _send(guildId, channelId, const <(int, int)>[]);
-    if (state?.channelId == channelId) {
-      state = null;
-    }
+    _sent = null;
+    _markStale();
+    _sendSubscription();
   }
 
-  void resend() {
-    if (!ref.mounted) {
+  void handleGuildCreate(String guildId) {
+    if (!ref.mounted || _joined?.guildId != guildId) {
       return;
     }
-    final _AudienceSubscription? current = _subscription;
-    if (current == null) {
-      return;
-    }
-    state = StageAudienceList(
-      guildId: current.guildId,
-      channelId: current.channelId,
-      count: 0,
-      items: const <StageAudienceEntry?>[],
-    );
-    _send(current.guildId, current.channelId, current.ranges);
+    _sent = null;
+    _markStale();
+    _sendSubscription();
   }
 
   void handleChannelDelete(String channelId) {
-    if (_subscription?.channelId == channelId) {
-      _subscription = null;
+    if (_joined?.channelId != channelId) {
+      return;
     }
-    if (state?.channelId == channelId) {
-      state = null;
-    }
+    _joined = null;
+    _sent = null;
+    state = null;
   }
 
   void handleGuildDelete(String guildId) {
-    if (_subscription?.guildId == guildId) {
-      _subscription = null;
+    if (_joined?.guildId != guildId) {
+      return;
     }
-    if (state?.guildId == guildId) {
-      state = null;
-    }
+    _joined = null;
+    _sent = null;
+    state = null;
   }
 
   void apply(StageAudienceListUpdateEvent event) {
-    final StageAudienceList? list = state;
-    if (list == null ||
-        list.channelId != event.channelId ||
-        list.guildId != event.guildId) {
+    if (_joined?.channelId != event.channelId) {
       return;
     }
-    final List<StageAudienceEntry?> items = List<StageAudienceEntry?>.of(
-      list.items,
-    );
-    void setAt(int index, StageAudienceEntry? entry) {
-      while (items.length <= index) {
-        items.add(null);
-      }
-      items[index] = entry;
-    }
-
+    final StageAudienceList? current = state;
+    final bool reuse = current != null && current.fresh;
+    final List<StageAudienceRow?> items = reuse
+        ? List<StageAudienceRow?>.of(current.items)
+        : <StageAudienceRow?>[];
+    bool changed = !reuse;
     for (final GatewayStageAudienceOp op in event.ops) {
       switch (op) {
         case GatewayStageAudienceSyncOp():
           for (int index = op.start; index <= op.end; index++) {
             final int offset = index - op.start;
-            setAt(
-              index,
-              offset < op.items.length ? _toEntry(op.items[offset]) : null,
-            );
-          }
-        case GatewayStageAudienceInsertOp():
-          final StageAudienceEntry entry = _toEntry(op.item);
-          if (op.index >= items.length) {
-            setAt(op.index, entry);
-          } else {
-            items.insert(op.index, entry);
-          }
-        case GatewayStageAudienceUpdateOp():
-          setAt(op.index, _toEntry(op.item));
-        case GatewayStageAudienceDeleteOp():
-          if (op.index < items.length) {
-            items.removeAt(op.index);
+            final StageAudienceRow? row = offset < op.items.length
+                ? _toRow(op.items[offset])
+                : null;
+            if (index >= items.length) {
+              if (row == null) {
+                continue;
+              }
+              while (items.length <= index) {
+                items.add(null);
+              }
+            }
+            if (items[index] != row) {
+              items[index] = row;
+              changed = true;
+            }
           }
       }
     }
     final int count = event.count < 0 ? 0 : event.count;
     if (items.length > count) {
       items.removeRange(count, items.length);
+      changed = true;
+    }
+    if (!changed && current != null && current.count == count) {
+      return;
     }
     state = StageAudienceList(
-      guildId: list.guildId,
-      channelId: list.channelId,
+      guildId: event.guildId,
+      channelId: event.channelId,
       count: count,
-      items: List<StageAudienceEntry?>.unmodifiable(items),
+      items: UnmodifiableListView<StageAudienceRow?>(items),
+      loaded: true,
+      fresh: true,
     );
   }
 
-  StageAudienceEntry _toEntry(GatewayStageAudienceItem item) {
-    return StageAudienceEntry(
-      userId: item.voiceState.userId,
-      voiceState: item.voiceState,
-      member: item.member ?? item.voiceState.member,
-    );
-  }
-
-  void _send(String guildId, String channelId, StageAudienceRanges ranges) {
-    if (!ref.read(stageChannelsProvider(readAccountUserId(ref))).supported) {
+  void _markStale() {
+    final StageAudienceList? list = state;
+    if (_joined == null || list == null || !list.fresh) {
       return;
+    }
+    state = list.copyWith(fresh: false);
+  }
+
+  void _sendSubscription() {
+    final StageSessionChannel? joined = _joined;
+    if (joined == null || _sent != null) {
+      return;
+    }
+    if (_send(joined.guildId, joined.channelId, _ranges)) {
+      _sent = joined;
+    }
+  }
+
+  StageAudienceRow _toRow(GatewayStageAudienceRow row) {
+    return StageAudienceRow(
+      userId: row.userId,
+      connectionId: row.connectionId,
+      role: resolveStageRoleFromWire(
+        suppress: row.suppress,
+        requestToSpeakTimestamp: row.requestToSpeakTimestamp,
+      ),
+      moderator: row.moderator,
+      nick: row.nick,
+      memberAvatar: row.avatar,
+      username: row.user.username,
+      globalName: row.user.globalName,
+      userAvatar: row.user.avatar,
+      avatarColor: row.user.avatarColor,
+    );
+  }
+
+  bool _send(String guildId, String channelId, StageAudienceRanges ranges) {
+    if (!ref.read(stageChannelsProvider(accountUserId)).supported) {
+      return false;
     }
     final GatewayConnection connection = ref.read(gatewayConnectionProvider);
     if (connection.state != GatewayState.connected) {
-      return;
+      return false;
     }
     connection.sendLazyRequest(
       subscriptions: <String, LazyRequestSubscription>{
@@ -199,6 +215,7 @@ class StageAudience extends _$StageAudience {
         ),
       },
     );
+    return true;
   }
 }
 

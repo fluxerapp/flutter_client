@@ -1,15 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/api_exception.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/domain/stage_limits.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/utils/participant/participant_moderation.dart';
+import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -27,42 +33,54 @@ String resolveStageErrorMessage(FluxerLocalizations l10n, String? code) {
   };
 }
 
-Future<void> showStageActionFailedDialog(Object error) async {
-  final BuildContext? context = rootNavigatorKey.currentContext;
-  if (context == null || !context.mounted) {
-    return;
-  }
-  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-  await showErrorDialog(
-    context,
-    title: l10n.stageActionFailedTitle,
-    body: resolveStageErrorMessage(l10n, ApiException.from(error).code),
-  );
-}
-
-Future<bool> _runStageAction(
-  String action,
-  Future<void> Function() request,
-) async {
-  try {
-    await request();
-    return true;
-  } on Object catch (error, stackTrace) {
-    talker.warning('[Stage] $action failed: $error', error, stackTrace);
-    await showStageActionFailedDialog(error);
-    return false;
-  }
-}
+const Duration _kJoinWait = Duration(seconds: 15);
 
 class StageCommands {
-  StageCommands(this._ref);
+  StageCommands(WidgetRef ref)
+    : _container = ref.container,
+      _client = ref.read(fluxerClientProvider),
+      _stageChannels = ref.read(
+        stageChannelsProvider(readAccountUserId(ref)).notifier,
+      ),
+      _toasts = ref.read(toastProvider.notifier),
+      _l10n = ref.read(appLocalizationsProvider);
 
-  final WidgetRef _ref;
+  final ProviderContainer _container;
+  final FluxerClient _client;
+  final StageChannels _stageChannels;
+  final Toast _toasts;
+  final FluxerLocalizations _l10n;
 
-  FluxerClient get _client => _ref.read(fluxerClientProvider);
+  void showError(Object error) {
+    _toasts.show(
+      FluxerToast(
+        message: resolveStageErrorMessage(_l10n, ApiException.from(error).code),
+        variant: FluxerToastVariant.danger,
+      ),
+    );
+  }
 
-  StageChannels get _stageChannels =>
-      _ref.read(stageChannelsProvider(readAccountUserId(_ref)).notifier);
+  Future<bool> run(
+    String action,
+    Future<void> Function() request, {
+    StageRole? expectedRole,
+  }) async {
+    final StageSessionEffects? effects = expectedRole == null
+        ? null
+        : _container.read(stageSessionEffectsProvider.notifier);
+    if (expectedRole != null) {
+      effects?.expectSelfRole(expectedRole);
+    }
+    try {
+      await request();
+      return true;
+    } on Object catch (error, stackTrace) {
+      effects?.clearExpectedSelfRole();
+      talker.warning('[Stage] $action failed: $error', error, stackTrace);
+      showError(error);
+      return false;
+    }
+  }
 
   void _upsert(StageInstanceResponse response) {
     _stageChannels.upsertInstance(
@@ -103,10 +121,13 @@ class StageCommands {
     _upsert(response);
   }
 
-  Future<void> endStage(String channelId, {required bool disconnectAll}) {
-    return _client.channels.deleteStageInstance(
-      channelId: channelId,
-      disconnectAll: disconnectAll ? 'true' : 'false',
+  Future<bool> endStage(String channelId, {required bool disconnectAll}) {
+    return run(
+      'end',
+      () => _client.channels.deleteStageInstance(
+        channelId: channelId,
+        disconnectAll: disconnectAll ? 'true' : 'false',
+      ),
     );
   }
 
@@ -129,79 +150,124 @@ class StageCommands {
     );
   }
 
-  Future<bool> requestToSpeak(String guildId, String channelId) {
-    return _runStageAction(
+  Future<bool> _self(
+    String action,
+    String guildId,
+    VoiceStateUpdateSelfRequest body, {
+    StageRole? expectedRole,
+  }) {
+    return run(
+      action,
+      () => _patchSelf(guildId, body),
+      expectedRole: expectedRole,
+    );
+  }
+
+  Future<bool> raiseHand(String guildId, String channelId) {
+    return _self(
       'raise',
-      () => _patchSelf(
-        guildId,
-        VoiceStateUpdateSelfRequest(
-          channelId: channelId,
-          requestToSpeakTimestamp: JsonNullable<DateTime>.of(
-            DateTime.now().toUtc(),
-          ),
+      guildId,
+      VoiceStateUpdateSelfRequest(
+        channelId: channelId,
+        requestToSpeakTimestamp: JsonNullable<DateTime>.of(
+          DateTime.now().toUtc(),
         ),
       ),
     );
   }
 
-  Future<bool> cancelRequestToSpeak(String guildId, String channelId) {
-    return _runStageAction(
+  Future<bool> lowerHand(String guildId, String channelId) {
+    return _self(
       'lower',
-      () => _patchSelf(
-        guildId,
-        VoiceStateUpdateSelfRequest(
-          channelId: channelId,
-          requestToSpeakTimestamp: const JsonNullable<DateTime>.of(null),
-        ),
+      guildId,
+      VoiceStateUpdateSelfRequest(
+        channelId: channelId,
+        requestToSpeakTimestamp: const JsonNullable<DateTime>.of(null),
       ),
+      expectedRole: StageRole.audience,
     );
   }
 
   Future<bool> acceptSpeakerInvite(String guildId, String channelId) {
-    return _runStageAction(
+    return _self(
       'accept',
-      () => _patchSelf(
-        guildId,
-        VoiceStateUpdateSelfRequest(
-          channelId: channelId,
-          requestToSpeakTimestamp: const JsonNullable<DateTime>.of(null),
-        ),
+      guildId,
+      VoiceStateUpdateSelfRequest(
+        channelId: channelId,
+        suppress: false,
+        requestToSpeakTimestamp: const JsonNullable<DateTime>.of(null),
       ),
+      expectedRole: StageRole.speaker,
     );
   }
 
   Future<bool> declineSpeakerInvite(String guildId, String channelId) {
-    return _runStageAction(
+    return _self(
       'decline',
-      () => _patchSelf(
-        guildId,
-        VoiceStateUpdateSelfRequest(channelId: channelId, suppress: true),
+      guildId,
+      VoiceStateUpdateSelfRequest(
+        channelId: channelId,
+        suppress: true,
+        requestToSpeakTimestamp: const JsonNullable<DateTime>.of(null),
       ),
+      expectedRole: StageRole.audience,
     );
   }
 
-  Future<bool> moveSelfToAudience(String guildId, String channelId) {
-    return _runStageAction(
-      'demote-self',
-      () => _patchSelf(
+  Future<bool> moveSelfToAudience(
+    String guildId,
+    String channelId, {
+    required String screenShareNotificationText,
+  }) {
+    final VoiceSession session = _container.read(voiceSessionProvider.notifier);
+    return run('demote-self', () async {
+      await session.stopSelfMedia(
+        screenShareNotificationText: screenShareNotificationText,
+      );
+      await _patchSelf(
         guildId,
         VoiceStateUpdateSelfRequest(channelId: channelId, suppress: true),
-      ),
-    );
+      );
+    }, expectedRole: StageRole.audience);
   }
 
-  Future<bool> becomeSpeaker(String guildId, String channelId) {
-    return _runStageAction(
+  Future<bool> speakOnStageOnceJoined(String guildId, String channelId) async {
+    final Completer<VoiceState> joined = Completer<VoiceState>();
+    final ProviderSubscription<VoiceState?> subscription = _container
+        .listen<VoiceState?>(activeSelfVoiceStateProvider, (
+          VoiceState? previous,
+          VoiceState? next,
+        ) {
+          if (next != null &&
+              next.channelId == channelId &&
+              !joined.isCompleted) {
+            joined.complete(next);
+          }
+        }, fireImmediately: true);
+    try {
+      final VoiceState self = await joined.future.timeout(_kJoinWait);
+      if (isStageSpeakerState(self)) {
+        return true;
+      }
+    } on TimeoutException {
+      return false;
+    } finally {
+      subscription.close();
+    }
+    return await speakOnStage(guildId, channelId);
+  }
+
+  Future<bool> speakOnStage(String guildId, String channelId) {
+    return _self(
       'promote-self',
-      () => _patchSelf(
-        guildId,
-        VoiceStateUpdateSelfRequest(channelId: channelId, suppress: false),
-      ),
+      guildId,
+      VoiceStateUpdateSelfRequest(channelId: channelId, suppress: false),
+      expectedRole: StageRole.speaker,
     );
   }
 
-  Future<bool> inviteToSpeak(String guildId, String channelId, String userId) {
-    return _runStageAction(
+  Future<bool> bringToStage(String guildId, String channelId, String userId) {
+    return run(
       'invite',
       () => _patchMember(
         guildId,
@@ -212,25 +278,13 @@ class StageCommands {
   }
 
   Future<bool> moveToAudience(String guildId, String channelId, String userId) {
-    return _runStageAction(
+    return run(
       'demote',
       () => _patchMember(
         guildId,
         userId,
         VoiceStateUpdateUserRequest(channelId: channelId, suppress: true),
       ),
-    );
-  }
-
-  Future<bool> removeFromStage(String guildId, String userId) {
-    return _runStageAction(
-      'remove',
-      () => _ref
-          .read(fluxerDioProvider)
-          .patch<void>(
-            '/guilds/$guildId/members/$userId',
-            data: buildDisconnectVoiceParticipantBody(),
-          ),
     );
   }
 }

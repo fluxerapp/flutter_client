@@ -1,30 +1,68 @@
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_dart/gateway.dart';
-import 'package:fluxer_dart/models/guild_member_response.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 
 @immutable
-class StageAudienceEntry {
-  const StageAudienceEntry({
+class StageAudienceRow {
+  const StageAudienceRow({
     required this.userId,
-    required this.voiceState,
-    this.member,
+    required this.connectionId,
+    required this.role,
+    this.moderator = false,
+    this.nick,
+    this.memberAvatar,
+    this.username,
+    this.globalName,
+    this.userAvatar,
+    this.avatarColor,
   });
 
   final String userId;
-  final VoiceState voiceState;
-  final GuildMemberResponse? member;
+  final String connectionId;
+  final StageRole role;
+  final bool moderator;
+  final String? nick;
+  final String? memberAvatar;
+  final String? username;
+  final String? globalName;
+  final String? userAvatar;
+  final int? avatarColor;
 
   String get displayName {
-    final String? nick = member?.nick;
-    if (nick != null && nick.isNotEmpty) {
-      return nick;
+    for (final String? name in <String?>[nick, globalName, username]) {
+      if (name != null && name.isNotEmpty) {
+        return name;
+      }
     }
-    final String? globalName = member?.user.globalName;
-    if (globalName != null && globalName.isNotEmpty) {
-      return globalName;
-    }
-    return member?.user.username ?? userId;
+    return userId;
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is StageAudienceRow &&
+      other.userId == userId &&
+      other.connectionId == connectionId &&
+      other.role == role &&
+      other.moderator == moderator &&
+      other.nick == nick &&
+      other.memberAvatar == memberAvatar &&
+      other.username == username &&
+      other.globalName == globalName &&
+      other.userAvatar == userAvatar &&
+      other.avatarColor == avatarColor;
+
+  @override
+  int get hashCode => Object.hash(
+    userId,
+    connectionId,
+    role,
+    moderator,
+    nick,
+    memberAvatar,
+    username,
+    globalName,
+    userAvatar,
+    avatarColor,
+  );
 }
 
 @immutable
@@ -34,15 +72,28 @@ class StageAudienceList {
     required this.channelId,
     required this.count,
     required this.items,
+    this.loaded = false,
+    this.fresh = false,
   });
 
   final String guildId;
   final String channelId;
   final int count;
-  final List<StageAudienceEntry?> items;
+  final List<StageAudienceRow?> items;
+  final bool loaded;
+  final bool fresh;
 
-  StageAudienceEntry? entryAt(int index) =>
-      index < items.length ? items[index] : null;
+  StageAudienceRow? rowAt(int index) =>
+      index >= 0 && index < items.length ? items[index] : null;
+
+  StageAudienceList copyWith({bool? fresh}) => StageAudienceList(
+    guildId: guildId,
+    channelId: channelId,
+    count: count,
+    items: items,
+    loaded: loaded,
+    fresh: fresh ?? this.fresh,
+  );
 }
 
 typedef StageAudienceRanges = List<(int, int)>;

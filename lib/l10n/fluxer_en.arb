@@ -24127,45 +24127,17 @@
   "@voiceScreenSharePreviewsDisableBody": {
     "description": "Explains what happens after disabling screen share previews."
   },
-  "stageListeningCount": "{count, plural, one {{count} listening} other {{count} listening}}",
-  "@stageListeningCount": {
-    "description": "Number of people listening in a stage channel.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "stageAudienceHeading": "Audience",
   "@stageAudienceHeading": {
     "description": "Heading for the list of people listening in a stage channel, and the button that opens it."
-  },
-  "stageRequestCount": "{count, plural, one {{count} request to speak} other {{count} requests to speak}}",
-  "@stageRequestCount": {
-    "description": "Number of audience members in a stage channel who asked to speak. Shown to stage moderators.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
   },
   "stageNotStarted": "This stage hasn't started yet",
   "@stageNotStarted": {
     "description": "Shown on a stage channel that is not live yet."
   },
-  "stageEnded": "The stage has ended",
+  "stageEnded": "This stage has ended",
   "@stageEnded": {
     "description": "Shown on a stage channel right after its stage ended."
-  },
-  "stageNotStartedModeratorHint": "Join the stage, then start it when you are ready. Anyone who joins before then can already hear the speakers.",
-  "@stageNotStartedModeratorHint": {
-    "description": "Helper text for stage moderators on the join view of a stage channel that is not live yet."
-  },
-  "stageNotEncrypted": "Stages are not end-to-end encrypted",
-  "@stageNotEncrypted": {
-    "description": "Notice on the join view of a stage channel."
   },
   "stageJoin": "Join stage",
   "@stageJoin": {
@@ -24179,11 +24151,11 @@
   "@stageEnd": {
     "description": "Button that ends a live stage."
   },
-  "stageEndConfirmTitle": "End the stage for everyone?",
+  "stageEndConfirmTitle": "End the stage?",
   "@stageEndConfirmTitle": {
     "description": "Title of the confirmation shown before ending a stage."
   },
-  "stageEndConfirmBody": "Everyone in the stage is disconnected, and the topic is cleared.",
+  "stageEndConfirmBody": "Everyone in the stage is disconnected.",
   "@stageEndConfirmBody": {
     "description": "Body of the confirmation shown before ending a stage."
   },
@@ -24191,11 +24163,11 @@
   "@stageEditTopic": {
     "description": "Button and dialog title for changing the topic of a live stage."
   },
-  "stageTopicLabel": "Topic",
+  "stageTopicLabel": "Stage topic",
   "@stageTopicLabel": {
     "description": "Label of the stage topic field."
   },
-  "stageTopicPlaceholder": "What is this stage about?",
+  "stageTopicPlaceholder": "What will you be talking about?",
   "@stageTopicPlaceholder": {
     "description": "Placeholder of the stage topic field."
   },
@@ -24212,15 +24184,15 @@
       }
     }
   },
-  "stageNotifyEveryone": "Notify everyone",
+  "stageNotifyEveryone": "Notify @everyone",
   "@stageNotifyEveryone": {
     "description": "Toggle that mentions everyone when a stage starts."
   },
-  "stageNotifyEveryoneDescription": "Posts a message that mentions everyone in this community.",
+  "stageNotifyEveryoneDescription": "Mentions everyone in this community.",
   "@stageNotifyEveryoneDescription": {
     "description": "Description of the notify everyone toggle when starting a stage."
   },
-  "stageSaveTopic": "Save topic",
+  "stageSaveTopic": "Save",
   "@stageSaveTopic": {
     "description": "Button that saves a changed stage topic."
   },
@@ -24232,17 +24204,9 @@
   "@stageCancelRequest": {
     "description": "Button that withdraws a request to speak in a stage."
   },
-  "stageLeaveQuietly": "Leave quietly",
-  "@stageLeaveQuietly": {
-    "description": "Button that leaves a stage without notifying anyone."
-  },
   "stageMoveToAudience": "Move to audience",
   "@stageMoveToAudience": {
     "description": "Action that moves a stage speaker back into the audience."
-  },
-  "stageBecomeSpeaker": "Become a speaker",
-  "@stageBecomeSpeaker": {
-    "description": "Button that lets a stage moderator become a speaker."
   },
   "stageInviteToSpeak": "Invite to speak",
   "@stageInviteToSpeak": {
@@ -24256,65 +24220,15 @@
   "@stageDismissRequest": {
     "description": "Action that dismisses a request to speak in a stage."
   },
-  "stageRemoveFromStage": "Remove from stage",
-  "@stageRemoveFromStage": {
-    "description": "Action that disconnects a member from a stage."
-  },
-  "stageInvitedToSpeak": "You're invited to speak",
-  "@stageInvitedToSpeak": {
-    "description": "Prompt shown when a moderator invited you to speak in a stage."
-  },
-  "stageJoinAsSpeaker": "Join as speaker",
-  "@stageJoinAsSpeaker": {
-    "description": "Button that accepts an invite to speak in a stage."
-  },
-  "stageStayInAudience": "Stay in the audience",
-  "@stageStayInAudience": {
-    "description": "Button that declines an invite to speak in a stage."
-  },
-  "stageHandRaised": "Asked to speak",
-  "@stageHandRaised": {
-    "description": "Status of an audience member who asked to speak."
-  },
   "stageInvitedStatus": "Invited to speak",
   "@stageInvitedStatus": {
     "description": "Status of an audience member who was invited to speak."
   },
-  "stageYouAreListening": "You're in the audience",
-  "@stageYouAreListening": {
-    "description": "Your role in a stage while you listen."
-  },
-  "stageYouAskedToSpeak": "You asked to speak. A moderator will see your request.",
-  "@stageYouAskedToSpeak": {
-    "description": "Your status in a stage after asking to speak."
-  },
-  "stageYouAreSpeaker": "You're a speaker",
-  "@stageYouAreSpeaker": {
-    "description": "Your role in a stage while you are a speaker."
-  },
-  "stageVideoLimit": "Video is off while more than {count} people are in this stage.",
-  "@stageVideoLimit": {
-    "description": "Shown to stage speakers when the stage is too large for video.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "stageLive": "Live",
-  "@stageLive": {
-    "description": "Label shown next to the topic of a live stage."
-  },
-  "stageActionFailedTitle": "Couldn't update the stage",
-  "@stageActionFailedTitle": {
-    "description": "Title of the error shown when a stage action fails."
-  },
-  "stageSpeakersFull": "This stage already has as many speakers as it can have. Move someone to the audience first.",
+  "stageSpeakersFull": "The stage is full.",
   "@stageSpeakersFull": {
     "description": "Error shown when a stage has too many speakers."
   },
-  "stageRequestQueueFull": "Too many people are asking to speak right now. Try again in a moment.",
+  "stageRequestQueueFull": "Too many people are asking to speak right now.",
   "@stageRequestQueueFull": {
     "description": "Error shown when the stage request-to-speak queue is full."
   },
@@ -24520,12 +24434,382 @@
       }
     }
   },
-  "stageJoinConnect": "Connect to stage",
-  "@stageJoinConnect": {
-    "description": "Primary action in the mobile bottom sheet before joining a stage channel from the channel list."
+  "stageJoinAsSpeaker": "Join as speaker",
+  "@stageJoinAsSpeaker": {
+    "description": "Primary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins and goes straight on stage."
   },
-  "stageNoSpeakers": "No one is speaking yet",
-  "@stageNoSpeakers": {
-    "description": "Shown in a stage call while nobody is a speaker."
+  "stageJoinAsAudience": "Join as audience",
+  "@stageJoinAsAudience": {
+    "description": "Secondary action in the mobile bottom sheet before joining a stage channel, for people who can manage speakers. Joins as a listener."
+  },
+  "stageAudienceCount": "{count, plural, one {{count} in audience} other {{count} in audience}}",
+  "@stageAudienceCount": {
+    "description": "Number of people in the audience of a stage channel.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageSpeakingCount": "{count, plural, one {{count} speaking} other {{count} speaking}}",
+  "@stageSpeakingCount": {
+    "description": "Number of speakers in a stage channel.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageSpeakersHeading": "Speakers",
+  "@stageSpeakersHeading": {
+    "description": "Heading of the speakers section in a stage channel."
+  },
+  "stageNobodySpeaking": "Nobody is speaking right now.",
+  "@stageNobodySpeaking": {
+    "description": "Shown when a live stage has no speakers."
+  },
+  "stageNobodyListening": "Nobody is listening yet.",
+  "@stageNobodyListening": {
+    "description": "Shown when a stage audience is empty."
+  },
+  "stageWaitingToStart": "Waiting for the stage to start.",
+  "@stageWaitingToStart": {
+    "description": "Shown in the speakers section of a stage that has not started."
+  },
+  "stageEndedEmpty": "This stage has ended.",
+  "@stageEndedEmpty": {
+    "description": "Shown in the speakers section of a stage that ended."
+  },
+  "stageOneSpeaking": "{name} is speaking",
+  "@stageOneSpeaking": {
+    "description": "Footer under the start option when one person is speaking in a stage that is not live.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageTwoSpeaking": "{first} and {second} are speaking",
+  "@stageTwoSpeaking": {
+    "description": "Footer under the start option when two people are speaking in a stage that is not live.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "stageManySpeaking": "{first}, {second} and {count, plural, one {{count} other} other {{count} others}} are speaking",
+  "@stageManySpeaking": {
+    "description": "Footer under the start option when more than two people are speaking in a stage that is not live.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageSpeakOnStage": "Speak on stage",
+  "@stageSpeakOnStage": {
+    "description": "Action for stage moderators to become a speaker themselves."
+  },
+  "stageAcceptInvite": "Accept",
+  "@stageAcceptInvite": {
+    "description": "Accepts an invite to speak in a stage."
+  },
+  "stageDeclineInvite": "Decline",
+  "@stageDeclineInvite": {
+    "description": "Declines an invite to speak in a stage."
+  },
+  "stageMute": "Mute stage",
+  "@stageMute": {
+    "description": "Mutes the stage audio for a listener."
+  },
+  "stageUnmute": "Unmute stage",
+  "@stageUnmute": {
+    "description": "Unmutes the stage audio for a listener."
+  },
+  "stageMoreOptions": "More stage options",
+  "@stageMoreOptions": {
+    "description": "Label of the stage header menu button."
+  },
+  "stageRoleListening": "Listening",
+  "@stageRoleListening": {
+    "description": "Your role in a stage when you are in the audience."
+  },
+  "stageRoleHandRaised": "Hand raised",
+  "@stageRoleHandRaised": {
+    "description": "Your role in a stage when you asked to speak."
+  },
+  "stageRoleSpeaker": "Speaker",
+  "@stageRoleSpeaker": {
+    "description": "Your role in a stage when you are a speaker."
+  },
+  "stageRequestsToSpeak": "Requests to speak",
+  "@stageRequestsToSpeak": {
+    "description": "Title of the list of people who asked to speak in a stage."
+  },
+  "stageNoRequests": "No requests",
+  "@stageNoRequests": {
+    "description": "Shown when nobody asked to speak in a stage."
+  },
+  "stageNoRequestsDescription": "Requests to speak will show up here.",
+  "@stageNoRequestsDescription": {
+    "description": "Explains the empty requests list in a stage."
+  },
+  "stageAllowRequests": "Allow requests from @everyone",
+  "@stageAllowRequests": {
+    "description": "Switch that lets everyone raise their hand in a stage."
+  },
+  "stageShowRequests": "Show requests",
+  "@stageShowRequests": {
+    "description": "Opens the requests to speak panel in a stage."
+  },
+  "stageHideRequests": "Hide requests",
+  "@stageHideRequests": {
+    "description": "Closes the requests to speak panel in a stage."
+  },
+  "stageInviteSent": "Invite sent",
+  "@stageInviteSent": {
+    "description": "Shown after inviting someone to speak in a stage."
+  },
+  "stageRaiseHandDisabled": "Raising your hand is turned off",
+  "@stageRaiseHandDisabled": {
+    "description": "Shown when you are not allowed to ask to speak in a stage."
+  },
+  "stageLeaveTheStage": "Leave the stage",
+  "@stageLeaveTheStage": {
+    "description": "Moves you from speaker to the audience in a stage."
+  },
+  "stageEndForEveryone": "End stage for everyone",
+  "@stageEndForEveryone": {
+    "description": "Ends the stage for everyone in it."
+  },
+  "stageEndConfirmStayBody": "Speakers move to the audience and nobody is disconnected.",
+  "@stageEndConfirmStayBody": {
+    "description": "Body of the end stage confirmation when nobody is disconnected."
+  },
+  "stageEndTooTitle": "Do you want to also end the stage?",
+  "@stageEndTooTitle": {
+    "description": "Title of the dialog shown when the last stage moderator disconnects."
+  },
+  "stageEndTooBody": "You're the last moderator on stage.",
+  "@stageEndTooBody": {
+    "description": "Body of the dialog shown when the last stage moderator disconnects."
+  },
+  "stageJustDisconnect": "No, just disconnect",
+  "@stageJustDisconnect": {
+    "description": "Disconnects without ending the stage."
+  },
+  "stageDisconnectAndEnd": "Disconnect and end",
+  "@stageDisconnectAndEnd": {
+    "description": "Disconnects and ends the stage."
+  },
+  "stageInvitedNotice": "You have been invited to speak.",
+  "@stageInvitedNotice": {
+    "description": "Shown in the banner when you are invited to speak in a stage."
+  },
+  "stageAudienceInvitedLabel": "{name}, invited to speak",
+  "@stageAudienceInvitedLabel": {
+    "description": "Screen reader label of an audience member who was invited to speak.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageAudienceHandLabel": "{name}, hand raised",
+  "@stageAudienceHandLabel": {
+    "description": "Screen reader label of an audience member who asked to speak.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageModeratorsOnlyLine": "Only stage moderators can see this.",
+  "@stageModeratorsOnlyLine": {
+    "description": "Note under a chat line that only stage moderators see."
+  },
+  "stageDismissMessage": "Dismiss message",
+  "@stageDismissMessage": {
+    "description": "Hides a chat line that only stage moderators see."
+  },
+  "stageCollapseSection": "Collapse {section}",
+  "@stageCollapseSection": {
+    "description": "Collapses a section of a stage.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "stageExpandSection": "Expand {section}",
+  "@stageExpandSection": {
+    "description": "Expands a section of a stage.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "stageInvitedNotification": "You have been invited to speak in {channel} about {topic}.",
+  "@stageInvitedNotification": {
+    "description": "Notification when you are invited to speak in a stage with a topic.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "stageInvitedNotificationNoTopic": "You have been invited to speak in {channel}.",
+  "@stageInvitedNotificationNoTopic": {
+    "description": "Notification when you are invited to speak in a stage without a topic.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "stageMovedToAudienceToast": "A moderator moved you to the audience.",
+  "@stageMovedToAudienceToast": {
+    "description": "Toast shown when a moderator moves you to the audience of a stage."
+  },
+  "stageStartDescription": "Pick a topic and go live.",
+  "@stageStartDescription": {
+    "description": "Describes the start stage option."
+  },
+  "stageJoinWithoutStarting": "Continue without starting",
+  "@stageJoinWithoutStarting": {
+    "description": "Joins a stage without starting it."
+  },
+  "stageJoinWithoutStartingDescription": "For mic checks. Start when you're ready.",
+  "@stageJoinWithoutStartingDescription": {
+    "description": "Describes joining a stage without starting it."
+  },
+  "stageJoinAndWait": "You can join now and wait.",
+  "@stageJoinAndWait": {
+    "description": "Shown to listeners on a stage that has not started."
+  },
+  "stageChat": "Chat",
+  "@stageChat": {
+    "description": "Opens the text chat of a stage."
+  },
+  "stageFullScreen": "Full screen",
+  "@stageFullScreen": {
+    "description": "Shows the stage in full screen."
+  },
+  "stageExitFullScreen": "Exit full screen",
+  "@stageExitFullScreen": {
+    "description": "Leaves full screen for the stage."
+  },
+  "stageSpeakerTileLabel": "{name}, speaker",
+  "@stageSpeakerTileLabel": {
+    "description": "Screen reader label of a stage speaker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageSpeakerTileMutedLabel": "{name}, speaker, muted",
+  "@stageSpeakerTileMutedLabel": {
+    "description": "Screen reader label of a muted stage speaker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageModerator": "Stage moderator",
+  "@stageModerator": {
+    "description": "Tooltip on the badge of a stage moderator."
+  },
+  "stageLiveNow": "Live now",
+  "@stageLiveNow": {
+    "description": "Label of the card for a live stage in the channel list."
+  },
+  "stageListenIn": "Listen in",
+  "@stageListenIn": {
+    "description": "Joins a live stage from the channel list card."
+  },
+  "stageLiveCardDismiss": "Hide this stage",
+  "@stageLiveCardDismiss": {
+    "description": "Hides the live stage card in the channel list."
+  },
+  "stageSpeakerAndOthers": "{name} and {count, plural, one {{count} other} other {{count} others}}",
+  "@stageSpeakerAndOthers": {
+    "description": "Speakers of a live stage when there is more than one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageCurrentlySpeaking": "{name} is currently speaking.",
+  "@stageCurrentlySpeaking": {
+    "description": "Shown before joining a stage with one speaker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stagePeopleSpeaking": "{count, plural, one {{count} person is speaking.} other {{count} people are speaking.}}",
+  "@stagePeopleSpeaking": {
+    "description": "Shown before joining a stage with several speakers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageInvite": "Invite",
+  "@stageInvite": {
+    "description": "Opens the invite dialog from a stage."
+  },
+  "stageInAStage": "In a stage",
+  "@stageInAStage": {
+    "description": "Voice activity label when someone is in a stage."
+  },
+  "stageOpen": "Open stage",
+  "@stageOpen": {
+    "description": "Opens the stage you are already in."
+  },
+  "stageCantJoin": "You can't join this stage",
+  "@stageCantJoin": {
+    "description": "Tooltip when you cannot join a stage."
+  },
+  "stageJoinConfirmBody": "Join this stage as a listener?",
+  "@stageJoinConfirmBody": {
+    "description": "Body of the confirmation before joining a stage."
+  },
+  "stageOtherDevicesPrompt": "{count, plural, one {You're already in this stage on {count} other device. What would you like to do?} other {You're already in this stage on {count} other devices. What would you like to do?}}",
+  "@stageOtherDevicesPrompt": {
+    "description": "Asked when you join a stage you are already in on other devices.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

@@ -17,13 +17,15 @@ import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.da
 import 'package:fluxer_app/features/ui/popout/fluxer_popout.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/panel_prompt.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/last_moderator_confirm.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_audio_processing_modal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_avatar_stack.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_details_popout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_local_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_signal_strength_icon.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_noise_filter_provider.dart';
@@ -228,9 +230,28 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
       guildLabel = '';
     }
 
+    final String? stageChannelId =
+        _isGuildVoice &&
+            channelId != null &&
+            ref
+                .read(stageChannelIndexProvider(readAccountUserId(ref)))
+                .isStage(channelId)
+        ? channelId
+        : null;
+    final StageRole? stageRole = stageChannelId == null
+        ? null
+        : ref.watch(stageSelfRoleProvider(voice.guildId!, stageChannelId));
     final String statusText;
     final Color statusColor;
-    if (voice.isConnected) {
+    if (voice.isConnected && stageRole != null) {
+      statusText = switch (stageRole) {
+        StageRole.speaker => l10n.stageRoleSpeaker,
+        StageRole.requesting => l10n.stageRoleHandRaised,
+        StageRole.invited => l10n.stageInvitedStatus,
+        StageRole.audience => l10n.stageRoleListening,
+      };
+      statusColor = colors.statusOnline;
+    } else if (voice.isConnected) {
       statusText = l10n.voiceInChat;
       statusColor = colors.statusOnline;
     } else if (voice.isConnecting || voice.isReconnecting) {
@@ -247,9 +268,13 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
     ).backend;
 
     final bool showAvatars =
-        settings.showVoiceConnectionAvatarStack && voice.isConnected;
+        settings.showVoiceConnectionAvatarStack &&
+        voice.isConnected &&
+        stageRole == null;
     final bool showConnectionId =
-        settings.showVoiceConnectionId && connectionId != null;
+        settings.showVoiceConnectionId &&
+        connectionId != null &&
+        stageRole == null;
 
     final String channelSourceLabel = _isGuildVoice
         ? '$channelLabel / $guildLabel'
@@ -329,20 +354,26 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                   },
                 ),
               ),
-              UserPanelControlButton(
-                icon: const PhosphorIcon(PhosphorIconsFill.waveform),
-                isSelected: voiceProcessingActive(
-                  mode: settings.voiceProcessingMode,
-                  backend: effectiveBackend,
+              Visibility(
+                visible: stageRole == null || stageRole == StageRole.speaker,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: UserPanelControlButton(
+                  icon: const PhosphorIcon(PhosphorIconsFill.waveform),
+                  isSelected: voiceProcessingActive(
+                    mode: settings.voiceProcessingMode,
+                    backend: effectiveBackend,
+                  ),
+                  tooltip: voiceAudioProcessingTooltip(
+                    l10n,
+                    mode: settings.voiceProcessingMode,
+                    backend: effectiveBackend,
+                  ),
+                  onPressed: () {
+                    unawaited(showVoiceAudioProcessingModal(context));
+                  },
                 ),
-                tooltip: voiceAudioProcessingTooltip(
-                  l10n,
-                  mode: settings.voiceProcessingMode,
-                  backend: effectiveBackend,
-                ),
-                onPressed: () {
-                  unawaited(showVoiceAudioProcessingModal(context));
-                },
               ),
               SizedBox(width: layout.s2),
               UserPanelControlButton(
@@ -350,7 +381,9 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                 tooltip: l10n.voiceControlDisconnect,
                 onPressed: () {
                   unawaited(
-                    ref.read(voiceSessionProvider.notifier).leaveVoice(),
+                    stageRole != null
+                        ? leaveVoiceStageOrConfirm(context, ref)
+                        : ref.read(voiceSessionProvider.notifier).leaveVoice(),
                   );
                 },
               ),
@@ -427,14 +460,6 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
               ],
             ),
           ],
-          if (voice.isConnected && _isGuildVoice && channelId != null)
-            if (ref
-                .read(stageChannelIndexProvider(readAccountUserId(ref)))
-                .isStage(channelId))
-              VoiceStagePanelPrompt(
-                guildId: voice.guildId!,
-                channelId: channelId,
-              ),
           if (showAvatars) ...<Widget>[
             SizedBox(height: layout.s2),
             VoiceConnectionAvatarStack(
@@ -442,7 +467,7 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
               desktop: desktop,
             ),
           ],
-          const VoiceConnectionLocalControls(),
+          if (stageRole == null) const VoiceConnectionLocalControls(),
         ],
       ),
     );

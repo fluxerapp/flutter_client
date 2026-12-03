@@ -25,6 +25,8 @@ class VoiceStageTopicFormController extends ChangeNotifier {
     required this.commands,
     required this.canNotify,
     required String initialTopic,
+    this.notifyEveryone = false,
+    this.onSaved,
   }) : topic = TextEditingController(text: initialTopic);
 
   final StageTopicMode mode;
@@ -32,7 +34,8 @@ class VoiceStageTopicFormController extends ChangeNotifier {
   final StageCommands commands;
   final bool canNotify;
   final TextEditingController topic;
-  bool notifyEveryone = false;
+  final void Function(String topic, bool? notifyEveryone)? onSaved;
+  bool notifyEveryone;
   bool submitting = false;
   String? error;
 
@@ -83,6 +86,10 @@ class VoiceStageTopicFormController extends ChangeNotifier {
       } else {
         await commands.updateTopic(channelId, topic.text);
       }
+      onSaved?.call(
+        topic.text.trim(),
+        mode == StageTopicMode.start && canNotify ? notifyEveryone : null,
+      );
       return true;
     } on Object catch (caught) {
       final ApiException api = ApiException.from(caught);

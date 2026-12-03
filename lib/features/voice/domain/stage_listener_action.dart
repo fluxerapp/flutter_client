@@ -1,7 +1,7 @@
 enum StageListenerAction {
   none,
   raiseHand,
+  raiseHandDisabled,
   lowerHand,
-  becomeSpeaker,
-  acceptInvite,
+  declineInvite,
 }

@@ -22,44 +22,52 @@ class VoiceTouchTileWatchOverlay extends StatelessWidget {
       children: <Widget>[
         const IgnorePointer(child: ColoredBox(color: _kScrim)),
         Center(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onWatch,
-              borderRadius: context.layout.radiusMd,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
+          child: Padding(
+            padding: EdgeInsets.all(context.layout.s2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onWatch,
                   borderRadius: context.layout.radiusMd,
-                  color: context.colors.backgroundSecondary,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: _kShadowOpacity),
-                      blurRadius: _kShadowBlur,
-                      offset: _kShadowOffset,
-                    ),
-                  ],
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.layout.s4,
-                    vertical: context.layout.s2,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: context.layout.s2,
-                    children: <Widget>[
-                      PhosphorIcon(
-                        PhosphorIconsFill.monitorPlay,
-                        size: _kIconSize,
-                        color: context.colors.textPrimary,
-                      ),
-                      Text(
-                        l10n.voiceWatchStream,
-                        style: context.textStyles.categoryName.copyWith(
-                          color: context.colors.textPrimary,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: context.layout.radiusMd,
+                      color: context.colors.backgroundSecondary,
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: _kShadowOpacity,
+                          ),
+                          blurRadius: _kShadowBlur,
+                          offset: _kShadowOffset,
                         ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.layout.s4,
+                        vertical: context.layout.s2,
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: context.layout.s2,
+                        children: <Widget>[
+                          PhosphorIcon(
+                            PhosphorIconsFill.monitorPlay,
+                            size: _kIconSize,
+                            color: context.colors.textPrimary,
+                          ),
+                          Text(
+                            l10n.voiceWatchStream,
+                            style: context.textStyles.categoryName.copyWith(
+                              color: context.colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

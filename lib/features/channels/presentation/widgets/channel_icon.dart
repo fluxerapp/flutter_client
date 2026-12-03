@@ -8,25 +8,9 @@ import 'package:fluxer_app/features/channels/domain/channel_access_icon_flags.da
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
-const String _kAssetText = 'assets/images/icons/channels/text.svg';
-const String _kAssetTextLocked = 'assets/images/icons/channels/text_locked.svg';
-const String _kAssetTextNsfw = 'assets/images/icons/channels/text_nsfw.svg';
-const String _kAssetVoice = 'assets/images/icons/channels/voice.svg';
-const String _kAssetVoiceLocked =
-    'assets/images/icons/channels/voice_locked.svg';
-const String _kAssetVoiceNsfw = 'assets/images/icons/channels/voice_nsfw.svg';
-const String _kAssetVoiceNoConnect =
-    'assets/images/icons/channels/voice_no_connect.svg';
-const String _kAssetVoiceE2ee = 'assets/images/icons/channels/voice_e2ee.svg';
-const String _kAssetLink = 'assets/images/icons/channels/link.svg';
-const String _kAssetLinkLocked = 'assets/images/icons/channels/link_locked.svg';
-const String _kAssetLinkNsfw = 'assets/images/icons/channels/link_nsfw.svg';
-const String _kAssetAnnouncement =
-    'assets/images/icons/channels/announcement.svg';
-const String _kAssetAnnouncementLocked =
-    'assets/images/icons/channels/announcement_locked.svg';
-const String _kAssetAnnouncementNsfw =
-    'assets/images/icons/channels/announcement_nsfw.svg';
+const String _kAssetDir = 'assets/images/icons/channels';
+
+String _asset(String name) => '$_kAssetDir/$name.svg';
 
 enum ChannelIconAccessOverlay { none, nsfw, lock, noConnect }
 
@@ -38,9 +22,6 @@ ChannelIconAccessOverlay resolveChannelIconAccessOverlay({
   if (channel.isCategory) {
     return ChannelIconAccessOverlay.none;
   }
-  if (channel.nsfw) {
-    return ChannelIconAccessOverlay.nsfw;
-  }
   final bool isVoiceLike = channel.type.isVoiceLike;
   final int? connectBits = canConnectPermissionBits ?? effectivePermissionBits;
   if (isVoiceLike &&
@@ -48,18 +29,32 @@ ChannelIconAccessOverlay resolveChannelIconAccessOverlay({
       !hasPermission(connectBits, Permission.connect)) {
     return ChannelIconAccessOverlay.noConnect;
   }
-  final bool skipEveryonePrivateLockForVoiceIcon =
-      isVoiceLike &&
-      (connectBits == null || hasPermission(connectBits, Permission.connect));
-  if (!skipEveryonePrivateLockForVoiceIcon &&
-      isChannelEveryonePrivateForIcon(
-        type: channel.type,
-        guildId: channel.guildId,
-        permissionOverwritesJson: channel.permissionOverwritesJson,
-      )) {
+  if (channel.nsfw) {
+    return ChannelIconAccessOverlay.nsfw;
+  }
+  if (isChannelEveryonePrivateForIcon(
+    type: channel.type,
+    guildId: channel.guildId,
+    permissionOverwritesJson: channel.permissionOverwritesJson,
+  )) {
     return ChannelIconAccessOverlay.lock;
   }
   return ChannelIconAccessOverlay.none;
+}
+
+String? _baseAssetName(ChannelType type) {
+  return switch (type) {
+    ChannelType.guildText => 'text',
+    ChannelType.guildVoice => 'voice',
+    ChannelType.guildStageVoice => 'stage',
+    ChannelType.guildAnnouncement => 'announcement',
+    ChannelType.guildLink => 'link',
+    ChannelType.guildForum => 'forum',
+    ChannelType.guildMedia => 'media',
+    ChannelType.announcementThread || ChannelType.publicThread => 'thread',
+    ChannelType.privateThread => 'thread_private',
+    _ => null,
+  };
 }
 
 String? _svgAssetForChannelVisual({
@@ -67,50 +62,22 @@ String? _svgAssetForChannelVisual({
   required ChannelIconAccessOverlay overlay,
   bool e2eeEncrypted = false,
 }) {
-  if (type == ChannelType.guildCategory) {
+  final String? base = _baseAssetName(type);
+  if (base == null) {
     return null;
   }
-  if (type == ChannelType.guildText) {
-    return switch (overlay) {
-      ChannelIconAccessOverlay.nsfw => _kAssetTextNsfw,
-      ChannelIconAccessOverlay.lock => _kAssetTextLocked,
-      ChannelIconAccessOverlay.noConnect => _kAssetText,
-      ChannelIconAccessOverlay.none => _kAssetText,
-    };
+  if (base.startsWith('thread')) {
+    return _asset(base);
   }
-  if (type == ChannelType.guildVoice) {
-    if (e2eeEncrypted) {
-      return _kAssetVoiceE2ee;
-    }
-    return switch (overlay) {
-      ChannelIconAccessOverlay.nsfw => _kAssetVoiceNsfw,
-      ChannelIconAccessOverlay.noConnect => _kAssetVoiceNoConnect,
-      ChannelIconAccessOverlay.lock => _kAssetVoiceLocked,
-      ChannelIconAccessOverlay.none => _kAssetVoice,
-    };
+  if (type == ChannelType.guildVoice && e2eeEncrypted) {
+    return _asset('voice_e2ee');
   }
-  if (type == ChannelType.guildStageVoice) {
-    return overlay == ChannelIconAccessOverlay.noConnect
-        ? _kAssetVoiceNoConnect
-        : null;
-  }
-  if (type == ChannelType.guildAnnouncement) {
-    return switch (overlay) {
-      ChannelIconAccessOverlay.nsfw => _kAssetAnnouncementNsfw,
-      ChannelIconAccessOverlay.lock => _kAssetAnnouncementLocked,
-      ChannelIconAccessOverlay.noConnect => _kAssetAnnouncement,
-      ChannelIconAccessOverlay.none => _kAssetAnnouncement,
-    };
-  }
-  if (type == ChannelType.guildLink) {
-    return switch (overlay) {
-      ChannelIconAccessOverlay.nsfw => _kAssetLinkNsfw,
-      ChannelIconAccessOverlay.lock => _kAssetLinkLocked,
-      ChannelIconAccessOverlay.noConnect => _kAssetLink,
-      ChannelIconAccessOverlay.none => _kAssetLink,
-    };
-  }
-  return null;
+  return switch (overlay) {
+    ChannelIconAccessOverlay.nsfw => _asset('${base}_nsfw'),
+    ChannelIconAccessOverlay.lock ||
+    ChannelIconAccessOverlay.noConnect => _asset('${base}_locked'),
+    ChannelIconAccessOverlay.none => _asset(base),
+  };
 }
 
 class ChannelIcon extends StatelessWidget {
@@ -175,7 +142,7 @@ class ChannelIcon extends StatelessWidget {
       case ChannelType.guildStageVoice:
         return PhosphorIconsFill.microphoneStage;
       case ChannelType.guildCategory:
-        return PhosphorIconsFill.folder;
+        return PhosphorIconsBold.caretDown;
       case ChannelType.guildLink:
         return PhosphorIconsBold.link;
       case ChannelType.unknown:
@@ -190,27 +157,28 @@ class ChannelIcon extends StatelessWidget {
         return PhosphorIconsFill.images;
       case ChannelType.dm:
       case ChannelType.groupDm:
+        return PhosphorIconsFill.at;
       case ChannelType.dmPersonalNotes:
-        return PhosphorIconsBold.hash;
+        return PhosphorIconsFill.notePencil;
     }
   }
 }
 
-const List<String> _kSidebarChannelAssets = <String>[
-  _kAssetText,
-  _kAssetTextLocked,
-  _kAssetTextNsfw,
-  _kAssetVoice,
-  _kAssetVoiceLocked,
-  _kAssetVoiceNsfw,
-  _kAssetVoiceNoConnect,
-  _kAssetVoiceE2ee,
-  _kAssetLink,
-  _kAssetLinkLocked,
-  _kAssetLinkNsfw,
-  _kAssetAnnouncement,
-  _kAssetAnnouncementLocked,
-  _kAssetAnnouncementNsfw,
+final List<String> _kSidebarChannelAssets = <String>[
+  for (final String base in <String>[
+    'text',
+    'voice',
+    'stage',
+    'announcement',
+    'link',
+    'forum',
+    'media',
+  ])
+    for (final String suffix in <String>['', '_locked', '_nsfw'])
+      _asset('$base$suffix'),
+  _asset('voice_e2ee'),
+  _asset('thread'),
+  _asset('thread_private'),
 ];
 
 class ChannelIconPrewarm extends ConsumerWidget {

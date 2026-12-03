@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/providers/voice_channel_participants_p
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/watch_participant_stream.dart';
@@ -75,16 +76,13 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
   @override
   Widget build(BuildContext context) {
     final VoiceSidebarParticipant p = widget.participant;
-    final String identity = voiceParticipantIdentity(
-      p.primaryVoice,
-      userId: p.userId,
-    );
     final bool speaking = ref.watch(
       voiceActiveSpeakersProvider.select(
-        (VoiceActiveSpeakersState s) => s.speakingKeys.contains(identity),
+        (VoiceActiveSpeakersState s) =>
+            voiceStateIsSpeaking(s.speakingKeys, p.primaryVoice),
       ),
     );
-    final bool highlighted = speaking || _profileOpen;
+    final bool highlighted = _profileOpen;
     if (!usesDesktopPointerUi(context)) {
       return _buildTouch(context, speaking: speaking, highlighted: highlighted);
     }
@@ -107,9 +105,9 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
       widget.participant.displayName,
       style: context.textStyles.channelName.copyWith(
         color: color,
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: FontWeight.w500,
-        height: 20 / 14,
+        height: 20 / 13,
       ),
       maxLines: 1,
       softWrap: false,
@@ -132,7 +130,7 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
           unawaited(widget.onMenu(contextMenuPositionAtCenter(context))),
       child: AnimatedContainer(
         duration: context.motion.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: highlighted
               ? colors.backgroundModifierHover
@@ -195,7 +193,7 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
       hoverColor: colors.backgroundModifierHover,
       pressedColor: colors.backgroundModifierHover,
       borderRadius: context.layout.radiusMd,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       semanticLabel: p.displayName,
       onTap: () => unawaited(_openProfile()),
       onDoubleTap: canWatch ? () => unawaited(_watch()) : null,
@@ -203,19 +201,17 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
           widget.onMenu(details.globalPosition),
       childBuilder: (BuildContext context, Set<WidgetState> states) {
         final bool emphasized =
-            highlighted ||
+            speaking ||
             widget.isCurrentUser ||
             states.contains(WidgetState.hovered);
         return Row(
           children: <Widget>[
-            _avatar(speaking: speaking, size: 24),
+            _avatar(speaking: speaking, size: 20),
             const SizedBox(width: 6),
             Expanded(
               child: _name(
                 context,
-                color: emphasized
-                    ? colors.textPrimary
-                    : colors.textPrimaryMuted,
+                color: emphasized ? colors.textPrimary : colors.textTertiary,
               ),
             ),
             if (widget.trailing != null) ...<Widget>[

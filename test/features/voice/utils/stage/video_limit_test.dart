@@ -1,42 +1,46 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/voice/domain/stage_counts.dart';
 import 'package:fluxer_app/features/voice/utils/stage/video_limit.dart';
 
 void main() {
-  test('video follows the server flag, then the rounded audience size', () {
+  test('video follows the server flag first', () {
     expect(
       resolveStageVideoAllowed(
-        counts: const StageCounts(
-          listenerCount: 10000,
-          speakerCount: 1,
-          requestCount: 0,
-          videoEnabled: true,
-        ),
+        videoEnabled: true,
+        speakers: 1,
+        listeners: 10000,
         maxVideoUsers: 300,
       ),
       isTrue,
     );
     expect(
       resolveStageVideoAllowed(
-        counts: const StageCounts(
-          listenerCount: 290,
-          speakerCount: 5,
-          requestCount: 0,
-        ),
+        videoEnabled: false,
+        speakers: 1,
+        listeners: 1,
         maxVideoUsers: 300,
       ),
       isFalse,
     );
+  });
+
+  test('without a server flag, exact counts are compared to the limit', () {
     expect(
       resolveStageVideoAllowed(
-        counts: const StageCounts(
-          listenerCount: 90,
-          speakerCount: 5,
-          requestCount: 0,
-        ),
+        videoEnabled: null,
+        speakers: 5,
+        listeners: 295,
         maxVideoUsers: 300,
       ),
       isTrue,
+    );
+    expect(
+      resolveStageVideoAllowed(
+        videoEnabled: null,
+        speakers: 5,
+        listeners: 296,
+        maxVideoUsers: 300,
+      ),
+      isFalse,
     );
   });
 }

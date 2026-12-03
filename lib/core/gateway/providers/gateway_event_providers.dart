@@ -48,6 +48,9 @@ bool _isInPrivateChannel(VoiceState voiceState, String channelId) {
 }
 
 bool _isNewerVoiceState(VoiceState voiceState, VoiceState other) {
+  if (isStageSpeakerState(voiceState) != isStageSpeakerState(other)) {
+    return false;
+  }
   final int? version = voiceState.version;
   final int? otherVersion = other.version;
   return version != null && otherVersion != null && version > otherVersion;
@@ -393,7 +396,8 @@ class VoiceStatesMap extends _$VoiceStatesMap {
           entry.key: entry.value,
     };
     for (final VoiceState voiceState in states) {
-      if (voiceState.channelId != channelId) {
+      if (voiceState.channelId != channelId ||
+          voiceState.userId == currentUserId) {
         continue;
       }
       final String key = _voiceStateStorageKey(voiceState);

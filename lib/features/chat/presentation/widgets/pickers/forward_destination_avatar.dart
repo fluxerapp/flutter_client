@@ -1,4 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/chat/providers/messages/forward_destinations_provider.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
@@ -59,10 +61,10 @@ class _GuildChannelAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final double badgeSize = size * 0.4;
-    final IconData channelIcon =
+    final ChannelType channelType =
         destination.kind == ForwardDestinationKind.guildVoice
-        ? PhosphorIconsBold.speakerHigh
-        : PhosphorIconsBold.hash;
+        ? ChannelType.guildVoice
+        : ChannelType.guildText;
     return SizedBox(
       width: size,
       height: size,
@@ -85,10 +87,12 @@ class _GuildChannelAvatar extends StatelessWidget {
                 color: colors.backgroundHeaderSecondary,
                 borderRadius: BorderRadius.circular(badgeSize / 2),
               ),
-              child: Icon(
-                channelIcon,
-                size: badgeSize * 0.625,
-                color: colors.textSecondary,
+              child: Center(
+                child: ChannelIcon(
+                  type: channelType,
+                  size: badgeSize * 0.625,
+                  color: colors.textSecondary,
+                ),
               ),
             ),
           ),

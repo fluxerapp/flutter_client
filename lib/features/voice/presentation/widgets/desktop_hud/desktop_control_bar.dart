@@ -12,7 +12,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/strea
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';

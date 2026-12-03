@@ -6340,6 +6340,35 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  bool insertLocalMessage(Message message) {
+    if (state.channelId != message.channelId ||
+        state.isLoading ||
+        state.hasMoreNewerMessages ||
+        state.messages.any((Message m) => m.id == message.id)) {
+      return false;
+    }
+    state = state.copyWith(
+      write: (
+        messages: <Message>[...state.messages, message],
+        origin: MessagesOrigin.localMutation,
+      ),
+    );
+    return true;
+  }
+
+  void removeLocalMessage(String channelId, String messageId) {
+    if (state.channelId != channelId) {
+      return;
+    }
+    final List<Message>? next = _removeIds(state.messages, {messageId});
+    if (next == null) {
+      return;
+    }
+    state = state.copyWith(
+      write: (messages: next, origin: MessagesOrigin.localMutation),
+    );
+  }
+
   void dismissClientSystemMessage(String messageId) {
     final int messageIndex = state.messages.indexWhere(
       (Message m) => m.id == messageId,
@@ -7792,7 +7821,8 @@ class ChatViewModel extends _$ChatViewModel {
     if (target == null) {
       for (final Message message in state.messages.reversed) {
         if (message.deliveryState == MessageDeliveryState.sent &&
-            !message.isClientSystemMessage) {
+            !message.isClientSystemMessage &&
+            !message.isLocalStageLine) {
           target = message;
           break;
         }

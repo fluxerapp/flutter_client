@@ -34,10 +34,12 @@ class VoiceTouchLayout extends ConsumerStatefulWidget {
     required this.call,
     required this.cardBuilder,
     required this.onBackgroundTap,
+    this.embedded = false,
     super.key,
   });
 
   final Size size;
+  final bool embedded;
   final List<VoiceGridTile> tiles;
   final VoiceCallLayoutState layout;
   final VoiceGridCallData call;
@@ -63,6 +65,9 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
   bool get _focusMode => widget.layout.mode == VoiceCallLayoutMode.focus;
 
   EdgeInsets _watchStageInsets() {
+    if (widget.embedded) {
+      return EdgeInsets.zero;
+    }
     final bool expanded = widget.call.screenShareExpanded;
     return voiceCallGridStageInsets(
       context,
@@ -134,7 +139,16 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
     if (fullscreen != null) {
       return _buildFocus(stage, fullscreen, compact: compact);
     }
-    if (compact && !_focusMode && pinned == null) {
+    if (widget.embedded && pinned != null) {
+      return SizedBox.fromSize(
+        size: stage,
+        child: KeyedSubtree(
+          key: _tileKeys.of(pinned.tileId),
+          child: widget.cardBuilder(pinned, VoiceGridCardSlot(size: stage)),
+        ),
+      );
+    }
+    if (compact && !widget.embedded && !_focusMode && pinned == null) {
       return _buildCompactGrid(stage);
     }
     final VoiceGridPackedLayoutMetrics packed = _packedMemo.resolve(

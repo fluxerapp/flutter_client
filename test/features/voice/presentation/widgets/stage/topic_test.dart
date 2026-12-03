@@ -24,9 +24,6 @@ void main() {
       tester.getTopLeft(find.byType(EditableText)).dx,
       greaterThanOrEqualTo(16),
     );
-    expect(
-      tester.getTopLeft(find.text('Save topic')).dx,
-      greaterThanOrEqualTo(16),
-    );
+    expect(tester.getTopLeft(find.text('Save')).dx, greaterThanOrEqualTo(16));
   });
 }

@@ -20,22 +20,19 @@ Future<void> confirmVoiceStageEnd(
   final bool disconnectAll = ref
       .read(stagePermissionsProvider(channelId))
       .canEndForEveryone;
+  final String body = disconnectAll
+      ? l10n.stageEndConfirmBody
+      : l10n.stageEndConfirmStayBody;
 
   void end() {
-    unawaited(() async {
-      try {
-        await commands.endStage(channelId, disconnectAll: disconnectAll);
-      } on Object catch (error) {
-        await showStageActionFailedDialog(error);
-      }
-    }());
+    unawaited(commands.endStage(channelId, disconnectAll: disconnectAll));
   }
 
   if (usesDesktopPointerUi(context) && !isMobileLayout(context)) {
     await FluxerConfirmModal.show(
       context,
       title: l10n.stageEndConfirmTitle,
-      description: l10n.stageEndConfirmBody,
+      description: body,
       confirmLabel: l10n.stageEnd,
       isDanger: true,
       onConfirm: end,
@@ -45,7 +42,7 @@ Future<void> confirmVoiceStageEnd(
   await FluxerConfirmSheet.show(
     context,
     title: l10n.stageEndConfirmTitle,
-    description: l10n.stageEndConfirmBody,
+    description: body,
     confirmLabel: l10n.stageEnd,
     isDanger: true,
     onConfirm: end,
