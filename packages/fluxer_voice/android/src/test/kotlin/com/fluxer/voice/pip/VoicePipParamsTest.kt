@@ -68,4 +68,25 @@ class VoicePipParamsTest {
         )!!
         assertNull(spec.sourceRect)
     }
+
+    @Test
+    fun sourceRectIsCroppedToClampedAspect() {
+        val spec = VoicePipParams.spec(
+            config(
+                width = 4000,
+                height = 1000,
+                rect = NativePipRect(left = 0.0, top = 100.0, width = 400.0, height = 100.0),
+            ),
+            density = 1f,
+        )!!
+        assertEquals(Rect(81, 100, 319, 200), spec.sourceRect)
+    }
+
+    @Test
+    fun sourceRectMatchingAspectIsKept() {
+        assertEquals(
+            Rect(10, 20, 330, 200),
+            VoicePipParams.fitToAspect(Rect(10, 20, 330, 200), 16, 9),
+        )
+    }
 }

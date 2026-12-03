@@ -36,7 +36,31 @@ internal object VoicePipParams {
             val right = ((it.left + it.width) * density).roundToInt()
             val bottom = ((it.top + it.height) * density).roundToInt()
             if (right > left && bottom > top) Rect(left, top, right, bottom) else null
-        }
+        }?.let { fitToAspect(it, aspectWidth, aspectHeight) }
         return VoicePipSpec(aspectWidth, aspectHeight, rect)
+    }
+
+    fun fitToAspect(rect: Rect, aspectWidth: Int, aspectHeight: Int): Rect? {
+        val width = rect.width()
+        val height = rect.height()
+        if (width <= 0 || height <= 0 || aspectWidth <= 0 || aspectHeight <= 0) {
+            return null
+        }
+        val target = aspectWidth.toDouble() / aspectHeight.toDouble()
+        val fittedWidth: Int
+        val fittedHeight: Int
+        if (width.toDouble() / height.toDouble() > target) {
+            fittedWidth = (height * target).roundToInt().coerceAtMost(width)
+            fittedHeight = height
+        } else {
+            fittedWidth = width
+            fittedHeight = (width / target).roundToInt().coerceAtMost(height)
+        }
+        if (fittedWidth <= 0 || fittedHeight <= 0) {
+            return null
+        }
+        val left = rect.left + (width - fittedWidth) / 2
+        val top = rect.top + (height - fittedHeight) / 2
+        return Rect(left, top, left + fittedWidth, top + fittedHeight)
     }
 }
