@@ -66,6 +66,7 @@ import 'package:fluxer_app/features/threads/providers/thread_member_list_provide
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -356,6 +357,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
       ref.read(voiceSessionProvider.notifier).handleGatewayResumed();
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleResumed();
     }),
     onTypingStart: (channelId, userId) => ifMounted(() {
       ref
@@ -433,6 +437,8 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
           .handleGuildCreate(guild.guild.id);
+      final StageWatches watches = ref.read(stageWatchesProvider.notifier);
+      scheduleMicrotask(() => watches.resendGuild(guild.guild.id));
     }),
     onStageGuildUpdate: (guild) => ifMounted(() {
       ref

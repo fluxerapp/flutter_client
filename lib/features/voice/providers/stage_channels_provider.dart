@@ -339,7 +339,7 @@ StagePermissions stagePermissions(Ref ref, String channelId) {
 }
 
 @riverpod
-StageRole stageSelfRole(Ref ref, String guildId, String channelId) {
+StageRole? stageSelfRole(Ref ref, String guildId, String channelId) {
   final String? connectionId = ref.watch(
     voiceSessionProvider.select(
       (VoiceSessionState s) => s.guildId == guildId && s.channelId == channelId
@@ -347,11 +347,13 @@ StageRole stageSelfRole(Ref ref, String guildId, String channelId) {
           : null,
     ),
   );
-  return resolveStageRole(
-    connectionId == null
-        ? null
-        : ref.watch(voiceStateForConnectionProvider(connectionId)),
+  if (connectionId == null) {
+    return null;
+  }
+  final VoiceState? self = ref.watch(
+    voiceStateForConnectionProvider(connectionId),
   );
+  return self?.channelId == channelId ? resolveStageRole(self) : null;
 }
 
 @riverpod
@@ -377,10 +379,11 @@ StageListenerAction? stageSessionListenerAction(Ref ref) {
   if (stage == null) {
     return null;
   }
-  final StageRole role = ref.watch(
+  final StageRole? role = ref.watch(
     stageSelfRoleProvider(stage.guildId, stage.channelId),
   );
   return switch (role) {
+    null => null,
     StageRole.speaker => null,
     StageRole.invited => StageListenerAction.declineInvite,
     StageRole.requesting => StageListenerAction.lowerHand,
@@ -401,8 +404,11 @@ bool stageSessionCanSpeakOnStage(Ref ref) {
   if (stage == null) {
     return false;
   }
-  return ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)) !=
-          StageRole.speaker &&
+  final StageRole? role = ref.watch(
+    stageSelfRoleProvider(stage.guildId, stage.channelId),
+  );
+  return role != null &&
+      role != StageRole.speaker &&
       ref.watch(stagePermissionsProvider(stage.channelId)).canManageSpeakers;
 }
 

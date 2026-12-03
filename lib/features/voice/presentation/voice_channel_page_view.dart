@@ -26,9 +26,10 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/sur
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_chat_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_join_empty_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
-import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_chat_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
@@ -61,7 +62,6 @@ const double _kDesktopChatPanelWidth = 360;
 const Key kDesktopVoiceChatToggleKey = Key('desktop-voice-chat-toggle');
 
 class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
-  bool _isChatPanelOpen = false;
   bool _jumpSheetOpen = false;
   String? _openedUnconsumedJumpTarget;
   String? _chatJumpTarget;
@@ -89,7 +89,6 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     if (oldWidget.channelId != widget.channelId) {
       _openedUnconsumedJumpTarget = null;
       _chatJumpTarget = null;
-      _isChatPanelOpen = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _switchOverviewChannelIfNeeded();
       });
@@ -119,19 +118,20 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     );
   }
 
+  bool get _isChatPanelOpen =>
+      ref.watch(voiceChatPanelOpenProvider(widget.channelId));
+
   void _toggleDesktopChat() {
-    setState(() {
-      if (_isChatPanelOpen) {
-        _closeDesktopChat();
-      } else {
-        _isChatPanelOpen = true;
-      }
-    });
+    if (ref.read(voiceChatPanelOpenProvider(widget.channelId))) {
+      _closeDesktopChat();
+      return;
+    }
+    ref.read(voiceChatPanelProvider.notifier).open(widget.channelId);
   }
 
   void _closeDesktopChat() {
-    _isChatPanelOpen = false;
     _chatJumpTarget = null;
+    ref.read(voiceChatPanelProvider.notifier).close(widget.channelId);
   }
 
   void _openChatForJumpIfNeeded({
@@ -172,17 +172,12 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
         return;
       }
       if (isStage) {
-        if (ref.read(stageOpenPanelProvider(widget.channelId)) !=
-            StagePanelKind.chat) {
-          ref
-              .read(stagePanelsProvider.notifier)
-              .toggle(widget.channelId, StagePanelKind.chat);
-        }
+        ref
+            .read(stagePanelsProvider.notifier)
+            .open(widget.channelId, StagePanelKind.chat);
         return;
       }
-      if (!_isChatPanelOpen) {
-        setState(() => _isChatPanelOpen = true);
-      }
+      ref.read(voiceChatPanelProvider.notifier).open(widget.channelId);
     });
   }
 
@@ -294,7 +289,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
             channelId: widget.channelId,
             channelName: channelName,
             targetMessageId: jumpTarget ?? _chatJumpTarget,
-            onClose: () => setState(_closeDesktopChat),
+            onClose: _closeDesktopChat,
           ),
       ],
     );

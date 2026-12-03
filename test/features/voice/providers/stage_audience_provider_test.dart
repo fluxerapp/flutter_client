@@ -97,4 +97,14 @@ void main() {
       ..setJoinedStage(null, null);
     expect(list(container), isNull);
   });
+
+  test('reset forgets the joined stage and its list', () {
+    final ProviderContainer container = makeContainer();
+    notifier(container)
+      ..setJoinedStage('g1', 'c1')
+      ..apply(sync(<GatewayStageAudienceRow>[row('a')], count: 1))
+      ..reset();
+    expect(list(container), isNull);
+    expect(notifier(container).joinedStage, isNull);
+  });
 }

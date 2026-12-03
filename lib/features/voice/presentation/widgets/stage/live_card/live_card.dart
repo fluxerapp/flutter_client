@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/features/voice/providers/stage_live_card_dismissals_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_card_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
@@ -52,6 +53,7 @@ class VoiceStageLiveCard extends ConsumerWidget {
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String channelId = candidate.instance.channelId;
+    ref.watch(stageWatchSubscriptionProvider(guildId, channelId));
     final Channel? channel = ref.watch(channelByIdProvider(channelId)).value;
     if (channel == null) {
       return const SizedBox.shrink();

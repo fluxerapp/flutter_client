@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/voice/domain/stage_channels_state.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 void main() {
@@ -73,4 +77,57 @@ void main() {
     expect(state.instances, isEmpty);
     expect(state.counts, isEmpty);
   });
+
+  group('stageSelfRole', () {
+    ProviderContainer inStage() {
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          voiceSessionProvider.overrideWith(_InStageVoiceSession.new),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    void setSelf(ProviderContainer container, String? channelId) {
+      container
+          .read(voiceStatesMapProvider(readAccountUserId(container)).notifier)
+          .update(
+            VoiceState(
+              userId: 'me',
+              guildId: 'g1',
+              channelId: channelId,
+              connectionId: 'conn',
+            ),
+          );
+    }
+
+    test('is unknown until the own voice state reaches the stage', () {
+      final ProviderContainer container = inStage();
+      expect(container.read(stageSelfRoleProvider('g1', 'c1')), isNull);
+      setSelf(container, 'c2');
+      expect(container.read(stageSelfRoleProvider('g1', 'c1')), isNull);
+      setSelf(container, 'c1');
+      expect(
+        container.read(stageSelfRoleProvider('g1', 'c1')),
+        StageRole.speaker,
+      );
+    });
+
+    test('is unknown once the own voice state leaves', () {
+      final ProviderContainer container = inStage();
+      setSelf(container, 'c1');
+      setSelf(container, null);
+      expect(container.read(stageSelfRoleProvider('g1', 'c1')), isNull);
+    });
+  });
+}
+
+class _InStageVoiceSession extends VoiceSession {
+  @override
+  VoiceSessionState build() => const VoiceSessionState(
+    guildId: 'g1',
+    channelId: 'c1',
+    activeConnectionId: 'conn',
+  );
 }

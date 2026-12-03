@@ -25,6 +25,13 @@ class StagePanels extends _$StagePanels {
     );
   }
 
+  void open(String channelId, StagePanelKind kind) {
+    state = StagePanelState(
+      open: (channelId: channelId, kind: kind),
+      collapsed: state.collapsed,
+    );
+  }
+
   void close(String channelId) {
     if (state.open?.channelId != channelId) {
       return;

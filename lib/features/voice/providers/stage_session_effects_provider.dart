@@ -35,11 +35,12 @@ StageSessionRole? stageSessionRole(Ref ref) {
   if (stage == null) {
     return null;
   }
-  return (
-    guildId: stage.guildId,
-    channelId: stage.channelId,
-    role: ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)),
+  final StageRole? role = ref.watch(
+    stageSelfRoleProvider(stage.guildId, stage.channelId),
   );
+  return role == null
+      ? null
+      : (guildId: stage.guildId, channelId: stage.channelId, role: role);
 }
 
 @riverpod
@@ -71,15 +72,14 @@ class StageSessionEffects extends _$StageSessionEffects {
   ({StageRole role, DateTime at})? _expectedSelfRole;
   String? _requestsChannelId;
   Set<String>? _requestingUserIds;
+  StageAudience? _audience;
 
   @override
   void build() {
     ref
       ..listen<StageSessionChannel?>(
         stageSessionChannelProvider,
-        (_, StageSessionChannel? next) => ref
-            .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
-            .setJoinedStage(next?.guildId, next?.channelId),
+        (_, StageSessionChannel? next) => _onStageChanged(next),
         fireImmediately: true,
       )
       ..listen<StageSessionRole?>(stageSessionRoleProvider, _onRoleChanged)
@@ -88,6 +88,18 @@ class StageSessionEffects extends _$StageSessionEffects {
         (_, StageSessionRequests? next) => _onRequestsChanged(next),
         fireImmediately: true,
       );
+  }
+
+  void _onStageChanged(StageSessionChannel? next) {
+    final StageAudience audience = ref.read(
+      stageAudienceProvider(readAccountUserId(ref)).notifier,
+    );
+    final StageAudience? previous = _audience;
+    if (previous != null && previous != audience) {
+      previous.reset();
+    }
+    _audience = audience;
+    audience.setJoinedStage(next?.guildId, next?.channelId);
   }
 
   void expectSelfRole(StageRole role) {
@@ -116,6 +128,9 @@ class StageSessionEffects extends _$StageSessionEffects {
     if (next?.role != StageRole.invited ||
         previous?.channelId != next?.channelId) {
       ref.read(stageInviteDismissalProvider.notifier).clear();
+    }
+    if (next != null && previous?.channelId != next.channelId) {
+      _audience?.resubscribe(next.channelId);
     }
     if (previous == null ||
         next == null ||
@@ -213,6 +228,11 @@ class StageSessionEffects extends _$StageSessionEffects {
       return;
     }
     if (!next.loaded) {
+      if (_requestsChannelId != next.channelId) {
+        _requestsChannelId = null;
+        _requestingUserIds = null;
+        lines.retire(next.channelId, const <String>{});
+      }
       return;
     }
     final Set<String> now = <String>{

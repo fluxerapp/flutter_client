@@ -1,13 +1,10 @@
-import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
-import 'package:fluxer_app/features/voice/domain/stage_channels_state.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/role.dart';
@@ -62,6 +59,27 @@ class StageAudience extends _$StageAudience {
     _sendSubscription();
   }
 
+  void reset() {
+    if (!ref.mounted) {
+      return;
+    }
+    _joined = null;
+    _sent = null;
+    _ranges = _kDefaultAudienceRanges;
+    state = null;
+  }
+
+  void resubscribe(String channelId) {
+    final StageAudienceList? list = state;
+    if (!ref.mounted ||
+        _joined?.channelId != channelId ||
+        (list != null && list.loaded && list.fresh)) {
+      return;
+    }
+    _sent = null;
+    _sendSubscription();
+  }
+
   void setAudienceRanges(String channelId, StageAudienceRanges ranges) {
     if (!ref.mounted ||
         _joined?.channelId != channelId ||
@@ -80,6 +98,12 @@ class StageAudience extends _$StageAudience {
     _sent = null;
     _markStale();
     _sendSubscription();
+  }
+
+  void handleResumed() {
+    if (ref.mounted) {
+      _sendSubscription();
+    }
   }
 
   void handleGuildCreate(String guildId) {
@@ -225,55 +249,3 @@ StageAudienceList? stageAudienceList(Ref ref, String channelId) => ref.watch(
     (StageAudienceList? list) => list?.channelId == channelId ? list : null,
   ),
 );
-
-@riverpod
-void stageWatchSubscription(Ref ref, String guildId, String channelId) {
-  GatewayConnection? watchedConnection;
-
-  void send(GatewayConnection connection, List<String> channelIds) {
-    connection.sendLazyRequest(
-      subscriptions: <String, LazyRequestSubscription>{
-        guildId: LazyRequestSubscription(stageWatch: channelIds),
-      },
-    );
-  }
-
-  void sync() {
-    if (!ref.mounted) {
-      return;
-    }
-    final GatewayConnection connection = ref.read(gatewayConnectionProvider);
-    if (connection.state != GatewayState.connected ||
-        !ref.read(stageChannelsProvider(readAccountUserId(ref))).supported) {
-      watchedConnection = null;
-      return;
-    }
-    send(connection, <String>[channelId]);
-    watchedConnection = connection;
-  }
-
-  ref
-    ..listen<bool>(
-      gatewayConnectionProvider.select(
-        (GatewayConnection c) => c.state == GatewayState.connected,
-      ),
-      (_, _) => scheduleMicrotask(sync),
-    )
-    ..listen<bool>(
-      stageChannelsProvider(
-        readAccountUserId(ref),
-      ).select((StageChannelsState s) => s.supported),
-      (_, _) => scheduleMicrotask(sync),
-    )
-    ..listen<int>(
-      gatewayFullRecoveryProvider,
-      (_, _) => scheduleMicrotask(sync),
-    )
-    ..onDispose(() {
-      final GatewayConnection? connection = watchedConnection;
-      if (connection != null && connection.state == GatewayState.connected) {
-        send(connection, const <String>[]);
-      }
-    });
-  scheduleMicrotask(sync);
-}
