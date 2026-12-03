@@ -26,7 +26,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 const double _kLobbyActionSize = 56;
-const double _kLobbyActionGap = 20;
+const double _kLobbyActionGap = 12;
 
 sealed class VoiceChannelJoinSheetResult {
   const VoiceChannelJoinSheetResult();
@@ -180,79 +180,88 @@ class _VoiceChannelJoinSheetContent extends ConsumerWidget {
         SizedBox(height: context.layout.s4),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              _LobbyActionTile(
-                isActive: isMuted,
-                activeIsDanger: true,
-                primaryWhenNotActive: true,
-                label: isMuted
-                    ? l10n.voiceControlUnmute
-                    : l10n.voiceControlMute,
-                icon: isMuted
-                    ? PhosphorIconsFill.microphoneSlash
-                    : PhosphorIconsFill.microphone,
-                onPressed: () {
-                  unawaited(
-                    inVoice
-                        ? ref
-                              .read(voiceSessionProvider.notifier)
-                              .toggleSelfMute()
-                        : ref
-                              .read(localVoiceStateProvider.notifier)
-                              .toggleSelfMute(),
-                  );
-                },
-              ),
-              const SizedBox(width: _kLobbyActionGap),
-              _LobbyActionTile(
-                isActive: isDeafened,
-                activeIsDanger: true,
-                primaryWhenNotActive: false,
-                label: isDeafened
-                    ? l10n.voiceControlUndeafen
-                    : l10n.voiceControlDeafen,
-                icon: isDeafened
-                    ? PhosphorIconsFill.speakerSlash
-                    : PhosphorIconsFill.speakerHigh,
-                onPressed: () {
-                  unawaited(
-                    inVoice
-                        ? ref
-                              .read(voiceSessionProvider.notifier)
-                              .toggleSelfDeafen()
-                        : ref
-                              .read(localVoiceStateProvider.notifier)
-                              .toggleSelfDeaf(),
-                  );
-                },
-              ),
-              if (showChatButton) ...<Widget>[
-                const SizedBox(width: _kLobbyActionGap),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    _LobbyActionTile(
-                      isActive: false,
-                      activeIsDanger: false,
-                      primaryWhenNotActive: true,
-                      label: l10n.voiceControlChat,
-                      icon: PhosphorIconsFill.chatTeardrop,
-                      semanticsLabel: chatSemanticsLabel,
-                      onPressed: () {
-                        if (context.mounted) {
-                          Navigator.of(
-                            context,
-                          ).pop(const VoiceChannelJoinOpenChat());
-                        }
-                      },
-                    ),
-                    VoiceChatUnreadBadge(channelId: channelId),
-                  ],
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(
+                  child: _LobbyActionTile(
+                    isActive: isMuted,
+                    activeIsDanger: true,
+                    primaryWhenNotActive: true,
+                    label: isMuted
+                        ? l10n.voiceControlUnmute
+                        : l10n.voiceControlMute,
+                    icon: isMuted
+                        ? PhosphorIconsFill.microphoneSlash
+                        : PhosphorIconsFill.microphone,
+                    onPressed: () {
+                      unawaited(
+                        inVoice
+                            ? ref
+                                  .read(voiceSessionProvider.notifier)
+                                  .toggleSelfMute()
+                            : ref
+                                  .read(localVoiceStateProvider.notifier)
+                                  .toggleSelfMute(),
+                      );
+                    },
+                  ),
                 ),
+                const SizedBox(width: _kLobbyActionGap),
+                Expanded(
+                  child: _LobbyActionTile(
+                    isActive: isDeafened,
+                    activeIsDanger: true,
+                    primaryWhenNotActive: false,
+                    label: isDeafened
+                        ? l10n.voiceControlUndeafen
+                        : l10n.voiceControlDeafen,
+                    icon: isDeafened
+                        ? PhosphorIconsFill.speakerSlash
+                        : PhosphorIconsFill.speakerHigh,
+                    onPressed: () {
+                      unawaited(
+                        inVoice
+                            ? ref
+                                  .read(voiceSessionProvider.notifier)
+                                  .toggleSelfDeafen()
+                            : ref
+                                  .read(localVoiceStateProvider.notifier)
+                                  .toggleSelfDeaf(),
+                      );
+                    },
+                  ),
+                ),
+                if (showChatButton) ...<Widget>[
+                  const SizedBox(width: _kLobbyActionGap),
+                  Expanded(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        _LobbyActionTile(
+                          isActive: false,
+                          activeIsDanger: false,
+                          primaryWhenNotActive: true,
+                          label: l10n.voiceControlChat,
+                          icon: PhosphorIconsFill.chatTeardrop,
+                          semanticsLabel: chatSemanticsLabel,
+                          onPressed: () {
+                            if (context.mounted) {
+                              Navigator.of(
+                                context,
+                              ).pop(const VoiceChannelJoinOpenChat());
+                            }
+                          },
+                        ),
+                        VoiceChatUnreadBadge(channelId: channelId),
+                      ],
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ],
@@ -333,9 +342,8 @@ class _LobbyActionTile extends StatelessWidget {
           color: colors.buttonSecondaryFill,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 15),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Material(
                   color: baseColor,
@@ -356,6 +364,8 @@ class _LobbyActionTile extends StatelessWidget {
                 Text(
                   label,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: context.textStyles.bodySmall.copyWith(
                     color: colors.textSecondary,
                   ),
