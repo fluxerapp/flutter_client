@@ -76,7 +76,7 @@ class VoiceParticipantCard extends ConsumerWidget {
       },
       child: _buildTile(context, ref, data),
     );
-    if (!featured || call.embedded) {
+    if (!featured) {
       return card;
     }
     return VoicePipFeaturedSlot(phase: call.pipPhase, child: card);
