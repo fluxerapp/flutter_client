@@ -8,12 +8,17 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
+import 'package:fluxer_app/features/members/data/member_list_update_batcher.dart';
+import 'package:fluxer_app/features/members/data/ordered_list_player.dart';
 import 'package:fluxer_app/features/members/domain/member_list_group_names.dart';
 import 'package:fluxer_app/features/members/domain/member_list_layout.dart';
 import 'package:fluxer_app/features/members/domain/member_list_range_utils.dart';
 import 'package:fluxer_app/features/members/domain/member_list_viewport_state.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/member_list_member_row.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/member_list_shared_widgets.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/motion/row_layout.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/motion/row_tracker.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/motion/sliding_row.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_list_access_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_list_desired_ranges_provider.dart';
@@ -44,7 +49,13 @@ class ChannelMembers extends ConsumerStatefulWidget {
 
 class _ChannelMembersState extends ConsumerState<ChannelMembers> {
   final ScrollController _scrollController = ScrollController();
+  final MemberListRowTracker _rowTracker = MemberListRowTracker();
   MemberListDesiredRanges? _memberListDesiredRanges;
+  late final MemberListOrderedView _orderedView;
+  late MemberListRowExtents _extents;
+  late double _topPadding;
+  bool _animates = true;
+  bool _anchoring = false;
 
   @override
   void initState() {
@@ -52,6 +63,9 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
     _memberListDesiredRanges = ref.read(
       memberListDesiredRangesProvider(readAccountUserId(ref)).notifier,
     );
+    _orderedView = ref
+        .read(memberListUpdateBatcherProvider(readAccountUserId(ref)))
+        .attachView(guildId: widget.guildId, channelId: widget.channelId);
     _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -68,10 +82,23 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _extents = (
+      row: memberListRowHeightOf(context),
+      header: memberListSidebarGroupHeaderHeightOf(context),
+    );
+    _topPadding = usesDesktopPointerUi(context) ? 4 : 10;
+    _animates = context.motion.normal > Duration.zero;
+    _orderedView.animates = _animates;
+  }
+
+  @override
   void dispose() {
     _scrollController
       ..removeListener(_handleScroll)
       ..dispose();
+    _orderedView.detach();
     final MemberListDesiredRanges? desiredRanges = _memberListDesiredRanges;
     final String guildId = widget.guildId;
     final String channelId = widget.channelId;
@@ -84,7 +111,32 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
   }
 
   void _handleScroll() {
+    if (!_anchoring) {
+      _orderedView.noteScroll();
+    }
     _updateDesiredRanges();
+  }
+
+  void _handleListChanged(MemberListViewportListState? list) {
+    if (list == null || !list.hasReceivedInitialPayload) {
+      return;
+    }
+    final bool hasClients = _scrollController.hasClients;
+    final double shift = _rowTracker.update(
+      list: list,
+      extents: _extents,
+      scrollOffset: hasClients
+          ? _scrollController.position.pixels - _topPadding
+          : 0,
+      animates: _animates,
+    );
+    if (shift == 0 || !hasClients) {
+      return;
+    }
+    final ScrollPosition position = _scrollController.position;
+    _anchoring = true;
+    position.jumpTo(position.pixels + shift);
+    _anchoring = false;
   }
 
   void _updateDesiredRanges() {
@@ -120,9 +172,10 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
     final List<MemberListRange> ranges = buildMemberListRangeWindow(
       scrollTop: _scrollController.position.pixels,
       clientHeight: _scrollController.position.viewportDimension,
-      rowHeight: memberListRowHeightOf(context),
+      rowHeight: _extents.row,
       totalRows: totalRows > 0 ? totalRows : null,
       layouts: layouts.isNotEmpty ? layouts : null,
+      groupHeaderHeight: _extents.header,
     );
     ref
         .read(memberListDesiredRangesProvider(readAccountUserId(ref)).notifier)
@@ -158,11 +211,15 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
       (_, _) {},
     );
     final String channelKey = memberListChannelKey(guildId, channelId);
-    final MemberListViewportListState? listState = ref.watch(
-      memberListViewportProvider(
-        readAccountUserId(ref),
-      ).select((MemberListViewportState state) => state.listFor(channelKey)),
+    final MemberListRowExtents extents = _extents;
+    final listProvider = memberListViewportProvider(
+      readAccountUserId(ref),
+    ).select((MemberListViewportState state) => state.listFor(channelKey));
+    ref.listen<MemberListViewportListState?>(
+      listProvider,
+      (_, MemberListViewportListState? next) => _handleListChanged(next),
     );
+    final MemberListViewportListState? listState = ref.watch(listProvider);
     final Map<String, db.Role> rolesById =
         ref.watch(guildRolesByIdProvider(guildId)).value ?? <String, db.Role>{};
     final guild = ref.watch(guildByIdProvider(guildId)).asData?.value;
@@ -172,7 +229,7 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
         child: ListView.builder(
           controller: _scrollController,
           padding: EdgeInsets.only(
-            top: usesDesktopPointerUi(context) ? 4 : 10,
+            top: _topPadding,
             left: context.layout.s2,
             right: context.layout.s2,
             bottom: context.layout.s4,
@@ -190,6 +247,14 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
     final int totalRows = listState.totalRows > 0
         ? listState.totalRows
         : getTotalRowsFromLayout(layouts);
+    _rowTracker.update(
+      list: listState,
+      extents: extents,
+      scrollOffset: 0,
+      animates: _animates,
+    );
+    final MemberListRowLayout rowLayout = _rowTracker.layout;
+    final int motionSeq = _rowTracker.seq;
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateDesiredRanges());
     return _ChannelMembersPanel(
       child: FluxerRovingFocusList(
@@ -197,12 +262,16 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
         child: ListView.builder(
           controller: _scrollController,
           padding: EdgeInsets.only(
-            top: usesDesktopPointerUi(context) ? 4 : 10,
+            top: _topPadding,
             left: context.layout.s2,
             right: context.layout.s2,
             bottom: context.layout.s4,
           ),
           itemCount: totalRows,
+          itemExtentBuilder: (int index, _) =>
+              rowLayout.isHeader(index) ? extents.header : extents.row,
+          findChildIndexCallback: (Key key) =>
+              key is ValueKey<String> ? rowLayout.indexByKey[key.value] : null,
           itemBuilder: (BuildContext context, int rowIndex) {
             final MemberListGroupHeaderData? header =
                 resolveMemberListGroupHeader(
@@ -212,11 +281,26 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
                   rolesById: rolesById,
                 );
             if (header != null) {
-              return MemberListSidebarGroupHeader(
+              final String? groupId = getGroupLayoutForRow(
+                layouts,
+                rowIndex,
+              )?.id;
+              final Widget headerRow = MemberListSidebarGroupHeader(
                 groupName: header.name,
                 count: header.count,
                 iconRole: header.iconRole,
                 roleId: header.roleId,
+              );
+              if (groupId == null) {
+                return headerRow;
+              }
+              final String rowKey = memberListGroupRowKey(groupId);
+              return MemberListSlidingRow(
+                key: ValueKey<String>(rowKey),
+                motionSeq: motionSeq,
+                slideFrom: _rowTracker.slideFor(rowKey),
+                entering: _rowTracker.isEntering(rowKey),
+                child: headerRow,
               );
             }
             final MemberListViewportRow? row = listState.rows[rowIndex];
@@ -233,17 +317,24 @@ class _ChannelMembersState extends ConsumerState<ChannelMembers> {
               rowIndex,
             );
             final bool dimmed = layout?.id == 'offline';
-            return FluxerRovingFocusItem(
-              child: MemberListSidebarMemberRow(
-                guildId: guildId,
-                channelId: channelId,
-                listMember: listMember,
-                userId: userId,
-                rolesById: rolesById,
-                dimmed: dimmed,
-                isOwner: shouldShowOwnerCrown(
-                  isOwner: guildOwnerId != null && userId == guildOwnerId,
-                  features: guild?.features ?? const <String>[],
+            final String rowKey = memberListMemberRowKey(userId);
+            return MemberListSlidingRow(
+              key: ValueKey<String>(rowKey),
+              motionSeq: motionSeq,
+              slideFrom: _rowTracker.slideFor(rowKey),
+              entering: _rowTracker.isEntering(rowKey),
+              child: FluxerRovingFocusItem(
+                child: MemberListSidebarMemberRow(
+                  guildId: guildId,
+                  channelId: channelId,
+                  listMember: listMember,
+                  userId: userId,
+                  rolesById: rolesById,
+                  dimmed: dimmed,
+                  isOwner: shouldShowOwnerCrown(
+                    isOwner: guildOwnerId != null && userId == guildOwnerId,
+                    features: guild?.features ?? const <String>[],
+                  ),
                 ),
               ),
             );

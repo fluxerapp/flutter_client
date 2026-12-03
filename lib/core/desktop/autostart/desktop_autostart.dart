@@ -1,18 +1,53 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:fluxer_app/core/build/app_build_config.dart';
+import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_registry.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:path/path.dart' as p;
 
 const String kDesktopAutostartLaunchArg = '--autostart';
-const String _kLinuxApplicationId = 'com.fluxer.oxygen';
 const String _kWindowsRunKey = r'Software\Microsoft\Windows\CurrentVersion\Run';
 const MethodChannel _macPlatformChannel = MethodChannel(
   'fluxer_app/desktop_platform',
 );
+
+@visibleForTesting
+String? linuxAutostartEntryPath({
+  required Map<String, String> environment,
+  required String applicationId,
+}) {
+  final String? configHome = linuxXdgDirectory(environment, 'XDG_CONFIG_HOME', [
+    '.config',
+  ]);
+  return configHome == null
+      ? null
+      : p.join(configHome, 'autostart', '$applicationId.desktop');
+}
+
+@visibleForTesting
+String linuxAutostartEntry({
+  required String executable,
+  required String applicationId,
+  required String name,
+}) => <String>[
+  '[Desktop Entry]',
+  'Type=Application',
+  'Name=$name',
+  'Exec=${desktopEntryExecArgument(executable)} $kDesktopAutostartLaunchArg',
+  'TryExec=${desktopEntryString(executable)}',
+  'Terminal=false',
+  'Categories=Network;InstantMessaging;',
+  'StartupWMClass=$applicationId',
+  'X-GNOME-Autostart-enabled=true',
+  'StartupNotify=false',
+  '',
+].join('\n');
 
 final class DesktopAutostart {
   const DesktopAutostart._();
@@ -41,7 +76,8 @@ final class DesktopAutostart {
 
   static bool get isSupported {
     if (Platform.isLinux) {
-      return !Platform.environment.containsKey('FLATPAK_ID');
+      return !linuxDesktopIsSandboxed(Platform.environment) &&
+          _linuxEntryPath() != null;
     }
     return Platform.isMacOS || Platform.isWindows;
   }
@@ -62,7 +98,8 @@ final class DesktopAutostart {
             false;
       }
       if (Platform.isLinux) {
-        return File(_linuxEntryPath()).existsSync();
+        final String? path = _linuxEntryPath();
+        return path != null && File(path).existsSync();
       }
     } on Object catch (error, stackTrace) {
       talker.warning('[Autostart] Status check failed', error, stackTrace);
@@ -100,51 +137,36 @@ final class DesktopAutostart {
     }
   }
 
-  static String _linuxAutostartDir() {
-    final String? xdgConfigHome = Platform.environment['XDG_CONFIG_HOME'];
-    final String base = xdgConfigHome != null && xdgConfigHome.isNotEmpty
-        ? xdgConfigHome
-        : p.join(Platform.environment['HOME'] ?? '', '.config');
-    return p.join(base, 'autostart');
-  }
-
-  static String _linuxEntryPath() =>
-      p.join(_linuxAutostartDir(), '$_kLinuxApplicationId.desktop');
-
-  static String _quoteExec(String value) {
-    final String escaped = value
-        .replaceAll(r'\', r'\\')
-        .replaceAll('"', r'\"')
-        .replaceAll(r'$', r'\$')
-        .replaceAll('`', r'\`');
-    return '"$escaped"';
-  }
+  static String? _linuxEntryPath() => linuxAutostartEntryPath(
+    environment: Platform.environment,
+    applicationId: linuxApplicationId(),
+  );
 
   static Future<void> _setLinux({required bool enabled}) async {
-    final File entry = File(_linuxEntryPath());
+    final String? path = _linuxEntryPath();
+    if (path == null) {
+      return;
+    }
+    final File entry = File(path);
     if (!enabled) {
       if (entry.existsSync()) {
         await entry.delete();
       }
       return;
     }
-    final String executable =
-        Platform.environment['APPIMAGE'] ?? Platform.resolvedExecutable;
-    await entry.parent.create(recursive: true);
-    await entry.writeAsString(
-      <String>[
-        '[Desktop Entry]',
-        'Type=Application',
-        'Name=${windowsAppDisplayName()}',
-        'Exec=${_quoteExec(executable)} $kDesktopAutostartLaunchArg',
-        'TryExec=$executable',
-        'Terminal=false',
-        'Categories=Network;InstantMessaging;',
-        'StartupWMClass=$_kLinuxApplicationId',
-        'X-GNOME-Autostart-enabled=true',
-        'StartupNotify=false',
-        '',
-      ].join('\n'),
+    final String executable = linuxLaunchExecutable(
+      environment: Platform.environment,
+      resolvedExecutable: Platform.resolvedExecutable,
+    );
+    await writeFileAtomically(
+      entry,
+      utf8.encode(
+        linuxAutostartEntry(
+          executable: executable,
+          applicationId: linuxApplicationId(),
+          name: AppBuildConfig.environment.desktopDisplayName,
+        ),
+      ),
     );
   }
 }

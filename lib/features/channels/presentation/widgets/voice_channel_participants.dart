@@ -42,13 +42,18 @@ class VoiceChannelParticipantsList extends ConsumerWidget {
     final bool desktop = usesDesktopPointerUi(context);
     return Padding(
       padding: desktop
-          ? const EdgeInsetsDirectional.only(start: 24, end: 8, top: 4)
-          : const EdgeInsetsDirectional.only(start: 24),
+          ? const EdgeInsetsDirectional.only(
+              start: 26,
+              end: 8,
+              top: 2,
+              bottom: 3,
+            )
+          : const EdgeInsetsDirectional.only(start: 26, top: 2, bottom: 3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (int i = 0; i < list.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(height: 2),
+            if (i > 0) const SizedBox(height: 1),
             _VoiceChannelParticipantTile(
               guildId: guildId,
               channelId: channelId,

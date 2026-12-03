@@ -348,6 +348,13 @@ mixin _ChannelMenuActions {
       );
       return;
     }
+    if (channel.type.isStage) {
+      ref
+          .read(stagePanelsProvider.notifier)
+          .open(channel.id, StagePanelKind.chat);
+    } else {
+      ref.read(voiceChatPanelProvider.notifier).open(channel.id);
+    }
     navigateToContent(context, RoutePaths.guildChannel(guildId, channel.id));
   }
 

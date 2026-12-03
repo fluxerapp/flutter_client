@@ -34,10 +34,12 @@ class VoiceTouchLayout extends ConsumerStatefulWidget {
     required this.call,
     required this.cardBuilder,
     required this.onBackgroundTap,
+    this.embedded = false,
     super.key,
   });
 
   final Size size;
+  final bool embedded;
   final List<VoiceGridTile> tiles;
   final VoiceCallLayoutState layout;
   final VoiceGridCallData call;
@@ -51,6 +53,8 @@ class VoiceTouchLayout extends ConsumerStatefulWidget {
 class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
   static const double _kCompactWidth = 520;
   static const double _kCompactHeight = 360;
+  static const int _kCompactShareCameraLimit = 3;
+  static const double _kScrollTolerance = 0.5;
 
   final VoiceGridTileKeys _tileKeys = VoiceGridTileKeys();
   final VoiceGridLayoutMemo<(int, Size, bool), VoiceGridPackedLayoutMetrics>
@@ -63,6 +67,9 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
   bool get _focusMode => widget.layout.mode == VoiceCallLayoutMode.focus;
 
   EdgeInsets _watchStageInsets() {
+    if (widget.embedded) {
+      return EdgeInsets.zero;
+    }
     final bool expanded = widget.call.screenShareExpanded;
     return voiceCallGridStageInsets(
       context,
@@ -134,8 +141,21 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
     if (fullscreen != null) {
       return _buildFocus(stage, fullscreen, compact: compact);
     }
+    if (widget.embedded) {
+      return _buildEmbedded(stage, pinned);
+    }
     if (compact && !_focusMode && pinned == null) {
-      return _buildCompactGrid(stage);
+      final VoiceGridCompactLayout? layout = _compactLayout(stage);
+      if (layout != null) {
+        return VoiceTouchCompactGrid(
+          size: stage,
+          layout: layout,
+          tiles: _compactOrder(),
+          tileKeys: _tileKeys,
+          cardBuilder: widget.cardBuilder,
+        );
+      }
+      return _buildFocus(stage, _autoMain(), compact: compact);
     }
     final VoiceGridPackedLayoutMetrics packed = _packedMemo.resolve(
       (tiles.length, stage, compact),
@@ -182,46 +202,76 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
         if (tiles.isEmpty) {
           return const SizedBox.expand();
         }
-        return _buildFocus(
-          stage,
-          pinned ??
-              autoMainVoiceGridTile(
-                tiles,
-                watchedTileIds: widget.call.watchedTileIds,
-                currentUserId: widget.call.currentUserId,
-              ),
-          compact: compact,
-        );
+        return _buildFocus(stage, pinned ?? _autoMain(), compact: compact);
     }
   }
 
-  Widget _buildCompactGrid(Size stage) {
-    final List<VoiceGridTile> cameras = <VoiceGridTile>[];
-    final List<VoiceGridTile> shares = <VoiceGridTile>[];
+  VoiceGridTile _autoMain() => autoMainVoiceGridTile(
+    widget.tiles,
+    watchedTileIds: widget.call.watchedTileIds,
+    currentUserId: widget.call.currentUserId,
+  );
+
+  Widget _buildEmbedded(Size stage, VoiceGridTile? pinned) {
+    final List<VoiceGridTile> tiles = widget.tiles;
+    if (tiles.isEmpty) {
+      return const SizedBox.expand();
+    }
+    final VoiceGridTile? only =
+        pinned ?? (tiles.length == 1 ? tiles.single : null);
+    if (only != null) {
+      return SizedBox.fromSize(
+        size: stage,
+        child: KeyedSubtree(
+          key: _tileKeys.of(only.tileId),
+          child: widget.cardBuilder(only, VoiceGridCardSlot(size: stage)),
+        ),
+      );
+    }
+    return _buildFocus(stage, _autoMain(), compact: true, embedded: true);
+  }
+
+  List<VoiceGridTile> _compactOrder() => <VoiceGridTile>[
+    for (final VoiceGridTile tile in widget.tiles)
+      if (!tile.isScreenShare) tile,
+    for (final VoiceGridTile tile in widget.tiles)
+      if (tile.isScreenShare) tile,
+  ];
+
+  VoiceGridCompactLayout? _compactLayout(Size stage) {
+    int shares = 0;
     for (final VoiceGridTile tile in widget.tiles) {
-      (tile.isScreenShare ? shares : cameras).add(tile);
+      if (tile.isScreenShare) {
+        shares++;
+      }
+    }
+    final int cameras = widget.tiles.length - shares;
+    if (shares > 0 && cameras > _kCompactShareCameraLimit) {
+      return null;
     }
     final VoiceGridCompactLayout layout = _compactMemo.resolve(
-      (cameras.length, shares.length, stage),
+      (cameras, shares, stage),
       () => resolveVoiceGridCompactLayout(
-        cameraCount: cameras.length,
-        screenShareCount: shares.length,
+        cameraCount: cameras,
+        screenShareCount: shares,
         containerWidth: stage.width,
         containerHeight: stage.height,
       ),
     );
-    return VoiceTouchCompactGrid(
-      size: stage,
-      layout: layout,
-      tiles: <VoiceGridTile>[...cameras, ...shares],
-      tileKeys: _tileKeys,
-      cardBuilder: widget.cardBuilder,
-    );
+    return layout.contentHeight > stage.height + _kScrollTolerance
+        ? null
+        : layout;
   }
 
-  Widget _buildFocus(Size stage, VoiceGridTile main, {required bool compact}) {
+  Widget _buildFocus(
+    Size stage,
+    VoiceGridTile main, {
+    required bool compact,
+    bool embedded = false,
+  }) {
     return VoiceTouchFocusView(
       size: stage,
+      embedded: embedded,
       main: main,
       secondary: widget.tiles.without(main.tileId),
       compact: compact,

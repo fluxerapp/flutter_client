@@ -12,6 +12,7 @@ enum ChannelType {
   announcementThread(10),
   publicThread(11),
   privateThread(12),
+  guildStageVoice(13),
   guildForum(15),
   guildMedia(16),
   guildLink(998),
@@ -42,6 +43,7 @@ const Set<ChannelType> guildTextBasedChannelTypes = <ChannelType>{
   ChannelType.guildText,
   ChannelType.guildVoice,
   ChannelType.guildAnnouncement,
+  ChannelType.guildStageVoice,
 };
 
 const Set<int> threadChannelTypeValues = <int>{10, 11, 12};
@@ -72,7 +74,8 @@ bool isThreadFeatureChannelType(int type) =>
 bool isGuildTextBasedChannel(int type) =>
     type == ChannelType.guildText.wireValue ||
     type == ChannelType.guildVoice.wireValue ||
-    type == ChannelType.guildAnnouncement.wireValue;
+    type == ChannelType.guildAnnouncement.wireValue ||
+    type == ChannelType.guildStageVoice.wireValue;
 
 bool tracksGuildChannelUnreadSnapshot(int type) =>
     isGuildTextBasedChannel(type) ||
@@ -84,6 +87,19 @@ bool isGuildTextBasedChannelType(ChannelType type) =>
 
 bool isGuildVoiceChannelType(int type) =>
     type == ChannelType.guildVoice.wireValue;
+
+bool isGuildStageChannelType(int type) =>
+    type == ChannelType.guildStageVoice.wireValue;
+
+bool isGuildVoiceLikeChannelType(int type) =>
+    isGuildVoiceChannelType(type) || isGuildStageChannelType(type);
+
+extension ChannelTypeVoiceLike on ChannelType {
+  bool get isVoiceLike =>
+      this == ChannelType.guildVoice || this == ChannelType.guildStageVoice;
+
+  bool get isStage => this == ChannelType.guildStageVoice;
+}
 
 bool isGuildCategoryChannelType(int type) =>
     type == ChannelType.guildCategory.wireValue;
@@ -552,6 +568,7 @@ int _compareChannelForDisplay(Channel a, Channel b) {
 int _channelDisplayBucket(Channel channel) {
   switch (channel.type) {
     case ChannelType.guildVoice:
+    case ChannelType.guildStageVoice:
       return 1;
     case ChannelType.guildText:
     case ChannelType.guildAnnouncement:

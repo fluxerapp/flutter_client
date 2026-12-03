@@ -6,7 +6,7 @@ Future<void> restorePreferredAppAudioSession() async {
   if (ChatAttachmentAudioSession.instance.isVoiceCallActive) {
     return;
   }
-  if (ChatAttachmentAudioSession.instance.hasActivePlayback) {
+  if (ChatAttachmentAudioSession.instance.isPlaying) {
     await activateChatAttachmentAudioSession();
     return;
   }

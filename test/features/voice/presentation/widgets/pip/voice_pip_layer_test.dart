@@ -309,6 +309,60 @@ void main() {
         expect(restored.height, closeTo(lastFlight.height, 2));
       }
     });
+
+    Future<_MutableRoute> settleOnCall(WidgetTester tester) async {
+      addTearDown(takeVoicePipSkipPhoneEnter);
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final _MutableRoute route = _MutableRoute(_offCallRoute);
+      await tester.pumpWidget(_heroHarness(route: route));
+      await tester.pump();
+      await tester.pump();
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoiceInAppPipKey), findsNothing);
+      return route;
+    }
+
+    testWidgets('returning mid collapse flies back instead of sticking', (
+      tester,
+    ) async {
+      final _MutableRoute route = await settleOnCall(tester);
+      final Rect slotRect = tester.getRect(find.byKey(kVoicePipExpandSlotKey));
+
+      route.goTo(_offCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(find.byKey(kVoicePipFlightKey), findsOneWidget);
+
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoiceInAppPipKey), findsNothing);
+      expect(find.byKey(kVoicePipFlightKey), findsNothing);
+      expect(tester.getRect(find.byKey(kVoicePipExpandSlotKey)), slotRect);
+    });
+
+    testWidgets('returning before the collapse starts drops it', (
+      tester,
+    ) async {
+      final _MutableRoute route = await settleOnCall(tester);
+
+      route.goTo(_offCallRoute);
+      await tester.pump();
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoiceInAppPipKey), findsNothing);
+      expect(find.byKey(kVoicePipFlightKey), findsNothing);
+    });
   });
 }
 

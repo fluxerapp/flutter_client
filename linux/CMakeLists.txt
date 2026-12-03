@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.13)
 project(runner LANGUAGES CXX)
 
 set(BINARY_NAME "fluxer_oxygen")
-set(APPLICATION_ID "com.fluxer.oxygen")
-set(APPLICATION_NAME "Fluxer Oxygen")
 
 cmake_policy(SET CMP0063 NEW)
 
@@ -25,15 +23,58 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     "Debug" "Profile" "Release")
 endif()
 
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-Wunused-but-set-global HAS_WUNUSED_BUT_SET_GLOBAL)
+
 function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_features(${TARGET} PUBLIC cxx_std_14)
   target_compile_options(${TARGET} PRIVATE -Wall -Werror)
+  # Third-party plugin sources trip these diagnostics under newer clang.
+  target_compile_options(${TARGET} PRIVATE -Wno-error=deprecated-declarations)
+  if(HAS_WUNUSED_BUT_SET_GLOBAL)
+    target_compile_options(${TARGET} PRIVATE -Wno-error=unused-but-set-global)
+  endif()
   target_compile_options(${TARGET} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:-O3>")
   target_compile_definitions(${TARGET} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:NDEBUG>")
 endfunction()
 
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
+
+# The channel is the APP_ENVIRONMENT dart define, defaulting to stable like
+# AppBuildConfig.environment. Ids and names follow the macOS bundles and must
+# match linuxApplicationIdFor in
+# lib/core/desktop/linux/linux_desktop_integration.dart, which checks the id at
+# startup. The Flutter tool configures on every build, so a channel switch in
+# the same build directory takes effect.
+get_directory_property(FLUTTER_TOOL_ENVIRONMENT DIRECTORY "${FLUTTER_MANAGED_DIR}"
+  DEFINITION FLUTTER_TOOL_ENVIRONMENT)
+list(FILTER FLUTTER_TOOL_ENVIRONMENT INCLUDE REGEX "^DART_DEFINES=")
+string(REGEX REPLACE "^DART_DEFINES=" "" DART_DEFINES "${FLUTTER_TOOL_ENVIRONMENT}")
+string(REPLACE "," ";" DART_DEFINES "${DART_DEFINES}")
+set(APP_ENVIRONMENT "stable")
+foreach(DART_DEFINE IN LISTS DART_DEFINES)
+  execute_process(COMMAND sh -c "printf %s \"$0\" | base64 --decode" "${DART_DEFINE}"
+    OUTPUT_VARIABLE DECODED_DEFINE RESULT_VARIABLE DECODE_RESULT)
+  if(NOT DECODE_RESULT EQUAL 0)
+    message(FATAL_ERROR "Cannot decode dart define ${DART_DEFINE}")
+  endif()
+  if(DECODED_DEFINE MATCHES "^APP_ENVIRONMENT=(.*)$")
+    set(APP_ENVIRONMENT "${CMAKE_MATCH_1}")
+  endif()
+endforeach()
+if(APP_ENVIRONMENT STREQUAL "canary")
+  set(APPLICATION_ID "com.fluxer.oxygen.canary")
+  set(APPLICATION_NAME "Fluxer Oxygen Canary")
+elseif(APP_ENVIRONMENT STREQUAL "beta")
+  set(APPLICATION_ID "com.fluxer.oxygen")
+  set(APPLICATION_NAME "Fluxer Oxygen Beta")
+else()
+  set(APPLICATION_ID "com.fluxer.oxygen")
+  set(APPLICATION_NAME "Fluxer Oxygen")
+endif()
+configure_file("runner/resources/application.desktop.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop" @ONLY)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
@@ -72,7 +113,7 @@ install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/runner/resources/app_icon.png"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}" COMPONENT Runtime)
 
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/runner/resources/${APPLICATION_ID}.desktop"
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}" COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

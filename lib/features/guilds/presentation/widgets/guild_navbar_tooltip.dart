@@ -457,13 +457,20 @@ class _GuildTooltipContentState extends ConsumerState<_GuildTooltipContent> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  PhosphorIcon(
-                    row.isScreenshare
-                        ? PhosphorIconsFill.monitorPlay
-                        : PhosphorIconsRegular.speakerHigh,
-                    color: mutedColor,
-                    size: 28,
-                  ),
+                  if (row.isScreenshare)
+                    PhosphorIcon(
+                      PhosphorIconsBold.monitorPlay,
+                      color: mutedColor,
+                      size: 28,
+                    )
+                  else
+                    ChannelIcon(
+                      type: row.isStage
+                          ? ChannelType.guildStageVoice
+                          : ChannelType.guildVoice,
+                      color: mutedColor,
+                      size: 28,
+                    ),
                   const SizedBox(width: 6),
                   _AvatarStack(avatarUrls: row.avatarUrls),
                 ],

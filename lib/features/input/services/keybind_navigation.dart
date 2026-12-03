@@ -154,7 +154,7 @@ class KeybindNavigation {
         final Channel? channel = _ref
             .read(channelByIdProvider(visit.channelId))
             .value;
-        if (channel == null || channel.type == ChannelType.guildVoice) {
+        if (channel == null || channel.type.isVoiceLike) {
           navigateToContent(context, visit.path);
           break;
         }

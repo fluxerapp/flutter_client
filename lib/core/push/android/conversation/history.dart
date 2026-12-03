@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -87,10 +88,15 @@ class PushConversationLine {
 
 @immutable
 class PushConversationState {
-  const PushConversationState({required this.lines, required this.payload});
+  const PushConversationState({
+    required this.lines,
+    required this.payload,
+    this.lastSoundAtMs,
+  });
 
   final List<PushConversationLine> lines;
   final Map<String, String> payload;
+  final int? lastSoundAtMs;
 }
 
 final class AndroidPushConversationHistoryStore {
@@ -98,12 +104,15 @@ final class AndroidPushConversationHistoryStore {
 
   static const String _historyFileName = 'push_conversation_history.json';
 
-  static Future<PushConversationState> appendLine({
+  static Future<({PushConversationState state, bool alert})> appendLine({
     required String conversationTag,
     required PushConversationLine line,
     required Map<String, String> payload,
+    int soundCooldownMs = 0,
+    int? nowMs,
   }) {
     return _serial(() async {
+      final int now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
       final Map<String, String> enriched = enrichPushPayload(payload);
       final Map<String, PushConversationState> store = await _readStore();
       final PushConversationState existing =
@@ -134,13 +143,19 @@ final class AndroidPushConversationHistoryStore {
       while (lines.length > kPushConversationHistoryMaxLines) {
         lines.removeAt(0);
       }
+      final bool alert = !isNotificationSoundCoolingDown(
+        lastSoundAtMs: existing.lastSoundAtMs,
+        nowMs: now,
+        cooldownMs: soundCooldownMs,
+      );
       final PushConversationState next = PushConversationState(
         lines: lines,
         payload: Map<String, String>.from(enriched),
+        lastSoundAtMs: alert ? now : existing.lastSoundAtMs,
       );
       store[conversationTag] = next;
       await _writeStore(store);
-      return next;
+      return (state: next, alert: alert);
     });
   }
 
@@ -167,6 +182,9 @@ final class AndroidPushConversationHistoryStore {
         store.remove(conversationTag);
         await _writeStore(store);
         return null;
+      }
+      if (remaining.length == existing.lines.length) {
+        return existing;
       }
       final PushConversationState next = PushConversationState(
         lines: remaining,
@@ -205,6 +223,7 @@ final class AndroidPushConversationHistoryStore {
       final PushConversationState next = PushConversationState(
         lines: remaining,
         payload: existing.payload,
+        lastSoundAtMs: existing.lastSoundAtMs,
       );
       store[conversationTag] = next;
       await _writeStore(store);
@@ -310,7 +329,12 @@ final class AndroidPushConversationHistoryStore {
         }
       }
     }
-    return PushConversationState(lines: lines, payload: payload);
+    final Object? lastSoundAtRaw = raw['lastSoundAtMs'];
+    return PushConversationState(
+      lines: lines,
+      payload: payload,
+      lastSoundAtMs: lastSoundAtRaw is num ? lastSoundAtRaw.toInt() : null,
+    );
   }
 
   static List<PushConversationLine> _decodeLines(List<Object?> raw) {
@@ -336,6 +360,8 @@ final class AndroidPushConversationHistoryStore {
             .map((PushConversationLine line) => line.toJson())
             .toList(growable: false),
         'payload': entry.value.payload,
+        if (entry.value.lastSoundAtMs != null)
+          'lastSoundAtMs': entry.value.lastSoundAtMs,
       };
     }
     final File staging = File(

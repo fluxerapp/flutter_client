@@ -224,12 +224,14 @@ class VoiceSidebarParticipant {
     required this.displayName,
     required this.avatarUrl,
     required this.primaryVoice,
+    this.avatarColor,
   });
 
   final String userId;
   final String displayName;
   final String? avatarUrl;
   final VoiceState primaryVoice;
+  final int? avatarColor;
 }
 
 class VoiceSidebarVoiceFlags {
@@ -512,6 +514,7 @@ List<VoiceSidebarParticipant> voiceChannelSidebarParticipants(
         displayName: display.displayName,
         avatarUrl: display.avatarUrl,
         primaryVoice: primaryVoiceByUserId[userId]!,
+        avatarColor: user.avatarColor,
       ),
     );
   }

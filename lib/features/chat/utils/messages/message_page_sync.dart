@@ -142,6 +142,7 @@ const Duration _kOptimisticSendMatchWindow = Duration(seconds: 30);
 
 bool isLocalOnlyMessage(Message message) =>
     message.isClientSystemMessage ||
+    message.isLocalStageLine ||
     message.deliveryState == MessageDeliveryState.sending ||
     message.deliveryState == MessageDeliveryState.failed;
 

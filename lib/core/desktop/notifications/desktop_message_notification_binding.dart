@@ -192,6 +192,7 @@ void desktopMessageNotificationBinding(Ref ref) {
         guildId: content.guildId,
         currentUserId: currentUserId,
       ),
+      l10n: ref.read(appLocalizationsProvider),
     );
     if (shown) {
       cancel(

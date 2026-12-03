@@ -71,9 +71,7 @@ Future<void> configureDesktopWindow(
 
   await desktopMainWindow.attach();
   unawaited(macPermissions.attach());
-  windowManager.addListener(
-    DesktopWindowStateTracker(await windowManager.getBounds(), localSettings),
-  );
+  trackDesktopWindowState(await windowManager.getBounds(), localSettings);
 
   final bool maximized = saved?.maximized ?? false;
   final bool startHidden =

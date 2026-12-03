@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/settings/providers/guild/permission_layout_p
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -96,6 +97,7 @@ class _ChannelPermissionEditorPanelState
           threads: ref
               .read(threadGuildsProvider(readAccountUserId(ref)))
               .contains(widget.channel.guildId),
+          stages: ref.read(stageGuildEnabledProvider(widget.channel.guildId)),
         );
     for (final GuildPermissionCategorySpec spec in specs) {
       for (final GuildPermissionEntry permission in spec.permissions) {
@@ -232,6 +234,7 @@ class _ChannelPermissionEditorPanelState
         l10n,
         widget.channel.type,
         threads: threads,
+        stages: ref.watch(stageGuildEnabledProvider(widget.channel.guildId)),
       ),
       query: _searchQuery,
     );

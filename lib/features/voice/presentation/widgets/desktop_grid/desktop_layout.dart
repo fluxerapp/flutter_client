@@ -125,6 +125,12 @@ class _VoiceDesktopLayoutState extends State<VoiceDesktopLayout> {
 
   Widget _buildContent(Size stage, ({double header, double footer}) hud) {
     final List<VoiceGridTile> tiles = widget.tiles;
+    final VoiceGridTile? embeddedPin = widget.call.embedded
+        ? tiles.byId(widget.layout.pinnedTileId)
+        : null;
+    if (embeddedPin != null) {
+      return _card(embeddedPin, VoiceDesktopTilePresentation.grid, size: stage);
+    }
     final ({double top, double bottom}) padding = voiceGridDesktopStagePadding(
       containerHeight: stage.height,
       compact: widget.compact,

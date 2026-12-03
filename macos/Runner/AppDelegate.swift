@@ -1,5 +1,7 @@
 import Cocoa
 import FlutterMacOS
+import app_links
+import fluxer_handoff
 
 @main
 class AppDelegate: FlutterAppDelegate {
@@ -35,15 +37,36 @@ class AppDelegate: FlutterAppDelegate {
     hasVisibleWindows flag: Bool
   ) -> Bool {
     if !flag {
-      for window in NSApp.windows {
-        if !window.isVisible {
-          window.setIsVisible(true)
-        }
-        window.makeKeyAndOrderFront(self)
-        NSApp.activate(ignoringOtherApps: true)
-      }
+      showWindows()
     }
     return true
+  }
+
+  override func application(
+    _ application: NSApplication,
+    continue userActivity: NSUserActivity,
+    restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
+  ) -> Bool {
+    guard let url = FluxerHandoff.url(from: userActivity) else {
+      return super.application(
+        application,
+        continue: userActivity,
+        restorationHandler: restorationHandler
+      )
+    }
+    showWindows()
+    AppLinks.shared.handleLink(link: url.absoluteString)
+    return true
+  }
+
+  private func showWindows() {
+    for window in NSApp.windows {
+      if !window.isVisible {
+        window.setIsVisible(true)
+      }
+      window.makeKeyAndOrderFront(self)
+      NSApp.activate(ignoringOtherApps: true)
+    }
   }
 
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

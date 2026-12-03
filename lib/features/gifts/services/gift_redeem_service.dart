@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
+import 'package:fluxer_app/features/gifts/presentation/sheets/send/sheet.dart';
 import 'package:fluxer_app/features/gifts/providers/gift_embed_provider.dart';
+import 'package:fluxer_app/features/gifts/providers/viewer_provider.dart';
+import 'package:fluxer_app/features/gifts/services/link_service.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_redeem_errors.dart';
@@ -152,7 +157,36 @@ Future<void> _showRedeemFailure({
         title: l10n.giftRedeemNotFoundTitle,
         description: l10n.giftRedeemNotFoundMessage,
       );
+    case GiftRedeemFailure.linkExpired:
+    case GiftRedeemFailure.recipientOnly:
+    case GiftRedeemFailure.communityMembersOnly:
+    case GiftRedeemFailure.nonPremiumOnly:
+      final GiftEmbedState? embed = ref.read(giftEmbedProvider(code)).value;
+      final String message =
+          giftClaimFailureText(
+            l10n,
+            failure,
+            gift: embed is GiftEmbedLoaded ? embed.gift : null,
+            guildNames: ref.read(joinedGuildNamesProvider),
+          ) ??
+          l10n.giftRedeemFailedMessage;
+      unawaited(notifier.refetch());
+      await _showErrorModal(
+        context,
+        title: l10n.giftRedeemFailedTitle,
+        description: message,
+      );
     case GiftRedeemFailure.visionaryCannotRedeem:
+      final GiftCodeMetadataResponse? ownGift = await _ownUnsentGift(ref, code);
+      if (ownGift != null) {
+        if (context.mounted) {
+          await showGiftSendSheet(context, giftCode: ownGift.code);
+        }
+        return;
+      }
+      if (!context.mounted) {
+        return;
+      }
       await FluxerModal.show<void>(
         context,
         title: l10n.giftVisionaryCannotRedeemTitle,
@@ -182,6 +216,25 @@ Future<void> _showRedeemFailure({
         description: l10n.giftRedeemFailedMessage,
       );
   }
+}
+
+Future<GiftCodeMetadataResponse?> _ownUnsentGift(
+  WidgetRef ref,
+  String code,
+) async {
+  try {
+    final List<GiftCodeMetadataResponse> gifts = await fetchUserGifts(
+      ref.read(fluxerClientProvider),
+    );
+    for (final GiftCodeMetadataResponse gift in gifts) {
+      if (gift.code == code && gift.shareCode != code) {
+        return gift;
+      }
+    }
+  } on Object {
+    return null;
+  }
+  return null;
 }
 
 Future<void> _showErrorModal(

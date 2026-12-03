@@ -19,11 +19,4 @@ void main() {
       );
     }
   });
-
-  test('each channel has its own display name', () {
-    final Set<String> names = AppBuildEnvironment.values
-        .map(windowsAppDisplayNameFor)
-        .toSet();
-    expect(names, hasLength(AppBuildEnvironment.values.length));
-  });
 }

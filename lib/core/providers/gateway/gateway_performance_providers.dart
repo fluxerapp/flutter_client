@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fluxer_app/core/gateway/channel_last_message_index.dart';
 import 'package:fluxer_app/core/gateway/message_mention_context_cache.dart';
+import 'package:fluxer_app/core/gateway/stage_channel_index.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -13,6 +14,13 @@ import 'package:fluxer_app/features/notifications/data/mention_feed_write_batche
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'gateway_performance_providers.g.dart';
+
+@Riverpod(keepAlive: true)
+StageChannelIndex stageChannelIndex(Ref ref, String accountUserId) {
+  final StageChannelIndex index = StageChannelIndex();
+  ref.onDispose(index.clear);
+  return index;
+}
 
 @Riverpod(keepAlive: true)
 ChannelLastMessageIndex channelLastMessageIndex(Ref ref, String accountUserId) {

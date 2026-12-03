@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fluxer_app/core/badge/push_badge_count_parser.dart';
+import 'package:fluxer_app/core/build/app_build_config.dart';
+import 'package:fluxer_app/core/desktop/notifications/linux_notification_details.dart';
 import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
 import 'package:fluxer_app/core/push/android/channels.dart';
 import 'package:fluxer_app/core/push/android/conversation/history.dart';
@@ -122,12 +124,13 @@ final class LocalPushNotifications {
             : null,
         iOS: defaultTargetPlatform == TargetPlatform.iOS ? darwin : null,
         macOS: defaultTargetPlatform == TargetPlatform.macOS ? darwin : null,
+        // Unsent: linuxNotificationDetails supplies the localized label.
         linux: defaultTargetPlatform == TargetPlatform.linux
-            ? const LinuxInitializationSettings(defaultActionName: 'Open')
+            ? const LinuxInitializationSettings(defaultActionName: '')
             : null,
         windows: defaultTargetPlatform == TargetPlatform.windows
             ? WindowsInitializationSettings(
-                appName: windowsAppDisplayName(),
+                appName: AppBuildConfig.environment.desktopDisplayName,
                 appUserModelId: windowsAppUserModelId(),
                 guid: windowsNotificationActivatorGuid(),
                 iconPath: windowsNotificationIconPath(),
@@ -307,6 +310,10 @@ final class LocalPushNotifications {
   }
 
   Future<String?> _readLaunchPayloadJson() async {
+    // The Linux plugin does not implement launch details and throws.
+    if (defaultTargetPlatform == TargetPlatform.linux) {
+      return null;
+    }
     final NotificationAppLaunchDetails? details = await _plugin
         .getNotificationAppLaunchDetails();
     final NotificationResponse? response = details?.notificationResponse;
@@ -348,7 +355,6 @@ final class LocalPushNotifications {
         title: title,
         body: body,
         payload: enrichedPayload,
-        alert: true,
       );
       return;
     }
@@ -385,7 +391,6 @@ final class LocalPushNotifications {
     required String title,
     required String body,
     required Map<String, String> payload,
-    required bool alert,
   }) async {
     final String? conversationTag = resolvePushGroupTag(payload);
     if (conversationTag == null || conversationTag.isEmpty) {
@@ -396,6 +401,7 @@ final class LocalPushNotifications {
       Map<String, String>.from(payload)
         ..[kLocalNotificationMessageIdKey] = messageId,
     );
+    final Future<int> soundCooldown = readPushNotificationSoundCooldownMs();
     final PushConversationContext context = await loadPushConversationContext(
       payload,
       title: title,
@@ -418,6 +424,7 @@ final class LocalPushNotifications {
         downloadPushNotificationAvatar,
       ),
     ]);
+    final int soundCooldownMs = await soundCooldown;
     final String senderName = resolvePushSenderName(title);
     final PushConversationLine line = PushConversationLine(
       messageId: messageId,
@@ -440,7 +447,7 @@ final class LocalPushNotifications {
       if (active != null) {
         await AndroidPushConversationHistoryStore.retainConversations(active);
       }
-      final PushConversationState state =
+      final ({PushConversationState state, bool alert}) appended =
           await AndroidPushConversationHistoryStore.appendLine(
             conversationTag: conversationTag,
             line: line,
@@ -449,15 +456,16 @@ final class LocalPushNotifications {
               name: context.identity.name,
               iconPath: media[2],
             ),
+            soundCooldownMs: soundCooldownMs,
           );
       await _publishAndroidConversationNotification(
         conversationTag: conversationTag,
-        payload: state.payload,
-        lines: state.lines,
+        payload: appended.state.payload,
+        lines: appended.state.lines,
         title: title,
         badgeCount: badgeCount,
         whenMillis: whenMillis,
-        alert: alert,
+        alert: appended.alert,
       );
     });
   }
@@ -763,6 +771,7 @@ final class LocalPushNotifications {
     required String title,
     required String body,
     required Map<String, String> payload,
+    required FluxerLocalizations l10n,
     String? subtitle,
     String? iconPath,
   }) async {
@@ -781,14 +790,12 @@ final class LocalPushNotifications {
               attachments: await _darwinAttachment(iconPath),
             )
           : null,
-      linux: defaultTargetPlatform == TargetPlatform.linux
-          ? LinuxNotificationDetails(
-              suppressSound: true,
-              category: LinuxNotificationCategory.imReceived,
-              urgency: LinuxNotificationUrgency.normal,
-              icon: iconPath == null ? null : FilePathLinuxIcon(iconPath),
-            )
-          : null,
+      linux: linuxNotificationDetails(
+        l10n: l10n,
+        suppressSound: true,
+        category: LinuxNotificationCategory.imReceived,
+        imagePath: iconPath,
+      ),
       windows: defaultTargetPlatform == TargetPlatform.windows
           ? WindowsNotificationDetails(
               audio: WindowsNotificationAudio.silent(),
@@ -903,9 +910,9 @@ final class LocalPushNotifications {
           ),
         );
       case TargetPlatform.linux:
-        return const NotificationDetails(
-          linux: LinuxNotificationDetails(
-            urgency: LinuxNotificationUrgency.normal,
+        return NotificationDetails(
+          linux: linuxNotificationDetails(
+            l10n: pushNotificationLocalizations(),
           ),
         );
       case TargetPlatform.windows:

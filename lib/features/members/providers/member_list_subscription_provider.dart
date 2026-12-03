@@ -5,7 +5,9 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_availability_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
+import 'package:fluxer_app/features/members/data/member_list_update_batcher.dart';
 import 'package:fluxer_app/features/members/domain/member_list_range_utils.dart';
+import 'package:fluxer_app/features/members/domain/ordered_list.dart';
 import 'package:fluxer_app/features/members/providers/member_list_desired_ranges_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_list_viewport_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -30,6 +32,9 @@ void memberListDetailsSubscription(
   // ignore: Riverpod generated provider keeps existing call sites positional.
   bool enabled,
 ) {
+  final MemberListUpdateBatcher batcher = ref.read(
+    memberListUpdateBatcherProvider(readAccountUserId(ref)),
+  );
   String? subscribedGuildId;
   GatewayConnection? subscribedConnection;
   String? subscribedChannelId;
@@ -43,6 +48,11 @@ void memberListDetailsSubscription(
   }
 
   void unsubscribe() {
+    if (subscribedGuildId case final String guild?) {
+      if (subscribedChannelId case final String channel?) {
+        batcher.forgetOrderedList(guildId: guild, channelId: channel);
+      }
+    }
     final GatewayConnection? connection = subscribedConnection;
     if (connection == null ||
         connection.state != GatewayState.connected ||
@@ -59,6 +69,7 @@ void memberListDetailsSubscription(
           memberListChannels: <String, List<List<int>>>{
             subscribedChannelId!: <List<int>>[],
           },
+          memberListOps: kMemberListOpsProtocol,
         ),
       },
     );
@@ -118,6 +129,7 @@ void memberListDetailsSubscription(
                 .map((MemberListRange range) => <int>[range[0], range[1]])
                 .toList(),
           },
+          memberListOps: kMemberListOpsProtocol,
         ),
       },
     );

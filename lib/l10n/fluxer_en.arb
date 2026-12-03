@@ -633,6 +633,10 @@
   "@mfaPasskeyUnavailable": {
     "description": "Shown on the sign-in verification screen on iOS for a self-hosted instance when a passkey is the account's only verification method."
   },
+  "mfaPasskeyUnavailableOnLinux": "This app can't use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.",
+  "@mfaPasskeyUnavailableOnLinux": {
+    "description": "Shown on the sign-in verification screen on Linux when a passkey is the account's only verification method."
+  },
   "mfaUseSecurityKey": "Try security key / passkey instead",
   "@mfaUseSecurityKey": {
     "description": "Link to switch to WebAuthn from code entry."
@@ -3117,6 +3121,10 @@
   "sudoPasskeyUnavailable": "Passkeys from this instance don't work in this app. Use your authenticator app or a backup code, or confirm on the web.",
   "@sudoPasskeyUnavailable": {
     "description": "Shown in the identity check sheet on iOS for a self-hosted instance when a passkey is the only way to confirm."
+  },
+  "sudoPasskeyUnavailableOnLinux": "This app can't use passkeys on Linux. Confirm this action on the web or on another device instead.",
+  "@sudoPasskeyUnavailableOnLinux": {
+    "description": "Shown in the identity check sheet on Linux when a passkey is the only way to confirm."
   },
   "securityAccountTitle": "Account",
   "@securityAccountTitle": {
@@ -9702,6 +9710,10 @@
       }
     }
   },
+  "notificationOpenAction": "Open",
+  "@notificationOpenAction": {
+    "description": "Label of the default action of a Linux desktop message notification, which opens the message's conversation. Some notification servers show it in an action menu."
+  },
   "chatMessageForward": "Forward",
   "@chatMessageForward": {
     "description": "Action label for forwarding a message."
@@ -12847,6 +12859,668 @@
   "giftSettingsAlreadyRedeemed": "This gift has been redeemed",
   "giftSettingsRedeemForYourself": "Redeem for yourself",
   "giftSettingsShareWithFriend": "Share with a friend",
+  "giftLinkExpiredMessage": "This gift link has expired.",
+  "@giftLinkExpiredMessage": {
+    "description": "Shown on a gift and as a claim error when the sender set the gift link to stop working after a time."
+  },
+  "giftForSomeoneElse": "This gift is for someone else.",
+  "@giftForSomeoneElse": {
+    "description": "Shown on a gift and as a claim error when the sender chose one specific person who can claim it."
+  },
+  "giftCommunityMembersOnly": "Only members of {communityName} can claim this gift.",
+  "@giftCommunityMembersOnly": {
+    "description": "Shown on a gift and as a claim error when only members of one community can claim it.",
+    "placeholders": {
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftCommunityMembersOnlyUnknown": "Only members of the community this gift is for can claim it.",
+  "@giftCommunityMembersOnlyUnknown": {
+    "description": "Claim error when only members of one community can claim a gift and the community name is not known."
+  },
+  "giftNonPremiumOnlyMessage": "This gift is for people who don't have {productName} yet.",
+  "@giftNonPremiumOnlyMessage": {
+    "description": "Shown on a gift and as a claim error when people who already have the paid plan cannot claim it.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftForUser": "For {name}",
+  "@giftForUser": {
+    "description": "Line on a gift that says which one person can claim it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftForCommunityMembers": "For members of {communityName}",
+  "@giftForCommunityMembers": {
+    "description": "Line on a gift that says only members of one community can claim it.",
+    "placeholders": {
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftForAnyone": "Anyone with the link",
+  "@giftForAnyone": {
+    "description": "Line or option that says anyone who has the gift link can claim it."
+  },
+  "giftOnlyWithoutPremium": "Only people without {productName}",
+  "@giftOnlyWithoutPremium": {
+    "description": "Gift claim rule label. When on, people who already have the paid plan cannot claim the gift.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftBusy": "Someone is claiming this gift right now. Try again in a moment.",
+  "@giftBusy": {
+    "description": "Error when the sender changes a gift while another person is claiming it."
+  },
+  "giftUpdateFailedTitle": "Couldn't update gift",
+  "@giftUpdateFailedTitle": {
+    "description": "Title of the error shown when changing a gift link or who can claim a gift fails."
+  },
+  "giftUpdateFailedMessage": "Try again in a moment.",
+  "@giftUpdateFailedMessage": {
+    "description": "Body of the error shown when changing a gift fails for an unknown reason."
+  },
+  "giftManage": "Manage gift",
+  "@giftManage": {
+    "description": "Button on a gift the viewer sent. Opens the gift list in settings at that gift."
+  },
+  "giftLinkExpiresInMinutes": "{count, plural, =1{Link stops working in 1 minute} other{Link stops working in {count} minutes}}",
+  "@giftLinkExpiresInMinutes": {
+    "description": "Line in the gift list saying when a gift link stops working.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftLinkExpiresInHours": "{count, plural, =1{Link stops working in 1 hour} other{Link stops working in {count} hours}}",
+  "@giftLinkExpiresInHours": {
+    "description": "Line in the gift list saying when a gift link stops working.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftLinkExpiresInDays": "{count, plural, =1{Link stops working in 1 day} other{Link stops working in {count} days}}",
+  "@giftLinkExpiresInDays": {
+    "description": "Line in the gift list saying when a gift link stops working.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftLinkExpiredShort": "Link expired",
+  "@giftLinkExpiredShort": {
+    "description": "Line in the gift list when the gift link has stopped working. The gift can still be sent again."
+  },
+  "giftNewLinkMade": "New link made. The old link no longer works.",
+  "@giftNewLinkMade": {
+    "description": "Toast after making a new gift link."
+  },
+  "giftLengthDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@giftLengthDays": {
+    "description": "Short gift length in the gift list, where every gift is Plutonium.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftLengthWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@giftLengthWeeks": {
+    "description": "Short gift length in the gift list, where every gift is Plutonium.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftLengthMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@giftLengthMonths": {
+    "description": "Short gift length in the gift list, where every gift is Plutonium.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftLengthYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@giftLengthYears": {
+    "description": "Short gift length in the gift list, where every gift is Plutonium.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftInventoryReadyTitle": "Ready to send",
+  "@giftInventoryReadyTitle": {
+    "description": "Heading of the gift list section with bought gifts that have not been sent yet."
+  },
+  "giftInventoryReadyDescription": "Nobody can claim these until you send them.",
+  "@giftInventoryReadyDescription": {
+    "description": "Description of the gift list section with bought gifts that have not been sent yet."
+  },
+  "giftInventoryReadyCount": "{count} ready",
+  "@giftInventoryReadyCount": {
+    "description": "Line on a gift length in the gift list. count is how many gifts of that length wait to be sent.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftInventoryReadyMenuTitle": "{length}, {count} ready",
+  "@giftInventoryReadyMenuTitle": {
+    "description": "Title of the action sheet for gifts that wait to be sent. length is the gift length, like 1 month.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftInventorySentMenuTitleForUser": "{length} for {name}",
+  "@giftInventorySentMenuTitleForUser": {
+    "description": "Title of the action sheet for a sent gift that one person can claim.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftInventorySentMenuTitleForCommunity": "{length} for members of {communityName}",
+  "@giftInventorySentMenuTitleForCommunity": {
+    "description": "Title of the action sheet for a sent gift that only members of one community can claim.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftInventorySentMenuTitleForAnyone": "{length}, anyone with the link",
+  "@giftInventorySentMenuTitleForAnyone": {
+    "description": "Title of the action sheet for a sent gift that anyone with the link can claim.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "giftInventorySendOne": "Send one",
+  "@giftInventorySendOne": {
+    "description": "Button on a gift length in the gift list. Opens the send dialog with the oldest unsent gift of that length."
+  },
+  "giftInventorySendSeveral": "Send several",
+  "@giftInventorySendSeveral": {
+    "description": "Button on a gift length in the gift list. Opens the send dialog to make links for several gifts at once."
+  },
+  "giftInventoryCopyLinks": "Copy links",
+  "@giftInventoryCopyLinks": {
+    "description": "Button that copies the links of several gifts, one link per line."
+  },
+  "giftInventoryDownloadLinks": "Download links",
+  "@giftInventoryDownloadLinks": {
+    "description": "Button that saves several gift links as a spreadsheet file."
+  },
+  "giftInventoryLinksSaved": "Gift links saved",
+  "@giftInventoryLinksSaved": {
+    "description": "Toast after saving gift links as a spreadsheet file."
+  },
+  "giftInventoryMoreActions": "More actions",
+  "@giftInventoryMoreActions": {
+    "description": "Accessible label of the button that opens more actions for a gift in the gift list."
+  },
+  "giftInventoryRedeemOneForYourself": "Redeem one for yourself",
+  "@giftInventoryRedeemOneForYourself": {
+    "description": "Menu action on a gift length in the gift list. Redeems one unsent gift on your own account."
+  },
+  "giftInventoryRedeemConfirmTitle": "Redeem this gift for yourself?",
+  "@giftInventoryRedeemConfirmTitle": {
+    "description": "Title of the confirmation before the buyer redeems one of their own gifts."
+  },
+  "giftInventoryRedeemConfirmBody": "It adds {duration} to your account, and you can't send it to anyone afterwards.",
+  "@giftInventoryRedeemConfirmBody": {
+    "description": "Body of the confirmation before the buyer redeems one of their own gifts. duration is like 1 month of Plutonium.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "giftInventorySentTitle": "Sent",
+  "@giftInventorySentTitle": {
+    "description": "Heading of the gift list section with gifts that have a working link and were not claimed yet."
+  },
+  "giftInventoryClaimedTitle": "Claimed",
+  "@giftInventoryClaimedTitle": {
+    "description": "Heading of the gift list section with gifts claimed in the last 7 days."
+  },
+  "giftInventoryClaimedDescription": "Gifts claimed in the last 7 days.",
+  "@giftInventoryClaimedDescription": {
+    "description": "Description of the gift list section with recently claimed gifts."
+  },
+  "giftInventoryClaimedBy": "Claimed by {name} on {date}",
+  "@giftInventoryClaimedBy": {
+    "description": "Line on a claimed gift in the gift list.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "giftInventoryClaimedOn": "Claimed on {date}",
+  "@giftInventoryClaimedOn": {
+    "description": "Line on a claimed gift when the person who claimed it is not known.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "giftInventoryCopyLink": "Copy link",
+  "@giftInventoryCopyLink": {
+    "description": "Button on a sent gift in the gift list. Copies the gift link."
+  },
+  "giftInventoryEdit": "Edit",
+  "@giftInventoryEdit": {
+    "description": "Menu action on a sent gift. Opens the dialog to change who can claim it."
+  },
+  "giftInventoryNewLink": "New link",
+  "@giftInventoryNewLink": {
+    "description": "Menu action on a sent gift. Makes a new link and the old link stops working at once."
+  },
+  "giftInventoryStopLink": "Stop link",
+  "@giftInventoryStopLink": {
+    "description": "Menu action on a sent gift. The link stops working and the gift goes back to ready to send."
+  },
+  "giftInventoryLinkStopped": "Link stopped. The gift is ready to send again.",
+  "@giftInventoryLinkStopped": {
+    "description": "Toast after stopping a gift link."
+  },
+  "giftInventoryCantBeClaimed": "Can't be claimed right now. Edit it to choose someone else.",
+  "@giftInventoryCantBeClaimed": {
+    "description": "Line on a sent gift when the only person who can claim it deleted their account."
+  },
+  "giftInventoryLinkCopied": "Gift link copied",
+  "@giftInventoryLinkCopied": {
+    "description": "Toast after copying a gift link."
+  },
+  "giftSendTitle": "Send a gift",
+  "@giftSendTitle": {
+    "description": "Title of the dialog that sends a gift to a person, a community or anyone with the link."
+  },
+  "giftSendDurationTitle": "Send {duration}",
+  "@giftSendDurationTitle": {
+    "description": "Title of the send dialog when only one gift length is ready. duration is like 1 month of Plutonium.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "giftEditTitle": "Edit gift",
+  "@giftEditTitle": {
+    "description": "Title of the dialog that changes who can claim a gift that was already sent."
+  },
+  "giftSendGiftField": "Gift",
+  "@giftSendGiftField": {
+    "description": "Label of the field in the send dialog that picks which gift length to send."
+  },
+  "giftSendReadyOption": "{duration}, {count} ready",
+  "@giftSendReadyOption": {
+    "description": "Option in the send dialog for one gift length.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSendWhoCanClaim": "Who can claim it",
+  "@giftSendWhoCanClaim": {
+    "description": "Label of the field in the send dialog that picks who can claim the gift."
+  },
+  "giftSendSpecificPerson": "A specific person",
+  "@giftSendSpecificPerson": {
+    "description": "Option in the send dialog. Only one chosen person can claim the gift."
+  },
+  "giftSendCommunityMembers": "Members of a community",
+  "@giftSendCommunityMembers": {
+    "description": "Option in the send dialog. Only members of one chosen community can claim the gift."
+  },
+  "giftSendPersonField": "Person",
+  "@giftSendPersonField": {
+    "description": "Label of the field in the send dialog that picks the one person who can claim the gift."
+  },
+  "giftSendChoosePerson": "Choose a person",
+  "@giftSendChoosePerson": {
+    "description": "Placeholder of the person picker in the gift send dialog."
+  },
+  "giftSendSearchPeople": "Search people",
+  "@giftSendSearchPeople": {
+    "description": "Search field hint in the person picker of the gift send dialog."
+  },
+  "giftSendNoPeople": "No people found",
+  "@giftSendNoPeople": {
+    "description": "Shown in the person picker of the gift send dialog when nobody matches."
+  },
+  "giftSendCommunityField": "Community",
+  "@giftSendCommunityField": {
+    "description": "Label of the field in the send dialog that picks the community whose members can claim the gift."
+  },
+  "giftSendChooseCommunity": "Choose a community",
+  "@giftSendChooseCommunity": {
+    "description": "Placeholder of the community picker in the gift send dialog."
+  },
+  "giftSendAnyoneNote": "Anyone who sees the link can claim it, even with a script.",
+  "@giftSendAnyoneNote": {
+    "description": "Note in the gift send dialog when anyone with the link can claim the gift."
+  },
+  "giftSendLinkExpires": "Link stops working",
+  "@giftSendLinkExpires": {
+    "description": "Label of the field that picks when the gift link stops working. The gift itself never expires."
+  },
+  "giftSendKeepCurrent": "Keep current",
+  "@giftSendKeepCurrent": {
+    "description": "Option in the gift link expiry field when editing a gift. Keeps the link and its current expiry."
+  },
+  "giftSendNever": "Never",
+  "@giftSendNever": {
+    "description": "Option in the gift link expiry field. The link keeps working until the gift is claimed."
+  },
+  "giftSendOneHour": "1 hour",
+  "@giftSendOneHour": {
+    "description": "Option in the gift link expiry field."
+  },
+  "giftSendOneDay": "1 day",
+  "@giftSendOneDay": {
+    "description": "Option in the gift link expiry field."
+  },
+  "giftSendSevenDays": "7 days",
+  "@giftSendSevenDays": {
+    "description": "Option in the gift link expiry field."
+  },
+  "giftSendThirtyDays": "30 days",
+  "@giftSendThirtyDays": {
+    "description": "Option in the gift link expiry field."
+  },
+  "giftSendPostInChannel": "Post in #{channelName}",
+  "@giftSendPostInChannel": {
+    "description": "Button that posts the gift in the channel the dialog was opened from.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftSendSend": "Send",
+  "@giftSendSend": {
+    "description": "Button that sends the gift in the direct message the dialog was opened from."
+  },
+  "giftSendAsDm": "Send as DM",
+  "@giftSendAsDm": {
+    "description": "Button that sends the gift to the chosen person in a direct message."
+  },
+  "giftSendAnother": "Send another",
+  "@giftSendAnother": {
+    "description": "Button after a gift was sent. Keeps the same settings and clears the person."
+  },
+  "giftSendBuyMore": "Buy more",
+  "@giftSendBuyMore": {
+    "description": "Button in the gift send dialog that opens the gift purchase dialog with the last choice."
+  },
+  "giftSendBuyGift": "Buy a gift",
+  "@giftSendBuyGift": {
+    "description": "Button in the gift send dialog when no gifts are ready to send."
+  },
+  "giftSendNoGiftsReady": "You have no gifts ready to send.",
+  "@giftSendNoGiftsReady": {
+    "description": "Shown in the gift send dialog when the buyer has no unsent gifts left."
+  },
+  "giftSendSentTitle": "Gift sent",
+  "@giftSendSentTitle": {
+    "description": "Title of the gift send dialog after the gift was posted in a channel or direct message."
+  },
+  "giftSendLinkCopiedTitle": "Gift link copied",
+  "@giftSendLinkCopiedTitle": {
+    "description": "Title of the gift send dialog after the gift link was copied."
+  },
+  "giftSendLinkReadyTitle": "Gift link ready",
+  "@giftSendLinkReadyTitle": {
+    "description": "Title of the gift send dialog when the link was made but posting or copying it failed."
+  },
+  "giftSendNotDelivered": "The gift link is ready, but it couldn't be sent. Copy it and send it yourself.",
+  "@giftSendNotDelivered": {
+    "description": "Shown when the gift link was made but posting or copying it failed."
+  },
+  "giftSendCopy": "Copy",
+  "@giftSendCopy": {
+    "description": "Button next to a gift link that copies it."
+  },
+  "giftSendUpdated": "Gift updated",
+  "@giftSendUpdated": {
+    "description": "Toast after saving changes to who can claim a gift."
+  },
+  "giftSendSave": "Save",
+  "@giftSendSave": {
+    "description": "Button that saves changes to a sent gift."
+  },
+  "giftSendCancel": "Cancel",
+  "@giftSendCancel": {
+    "description": "Button that closes the gift send dialog."
+  },
+  "giftSendDone": "Done",
+  "@giftSendDone": {
+    "description": "Button that closes the gift send dialog after sending."
+  },
+  "giftSendHowMany": "How many",
+  "@giftSendHowMany": {
+    "description": "Label of the field that sets how many gifts of one length to send at once."
+  },
+  "giftSendMakeLinks": "{count, plural, =1{Make 1 link} other{Make {count} links}}",
+  "@giftSendMakeLinks": {
+    "description": "Button that makes one link for each of the chosen number of gifts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSendLinksReadyTitle": "{count, plural, =1{1 link ready} other{{count} links ready}}",
+  "@giftSendLinksReadyTitle": {
+    "description": "Title after several gift links were made at once.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSendFewerReady": "{requested, plural, =1{You chose 1 gift, but fewer were ready.} other{You chose {requested} gifts, but fewer were ready.}}",
+  "@giftSendFewerReady": {
+    "description": "Shown under new gift links when fewer gifts were ready than the number chosen.",
+    "placeholders": {
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSendDownload": "Download",
+  "@giftSendDownload": {
+    "description": "Button that saves new gift links as a spreadsheet file."
+  },
+  "giftSendPostFailedTitle": "Couldn't post the gift",
+  "@giftSendPostFailedTitle": {
+    "description": "Title of the error shown when posting a gift link fails. The gift link still works."
+  },
+  "giftSendPostFailedMessage": "Try again in a moment.",
+  "@giftSendPostFailedMessage": {
+    "description": "Body of the error shown when posting a gift link fails."
+  },
+  "giftQuantityLabel": "How many",
+  "@giftQuantityLabel": {
+    "description": "Label of the control that sets how many gifts to buy or send at once."
+  },
+  "giftQuantityDecrease": "One gift fewer",
+  "@giftQuantityDecrease": {
+    "description": "Accessible label of the button that lowers the number of gifts by one."
+  },
+  "giftQuantityIncrease": "One gift more",
+  "@giftQuantityIncrease": {
+    "description": "Accessible label of the button that raises the number of gifts by one."
+  },
+  "giftPurchaseTitle": "Gift {productName}",
+  "@giftPurchaseTitle": {
+    "description": "Title of the gift purchase dialog.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "giftPurchaseLength": "Gift length",
+  "@giftPurchaseLength": {
+    "description": "Label of the gift length select in the gift purchase dialog."
+  },
+  "giftPurchaseOneYear": "1 year",
+  "@giftPurchaseOneYear": {
+    "description": "Gift purchase option for a one-year gift."
+  },
+  "giftPurchaseSixMonths": "6 months",
+  "@giftPurchaseSixMonths": {
+    "description": "Gift purchase option for a six-month gift."
+  },
+  "giftPurchaseOneMonth": "1 month",
+  "@giftPurchaseOneMonth": {
+    "description": "Gift purchase option for a one-month gift."
+  },
+  "giftPurchaseSavePercent": "Save {percent}%",
+  "@giftPurchaseSavePercent": {
+    "description": "Savings badge on a gift length compared with buying single months.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "giftPurchaseBuyGifts": "{count, plural, =1{Buy 1 gift for {total}} other{Buy {count} gifts for {total}}}",
+  "@giftPurchaseBuyGifts": {
+    "description": "Checkout button when more than one gift is chosen. total is the formatted price of all of them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "giftPurchaseUnavailable": "Gifts aren't available right now.",
+  "@giftPurchaseUnavailable": {
+    "description": "Message in the gift purchase dialog when gifts cannot be bought."
+  },
+  "premiumSixMonthGift": "6 month gift",
+  "@premiumSixMonthGift": {
+    "description": "Title of the six-month gift card in the Plutonium settings."
+  },
+  "giftChatSendToPerson": "{count, plural, =1{Send your {length} gift to {name}?} other{Send your {count} gifts to {name}?}}",
+  "@giftChatSendToPerson": {
+    "description": "Question above the message box after buying a gift from a direct message.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftChatSendHere": "{count, plural, =1{Send your {length} gift here?} other{Send your {count} gifts here?}}",
+  "@giftChatSendHere": {
+    "description": "Question above the message box after buying a gift from a group or community channel.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "giftChatSend": "Send",
+  "@giftChatSend": {
+    "description": "Button above the message box that sends the gift just bought into the conversation."
+  },
+  "giftChatNotNow": "Not now",
+  "@giftChatNotNow": {
+    "description": "Button above the message box that hides the send gift question. The gift stays ready to send."
+  },
+  "giftCsvLength": "Length",
+  "@giftCsvLength": {
+    "description": "Column heading in the downloaded spreadsheet of gift links."
+  },
+  "giftCsvLink": "Link",
+  "@giftCsvLink": {
+    "description": "Column heading in the downloaded spreadsheet of gift links."
+  },
+  "giftCsvRules": "Who can claim it",
+  "@giftCsvRules": {
+    "description": "Column heading in the downloaded spreadsheet of gift links."
+  },
+  "giftCsvExpires": "Link stops working",
+  "@giftCsvExpires": {
+    "description": "Column heading in the downloaded spreadsheet of gift links."
+  },
+  "giftCsvStatus": "Status",
+  "@giftCsvStatus": {
+    "description": "Column heading in the downloaded spreadsheet of gift links."
+  },
+  "giftCsvNotClaimed": "Not claimed yet",
+  "@giftCsvNotClaimed": {
+    "description": "Status in the spreadsheet of gift links. The link works and nobody has claimed it."
+  },
+  "giftCsvClaimed": "Claimed",
+  "@giftCsvClaimed": {
+    "description": "Status in the spreadsheet of gift links. Someone claimed the gift."
+  },
+  "giftCsvReady": "Ready to send",
+  "@giftCsvReady": {
+    "description": "Status in the spreadsheet of gift links. The gift has no working link."
+  },
+  "giftCsvNever": "Never",
+  "@giftCsvNever": {
+    "description": "Value in the link expiry column when the link never stops working."
+  },
   "premiumPlutoniumTagline": "Unlock higher limits and exclusive features while supporting an independent communication platform.",
   "premiumPurchaseMode": "Purchase mode",
   "premiumForMe": "For me",
@@ -13772,6 +14446,18 @@
   "notificationsDisableAllSoundsDescription": "Your existing notification sound settings will be preserved.",
   "@notificationsDisableAllSoundsDescription": {
     "description": "Description for the disable all notification sounds toggle."
+  },
+  "notificationsSoundCooldownLabel": "Quiet follow-up messages",
+  "@notificationsSoundCooldownLabel": {
+    "description": "Toggle label for the per-channel notification sound cooldown. Only the first message in a channel plays a sound; later messages within the cooldown stay silent."
+  },
+  "notificationsSoundCooldownDescription": "Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.",
+  "@notificationsSoundCooldownDescription": {
+    "description": "Description for the per-channel notification sound cooldown toggle."
+  },
+  "notificationsSoundCooldownDurationLabel": "Stay quiet for",
+  "@notificationsSoundCooldownDurationLabel": {
+    "description": "Label for choosing how long follow-up messages in the same conversation stay silent after a notification sound."
   },
   "notificationsShowMoreSoundEffects": "Show more sound effects",
   "@notificationsShowMoreSoundEffects": {
@@ -23440,5 +24126,690 @@
   "voiceScreenSharePreviewsDisableBody": "Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.",
   "@voiceScreenSharePreviewsDisableBody": {
     "description": "Explains what happens after disabling screen share previews."
+  },
+  "stageAudienceHeading": "Audience",
+  "@stageAudienceHeading": {
+    "description": "Heading for the list of people listening in a stage channel, and the button that opens it."
+  },
+  "stageNotStarted": "This stage hasn't started yet",
+  "@stageNotStarted": {
+    "description": "Shown on a stage channel that is not live yet."
+  },
+  "stageEnded": "This stage has ended",
+  "@stageEnded": {
+    "description": "Shown on a stage channel right after its stage ended."
+  },
+  "stageJoin": "Join stage",
+  "@stageJoin": {
+    "description": "Button that joins a stage channel."
+  },
+  "stageStart": "Start stage",
+  "@stageStart": {
+    "description": "Button and dialog title for starting a stage. A stage channel is a voice channel where a few speakers talk and everyone else listens."
+  },
+  "stageEnd": "End stage",
+  "@stageEnd": {
+    "description": "Button that ends a live stage."
+  },
+  "stageEndConfirmTitle": "End the stage?",
+  "@stageEndConfirmTitle": {
+    "description": "Title of the confirmation shown before ending a stage."
+  },
+  "stageEndConfirmBody": "Everyone in the stage is disconnected.",
+  "@stageEndConfirmBody": {
+    "description": "Body of the confirmation shown before ending a stage."
+  },
+  "stageEditTopic": "Edit topic",
+  "@stageEditTopic": {
+    "description": "Button and dialog title for changing the topic of a live stage."
+  },
+  "stageTopicLabel": "Stage topic",
+  "@stageTopicLabel": {
+    "description": "Label of the stage topic field."
+  },
+  "stageTopicPlaceholder": "What will you be talking about?",
+  "@stageTopicPlaceholder": {
+    "description": "Placeholder of the stage topic field."
+  },
+  "stageTopicRequired": "Add a topic for the stage.",
+  "@stageTopicRequired": {
+    "description": "Error shown when the stage topic is empty."
+  },
+  "stageTopicTooLong": "Keep the topic to {max} characters or fewer.",
+  "@stageTopicTooLong": {
+    "description": "Error shown when the stage topic is too long.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "stageNotifyEveryone": "Notify @everyone",
+  "@stageNotifyEveryone": {
+    "description": "Toggle that mentions everyone when a stage starts."
+  },
+  "stageNotifyEveryoneDescription": "Mentions everyone in this community.",
+  "@stageNotifyEveryoneDescription": {
+    "description": "Description of the notify everyone toggle when starting a stage."
+  },
+  "stageSaveTopic": "Save",
+  "@stageSaveTopic": {
+    "description": "Button that saves a changed stage topic."
+  },
+  "stageRequestToSpeak": "Request to speak",
+  "@stageRequestToSpeak": {
+    "description": "Button that asks the stage moderators to become a speaker."
+  },
+  "stageCancelRequest": "Cancel request",
+  "@stageCancelRequest": {
+    "description": "Button that withdraws a request to speak in a stage."
+  },
+  "stageMoveToAudience": "Move to audience",
+  "@stageMoveToAudience": {
+    "description": "Action that moves a stage speaker back into the audience."
+  },
+  "stageInviteToSpeak": "Invite to speak",
+  "@stageInviteToSpeak": {
+    "description": "Action that invites an audience member to become a stage speaker."
+  },
+  "stageCancelInvite": "Cancel invite",
+  "@stageCancelInvite": {
+    "description": "Action that withdraws an invite to speak in a stage."
+  },
+  "stageDismissRequest": "Dismiss",
+  "@stageDismissRequest": {
+    "description": "Action that dismisses a request to speak in a stage."
+  },
+  "stageInvitedStatus": "Invited to speak",
+  "@stageInvitedStatus": {
+    "description": "Status of an audience member who was invited to speak."
+  },
+  "stageSpeakersFull": "The stage is full.",
+  "@stageSpeakersFull": {
+    "description": "Error shown when a stage has too many speakers."
+  },
+  "stageRequestQueueFull": "Too many people are asking to speak right now.",
+  "@stageRequestQueueFull": {
+    "description": "Error shown when the stage request-to-speak queue is full."
+  },
+  "stageNotLive": "This stage isn't live.",
+  "@stageNotLive": {
+    "description": "Error shown when a stage action needs a live stage."
+  },
+  "stageUnavailable": "Stages aren't available in this community right now.",
+  "@stageUnavailable": {
+    "description": "Error shown when stage channels are turned off."
+  },
+  "stageNotInStage": "This member isn't in the stage anymore.",
+  "@stageNotInStage": {
+    "description": "Error shown when a stage action targets someone who left."
+  },
+  "stageRequestClock": "Your device's clock is set too far ahead. Check its date and time, then raise your hand again.",
+  "@stageRequestClock": {
+    "description": "Error shown when raising a hand fails because the device clock is wrong."
+  },
+  "stageJoinFull": "This stage is full right now. Try again in a little while.",
+  "@stageJoinFull": {
+    "description": "Error shown when a stage channel is full."
+  },
+  "stageJoinClientUnsupported": "This stage can't be joined from this connection yet. Restart Fluxer and try again.",
+  "@stageJoinClientUnsupported": {
+    "description": "Error shown when the gateway does not support stage channels yet."
+  },
+  "channelTypeStage": "Stage",
+  "@channelTypeStage": {
+    "description": "Channel type label for a stage channel. A stage channel is a voice channel where a few speakers talk and everyone else listens."
+  },
+  "stageChannelLabel": "Stage channel",
+  "@stageChannelLabel": {
+    "description": "Generic label for a stage channel type."
+  },
+  "createChannelTypeStageDescription": "Host talks and events for a large audience",
+  "@createChannelTypeStageDescription": {
+    "description": "One-line description of the stage channel type when creating a channel."
+  },
+  "channelA11yStageKind": "stage channel",
+  "@channelA11yStageKind": {
+    "description": "Lowercase channel type label used in channel list accessibility text."
+  },
+  "channelA11yStageLive": "live",
+  "@channelA11yStageLive": {
+    "description": "Lowercase state used in channel list accessibility text for a stage that is live."
+  },
+  "duplicateChannelStageHelper": "The new stage channel will reuse the permissions, participant limit, and bitrate from {channel}.",
+  "@duplicateChannelStageHelper": {
+    "description": "Helper text when duplicating a stage channel.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageStartedWithTopic": "{username} started the stage {topic}.",
+  "@systemStageStartedWithTopic": {
+    "description": "System message when a stage starts.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageStarted": "{username} started the stage.",
+  "@systemStageStarted": {
+    "description": "System message when a stage starts without a topic.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageEnded": "{username} ended the stage.",
+  "@systemStageEnded": {
+    "description": "System message when someone ends a stage.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageEndedWithTopic": "{username} ended the stage {topic}.",
+  "@systemStageEndedWithTopic": {
+    "description": "System message when someone ends a stage.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageEndedAutomatically": "The stage ended.",
+  "@systemStageEndedAutomatically": {
+    "description": "System message when a stage ends on its own."
+  },
+  "systemStageEndedAutomaticallyWithTopic": "The stage {topic} ended.",
+  "@systemStageEndedAutomaticallyWithTopic": {
+    "description": "System message when a stage ends on its own.",
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageSpeaker": "{username} is now a speaker.",
+  "@systemStageSpeaker": {
+    "description": "System message when someone becomes a stage speaker.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageRaiseHand": "{username} requested to speak.",
+  "@systemStageRaiseHand": {
+    "description": "System message when someone first asks to speak in a stage.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "systemStageTopic": "{username} changed the stage topic to {topic}.",
+  "@systemStageTopic": {
+    "description": "System message when a stage topic changes.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionRequestToSpeak": "Request to speak",
+  "@permissionRequestToSpeak": {
+    "description": "Permission name. A stage channel is a voice channel where a few speakers talk and everyone else listens."
+  },
+  "permissionRequestToSpeakDescription": "Ask to speak in stage channels. Stage moderators decide who becomes a speaker.",
+  "@permissionRequestToSpeakDescription": {
+    "description": "Permission description at community scope."
+  },
+  "permissionRequestToSpeakChannelDescription": "Ask to speak in this stage. Stage moderators decide who becomes a speaker.",
+  "@permissionRequestToSpeakChannelDescription": {
+    "description": "Permission description at channel scope."
+  },
+  "permissionCategoryStage": "Stage",
+  "@permissionCategoryStage": {
+    "description": "Permission editor section for stage channel permissions."
+  },
+  "auditLogActionStageInstanceCreate": "Stage started",
+  "@auditLogActionStageInstanceCreate": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogActionStageInstanceUpdate": "Stage updated",
+  "@auditLogActionStageInstanceUpdate": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogActionStageInstanceDelete": "Stage ended",
+  "@auditLogActionStageInstanceDelete": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogSummaryStageInstanceCreate": "{actor} started the stage in {channel}.",
+  "@auditLogSummaryStageInstanceCreate": {
+    "description": "Activity log entry summary.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummaryStageInstanceUpdate": "{actor} updated the stage in {channel}.",
+  "@auditLogSummaryStageInstanceUpdate": {
+    "description": "Activity log entry summary.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummaryStageInstanceDelete": "{actor} ended the stage in {channel}.",
+  "@auditLogSummaryStageInstanceDelete": {
+    "description": "Activity log entry summary.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "stageJoinAsSpeaker": "Join as speaker",
+  "@stageJoinAsSpeaker": {
+    "description": "Primary action before joining a live stage channel, for people who can manage speakers. Joins and goes straight on stage."
+  },
+  "stageJoinAsAudience": "Join as audience",
+  "@stageJoinAsAudience": {
+    "description": "Secondary action before joining a live stage channel, for people who can manage speakers. Joins as a listener."
+  },
+  "stageAudienceCount": "{count, plural, one {{count} in audience} other {{count} in audience}}",
+  "@stageAudienceCount": {
+    "description": "Number of people in the audience of a stage channel.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageSpeakingCount": "{count, plural, one {{count} speaking} other {{count} speaking}}",
+  "@stageSpeakingCount": {
+    "description": "Number of speakers in a stage channel.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageSpeakersHeading": "Speakers",
+  "@stageSpeakersHeading": {
+    "description": "Heading of the speakers section in a stage channel."
+  },
+  "stageNobodySpeaking": "Nobody is speaking right now.",
+  "@stageNobodySpeaking": {
+    "description": "Shown when a live stage has no speakers."
+  },
+  "stageNobodyListening": "Nobody is listening yet.",
+  "@stageNobodyListening": {
+    "description": "Shown when a stage audience is empty."
+  },
+  "stageWaitingToStart": "Waiting for the stage to start.",
+  "@stageWaitingToStart": {
+    "description": "Shown in the speakers section of a stage that has not started."
+  },
+  "stageEndedEmpty": "This stage has ended.",
+  "@stageEndedEmpty": {
+    "description": "Shown in the speakers section of a stage that ended."
+  },
+  "stageOneSpeaking": "{name} is speaking",
+  "@stageOneSpeaking": {
+    "description": "Footer under the start option when one person is speaking in a stage that is not live.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageTwoSpeaking": "{first} and {second} are speaking",
+  "@stageTwoSpeaking": {
+    "description": "Footer under the start option when two people are speaking in a stage that is not live.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "stageManySpeaking": "{first}, {second} and {count, plural, one {{count} other} other {{count} others}} are speaking",
+  "@stageManySpeaking": {
+    "description": "Footer under the start option when more than two people are speaking in a stage that is not live.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageSpeakOnStage": "Speak on stage",
+  "@stageSpeakOnStage": {
+    "description": "Action for stage moderators to become a speaker themselves."
+  },
+  "stageAcceptInvite": "Accept",
+  "@stageAcceptInvite": {
+    "description": "Accepts an invite to speak in a stage."
+  },
+  "stageDeclineInvite": "Decline",
+  "@stageDeclineInvite": {
+    "description": "Declines an invite to speak in a stage."
+  },
+  "stageMute": "Mute stage",
+  "@stageMute": {
+    "description": "Mutes the stage audio for a listener."
+  },
+  "stageUnmute": "Unmute stage",
+  "@stageUnmute": {
+    "description": "Unmutes the stage audio for a listener."
+  },
+  "stageMoreOptions": "More stage options",
+  "@stageMoreOptions": {
+    "description": "Label of the stage header menu button."
+  },
+  "stageRoleListening": "Listening",
+  "@stageRoleListening": {
+    "description": "Your role in a stage when you are in the audience."
+  },
+  "stageRoleHandRaised": "Hand raised",
+  "@stageRoleHandRaised": {
+    "description": "Your role in a stage when you asked to speak."
+  },
+  "stageRoleSpeaker": "Speaker",
+  "@stageRoleSpeaker": {
+    "description": "Your role in a stage when you are a speaker."
+  },
+  "stageRequestsToSpeak": "Requests to speak",
+  "@stageRequestsToSpeak": {
+    "description": "Title of the list of people who asked to speak in a stage."
+  },
+  "stageNoRequests": "No requests",
+  "@stageNoRequests": {
+    "description": "Shown when nobody asked to speak in a stage."
+  },
+  "stageNoRequestsDescription": "Requests to speak will show up here.",
+  "@stageNoRequestsDescription": {
+    "description": "Explains the empty requests list in a stage."
+  },
+  "stageAllowRequests": "Allow requests from @everyone",
+  "@stageAllowRequests": {
+    "description": "Switch that lets everyone raise their hand in a stage."
+  },
+  "stageShowRequests": "Show requests",
+  "@stageShowRequests": {
+    "description": "Opens the requests to speak panel in a stage."
+  },
+  "stageHideRequests": "Hide requests",
+  "@stageHideRequests": {
+    "description": "Closes the requests to speak panel in a stage."
+  },
+  "stageInviteSent": "Invite sent",
+  "@stageInviteSent": {
+    "description": "Shown after inviting someone to speak in a stage."
+  },
+  "stageRaiseHandDisabled": "Raising your hand is turned off",
+  "@stageRaiseHandDisabled": {
+    "description": "Shown when you are not allowed to ask to speak in a stage."
+  },
+  "stageLeaveTheStage": "Leave the stage",
+  "@stageLeaveTheStage": {
+    "description": "Moves you from speaker to the audience in a stage."
+  },
+  "stageEndForEveryone": "End stage for everyone",
+  "@stageEndForEveryone": {
+    "description": "Ends the stage for everyone in it."
+  },
+  "stageEndConfirmStayBody": "Speakers move to the audience and nobody is disconnected.",
+  "@stageEndConfirmStayBody": {
+    "description": "Body of the end stage confirmation when nobody is disconnected."
+  },
+  "stageEndTooTitle": "Do you want to also end the stage?",
+  "@stageEndTooTitle": {
+    "description": "Title of the dialog shown when the last stage moderator disconnects."
+  },
+  "stageEndTooBody": "You're the last moderator on stage.",
+  "@stageEndTooBody": {
+    "description": "Body of the dialog shown when the last stage moderator disconnects."
+  },
+  "stageJustDisconnect": "No, just disconnect",
+  "@stageJustDisconnect": {
+    "description": "Disconnects without ending the stage."
+  },
+  "stageDisconnectAndEnd": "Disconnect and end",
+  "@stageDisconnectAndEnd": {
+    "description": "Disconnects and ends the stage."
+  },
+  "stageInvitedNotice": "You have been invited to speak.",
+  "@stageInvitedNotice": {
+    "description": "Shown in the banner when you are invited to speak in a stage."
+  },
+  "stageAudienceInvitedLabel": "{name}, invited to speak",
+  "@stageAudienceInvitedLabel": {
+    "description": "Screen reader label of an audience member who was invited to speak.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageAudienceHandLabel": "{name}, hand raised",
+  "@stageAudienceHandLabel": {
+    "description": "Screen reader label of an audience member who asked to speak.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageModeratorsOnlyLine": "Only stage moderators can see this.",
+  "@stageModeratorsOnlyLine": {
+    "description": "Note under a chat line that only stage moderators see."
+  },
+  "stageDismissMessage": "Dismiss message",
+  "@stageDismissMessage": {
+    "description": "Hides a chat line that only stage moderators see."
+  },
+  "stageCollapseSection": "Collapse {section}",
+  "@stageCollapseSection": {
+    "description": "Collapses a section of a stage.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "stageExpandSection": "Expand {section}",
+  "@stageExpandSection": {
+    "description": "Expands a section of a stage.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "stageInvitedNotification": "You have been invited to speak in {channel} about {topic}.",
+  "@stageInvitedNotification": {
+    "description": "Notification when you are invited to speak in a stage with a topic.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "stageInvitedNotificationNoTopic": "You have been invited to speak in {channel}.",
+  "@stageInvitedNotificationNoTopic": {
+    "description": "Notification when you are invited to speak in a stage without a topic.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "stageMovedToAudienceToast": "A moderator moved you to the audience.",
+  "@stageMovedToAudienceToast": {
+    "description": "Toast shown when a moderator moves you to the audience of a stage."
+  },
+  "stageStartDescription": "Pick a topic and go live.",
+  "@stageStartDescription": {
+    "description": "Describes the start stage option."
+  },
+  "stageJoinWithoutStarting": "Continue without starting",
+  "@stageJoinWithoutStarting": {
+    "description": "Joins a stage without starting it."
+  },
+  "stageJoinWithoutStartingDescription": "For mic checks. Start when you're ready.",
+  "@stageJoinWithoutStartingDescription": {
+    "description": "Describes joining a stage without starting it."
+  },
+  "stageJoinAndWait": "You can join now and wait.",
+  "@stageJoinAndWait": {
+    "description": "Shown to listeners on a stage that has not started."
+  },
+  "stageChat": "Chat",
+  "@stageChat": {
+    "description": "Opens the text chat of a stage."
+  },
+  "stageFullScreen": "Full screen",
+  "@stageFullScreen": {
+    "description": "Shows the stage in full screen."
+  },
+  "stageExitFullScreen": "Exit full screen",
+  "@stageExitFullScreen": {
+    "description": "Leaves full screen for the stage."
+  },
+  "stageSpeakerTileLabel": "{name}, speaker",
+  "@stageSpeakerTileLabel": {
+    "description": "Screen reader label of a stage speaker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageSpeakerTileMutedLabel": "{name}, speaker, muted",
+  "@stageSpeakerTileMutedLabel": {
+    "description": "Screen reader label of a muted stage speaker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stageModerator": "Stage moderator",
+  "@stageModerator": {
+    "description": "Tooltip on the badge of a stage moderator."
+  },
+  "stageLiveNow": "Live now",
+  "@stageLiveNow": {
+    "description": "Label of the card for a live stage in the channel list."
+  },
+  "stageListenIn": "Listen in",
+  "@stageListenIn": {
+    "description": "Joins a live stage from the channel list card."
+  },
+  "stageLiveCardDismiss": "Hide this stage",
+  "@stageLiveCardDismiss": {
+    "description": "Hides the live stage card in the channel list."
+  },
+  "stageSpeakerAndOthers": "{name} and {count, plural, one {{count} other} other {{count} others}}",
+  "@stageSpeakerAndOthers": {
+    "description": "Speakers of a live stage when there is more than one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageCurrentlySpeaking": "{name} is currently speaking.",
+  "@stageCurrentlySpeaking": {
+    "description": "Shown before joining a stage with one speaker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stagePeopleSpeaking": "{count, plural, one {{count} person is speaking.} other {{count} people are speaking.}}",
+  "@stagePeopleSpeaking": {
+    "description": "Shown before joining a stage with several speakers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stageInvite": "Invite",
+  "@stageInvite": {
+    "description": "Opens the invite dialog from a stage."
+  },
+  "stageInAStage": "In a stage",
+  "@stageInAStage": {
+    "description": "Voice activity label when someone is in a stage."
+  },
+  "stageOpen": "Open stage",
+  "@stageOpen": {
+    "description": "Opens the stage you are already in."
+  },
+  "stageCantJoin": "You can't join this stage",
+  "@stageCantJoin": {
+    "description": "Tooltip when you cannot join a stage."
+  },
+  "stageJoinConfirmBody": "Join this stage as a listener?",
+  "@stageJoinConfirmBody": {
+    "description": "Body of the confirmation before joining a stage."
+  },
+  "stageOtherDevicesPrompt": "{count, plural, one {You're already in this stage on {count} other device. What would you like to do?} other {You're already in this stage on {count} other devices. What would you like to do?}}",
+  "@stageOtherDevicesPrompt": {
+    "description": "Asked when you join a stage you are already in on other devices.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

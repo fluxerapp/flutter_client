@@ -41,6 +41,13 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     final bool isSelected = ref.watch(
       activeChannelIdProvider.select((String? id) => id == channel.id),
     );
+    final String? liveStageTopic = channel.type.isStage
+        ? ref.watch(
+            stageInstanceProvider(
+              channel.id,
+            ).select((StageInstance? instance) => instance?.topic),
+          )
+        : null;
     final unread = ref.watch(channelUnreadOrLastKnownProvider(channel.id));
     final bool hasUnread = unread?.hasUnread ?? false;
     final int mentionCount = unread?.mentionCount ?? 0;
@@ -72,7 +79,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         ref.watch(channelSidebarIconConnectBitsProvider(channel.id)).value;
     final int? effectivePermissionBits = cachedPermissionBits;
 
-    final bool isVoice = channel.type == ChannelType.guildVoice;
+    final bool isVoice = channel.type.isVoiceLike;
     final String? connectedVoiceGuildId = isVoice
         ? ref.watch(
             voiceSessionProvider.select((VoiceSessionState s) => s.guildId),
@@ -138,7 +145,10 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
 
     final int voiceUserLimit = channel.userLimit ?? 0;
     final bool showVoiceUserCount =
-        isVoice && voiceUserLimit > 0 && !isSelected && mentionCount == 0;
+        channel.type == ChannelType.guildVoice &&
+        voiceUserLimit > 0 &&
+        !isSelected &&
+        mentionCount == 0;
     final int voiceCurrentCount = showVoiceUserCount
         ? ref.watch(
             voiceChannelMemberCountProvider(
@@ -178,7 +188,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool dimForVoiceDrag =
         activeDrag is ChannelReorderDragItem &&
-        activeDrag.channelType == ChannelType.guildVoice.wireValue &&
+        isGuildVoiceLikeChannelType(activeDrag.channelType) &&
         !isVoice &&
         channel.parentId != null &&
         !isSelected;
@@ -200,7 +210,10 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
             horizontal: context.layout.s2,
             vertical: 1,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+          padding: EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: liveStageTopic != null ? 4 : 9,
+          ),
           desktopSidebar: desktopPointer,
           desktopMargin: const EdgeInsetsDirectional.only(
             start: 8,
@@ -209,7 +222,14 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
           ),
           semanticLabel: navigationItemSemanticLabel(
             l10n: l10n,
-            name: channel.name,
+            name: channel.type.isStage
+                ? <String>[
+                    channel.name,
+                    l10n.channelA11yStageKind,
+                    if (ref.watch(stageLiveProvider(channel.id)))
+                      l10n.channelA11yStageLive,
+                  ].join(', ')
+                : channel.name,
             isSelected: isSelected,
             hasUnread: showUnreadIndicator,
             mentionCount: showMentionBadge ? mentionCount : 0,
@@ -266,31 +286,38 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                   channel: channel,
                   effectivePermissionBits: connectPermissionBits,
                   canConnectPermissionBits: connectPermissionBits,
-                  color: desktopPointer ? desktopIconColor : textColor,
+                  color: liveStageTopic != null
+                      ? context.colors.statusOnline
+                      : desktopPointer
+                      ? desktopIconColor
+                      : textColor,
                   e2eeEncrypted: showE2eeVoiceIcon,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: FluxerTruncatedTooltipText(
-                    channel.name,
-                    style: context.textStyles.channelName.copyWith(
-                      color: !desktopPointer
-                          ? textColor
-                          : faded(
-                              _desktopSidebarRowTextColor(
-                                context,
-                                hovered: states.contains(WidgetState.hovered),
-                                selected: isSelected,
-                                unread: channelUnreadState.isHighlight,
+                  child: _StageNameColumn(
+                    subtitle: liveStageTopic,
+                    child: FluxerTruncatedTooltipText(
+                      channel.name,
+                      style: context.textStyles.channelName.copyWith(
+                        color: !desktopPointer
+                            ? textColor
+                            : faded(
+                                _desktopSidebarRowTextColor(
+                                  context,
+                                  hovered: states.contains(WidgetState.hovered),
+                                  selected: isSelected,
+                                  unread: channelUnreadState.isHighlight,
+                                ),
                               ),
-                            ),
-                      fontWeight:
-                          channelUnreadState.isHighlight &&
-                              !isSelected &&
-                              !desktopPointer
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                      height: 20 / 16,
+                        fontWeight:
+                            channelUnreadState.isHighlight &&
+                                !isSelected &&
+                                !desktopPointer
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        height: 20 / 16,
+                      ),
                     ),
                   ),
                 ),
@@ -408,6 +435,41 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
               child: buildTile(isOver: isOver),
             ),
           ),
+    );
+  }
+}
+
+class _StageNameColumn extends StatelessWidget {
+  const _StageNameColumn({required this.subtitle, required this.child});
+
+  final String? subtitle;
+  final Widget child;
+
+  static const double _kSubtitleSize = 13;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? subtitle = this.subtitle;
+    if (subtitle == null) {
+      return child;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        child,
+        Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textStyles.bodySmall.copyWith(
+            color: context.colors.textTertiaryMuted,
+            fontSize: _kSubtitleSize,
+            fontWeight: FontWeight.w500,
+            height: 16 / _kSubtitleSize,
+          ),
+        ),
+      ],
     );
   }
 }

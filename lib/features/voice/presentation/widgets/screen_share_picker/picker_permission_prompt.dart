@@ -59,8 +59,15 @@ class VoiceScreenSharePickerPermissionPrompt extends ConsumerWidget {
           FluxerButton.secondary(
             label: l10n.macPermissionRelaunchToApply,
             fitContent: true,
-            onPressed: () =>
-                unawaited(relaunchDesktopApp(quit: DesktopTray.quit)),
+            onPressed: () {
+              final ProviderContainer container = ProviderScope.containerOf(
+                context,
+                listen: false,
+              );
+              unawaited(
+                relaunchDesktopApp(quit: () => DesktopTray.quit(container)),
+              );
+            },
           ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/features/gifts/services/link_service.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -8,13 +9,36 @@ part 'gift_inventory_provider.g.dart';
 class GiftInventory extends _$GiftInventory {
   @override
   Future<List<GiftCodeMetadataResponse>> build() {
-    return ref.read(fluxerClientProvider).users.listUserGifts();
+    return fetchUserGifts(ref.read(fluxerClientProvider));
   }
 
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(fluxerClientProvider).users.listUserGifts(),
+      () => fetchUserGifts(ref.read(fluxerClientProvider)),
     );
   }
+
+  Future<void> reload() async {
+    final AsyncValue<List<GiftCodeMetadataResponse>> next =
+        await AsyncValue.guard(
+          () => fetchUserGifts(ref.read(fluxerClientProvider)),
+        );
+    if (!ref.mounted) {
+      return;
+    }
+    if (next.hasValue || !state.hasValue) {
+      state = next;
+    }
+  }
+}
+
+@Riverpod(keepAlive: true)
+class GiftInventoryFocus extends _$GiftInventoryFocus {
+  @override
+  String? build() => null;
+
+  String? get shareCode => state;
+
+  set shareCode(String? value) => state = value;
 }

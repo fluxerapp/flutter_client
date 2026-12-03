@@ -137,7 +137,7 @@ QuickSwitcherCandidateSets buildQuickSwitcherCandidateSets(
           subtitle: parentName == null ? guildName : '$parentName · $guildName',
           channelId: channel.id,
           guildId: channel.guildId,
-          isVoice: channel.type == ChannelType.guildVoice,
+          isVoice: channel.type.isVoiceLike,
           channelType: channel.type,
           searchValues: <String>[
             channel.name,
@@ -147,7 +147,7 @@ QuickSwitcherCandidateSets buildQuickSwitcherCandidateSets(
           ],
           sortWeight: sortWeight,
         );
-    if (channel.type == ChannelType.guildVoice) {
+    if (channel.type.isVoiceLike) {
       voiceChannels.add(candidate);
     } else if (isThread) {
       threads.add(candidate);

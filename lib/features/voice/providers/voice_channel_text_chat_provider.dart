@@ -31,7 +31,7 @@ Future<VoiceChannelTextChatAccess> voiceChannelTextChatAccess(
     return const VoiceChannelTextChatAccess(canOpen: true);
   }
   final ChannelType channelType = ChannelType.fromWire(channelRow.type);
-  if (channelType != ChannelType.guildVoice) {
+  if (!channelType.isVoiceLike) {
     return const VoiceChannelTextChatAccess(canOpen: false);
   }
   final String? currentUserId = ref.read(currentUserIdProvider);

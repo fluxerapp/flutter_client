@@ -39,7 +39,7 @@ bool canJoinGuildVoiceChannelFromBits({
   if (guildId.isEmpty) {
     return true;
   }
-  if (channelType != ChannelType.guildVoice) {
+  if (!channelType.isVoiceLike) {
     return true;
   }
   if (permissionBits == null) {

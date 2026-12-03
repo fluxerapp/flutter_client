@@ -72,7 +72,7 @@ class QuickSwitcherChannelResolver {
     }
     final Guild? guild = guildsById[channel.guildId];
     final String guildName = guild?.name ?? '';
-    final bool isVoice = channel.type == ChannelType.guildVoice;
+    final bool isVoice = channel.type.isVoiceLike;
     return candidateToQuickSwitcherResult(
       QuickSwitcherChannelCandidate(
         id: channel.id,

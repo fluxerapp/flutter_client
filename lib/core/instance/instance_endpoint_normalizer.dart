@@ -102,7 +102,16 @@ class InstanceEndpointNormalizer {
   }
 }
 
+/// No passkey path exists here: the passkeys plugin has no Linux
+/// implementation, and the Linux sign-in web view (WPE WebKit) is built
+/// without WebAuthn.
+bool get passkeysUnavailableOnPlatform =>
+    defaultTargetPlatform == TargetPlatform.linux;
+
 bool passkeysSupportedFor(String apiBaseUrl) {
+  if (passkeysUnavailableOnPlatform) {
+    return false;
+  }
   return defaultTargetPlatform != TargetPlatform.iOS ||
       const InstanceEndpointNormalizer().isOfficialInstanceInput(apiBaseUrl);
 }

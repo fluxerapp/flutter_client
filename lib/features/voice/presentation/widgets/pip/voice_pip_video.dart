@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/ui/voice/voice_screen_share_audio.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/pip_card.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -18,6 +19,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/features/voice/utils/media/voice_video_claims.dart';
+import 'package:fluxer_app/features/voice/utils/pip/stage_pip_tile.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
@@ -38,6 +40,10 @@ class VoicePipVideo extends ConsumerWidget {
             (voicePipSessionInputs(state), state.guildId),
       ),
     );
+    final String? stageChannelId = voiceStagePipChannelId(tileId);
+    if (stageChannelId != null && guildId != null) {
+      return VoiceStagePipCard(guildId: guildId, channelId: stageChannelId);
+    }
     final String? key = voice.participantsKey;
     final ({String identity, VoiceParticipantTileSource source})? parsed =
         parseVoiceParticipantTileId(tileId);

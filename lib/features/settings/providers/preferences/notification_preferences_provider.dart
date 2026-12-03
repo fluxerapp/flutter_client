@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
@@ -23,22 +24,34 @@ class NotificationPreferencesState {
     this.notificationsEnabled = true,
     this.ttsNotificationMode = TtsNotificationMode.never,
     this.unreadMessageBadgeEnabled = true,
+    this.soundCooldownEnabled = true,
+    this.soundCooldownMinutes = kDefaultNotificationSoundCooldownMinutes,
   });
 
   final bool notificationsEnabled;
   final TtsNotificationMode ttsNotificationMode;
   final bool unreadMessageBadgeEnabled;
+  final bool soundCooldownEnabled;
+  final int soundCooldownMinutes;
+
+  int get soundCooldownMs => soundCooldownEnabled
+      ? soundCooldownMinutes * Duration.millisecondsPerMinute
+      : 0;
 
   NotificationPreferencesState copyWith({
     bool? notificationsEnabled,
     TtsNotificationMode? ttsNotificationMode,
     bool? unreadMessageBadgeEnabled,
+    bool? soundCooldownEnabled,
+    int? soundCooldownMinutes,
   }) {
     return NotificationPreferencesState(
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       ttsNotificationMode: ttsNotificationMode ?? this.ttsNotificationMode,
       unreadMessageBadgeEnabled:
           unreadMessageBadgeEnabled ?? this.unreadMessageBadgeEnabled,
+      soundCooldownEnabled: soundCooldownEnabled ?? this.soundCooldownEnabled,
+      soundCooldownMinutes: soundCooldownMinutes ?? this.soundCooldownMinutes,
     );
   }
 }
@@ -55,6 +68,12 @@ class NotificationPreferences extends _$NotificationPreferences {
           .values[modeIndex.clamp(0, TtsNotificationMode.values.length - 1)],
       unreadMessageBadgeEnabled: store.read(
         LocalSettingKeys.unreadMessageBadge,
+      ),
+      soundCooldownEnabled: store.read(
+        LocalSettingKeys.notificationSoundCooldownEnabled,
+      ),
+      soundCooldownMinutes: _normalizeSoundCooldownMinutes(
+        store.read(LocalSettingKeys.notificationSoundCooldownMinutes),
       ),
     );
   }
@@ -96,4 +115,24 @@ class NotificationPreferences extends _$NotificationPreferences {
         .write(LocalSettingKeys.unreadMessageBadge, value);
     state = state.copyWith(unreadMessageBadgeEnabled: value);
   }
+
+  Future<void> setSoundCooldownEnabled({required bool value}) async {
+    ref
+        .read(localSettingsStoreProvider)
+        .write(LocalSettingKeys.notificationSoundCooldownEnabled, value);
+    state = state.copyWith(soundCooldownEnabled: value);
+  }
+
+  Future<void> setSoundCooldownMinutes(int minutes) async {
+    ref
+        .read(localSettingsStoreProvider)
+        .write(LocalSettingKeys.notificationSoundCooldownMinutes, minutes);
+    state = state.copyWith(soundCooldownMinutes: minutes);
+  }
+}
+
+int _normalizeSoundCooldownMinutes(int minutes) {
+  return kNotificationSoundCooldownMinuteOptions.contains(minutes)
+      ? minutes
+      : kDefaultNotificationSoundCooldownMinutes;
 }

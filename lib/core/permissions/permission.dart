@@ -29,6 +29,7 @@ enum Permission {
   manageRoles(1 << 28),
   manageWebhooks(1 << 29),
   manageExpressions(1 << 30),
+  requestToSpeak(1 << 32),
   manageThreads(1 << 34),
   createPublicThreads(1 << 35),
   createPrivateThreads(1 << 36),
@@ -60,6 +61,7 @@ final int defaultPermissions =
     Permission.connect.value |
     Permission.speak.value |
     Permission.useVad.value |
+    Permission.requestToSpeak.value |
     Permission.changeNickname.value |
     Permission.useExternalStickers.value |
     Permission.viewChannelMembers.value;

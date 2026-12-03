@@ -214,7 +214,7 @@ Future<DesktopNotificationChannelContext?> resolveDesktopNotificationChannel({
       channelName: channel.name,
       parentName: parentName,
       isThread: isThread,
-      isVoice: channel.type == ChannelType.guildVoice.wireValue,
+      isVoice: isGuildVoiceLikeChannelType(channel.type),
     );
   }
   final db.DmChannel? dm = await database.dmChannelDao.getDmChannelById(

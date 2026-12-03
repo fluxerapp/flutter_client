@@ -8,8 +8,10 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/drawer_providers.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
@@ -22,6 +24,7 @@ import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver
 import 'package:fluxer_app/features/voice/utils/pip/pip_featured_selector.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_visibility.dart';
+import 'package:fluxer_app/features/voice/utils/pip/stage_pip_tile.dart';
 
 class VoicePipPlacement extends Notifier<Offset?> {
   @override
@@ -225,6 +228,14 @@ class VoicePipFeatured extends Notifier<String?> {
         }
         ref.invalidateSelf();
       });
+    }
+    final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
+    if (stage != null &&
+        !tiles.any(
+          (VoicePipCandidate tile) =>
+              tile.tileId == next.tileId && tile.hasVideo,
+        )) {
+      return voiceStagePipTileId(stage.channelId);
     }
     return next.tileId;
   }

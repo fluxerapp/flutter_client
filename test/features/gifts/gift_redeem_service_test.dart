@@ -32,6 +32,12 @@ class _FakeGiftsApi extends Fake implements GiftsApi {
       durationType: GiftCodeDurationTypeSchema.months,
       durationQuantity: 1,
       redeemed: false,
+      rules: const GiftClaimRulesResponse(
+        recipient: null,
+        guild: null,
+        nonPremiumOnly: false,
+      ),
+      expired: false,
     );
   }
 

@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/members/data/member_cache_evictor.dart';
 import 'package:fluxer_app/features/members/data/member_list_drift_sync.dart';
+import 'package:fluxer_app/features/members/data/ordered_list_player.dart';
 import 'package:fluxer_app/features/members/domain/member_list_range_utils.dart';
 import 'package:fluxer_app/features/members/domain/member_list_viewport_state.dart';
+import 'package:fluxer_app/features/members/domain/ordered_list.dart';
 import 'package:fluxer_app/features/members/providers/member_list_viewport_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -24,13 +28,40 @@ class MemberListUpdateBatcher {
   final Ref _ref;
   final Map<String, _PendingMemberListBatch> _pending =
       <String, _PendingMemberListBatch>{};
+  late final MemberListOrderedPlayer _ordered = MemberListOrderedPlayer(
+    publish: _publishOrdered,
+    resend: _resendSubscription,
+    isForeground: () => _ref.read(appUiForegroundProvider),
+    currentUserId: () => accountUserIdOrNull(_ref),
+  );
+
+  MemberListOrderedView attachView({
+    required String guildId,
+    required String channelId,
+  }) => _ordered.attachView(guildId: guildId, channelId: channelId);
+
+  void forgetOrderedList({
+    required String guildId,
+    required String channelId,
+  }) => _ordered.forget(guildId: guildId, channelId: channelId);
 
   void enqueue(GuildMemberListUpdateEvent event) {
     final String? channelId = event.channelId;
+    if (event.isOrdered) {
+      _pending.remove(_batchKey(event.guildId, event.id))?.timer.cancel();
+      talker.debug(
+        '[Gateway] GUILD_MEMBER_LIST_UPDATE: ${event.guildId} '
+        '(ordered v${event.version}, base ${event.base})',
+      );
+      _ordered.handle(event);
+      _syncMembers(event.guildId, event.ops);
+      return;
+    }
     if (channelId == null || channelId.isEmpty) {
       _apply(event, reason: 'no-channel', coalesced: 1);
       return;
     }
+    _ordered.settle(guildId: event.guildId, channelId: channelId);
     final MemberListViewportListState? list = _ref
         .read(memberListViewportProvider(readAccountUserId(_ref)).notifier)
         .getList(guildId: event.guildId, channelId: channelId);
@@ -65,6 +96,7 @@ class MemberListUpdateBatcher {
       batch.timer.cancel();
     }
     _pending.clear();
+    _ordered.clearAll();
   }
 
   void dispose() => clearAll();
@@ -87,25 +119,79 @@ class MemberListUpdateBatcher {
       '[Gateway] GUILD_MEMBER_LIST_UPDATE: ${event.guildId} '
       '($reason, ${coalesced}x)',
     );
-    _ref
-        .read(memberListViewportProvider(readAccountUserId(_ref)).notifier)
-        .applyListUpdate(event);
+    _viewport().applyListUpdate(event);
+    _syncMembers(event.guildId, event.ops);
+  }
+
+  MemberListViewport _viewport() =>
+      _ref.read(memberListViewportProvider(readAccountUserId(_ref)).notifier);
+
+  void _publishOrdered(
+    GuildMemberListUpdateEvent event, {
+    required bool animate,
+    required bool anchor,
+  }) {
+    if (!_ref.mounted) {
+      return;
+    }
+    _viewport().applyListUpdate(
+      event,
+      replaceRows: true,
+      animate: animate,
+      anchor: anchor,
+    );
+  }
+
+  bool _resendSubscription(String guildId, String channelId) {
+    if (!_ref.mounted) {
+      return false;
+    }
+    final GatewayConnection connection = _ref.read(gatewayConnectionProvider);
+    if (connection.state != GatewayState.connected) {
+      return false;
+    }
+    final List<MemberListRange> ranges =
+        _viewport()
+            .getList(guildId: guildId, channelId: channelId)
+            ?.subscribedRanges ??
+        const <MemberListRange>[];
+    if (ranges.isEmpty) {
+      return false;
+    }
+    connection.sendLazyRequest(
+      subscriptions: <String, LazyRequestSubscription>{
+        guildId: LazyRequestSubscription(
+          active: true,
+          memberListChannels: <String, List<List<int>>>{
+            channelId: <List<int>>[
+              for (final MemberListRange range in ranges)
+                <int>[range[0], range[1]],
+            ],
+          },
+          memberListOps: kMemberListOpsProtocol,
+        ),
+      },
+    );
+    return true;
+  }
+
+  void _syncMembers(String guildId, List<MemberListOp> ops) {
     final FluxerDatabase database = _ref.read(fluxerDatabaseProvider);
     final MemberCacheEvictor evictor = _ref.read(memberCacheEvictorProvider);
     unawaited(() async {
       await MemberListDriftSync(database).syncFromListUpdate(
-        guildId: event.guildId,
-        ops: event.ops,
+        guildId: guildId,
+        ops: ops,
         isValidRange: isValidMemberListRange,
       );
       if (!_ref.mounted) {
         return;
       }
       await evictor.evictIfNeeded(
-        guildId: event.guildId,
+        guildId: guildId,
         protectedUserIds: collectProtectedMemberUserIds(
           ref: _ref,
-          guildId: event.guildId,
+          guildId: guildId,
         ),
       );
     }());

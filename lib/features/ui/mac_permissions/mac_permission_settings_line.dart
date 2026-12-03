@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_relaunch.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -70,8 +71,15 @@ class MacPermissionSettingsLine extends StatelessWidget {
                   _LineAction(
                     label: l10n.macPermissionRelaunchToApply,
                     permissionName: name,
-                    onPressed: () =>
-                        unawaited(relaunchDesktopApp(quit: DesktopTray.quit)),
+                    onPressed: () {
+                      final ProviderContainer container =
+                          ProviderScope.containerOf(context, listen: false);
+                      unawaited(
+                        relaunchDesktopApp(
+                          quit: () => DesktopTray.quit(container),
+                        ),
+                      );
+                    },
                   ),
                 if (control.relaunchMayHelp) SizedBox(width: layout.s1),
                 if (action != null)

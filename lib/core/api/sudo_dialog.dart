@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/sudo_interceptor.dart';
+import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
+import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/data/passkey_relying_party.dart';
@@ -270,8 +272,16 @@ class _SudoVerificationSheetContentState
       });
     } on PasskeyAuthCancelledException {
       // User dismissed the OS passkey prompt; leave the sheet open.
-    } on Exception catch (e) {
-      talker.warning('[SudoDialog] Passkey verification failed: $e');
+    } on Object catch (error, stackTrace) {
+      if (error is Exception) {
+        talker.warning('[SudoDialog] Passkey verification failed: $error');
+      } else {
+        FluxerObservability.instance.recordError(
+          error,
+          source: 'sudo_dialog',
+          stackTrace: stackTrace,
+        );
+      }
       if (mounted) {
         setState(
           () => _error = FluxerLocalizations.of(context).sudoVerificationFailed,
@@ -428,7 +438,9 @@ class _SudoVerificationSheetContentState
               !_showEmailCode &&
               !_showSso) ...[
             Text(
-              l10n.sudoPasskeyUnavailable,
+              passkeysUnavailableOnPlatform
+                  ? l10n.sudoPasskeyUnavailableOnLinux
+                  : l10n.sudoPasskeyUnavailable,
               style: textStyles.bodySmall.copyWith(color: colors.textSecondary),
             ),
             if (!inSheet) SizedBox(height: layout.s2),

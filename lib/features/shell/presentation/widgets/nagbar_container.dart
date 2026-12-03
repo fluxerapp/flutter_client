@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/premium_g
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/premium_onboarding_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/push_notification_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/scheduled_maintenance_nagbar.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/stage_speaker_invite_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/streamer_mode_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/unclaimed_account_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/visionary_mfa_nagbar.dart';
@@ -56,6 +57,7 @@ class NagbarContainer extends ConsumerWidget {
       NagbarType.guildMembershipCta => const GuildMembershipCtaNagbar(),
       NagbarType.pushNotification => const PushNotificationNagbar(),
       NagbarType.streamerMode => const StreamerModeNagbar(),
+      NagbarType.stageSpeakerInvite => const StageSpeakerInviteNagbar(),
       _ => const SizedBox.shrink(),
     };
   }

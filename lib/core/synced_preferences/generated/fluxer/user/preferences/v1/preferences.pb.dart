@@ -1877,6 +1877,8 @@ class NagbarDismissals extends $pb.GeneratedMessage {
     $core.Iterable<$core.MapEntry<$core.String, $core.bool>>? priceAnnouncement,
     $core.Iterable<$core.MapEntry<$core.String, $core.bool>>? legacyPriceOptIn,
     $core.bool? androidApp,
+    $core.bool? iosApp,
+    $core.bool? mobileApp,
   }) {
     final result = NagbarDismissals._();
     if (iosInstall != null) result.iosInstall = iosInstall;
@@ -1906,6 +1908,8 @@ class NagbarDismissals extends $pb.GeneratedMessage {
     if (legacyPriceOptIn != null)
       result.legacyPriceOptIn.addEntries(legacyPriceOptIn);
     if (androidApp != null) result.androidApp = androidApp;
+    if (iosApp != null) result.iosApp = iosApp;
+    if (mobileApp != null) result.mobileApp = mobileApp;
     return result;
   }
 
@@ -1964,6 +1968,8 @@ class NagbarDismissals extends $pb.GeneratedMessage {
         valueFieldType: $pb.PbFieldType.OB,
         packageName: const $pb.PackageName('fluxer.user.preferences.v1'))
     ..aOB(20, _omitFieldNames ? '' : 'androidApp')
+    ..aOB(21, _omitFieldNames ? '' : 'iosApp')
+    ..aOB(22, _omitFieldNames ? '' : 'mobileApp')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2119,6 +2125,24 @@ class NagbarDismissals extends $pb.GeneratedMessage {
   $core.bool hasAndroidApp() => $_has(17);
   @$pb.TagNumber(20)
   void clearAndroidApp() => $_clearField(20);
+
+  @$pb.TagNumber(21)
+  $core.bool get iosApp => $_getBF(18);
+  @$pb.TagNumber(21)
+  set iosApp($core.bool value) => $_setBool(18, value);
+  @$pb.TagNumber(21)
+  $core.bool hasIosApp() => $_has(18);
+  @$pb.TagNumber(21)
+  void clearIosApp() => $_clearField(21);
+
+  @$pb.TagNumber(22)
+  $core.bool get mobileApp => $_getBF(19);
+  @$pb.TagNumber(22)
+  set mobileApp($core.bool value) => $_setBool(19, value);
+  @$pb.TagNumber(22)
+  $core.bool hasMobileApp() => $_has(19);
+  @$pb.TagNumber(22)
+  void clearMobileApp() => $_clearField(22);
 }
 
 class DismissedUpsells extends $pb.GeneratedMessage {

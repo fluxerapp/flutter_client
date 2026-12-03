@@ -79,7 +79,7 @@ bool _isCategoryType(int channelType) {
 }
 
 bool _isVoiceType(int channelType) {
-  return channelType == ChannelType.guildVoice.wireValue;
+  return isGuildVoiceLikeChannelType(channelType);
 }
 
 bool _isTextType(int channelType) {
@@ -125,7 +125,7 @@ bool canChannelDropOnTarget({
     return _isCategoryType(target.channelType);
   }
   if (item.kind == ChannelReorderDragKind.channel) {
-    if (item.channelType == ChannelType.guildVoice.wireValue) {
+    if (isGuildVoiceLikeChannelType(item.channelType)) {
       final bool targetIsCategory = _isCategoryType(target.channelType);
       final bool targetIsVoice = _isVoiceType(target.channelType);
       final bool targetIsText = _isTextType(target.channelType);

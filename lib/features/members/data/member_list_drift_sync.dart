@@ -16,12 +16,15 @@ class MemberListDriftSync {
     final Map<String, MemberListMember> latestByUserId =
         <String, MemberListMember>{};
     for (final MemberListOp op in ops) {
-      if (op.op != 'SYNC' || !isValidRange(op.range)) {
-        continue;
-      }
-      for (final MemberListItem item in op.items ?? const <MemberListItem>[]) {
+      final List<MemberListItem> items = switch (op.op) {
+        'SYNC' when isValidRange(op.range) =>
+          op.items ?? const <MemberListItem>[],
+        'INSERT' || 'UPDATE' => <MemberListItem>[?op.item],
+        _ => const <MemberListItem>[],
+      };
+      for (final MemberListItem item in items) {
         final MemberListMember? listMember = item.member;
-        if (listMember != null) {
+        if (listMember != null && listMember.member.user.id.isNotEmpty) {
           latestByUserId[listMember.member.user.id] = listMember;
         }
       }

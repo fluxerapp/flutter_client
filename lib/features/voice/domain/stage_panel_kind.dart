@@ -1,0 +1,1 @@
+enum StagePanelKind { chat, requests }

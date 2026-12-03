@@ -249,7 +249,7 @@ Future<List<ForwardDestination>> forwardDestinations(
     } else {
       disable = _resolveDisable(
         bits: bits,
-        isVoice: channel.type == ChannelType.guildVoice,
+        isVoice: channel.type.isVoiceLike,
         hasEmbeds: sourceHasEmbeds,
         hasAttachments: sourceHasAttachments,
       );
@@ -261,7 +261,7 @@ Future<List<ForwardDestination>> forwardDestinations(
       ForwardDestination(
         channelId: channel.id,
         displayName: channel.name,
-        kind: channel.type == ChannelType.guildVoice
+        kind: channel.type.isVoiceLike
             ? ForwardDestinationKind.guildVoice
             : ForwardDestinationKind.guildText,
         guildId: channel.guildId,

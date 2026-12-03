@@ -22,6 +22,32 @@ double memberListRowHeightOf(BuildContext context) =>
     ? kMemberListDesktopRowHeight
     : kMemberListRowHeight;
 
+double memberListSidebarGroupHeaderHeightOf(BuildContext context) {
+  final FluxerLayoutTheme layout = context.layout;
+  final TextPainter painter = TextPainter(
+    text: TextSpan(text: ' ', style: _sidebarGroupHeaderStyle(context)),
+    textScaler: MediaQuery.textScalerOf(context),
+    textDirection: Directionality.of(context),
+    maxLines: 1,
+  )..layout();
+  final double lineHeight = painter.height;
+  painter.dispose();
+  return (layout.s3 +
+          layout.s1 +
+          (lineHeight > _kSidebarGroupHeaderIconSize
+              ? lineHeight
+              : _kSidebarGroupHeaderIconSize))
+      .ceilToDouble();
+}
+
+const double _kSidebarGroupHeaderIconSize = 16;
+
+TextStyle _sidebarGroupHeaderStyle(BuildContext context) =>
+    context.textStyles.categoryName.copyWith(
+      color: context.colors.textPrimaryMuted,
+      height: usesDesktopPointerUi(context) ? 16 / 14 : null,
+    );
+
 enum MemberListSkeletonStyle { sidebar, details }
 
 class MemberListSkeletonItem extends StatelessWidget {
@@ -262,16 +288,17 @@ class MemberListSidebarGroupHeader extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (iconRole != null && iconRole!.hasIcon) ...<Widget>[
-              RoleIcon(role: iconRole!, size: 16, decorative: true),
+              RoleIcon(
+                role: iconRole!,
+                size: _kSidebarGroupHeaderIconSize,
+                decorative: true,
+              ),
               SizedBox(width: layout.s1),
             ],
             Expanded(
               child: Text(
                 '$groupName — $count',
-                style: context.textStyles.categoryName.copyWith(
-                  color: context.colors.textPrimaryMuted,
-                  height: usesDesktopPointerUi(context) ? 16 / 14 : null,
-                ),
+                style: _sidebarGroupHeaderStyle(context),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

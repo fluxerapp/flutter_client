@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,13 +17,17 @@ import 'package:riverpod/src/framework.dart' show Override;
 class _MemorySecretStore implements AppLockSecretStore {
   final Map<String, String> values = <String, String>{};
   bool unavailable = false;
+  bool hangs = false;
 
   @override
-  Future<String?> read(String key) async {
-    if (unavailable) {
-      throw StateError('keychain locked');
+  Future<String?> read(String key) {
+    if (hangs) {
+      return Completer<String?>().future;
     }
-    return values[key];
+    if (unavailable) {
+      return Future<String?>.error(StateError('keychain locked'));
+    }
+    return Future<String?>.value(values[key]);
   }
 
   @override
@@ -217,6 +223,42 @@ void main() {
       });
       expect(reloaded.state.loaded, isTrue);
       expect(reloaded.state.isLocked, isTrue);
+    });
+
+    test('retries loading by itself after storage was unavailable', () async {
+      await atNow(() => harness.controller.setPin('123456'));
+
+      final _Harness reloaded = harness.reloaded();
+      addTearDown(reloaded.dispose);
+      reloaded.secrets.unavailable = true;
+      fakeAsync((FakeAsync async) {
+        unawaited(reloaded.controller.load());
+        async.flushMicrotasks();
+        expect(reloaded.state.loaded, isFalse);
+
+        reloaded.secrets.unavailable = false;
+        async.elapse(const Duration(seconds: 1));
+        expect(reloaded.state.loaded, isTrue);
+        expect(reloaded.state.isLocked, isTrue);
+      });
+    });
+
+    test('a hung storage read times out and is retried', () async {
+      await atNow(() => harness.controller.setPin('123456'));
+
+      final _Harness reloaded = harness.reloaded();
+      addTearDown(reloaded.dispose);
+      reloaded.secrets.hangs = true;
+      fakeAsync((FakeAsync async) {
+        unawaited(reloaded.controller.load());
+        async.elapse(kAppLockLoadTimeout);
+        expect(reloaded.state.loaded, isFalse);
+
+        reloaded.secrets.hangs = false;
+        async.elapse(const Duration(seconds: 1));
+        expect(reloaded.state.loaded, isTrue);
+        expect(reloaded.state.isLocked, isTrue);
+      });
     });
 
     test('starts locked on load when a PIN is configured', () async {

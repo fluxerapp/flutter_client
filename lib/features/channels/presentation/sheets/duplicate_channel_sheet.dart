@@ -17,7 +17,7 @@ ChannelCreateRequest buildDuplicateChannelRequest(
   Channel source, {
   required String name,
 }) {
-  final bool isVoice = source.type == ChannelType.guildVoice;
+  final bool isVoice = source.type.isVoiceLike;
   return CreateChannelSheet.buildRequest(
     name: name,
     selectedType: source.type.wireValue,
@@ -147,9 +147,13 @@ class _DuplicateChannelFormState extends State<_DuplicateChannelForm> {
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String channelName = '#${draft.source.name}';
-    final String helper = draft.source.type == ChannelType.guildVoice
-        ? l10n.channelDuplicateVoiceHelper(channelName)
-        : l10n.channelDuplicateHelper(channelName);
+    final String helper = switch (draft.source.type) {
+      ChannelType.guildStageVoice => l10n.duplicateChannelStageHelper(
+        channelName,
+      ),
+      ChannelType.guildVoice => l10n.channelDuplicateVoiceHelper(channelName),
+      _ => l10n.channelDuplicateHelper(channelName),
+    };
     return ListenableBuilder(
       listenable: draft,
       builder: (BuildContext context, Widget? _) => FluxerInput(

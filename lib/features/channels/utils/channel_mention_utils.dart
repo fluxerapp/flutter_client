@@ -5,6 +5,7 @@ const Set<ChannelType> clickableChannelMentionTypes = <ChannelType>{
   ChannelType.guildText,
   ChannelType.guildAnnouncement,
   ChannelType.guildVoice,
+  ChannelType.guildStageVoice,
   ChannelType.guildLink,
   ChannelType.unknown,
 };

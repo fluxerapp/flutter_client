@@ -5,7 +5,7 @@ import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 String? parseUserIdFromParticipantIdentity(String identity) {
-  final RegExpMatch? match = RegExp(r'^user_(\d+)').firstMatch(identity);
+  final RegExpMatch? match = RegExp(r'^(?:user_|m:)(\d+)').firstMatch(identity);
   return match?.group(1);
 }
 

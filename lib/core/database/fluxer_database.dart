@@ -152,6 +152,8 @@ class FluxerDatabase extends _$FluxerDatabase {
 
   FluxerDatabase.forTesting(super.e);
 
+  bool _opened = false;
+
   @override
   int get schemaVersion => 114;
 
@@ -1744,9 +1746,17 @@ class FluxerDatabase extends _$FluxerDatabase {
       }
     },
     beforeOpen: (OpeningDetails details) async {
+      _opened = true;
       await customStatement('PRAGMA optimize=0x10002');
     },
   );
+
+  Future<void> settleForExit() async {
+    if (!_opened) {
+      return;
+    }
+    await customStatement('PRAGMA wal_checkpoint(PASSIVE)');
+  }
 
   Future<void> clearUserData(String userId) async {
     await transaction(() async {

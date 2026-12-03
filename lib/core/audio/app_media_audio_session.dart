@@ -118,7 +118,7 @@ class AppMediaAudioSession {
     isClaimedElsewhere: () =>
         ChatAttachmentAudioSession.instance.isVoiceCallActive ||
         FluxerVoiceAudioSession.instance.isActive ||
-        ChatAttachmentAudioSession.instance.hasActivePlayback,
+        ChatAttachmentAudioSession.instance.isPlaying,
   );
 
   final AppAudioSessionPlatform platform;
@@ -132,6 +132,7 @@ class AppMediaAudioSession {
   final Future<bool> Function() _isExternalCallActive;
 
   bool _foreground = false;
+  bool _sfxCategoryApplied = false;
   Future<void> _queue = Future<void>.value();
 
   bool get _isMobile => platform != AppAudioSessionPlatform.other;
@@ -183,6 +184,7 @@ class AppMediaAudioSession {
       if (!await _shouldManageSession()) {
         return;
       }
+      await _deactivateAfterSfxCategory();
       await _applyGlobalAudioContext();
       await configureSession(kAppMediaAudioSessionConfig);
       if (_isIOS) {
@@ -205,25 +207,43 @@ class AppMediaAudioSession {
     return _enqueue(_releaseNow);
   }
 
+  void markSfxCategoryApplied() {
+    if (_isIOS) {
+      _sfxCategoryApplied = true;
+    }
+  }
+
   Future<void> restoreAfterSfx() {
     if (!_isIOS) {
       return Future<void>.value();
     }
     return _enqueue(() async {
-      if (_foreground) {
-        await _applyForegroundTransition(true);
+      if (!_sfxCategoryApplied ||
+          !_foreground ||
+          !await _shouldManageSession()) {
         return;
       }
-      await _releaseNow();
+      await _deactivateAfterSfxCategory();
+      await _applyGlobalAudioContext();
+      await setSessionActive(active: true);
     });
+  }
+
+  Future<void> _deactivateAfterSfxCategory() async {
+    if (!_sfxCategoryApplied) {
+      return;
+    }
+    _sfxCategoryApplied = false;
+    await setSessionActive(active: false);
   }
 
   Future<void> _releaseNow() async {
     if (!await _shouldManageSession()) {
       return;
     }
-    await _applyGlobalAudioContext();
+    _sfxCategoryApplied = false;
     await setSessionActive(active: false);
+    await _applyGlobalAudioContext();
     if (!_isIOS) {
       return;
     }

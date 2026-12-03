@@ -17,6 +17,7 @@ class NagbarConditions {
     required this.canShowDesktopDownload,
     required this.canShowSoftwareEncoder,
     required this.canShowStreamerMode,
+    this.canShowStageSpeakerInvite = false,
   });
 
   final bool canShowCorruptedInstallation;
@@ -36,4 +37,5 @@ class NagbarConditions {
   final bool canShowDesktopDownload;
   final bool canShowSoftwareEncoder;
   final bool canShowStreamerMode;
+  final bool canShowStageSpeakerInvite;
 }

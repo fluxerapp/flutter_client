@@ -1,0 +1,44 @@
+Categories:
+  - Messaging
+  - Voice & Video Chat
+License: AGPL-3.0-only
+WebSite: https://fluxer.com
+SourceCode: https://github.com/fluxerapp/flutter_client
+IssueTracker: https://feedback.fluxer.com
+Changelog: https://feedback.fluxer.com/changelog?platform=mobile
+Donate: https://fluxer.com/donate
+
+AuthorName: Fluxer Platform AB
+AutoName: Fluxer
+
+RepoType: git
+Repo: https://github.com/fluxerapp/flutter_client.git
+
+Builds:
+  - versionName: 2026.11.400
+    versionCode: 3095
+    commit: v2026.11.400
+    submodules: true
+    output: build/app/outputs/flutter-apk/app-stableunifiedpush-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - fluxer/fluxer_gateway
+    prebuild:
+      - find fluxer/fluxer_app -mindepth 1 -maxdepth 1 ! -name rust -exec rm -rf {} +
+      - flutterVersion=$(cat tool/fdroid/flutter_version.txt)
+      - '[[ -n "$flutterVersion" ]]'
+      - git -C $$flutter$$ checkout -f "$flutterVersion"
+      - $$flutter$$/bin/flutter config --no-analytics
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile
+        minimal --default-toolchain 1.98.1
+    build:
+      - export PATH="$$flutter$$/bin:$HOME/.cargo/bin:$PATH"
+      - bash tool/fdroid/build.sh
+    ndk: r28c
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+UpdateCheckData: tool/release/android_release_version.properties|versionCode=(\d+)|.|versionName=(.+)
+CurrentVersion: 2026.11.400
+CurrentVersionCode: 3095

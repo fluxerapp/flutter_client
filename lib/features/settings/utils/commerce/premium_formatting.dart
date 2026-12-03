@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:intl/intl.dart';
 
@@ -63,37 +61,6 @@ String formatBasisPointsPercent({
   ).format(basisPoints / 10000);
 }
 
-String formatGiftMetadataDuration(
-  GiftCodeMetadataResponse gift,
-  FluxerLocalizations l10n,
-) {
-  if (gift.durationQuantity == 0) {
-    return l10n.embedGiftVisionaryLifetime(kPremiumProductName);
-  }
-  return switch (gift.durationType) {
-    GiftCodeDurationTypeSchema.days => l10n.embedGiftDurationDays(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
-    GiftCodeDurationTypeSchema.weeks => l10n.embedGiftDurationWeeks(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
-    GiftCodeDurationTypeSchema.months => l10n.embedGiftDurationMonths(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
-    GiftCodeDurationTypeSchema.years => l10n.embedGiftDurationYears(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
-    GiftCodeDurationTypeSchema.$unknown => l10n.embedGiftDurationMonths(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
-  };
-}
-
 String formatPremiumShortDate(DateTime date, String locale) {
   return DateFormat.yMMMd(locale).format(date.toLocal());
 }
@@ -107,4 +74,20 @@ String? giftCurrencyCode(PremiumCurrency? currency) {
     return null;
   }
   return currency;
+}
+
+int? premiumSavingsPercent({
+  required int? monthlyMinor,
+  required int? totalMinor,
+  required int months,
+}) {
+  if (monthlyMinor == null ||
+      totalMinor == null ||
+      monthlyMinor <= 0 ||
+      months <= 1) {
+    return null;
+  }
+  final int percent = ((1 - totalMinor / (monthlyMinor * months)) * 100)
+      .round();
+  return percent > 0 ? percent : null;
 }

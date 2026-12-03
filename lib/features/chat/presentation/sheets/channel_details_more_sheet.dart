@@ -526,6 +526,7 @@ String? _detailsSubtitle({
       ChannelType.guildText => l10n.channelDetailsTextChannel,
       ChannelType.guildAnnouncement => l10n.channelDetailsAnnouncementChannel,
       ChannelType.guildVoice => l10n.channelDetailsVoiceChannel,
+      ChannelType.guildStageVoice => l10n.stageChannelLabel,
       ChannelType.guildCategory => l10n.channelDetailsCategory,
       ChannelType.guildLink => l10n.channelDetailsLinkChannel,
       ChannelType.unknown => l10n.channelDetailsUnsupportedChannel,

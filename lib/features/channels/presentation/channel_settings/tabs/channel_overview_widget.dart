@@ -142,7 +142,7 @@ class _ChannelOverviewWidgetState extends ConsumerState<ChannelOverviewWidget> {
       hasPermission(widget.permissions, Permission.manageChannels);
 
   bool get _canUpdateRtcRegion =>
-      widget.channel.type == ChannelType.guildVoice &&
+      widget.channel.type.isVoiceLike &&
       hasPermission(widget.permissions, Permission.updateRtcRegion);
 
   void _updateCurrent(ChannelOverviewFormState next) {
@@ -284,7 +284,7 @@ class _ChannelOverviewWidgetState extends ConsumerState<ChannelOverviewWidget> {
     }
     final bool isCategory = channel.isCategory;
     final bool isLink = channel.type == ChannelType.guildLink;
-    final bool isVoice = channel.type == ChannelType.guildVoice;
+    final bool isVoice = channel.type.isVoiceLike;
     final bool showMessaging =
         _canManageChannel && isGuildTextBasedChannelType(channel.type);
     final bool showVoice =
@@ -473,6 +473,7 @@ class _ChannelOverviewWidgetState extends ConsumerState<ChannelOverviewWidget> {
               onRtcP2pChanged: (bool value) {
                 _updateCurrent(_current.copyWith(rtcP2p: value));
               },
+              stage: channel.type.isStage,
             ),
           ],
           if (showSafety) ...<Widget>[

@@ -138,6 +138,17 @@ String? stringifySystemMessage({
       return l10n.systemPreviewFollowAdd(authorName, message.content);
     case messageTypeCall:
       return l10n.systemPreviewStartedCall(authorName);
+    case messageTypeStageStart ||
+        messageTypeStageEnd ||
+        messageTypeStageSpeaker ||
+        messageTypeStageRaiseHand ||
+        messageTypeStageTopic:
+      return stageSystemMessageTemplate(
+        l10n,
+        message,
+        username: authorName,
+        topic: message.content.trim(),
+      );
     default:
       if (message.isSystemMessage) {
         return l10n.systemUnknownMessage(kFluxerProductName);
@@ -267,6 +278,23 @@ List<InlineSpan> buildSystemMessageTextSpans({
       currentUserId: currentUserId,
     );
   }
+  if (isStageSystemMessageType(message.type)) {
+    final String topic = message.content.trim();
+    return expandSystemMessageTemplate(
+      stageSystemMessageTemplate(
+        l10n,
+        message,
+        username: kSystemMessageUsernamePlaceholder,
+        topic: kSystemMessageNewNamePlaceholder,
+      ),
+      authorName: authorName,
+      newName: topic.isEmpty ? null : topic,
+      textStyle: textStyle,
+      usernameStyle: usernameStyle,
+      newNameStyle: newNameStyle ?? usernameStyle,
+      onAuthorTap: onAuthorTap,
+    );
+  }
   final String? template = _systemMessageTemplate(
     l10n: l10n,
     message: message,
@@ -287,6 +315,45 @@ List<InlineSpan> buildSystemMessageTextSpans({
     onAuthorTap: onAuthorTap,
     onMentionedUserTap: onMentionedUserTap,
   );
+}
+
+bool isStageSystemMessageType(int type) =>
+    type == messageTypeStageStart ||
+    type == messageTypeStageEnd ||
+    type == messageTypeStageSpeaker ||
+    type == messageTypeStageRaiseHand ||
+    type == messageTypeStageTopic;
+
+String stageSystemMessageTemplate(
+  FluxerLocalizations l10n,
+  Message message, {
+  required String username,
+  required String topic,
+}) {
+  final bool hasTopic = message.content.trim().isNotEmpty;
+  switch (message.type) {
+    case messageTypeStageStart:
+      return hasTopic
+          ? l10n.systemStageStartedWithTopic(username, topic)
+          : l10n.systemStageStarted(username);
+    case messageTypeStageEnd:
+      final bool automatic =
+          (message.flags & messageFlagStageEndedAutomatically) != 0;
+      if (automatic) {
+        return hasTopic
+            ? l10n.systemStageEndedAutomaticallyWithTopic(topic)
+            : l10n.systemStageEndedAutomatically;
+      }
+      return hasTopic
+          ? l10n.systemStageEndedWithTopic(username, topic)
+          : l10n.systemStageEnded(username);
+    case messageTypeStageSpeaker:
+      return l10n.systemStageSpeaker(username);
+    case messageTypeStageRaiseHand:
+      return l10n.systemStageRaiseHand(username);
+    default:
+      return l10n.systemStageTopic(username, topic);
+  }
 }
 
 String? _systemMessageTemplate({

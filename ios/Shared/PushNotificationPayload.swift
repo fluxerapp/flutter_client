@@ -466,6 +466,91 @@ enum PushNotificationPayload {
     defaults.set(settings, forKey: notificationSoundSettingsKey)
   }
 
+  static let notificationSoundCooldownKey = "fluxer_push_sound_cooldown_ms"
+  static let notificationSoundLastAtKey = "fluxer_push_sound_last_at"
+  static let defaultNotificationSoundCooldownMs: Double = 120_000
+  private static let notificationSoundLastAtLock = NSLock()
+
+  static func storeNotificationSoundCooldown(ms: Double) {
+    UserDefaults(suiteName: appGroupSuiteName)?
+      .set(ms, forKey: notificationSoundCooldownKey)
+  }
+
+  static func storedNotificationSoundCooldownMs(
+    defaults: UserDefaults? = UserDefaults(suiteName: appGroupSuiteName)
+  ) -> Double {
+    guard let value = defaults?.object(forKey: notificationSoundCooldownKey) as? NSNumber else {
+      return defaultNotificationSoundCooldownMs
+    }
+    return value.doubleValue
+  }
+
+  static func isNotificationSoundCoolingDown(
+    lastSoundAtMs: Double?,
+    nowMs: Double,
+    cooldownMs: Double
+  ) -> Bool {
+    guard cooldownMs > 0, let lastSoundAtMs else {
+      return false
+    }
+    let elapsedMs = nowMs - lastSoundAtMs
+    return elapsedMs >= 0 && elapsedMs < cooldownMs
+  }
+
+  static func claimNotificationSound(
+    channelId: String,
+    nowMs: Double = Date().timeIntervalSince1970 * 1000,
+    defaults: UserDefaults? = UserDefaults(suiteName: appGroupSuiteName)
+  ) -> Bool {
+    guard let defaults else {
+      return true
+    }
+    let cooldownMs = storedNotificationSoundCooldownMs(defaults: defaults)
+    guard cooldownMs > 0 else {
+      return true
+    }
+    notificationSoundLastAtLock.lock()
+    defer { notificationSoundLastAtLock.unlock() }
+    var lastSoundAt = defaults.dictionary(forKey: notificationSoundLastAtKey) as? [String: Double] ?? [:]
+    if isNotificationSoundCoolingDown(
+      lastSoundAtMs: lastSoundAt[channelId],
+      nowMs: nowMs,
+      cooldownMs: cooldownMs
+    ) {
+      return false
+    }
+    lastSoundAt = lastSoundAt.filter { nowMs - $0.value < cooldownMs }
+    lastSoundAt[channelId] = nowMs
+    defaults.set(lastSoundAt, forKey: notificationSoundLastAtKey)
+    return true
+  }
+
+  static func resetNotificationSoundCooldown(
+    channelId: String,
+    defaults: UserDefaults? = UserDefaults(suiteName: appGroupSuiteName)
+  ) {
+    guard let defaults else {
+      return
+    }
+    notificationSoundLastAtLock.lock()
+    defer { notificationSoundLastAtLock.unlock() }
+    guard var lastSoundAt = defaults.dictionary(forKey: notificationSoundLastAtKey),
+      lastSoundAt[channelId] != nil
+    else {
+      return
+    }
+    lastSoundAt.removeValue(forKey: channelId)
+    defaults.set(lastSoundAt, forKey: notificationSoundLastAtKey)
+  }
+
+  static func resetAllNotificationSoundCooldowns(
+    defaults: UserDefaults? = UserDefaults(suiteName: appGroupSuiteName)
+  ) {
+    notificationSoundLastAtLock.lock()
+    defer { notificationSoundLastAtLock.unlock() }
+    defaults?.removeObject(forKey: notificationSoundLastAtKey)
+  }
+
   static let groupDmNamesKey = "fluxer_push_group_dm_names"
 
   static func storedGroupDmNames() -> [String: Any]? {

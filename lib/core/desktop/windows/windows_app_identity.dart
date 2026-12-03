@@ -51,20 +51,8 @@ String windowsNotificationActivatorGuidFor(AppBuildEnvironment environment) {
   };
 }
 
-@visibleForTesting
-String windowsAppDisplayNameFor(AppBuildEnvironment environment) {
-  return switch (environment) {
-    AppBuildEnvironment.stable => 'Fluxer Oxygen',
-    AppBuildEnvironment.beta => 'Fluxer Oxygen Beta',
-    AppBuildEnvironment.canary => 'Fluxer Oxygen Canary',
-  };
-}
-
 String windowsNotificationActivatorGuid() =>
     windowsNotificationActivatorGuidFor(AppBuildConfig.environment);
-
-String windowsAppDisplayName() =>
-    windowsAppDisplayNameFor(AppBuildConfig.environment);
 
 String? windowsNotificationIconPath() {
   final String path = p.join(

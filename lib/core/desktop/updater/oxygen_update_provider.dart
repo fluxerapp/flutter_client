@@ -87,7 +87,7 @@ class OxygenUpdate extends _$OxygenUpdate {
       );
       if (downloaded) {
         await OxygenUpdater.applyUpdateOnExit();
-        DesktopTray.quit();
+        DesktopTray.quit(ref.container);
         return;
       }
       if (ref.mounted) {

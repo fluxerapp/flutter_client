@@ -11,6 +11,7 @@ ReadStateIncomingMessageInput _incoming({
   String messageId = '200',
   String? ackMessageId = '100',
   String? previousLastMessageId = '100',
+  bool quiet = false,
 }) => ReadStateIncomingMessageInput(
   isCurrentUserAuthor: isCurrentUserAuthor,
   automaticAckEnabled: automaticAckEnabled,
@@ -21,6 +22,7 @@ ReadStateIncomingMessageInput _incoming({
   messageId: messageId,
   ackMessageId: ackMessageId,
   previousLastMessageId: previousLastMessageId,
+  quiet: quiet,
 );
 
 ReadStateServerAckInput _serverAck({
@@ -41,6 +43,41 @@ ReadStateServerAckInput _serverAck({
 
 void main() {
   group('resolveReadStateIncomingMessageDecision', () {
+    test('quiet stage messages ack when the channel was read', () {
+      expect(
+        resolveReadStateIncomingMessageDecision(_incoming(quiet: true)).kind,
+        ReadStateIncomingMessageKind.ackQuietMessage,
+      );
+    });
+
+    test('quiet stage messages never add unread to an unread channel', () {
+      expect(
+        resolveReadStateIncomingMessageDecision(
+          _incoming(quiet: true, hadUnreadOrMentions: true),
+        ).kind,
+        ReadStateIncomingMessageKind.ignoreQuietMessage,
+      );
+      expect(
+        resolveReadStateIncomingMessageDecision(
+          _incoming(quiet: true, readStateKnown: false),
+        ).kind,
+        ReadStateIncomingMessageKind.ignoreQuietMessage,
+      );
+    });
+
+    test('own quiet stage messages keep unread chat unread', () {
+      expect(
+        resolveReadStateIncomingMessageDecision(
+          _incoming(
+            quiet: true,
+            isCurrentUserAuthor: true,
+            hadUnreadOrMentions: true,
+          ),
+        ).kind,
+        ReadStateIncomingMessageKind.ignoreQuietMessage,
+      );
+    });
+
     test('own message is acked', () {
       final decision = resolveReadStateIncomingMessageDecision(
         _incoming(isCurrentUserAuthor: true),

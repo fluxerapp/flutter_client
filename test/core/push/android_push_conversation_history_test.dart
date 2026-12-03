@@ -40,23 +40,119 @@ void main() {
 
   test('append and replace by message id', () async {
     final PushConversationState first =
-        await AndroidPushConversationHistoryStore.appendLine(
+        (await AndroidPushConversationHistoryStore.appendLine(
           conversationTag: tag,
           line: line('10', body: 'one'),
           payload: payload,
-        );
+        )).state;
     expect(first.lines, hasLength(1));
     expect(first.lines.single.body, 'one');
     expect(first.payload['target_user_id'], 'user-9');
 
     final PushConversationState second =
-        await AndroidPushConversationHistoryStore.appendLine(
+        (await AndroidPushConversationHistoryStore.appendLine(
           conversationTag: tag,
           line: line('10', body: 'updated'),
           payload: payload,
-        );
+        )).state;
     expect(second.lines, hasLength(1));
     expect(second.lines.single.body, 'updated');
+  });
+
+  group('sound cooldown', () {
+    const int cooldownMs = 300000;
+
+    Future<({PushConversationState state, bool alert})> append(
+      String id,
+      int nowMs,
+    ) {
+      return AndroidPushConversationHistoryStore.appendLine(
+        conversationTag: tag,
+        line: line(id),
+        payload: payload,
+        soundCooldownMs: cooldownMs,
+        nowMs: nowMs,
+      );
+    }
+
+    test('alerts once and stays quiet inside the window', () async {
+      final first = await append('10', 1000);
+      expect(first.alert, isTrue);
+      expect(first.state.lastSoundAtMs, 1000);
+
+      final second = await append('11', 2000);
+      expect(second.alert, isFalse);
+      expect(second.state.lastSoundAtMs, 1000);
+
+      final third = await append('12', 1000 + cooldownMs);
+      expect(third.alert, isTrue);
+      expect(third.state.lastSoundAtMs, 1000 + cooldownMs);
+    });
+
+    test('persists the last sound across reads', () async {
+      await append('10', 1000);
+      final PushConversationState? stored =
+          await AndroidPushConversationHistoryStore.readState(tag);
+      expect(stored?.lastSoundAtMs, 1000);
+    });
+
+    test('always alerts when the cooldown is off', () async {
+      for (var i = 10; i < 13; i++) {
+        final result = await AndroidPushConversationHistoryStore.appendLine(
+          conversationTag: tag,
+          line: line(i.toString()),
+          payload: payload,
+          nowMs: i,
+        );
+        expect(result.alert, isTrue);
+      }
+    });
+
+    test('a partial ack resets the cooldown', () async {
+      await append('10', 1000);
+      await append('11', 2000);
+      final PushConversationState? trimmed =
+          await AndroidPushConversationHistoryStore.trimAck(
+            conversationTag: tag,
+            upToMessageId: '10',
+          );
+      expect(trimmed?.lastSoundAtMs, isNull);
+      expect((await append('12', 3000)).alert, isTrue);
+    });
+
+    test('an ack that covers nothing keeps the cooldown', () async {
+      await append('10', 1000);
+      await append('11', 2000);
+      final PushConversationState? trimmed =
+          await AndroidPushConversationHistoryStore.trimAck(
+            conversationTag: tag,
+            upToMessageId: '9',
+          );
+      expect(trimmed?.lastSoundAtMs, 1000);
+      expect((await append('12', 3000)).alert, isFalse);
+    });
+
+    test('a full ack resets the cooldown', () async {
+      await append('10', 1000);
+      await AndroidPushConversationHistoryStore.trimAck(conversationTag: tag);
+      expect((await append('11', 2000)).alert, isTrue);
+    });
+
+    test('a dismissed conversation alerts again', () async {
+      await append('10', 1000);
+      await AndroidPushConversationHistoryStore.retainConversations(<String>{});
+      expect((await append('11', 2000)).alert, isTrue);
+    });
+
+    test('removing a line keeps the cooldown', () async {
+      await append('10', 1000);
+      await append('11', 2000);
+      await AndroidPushConversationHistoryStore.removeLines(
+        conversationTag: tag,
+        messageIds: <String>{'11'},
+      );
+      expect((await append('12', 3000)).alert, isFalse);
+    });
   });
 
   test('caps history at ten lines', () async {
@@ -88,11 +184,11 @@ void main() {
       payload: payload,
     );
     final PushConversationState state =
-        await AndroidPushConversationHistoryStore.appendLine(
+        (await AndroidPushConversationHistoryStore.appendLine(
           conversationTag: tag,
           line: line('11', body: 'two'),
           payload: payload,
-        );
+        )).state;
     expect(state.lines.last.avatarPath, '/cache/alice.png');
   });
 
@@ -111,7 +207,7 @@ void main() {
       payload: payload,
     );
     final PushConversationState state =
-        await AndroidPushConversationHistoryStore.appendLine(
+        (await AndroidPushConversationHistoryStore.appendLine(
           conversationTag: tag,
           line: const PushConversationLine(
             messageId: '11',
@@ -122,7 +218,7 @@ void main() {
             authorId: 'author-b',
           ),
           payload: payload,
-        );
+        )).state;
     expect(state.lines.last.avatarPath, '/cache/alice.png');
     expect(
       state.lines.map((PushConversationLine entry) => entry.authorId),
@@ -203,11 +299,11 @@ void main() {
       payload: payload,
     );
     final PushConversationState state =
-        await AndroidPushConversationHistoryStore.appendLine(
+        (await AndroidPushConversationHistoryStore.appendLine(
           conversationTag: tag,
           line: line('10'),
           payload: payload,
-        );
+        )).state;
     expect(
       state.lines.map((PushConversationLine entry) => entry.messageId),
       <String>['10', '20'],

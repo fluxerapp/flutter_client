@@ -17,6 +17,12 @@ void main() {
       durationType: type,
       durationQuantity: quantity,
       redeemed: false,
+      rules: const GiftClaimRulesResponse(
+        recipient: null,
+        guild: null,
+        nonPremiumOnly: false,
+      ),
+      expired: false,
     );
   }
 
@@ -77,6 +83,53 @@ void main() {
           dioWithCode('CANNOT_REDEEM_PLUTONIUM_WITH_VISIONARY'),
         ),
         GiftRedeemFailure.visionaryCannotRedeem,
+      );
+    });
+
+    test('maps claim rule errors', () {
+      expect(
+        giftRedeemFailureFromDio(dioWithCode('GIFT_LINK_EXPIRED')),
+        GiftRedeemFailure.linkExpired,
+      );
+      expect(
+        giftRedeemFailureFromDio(dioWithCode('GIFT_CODE_RECIPIENT_ONLY')),
+        GiftRedeemFailure.recipientOnly,
+      );
+      expect(
+        giftRedeemFailureFromDio(
+          dioWithCode('GIFT_CODE_COMMUNITY_MEMBERS_ONLY'),
+        ),
+        GiftRedeemFailure.communityMembersOnly,
+      );
+      expect(
+        giftRedeemFailureFromDio(dioWithCode('GIFT_CODE_NON_PREMIUM_ONLY')),
+        GiftRedeemFailure.nonPremiumOnly,
+      );
+    });
+
+    test('claim rule errors have messages and others do not', () {
+      expect(
+        giftClaimFailureText(l10n, GiftRedeemFailure.linkExpired),
+        'This gift link has expired.',
+      );
+      expect(
+        giftClaimFailureText(l10n, GiftRedeemFailure.communityMembersOnly),
+        'Only members of the community this gift is for can claim it.',
+      );
+      expect(giftClaimFailureText(l10n, GiftRedeemFailure.invalid), isNull);
+    });
+
+    test('maps gift update errors to messages', () {
+      expect(
+        giftUpdateFailureText(
+          l10n,
+          dioWithCode('STRIPE_GIFT_REDEMPTION_IN_PROGRESS'),
+        ),
+        'Someone is claiming this gift right now. Try again in a moment.',
+      );
+      expect(
+        giftUpdateFailureText(l10n, StateError('boom')),
+        'Try again in a moment.',
       );
     });
 

@@ -1,0 +1,1 @@
+enum StageLeaveChoice { disconnect, disconnectAndEnd }

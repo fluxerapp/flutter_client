@@ -122,7 +122,12 @@ class MemberListViewport extends _$MemberListViewport {
     state = state.copyWith(lists: lists);
   }
 
-  void applyListUpdate(GuildMemberListUpdateEvent event) {
+  void applyListUpdate(
+    GuildMemberListUpdateEvent event, {
+    bool replaceRows = false,
+    bool animate = false,
+    bool anchor = false,
+  }) {
     final String? channelId = event.channelId;
     if (channelId == null || channelId.isEmpty) {
       return;
@@ -140,8 +145,9 @@ class MemberListViewport extends _$MemberListViewport {
         lists[listId] ??
         lists[channelKey] ??
         const MemberListViewportListState();
-    final Map<int, MemberListViewportRow> newRows =
-        Map<int, MemberListViewportRow>.from(listState.rows);
+    final Map<int, MemberListViewportRow> newRows = replaceRows
+        ? <int, MemberListViewportRow>{}
+        : Map<int, MemberListViewportRow>.from(listState.rows);
     for (final MemberListOp op in event.ops) {
       if (op.op != 'SYNC' || !isValidMemberListRange(op.range)) {
         continue;
@@ -197,6 +203,7 @@ class MemberListViewport extends _$MemberListViewport {
       totalRows: totalRows,
       subscribedRanges: subscribedRanges,
       hasReceivedInitialPayload: true,
+      motion: listState.motion.next(animate: animate, anchor: anchor),
     );
     lists[listId] = listState;
     lists[channelKey] = listState;

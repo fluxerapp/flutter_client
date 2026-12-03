@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show FlutterView;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:fluxer_app/features/voice/providers/voice_system_pip_providers.d
 import 'package:fluxer_app/features/voice/utils/media/voice_pip_video_source.dart';
 import 'package:fluxer_app/features/voice/utils/media/voice_video_claims.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
+import 'package:fluxer_app/features/voice/utils/pip/system_pip_source_hint.dart';
 import 'package:fluxer_app/features/voice/utils/pip/voice_video_surface_registry.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -125,6 +127,7 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
         .lock(event.active ? _target?.tileId : null);
     _ref.read(voiceSystemPipActiveProvider.notifier).set(active: event.active);
     _sync();
+    _scheduleSync();
   }
 
   void _scheduleSync() {
@@ -231,19 +234,23 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
     }
     final VoiceVideoSurfaceInfo? surface = VoiceVideoSurfaceRegistry.instance
         .lookup(_trackKey!);
-    final Rect? rect = surface?.rect;
     return VoicePipRequest(
       source: source,
       aspect: surface?.videoSize ?? _fallbackAspect(target),
-      sourceRect: rect == null
-          ? null
-          : Rect.fromLTRB(
-              rect.left.roundToDouble(),
-              rect.top.roundToDouble(),
-              rect.right.roundToDouble(),
-              rect.bottom.roundToDouble(),
-            ),
+      sourceRect: voiceSystemPipSourceHint(
+        rect: surface?.rect,
+        viewSize: _viewSize(),
+      ),
     );
+  }
+
+  Size? _viewSize() {
+    final FlutterView? view =
+        WidgetsBinding.instance.platformDispatcher.implicitView;
+    if (view == null || view.devicePixelRatio <= 0) {
+      return null;
+    }
+    return view.physicalSize / view.devicePixelRatio;
   }
 
   Size _fallbackAspect(VoiceSystemPipTarget target) {
