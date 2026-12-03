@@ -91,7 +91,7 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              VoiceStageSpeakerBackdrop(avatarColor: speaker.avatarColor),
+              VoiceStageSpeakerBackdrop(avatarColor: speaker.tileColor),
               Padding(
                 padding: const EdgeInsets.only(bottom: _kAvatarGap),
                 child: Center(

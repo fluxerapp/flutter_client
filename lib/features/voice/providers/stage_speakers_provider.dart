@@ -19,6 +19,7 @@ List<StageSpeaker> stageSpeakers(Ref ref, String guildId, String channelId) {
         voiceState: p.primaryVoice,
         avatarUrl: p.avatarUrl,
         avatarColor: p.avatarColor,
+        tileColor: p.tileColor,
       ),
   ]);
 }

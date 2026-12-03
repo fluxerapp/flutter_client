@@ -72,7 +72,7 @@ class VoiceStagePreviewTiles extends StatelessWidget {
   }) {
     final bool isSpeaking = voiceStateIsSpeaking(speaking, speaker.voiceState);
     return VoiceStageSpeakerBackdrop(
-      avatarColor: speaker.avatarColor,
+      avatarColor: speaker.tileColor,
       width: width,
       height: height,
       borderRadius: context.layout.radiusLg,
