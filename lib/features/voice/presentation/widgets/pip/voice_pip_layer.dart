@@ -665,20 +665,12 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
               behavior: HitTestBehavior.opaque,
               onTap: expandFromPip,
               onSecondaryTapUp: (TapUpDetails details) => unawaited(
-                showVoicePipContextMenu(
-                  context,
-                  ref,
-                  position: details.globalPosition,
-                ),
+                showVoicePipContextMenu(ref, position: details.globalPosition),
               ),
               onLongPress: _desktop
                   ? null
                   : () => unawaited(
-                      showVoicePipContextMenu(
-                        context,
-                        ref,
-                        position: pipRect.center,
-                      ),
+                      showVoicePipContextMenu(ref, position: pipRect.center),
                     ),
               onPanStart: (_) {
                 _stopMove();
