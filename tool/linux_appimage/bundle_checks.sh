@@ -1,0 +1,40 @@
+#!/bin/bash
+# Usage: bundle_checks.sh BUNDLE_DIR REPORT_FILE. Exits 1 if any check fails.
+set -u
+B=$1
+R=$2
+LIB=$B/lib
+BAD=0
+: > "$R"
+note() { echo "$*" | tee -a "$R"; }
+fail() { note "FAIL: $*"; BAD=1; }
+result() { if [ "$1" -eq 0 ]; then note "ok: $2"; else fail "$2"; fi; }
+is_elf() { [ "$(head -c4 "$1" 2>/dev/null | od -An -c | tr -d ' ')" = '177ELF' ]; }
+elfs() { find "$B" -type f | while IFS= read -r f; do is_elf "$f" && echo "$f"; done; }
+
+readelf -d "$LIB/libmedia_kit_video_plugin.so" | grep -q 'NEEDED.*libmpv\.so\.2'
+result $? "media_kit_video plugin NEEDs libmpv.so.2"
+if [ -e "$LIB/libmpv.so.1" ]; then fail "libmpv.so.1 present in the bundle"; else note "ok: no libmpv.so.1 in the bundle"; fi
+! readelf -d "$LIB/libmpv.so.2" | grep NEEDED | grep -qE 'libarchive|libbluray|libSDL2|libcaca|libpipewire|liblua|libmujs|libjack|libva'
+result $? "libmpv.so.2 closure is slim ($(readelf -d "$LIB/libmpv.so.2" | grep -c NEEDED) NEEDED entries)"
+strings "$LIB/libmpv.so.2" | grep -qm1 '0\.42\.0'
+result $? "libmpv.so.2 reports 0.42.0"
+nm -D --undefined-only "$LIB/libflutter_inappwebview_linux_plugin.so" | grep -q wpe_display_headless_new
+result $? "web view plugin imports wpe_display_headless_new"
+
+n=0
+while IFS= read -r f; do
+  n=$((n + 1))
+  nf=$(env -u LD_LIBRARY_PATH ldd "$f" 2>&1 | grep "not found")
+  [ -z "$nf" ] || fail "ldd not found in ${f#"$B"/}: $nf"
+done < <(elfs)
+note "ldd checked $n ELF files"
+
+for p in GLIBC GLIBCXX CXXABI; do
+  max=$(elfs | while IFS= read -r f; do objdump -T "$f" 2>/dev/null; done | grep -o "${p}_[0-9.]*" | sort -uV | tail -1)
+  note "$p max: $max"
+  [ "$p" = GLIBC ] && GLIBC_MAX=$max
+done
+[ "$(printf '%s\n' "$GLIBC_MAX" GLIBC_2.35 | sort -V | tail -1)" = GLIBC_2.35 ] || fail "$GLIBC_MAX is above the ubuntu 22.04 floor GLIBC_2.35"
+note "NEEDED libpipewire in: $(elfs | while IFS= read -r f; do readelf -d "$f" 2>/dev/null | grep -q 'NEEDED.*libpipewire' && echo "${f#"$B"/}"; done | tr '\n' ' ')"
+exit $BAD

@@ -171,7 +171,7 @@ dependency_overrides:
     git:
       url: https://github.com/fluxerapp/flutter_inappwebview
       path: flutter_inappwebview_linux
-      ref: e6d683f726ada4d281c3498e48243bfcb32618ed
+      ref: 2a43c5f7eae60e8da83a8a2c86fb9c7e80286fe4
   flutter_inappwebview_macos:
     git:
       url: https://github.com/fluxerapp/flutter_inappwebview

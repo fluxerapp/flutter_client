@@ -1,0 +1,130 @@
+--- a/Source/WebKit/Shared/ProcessExecutablePath.h
++++ b/Source/WebKit/Shared/ProcessExecutablePath.h
+@@ -29,6 +29,15 @@
+ 
+ namespace WebKit {
+ 
++#if USE(GLIB)
++// Directory containing the loaded libWPEWebKit / libwebkit2gtk, found with
++// dladdr(). Null if it cannot be determined.
++String relocatedLibraryDirectory();
++// <relocatedLibraryDirectory()>/<basename of compiledDirectory> if that
++// directory exists, so an installed tree keeps working after being moved.
++String relocatedPackageDirectory(const char* compiledDirectory);
++#endif
++
+ String executablePathOfWebProcess();
+ String executablePathOfNetworkProcess();
+ #if ENABLE(GPU_PROCESS)
+--- a/Source/WebKit/Shared/glib/ProcessExecutablePathGLib.cpp
++++ b/Source/WebKit/Shared/glib/ProcessExecutablePathGLib.cpp
+@@ -27,11 +27,40 @@
+ #include "config.h"
+ #include "ProcessExecutablePath.h"
+ 
++#include <dlfcn.h>
+ #include <glib.h>
+ #include <wtf/FileSystem.h>
++#include <wtf/NeverDestroyed.h>
++#include <wtf/glib/GUniquePtr.h>
+ 
+ namespace WebKit {
+ 
++static String computeRelocatedLibraryDirectory()
++{
++    Dl_info info;
++    if (!dladdr(reinterpret_cast<void*>(&computeRelocatedLibraryDirectory), &info) || !info.dli_fname || !g_path_is_absolute(info.dli_fname))
++        return { };
++    return FileSystem::parentPath(FileSystem::stringFromFileSystemRepresentation(info.dli_fname));
++}
++
++String relocatedLibraryDirectory()
++{
++    static NeverDestroyed<String> directory = computeRelocatedLibraryDirectory();
++    return directory.get();
++}
++
++String relocatedPackageDirectory(const char* compiledDirectory)
++{
++    String libraryDirectory = relocatedLibraryDirectory();
++    if (libraryDirectory.isNull())
++        return { };
++    GUniquePtr<char> name(g_path_get_basename(compiledDirectory));
++    String directory = FileSystem::pathByAppendingComponent(libraryDirectory, FileSystem::stringFromFileSystemRepresentation(name.get()));
++    if (!g_file_test(FileSystem::fileSystemRepresentation(directory).data(), G_FILE_TEST_IS_DIR))
++        return { };
++    return directory;
++}
++
+ #if ENABLE(DEVELOPER_MODE)
+ static String getExecutablePath()
+ {
+@@ -60,6 +89,13 @@
+     }
+ #endif
+ 
++    static String relocatedDirectory = relocatedPackageDirectory(PKGLIBEXECDIR);
++    if (!relocatedDirectory.isNull()) {
++        String processPath = FileSystem::pathByAppendingComponent(relocatedDirectory, processName);
++        if (FileSystem::fileExists(processPath))
++            return processPath;
++    }
++
+     return FileSystem::pathByAppendingComponent(FileSystem::stringFromFileSystemRepresentation(PKGLIBEXECDIR), processName);
+ }
+ 
+--- a/Source/WebKit/UIProcess/API/glib/WebKitWebContext.cpp
++++ b/Source/WebKit/UIProcess/API/glib/WebKitWebContext.cpp
+@@ -33,6 +33,7 @@
+ #include "WebKitAutomationSessionPrivate.h"
+ #include "WebKitDownloadPrivate.h"
+ #include "WebKitGeolocationManagerPrivate.h"
++#include "ProcessExecutablePath.h"
+ #include "WebKitInitialize.h"
+ #include "WebKitInjectedBundleClient.h"
+ #include "WebKitMemoryPressureSettings.h"
+@@ -347,6 +348,20 @@
+     if (bundleDirectory && g_file_test(bundleDirectory, G_FILE_TEST_IS_DIR))
+         return bundleDirectory;
+ 
++    static NeverDestroyed<CString> relocatedBundlePath = [] {
++        String directory = relocatedPackageDirectory(PKGLIBDIR);
++        if (directory.isNull())
++            return CString();
++        CString base = FileSystem::fileSystemRepresentation(directory);
++        GUniquePtr<char> bundleFile(g_build_filename(base.data(), "injected-bundle", INJECTED_BUNDLE_FILENAME, nullptr));
++        if (!g_file_test(bundleFile.get(), G_FILE_TEST_IS_REGULAR))
++            return CString();
++        GUniquePtr<char> bundleDirectory(g_build_filename(base.data(), "injected-bundle", G_DIR_SEPARATOR_S, nullptr));
++        return CString(bundleDirectory.get());
++    }();
++    if (!relocatedBundlePath->isNull())
++        return relocatedBundlePath->data();
++
+     static const char* injectedBundlePath = PKGLIBDIR G_DIR_SEPARATOR_S "injected-bundle" G_DIR_SEPARATOR_S;
+     return injectedBundlePath;
+ }
+--- a/Source/WebKit/UIProcess/Launcher/glib/BubblewrapLauncher.cpp
++++ b/Source/WebKit/UIProcess/Launcher/glib/BubblewrapLauncher.cpp
+@@ -20,6 +20,7 @@
+ 
+ #if ENABLE(BUBBLEWRAP_SANDBOX)
+ 
++#include "ProcessExecutablePath.h"
+ #include "XDGDBusProxy.h"
+ #include <fcntl.h>
+ #include <glib.h>
+@@ -845,6 +846,13 @@
+         "--ro-bind-try", PKGLIBEXECDIR, PKGLIBEXECDIR,
+     };
+ 
++    // A relocated install keeps its helpers and libraries next to the library.
++    String relocatedDirectory = relocatedLibraryDirectory();
++    if (!relocatedDirectory.isNull()) {
++        CString directory = FileSystem::fileSystemRepresentation(relocatedDirectory);
++        sandboxArgs.appendList<CString>({ "--ro-bind-try", directory, directory });
++    }
++
+     if (enableDebugPermissions()) {
+         const char* dataDir = g_get_user_data_dir();
+         GUniquePtr<char> rrOutputDir(g_build_filename(dataDir, "rr", nullptr));
