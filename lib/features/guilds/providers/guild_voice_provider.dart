@@ -23,7 +23,15 @@ Map<String, List<VoiceState>> _groupVoiceByUserInGuild(
   return byUser;
 }
 
-enum VoiceActivityType { none, stage, voice, screenshare, video }
+List<VoiceState> _outsideStages(
+  List<VoiceState> sessions,
+  StageChannelIndex stageIndex,
+) => <VoiceState>[
+  for (final VoiceState s in sessions)
+    if (!stageIndex.isStage(s.channelId)) s,
+];
+
+enum VoiceActivityType { none, voice, screenshare, video, stage }
 
 class VoiceParticipantRow {
   const VoiceParticipantRow({
@@ -49,30 +57,24 @@ VoiceActivityType guildVoiceActivity(Ref ref, String guildId) {
   final StageChannelIndex stageIndex = ref.read(
     stageChannelIndexProvider(readAccountUserId(ref)),
   );
-  bool screenshare = false;
-  bool voice = false;
-  bool stage = false;
+  VoiceActivityType activity = VoiceActivityType.none;
   for (final List<VoiceState> sessions in byUser.values) {
-    if (sessions.any((VoiceState s) => s.selfVideo)) {
-      return VoiceActivityType.video;
+    final List<VoiceState> regular = _outsideStages(sessions, stageIndex);
+    final VoiceActivityType user = regular.length < sessions.length
+        ? VoiceActivityType.stage
+        : regular.any((VoiceState s) => s.selfVideo)
+        ? VoiceActivityType.video
+        : regular.any((VoiceState s) => s.selfStream)
+        ? VoiceActivityType.screenshare
+        : VoiceActivityType.voice;
+    if (user == VoiceActivityType.stage) {
+      return user;
     }
-    if (sessions.any((VoiceState s) => s.selfStream)) {
-      screenshare = true;
-    } else if (sessions.any(
-      (VoiceState s) => !stageIndex.isStage(s.channelId ?? ''),
-    )) {
-      voice = true;
-    } else {
-      stage = true;
+    if (user.index > activity.index) {
+      activity = user;
     }
   }
-  if (screenshare) {
-    return VoiceActivityType.screenshare;
-  }
-  if (voice) {
-    return VoiceActivityType.voice;
-  }
-  return stage ? VoiceActivityType.stage : VoiceActivityType.none;
+  return activity;
 }
 
 @riverpod
@@ -96,15 +98,13 @@ Stream<List<VoiceParticipantRow>> guildVoiceParticipants(
     guildId,
   ).entries) {
     final String userId = e.key;
-    final List<VoiceState> sessions = e.value;
-    if (sessions.any((VoiceState s) => s.selfStream)) {
-      screenshareUserIds.add(userId);
-    } else if (sessions.any(
-      (VoiceState s) => !stageIndex.isStage(s.channelId ?? ''),
-    )) {
-      voiceUserIds.add(userId);
-    } else {
+    final List<VoiceState> regular = _outsideStages(e.value, stageIndex);
+    if (regular.isEmpty) {
       stageUserIds.add(userId);
+    } else if (regular.any((VoiceState s) => s.selfStream)) {
+      screenshareUserIds.add(userId);
+    } else {
+      voiceUserIds.add(userId);
     }
   }
 
