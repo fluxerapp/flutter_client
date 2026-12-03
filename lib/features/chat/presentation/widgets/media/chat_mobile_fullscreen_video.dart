@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
+import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
@@ -30,6 +31,7 @@ import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/widgets/adjustable_semantics.dart';
@@ -43,9 +45,21 @@ Future<void> showChatMobileFullscreenVideo(
   if (!launchContext.hasPlayableContent) {
     return;
   }
-  final ShellManualGestureBlock shellGestureBlock = ProviderScope.containerOf(
-    context,
-  ).read(shellManualGestureBlockProvider.notifier)..setBlocked(value: true);
+  final ProviderContainer container = ProviderScope.containerOf(context);
+  if (launchContext.isYouTubeEmbed &&
+      !await container.read(webViewSandboxAvailableProvider.future)) {
+    final Embed embed = launchContext.youtubeEmbed!;
+    if (context.mounted) {
+      await handleExternalLinkTap(context, embed.url ?? embed.video!.url);
+    }
+    return;
+  }
+  if (!context.mounted) {
+    return;
+  }
+  final ShellManualGestureBlock shellGestureBlock = container.read(
+    shellManualGestureBlockProvider.notifier,
+  )..setBlocked(value: true);
   try {
     final String barrierLabel = FluxerLocalizations.of(
       context,

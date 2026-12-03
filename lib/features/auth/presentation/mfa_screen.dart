@@ -70,7 +70,7 @@ class MfaScreen extends ConsumerWidget {
         SizedBox(height: layout.s4),
         if (passkeyOnlyUnavailable) ...[
           Text(
-            passkeysUnavailableOnPlatform
+            passkeysUnavailableOnPlatform && !offerBrowserSignIn
                 ? l10n.mfaPasskeyUnavailableOnLinux
                 : l10n.mfaPasskeyUnavailable,
             style: textStyles.bodySmall.copyWith(

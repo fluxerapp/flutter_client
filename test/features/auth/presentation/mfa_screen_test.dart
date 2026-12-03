@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -285,6 +286,7 @@ void main() {
         ProviderScope(
           overrides: [
             authInstanceSupportsPasskeysProvider.overrideWithValue(false),
+            webViewSandboxAvailableProvider.overrideWith((Ref ref) => true),
           ],
           child: _app(
             MfaScreen(

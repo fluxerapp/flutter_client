@@ -347,6 +347,10 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
       'আপনার ব্রাউজারে সাইন-ইন করা যায়নি। দয়া করে আবার চেষ্টা করুন।';
 
   @override
+  String get signInFinishInBrowser =>
+      'Finish signing in in your browser. This window closes when you\'re done.';
+
+  @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
       'both':

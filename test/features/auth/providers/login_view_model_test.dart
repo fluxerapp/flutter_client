@@ -118,7 +118,7 @@ class _PendingApprovalAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class _CancellingSsoAuthService extends SsoAuthService {
+class _CancellingSsoAuthService implements SsoAuthService {
   @override
   Future<Uri> authenticate({required String authorizationUrl}) {
     throw const SsoAuthCancelledException();

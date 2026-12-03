@@ -644,6 +644,12 @@ abstract class FluxerLocalizations {
   /// **'Couldn\'t sign in with your browser. Try again.'**
   String get browserSignInFailed;
 
+  /// Shown on Linux while the sign-in page is open in the system browser, until the browser sends the user back to the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in in your browser. This window closes when you\'re done.'**
+  String get signInFinishInBrowser;
+
   /// Sentence under the sign-in button. Keep the <terms> and <privacy> tags around the words that open each document, and inflect those words to fit the sentence. 'both' shows both links, 'terms' only the terms of service, 'other' only the privacy policy.
   ///
   /// In en, this message translates to:

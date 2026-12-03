@@ -2,12 +2,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
 import 'package:fluxer_app/features/auth/data/sso_auth_service.dart';
+import 'package:fluxer_app/features/auth/providers/auth_instance_snapshot_provider.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -120,9 +125,35 @@ void main() {
     });
     expect(server.cancelled, isTrue);
   });
+
+  test(
+    'Linux offers browser sign-in when sign-in falls back to the system browser',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          webViewSandboxAvailableProvider.overrideWith((Ref ref) => false),
+          authInstanceSnapshotProvider.overrideWithValue(
+            selfHostedInstanceSnapshot(),
+          ),
+          authInstanceSupportsPasskeysProvider.overrideWithValue(false),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(webViewSandboxAvailableProvider.future);
+
+      expect(
+        container.read(authInstanceOffersBrowserSignInProvider),
+        isTrue,
+        reason: 'The system browser can use passkeys, the WPE web view cannot',
+      );
+    },
+  );
 }
 
-class _Browser extends SsoAuthService {
+class _Browser implements SsoAuthService {
   _Browser(this._respond);
 
   final Uri Function(Uri opened) _respond;

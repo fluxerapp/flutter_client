@@ -466,6 +466,10 @@
   "@browserSignInFailed": {
     "description": "Error on the sign-in screen when signing in through the browser sheet fails."
   },
+  "signInFinishInBrowser": "Finish signing in in your browser. This window closes when you're done.",
+  "@signInFinishInBrowser": {
+    "description": "Shown on Linux while the sign-in page is open in the system browser, until the browser sends the user back to the app."
+  },
   "loginLegalAgreement": "{links, select, both{By signing in, you agree to the <terms>Terms of service</terms> and <privacy>Privacy policy</privacy>.} terms{By signing in, you agree to the <terms>Terms of service</terms>.} other{By signing in, you agree to the <privacy>Privacy policy</privacy>.}}",
   "@loginLegalAgreement": {
     "description": "Sentence under the sign-in button. Keep the <terms> and <privacy> tags around the words that open each document, and inflect those words to fit the sentence. 'both' shows both links, 'terms' only the terms of service, 'other' only the privacy policy.",
