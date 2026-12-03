@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/voice/domain/stage_layout.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_metrics.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_row.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_row_kind.dart';
+import 'package:fluxer_app/features/voice/utils/grid_layout/focus_layout_metrics.dart';
 
 const double _kStageLayoutPadding = 16;
 const double _kStageLayoutGap = 8;
@@ -182,10 +183,14 @@ double stageMediaTop(StageLayoutMetrics metrics) =>
 double stageMediaHeight({
   required StageLayoutMetrics metrics,
   required double viewportHeight,
+  bool filmstrip = false,
 }) {
   final double preferred = math.max(viewportHeight * 0.5, 160);
-  return math
-      .min(math.min(preferred, 420), metrics.inner * 9 / 16)
+  final double main = math.min(
+    math.min(preferred, 420),
+    metrics.inner * 9 / 16,
+  );
+  return (main + (filmstrip ? voiceFocusDockedFilmstripExtent() : 0))
       .roundToDouble();
 }
 

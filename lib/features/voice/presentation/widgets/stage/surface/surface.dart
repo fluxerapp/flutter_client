@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_dart/gateway.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class VoiceStageSurface extends ConsumerWidget {
@@ -49,20 +50,30 @@ class VoiceStageSurface extends ConsumerWidget {
   static const double _kPanelWidth = 340;
   static const double _kNarrowWidth = 672;
 
+  static (bool, int) _mediaSummary(List<StageSpeaker> speakers) {
+    bool media = false;
+    int tiles = speakers.length;
+    for (final StageSpeaker speaker in speakers) {
+      final VoiceState state = speaker.voiceState;
+      media = media || state.selfVideo || state.selfStream;
+      if (state.selfStream) {
+        tiles++;
+      }
+    }
+    return (media, tiles);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final StagePanelKind? panel = mobile
         ? null
         : ref.watch(stageOpenPanelProvider(channel.id));
-    final bool hasMedia =
-        connected &&
-        ref
-            .watch(stageSpeakersProvider(guildId, channel.id))
-            .any(
-              (StageSpeaker s) =>
-                  s.voiceState.selfVideo || s.voiceState.selfStream,
-            );
+    final (bool hasMedia, int mediaTiles) = connected
+        ? ref.watch(
+            stageSpeakersProvider(guildId, channel.id).select(_mediaSummary),
+          )
+        : (false, 0);
     final bool light = Theme.of(context).brightness == Brightness.light;
     return ColoredBox(
       color: context.colors.backgroundPrimary,
@@ -96,6 +107,9 @@ class VoiceStageSurface extends ConsumerWidget {
                                 guildId: guildId,
                                 channel: channel,
                                 mobile: mobile,
+                                mediaFilmstrip:
+                                    mediaTiles > 1 &&
+                                    !usesDesktopPointerUi(context),
                                 media: hasMedia
                                     ? RepaintBoundary(
                                         child: VoiceParticipantGrid(

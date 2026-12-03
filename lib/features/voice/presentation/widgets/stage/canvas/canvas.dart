@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/audi
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/compact_speaker_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/empty_row.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/enter_fade.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/media_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/section_heading.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_preview.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_tile.dart';
@@ -42,6 +43,7 @@ class VoiceStageCanvas extends ConsumerStatefulWidget {
     required this.channel,
     required this.mobile,
     this.media,
+    this.mediaFilmstrip = false,
     super.key,
   });
 
@@ -49,6 +51,7 @@ class VoiceStageCanvas extends ConsumerStatefulWidget {
   final Channel channel;
   final bool mobile;
   final Widget? media;
+  final bool mediaFilmstrip;
 
   @override
   ConsumerState<VoiceStageCanvas> createState() => _VoiceStageCanvasState();
@@ -60,8 +63,45 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
   final ScrollController _scroll = ScrollController();
   final GlobalKey _titleKey = GlobalKey();
   double? _titleHeight;
+  Widget? _media;
+  double _mediaHeight = 0;
+  bool _mediaEntering = false;
 
   String get _channelId => widget.channel.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _media = widget.media;
+  }
+
+  @override
+  void didUpdateWidget(covariant VoiceStageCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final Widget? media = widget.media;
+    if (media == null) {
+      if (_mediaEntering) {
+        _mediaEntering = false;
+        _media = null;
+      }
+      return;
+    }
+    if (_media == null) {
+      _mediaEntering = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _mediaEntering) {
+          setState(() => _mediaEntering = false);
+        }
+      });
+    }
+    _media = media;
+  }
+
+  void _onMediaSettled() {
+    if (mounted && widget.media == null && _media != null) {
+      setState(() => _media = null);
+    }
+  }
 
   @override
   void dispose() {
@@ -145,13 +185,15 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
                 counts.listeners,
                 math.max(audience.count, metrics.audienceColumns),
               );
-        final Widget? media = widget.media;
-        final double mediaHeight = media == null
-            ? 0
-            : stageMediaHeight(
-                metrics: metrics,
-                viewportHeight: constraints.maxHeight,
-              );
+        final bool mediaShown = widget.media != null;
+        if (mediaShown) {
+          _mediaHeight = stageMediaHeight(
+            metrics: metrics,
+            viewportHeight: constraints.maxHeight,
+            filmstrip: widget.mediaFilmstrip,
+          );
+        }
+        final double mediaHeight = mediaShown ? _mediaHeight : 0;
         final StageLayout layout = buildStageRows(
           metrics: metrics,
           mediaHeight: mediaHeight,
@@ -175,19 +217,22 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
         final Duration move = context.motion.normal;
         final Curve curve = context.motion.emphasizedCurve;
         final List<Widget> children = <Widget>[];
+        final Widget? media = _media;
         if (media != null) {
+          final bool open = mediaShown && !_mediaEntering;
           children.add(
-            Positioned(
+            AnimatedPositioned(
+              key: const ValueKey<String>('media'),
+              duration: move,
+              curve: curve,
               top: stageMediaTop(metrics),
               left: metrics.padding,
               right: metrics.padding,
-              height: mediaHeight,
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                removeBottom: true,
-                removeLeft: true,
-                removeRight: true,
+              height: open ? mediaHeight : 0,
+              onEnd: _onMediaSettled,
+              child: VoiceStageMediaSlot(
+                height: _mediaHeight,
+                visible: open,
                 child: media,
               ),
             ),

@@ -134,9 +134,11 @@ Future<void> pumpStageTestWidget(
   required StageRole role,
   bool touch = true,
   bool manageSpeakers = true,
+  bool animate = false,
 }) async {
   await tester.pumpWidget(
     pumpFluxerApp(
+      disableAnimations: !animate,
       overrides: <Override>[
         inputModalityOverride(touch: touch),
         ...stageTestOverrides(role: role, manageSpeakers: manageSpeakers),

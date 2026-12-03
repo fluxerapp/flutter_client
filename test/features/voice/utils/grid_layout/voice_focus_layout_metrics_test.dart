@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/focus_layout_metrics.dart';
 
@@ -33,5 +35,11 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  test('embedded focus views only go landscape past 16:9', () {
+    expect(voiceFocusEmbeddedLandscape(const Size(812, 375)), isTrue);
+    expect(voiceFocusEmbeddedLandscape(const Size(343, 193)), isFalse);
+    expect(voiceFocusEmbeddedLandscape(const Size(343, 287)), isFalse);
   });
 }

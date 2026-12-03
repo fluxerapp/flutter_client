@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/voice/domain/stage_layout.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_metrics.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_row.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_row_kind.dart';
+import 'package:fluxer_app/features/voice/utils/grid_layout/focus_layout_metrics.dart';
 import 'package:fluxer_app/features/voice/utils/stage/layout.dart';
 
 void main() {
@@ -130,5 +131,21 @@ void main() {
       ),
       (0, -1),
     );
+  });
+
+  test('a media slot with a filmstrip grows by one docked strip', () {
+    final StageLayoutMetrics phone = resolveStageLayoutMetrics(
+      containerWidth: 375,
+      mobile: true,
+      speakerCount: 1,
+    );
+    final double single = stageMediaHeight(metrics: phone, viewportHeight: 700);
+    final double strip = stageMediaHeight(
+      metrics: phone,
+      viewportHeight: 700,
+      filmstrip: true,
+    );
+    expect(strip - single, 94);
+    expect(voiceFocusEmbeddedLandscape(Size(phone.inner, strip)), isFalse);
   });
 }

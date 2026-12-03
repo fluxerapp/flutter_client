@@ -27,12 +27,11 @@ class VoiceTouchFocusView extends StatelessWidget {
   final VoiceGridCardBuilder cardBuilder;
   final bool embedded;
 
-  static const double _kFilmstripGap = 10;
-  static const double _kEmbeddedInset = 8;
+  double get _inset =>
+      embedded ? voiceFocusEmbeddedInset : voiceGridEdgePaddingPx;
 
-  double get _inset => embedded ? _kEmbeddedInset : voiceGridEdgePaddingPx;
-
-  bool get _landscape => size.width > size.height;
+  bool get _landscape =>
+      embedded ? voiceFocusEmbeddedLandscape(size) : size.width > size.height;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +50,7 @@ class VoiceTouchFocusView extends StatelessWidget {
       );
     }
     final Widget stage = _buildStage();
-    if (showsVideo) {
+    if (showsVideo && (!embedded || _landscape)) {
       return SizedBox.fromSize(
         size: size,
         child: secondary.isEmpty ? stage : _overlayFilmstrip(stage),
@@ -59,7 +58,7 @@ class VoiceTouchFocusView extends StatelessWidget {
     }
     return Flex(
       direction: _landscape ? Axis.horizontal : Axis.vertical,
-      spacing: _kFilmstripGap,
+      spacing: voiceFocusFilmstripGap,
       children: <Widget>[
         Expanded(child: stage),
         if (secondary.isNotEmpty)
