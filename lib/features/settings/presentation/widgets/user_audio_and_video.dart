@@ -284,6 +284,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
             ],
           ),
           FluxerSettingsSection(
+            sectionId: 'in-call-behavior',
             title: l10n.audioAndVideoInCallBehaviorSectionTitle,
             description: l10n.audioAndVideoInCallBehaviorSectionDescription,
             children: [
