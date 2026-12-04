@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/providers/chat_wallpaper_provider.dart';
 import 'package:fluxer_app/features/chat/wallpaper/chat_wallpaper.dart';
+import 'package:fluxer_app/features/settings/utils/chat_wallpaper_preset_name.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -107,7 +108,9 @@ class ChatWallpaperSection extends ConsumerWidget {
                       in ChatWallpaperCatalog.colors) ...<Widget>[
                     SizedBox(width: layout.s3),
                     _WallpaperPresetCard(
-                      label: l10n.lookAndFeelChatWallpaperColorLabel(preset.id),
+                      label: l10n.lookAndFeelChatWallpaperColorLabel(
+                        chatWallpaperPresetName(l10n, preset.id),
+                      ),
                       selected:
                           selection.kind == ChatWallpaperKind.color &&
                           selection.id == preset.id,
@@ -123,7 +126,7 @@ class ChatWallpaperSection extends ConsumerWidget {
                     SizedBox(width: layout.s3),
                     _WallpaperPresetCard(
                       label: l10n.lookAndFeelChatWallpaperGradientLabel(
-                        preset.id,
+                        chatWallpaperPresetName(l10n, preset.id),
                       ),
                       selected:
                           selection.kind == ChatWallpaperKind.gradient &&
@@ -147,7 +150,7 @@ class ChatWallpaperSection extends ConsumerWidget {
                       in ChatWallpaperCatalog.bundledImages) ...<Widget>[
                     SizedBox(width: layout.s3),
                     _WallpaperPresetCard(
-                      label: preset.id,
+                      label: chatWallpaperPresetName(l10n, preset.id),
                       selected:
                           selection.kind == ChatWallpaperKind.preset &&
                           selection.id == preset.id,
@@ -168,10 +171,12 @@ class ChatWallpaperSection extends ConsumerWidget {
           ),
         ),
         SizedBox(height: layout.s5),
-        Text(
-          l10n.lookAndFeelChatWallpaperDimLabel,
-          style: context.textStyles.bodyMedium.copyWith(
-            color: context.colors.textPrimary,
+        ExcludeSemantics(
+          child: Text(
+            l10n.lookAndFeelChatWallpaperDimLabel,
+            style: context.textStyles.bodyMedium.copyWith(
+              color: context.colors.textPrimary,
+            ),
           ),
         ),
         SizedBox(height: layout.s2),
@@ -181,6 +186,8 @@ class ChatWallpaperSection extends ConsumerWidget {
           factoryDefaultValue: ChatWallpaperState.defaultDim * 100,
           step: 1,
           semanticLabel: l10n.lookAndFeelChatWallpaperDimLabel,
+          semanticValue: (double value) =>
+              l10n.settingsA11yPercent(value.round()),
           onValueRender: (double value) => Text('${value.round()}%'),
           asValueChanges: (double value) {
             notifier.previewDim(value / 100);

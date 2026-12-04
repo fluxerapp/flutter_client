@@ -66,7 +66,11 @@ class VoiceStageTitleRow extends ConsumerWidget {
                 ),
               );
               return clamped
-                  ? FluxerTooltip(message: text, child: title)
+                  ? FluxerTooltip(
+                      message: text,
+                      excludeFromSemantics: true,
+                      child: title,
+                    )
                   : title;
             },
           ),
@@ -74,8 +78,8 @@ class VoiceStageTitleRow extends ConsumerWidget {
             excluding: instance == null,
             child: Visibility.maintain(
               visible: instance != null,
-              child: SizedBox(
-                height: _kCountsHeight,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _kCountsHeight),
                 child: VoiceStageHeaderCounts(
                   guildId: guildId,
                   channelId: channelId,

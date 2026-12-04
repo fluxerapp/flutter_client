@@ -328,32 +328,40 @@ class AttachmentMediaGrid extends ConsumerWidget {
             isMatureMedia: attachment.isMatureMedia,
             borderRadius: BorderRadius.circular(8),
             child: MessageDoubleTapExempt(
-              child: FluxerGestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: Semantics(
+                container: true,
+                image: true,
+                button: canOpen,
+                label: _tileSemanticLabel(context, attachment),
                 onTap: canOpen ? () => _openMedia(context, attachment) : null,
-                child: MediaAltText(
-                  altText: attachment.description,
-                  caption: MediaAltTextCaption.never,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      if (displayUrl.isEmpty)
-                        const MediaLoadErrorPlaceholder()
-                      else
-                        ChatNetworkImage(
-                          imageUrl: displayUrl,
-                          filename: attachment.filename,
-                          contentType: attachment.contentType,
-                          memCacheWidth: cache.width,
-                          memCacheHeight: cache.height,
-                          fit: BoxFit.cover,
-                          placeholder: MediaThumbHashPlaceholder(
-                            thumbHash: attachment.placeholder,
+                excludeSemantics: true,
+                child: FluxerGestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: canOpen ? () => _openMedia(context, attachment) : null,
+                  child: MediaAltText(
+                    altText: attachment.description,
+                    caption: MediaAltTextCaption.never,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        if (displayUrl.isEmpty)
+                          const MediaLoadErrorPlaceholder()
+                        else
+                          ChatNetworkImage(
+                            imageUrl: displayUrl,
+                            filename: attachment.filename,
+                            contentType: attachment.contentType,
+                            memCacheWidth: cache.width,
+                            memCacheHeight: cache.height,
+                            fit: BoxFit.cover,
+                            placeholder: MediaThumbHashPlaceholder(
+                              thumbHash: attachment.placeholder,
+                            ),
+                            errorPlaceholder: const MediaLoadErrorPlaceholder(),
                           ),
-                          errorPlaceholder: const MediaLoadErrorPlaceholder(),
-                        ),
-                      if (isVideo) const VideoPlayButtonOverlay(),
-                    ],
+                        if (isVideo) const VideoPlayButtonOverlay(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -362,6 +370,18 @@ class AttachmentMediaGrid extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _tileSemanticLabel(BuildContext context, Attachment attachment) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String name =
+        resolvedMediaAltText(attachment.description) ??
+        attachment.filename.trim();
+    final int total = attachments.length;
+    final int position = attachments.indexOf(attachment) + 1;
+    return attachment.isVideo
+        ? l10n.mediaA11yGridVideo(name, position, total)
+        : l10n.mediaA11yGridImage(name, position, total);
   }
 
   void _openMedia(BuildContext context, Attachment attachment) {

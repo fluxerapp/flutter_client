@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/voice/domain/stage_section.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class VoiceStageSectionHeading extends ConsumerWidget {
@@ -51,9 +52,7 @@ class VoiceStageSectionHeading extends ConsumerWidget {
         header: true,
         expanded: !collapsed,
         enabled: !reserved,
-        semanticLabel: collapsed
-            ? l10n.stageExpandSection(label)
-            : l10n.stageCollapseSection(label),
+        semanticLabel: l10n.stageA11yHeadingCount(label, count),
         excludeChildSemantics: true,
         onTap: () => ref
             .read(stagePanelsProvider.notifier)
@@ -75,7 +74,7 @@ class VoiceStageSectionHeading extends ConsumerWidget {
                 ),
               ),
               Text(
-                '$count',
+                NumberFormat.decimalPattern(l10n.localeName).format(count),
                 style: labelStyle.copyWith(
                   color: context.colors.textTertiary,
                   fontWeight: FontWeight.w500,

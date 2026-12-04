@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
@@ -187,6 +188,7 @@ class ChannelHeaderToolbar extends ConsumerWidget {
                   icon: PhosphorIconsFill.tray,
                   label: l10n.channelHeaderInbox,
                   isActive: isOpen,
+                  expanded: isOpen,
                   keybindAction: KeybindAction.chatToggleInbox,
                   onPressed: toggle,
                 ),
@@ -269,6 +271,7 @@ class _FavoriteStarButton extends ConsumerWidget {
         ref.watch(favoriteChannelProvider(targetId)).asData?.value != null;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return FluxerGestureDetector(
+      excludeFromSemantics: true,
       onLongPress: () => _showHideFavorites(context, ref),
       onSecondaryTapUp: usesDesktopPointerUi(context)
           ? (TapUpDetails details) =>
@@ -281,6 +284,12 @@ class _FavoriteStarButton extends ConsumerWidget {
             : l10n.favoritesAddToFavorites,
         isActive: isFavorite,
         onPressed: () => _toggleFavorite(context, ref, isFavorite: isFavorite),
+        customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+          CustomSemanticsAction(label: l10n.favoritesHideConfirmTitle): () =>
+              usesDesktopPointerUi(context)
+              ? unawaited(confirmHideFavorites(context, ref))
+              : _showHideFavorites(context, ref),
+        },
       ),
     );
   }

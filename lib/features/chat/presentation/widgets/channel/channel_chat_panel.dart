@@ -587,18 +587,23 @@ class ChannelChatComposerBoundary extends ConsumerWidget {
           start: statusRailPaddingStart,
           end: statusRailPaddingEnd,
           bottom: 0,
-          height: WideComposerLayout.statusLineHeight,
-          child: Row(
-            spacing: WideComposerLayout.statusRailGap,
-            children: <Widget>[
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: leadingStatus,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: WideComposerLayout.statusLineHeight,
+            ),
+            child: Row(
+              spacing: WideComposerLayout.statusRailGap,
+              children: <Widget>[
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    heightFactor: 1,
+                    child: leadingStatus,
+                  ),
                 ),
-              ),
-              Row(mainAxisSize: MainAxisSize.min, children: trailingStatuses),
-            ],
+                Row(mainAxisSize: MainAxisSize.min, children: trailingStatuses),
+              ],
+            ),
           ),
         ),
         if (neko != null)

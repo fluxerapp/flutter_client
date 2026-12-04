@@ -131,8 +131,11 @@ class _MatureMediaOverlayState extends ConsumerState<MatureMediaOverlay> {
               child: Center(
                 child: policy.canReveal
                     ? Semantics(
+                        container: true,
                         button: true,
                         label: l10n.matureMediaRevealLabel,
+                        onTap: () => setState(() => _revealed = true),
+                        excludeSemantics: true,
                         child: TextButton(
                           onPressed: () => setState(() => _revealed = true),
                           style: TextButton.styleFrom(

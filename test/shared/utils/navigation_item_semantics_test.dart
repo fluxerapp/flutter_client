@@ -18,16 +18,16 @@ void main() {
       );
     });
 
-    test('appends selected, unread, and muted suffixes', () {
+    test('appends details, unread, and muted suffixes', () {
       expect(
         navigationItemSemanticLabel(
           l10n: l10n,
           name: 'general',
-          isSelected: true,
+          details: <String?>['text channel', null, ''],
           hasUnread: true,
           isMuted: true,
         ),
-        'general, selected, unread, muted',
+        'general, text channel, unread, muted',
       );
     });
 

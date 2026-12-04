@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
 import 'package:fluxer_app/features/voice/domain/stage_control_tone.dart';
 import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
@@ -76,10 +77,6 @@ class VoiceStageControlBar extends ConsumerWidget {
     }
 
     void openEndMenu(Offset position) {
-      if (!ref.read(stageLiveProvider(stage.channelId)) ||
-          !ref.read(stagePermissionsProvider(stage.channelId)).canModerate) {
-        return;
-      }
       unawaited(
         FluxerActionMenu.show(
           context,
@@ -105,12 +102,19 @@ class VoiceStageControlBar extends ConsumerWidget {
       );
     }
 
+    final bool canEnd =
+        ref.watch(stageLiveProvider(stage.channelId)) &&
+        ref.watch(
+          stagePermissionsProvider(
+            stage.channelId,
+          ).select((StagePermissions p) => p.canModerate),
+        );
     final Widget disconnect = VoiceStageControlButton(
       icon: PhosphorIconsFill.phoneX,
       tooltip: l10n.voiceControlDisconnect,
       tone: StageControlTone.disconnect,
       onPressed: () => unawaited(leaveVoiceStageOrConfirm(context, ref)),
-      onSecondaryPressed: openEndMenu,
+      onSecondaryPressed: canEnd ? openEndMenu : null,
     );
     final List<Widget> children = speaker
         ? <Widget>[
@@ -137,6 +141,7 @@ class VoiceStageControlBar extends ConsumerWidget {
                   tooltip: sharing
                       ? l10n.voiceScreenShareEndTooltip
                       : l10n.voiceControlStartScreenShare,
+                  semanticLabel: l10n.voiceControlScreenShare,
                   tone: sharing
                       ? StageControlTone.success
                       : StageControlTone.neutral,
@@ -151,6 +156,7 @@ class VoiceStageControlBar extends ConsumerWidget {
                   ? PhosphorIconsFill.microphoneSlash
                   : PhosphorIconsFill.microphone,
               tooltip: muted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+              semanticLabel: l10n.voiceControlMute,
               toggled: muted,
               onPressed: () => unawaited(session.toggleSelfMute()),
               settingsTooltip: l10n.voiceControlInputSettings,
@@ -167,6 +173,7 @@ class VoiceStageControlBar extends ConsumerWidget {
                   ? PhosphorIconsFill.speakerSlash
                   : PhosphorIconsFill.speakerHigh,
               tooltip: deafened ? l10n.stageUnmute : l10n.stageMute,
+              semanticLabel: l10n.stageMute,
               toggled: deafened,
               onPressed: () => unawaited(session.toggleSelfDeafen()),
               settingsTooltip: l10n.voiceControlOutputSettings,

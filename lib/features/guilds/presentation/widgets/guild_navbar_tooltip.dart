@@ -156,19 +156,16 @@ class _UnavailableGuildsIndicator extends ConsumerWidget {
         style: context.textStyles.label,
       ),
     );
-    final Widget indicator = isTouchPrimaryInput(ref)
+    final bool touch = isTouchPrimaryInput(ref);
+    void showToast() => ref
+        .read(toastProvider.notifier)
+        .show(
+          FluxerToast(message: message, variant: FluxerToastVariant.warning),
+        );
+    final Widget indicator = touch
         ? FluxerGestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {
-              ref
-                  .read(toastProvider.notifier)
-                  .show(
-                    FluxerToast(
-                      message: message,
-                      variant: FluxerToastVariant.warning,
-                    ),
-                  );
-            },
+            onTap: showToast,
             child: badge,
           )
         : _RightTooltip(
@@ -179,7 +176,19 @@ class _UnavailableGuildsIndicator extends ConsumerWidget {
           );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(children: [const SizedBox(width: 12), indicator]),
+      child: Row(
+        children: [
+          const SizedBox(width: 12),
+          Semantics(
+            container: true,
+            button: touch,
+            label: message,
+            onTap: touch ? showToast : null,
+            excludeSemantics: true,
+            child: indicator,
+          ),
+        ],
+      ),
     );
   }
 }

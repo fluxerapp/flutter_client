@@ -112,7 +112,9 @@ class AttachmentImage extends ConsumerWidget {
                   Semantics(
                     button: gallery.isNotEmpty,
                     image: true,
-                    label: _semanticLabel(context),
+                    label: showGifIndicator && animate
+                        ? '${_semanticLabel(context)}, ${FluxerLocalizations.of(context).savedMediaGifBadge}'
+                        : _semanticLabel(context),
                     child: MessageDoubleTapExempt(
                       child: FluxerGestureDetector(
                         onTap: gallery.isEmpty
@@ -172,22 +174,24 @@ class AttachmentImage extends ConsumerWidget {
                     PositionedDirectional(
                       start: 8,
                       bottom: 8,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.72),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                      child: ExcludeSemantics(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(
-                            'GIF',
-                            style: context.textStyles.smallText.copyWith(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              'GIF',
+                              style: context.textStyles.smallText.copyWith(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),

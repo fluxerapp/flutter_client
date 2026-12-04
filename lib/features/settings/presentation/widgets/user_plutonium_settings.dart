@@ -686,22 +686,29 @@ class _ModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = context.layout;
-    return Material(
-      color: selected ? colors.brandPrimary : colors.backgroundSecondary,
-      borderRadius: layout.radiusFull,
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: selected ? colors.brandPrimary : colors.backgroundSecondary,
         borderRadius: layout.radiusFull,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: layout.s4,
-            vertical: layout.s2,
-          ),
-          child: Text(
-            label,
-            style: context.textStyles.bodySmall.copyWith(
-              fontWeight: FontWeight.w600,
-              color: selected ? colors.textOnBrandPrimary : colors.textPrimary,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: layout.radiusFull,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: layout.s4,
+              vertical: layout.s2,
+            ),
+            child: Text(
+              label,
+              style: context.textStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: selected
+                    ? colors.textOnBrandPrimary
+                    : colors.textPrimary,
+              ),
             ),
           ),
         ),

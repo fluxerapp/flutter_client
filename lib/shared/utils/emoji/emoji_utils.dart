@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/media/fluxer_media_cdn.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 
 const _kTwemojiVersion = '2';
@@ -13,13 +14,15 @@ const List<String> kSkinToneSurrogates = [
   '\u{1F3FF}',
 ];
 
-String? skinToneToName(String surrogate) {
-  final idx = kSkinToneSurrogates.indexOf(surrogate);
-  if (idx == -1) {
-    return null;
-  }
-  return 'skin-tone-${idx + 1}';
-}
+String skinToneSemanticLabel(FluxerLocalizations l10n, String surrogate) =>
+    switch (kSkinToneSurrogates.indexOf(surrogate)) {
+      0 => l10n.pickerA11ySkinToneLight,
+      1 => l10n.pickerA11ySkinToneMediumLight,
+      2 => l10n.pickerA11ySkinToneMedium,
+      3 => l10n.pickerA11ySkinToneMediumDark,
+      4 => l10n.pickerA11ySkinToneDark,
+      _ => l10n.pickerA11ySkinToneDefault,
+    };
 
 String resolveUnicodeEmoji(String emoji) {
   final entry = EmojiRegistry.entryByName(emoji);

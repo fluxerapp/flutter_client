@@ -621,7 +621,9 @@ class _AttachmentMediaViewerShellState
             if (isMobile)
               Tooltip(
                 message: l10n.mediaViewerClose,
+                excludeFromSemantics: true,
                 child: FluxerButton.mediaOverlay(
+                  semanticLabel: l10n.mediaViewerClose,
                   onPressed: _executeClose,
                   icon: PhosphorIconsBold.x,
                   isSquare: true,
@@ -631,7 +633,9 @@ class _AttachmentMediaViewerShellState
             if (widget.onViewPost != null) ...[
               Tooltip(
                 message: l10n.forumOpenPost,
+                excludeFromSemantics: true,
                 child: FluxerButton.mediaOverlay(
+                  semanticLabel: l10n.forumOpenPost,
                   onPressed: _executeViewPost,
                   icon: PhosphorIconsBold.chatCircle,
                   isSquare: true,
@@ -642,7 +646,9 @@ class _AttachmentMediaViewerShellState
             if (!isMobile && widget.onForward != null) ...[
               Tooltip(
                 message: l10n.mediaViewerForward,
+                excludeFromSemantics: true,
                 child: FluxerButton.mediaOverlay(
+                  semanticLabel: l10n.mediaViewerForward,
                   onPressed: _executeForward,
                   icon: PhosphorIconsBold.arrowBendUpRight,
                   isSquare: true,
@@ -715,7 +721,9 @@ class _AttachmentMediaViewerShellState
               ],
               Tooltip(
                 message: l10n.mediaViewerClose,
+                excludeFromSemantics: true,
                 child: FluxerButton.mediaOverlay(
+                  semanticLabel: l10n.mediaViewerClose,
                   onPressed: _executeClose,
                   icon: PhosphorIconsBold.x,
                   isSquare: true,
@@ -734,7 +742,9 @@ class _AttachmentMediaViewerShellState
             if (showOptionsButton)
               Tooltip(
                 message: l10n.mediaViewerOptions,
+                excludeFromSemantics: true,
                 child: FluxerButton.mediaOverlay(
+                  semanticLabel: l10n.mediaViewerOptions,
                   onPressed: _openOptions,
                   icon: PhosphorIconsBold.dotsThree,
                   isSquare: true,
@@ -755,7 +765,9 @@ class _AttachmentMediaViewerShellState
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: Tooltip(
         message: tooltip,
+        excludeFromSemantics: true,
         child: FluxerButton.mediaOverlay(
+          semanticLabel: tooltip,
           onPressed: onPressed,
           icon: icon,
           isSquare: true,
@@ -1314,6 +1326,7 @@ class _MediaViewerThumbnailStrip extends ConsumerWidget {
             button: true,
             selected: isSelected,
             label: l10n.mediaViewerAttachmentThumbnail(index + 1),
+            onTap: () => onSelectIndex(index),
             child: ExcludeSemantics(
               child: FluxerGestureDetector(
                 onTap: () => onSelectIndex(index),

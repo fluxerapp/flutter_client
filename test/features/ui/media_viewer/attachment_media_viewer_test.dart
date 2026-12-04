@@ -20,6 +20,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
+import '../../../helpers/tooltip_finders.dart';
 
 class _TouchPrimaryModality extends InputModalityNotifier {
   @override
@@ -166,7 +167,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Media options'), findsOneWidget);
+      expect(findTooltipMessage('Media options'), findsOneWidget);
     });
 
     testWidgets('hides mobile options button when no URL is available', (
@@ -186,7 +187,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Media options'), findsNothing);
+      expect(findTooltipMessage('Media options'), findsNothing);
     });
 
     testWidgets('shows a load-failed placeholder when the image URL is empty', (
@@ -229,9 +230,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Media options'), findsOneWidget);
-      expect(find.byTooltip('Open in browser'), findsOneWidget);
-      expect(find.byTooltip('Close media viewer'), findsOneWidget);
+      expect(findTooltipMessage('Media options'), findsOneWidget);
+      expect(findTooltipMessage('Open in browser'), findsOneWidget);
+      expect(findTooltipMessage('Close media viewer'), findsOneWidget);
       expect(find.byType(TouchMediaViewerPage), findsNothing);
     });
 
@@ -311,7 +312,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Add to favorites'), findsOneWidget);
+      expect(findTooltipMessage('Add to favorites'), findsOneWidget);
       await releaseTestWidgetTree(tester);
     });
 
@@ -392,7 +393,7 @@ void main() {
         await tester.pump();
 
         expect(find.byType(TouchMediaViewerPage), findsOneWidget);
-        expect(find.byTooltip('Open in browser'), findsOneWidget);
+        expect(findTooltipMessage('Open in browser'), findsOneWidget);
       },
     );
 

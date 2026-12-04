@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_header.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
@@ -314,13 +315,11 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
             streamKey: focusedStreamKey,
           ),
         if (showChatToggle && !fullScreen)
-          VoiceDesktopCornerButton(
+          _DesktopChatCornerButton(
             key: kDesktopVoiceChatToggleKey,
-            icon: PhosphorIconsFill.chatTeardrop,
-            tooltip: l10n.voiceControlChat,
-            toggled: _isChatPanelOpen,
+            channelId: widget.channelId,
+            isOpen: _isChatPanelOpen,
             onPressed: _toggleDesktopChat,
-            badge: VoiceChatUnreadBadge(channelId: widget.channelId),
           ),
         VoiceDesktopCornerButton(
           icon: fullScreen
@@ -465,7 +464,36 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   }
 }
 
-class _DesktopVoiceChatToggle extends StatelessWidget {
+class _DesktopChatCornerButton extends ConsumerWidget {
+  const _DesktopChatCornerButton({
+    required this.channelId,
+    required this.isOpen,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String channelId;
+  final bool isOpen;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return VoiceDesktopCornerButton(
+      icon: PhosphorIconsFill.chatTeardrop,
+      tooltip: l10n.voiceControlChat,
+      semanticLabel: voiceChatAccessibilityLabel(
+        l10n: l10n,
+        unread: ref.watch(channelUnreadOrLastKnownProvider(channelId)),
+      ),
+      toggled: isOpen,
+      onPressed: onPressed,
+      badge: VoiceChatUnreadBadge(channelId: channelId),
+    );
+  }
+}
+
+class _DesktopVoiceChatToggle extends ConsumerWidget {
   const _DesktopVoiceChatToggle({
     required this.channelId,
     required this.isOpen,
@@ -478,14 +506,20 @@ class _DesktopVoiceChatToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Semantics(
       button: true,
-      label: l10n.voiceControlChat,
+      label: voiceChatAccessibilityLabel(
+        l10n: l10n,
+        unread: ref.watch(channelUnreadOrLastKnownProvider(channelId)),
+      ),
       toggled: isOpen,
+      onTap: onTap,
+      excludeSemantics: true,
       child: Tooltip(
         message: l10n.voiceControlChat,
+        excludeFromSemantics: true,
         child: Material(
           color: isOpen
               ? context.colors.brandPrimary

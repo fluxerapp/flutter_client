@@ -7,12 +7,14 @@ class VoiceStageCornerButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.focusNode,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
+  final FocusNode? focusNode;
 
   static const double _kSize = 32;
   static const double _kIconSize = 20;
@@ -22,8 +24,10 @@ class VoiceStageCornerButton extends StatelessWidget {
     final bool light = Theme.of(context).brightness == Brightness.light;
     return FluxerTooltip(
       message: label,
+      excludeFromSemantics: true,
       child: FluxerTappable(
         onTap: onPressed,
+        focusNode: focusNode,
         semanticLabel: label,
         excludeChildSemantics: true,
         focusRingRadius: context.layout.radiusLg,

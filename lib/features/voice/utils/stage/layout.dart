@@ -23,6 +23,11 @@ const double _kStageLayoutEmptyAudienceHeight = 98;
 const double _kStageLayoutBottomPadding = 16;
 const double _kStageLayoutSpeakerAspect = 9 / 16;
 const double _kStageLayoutCompactSpeakerHeight = 112;
+const double _kStageLayoutHeadingLine = 20;
+const double _kStageLayoutNameLine = 18;
+
+double _stageTextGrowth(double textScale, double line) =>
+    math.max(0, (textScale - 1) * line).ceilToDouble();
 
 int _speakerColumnsFor(double inner, {required bool panelOpen}) {
   if (inner < 424) {
@@ -50,6 +55,7 @@ StageLayoutMetrics resolveStageLayoutMetrics({
   required int speakerCount,
   bool panelOpen = false,
   double? titleHeight,
+  double textScale = 1,
 }) {
   final double inner = math.max(0, containerWidth - _kStageLayoutPadding * 2);
   final int audienceColumns = math.max(
@@ -75,17 +81,22 @@ StageLayoutMetrics resolveStageLayoutMetrics({
     titleHeight:
         titleHeight ??
         (mobile ? _kStageLayoutMobileTitleHeight : _kStageLayoutTitleHeight),
-    headingHeight: _kStageLayoutHeadingHeight,
+    headingHeight:
+        _kStageLayoutHeadingHeight +
+        _stageTextGrowth(textScale, _kStageLayoutHeadingLine),
     speakerColumns: mobile
         ? math.max(1, math.min(speakerCount, columns))
         : stageBalancedColumns(speakerCount, columns),
     speakerWidth: speakerWidth,
     speakerHeight: mobile
-        ? _kStageLayoutCompactSpeakerHeight
+        ? _kStageLayoutCompactSpeakerHeight +
+              _stageTextGrowth(textScale, _kStageLayoutNameLine)
         : (speakerWidth * _kStageLayoutSpeakerAspect).roundToDouble(),
     audienceColumns: audienceColumns,
     audienceWidth: audienceWidth,
-    audienceHeight: _kStageLayoutAudienceRow,
+    audienceHeight:
+        _kStageLayoutAudienceRow +
+        _stageTextGrowth(textScale, _kStageLayoutNameLine),
   );
 }
 

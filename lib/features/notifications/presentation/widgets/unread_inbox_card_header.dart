@@ -198,6 +198,9 @@ class _NotificationSettingsAction extends StatelessWidget {
                   tooltip: isMuted
                       ? l10n.channelHeaderNotificationSettingsMuted
                       : l10n.notificationSettings,
+                  expanded: channelNotificationSettingsUsesSheet(context, ref)
+                      ? null
+                      : isOpen,
                   onPressed: toggle,
                 );
               },
@@ -212,35 +215,40 @@ class _RowAction extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     required this.tooltip,
+    this.expanded,
   });
 
   final Widget icon;
   final VoidCallback onPressed;
   final String tooltip;
+  final bool? expanded;
 
   @override
   Widget build(BuildContext context) {
+    final Widget button = IconButton(
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      constraints: const BoxConstraints(
+        minWidth: _kRowActionSize,
+        minHeight: _kRowActionSize,
+      ),
+      onPressed: onPressed,
+      icon: IconTheme.merge(
+        data: IconThemeData(
+          size: _kRowActionIconSize,
+          color: context.colors.textPrimaryMuted,
+        ),
+        child: icon,
+      ),
+      tooltip: tooltip,
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 4),
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        style: IconButton.styleFrom(
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        constraints: const BoxConstraints(
-          minWidth: _kRowActionSize,
-          minHeight: _kRowActionSize,
-        ),
-        onPressed: onPressed,
-        icon: IconTheme.merge(
-          data: IconThemeData(
-            size: _kRowActionIconSize,
-            color: context.colors.textPrimaryMuted,
-          ),
-          child: icon,
-        ),
-        tooltip: tooltip,
-      ),
+      child: expanded == null
+          ? button
+          : Semantics(container: true, expanded: expanded, child: button),
     );
   }
 }

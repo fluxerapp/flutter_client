@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
@@ -13,6 +14,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/tit
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
 import 'package:fluxer_app/features/chat/utils/channel_details_handheld.dart';
 import 'package:fluxer_app/features/chat/utils/channel_header_utils.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_accessibility_summary.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/presentation/edit_group_dm_flow.dart';
@@ -88,6 +90,18 @@ class _ChannelHeaderLeftSectionState
             (widget.dm!.isGroup ||
                 (!widget.dm!.isGroup && !widget.dm!.isPersonalNotes)));
 
+    final bool hasTitleMenu =
+        usesDesktopPointerUi(context) &&
+        !widget.isPersonalNotes &&
+        (widget.channel != null || widget.dm != null);
+    final String? titleHint = !titleTappable
+        ? null
+        : !wideLayout
+        ? l10n.channelHeaderOpenDetails
+        : widget.dm != null && widget.dm!.isGroup
+        ? l10n.dmEditGroup
+        : l10n.dmViewProfile;
+
     final Widget titleContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
       child: Row(
@@ -95,73 +109,90 @@ class _ChannelHeaderLeftSectionState
             ? MainAxisSize.min
             : MainAxisSize.max,
         children: [
-          _buildLeadingIcon(context),
+          ExcludeSemantics(child: _buildLeadingIcon(context)),
           const SizedBox(width: 8),
           Flexible(
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    title,
-                    style: context.textStyles.channelName.copyWith(
-                      color: primaryColor,
+            child: Semantics(
+              container: true,
+              header: true,
+              button: titleTappable ? true : null,
+              hint: titleHint,
+              onTap: titleTappable ? () => _handleTitleTap(context) : null,
+              customSemanticsActions: hasTitleMenu
+                  ? <CustomSemanticsAction, VoidCallback>{
+                      CustomSemanticsAction(label: l10n.a11yMoreOptions): () =>
+                          _openTitleMenuAtCenter(context),
+                    }
+                  : null,
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: context.textStyles.channelName.copyWith(
+                        color: primaryColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                if (showGroupPencil) ...[
-                  const SizedBox(width: 4),
-                  PhosphorIcon(
-                    PhosphorIconsFill.pencilSimple,
-                    size: 16,
-                    color: mutedColor,
-                  ),
+                  if (showGroupPencil) ...[
+                    const SizedBox(width: 4),
+                    PhosphorIcon(
+                      PhosphorIconsFill.pencilSimple,
+                      size: 16,
+                      color: mutedColor,
+                    ),
+                  ],
+                  if (widget.dm != null &&
+                      isBotOrSystemDmRecipient(widget.dm!)) ...[
+                    const SizedBox(width: 6),
+                    FluxerUserTag(isSystem: widget.dm!.isSystem),
+                  ],
                 ],
-                if (widget.dm != null &&
-                    isBotOrSystemDmRecipient(widget.dm!)) ...[
-                  const SizedBox(width: 6),
-                  FluxerUserTag(isSystem: widget.dm!.isSystem),
-                ],
-              ],
+              ),
             ),
           ),
           if (hasTopic) ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                '•',
-                style: context.textStyles.bodySmall.copyWith(
-                  color: mutedColor,
-                  fontSize: 13,
+              child: ExcludeSemantics(
+                child: Text(
+                  '•',
+                  style: context.textStyles.bodySmall.copyWith(
+                    color: mutedColor,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ),
             Flexible(
               flex: 2,
-              child: FluxerGestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => unawaited(
-                  showChannelTopicDialog(
-                    context,
-                    channelName: title,
-                    topic: topic,
-                    channelId: widget.channel!.id,
-                  ),
-                ),
-                child: IgnorePointer(
-                  child: MessageMarkdown(
-                    data: topic,
-                    channelId: widget.channel!.id,
-                    guildId: widget.channel!.guildId,
-                    markdownContext:
-                        FluxerMarkdownContext.restrictedInlineReply,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    baseStyle: context.textStyles.bodySmall.copyWith(
-                      color: mutedColor,
-                      fontSize: 13,
-                      height: 18 / 13,
+              child: Semantics(
+                container: true,
+                button: true,
+                label: l10n.channelSettingsTopic,
+                value: plainTextFromMessageContent(topic, l10n).trim(),
+                excludeSemantics: true,
+                onTap: () => _showTopic(context, title: title, topic: topic),
+                child: FluxerGestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: () => _showTopic(context, title: title, topic: topic),
+                  child: IgnorePointer(
+                    child: MessageMarkdown(
+                      data: topic,
+                      channelId: widget.channel!.id,
+                      guildId: widget.channel!.guildId,
+                      markdownContext:
+                          FluxerMarkdownContext.restrictedInlineReply,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      baseStyle: context.textStyles.bodySmall.copyWith(
+                        color: mutedColor,
+                        fontSize: 13,
+                        height: 18 / 13,
+                      ),
                     ),
                   ),
                 ),
@@ -172,28 +203,19 @@ class _ChannelHeaderLeftSectionState
       ),
     );
 
-    final bool hasTitleMenu =
-        usesDesktopPointerUi(context) &&
-        !widget.isPersonalNotes &&
-        (widget.channel != null || widget.dm != null);
     final Widget titleRegion = MouseRegion(
       onEnter: (_) => setState(() => _hoveringTitle = true),
       onExit: (_) => setState(() => _hoveringTitle = false),
       cursor: titleTappable ? SystemMouseCursors.click : MouseCursor.defer,
       child: FluxerGestureDetector(
+        excludeFromSemantics: true,
         onSecondaryTapUp: hasTitleMenu
-            ? (TapUpDetails details) => unawaited(
-                showChannelHeaderTitleMenu(
-                  context,
-                  ref,
-                  position: details.globalPosition,
-                  channel: widget.channel,
-                  dm: widget.dm,
-                ),
-              )
+            ? (TapUpDetails details) =>
+                  _openTitleMenu(context, details.globalPosition)
             : null,
         child: titleTappable
             ? InkWell(
+                excludeFromSemantics: true,
                 onTap: () => _handleTitleTap(context),
                 borderRadius: BorderRadius.circular(6),
                 child: titleContent,
@@ -208,6 +230,41 @@ class _ChannelHeaderLeftSectionState
       alignment: AlignmentDirectional.centerStart,
       child: titleRegion,
     );
+  }
+
+  void _showTopic(
+    BuildContext context, {
+    required String title,
+    required String topic,
+  }) {
+    unawaited(
+      showChannelTopicDialog(
+        context,
+        channelName: title,
+        topic: topic,
+        channelId: widget.channel!.id,
+      ),
+    );
+  }
+
+  void _openTitleMenu(BuildContext context, Offset position) {
+    unawaited(
+      showChannelHeaderTitleMenu(
+        context,
+        ref,
+        position: position,
+        channel: widget.channel,
+        dm: widget.dm,
+      ),
+    );
+  }
+
+  void _openTitleMenuAtCenter(BuildContext context) {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    _openTitleMenu(context, box.localToGlobal(box.size.center(Offset.zero)));
   }
 
   void _handleTitleTap(BuildContext context) {

@@ -1,4 +1,5 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -10,6 +11,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/media_alt_te
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_proxy_url.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_accessibility_summary.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/presentation/widgets/forum_tag_chip.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -155,6 +157,64 @@ double forumCardThumbnailSize(BuildContext context) =>
 String forumPostTitleText(ForumPostCardData data, FluxerLocalizations l10n) =>
     data.authorBlocked ? l10n.forumPostBlockedAuthor : data.post.name;
 
+const int _kForumPostSemanticSnippetMaxLength = 200;
+
+String _semanticSnippet(Message message, FluxerLocalizations l10n) {
+  final String text = plainTextFromMessageContent(
+    message.content,
+    l10n,
+  ).replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (text.length <= _kForumPostSemanticSnippetMaxLength) {
+    return text;
+  }
+  return '${text.substring(0, _kForumPostSemanticSnippetMaxLength - 3)}...';
+}
+
+String forumPostSemanticLabel(
+  ForumPostCardData data,
+  FluxerLocalizations l10n, {
+  List<ForumTagResponse> tags = const <ForumTagResponse>[],
+  bool includeSnippet = true,
+  bool includeArchived = true,
+  Reaction? reaction,
+}) {
+  final Channel post = data.post;
+  final Message? message = data.firstMessage;
+  final int messageCount = post.messageCount ?? 0;
+  final DateTime activity = DateTime.fromMillisecondsSinceEpoch(
+    snowflakeTimestampMs(postLastActivityId(post, data.lastMessageId)),
+  );
+  String? snippet;
+  if (includeSnippet && !data.authorBlocked) {
+    if (message == null) {
+      snippet = data.firstMessageLoaded ? l10n.forumPostStarterDeleted : null;
+    } else {
+      final String text = _semanticSnippet(message, l10n);
+      snippet = text.isEmpty
+          ? message.authorName
+          : l10n.forumPostSnippet(message.authorName, text);
+    }
+  }
+  final int reactionCount = reaction?.count ?? 0;
+  return <String?>[
+    if (isPinnedPost(post)) l10n.forumPostPinned,
+    if (post.threadLocked ?? false) l10n.forumPostLocked,
+    if (data.isNew) l10n.forumPostNewBadge,
+    forumPostTitleText(data, l10n),
+    for (final ForumTagResponse tag in tags) tag.name,
+    snippet,
+    l10n.threadMessageCount(messageCount),
+    if (data.unreadCount > 0)
+      l10n.forumPostNewMessages(data.unreadCount)
+    else if (data.hasUnread)
+      l10n.forumPostHasNewMessages,
+    relativeTime(activity, l10n),
+    if (reactionCount > 0) l10n.forumA11yReactionCount(reactionCount),
+    if (reaction?.hasReacted ?? false) l10n.forumA11yYouReacted,
+    if (includeArchived && isPostArchived(post)) l10n.forumPostArchived,
+  ].whereType<String>().where((String part) => part.isNotEmpty).join(', ');
+}
+
 class ForumPostCard extends StatelessWidget {
   const ForumPostCard({
     required this.data,
@@ -188,10 +248,36 @@ class ForumPostCard extends StatelessWidget {
     final String? previewUrl = preview == null ? null : _previewUrl(preview);
     final Color cardBackground = forumPostCardBackgroundColor(colors);
     final bool desktop = usesDesktopPointerUi(context);
+    final VoidCallback? toggleReaction = onToggleReaction;
+    final DefaultReactionEmojiResponse? defaultReaction = showReaction
+        ? forumDefaultReaction(data.forum)
+        : null;
+    final Reaction? reaction = defaultReaction != null && message != null
+        ? forumDefaultReactionState(message, defaultReaction)
+        : null;
+    final bool canReact =
+        defaultReaction != null && message != null && toggleReaction != null;
+    final bool reacted = reaction?.hasReacted ?? false;
     return FluxerTappable(
       onTap: onTap,
       onLongPress: onLongPress,
-      semanticLabel: forumPostTitleText(data, l10n),
+      container: true,
+      semanticLabel: forumPostSemanticLabel(
+        data,
+        l10n,
+        tags: tags,
+        reaction: reaction,
+      ),
+      excludeChildSemantics: true,
+      customSemanticsActions: canReact
+          ? <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: reacted
+                    ? l10n.forumA11yRemoveReaction
+                    : l10n.forumPostReact,
+              ): toggleReaction,
+            }
+          : null,
       builder: (BuildContext context, Set<WidgetState> states) => Container(
         margin: EdgeInsets.symmetric(
           horizontal: layout.s4,
@@ -300,10 +386,26 @@ class ForumPostTile extends StatelessWidget {
     final String? previewUrl = preview == null ? null : _previewUrl(preview);
     final Color cardBackground = forumPostCardBackgroundColor(colors);
     final bool desktop = usesDesktopPointerUi(context);
+    final ValueChanged<Attachment>? openMedia = onOpenMedia;
     return FluxerTappable(
       onTap: onTap,
       onLongPress: onLongPress,
-      semanticLabel: forumPostTitleText(data, l10n),
+      container: true,
+      semanticLabel: forumPostSemanticLabel(
+        data,
+        l10n,
+        includeSnippet: false,
+        includeArchived: false,
+      ),
+      excludeChildSemantics: true,
+      customSemanticsActions: openMedia != null && preview != null
+          ? <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: _previewSemanticLabel(preview, l10n),
+              ): () =>
+                  openMedia(preview),
+            }
+          : null,
       builder: (BuildContext context, Set<WidgetState> states) => ClipRRect(
         borderRadius: desktop ? layout.radiusLg : layout.radiusXl,
         child: ColoredBox(

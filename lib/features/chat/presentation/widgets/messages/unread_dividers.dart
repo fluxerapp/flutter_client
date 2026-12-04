@@ -54,15 +54,21 @@ class UnreadSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color danger = context.colors.statusDanger;
-    return SizedBox(
-      height: kUnreadDividerHeight,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            Expanded(child: _UnreadLine(color: danger)),
-            _UnreadBadge(color: danger, height: kUnreadDividerHeight),
-          ],
+    return Semantics(
+      container: true,
+      header: true,
+      label: FluxerLocalizations.of(context).scrollIndicatorNewMessages,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: kUnreadDividerHeight,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(child: _UnreadLine(color: danger)),
+              _UnreadBadge(color: danger, height: kUnreadDividerHeight),
+            ],
+          ),
         ),
       ),
     );
@@ -81,30 +87,40 @@ class UnreadDateSeparator extends StatelessWidget {
       date.toLocal(),
       Localizations.localeOf(context).toString(),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: SizedBox(
-        height: _kUnreadDateDividerHeight,
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) => Row(
-            children: [
-              Expanded(child: _UnreadLine(color: danger)),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
-                child: _UnreadDateLabel(formatted: formatted, danger: danger),
-              ),
-              Expanded(
-                child: Row(
-                  children: [
-                    Expanded(child: _UnreadLine(color: danger)),
-                    _UnreadBadge(
-                      color: danger,
-                      height: _kUnreadDateDividerHeight,
-                    ),
-                  ],
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return Semantics(
+      container: true,
+      header: true,
+      label:
+          '${l10n.scrollIndicatorNewMessages}, ${l10n.messageA11yDateDivider(formatted)}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: SizedBox(
+          height: _kUnreadDateDividerHeight,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) => Row(
+              children: [
+                Expanded(child: _UnreadLine(color: danger)),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 2,
+                  ),
+                  child: _UnreadDateLabel(formatted: formatted, danger: danger),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(child: _UnreadLine(color: danger)),
+                      _UnreadBadge(
+                        color: danger,
+                        height: _kUnreadDateDividerHeight,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

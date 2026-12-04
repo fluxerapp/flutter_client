@@ -46,6 +46,17 @@ class _AvatarStack extends StatelessWidget {
   }
 }
 
+String? guildVoiceActivitySemanticWord(
+  FluxerLocalizations l10n,
+  VoiceActivityType type,
+) => switch (type) {
+  VoiceActivityType.voice => l10n.navA11yGuildVoiceActive,
+  VoiceActivityType.screenshare => l10n.navA11yGuildStreaming,
+  VoiceActivityType.video => l10n.navA11yGuildVideoActive,
+  VoiceActivityType.stage => l10n.navA11yGuildStageLive,
+  VoiceActivityType.none => null,
+};
+
 double _ringBadgeOffset(BuildContext context) =>
     usesDesktopPointerUi(context) ? -7 : -4;
 

@@ -345,11 +345,20 @@ class ChannelHeader extends ConsumerWidget {
                       )
                     : Semantics(
                         key: const ValueKey<String>('channel-title'),
+                        container: true,
                         button: true,
-                        label: FluxerLocalizations.of(
+                        header: true,
+                        hint: FluxerLocalizations.of(
                           context,
                         ).channelHeaderOpenDetails,
+                        onTap: () => _openDetails(
+                          context,
+                          ref,
+                          channel: channel,
+                          dm: dm,
+                        ),
                         child: InkWell(
+                          excludeFromSemantics: true,
                           onTap: () => _openDetails(
                             context,
                             ref,

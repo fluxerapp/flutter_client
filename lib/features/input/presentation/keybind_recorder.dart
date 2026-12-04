@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_key_names.dart';
@@ -16,12 +17,14 @@ class KeybindRecorder extends StatefulWidget {
     required this.combo,
     required this.onChanged,
     this.enabled = true,
+    this.semanticLabel,
     super.key,
   });
 
   final StoredKeybindCombo combo;
   final ValueChanged<StoredKeybindCombo> onChanged;
   final bool enabled;
+  final String? semanticLabel;
 
   static int _activeRecorders = 0;
 
@@ -76,6 +79,10 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointerEvent);
     setState(() => _recording = true);
     _focusNode.requestFocus();
+    announceForScreenReader(
+      context,
+      FluxerLocalizations.of(context).keybindRecorderRecording,
+    );
   }
 
   void _stopRecording() {
@@ -231,8 +238,22 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
       },
       child: Semantics(
         button: true,
-        label: l10n.keybindRecorderSemanticLabel,
+        enabled: widget.enabled,
+        toggled: _recording,
+        label: widget.semanticLabel ?? l10n.keybindRecorderSemanticLabel,
+        value: _recording
+            ? (previewChips.isNotEmpty
+                  ? previewChips.join(' ')
+                  : l10n.keybindRecorderRecording)
+            : chips.isEmpty
+            ? l10n.keybindRecorderUnassigned
+            : chips.join(' '),
+        onTap: widget.enabled
+            ? (_recording ? _stopRecording : _startRecording)
+            : null,
+        excludeSemantics: true,
         child: FluxerGestureDetector(
+          excludeFromSemantics: true,
           onTap: _recording ? _stopRecording : _startRecording,
           child: AnimatedContainer(
             duration: context.motion.fast,

@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/mu
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/note_editor.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_bio_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_header.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_image_menu_target.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_limited_notice.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/voice_activity/section.dart';
 import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
@@ -163,13 +164,12 @@ class _UserProfileModalContentState
           kind: UserProfileImageKind.banner,
         ),
       ),
-      avatar: FluxerGestureDetector(
-        cursor: MouseCursor.defer,
-        onSecondaryTapUp: (TapUpDetails details) => unawaited(
+      avatar: UserProfileImageMenuTarget(
+        onMenu: (Offset position) => unawaited(
           showUserProfileImageMenu(
             context,
             ref,
-            position: details.globalPosition,
+            position: position,
             url: data.avatarUrl,
             kind: UserProfileImageKind.avatar,
           ),
@@ -335,6 +335,7 @@ class _ModalAvatar extends StatelessWidget {
         fallbackText: data.displayName,
         avatarColor: data.avatarColor,
         size: UserProfileModalFrame.kAvatarSize,
+        semanticLabel: data.displayName,
       ),
     );
   }

@@ -1,11 +1,12 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class FluxerSaveBar extends StatelessWidget {
+class FluxerSaveBar extends StatefulWidget {
   const FluxerSaveBar({
     required this.visible,
     required this.onReset,
@@ -24,7 +25,46 @@ class FluxerSaveBar extends StatelessWidget {
   final bool flashing;
 
   @override
+  State<FluxerSaveBar> createState() => _FluxerSaveBarState();
+}
+
+class _FluxerSaveBarState extends State<FluxerSaveBar> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.visible) {
+      _announceSoon();
+    }
+  }
+
+  @override
+  void didUpdateWidget(FluxerSaveBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.visible && !oldWidget.visible) {
+      _announceSoon();
+    }
+  }
+
+  void _announceSoon() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.visible) {
+        return;
+      }
+      announceForScreenReader(
+        context,
+        widget.label ?? FluxerLocalizations.of(context).uiUnsavedChanges,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bool visible = widget.visible;
+    final bool flashing = widget.flashing;
+    final bool isSaving = widget.isSaving;
+    final VoidCallback onReset = widget.onReset;
+    final VoidCallback onSave = widget.onSave;
+    final String? label = widget.label;
     final colors = context.colors;
     final layout = context.layout;
     final motion = context.motion;

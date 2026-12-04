@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
+import 'package:fluxer_app/features/channels/providers/channel_unread_or_last_known_provider.dart';
 import 'package:fluxer_app/features/channels/utils/channel_invite_capability.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_back_button.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_back_button_unread_provider.dart';
@@ -74,7 +75,9 @@ class VoiceStageHeader extends ConsumerWidget {
     final double buttonSize = VoiceStageHeaderButton.sizeFor(mobile: mobile);
     final VoidCallback? onBack = this.onBack;
     return Container(
-      height: (mobile ? _kMobileHeight : _kHeight) + topInset,
+      constraints: BoxConstraints(
+        minHeight: (mobile ? _kMobileHeight : _kHeight) + topInset,
+      ),
       padding: EdgeInsets.fromLTRB(
         context.layout.s4,
         topInset,
@@ -115,9 +118,12 @@ class VoiceStageHeader extends ConsumerWidget {
                   Flexible(
                     child: FluxerTooltip(
                       message: title,
+                      excludeFromSemantics: true,
                       position: FluxerTooltipPosition.below,
                       child: Semantics(
                         header: true,
+                        label: live ? l10n.stageA11yTitleLive(title) : title,
+                        excludeSemantics: true,
                         child: Text(
                           title,
                           maxLines: 1,
@@ -158,8 +164,17 @@ class VoiceStageHeader extends ConsumerWidget {
                       VoiceStageHeaderButton(
                         icon: PhosphorIconsFill.chatCircle,
                         label: l10n.stageChat,
+                        semanticLabel: chatOpen
+                            ? l10n.stageChat
+                            : voiceChatAccessibilityLabel(
+                                l10n: l10n,
+                                unread: ref.watch(
+                                  channelUnreadOrLastKnownProvider(channel.id),
+                                ),
+                              ),
                         mobile: mobile,
                         selected: chatOpen,
+                        expanded: mobile ? null : chatOpen,
                         onPressed: mobile
                             ? onOpenChat
                             : () => ref

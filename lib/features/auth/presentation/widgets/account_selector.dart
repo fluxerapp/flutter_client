@@ -71,9 +71,12 @@ class AccountSelector extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.accountSelectorTitle,
-              style: textStyles.heading.copyWith(color: colors.textPrimary),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.accountSelectorTitle,
+                style: textStyles.heading.copyWith(color: colors.textPrimary),
+              ),
             ),
             SizedBox(height: layout.s2),
             Text(

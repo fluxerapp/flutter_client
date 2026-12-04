@@ -303,6 +303,9 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
           ? context.colors.statusOnline
           : context.colors.backgroundTertiary,
       tooltip: l10n.voiceControlVideo,
+      semanticHint: isConnected && !isVideoOn && stageMediaBlocked
+          ? l10n.voiceA11yStageMediaBlocked
+          : null,
       icon: PhosphorIconsFill.videoCamera,
       toggled: isVideoOn,
       onPressed: isConnected && (isVideoOn || !stageMediaBlocked)
@@ -321,6 +324,9 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
           ? context.colors.statusOnline
           : context.colors.backgroundTertiary,
       tooltip: l10n.voiceControlScreenShare,
+      semanticHint: isConnected && !isScreenSharing && stageMediaBlocked
+          ? l10n.voiceA11yStageMediaBlocked
+          : null,
       icon: PhosphorIconsFill.monitor,
       toggled: isScreenSharing,
       onPressed: isConnected && (isScreenSharing || !stageMediaBlocked)
@@ -515,7 +521,7 @@ Widget? _stageActionButton(
     StageListenerAction.declineInvite => (
       context.colors.statusOnline,
       PhosphorIconsFill.handPalm,
-      l10n.stageCancelRequest,
+      l10n.stageDeclineInviteToSpeak,
       () => commands.declineSpeakerInvite(guildId, channelId),
     ),
   };
@@ -533,9 +539,6 @@ Widget? _stageActionButton(
     color: color,
     tooltip: tooltip,
     icon: icon,
-    toggled:
-        action == StageListenerAction.lowerHand ||
-        action == StageListenerAction.declineInvite,
     onPressed: run == null
         ? null
         : () => onControlPressed(() => unawaited(run())),
@@ -551,6 +554,7 @@ class _VoiceControlCircle extends StatefulWidget {
     required this.onPressed,
     this.toggled,
     this.semanticLabel,
+    this.semanticHint,
     this.badge,
   });
 
@@ -562,6 +566,7 @@ class _VoiceControlCircle extends StatefulWidget {
   final VoidCallback? onPressed;
   final bool? toggled;
   final String? semanticLabel;
+  final String? semanticHint;
 
   @override
   State<_VoiceControlCircle> createState() => _VoiceControlCircleState();
@@ -628,6 +633,7 @@ class _VoiceControlCircleState extends State<_VoiceControlCircle> {
     return Semantics(
       button: true,
       label: widget.semanticLabel ?? widget.tooltip,
+      hint: widget.semanticHint,
       toggled: widget.toggled,
       enabled: enabled,
       child: Tooltip(

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/semantics_enabled_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
@@ -21,6 +22,8 @@ import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
+import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 const double _kPopoutGap = 8;
@@ -60,6 +63,32 @@ String? watchFocusedRemoteStreamKey(WidgetRef ref) {
     return null;
   }
   return buildViewerStreamKey(voice: voice, isScreenShareTile: true);
+}
+
+String? _watchStreamOwnerName(WidgetRef ref) {
+  final String? pinned = ref.watch(
+    voiceCallLayoutProvider.select((VoiceCallLayoutState s) => s.pinnedTileId),
+  );
+  final ({String identity, VoiceParticipantTileSource source})? parsed =
+      pinned == null ? null : parseVoiceParticipantTileId(pinned);
+  if (parsed == null) {
+    return null;
+  }
+  final VoiceState? voice = ref.watch(
+    voiceStateForConnectionProvider(parsed.identity),
+  );
+  if (voice == null) {
+    return null;
+  }
+  final GuildUserDisplay? display = watchGuildScopedUserDisplay(
+    ref: ref,
+    userId: voice.userId,
+    guildId: ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.guildId),
+    ),
+    currentUserId: ref.watch(currentUserIdProvider),
+  );
+  return display?.displayName;
 }
 
 PhosphorIconData _volumeIcon(int volume, {required bool muted}) {
@@ -143,6 +172,14 @@ class _VoiceFocusedStreamVolumeControlState
     final bool muted = prefs.isMuted(widget.streamKey);
     final int volume = prefs.volumeFor(widget.streamKey);
     final colors = context.colors;
+    final String? ownerName = ref.watch(semanticsEnabledProvider)
+        ? _watchStreamOwnerName(ref)
+        : null;
+    final String muteLabel = ownerName == null || ownerName.isEmpty
+        ? l10n.voiceA11yMuteStream
+        : l10n.voiceA11yMuteStreamOf(ownerName);
+    final int increased = (volume + 10).clamp(0, kMaxVoiceVolumePercent);
+    final int decreased = (volume - 10).clamp(0, kMaxVoiceVolumePercent);
     return FluxerHoverPopout(
       forceOpen: _dragging || _focused,
       targetAnchor: Alignment.topCenter,
@@ -179,10 +216,21 @@ class _VoiceFocusedStreamVolumeControlState
         skipTraversal: true,
         onKeyEvent: _onKey,
         onFocusChange: (bool focused) => setState(() => _focused = focused),
-        child: VoiceDesktopCornerButton(
-          icon: _volumeIcon(volume, muted: muted),
-          tooltip: muted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
-          onPressed: _toggleMute,
+        child: Semantics(
+          value: muted
+              ? l10n.voiceA11yStreamVolumeMuted(volume)
+              : l10n.settingsA11yPercent(volume),
+          increasedValue: l10n.settingsA11yPercent(increased),
+          decreasedValue: l10n.settingsA11yPercent(decreased),
+          onIncrease: () => _setVolume(increased.toDouble()),
+          onDecrease: () => _setVolume(decreased.toDouble()),
+          child: VoiceDesktopCornerButton(
+            icon: _volumeIcon(volume, muted: muted),
+            tooltip: muted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+            semanticLabel: muteLabel,
+            toggled: muted,
+            onPressed: _toggleMute,
+          ),
         ),
       ),
     );

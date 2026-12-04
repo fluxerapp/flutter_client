@@ -55,6 +55,8 @@ class AttachmentGalleryGrid extends StatelessWidget {
         return _AssetCell(
           key: ValueKey<String>(item.id),
           item: item,
+          position: assetIndex + 1,
+          total: items.length,
           selected: selectedAssetIds.contains(item.id),
           thumbnailLoader: thumbnailLoader,
           onPressed: () => onAssetPressed(item),
@@ -100,6 +102,8 @@ class _CameraCell extends StatelessWidget {
 class _AssetCell extends StatefulWidget {
   const _AssetCell({
     required this.item,
+    required this.position,
+    required this.total,
     required this.selected,
     required this.thumbnailLoader,
     required this.onPressed,
@@ -107,6 +111,8 @@ class _AssetCell extends StatefulWidget {
   });
 
   final AttachmentGalleryItem item;
+  final int position;
+  final int total;
   final bool selected;
   final Future<Uint8List?> Function(String id) thumbnailLoader;
   final VoidCallback onPressed;
@@ -132,13 +138,30 @@ class _AssetCellState extends State<_AssetCell> {
     }
   }
 
+  String _semanticLabel(FluxerLocalizations l10n) {
+    final AttachmentGalleryItem item = widget.item;
+    if (!item.isVideo) {
+      return l10n.pickerA11yGalleryPhoto(widget.position, widget.total);
+    }
+    final Duration? duration = item.duration;
+    if (duration == null) {
+      return l10n.pickerA11yGalleryVideo(widget.position, widget.total);
+    }
+    return l10n.pickerA11yGalleryVideoDuration(
+      formatGalleryVideoDuration(duration),
+      widget.position,
+      widget.total,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = context.layout;
     return FluxerTappable(
       onTap: widget.onPressed,
-      selected: widget.selected,
+      checked: widget.selected,
+      semanticLabel: _semanticLabel(FluxerLocalizations.of(context)),
       excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) {
         return ClipRRect(

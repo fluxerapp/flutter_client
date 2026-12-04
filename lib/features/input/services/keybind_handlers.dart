@@ -49,6 +49,7 @@ import 'package:fluxer_app/features/settings/presentation/user_settings_modal.da
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
@@ -392,11 +393,19 @@ void registerKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.voiceToggleMute, () async {
+      final VoiceCallAnnouncer announcer = ref.read(
+        voiceCallAnnouncerProvider.notifier,
+      );
       await ref.read(voiceSessionProvider.notifier).toggleSelfMute();
+      announcer.announceSelfMute();
       return true;
     })
     ..register(KeybindAction.voiceToggleDeafen, () async {
+      final VoiceCallAnnouncer announcer = ref.read(
+        voiceCallAnnouncerProvider.notifier,
+      );
       await ref.read(voiceSessionProvider.notifier).toggleSelfDeafen();
+      announcer.announceSelfDeafen();
       return true;
     })
     ..register(KeybindAction.voiceToggleVideo, () async {

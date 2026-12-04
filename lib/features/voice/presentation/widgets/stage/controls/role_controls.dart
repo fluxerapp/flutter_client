@@ -55,17 +55,22 @@ class _VoiceStageRoleControlsState extends ConsumerState<VoiceStageRoleControls>
     const Icon hand = Icon(PhosphorIconsFill.handPalm);
     final Widget? handButton = switch (action) {
       StageListenerAction.none => null,
-      StageListenerAction.declineInvite ||
+      StageListenerAction.declineInvite => VoiceStageRoleButton(
+        icon: hand,
+        label: l10n.stageDeclineInviteToSpeak,
+        active: true,
+        pending: pending,
+        onPressed: () => runCommand(
+          (StageCommands c) => c.declineSpeakerInvite(guildId, channelId),
+        ),
+      ),
       StageListenerAction.lowerHand => VoiceStageRoleButton(
         icon: hand,
         label: l10n.stageCancelRequest,
         active: true,
         pending: pending,
-        onPressed: () => runCommand(
-          (StageCommands c) => action == StageListenerAction.declineInvite
-              ? c.declineSpeakerInvite(guildId, channelId)
-              : c.lowerHand(guildId, channelId),
-        ),
+        onPressed: () =>
+            runCommand((StageCommands c) => c.lowerHand(guildId, channelId)),
       ),
       StageListenerAction.raiseHand => VoiceStageRoleButton(
         icon: hand,

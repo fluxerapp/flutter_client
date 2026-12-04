@@ -484,6 +484,28 @@ void main() {
   );
 
   test(
+    'only user-started replies and edits are marked for announcement',
+    () async {
+      final (container, _, _) = await setUpChannel();
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+
+      expect(notifier.takeUserComposerModeChange('m-edit'), isFalse);
+      notifier.startEdit(_msg(id: 'm-edit', authorId: 'me', content: 'Test'));
+      expect(notifier.takeUserComposerModeChange('m-edit'), isTrue);
+      expect(notifier.takeUserComposerModeChange('m-edit'), isFalse);
+
+      notifier.startReply(
+        _msg(id: 'm-reply', authorId: 'other', content: 'hi'),
+      );
+      await _flushAsync();
+      expect(notifier.takeUserComposerModeChange('m-reply'), isTrue);
+      expect(notifier.takeUserComposerModeChange('m-reply'), isFalse);
+    },
+  );
+
+  test(
     'cancelling an edit restores the draft in the same state change',
     () async {
       final (container, _, _) = await setUpChannel();

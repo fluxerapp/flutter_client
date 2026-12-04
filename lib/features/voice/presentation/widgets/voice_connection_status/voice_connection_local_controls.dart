@@ -105,6 +105,7 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
                         ? l10n.voiceScreenShareConfigureTooltip
                         : l10n.voiceScreenShareEndTooltip)
                   : l10n.voiceControlStartScreenShare,
+              semanticLabel: l10n.voiceControlScreenShare,
               onPressed: isConnected
                   ? () => _onScreenSharePressed(
                       anchor,

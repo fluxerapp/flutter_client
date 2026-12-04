@@ -45,11 +45,14 @@ class MessageListPageShell extends StatelessWidget {
                       icon,
                       SizedBox(width: layout.s2),
                       Expanded(
-                        child: Text(
-                          title,
-                          style: context.textStyles.channelName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            style: context.textStyles.channelName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                       ?trailing,

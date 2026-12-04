@@ -38,12 +38,17 @@ class VoiceStageOptionRow extends StatelessWidget {
         enabled: onPressed != null,
         onTap: onPressed,
         semanticLabel: title,
+        semanticHint: description,
+        excludeChildSemantics: true,
         focusRingRadius: context.layout.radiusXl,
         builder: (BuildContext context, Set<WidgetState> states) =>
             AnimatedContainer(
               duration: context.motion.fast,
-              height: _kHeight,
-              padding: EdgeInsets.symmetric(horizontal: context.layout.s4),
+              constraints: const BoxConstraints(minHeight: _kHeight),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.layout.s4,
+                vertical: context.layout.s2,
+              ),
               decoration: BoxDecoration(
                 color: states.contains(WidgetState.hovered)
                     ? context.colors.controlButtonHoverBg

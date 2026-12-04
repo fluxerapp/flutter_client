@@ -22,7 +22,7 @@ class VoiceStageControlStrip extends StatelessWidget {
     final Widget? leading = this.leading;
     final Widget? trailing = this.trailing;
     return Container(
-      height: _kHeight + bottom,
+      constraints: BoxConstraints(minHeight: _kHeight + bottom),
       padding: EdgeInsets.fromLTRB(
         context.layout.s4,
         0,

@@ -17,6 +17,7 @@ class VoiceStageMediaSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
+      alwaysIncludeSemantics: visible,
       duration: context.motion.normal,
       curve: Curves.easeOut,
       child: ClipRect(

@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_con
 import 'package:fluxer_app/features/chat/domain/chat_video_source.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_gallery_media.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_media_semantics.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_shared.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_youtube.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_inline_video_player.dart';
@@ -214,33 +215,37 @@ class EmbedRich extends StatelessWidget {
                 if (shouldRenderInlineThumbnail) ...[
                   const SizedBox(width: 12),
                   MessageDoubleTapExempt(
-                    child: FluxerGestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: canOpenEmbedMediaViewer(embed.thumbnail!)
-                          ? () => openEmbedMediaViewer(
-                              context,
-                              media: embed.thumbnail!,
-                              title: embed.title,
-                              embedPageUrl: embed.url,
-                              embedIndex: embedIndex,
-                              channelId: channelId,
-                              messageId: messageId,
-                              actionScope: videoActionScope,
-                            )
-                          : null,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: ChatNetworkImage(
-                          imageUrl: embedMediaEffectiveUrl(embed.thumbnail!),
-                          contentType: embed.thumbnail!.contentType,
-                          width: 72,
-                          height: 72,
-                          memCacheWidth:
-                              (72 * MediaQuery.devicePixelRatioOf(context))
-                                  .round(),
-                          fit: BoxFit.cover,
-                          placeholder: MediaThumbHashPlaceholder(
-                            thumbHash: embed.thumbnail!.placeholder,
+                    child: EmbedMediaSemantics(
+                      title: embed.title,
+                      canOpen: canOpenEmbedMediaViewer(embed.thumbnail!),
+                      child: FluxerGestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: canOpenEmbedMediaViewer(embed.thumbnail!)
+                            ? () => openEmbedMediaViewer(
+                                context,
+                                media: embed.thumbnail!,
+                                title: embed.title,
+                                embedPageUrl: embed.url,
+                                embedIndex: embedIndex,
+                                channelId: channelId,
+                                messageId: messageId,
+                                actionScope: videoActionScope,
+                              )
+                            : null,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: ChatNetworkImage(
+                            imageUrl: embedMediaEffectiveUrl(embed.thumbnail!),
+                            contentType: embed.thumbnail!.contentType,
+                            width: 72,
+                            height: 72,
+                            memCacheWidth:
+                                (72 * MediaQuery.devicePixelRatioOf(context))
+                                    .round(),
+                            fit: BoxFit.cover,
+                            placeholder: MediaThumbHashPlaceholder(
+                              thumbHash: embed.thumbnail!.placeholder,
+                            ),
                           ),
                         ),
                       ),
@@ -425,21 +430,25 @@ class _EmbedMediaImage extends StatelessWidget {
       ),
     );
     return MessageDoubleTapExempt(
-      child: FluxerGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: canOpenEmbedMediaViewer(media)
-            ? () => openEmbedMediaViewer(
-                context,
-                media: media,
-                title: title,
-                embedPageUrl: embedPageUrl,
-                embedIndex: embedIndex,
-                channelId: channelId,
-                messageId: messageId,
-                actionScope: actionScope,
-              )
-            : null,
-        child: image,
+      child: EmbedMediaSemantics(
+        title: title,
+        canOpen: canOpenEmbedMediaViewer(media),
+        child: FluxerGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: canOpenEmbedMediaViewer(media)
+              ? () => openEmbedMediaViewer(
+                  context,
+                  media: media,
+                  title: title,
+                  embedPageUrl: embedPageUrl,
+                  embedIndex: embedIndex,
+                  channelId: channelId,
+                  messageId: messageId,
+                  actionScope: actionScope,
+                )
+              : null,
+          child: image,
+        ),
       ),
     );
   }

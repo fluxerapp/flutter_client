@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_upload_session.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/pending_attachment_preview.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
@@ -12,7 +14,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
-class MessageUploadProgress extends ConsumerWidget {
+class MessageUploadProgress extends ConsumerStatefulWidget {
   static const Key indeterminateProgressKey = Key(
     'message-upload-indeterminate',
   );
@@ -39,10 +41,81 @@ class MessageUploadProgress extends ConsumerWidget {
   static const double _progressHeight = 4;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MessageUploadProgress> createState() =>
+      _MessageUploadProgressState();
+}
+
+class _MessageUploadProgressState extends ConsumerState<MessageUploadProgress> {
+  bool _failureAnnounced = false;
+
+  @override
+  void didUpdateWidget(MessageUploadProgress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.failed && !oldWidget.failed) {
+      _announceFailed();
+    } else if (!widget.failed && oldWidget.failed) {
+      _failureAnnounced = false;
+    }
+  }
+
+  void _announceFailed() {
+    if (_failureAnnounced) {
+      return;
+    }
+    _failureAnnounced = true;
+    announceForScreenReader(
+      context,
+      FluxerLocalizations.of(
+        context,
+      ).composerA11yUploadFailed(widget.attachment.filename),
+    );
+  }
+
+  void _handleSessionChange(
+    ({bool failed, bool complete})? previous,
+    ({bool failed, bool complete}) next,
+  ) {
+    if (next.failed) {
+      if (previous?.failed != true) {
+        _announceFailed();
+      }
+      return;
+    }
+    if ((previous?.failed ?? false) && !widget.failed) {
+      _failureAnnounced = false;
+    }
+    if (next.complete && previous?.complete != true) {
+      announceForScreenReader(
+        context,
+        FluxerLocalizations.of(
+          context,
+        ).composerA11yUploadComplete(widget.attachment.filename),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Attachment attachment = widget.attachment;
+    final String messageId = widget.messageId;
+    final bool failed = widget.failed;
     final colors = context.colors;
     final bool isMobile = isMobileLayout(context);
-    final session = ref.watch(messageUploadSessionProvider(messageNonce));
+    ref.listen<({bool failed, bool complete})>(
+      messageUploadSessionProvider(widget.messageNonce).select(
+        (MessageUploadSession? session) => (
+          failed: session?.hasFailedUploads ?? false,
+          complete:
+              session != null &&
+              !session.hasFailedUploads &&
+              (computeMessageUploadSendingProgress(session) ?? 0) >= 100,
+        ),
+      ),
+      _handleSessionChange,
+    );
+    final session = ref.watch(
+      messageUploadSessionProvider(widget.messageNonce),
+    );
     final double? progressPercent = session == null
         ? null
         : computeMessageUploadSendingProgress(session);
@@ -64,7 +137,7 @@ class MessageUploadProgress extends ConsumerWidget {
     );
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: isMobile ? double.infinity : _maxWidth,
+        maxWidth: isMobile ? double.infinity : MessageUploadProgress._maxWidth,
       ),
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -87,8 +160,8 @@ class MessageUploadProgress extends ConsumerWidget {
               child: ColoredBox(
                 color: colors.backgroundTertiary,
                 child: SizedBox(
-                  width: _iconTileSize,
-                  height: _iconTileSize,
+                  width: MessageUploadProgress._iconTileSize,
+                  height: MessageUploadProgress._iconTileSize,
                   child: previewAttachment == null
                       ? fileIcon
                       : PendingAttachmentPreview(
@@ -135,9 +208,12 @@ class MessageUploadProgress extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(999),
                       child: LinearProgressIndicator(
                         key: isIndeterminate
-                            ? indeterminateProgressKey
-                            : determinateProgressKey,
-                        minHeight: _progressHeight,
+                            ? MessageUploadProgress.indeterminateProgressKey
+                            : MessageUploadProgress.determinateProgressKey,
+                        minHeight: MessageUploadProgress._progressHeight,
+                        semanticsLabel: l10n.composerA11yUploading(
+                          attachment.filename,
+                        ),
                         value: isIndeterminate
                             ? null
                             : progressValue.clamp(0, 1),
@@ -154,7 +230,7 @@ class MessageUploadProgress extends ConsumerWidget {
             const SizedBox(width: 12),
             if (failed) ...[
               _UploadCardButton(
-                key: retryButtonKey,
+                key: MessageUploadProgress.retryButtonKey,
                 icon: PhosphorIconsBold.arrowClockwise,
                 semanticLabel: l10n.retry,
                 onTap: () => ref
@@ -164,7 +240,7 @@ class MessageUploadProgress extends ConsumerWidget {
               const SizedBox(width: 8),
             ],
             _UploadCardButton(
-              key: cancelButtonKey,
+              key: MessageUploadProgress.cancelButtonKey,
               icon: PhosphorIconsBold.x,
               semanticLabel: l10n.cancel,
               onTap: () => ref
@@ -197,6 +273,7 @@ class _UploadCardButton extends StatelessWidget {
       button: true,
       label: semanticLabel,
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: colors.backgroundTertiary,
         borderRadius: BorderRadius.circular(8),

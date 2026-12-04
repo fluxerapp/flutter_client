@@ -78,50 +78,53 @@ class _AttachmentFileChip extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: stem,
-                        style: context.textStyles.bodySmall.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (extension.isNotEmpty)
+            child: MergeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RichText(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      children: [
                         TextSpan(
-                          text: extension,
+                          text: stem,
                           style: context.textStyles.bodySmall.copyWith(
-                            color: colors.textTertiary,
+                            color: colors.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                    ],
-                  ),
-                ),
-                if (sizeLabel != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    sizeLabel,
-                    style: context.textStyles.smallText.copyWith(
-                      color: colors.textTertiary,
-                      fontWeight: FontWeight.w400,
+                        if (extension.isNotEmpty)
+                          TextSpan(
+                            text: extension,
+                            style: context.textStyles.bodySmall.copyWith(
+                              color: colors.textTertiary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                  if (sizeLabel != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      sizeLabel,
+                      style: context.textStyles.smallText.copyWith(
+                        color: colors.textTertiary,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(width: 12),
           if (isExpired)
             Tooltip(
               message: l10n.chatAttachmentExpiredTooltip,
+              excludeFromSemantics: true,
               child: Opacity(
                 opacity: 0.4,
                 child: Semantics(

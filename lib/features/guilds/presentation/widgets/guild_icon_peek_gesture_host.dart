@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_icon_peek_menu.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/guild_rail_item_semantics.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/sidebar_peek_menu_panel.dart';
@@ -74,12 +76,14 @@ class _GuildIconPeekGestureHostState
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
-          child: FadeTransition(
-            opacity: CurvedAnimation(
-              parent: _scrimController,
-              curve: Curves.easeOut,
+          child: ExcludeSemantics(
+            child: FadeTransition(
+              opacity: CurvedAnimation(
+                parent: _scrimController,
+                curve: Curves.easeOut,
+              ),
+              child: const ColoredBox(color: kFluxerSheetScrimColor),
             ),
-            child: const ColoredBox(color: kFluxerSheetScrimColor),
           ),
         ),
         Positioned.fill(
@@ -105,6 +109,17 @@ class _GuildIconPeekGestureHostState
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSemanticPeekOverlay() {
+    return Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: widget.content.semanticLabel,
+      onDismiss: _dismissPeekOverlay,
+      child: BlockSemantics(child: _buildPeekMenuOverlay()),
     );
   }
 
@@ -143,7 +158,7 @@ class _GuildIconPeekGestureHostState
     }
     _peekOverlay = OverlayEntry(
       builder: (BuildContext overlayContext) =>
-          Positioned.fill(child: _buildPeekMenuOverlay()),
+          Positioned.fill(child: _buildSemanticPeekOverlay()),
     );
     Overlay.of(context, rootOverlay: true).insert(_peekOverlay!);
     _scrimController.forward(from: 0);
@@ -161,6 +176,12 @@ class _GuildIconPeekGestureHostState
     if (mounted) {
       setState(() {});
     }
+  }
+
+  void _openPeekFromSemantics() {
+    _holdTimer?.cancel();
+    _suppressPeekForSession = false;
+    _showPeekOverlay(playHaptic: false);
   }
 
   void _restorePeekOverlay() {
@@ -269,7 +290,13 @@ class _GuildIconPeekGestureHostState
       onPointerMove: _handlePointerMove,
       onPointerUp: _handlePointerUp,
       onPointerCancel: _handlePointerCancel,
-      child: KeyedSubtree(key: _anchorKey, child: widget.child),
+      child: GuildRailItemSemantics(
+        openMenu: _openPeekFromSemantics,
+        actions:
+            GuildRailItemSemantics.maybeOf(context)?.actions ??
+            const <CustomSemanticsAction, VoidCallback>{},
+        child: KeyedSubtree(key: _anchorKey, child: widget.child),
+      ),
     );
   }
 }

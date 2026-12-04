@@ -1,6 +1,11 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/focus_ring/fluxer_focus_ring.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const EdgeInsetsGeometry kFluxerDesktopSidebarRowMargin =
@@ -25,6 +30,12 @@ class FluxerSelectableRow extends StatefulWidget {
     this.hoverColor,
     this.pressedColor,
     this.semanticLabel,
+    this.semanticHint,
+    this.semanticValue,
+    this.expanded,
+    this.header = false,
+    this.customSemanticsActions,
+    this.contextMenuSemanticLabel,
     this.onTap,
     this.onDoubleTap,
     this.onLongPress,
@@ -52,6 +63,12 @@ class FluxerSelectableRow extends StatefulWidget {
   final Color? hoverColor;
   final Color? pressedColor;
   final String? semanticLabel;
+  final String? semanticHint;
+  final String? semanticValue;
+  final bool? expanded;
+  final bool header;
+  final Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions;
+  final String? contextMenuSemanticLabel;
   final VoidCallback? onTap;
   final VoidCallback? onDoubleTap;
   final VoidCallback? onLongPress;
@@ -79,6 +96,44 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
         setState(() => _contextMenuOpen = false);
       }
     }
+  }
+
+  bool get _hasContextMenu =>
+      widget.onContextMenuRequested != null || widget.onSecondaryTapUp != null;
+
+  void _openContextMenuAtCenter() {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    final Offset local = box.size.center(Offset.zero);
+    final TapUpDetails details = TapUpDetails(
+      kind: PointerDeviceKind.mouse,
+      localPosition: local,
+      globalPosition: box.localToGlobal(local),
+    );
+    if (widget.onContextMenuRequested != null) {
+      _handleContextMenuRequested(details).ignore();
+    } else {
+      widget.onSecondaryTapUp?.call(details);
+    }
+  }
+
+  Map<CustomSemanticsAction, VoidCallback>? _semanticsActions(
+    BuildContext context,
+  ) {
+    final Map<CustomSemanticsAction, VoidCallback>? custom =
+        widget.customSemanticsActions;
+    if (!_hasContextMenu) {
+      return custom;
+    }
+    final String label =
+        widget.contextMenuSemanticLabel ??
+        FluxerLocalizations.of(context).a11yMoreOptions;
+    return <CustomSemanticsAction, VoidCallback>{
+      ...?custom,
+      CustomSemanticsAction(label: label): _openContextMenuAtCenter,
+    };
   }
 
   void _setHovered(bool value) {
@@ -183,23 +238,59 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
       ),
     );
 
+    final Widget keyboardRow = _hasContextMenu
+        ? Shortcuts(
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.f10, shift: true):
+                  FluxerContextMenuIntent(),
+              SingleActivator(LogicalKeyboardKey.contextMenu):
+                  FluxerContextMenuIntent(),
+            },
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                FluxerContextMenuIntent:
+                    CallbackAction<FluxerContextMenuIntent>(
+                      onInvoke: (_) {
+                        _openContextMenuAtCenter();
+                        return null;
+                      },
+                    ),
+              },
+              child: row,
+            ),
+          )
+        : row;
+
     if (widget.semanticLabel == null) {
-      if (widget.onTap == null) {
-        return row;
+      if (!isInteractive) {
+        return keyboardRow;
       }
       return Semantics(
         container: true,
-        button: true,
+        button: widget.onTap != null,
         selected: widget.isSelected,
-        child: row,
+        expanded: widget.expanded,
+        header: widget.header,
+        hint: widget.semanticHint,
+        value: widget.semanticValue,
+        customSemanticsActions: _semanticsActions(context),
+        child: keyboardRow,
       );
     }
 
     return Semantics(
-      button: true,
+      container: true,
+      button: widget.onTap != null,
       selected: widget.isSelected,
+      expanded: widget.expanded,
+      header: widget.header,
       label: widget.semanticLabel,
-      child: ExcludeSemantics(child: row),
+      hint: widget.semanticHint,
+      value: widget.semanticValue,
+      onTap: widget.onTap,
+      onLongPress: _hasContextMenu ? null : widget.onLongPress,
+      customSemanticsActions: _semanticsActions(context),
+      child: ExcludeSemantics(child: keyboardRow),
     );
   }
 }

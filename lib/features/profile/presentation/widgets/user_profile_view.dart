@@ -838,27 +838,25 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                 kind: UserProfileImageKind.banner,
               ),
             ),
-      avatar: FluxerGestureDetector(
-        cursor: MouseCursor.defer,
-        onSecondaryTapUp: isWebhook
+      avatar: UserProfileIdentityAvatar(
+        userId: userId,
+        displayName: displayName,
+        avatarUrl: avatarUrl,
+        avatarColor: avatarColor,
+        showStatus: !isWebhook,
+        onTap: openFull,
+        actionHint: FluxerLocalizations.of(context).navA11yViewFullProfile,
+        onImageMenu: isWebhook
             ? null
-            : (TapUpDetails details) => unawaited(
+            : (Offset position) => unawaited(
                 showUserProfileImageMenu(
                   context,
                   ref,
-                  position: details.globalPosition,
+                  position: position,
                   url: avatarUrl,
                   kind: UserProfileImageKind.avatar,
                 ),
               ),
-        child: UserProfileIdentityAvatar(
-          userId: userId,
-          displayName: displayName,
-          avatarUrl: avatarUrl,
-          avatarColor: avatarColor,
-          showStatus: !isWebhook,
-          onTap: openFull,
-        ),
       ),
       children: <Widget>[
         if (!isWebhook && profileLimited) ...<Widget>[

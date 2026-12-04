@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -19,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/watch_participant_stream.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -31,6 +33,7 @@ class VoiceParticipantRow extends ConsumerStatefulWidget {
     required this.isStreaming,
     required this.trailing,
     required this.onMenu,
+    this.statusSemanticWords = const <String>[],
     super.key,
   });
 
@@ -41,6 +44,7 @@ class VoiceParticipantRow extends ConsumerStatefulWidget {
   final bool isStreaming;
   final Widget? trailing;
   final Future<void> Function(Offset position) onMenu;
+  final List<String> statusSemanticWords;
 
   @override
   ConsumerState<VoiceParticipantRow> createState() =>
@@ -83,10 +87,43 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
       ),
     );
     final bool highlighted = _profileOpen;
+    final bool connectedHere = ref.watch(
+      voiceSessionProvider.select(
+        (VoiceSessionState s) =>
+            s.isInCall(channelId: widget.channelId, guildId: widget.guildId),
+      ),
+    );
+    final bool canWatch =
+        widget.isStreaming && !(widget.isCurrentUser && connectedHere);
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String semanticLabel = <String>[
+      p.displayName,
+      ...widget.statusSemanticWords,
+    ].join(', ');
+    final Map<CustomSemanticsAction, VoidCallback> semanticsActions =
+        <CustomSemanticsAction, VoidCallback>{
+          if (canWatch)
+            CustomSemanticsAction(label: l10n.voiceWatchStream): () =>
+                unawaited(_watch()),
+        };
     if (!usesDesktopPointerUi(context)) {
-      return _buildTouch(context, speaking: speaking, highlighted: highlighted);
+      return _buildTouch(
+        context,
+        speaking: speaking,
+        highlighted: highlighted,
+        semanticLabel: semanticLabel,
+        semanticsActions: semanticsActions,
+      );
     }
-    return _buildPointer(context, speaking: speaking, highlighted: highlighted);
+    return _buildPointer(
+      context,
+      speaking: speaking,
+      highlighted: highlighted,
+      connectedHere: connectedHere,
+      canWatch: canWatch,
+      semanticLabel: semanticLabel,
+      semanticsActions: semanticsActions,
+    );
   }
 
   Widget _avatar({required bool speaking, required double size}) {
@@ -119,41 +156,59 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
     BuildContext context, {
     required bool speaking,
     required bool highlighted,
+    required String semanticLabel,
+    required Map<CustomSemanticsAction, VoidCallback> semanticsActions,
   }) {
     final colors = context.colors;
-    return FluxerGestureDetector(
-      behavior: HitTestBehavior.opaque,
+    void openMenu() =>
+        unawaited(widget.onMenu(contextMenuPositionAtCenter(context)));
+    return Semantics(
+      container: true,
+      button: true,
+      label: semanticLabel,
       onTap: () => unawaited(_openProfile()),
-      onSecondaryTapUp: (TapUpDetails details) =>
-          unawaited(widget.onMenu(details.globalPosition)),
-      onLongPress: () =>
-          unawaited(widget.onMenu(contextMenuPositionAtCenter(context))),
-      child: AnimatedContainer(
-        duration: context.motion.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: highlighted
-              ? colors.backgroundModifierHover
-              : Colors.transparent,
-          borderRadius: context.layout.radiusMd,
-        ),
-        child: Row(
-          children: <Widget>[
-            _avatar(speaking: speaking, size: 20),
-            const SizedBox(width: 6),
-            Expanded(
-              child: _name(
-                context,
-                color: speaking || widget.isCurrentUser
-                    ? colors.textPrimary
-                    : colors.textTertiary,
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        ...semanticsActions,
+        CustomSemanticsAction(
+          label: FluxerLocalizations.of(context).a11yMoreOptions,
+        ): openMenu,
+      },
+      excludeSemantics: true,
+      child: FluxerGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: () => unawaited(_openProfile()),
+        onSecondaryTapUp: (TapUpDetails details) =>
+            unawaited(widget.onMenu(details.globalPosition)),
+        onLongPress: () =>
+            unawaited(widget.onMenu(contextMenuPositionAtCenter(context))),
+        child: AnimatedContainer(
+          duration: context.motion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: highlighted
+                ? colors.backgroundModifierHover
+                : Colors.transparent,
+            borderRadius: context.layout.radiusMd,
+          ),
+          child: Row(
+            children: <Widget>[
+              _avatar(speaking: speaking, size: 20),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _name(
+                  context,
+                  color: speaking || widget.isCurrentUser
+                      ? colors.textPrimary
+                      : colors.textTertiary,
+                ),
               ),
-            ),
-            if (widget.trailing != null) ...<Widget>[
-              const SizedBox(width: 4),
-              widget.trailing!,
+              if (widget.trailing != null) ...<Widget>[
+                const SizedBox(width: 4),
+                widget.trailing!,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -163,15 +218,13 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
     BuildContext context, {
     required bool speaking,
     required bool highlighted,
+    required bool connectedHere,
+    required bool canWatch,
+    required String semanticLabel,
+    required Map<CustomSemanticsAction, VoidCallback> semanticsActions,
   }) {
     final VoiceSidebarParticipant p = widget.participant;
     final colors = context.colors;
-    final bool connectedHere = ref.watch(
-      voiceSessionProvider.select(
-        (VoiceSessionState s) =>
-            s.isInCall(channelId: widget.channelId, guildId: widget.guildId),
-      ),
-    );
     final String tileId = voiceParticipantTileId(
       voice: p.primaryVoice,
       userId: p.userId,
@@ -184,8 +237,6 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
             (Set<String> ids) => ids.contains(tileId),
           ),
         );
-    final bool canWatch =
-        widget.isStreaming && !(widget.isCurrentUser && connectedHere);
     final Widget row = FluxerSelectableRow(
       isSelected: false,
       isActive: highlighted,
@@ -194,7 +245,8 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
       pressedColor: colors.backgroundModifierHover,
       borderRadius: context.layout.radiusMd,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      semanticLabel: p.displayName,
+      semanticLabel: semanticLabel,
+      customSemanticsActions: semanticsActions,
       onTap: () => unawaited(_openProfile()),
       onDoubleTap: canWatch ? () => unawaited(_watch()) : null,
       onContextMenuRequested: (TapUpDetails details) =>

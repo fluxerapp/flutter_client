@@ -95,7 +95,9 @@ class _RoleIconState extends State<RoleIcon> {
     }
     final String? emoji = widget.role.unicodeEmoji;
     if (emoji != null && emoji.isNotEmpty) {
-      return UnicodeEmojiWidget(emoji: emoji, size: imageSize);
+      return ExcludeSemantics(
+        child: UnicodeEmojiWidget(emoji: emoji, size: imageSize),
+      );
     }
     return const SizedBox.shrink();
   }

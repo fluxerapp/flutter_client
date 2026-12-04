@@ -126,11 +126,14 @@ class _VoiceStreamStatusBadgeState extends State<VoiceStreamStatusBadge> {
       children: <Widget>[
         DecoratedBox(
           decoration: voiceTileHudChipDecoration(color: Colors.black),
-          child: SizedBox(
-            height: kVoiceTileHudChipHeight,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kVoiceTileHudChipHeight,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: _kPadding),
               child: Center(
+                heightFactor: 1,
                 child: Text(
                   voiceStreamQualityLabel(
                     height: _quality.height,

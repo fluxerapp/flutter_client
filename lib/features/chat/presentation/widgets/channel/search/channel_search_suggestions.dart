@@ -192,15 +192,19 @@ class ChannelSearchSectionHeader extends StatelessWidget {
             ),
           ),
           if (action != null)
-            FluxerGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onAction,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: layout.s1),
-                child: Text(
-                  action,
-                  style: context.textStyles.label.copyWith(
-                    color: colors.textLink,
+            Semantics(
+              container: true,
+              button: true,
+              child: FluxerGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onAction,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: layout.s1),
+                  child: Text(
+                    action,
+                    style: context.textStyles.label.copyWith(
+                      color: colors.textLink,
+                    ),
                   ),
                 ),
               ),

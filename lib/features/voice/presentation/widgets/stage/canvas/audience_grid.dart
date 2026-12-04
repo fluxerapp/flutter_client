@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/skel
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/audience_ranges.dart';
 import 'package:fluxer_app/features/voice/utils/stage/layout.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceStageAudienceGrid extends ConsumerStatefulWidget {
@@ -154,6 +155,7 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
     final Curve curve = context.motion.emphasizedCurve;
     final Set<String> placed = <String>{};
     bool skeletons = false;
+    Rect? loadingRect;
     final List<Widget> children = <Widget>[];
     for (int index = _range.$1; index <= _range.$2; index++) {
       final StageAudienceRow? row = list?.rowAt(index);
@@ -163,6 +165,14 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
       final StageAudienceRow? shown =
           row != null && placed.add(row.connectionId) ? row : null;
       skeletons |= shown == null;
+      final Rect rect = placeStageAudience(
+        metrics: widget.metrics,
+        firstRowTop: 0,
+        index: index,
+      );
+      if (shown == null) {
+        loadingRect ??= rect;
+      }
       children.add(
         AnimatedPositioned.fromRect(
           key: ValueKey<String>(
@@ -172,11 +182,7 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
           ),
           duration: move,
           curve: curve,
-          rect: placeStageAudience(
-            metrics: widget.metrics,
-            firstRowTop: 0,
-            index: index,
-          ),
+          rect: rect,
           child: shown == null
               ? VoiceStageSkeletonCell(opacity: _skeletonOpacity)
               : VoiceStageEnterFade(
@@ -192,6 +198,20 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
       );
     }
     _syncPulse(needed: skeletons);
+    final Rect? loading = loadingRect;
+    if (loading != null) {
+      children.add(
+        Positioned.fromRect(
+          key: const ValueKey<String>('loading'),
+          rect: loading,
+          child: Semantics(
+            container: true,
+            label: FluxerLocalizations.of(context).stageA11yLoadingListeners,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+    }
     return Stack(clipBehavior: Clip.none, children: children);
   }
 }

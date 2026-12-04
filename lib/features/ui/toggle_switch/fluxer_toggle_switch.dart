@@ -17,6 +17,7 @@ class FluxerToggleSwitch extends StatelessWidget {
     this.description,
     this.icon,
     this.enabled = true,
+    this.semanticLabel,
     super.key,
   });
 
@@ -26,8 +27,12 @@ class FluxerToggleSwitch extends StatelessWidget {
   final String? description;
   final IconData? icon;
   final bool enabled;
+  final String? semanticLabel;
 
   String? _semanticsLabel() {
+    if (semanticLabel case final String explicit) {
+      return explicit;
+    }
     if (label == null) {
       return description;
     }

@@ -58,14 +58,17 @@ class VoiceStageLiveButton extends StatelessWidget {
         enabled: onPressed != null,
         onTap: onPressed,
         semanticLabel: label,
+        excludeChildSemantics: true,
         focusRingRadius: BorderRadius.circular(radius),
         builder: (BuildContext context, Set<WidgetState> states) =>
             AnimatedContainer(
               duration: context.motion.fast,
               curve: Curves.easeOut,
-              height: height,
               width: expand ? double.infinity : null,
-              constraints: BoxConstraints(minWidth: minWidth ?? 0),
+              constraints: BoxConstraints(
+                minWidth: minWidth ?? 0,
+                minHeight: height,
+              ),
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               alignment: Alignment.center,
               decoration: BoxDecoration(

@@ -121,10 +121,8 @@ class UserProfileBadges extends ConsumerWidget {
           badge: badge,
         );
 
-    return Semantics(
+    return KeyedSubtree(
       key: ValueKey<String>(badge.key.isNotEmpty ? badge.key : badge.kind),
-      label: _semanticLabel(badge),
-      button: tappable,
       child: FluxerTappable(
         onTap: tappable
             ? () => unawaited(
@@ -219,6 +217,7 @@ class UserProfileBadges extends ConsumerWidget {
     }
     return FluxerTooltip(
       message: l10n.profileBadgesShowAllTooltip,
+      excludeFromSemantics: true,
       child: control,
     );
   }

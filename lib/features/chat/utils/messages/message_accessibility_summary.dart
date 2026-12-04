@@ -6,20 +6,40 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 const int kMessageAccessibilitySummaryMaxLength = 120;
 
-String plainTextFromMessageContent(String content, FluxerLocalizations l10n) {
+typedef MessageMentionNameResolver = String? Function(String id);
+
+String plainTextFromMessageContent(
+  String content,
+  FluxerLocalizations l10n, {
+  MessageMentionNameResolver? userName,
+  MessageMentionNameResolver? roleName,
+  MessageMentionNameResolver? channelName,
+  bool readSpoilers = false,
+}) {
   var text = content;
-  text = text.replaceAll(
-    MessageContentPatterns.spoiler,
-    l10n.chatAttachmentSpoiler,
-  );
+  text = readSpoilers
+      ? text.replaceAllMapped(
+          MessageContentPatterns.spoiler,
+          (Match match) => '${l10n.chatAttachmentSpoiler}: ${match.group(1)}',
+        )
+      : text.replaceAll(
+          MessageContentPatterns.spoiler,
+          l10n.chatAttachmentSpoiler,
+        );
   text = text.replaceAllMapped(MessageContentPatterns.customEmoji, (match) {
     return ':${match.group(1)}:';
   });
-  text = text.replaceAllMapped(MessageContentPatterns.userMention, (_) => '@');
-  text = text.replaceAllMapped(MessageContentPatterns.roleMention, (_) => '@');
+  text = text.replaceAllMapped(
+    MessageContentPatterns.userMention,
+    (Match match) => '@${userName?.call(match.group(1)!) ?? ''}',
+  );
+  text = text.replaceAllMapped(
+    MessageContentPatterns.roleMention,
+    (Match match) => '@${roleName?.call(match.group(1)!) ?? ''}',
+  );
   text = text.replaceAllMapped(
     MessageContentPatterns.channelMention,
-    (_) => '#',
+    (Match match) => '#${channelName?.call(match.group(1)!) ?? ''}',
   );
   text = extractFencedCodeBlockContent(text);
   text = stripMessageMarkdownLinks(text);
@@ -187,4 +207,133 @@ String? _embedSummary({
     EmbedType.audio => l10n.messageAccessibilityAudioSummary,
     _ => l10n.messageAccessibilityEmbedSummary,
   };
+}
+
+Iterable<String> messageMentionIds(String content, RegExp pattern) =>
+    pattern.allMatches(content).map((Match match) => match.group(1)!).toSet();
+
+String messageAccessibilityDescription(
+  Message message,
+  FluxerLocalizations l10n, {
+  required String author,
+  required String timestamp,
+  MessageMentionNameResolver? userName,
+  MessageMentionNameResolver? roleName,
+  MessageMentionNameResolver? channelName,
+  bool revealSpoilers = false,
+  bool isSilent = false,
+  String? mentionedUserName,
+  String? currentUserId,
+}) {
+  final List<String> parts = <String>[];
+  if (message.isSystemMessage) {
+    parts.add(
+      _resolveAccessibilitySummary(
+            message,
+            l10n,
+            mentionedUserName: mentionedUserName,
+            currentUserId: currentUserId,
+          ) ??
+          author,
+    );
+  } else {
+    parts.add(author);
+    final String content = plainTextFromMessageContent(
+      message.displayedContent,
+      l10n,
+      userName: userName,
+      roleName: roleName,
+      channelName: channelName,
+      readSpoilers: revealSpoilers,
+    ).trim();
+    if (content.isNotEmpty) {
+      parts.add(content);
+    }
+    for (final MessageSticker sticker in message.stickers) {
+      parts.add(l10n.messageAccessibilityStickerSummary(sticker.name));
+    }
+    final String? attachments = _attachmentSummary(
+      l10n: l10n,
+      attachments: message.attachments,
+      messageFlags: message.flags,
+    );
+    if (attachments != null) {
+      parts.add(attachments);
+    }
+    if (parts.length == 1 &&
+        !message.isForwarded &&
+        (message.suppressEmbeds || message.embeds.isEmpty)) {
+      parts.add(l10n.messageAccessibilityEmptySummary);
+    }
+  }
+  if (message.editedTimestamp != null) {
+    parts.add(l10n.messageA11yEdited);
+  }
+  if (isSilent) {
+    parts.add(l10n.messageA11ySilent);
+  }
+  if (message.isPinned) {
+    parts.add(l10n.messageA11yPinned);
+  }
+  parts.add(timestamp);
+  if (message.reactions.isNotEmpty) {
+    parts.add(
+      l10n.messageA11yReactions(
+        message.reactions
+            .map(
+              (Reaction reaction) =>
+                  l10n.messageA11yReactionItem(reaction.emoji, reaction.count),
+            )
+            .join(', '),
+      ),
+    );
+  }
+  return parts.join(', ');
+}
+
+final RegExp _accessibilityLinkPattern = RegExp(
+  r'''https?://[^\s<>"'\[\]]+''',
+  caseSensitive: false,
+);
+
+final RegExp _accessibilityLinkTrailingPunctuation = RegExp(r'[.,;:!?>]+$');
+
+String _trimAccessibilityLink(String raw) {
+  String url = raw.replaceAll(_accessibilityLinkTrailingPunctuation, '');
+  while (url.endsWith(')') &&
+      ')'.allMatches(url).length > '('.allMatches(url).length) {
+    url = url
+        .substring(0, url.length - 1)
+        .replaceAll(_accessibilityLinkTrailingPunctuation, '');
+  }
+  return url;
+}
+
+const int kMessageAccessibilityMaxLinks = 5;
+
+List<String> messageAccessibilityLinks(String content) {
+  final List<String> links = <String>[];
+  for (final Match match in _accessibilityLinkPattern.allMatches(content)) {
+    final String url = _trimAccessibilityLink(match.group(0)!);
+    if (!links.contains(url)) {
+      links.add(url);
+    }
+    if (links.length == kMessageAccessibilityMaxLinks) {
+      break;
+    }
+  }
+  return links;
+}
+
+String messageAccessibilityLinkTarget(String url) {
+  final Uri? uri = Uri.tryParse(url);
+  if (uri == null || uri.host.isEmpty) {
+    return url;
+  }
+  final String host = uri.host.startsWith('www.')
+      ? uri.host.substring(4)
+      : uri.host;
+  final String path = uri.path.length > 1 ? uri.path : '';
+  final String target = '$host$path';
+  return target.length > 60 ? '${target.substring(0, 57)}...' : target;
 }

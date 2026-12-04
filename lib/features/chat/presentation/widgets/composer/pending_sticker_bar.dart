@@ -50,6 +50,7 @@ class _ComposerPendingStickerBarState
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String description = sticker.description.trim();
+    final String removeLabel = l10n.pickerA11yRemoveStickerNamed(sticker.name);
     return Padding(
       padding: _kPadding,
       child: Row(
@@ -105,19 +106,22 @@ class _ComposerPendingStickerBarState
             ),
           ),
           if (usesDesktopPointerUi(context))
-            FluxerButton.desktop(
-              icon: PhosphorIconsRegular.trash,
-              semanticLabel: l10n.composerPendingStickerRemove,
-              showTooltip: true,
-              extent: _kRemoveExtent,
-              iconSize: _kRemoveIconSize,
-              borderRadius: _kPreviewRadius,
-              onPressed: _remove,
+            FluxerTooltip(
+              message: l10n.composerPendingStickerRemove,
+              excludeFromSemantics: true,
+              child: FluxerButton.desktop(
+                icon: PhosphorIconsRegular.trash,
+                semanticLabel: removeLabel,
+                extent: _kRemoveExtent,
+                iconSize: _kRemoveIconSize,
+                borderRadius: _kPreviewRadius,
+                onPressed: _remove,
+              ),
             )
           else
             FluxerButton.circleAlt(
               icon: PhosphorIconsRegular.trash,
-              semanticLabel: l10n.composerPendingStickerRemove,
+              semanticLabel: removeLabel,
               onPressed: _remove,
             ),
         ],

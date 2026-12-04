@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
+import 'package:fluxer_app/features/voice/utils/stage/speaker_line.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -67,12 +69,38 @@ class VoiceStageLiveCard extends ConsumerWidget {
     final bool canConnect = ref.watch(
       stagePermissionsProvider(channelId).select((p) => p.canConnect),
     );
+    void dismiss() => ref
+        .read(stageLiveCardDismissalsProvider.notifier)
+        .dismiss(candidate.instance.id);
+    final VoidCallback? listenIn = connecting || !canConnect
+        ? null
+        : () => unawaited(() async {
+            final VoiceJoinResult result =
+                await joinVoiceChannelWithConfirmation(
+                  ref: ref,
+                  context: context,
+                  guildId: guildId,
+                  channelId: channelId,
+                  channel: channel,
+                  skipConfirmation: true,
+                );
+            if (result.shouldOpenChannel && context.mounted) {
+              _open(context, channelId);
+            }
+          }());
+    final String semanticLabel = <String>[
+      l10n.stageA11yLiveCard(candidate.instance.topic, channel.name),
+      l10n.stageAudienceCount(candidate.counts.listeners),
+      stageLiveCardSpeakerLine(l10n, <String>[
+        for (final StageSpeaker s in speakers) s.displayName,
+      ]),
+    ].where((String part) => part.isNotEmpty).join(', ');
     final TextStyle metaStyle = context.textStyles.bodySmall.copyWith(
       color: context.colors.textSecondary,
       fontSize: _kMetaSize,
       height: 20 / _kMetaSize,
     );
-    return Container(
+    final Widget card = Container(
       margin: EdgeInsetsDirectional.only(start: context.layout.s2),
       padding: EdgeInsets.symmetric(
         vertical: context.layout.s3,
@@ -87,11 +115,7 @@ class VoiceStageLiveCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.layout.s1,
         children: <Widget>[
-          VoiceStageLiveRow(
-            onDismiss: () => ref
-                .read(stageLiveCardDismissalsProvider.notifier)
-                .dismiss(candidate.instance.id),
-          ),
+          VoiceStageLiveRow(onDismiss: dismiss),
           FluxerTappable(
             onTap: () => _open(context, channelId),
             semanticLabel: candidate.instance.topic,
@@ -157,26 +181,22 @@ class VoiceStageLiveCard extends ConsumerWidget {
               label: l10n.stageListenIn,
               height: _kButtonHeight,
               expand: true,
-              onPressed: connecting || !canConnect
-                  ? null
-                  : () => unawaited(() async {
-                      final VoiceJoinResult result =
-                          await joinVoiceChannelWithConfirmation(
-                            ref: ref,
-                            context: context,
-                            guildId: guildId,
-                            channelId: channelId,
-                            channel: channel,
-                            skipConfirmation: true,
-                          );
-                      if (result.shouldOpenChannel && context.mounted) {
-                        _open(context, channelId);
-                      }
-                    }()),
+              onPressed: listenIn,
             ),
           ),
         ],
       ),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      label: semanticLabel,
+      onTap: () => _open(context, channelId),
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(label: l10n.stageListenIn): ?listenIn,
+        CustomSemanticsAction(label: l10n.stageLiveCardDismiss): dismiss,
+      },
+      child: ExcludeSemantics(child: card),
     );
   }
 }

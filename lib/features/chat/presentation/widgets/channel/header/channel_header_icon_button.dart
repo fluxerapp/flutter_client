@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
@@ -15,6 +16,9 @@ class ChannelHeaderIconButton extends ConsumerWidget {
     this.showIndicator = false,
     this.keybindAction,
     this.enabled = true,
+    this.expanded,
+    this.toggled,
+    this.customSemanticsActions,
     super.key,
   });
 
@@ -25,6 +29,9 @@ class ChannelHeaderIconButton extends ConsumerWidget {
   final bool showIndicator;
   final KeybindAction? keybindAction;
   final bool enabled;
+  final bool? expanded;
+  final bool? toggled;
+  final Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions;
 
   static const double _visualSize = 32;
   static const double _iconSize = 24;
@@ -40,6 +47,9 @@ class ChannelHeaderIconButton extends ConsumerWidget {
         showIndicator: showIndicator,
         keybindAction: keybindAction,
         enabled: enabled,
+        expanded: expanded,
+        toggled: toggled,
+        customSemanticsActions: customSemanticsActions,
       );
     }
     final bool touchPrimary = isTouchPrimaryInput(ref);
@@ -52,9 +62,14 @@ class ChannelHeaderIconButton extends ConsumerWidget {
 
     return Semantics(
       button: true,
+      enabled: enabled,
       label: label,
+      expanded: expanded,
+      toggled: toggled,
+      customSemanticsActions: enabled ? customSemanticsActions : null,
       child: Tooltip(
         message: label,
+        excludeFromSemantics: true,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -100,6 +115,9 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
     required this.showIndicator,
     this.keybindAction,
     this.enabled = true,
+    this.expanded,
+    this.toggled,
+    this.customSemanticsActions,
   });
 
   final IconData icon;
@@ -109,6 +127,9 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
   final bool showIndicator;
   final KeybindAction? keybindAction;
   final bool enabled;
+  final bool? expanded;
+  final bool? toggled;
+  final Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +138,7 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
       return FluxerTooltip(
         message: label,
         position: FluxerTooltipPosition.below,
+        excludeFromSemantics: true,
         child: MouseRegion(
           cursor: SystemMouseCursors.forbidden,
           child: Semantics(
@@ -145,10 +167,12 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
       message: label,
       position: FluxerTooltipPosition.below,
       keybindAction: keybindAction,
+      excludeFromSemantics: true,
       child: FluxerTappable(
         onTap: onPressed,
-        selected: isActive,
-        toggled: isActive,
+        toggled: toggled,
+        expanded: expanded,
+        customSemanticsActions: customSemanticsActions,
         semanticLabel: label,
         excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) {

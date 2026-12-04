@@ -45,10 +45,13 @@ class FluxerSettingsHeader extends StatelessWidget {
                   ),
                 ),
               Expanded(
-                child: Text(
-                  title,
-                  style: context.textStyles.heading.copyWith(
-                    color: colors.textPrimary,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: context.textStyles.heading.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
               ),
@@ -94,10 +97,13 @@ class FluxerSettingsFormSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (title != null) ...[
-            Text(
-              title!,
-              style: context.textStyles.heading.copyWith(
-                color: colors.textPrimary,
+            Semantics(
+              header: true,
+              child: Text(
+                title!,
+                style: context.textStyles.heading.copyWith(
+                  color: colors.textPrimary,
+                ),
               ),
             ),
             if (description != null) ...[
@@ -145,10 +151,13 @@ class FluxerSettingsDangerZone extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (title != null)
-            Text(
-              title!,
-              style: context.textStyles.label.copyWith(
-                color: colors.statusDanger,
+            Semantics(
+              header: true,
+              child: Text(
+                title!,
+                style: context.textStyles.label.copyWith(
+                  color: colors.statusDanger,
+                ),
               ),
             ),
           if (description != null) ...[

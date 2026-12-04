@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
@@ -156,7 +157,12 @@ void main() {
 
     final IconTheme iconTheme = tester.widget<IconTheme>(
       find.descendant(
-        of: find.byTooltip('Unmute microphone'),
+        of: find.byWidgetPredicate(
+          (Widget widget) =>
+              (widget is Tooltip && widget.message == 'Unmute microphone') ||
+              (widget is FluxerTooltip &&
+                  widget.message == 'Unmute microphone'),
+        ),
         matching: find.byType(IconTheme),
       ),
     );

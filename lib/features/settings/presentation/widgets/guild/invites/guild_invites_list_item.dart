@@ -133,6 +133,7 @@ class GuildInvitesListItem extends StatelessWidget {
           FluxerButton.secondary(
             key: _menuButtonKey,
             icon: PhosphorIconsBold.dotsThreeVertical,
+            semanticLabel: l10n.a11yMoreOptionsFor(entry.code),
             isSquare: true,
             size: FluxerButtonSize.compact,
             onPressed: _emitMenuPosition,

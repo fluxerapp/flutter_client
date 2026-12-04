@@ -10,6 +10,7 @@ class VoiceStageControlButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.semanticLabel,
     this.tone = StageControlTone.neutral,
     this.toggled,
     this.onSecondaryPressed,
@@ -20,6 +21,7 @@ class VoiceStageControlButton extends StatelessWidget {
 
   final IconData icon;
   final String tooltip;
+  final String? semanticLabel;
   final VoidCallback? onPressed;
   final StageControlTone tone;
   final bool? toggled;
@@ -72,6 +74,7 @@ class VoiceStageControlButton extends StatelessWidget {
     const Radius inner = Radius.circular(_kInnerRadius);
     final Widget main = FluxerTooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: Opacity(
         opacity: onPressed == null ? _kDisabledOpacity : 1,
         child: FluxerTappable(
@@ -81,7 +84,7 @@ class VoiceStageControlButton extends StatelessWidget {
               ? null
               : (TapUpDetails d) => onSecondaryPressed!(d.globalPosition),
           toggled: toggled,
-          semanticLabel: tooltip,
+          semanticLabel: semanticLabel ?? tooltip,
           excludeChildSemantics: true,
           focusRingRadius: BorderRadius.circular(_kSize / 2),
           builder: (BuildContext context, Set<WidgetState> states) {
@@ -116,6 +119,7 @@ class VoiceStageControlButton extends StatelessWidget {
         main,
         FluxerTooltip(
           message: settingsTooltip ?? tooltip,
+          excludeFromSemantics: true,
           child: Builder(
             builder: (BuildContext anchor) => FluxerTappable(
               onTap: () => onSettings(anchor),

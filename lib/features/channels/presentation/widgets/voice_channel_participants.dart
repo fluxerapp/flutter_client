@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -175,6 +176,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
         flags.selfVideo || showMic || showDeaf || flags.selfStream;
     final bool desktop = usesDesktopPointerUi(context);
     final String accountUserId = watchAccountUserId(ref);
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Widget row = VoiceParticipantRow(
       guildId: guildId,
       channelId: channelId,
@@ -182,6 +184,18 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
       isCurrentUser: p.userId == accountUserId,
       isStreaming: flags.selfStream,
       onMenu: (Offset position) => _showParticipantMenu(context, ref, position),
+      statusSemanticWords: <String>[
+        if (flags.selfVideo) l10n.navA11yCameraOn,
+        if (flags.guildMute)
+          l10n.voiceParticipantTooltipCommunityMuted
+        else if (flags.selfMute)
+          l10n.voiceParticipantTooltipMuted,
+        if (flags.guildDeaf)
+          l10n.voiceParticipantTooltipCommunityDeafened
+        else if (flags.selfDeaf)
+          l10n.voiceParticipantTooltipDeafened,
+        if (flags.selfStream) l10n.userProfileVoiceStreaming,
+      ],
       trailing: hasIcons
           ? VoiceParticipantStatusIcons(
               selfVideo: flags.selfVideo,

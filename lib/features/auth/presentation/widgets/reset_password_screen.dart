@@ -84,10 +84,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               color: colors.brandPrimary,
             ),
             SizedBox(height: layout.s4),
-            Text(
-              l10n.resetPasswordTitle,
-              style: textStyles.heading.copyWith(color: colors.textPrimary),
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.resetPasswordTitle,
+                style: textStyles.heading.copyWith(color: colors.textPrimary),
+                textAlign: TextAlign.center,
+              ),
             ),
             SizedBox(height: layout.s2),
             Text(

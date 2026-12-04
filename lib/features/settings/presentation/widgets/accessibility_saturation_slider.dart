@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class AccessibilitySaturationSlider extends ConsumerWidget {
@@ -14,7 +15,10 @@ class AccessibilitySaturationSlider extends ConsumerWidget {
     final double saturationPercent = ref.watch(
       themePreferenceProvider.select((s) => s.saturationFactor * 100),
     );
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return FluxerSlider(
+      semanticLabel: l10n.accessibilitySaturationTitle,
+      semanticValue: (double value) => l10n.settingsA11yPercent(value.round()),
       value: saturationPercent,
       defaultValue: saturationPercent,
       factoryDefaultValue: 100,

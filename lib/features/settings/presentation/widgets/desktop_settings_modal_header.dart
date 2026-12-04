@@ -105,15 +105,18 @@ class _DesktopSettingsModalHeaderTitle extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 Flexible(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textStyles.heading.copyWith(
-                      fontSize: 18,
-                      height: 24 / 18,
-                      fontWeight: FontWeight.w600,
-                      color: foregroundColor ?? colors.textPrimary,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.heading.copyWith(
+                        fontSize: 18,
+                        height: 24 / 18,
+                        fontWeight: FontWeight.w600,
+                        color: foregroundColor ?? colors.textPrimary,
+                      ),
                     ),
                   ),
                 ),

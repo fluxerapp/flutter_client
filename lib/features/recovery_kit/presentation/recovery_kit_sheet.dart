@@ -259,7 +259,12 @@ class _RecoveryKitSheetState extends ConsumerState<RecoveryKitSheet> {
           ),
           SizedBox(height: layout.s4),
           Semantics(
+            container: true,
             label: l10n.recoveryKitKeyLabel,
+            value: keyGroups
+                .map((String group) => group.split('').join(' '))
+                .join(', '),
+            excludeSemantics: true,
             child: Wrap(
               spacing: layout.s2,
               runSpacing: layout.s2,

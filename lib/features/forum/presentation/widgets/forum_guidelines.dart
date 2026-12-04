@@ -34,41 +34,44 @@ class _ForumGuidelinesState extends State<ForumGuidelines> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => setState(() => _expanded = !_expanded),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.layout.s3,
-                  vertical: context.layout.s2 + 2,
-                ),
-                child: Row(
-                  children: <Widget>[
-                    PhosphorIcon(
-                      PhosphorIconsBold.info,
-                      size: 18,
-                      color: colors.textSecondary,
-                    ),
-                    SizedBox(width: context.layout.s2),
-                    Expanded(
-                      child: Text(
-                        l10n.forumPostGuidelines,
-                        style: context.textStyles.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: colors.textPrimary,
+          Semantics(
+            expanded: _expanded,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => setState(() => _expanded = !_expanded),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.layout.s3,
+                    vertical: context.layout.s2 + 2,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      PhosphorIcon(
+                        PhosphorIconsBold.info,
+                        size: 18,
+                        color: colors.textSecondary,
+                      ),
+                      SizedBox(width: context.layout.s2),
+                      Expanded(
+                        child: Text(
+                          l10n.forumPostGuidelines,
+                          style: context.textStyles.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    PhosphorIcon(
-                      _expanded
-                          ? PhosphorIconsBold.caretUp
-                          : PhosphorIconsBold.caretDown,
-                      size: 16,
-                      color: colors.textSecondary,
-                    ),
-                  ],
+                      PhosphorIcon(
+                        _expanded
+                            ? PhosphorIconsBold.caretUp
+                            : PhosphorIconsBold.caretDown,
+                        size: 16,
+                        color: colors.textSecondary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

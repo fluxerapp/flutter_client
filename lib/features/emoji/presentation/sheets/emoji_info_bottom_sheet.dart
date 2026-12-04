@@ -115,19 +115,22 @@ class _EmojiInfoBottomSheetContent extends ConsumerWidget {
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 2, top: 2),
-                child: _EmojiPreview(emoji: emoji),
+                child: ExcludeSemantics(child: _EmojiPreview(emoji: emoji)),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      emoji.displayName,
-                      style: context.textStyles.heading.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: context.colors.textPrimary,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        emoji.displayName,
+                        style: context.textStyles.heading.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: context.colors.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -149,10 +152,13 @@ class _EmojiInfoBottomSheetContent extends ConsumerWidget {
             SizedBox(height: layout.s4),
             Divider(color: context.colors.borderColor, height: 1),
             SizedBox(height: layout.s4),
-            Text(
-              l10n.emojiInfoFromHeader,
-              style: context.textStyles.label.copyWith(
-                color: context.colors.textPrimaryMuted,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.emojiInfoFromHeader,
+                style: context.textStyles.label.copyWith(
+                  color: context.colors.textPrimaryMuted,
+                ),
               ),
             ),
             SizedBox(height: layout.s3),
@@ -202,6 +208,7 @@ class _SkinToneRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String selected = ref.watch(emojiSkinToneProvider).value ?? '';
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
@@ -209,13 +216,13 @@ class _SkinToneRow extends ConsumerWidget {
           Semantics(
             button: true,
             selected: tone == selected,
-            label: skinToneToName(tone) ?? entry.primaryName,
+            inMutuallyExclusiveGroup: true,
+            label: skinToneSemanticLabel(l10n, tone),
+            onTap: () => _selectTone(ref, tone),
+            excludeSemantics: true,
             child: FluxerGestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () {
-                FluxerHaptics.selection();
-                unawaited(ref.read(emojiSkinToneProvider.notifier).set(tone));
-              },
+              onTap: () => _selectTone(ref, tone),
               child: Container(
                 width: 48,
                 height: 48,
@@ -236,6 +243,11 @@ class _SkinToneRow extends ConsumerWidget {
       ],
     );
   }
+
+  void _selectTone(WidgetRef ref, String tone) {
+    FluxerHaptics.selection();
+    unawaited(ref.read(emojiSkinToneProvider.notifier).set(tone));
+  }
 }
 
 class _EmojiPreview extends StatelessWidget {
@@ -244,7 +256,9 @@ class _EmojiPreview extends StatelessWidget {
   final EmojiInfoData emoji;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ExcludeSemantics(child: _buildImage());
+
+  Widget _buildImage() {
     if (emoji.isCustom) {
       return SizedBox(
         width: _kEmojiPreviewSize,

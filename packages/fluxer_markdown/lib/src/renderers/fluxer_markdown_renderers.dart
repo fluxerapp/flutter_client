@@ -761,6 +761,7 @@ class _MarkdownBlockRenderer {
 
   Widget _buildBlockSpoilerElement(md.Element node, {TextScaler? textScaler}) {
     return _FluxerSpoilerSpan(
+      hiddenSemanticsLabel: config.spoilerHiddenSemanticsLabel,
       initiallyRevealed: config.spoilersInitiallyRevealed,
       textColor: baseStyle.color,
       spoilerSyncController: config.spoilerSyncController,
@@ -1660,6 +1661,7 @@ class _MarkdownInlineRenderer {
         baseline: TextBaseline.alphabetic,
         child: MediaQuery.withNoTextScaling(
           child: _FluxerSpoilerSpan(
+            hiddenSemanticsLabel: config.spoilerHiddenSemanticsLabel,
             initiallyRevealed: config.spoilersInitiallyRevealed,
             textColor: effectiveStyle.color,
             spoilerSyncController: config.spoilerSyncController,
@@ -1720,6 +1722,9 @@ class _MarkdownInlineRenderer {
       mouseCursor: SystemMouseCursors.click,
       children: _concealSpoilerInlineSpans(
         spoilerChildren,
+        hiddenSemanticsLabel: _SpoilerSemanticsLabel(
+          config.spoilerHiddenSemanticsLabel,
+        ),
         hiddenStyle: hiddenStyle,
         hiddenBackground: hiddenBackground,
         baseStyle: effectiveStyle,
@@ -2100,8 +2105,28 @@ TextStyle _concealedSpoilerTextStyle(TextStyle? style, Color hiddenBackground) {
   );
 }
 
+class _SpoilerSemanticsLabel {
+  _SpoilerSemanticsLabel(this._label);
+
+  final String? _label;
+  bool _taken = false;
+
+  String? take() {
+    final String? label = _label;
+    if (label == null) {
+      return null;
+    }
+    if (_taken) {
+      return '';
+    }
+    _taken = true;
+    return label;
+  }
+}
+
 List<InlineSpan> _concealSpoilerInlineSpans(
   List<InlineSpan> spans, {
+  required _SpoilerSemanticsLabel hiddenSemanticsLabel,
   required TextStyle hiddenStyle,
   required Color hiddenBackground,
   required TextStyle baseStyle,
@@ -2113,6 +2138,7 @@ List<InlineSpan> _concealSpoilerInlineSpans(
       .map(
         (InlineSpan span) => _concealSpoilerInlineSpan(
           span,
+          hiddenSemanticsLabel: hiddenSemanticsLabel,
           hiddenStyle: hiddenStyle,
           hiddenBackground: hiddenBackground,
           baseStyle: baseStyle,
@@ -2125,6 +2151,7 @@ List<InlineSpan> _concealSpoilerInlineSpans(
 
 InlineSpan _concealSpoilerInlineSpan(
   InlineSpan span, {
+  required _SpoilerSemanticsLabel hiddenSemanticsLabel,
   required TextStyle hiddenStyle,
   required Color hiddenBackground,
   required TextStyle baseStyle,
@@ -2139,6 +2166,7 @@ InlineSpan _concealSpoilerInlineSpan(
         style: _concealedSpoilerTextStyle(span.style, hiddenBackground),
         children: _concealSpoilerInlineSpans(
           children,
+          hiddenSemanticsLabel: hiddenSemanticsLabel,
           hiddenStyle: hiddenStyle,
           hiddenBackground: hiddenBackground,
           baseStyle: baseStyle,
@@ -2157,6 +2185,7 @@ InlineSpan _concealSpoilerInlineSpan(
     }
     return ConcealedSpoilerTextSpan(
       text: text,
+      semanticsLabel: hiddenSemanticsLabel.take(),
       style: _concealedSpoilerTextStyle(span.style, hiddenBackground),
       mouseCursor: onTap == null ? null : SystemMouseCursors.click,
       recognizer: onTap == null ? null : obtainTapRecognizer(onTap),
@@ -2246,6 +2275,7 @@ InlineSpan _applySpoilerRevealOpacityToSpan(
 class _FluxerSpoilerSpan extends StatefulWidget {
   const _FluxerSpoilerSpan({
     required this.child,
+    required this.hiddenSemanticsLabel,
     required this.initiallyRevealed,
     required this.syncKeys,
     this.textColor,
@@ -2253,6 +2283,7 @@ class _FluxerSpoilerSpan extends StatefulWidget {
   });
 
   final Widget child;
+  final String? hiddenSemanticsLabel;
   final bool initiallyRevealed;
   final Color? textColor;
   final FluxerSpoilerSyncController? spoilerSyncController;
@@ -2358,10 +2389,18 @@ class _FluxerSpoilerSpanState extends State<_FluxerSpoilerSpan>
     if (_isRevealed) {
       return body;
     }
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.hiddenSemanticsLabel,
       onTap: _reveal,
-      behavior: HitTestBehavior.opaque,
-      child: body,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _reveal,
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        child: body,
+      ),
     );
   }
 }

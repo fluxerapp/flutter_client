@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/physics.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
+import 'package:fluxer_app/features/accessibility/providers/semantics_enabled_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
@@ -18,12 +21,14 @@ import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/pip/phone_call_layout.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_snap.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_visibility.dart';
+import 'package:fluxer_app/features/voice/utils/pip/stage_pip_tile.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -511,6 +516,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
     required Widget video,
     required bool hasVideo,
     required Offset? storedOrigin,
+    required bool screenReaderActive,
   }) {
     final ({String identity, VoiceParticipantTileSource source})? parsed =
         parseVoiceParticipantTileId(tileId);
@@ -648,21 +654,78 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       _markPaint();
     }
 
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool isStage = voiceStagePipChannelId(tileId) != null;
+
+    void moveToCorner(VoicePipCorner corner) {
+      final Offset target = voicePipOriginForCorner(
+        corner: corner,
+        safeRect: safe,
+        cardSize: card,
+      );
+      _stopMove();
+      ref.read(voicePipPlacementProvider.notifier).setOffset(target);
+      _animateOriginTo(target);
+    }
+
+    final Map<CustomSemanticsAction, VoidCallback> pipActions =
+        <CustomSemanticsAction, VoidCallback>{
+          CustomSemanticsAction(label: l10n.a11yMoreOptions): () =>
+              unawaited(showVoicePipContextMenu(ref, position: pipRect.center)),
+          CustomSemanticsAction(label: l10n.voiceA11yPipMoveTopLeft): () =>
+              moveToCorner(VoicePipCorner.topLeft),
+          CustomSemanticsAction(label: l10n.voiceA11yPipMoveTopRight): () =>
+              moveToCorner(VoicePipCorner.topRight),
+          CustomSemanticsAction(label: l10n.voiceA11yPipMoveBottomLeft): () =>
+              moveToCorner(VoicePipCorner.bottomLeft),
+          CustomSemanticsAction(label: l10n.voiceA11yPipMoveBottomRight): () =>
+              moveToCorner(VoicePipCorner.bottomRight),
+        };
+
     final Positioned pip = Positioned.fromRect(
       rect: pipRect,
-      child: Semantics(
-        container: true,
-        button: true,
-        label: FluxerLocalizations.of(context).voicePipReturnToCallLabel,
-        onTap: expandFromPip,
-        excludeSemantics: true,
+      child: Consumer(
+        builder: (BuildContext context, WidgetRef ref, Widget? child) {
+          final String participantName = ref.watch(semanticsEnabledProvider)
+              ? watchVoicePipParticipantName(
+                  ref,
+                  tileId: tileId,
+                  participantsKey: ref.watch(
+                    voiceSessionProvider.select(voiceSessionParticipantsKey),
+                  ),
+                  guildId: ref.watch(
+                    voiceSessionProvider.select(
+                      (VoiceSessionState s) => s.guildId,
+                    ),
+                  ),
+                )
+              : '';
+          return Semantics(
+            container: true,
+            explicitChildNodes: true,
+            button: true,
+            label: l10n.voicePipReturnToCallLabel,
+            value: participantName.isEmpty
+                ? ''
+                : isScreen
+                ? l10n.voiceA11yScreenOf(participantName)
+                : participantName,
+            onTap: expandFromPip,
+            customSemanticsActions: pipActions,
+            child: child,
+          );
+        },
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            _flightVideo(video: video, t: 0, dragging: _dragging),
+            ExcludeSemantics(
+              excluding: !isStage,
+              child: _flightVideo(video: video, t: 0, dragging: _dragging),
+            ),
             FluxerGestureDetector(
               key: kVoiceInAppPipKey,
               behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
               onTap: expandFromPip,
               onSecondaryTapUp: (TapUpDetails details) => unawaited(
                 showVoicePipContextMenu(ref, position: details.globalPosition),
@@ -757,7 +820,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
                 builder: (BuildContext context, bool hovered, Widget? _) =>
                     VoicePipDesktop(
                       tileId: tileId,
-                      visible: hovered || _dragging,
+                      visible: hovered || _dragging || screenReaderActive,
                       onReturnToCall: expandFromPip,
                     ),
               ),
@@ -789,13 +852,16 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
                       ),
                     ),
                     label: FluxerLocalizations.of(context).voicePipResize,
-                    visible: hovered || _resizing,
+                    visible: hovered || _resizing || screenReaderActive,
                     onResizeStart: resizeStart,
                     onResizeUpdate: resizeUpdate,
                     onResizeEnd: resizeEnd,
                     onGripStep: (double delta) =>
                         applyWidth(card.width + delta),
                     onGripReset: () => applyWidth(kVoicePipDesktopDefaultWidth),
+                    width: card.width,
+                    minWidth: kVoicePipDesktopMinWidth,
+                    maxWidth: voicePipDesktopMaxWidth(viewport),
                   ),
             ),
           ],
@@ -942,6 +1008,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
     final bool hasFeaturedVideo = ref.watch(voicePipFeaturedHasVideoProvider);
     final Offset? pipPlacement = ref.watch(voicePipPlacementProvider);
     ref.watch(voicePipDesktopWidthProvider);
+    final bool screenReaderActive = ref.watch(screenReaderActiveProvider);
     final Widget? featuredVideo = featuredTileId == null
         ? null
         : RepaintBoundary(
@@ -962,6 +1029,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
                 video: video!,
                 hasVideo: hasFeaturedVideo,
                 storedOrigin: pipPlacement,
+                screenReaderActive: screenReaderActive,
               );
             },
           ),

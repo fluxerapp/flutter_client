@@ -97,6 +97,9 @@ class GuildAuditLogEntryCard extends StatelessWidget {
             FluxerTappable(
               onTap: isExpandable ? onToggle : null,
               semanticLabel: summary.text,
+              semanticValue: timestamp.isEmpty ? null : timestamp,
+              expanded: isExpandable ? isExpanded : null,
+              excludeChildSemantics: true,
               builder: (BuildContext context, Set<WidgetState> states) {
                 final bool isHovered = states.contains(WidgetState.hovered);
                 final Color headerColor = isExpanded || isHovered

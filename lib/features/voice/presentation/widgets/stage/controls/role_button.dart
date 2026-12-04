@@ -34,7 +34,6 @@ class VoiceStageRoleButton extends StatelessWidget {
         enabled: !pending,
         onTap: onPressed,
         semanticLabel: label,
-        toggled: showLabel ? null : active,
         excludeChildSemantics: true,
         focusRingRadius: BorderRadius.circular(_kSize / 2),
         builder: (BuildContext context, Set<WidgetState> states) {
@@ -56,8 +55,10 @@ class VoiceStageRoleButton extends StatelessWidget {
               : context.colors.textPrimary;
           return AnimatedContainer(
             duration: context.motion.fast,
-            height: _kSize,
-            constraints: const BoxConstraints(minWidth: _kSize),
+            constraints: const BoxConstraints(
+              minWidth: _kSize,
+              minHeight: _kSize,
+            ),
             padding: showLabel
                 ? EdgeInsetsDirectional.only(
                     start: context.layout.s4,
@@ -96,6 +97,10 @@ class VoiceStageRoleButton extends StatelessWidget {
     if (showLabel) {
       return button;
     }
-    return FluxerTooltip(message: label, child: button);
+    return FluxerTooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: button,
+    );
   }
 }

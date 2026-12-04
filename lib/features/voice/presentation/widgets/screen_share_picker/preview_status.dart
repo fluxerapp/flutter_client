@@ -84,8 +84,10 @@ class VoiceScreenSharePickerPreviewStatus extends ConsumerWidget {
         ),
         FluxerTooltip(
           message: l10n.voiceScreenSharePreviewsLearnMore,
+          excludeFromSemantics: true,
           child: FluxerTappable(
             semanticLabel: l10n.voiceScreenSharePreviewsLearnMore,
+            excludeChildSemantics: true,
             onTap: () => unawaited(showScreenSharePreviewInfoModal(context)),
             builder: (BuildContext context, Set<WidgetState> states) =>
                 PhosphorIcon(

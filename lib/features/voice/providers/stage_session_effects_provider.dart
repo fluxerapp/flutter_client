@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_invite_dismissal_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_raise_hand_lines_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -79,6 +80,7 @@ class StageSessionEffects extends _$StageSessionEffects {
   String? _requestsChannelId;
   Set<String>? _requestingUserIds;
   StageAudience? _audience;
+  ({String channelId, DateTime at})? _ended;
 
   @override
   void build() {
@@ -87,6 +89,10 @@ class StageSessionEffects extends _$StageSessionEffects {
         stageSessionChannelProvider,
         (_, StageSessionChannel? next) => _onStageChanged(next),
         fireImmediately: true,
+      )
+      ..listen<VoiceCallStageStatus?>(
+        voiceCallStageStatusProvider,
+        _onStageStatusChanged,
       )
       ..listen<StageSessionRole?>(stageSessionRoleProvider, _onRoleChanged)
       ..listen<StageSessionRequests?>(
@@ -106,6 +112,26 @@ class StageSessionEffects extends _$StageSessionEffects {
     }
     _audience = audience;
     audience.setJoinedStage(next?.guildId, next?.channelId);
+  }
+
+  void _onStageStatusChanged(
+    VoiceCallStageStatus? previous,
+    VoiceCallStageStatus? next,
+  ) {
+    if (previous != null &&
+        next != null &&
+        previous.channelId == next.channelId &&
+        previous.live &&
+        !next.live) {
+      _ended = (channelId: next.channelId, at: DateTime.now());
+    }
+  }
+
+  bool _endedRecently(String channelId) {
+    final ({String channelId, DateTime at})? ended = _ended;
+    return ended != null &&
+        ended.channelId == channelId &&
+        DateTime.now().difference(ended.at) <= _kSelfActionWindow;
   }
 
   void expectSelfRole(StageRole role) {
@@ -162,7 +188,45 @@ class StageSessionEffects extends _$StageSessionEffects {
                   .stageMovedToAudienceToast,
             ),
           );
+      return;
     }
+    if (previous.role == StageRole.speaker &&
+        next.role == StageRole.audience &&
+        !selfInitiated &&
+        _endedRecently(next.channelId)) {
+      return;
+    }
+    final String? message = _roleChangeMessage(
+      ref.read(appLocalizationsProvider),
+      previous.role,
+      next.role,
+      selfInitiated: selfInitiated,
+    );
+    if (message != null) {
+      ref.read(voiceCallAnnouncerProvider.notifier).announce(message);
+    }
+  }
+
+  String? _roleChangeMessage(
+    FluxerLocalizations l10n,
+    StageRole previous,
+    StageRole next, {
+    required bool selfInitiated,
+  }) {
+    return switch ((previous, next)) {
+      (_, StageRole.speaker) => l10n.stageA11yNowSpeaker,
+      (StageRole.speaker, StageRole.audience) => l10n.stageA11yNowAudience,
+      (StageRole.invited, StageRole.audience) =>
+        selfInitiated
+            ? l10n.stageA11yInviteDeclined
+            : l10n.stageA11yInviteWithdrawn,
+      (StageRole.requesting, StageRole.audience) =>
+        selfInitiated
+            ? l10n.stageA11yHandLowered
+            : l10n.stageA11yRequestDeclined,
+      (StageRole.audience, StageRole.requesting) => l10n.stageRoleHandRaised,
+      _ => null,
+    };
   }
 
   Future<void> _announceInvite(StageSessionRole stage) async {
@@ -183,6 +247,9 @@ class StageSessionEffects extends _$StageSessionEffects {
           );
       return;
     }
+    ref
+        .read(voiceCallAnnouncerProvider.notifier)
+        .announce(ref.read(appLocalizationsProvider).stageInvitedNotice);
     if (isDesktopMainWindowFocused()) {
       return;
     }
@@ -248,14 +315,35 @@ class StageSessionEffects extends _$StageSessionEffects {
         ? _requestingUserIds
         : null;
     if (before != null) {
+      final String selfId = readAccountUserId(ref);
+      final List<StageAudienceRow> raised = <StageAudienceRow>[];
       for (final StageAudienceRow row in next.requesting) {
         if (!before.contains(row.userId)) {
           lines.post(next.channelId, row);
+          if (row.userId != selfId) {
+            raised.add(row);
+          }
         }
       }
+      _announceRaisedHands(raised);
     }
     _requestsChannelId = next.channelId;
     _requestingUserIds = now;
     lines.retire(next.channelId, now);
+  }
+
+  void _announceRaisedHands(List<StageAudienceRow> raised) {
+    if (raised.isEmpty) {
+      return;
+    }
+    final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
+    final String name = raised.first.displayName;
+    ref
+        .read(voiceCallAnnouncerProvider.notifier)
+        .announce(
+          raised.length == 1 && name.isNotEmpty
+              ? l10n.stageA11yRaisedHand(name)
+              : l10n.stageA11yRaisedHands(raised.length),
+        );
   }
 }

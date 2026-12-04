@@ -320,7 +320,13 @@ class SettingsSidebar extends StatelessWidget {
             if (item.label.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16, bottom: 4),
-                child: Text(item.label, style: context.textStyles.categoryName),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    item.label,
+                    style: context.textStyles.categoryName,
+                  ),
+                ),
               ),
           ],
         ),

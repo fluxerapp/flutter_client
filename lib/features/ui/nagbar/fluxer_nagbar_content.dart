@@ -9,6 +9,7 @@ class FluxerNagbarContent extends StatelessWidget {
     required this.isMobile,
     this.actions,
     this.onDismiss,
+    this.dismissLabel,
     super.key,
   });
 
@@ -16,6 +17,7 @@ class FluxerNagbarContent extends StatelessWidget {
   final bool isMobile;
   final Widget? actions;
   final VoidCallback? onDismiss;
+  final String? dismissLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,11 @@ class FluxerNagbarContent extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  child: Text(l10n.chatClientSystemDismiss),
+                  child: Semantics(
+                    label: dismissLabel,
+                    excludeSemantics: dismissLabel != null,
+                    child: Text(l10n.chatClientSystemDismiss),
+                  ),
                 ),
               ?actions,
             ],

@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/features/voice/utils/stage/requests.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 class VoiceStageRequestsBody extends ConsumerWidget {
   const VoiceStageRequestsBody({
@@ -74,18 +75,28 @@ class VoiceStageRequestsBody extends ConsumerWidget {
               context.layout.s2,
               context.layout.s2,
             ),
-            child: Row(
-              spacing: context.layout.s1_5,
-              children: <Widget>[
-                Text(l10n.stageRequestsToSpeak, style: sectionStyle),
-                Text(
-                  '${rows.length}',
-                  style: sectionStyle.copyWith(
-                    color: context.colors.textTertiary,
-                    fontWeight: FontWeight.w500,
+            child: Semantics(
+              header: true,
+              label: l10n.stageA11yHeadingCount(
+                l10n.stageRequestsToSpeak,
+                rows.length,
+              ),
+              excludeSemantics: true,
+              child: Row(
+                spacing: context.layout.s1_5,
+                children: <Widget>[
+                  Text(l10n.stageRequestsToSpeak, style: sectionStyle),
+                  Text(
+                    NumberFormat.decimalPattern(
+                      l10n.localeName,
+                    ).format(rows.length),
+                    style: sectionStyle.copyWith(
+                      color: context.colors.textTertiary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         }

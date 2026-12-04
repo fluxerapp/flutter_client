@@ -11,6 +11,7 @@ class VoiceHudControlButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.semanticLabel,
+    this.semanticHint,
     this.toggled,
     this.onSecondaryPressed,
     this.settingsTooltip,
@@ -23,6 +24,7 @@ class VoiceHudControlButton extends StatelessWidget {
   final String tooltip;
   final ValueChanged<BuildContext>? onPressed;
   final String? semanticLabel;
+  final String? semanticHint;
   final bool? toggled;
   final ValueChanged<BuildContext>? onSecondaryPressed;
   final String? settingsTooltip;
@@ -34,6 +36,7 @@ class VoiceHudControlButton extends StatelessWidget {
     final Widget button = VoiceHudPressable(
       tooltip: tooltip,
       semanticLabel: semanticLabel,
+      semanticHint: semanticHint,
       toggled: toggled,
       onPressed: onPressed,
       onSecondaryPressed: onSecondaryPressed,

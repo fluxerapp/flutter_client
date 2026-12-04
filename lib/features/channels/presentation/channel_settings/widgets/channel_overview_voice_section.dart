@@ -212,7 +212,9 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
         FluxerSelectItem<String?>(
           value: region.id,
           label: region.name,
-          leading: UnicodeEmojiWidget(emoji: region.emoji, size: 18),
+          leading: ExcludeSemantics(
+            child: UnicodeEmojiWidget(emoji: region.emoji, size: 18),
+          ),
           searchText: '${region.name} ${region.id}',
         ),
     ];

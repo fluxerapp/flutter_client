@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
@@ -93,6 +95,23 @@ class VoiceStagePrejoin extends ConsumerWidget {
     final StageInstance? instance = ref.watch(
       stageInstanceProvider(channel.id),
     );
+    ref.listen<StageInstance?>(stageInstanceProvider(channel.id), (
+      StageInstance? previous,
+      StageInstance? next,
+    ) {
+      if ((previous == null) == (next == null)) {
+        return;
+      }
+      final String topic = next?.topic.trim() ?? '';
+      announceForScreenReader(
+        context,
+        next == null
+            ? l10n.stageEnded
+            : topic.isEmpty
+            ? l10n.stageA11yNowLive
+            : l10n.stageA11yLive(topic),
+      );
+    });
     final bool ended = ref.watch(stageHasEndedProvider(channel.id));
     final StagePermissions permissions = ref.watch(
       stagePermissionsProvider(channel.id),
@@ -141,6 +160,8 @@ class VoiceStagePrejoin extends ConsumerWidget {
         SizedBox(height: context.layout.s6),
         Semantics(
           header: true,
+          label: l10n.stageA11yLiveStageHeading(channel.name),
+          excludeSemantics: true,
           child: Text(
             channel.name,
             maxLines: 1,
@@ -277,19 +298,28 @@ class VoiceStagePrejoin extends ConsumerWidget {
             0,
             _kBoxWidth,
           );
+          final double top = math.max(
+            0,
+            constraints.maxHeight * _kBoxCenter - boxHeight / 2,
+          );
           return Stack(
             children: <Widget>[
               Positioned(
-                top: constraints.maxHeight * _kBoxCenter - boxHeight / 2,
+                top: top,
                 left: (constraints.maxWidth - width) / 2,
                 width: width,
-                height: boxHeight,
+                bottom: 0,
                 child: AnimatedSwitcher(
                   duration: context.motion.normal,
-                  child: Column(
+                  child: SingleChildScrollView(
                     key: ValueKey<String>(stateKey),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: content,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: boxHeight),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: content,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -149,13 +149,22 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         voiceUserLimit > 0 &&
         !isSelected &&
         mentionCount == 0;
-    final int voiceCurrentCount = showVoiceUserCount
+    final bool semanticsOn = ref.watch(semanticsEnabledProvider);
+    final int voiceOccupantCount =
+        isVoice && (semanticsOn || showVoiceUserCount)
         ? ref.watch(
             voiceChannelMemberCountProvider(
               voiceChannelParticipantsFamilyKey(guildId, channel.id),
             ),
           )
         : 0;
+    final int voiceCurrentCount = showVoiceUserCount ? voiceOccupantCount : 0;
+    final bool isTyping =
+        semanticsOn && ref.watch(channelHasRecentTypingProvider(channel.id));
+    final bool isConnectedHere =
+        isVoice &&
+        connectedVoiceGuildId == guildId &&
+        connectedVoiceChannelId == channel.id;
 
     final Object? activeDrag = desktopPointer
         ? SidebarDragScope.activeItemOf(context)
@@ -186,6 +195,73 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         activeDrag == null &&
         (showOpenChatAction || inviteCapability.canInvite || showEditAction);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool isStageLive =
+        channel.type.isStage && ref.watch(stageLiveProvider(channel.id));
+    final String semanticLabel = navigationItemSemanticLabel(
+      l10n: l10n,
+      name: channel.name,
+      details: <String?>[
+        channelKindSemanticWord(l10n, channel.type),
+        if (isStageLive) l10n.channelA11yStageLive,
+        liveStageTopic,
+        ...channelAccessSemanticWords(
+          l10n,
+          overlay: resolveChannelIconAccessOverlay(
+            channel: channel,
+            effectivePermissionBits: connectPermissionBits,
+            canConnectPermissionBits: connectPermissionBits,
+          ),
+          e2eeEncrypted: showE2eeVoiceIcon,
+        ),
+        if (channel.type.isStage && voiceOccupantCount > 0)
+          l10n.navA11yStageCount(voiceOccupantCount)
+        else if (isVoice && !channel.type.isStage)
+          voiceOccupancySemanticWord(
+            l10n,
+            count: voiceOccupantCount,
+            limit: voiceUserLimit > 0 ? voiceUserLimit : null,
+          ),
+        if (isConnectedHere) l10n.channelA11yConnected,
+        if (isTyping) l10n.channelA11yTyping,
+      ],
+      hasUnread: showUnreadIndicator,
+      mentionCount: showMentionBadge ? mentionCount : 0,
+      isMuted: isChannelDirectlyMuted,
+    );
+    Future<void> openInvite() => showChannelInviteModal(
+      context,
+      ref,
+      channelId: channel.id,
+      channelName: channel.name,
+      guildId: guildId,
+      useVanityUrl: inviteCapability.useVanityUrl,
+      vanityUrlCode: inviteCapability.vanityUrlCode,
+    );
+    Future<void> openSettings() =>
+        ChannelSettingsFlow.show(context, channelId: channel.id);
+    Future<void> joinVoice() => joinGuildVoiceChannelFromList(
+      context: context,
+      ref: ref,
+      guildId: guildId,
+      channel: channel,
+    );
+    final Map<CustomSemanticsAction, VoidCallback> rowSemanticsActions =
+        <CustomSemanticsAction, VoidCallback>{
+          if (joinsVoiceOnDoubleClick)
+            CustomSemanticsAction(label: l10n.userProfileVoiceJoin): () =>
+                unawaited(joinVoice()),
+          if (showOpenChatAction)
+            CustomSemanticsAction(label: l10n.channelMenuOpenChat): () =>
+                unawaited(_openVoiceChannelChat(context, ref)),
+          if (inviteCapability.canInvite)
+            CustomSemanticsAction(label: l10n.guildMenuInviteMembers): () =>
+                unawaited(openInvite()),
+          if (showEditAction)
+            CustomSemanticsAction(
+              label: l10n.channelDetailsChannelSettingsTitle,
+            ): () =>
+                unawaited(openSettings()),
+        };
     final bool dimForVoiceDrag =
         activeDrag is ChannelReorderDragItem &&
         isGuildVoiceLikeChannelType(activeDrag.channelType) &&
@@ -220,21 +296,8 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
             end: 8,
             top: 1,
           ),
-          semanticLabel: navigationItemSemanticLabel(
-            l10n: l10n,
-            name: channel.type.isStage
-                ? <String>[
-                    channel.name,
-                    l10n.channelA11yStageKind,
-                    if (ref.watch(stageLiveProvider(channel.id)))
-                      l10n.channelA11yStageLive,
-                  ].join(', ')
-                : channel.name,
-            isSelected: isSelected,
-            hasUnread: showUnreadIndicator,
-            mentionCount: showMentionBadge ? mentionCount : 0,
-            isMuted: isChannelDirectlyMuted,
-          ),
+          semanticLabel: semanticLabel,
+          customSemanticsActions: rowSemanticsActions,
           onContextMenuRequested: (details) => _showChannelActions(
             context,
             ref,
@@ -252,14 +315,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                 )
               : null,
           onDoubleTap: joinsVoiceOnDoubleClick
-              ? () => unawaited(
-                  joinGuildVoiceChannelFromList(
-                    context: context,
-                    ref: ref,
-                    guildId: guildId,
-                    channel: channel,
-                  ),
-                )
+              ? () => unawaited(joinVoice())
               : null,
           onTap: () async {
             await navigateToGuildChannelContent(
@@ -358,17 +414,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                       icon: PhosphorIconsFill.userPlus,
                       label: l10n.guildMenuInviteMembers,
                       selected: isSelected,
-                      onPressed: () => unawaited(
-                        showChannelInviteModal(
-                          context,
-                          ref,
-                          channelId: channel.id,
-                          channelName: channel.name,
-                          guildId: guildId,
-                          useVanityUrl: inviteCapability.useVanityUrl,
-                          vanityUrlCode: inviteCapability.vanityUrlCode,
-                        ),
-                      ),
+                      onPressed: () => unawaited(openInvite()),
                     ),
                   ],
                   if (showEditAction) ...[
@@ -377,12 +423,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                       icon: PhosphorIconsFill.gear,
                       label: l10n.channelDetailsChannelSettingsTitle,
                       selected: isSelected,
-                      onPressed: () => unawaited(
-                        ChannelSettingsFlow.show(
-                          context,
-                          channelId: channel.id,
-                        ),
-                      ),
+                      onPressed: () => unawaited(openSettings()),
                     ),
                   ],
                 ],

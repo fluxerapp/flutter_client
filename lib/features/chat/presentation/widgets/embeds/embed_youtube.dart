@@ -63,6 +63,7 @@ class EmbedYouTube extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: _YouTubeThumbnail(
+              title: embed.title,
               thumbnail: thumbnail,
               onPlay: () => unawaited(_openFullscreen(context)),
               onOpenInBrowser: embed.url == null
@@ -78,14 +79,24 @@ class EmbedYouTube extends StatelessWidget {
 
 class _YouTubeThumbnail extends StatelessWidget {
   const _YouTubeThumbnail({
+    required this.title,
     required this.thumbnail,
     required this.onPlay,
     this.onOpenInBrowser,
   });
 
+  final String? title;
   final EmbedMedia thumbnail;
   final VoidCallback onPlay;
   final VoidCallback? onOpenInBrowser;
+
+  String _playLabel(FluxerLocalizations l10n) {
+    final String? name = title?.trim();
+    if (name == null || name.isEmpty) {
+      return l10n.videoPlayerPlay;
+    }
+    return l10n.mediaA11yPlayVideoNamed(name);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,10 +134,18 @@ class _YouTubeThumbnail extends StatelessWidget {
         ),
         ColoredBox(color: Colors.black.withValues(alpha: 0.18)),
         Positioned.fill(
-          child: FluxerGestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: Semantics(
+            container: true,
+            button: true,
+            label: _playLabel(l10n),
             onTap: onPlay,
-            child: const SizedBox.expand(),
+            excludeSemantics: true,
+            child: FluxerGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: onPlay,
+              child: const SizedBox.expand(),
+            ),
           ),
         ),
         const Center(child: IgnorePointer(child: VideoPlayButtonOverlay())),
@@ -159,8 +178,11 @@ class _YouTubeOverlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       label: label,
+      onTap: onPressed,
+      excludeSemantics: true,
       child: Material(
         color: Colors.black.withValues(alpha: 0.6),
         shape: const CircleBorder(),

@@ -1,4 +1,7 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 typedef VoiceHudPressableBuilder =
@@ -11,6 +14,7 @@ class VoiceHudPressable extends StatefulWidget {
     this.onPressed,
     this.onSecondaryPressed,
     this.semanticLabel,
+    this.semanticHint,
     this.toggled,
     super.key,
   });
@@ -20,6 +24,7 @@ class VoiceHudPressable extends StatefulWidget {
   final ValueChanged<BuildContext>? onPressed;
   final ValueChanged<BuildContext>? onSecondaryPressed;
   final String? semanticLabel;
+  final String? semanticHint;
   final bool? toggled;
 
   @override
@@ -48,14 +53,27 @@ class _VoiceHudPressableState extends State<VoiceHudPressable> {
     }
   }
 
+  void _openSecondary() => widget.onSecondaryPressed?.call(context);
+
   @override
   Widget build(BuildContext context) {
     final bool enabled = _enabled;
+    final bool hasSecondary = widget.onSecondaryPressed != null;
     return Semantics(
       button: true,
       label: widget.semanticLabel ?? widget.tooltip,
+      hint: widget.semanticHint,
       toggled: widget.toggled,
       enabled: enabled,
+      focusable: enabled,
+      onTap: enabled ? _activate : null,
+      customSemanticsActions: hasSecondary
+          ? <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: FluxerLocalizations.of(context).a11yMoreOptions,
+              ): _openSecondary,
+            }
+          : null,
       child: Tooltip(
         message: widget.tooltip,
         excludeFromSemantics: true,
@@ -75,6 +93,14 @@ class _VoiceHudPressableState extends State<VoiceHudPressable> {
               setState(() => _hovered = value);
             }
           },
+          shortcuts: hasSecondary
+              ? const <ShortcutActivator, Intent>{
+                  SingleActivator(LogicalKeyboardKey.f10, shift: true):
+                      FluxerContextMenuIntent(),
+                  SingleActivator(LogicalKeyboardKey.contextMenu):
+                      FluxerContextMenuIntent(),
+                }
+              : null,
           actions: <Type, Action<Intent>>{
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (ActivateIntent intent) {
@@ -82,6 +108,13 @@ class _VoiceHudPressableState extends State<VoiceHudPressable> {
                 return null;
               },
             ),
+            if (hasSecondary)
+              FluxerContextMenuIntent: CallbackAction<FluxerContextMenuIntent>(
+                onInvoke: (FluxerContextMenuIntent intent) {
+                  _openSecondary();
+                  return null;
+                },
+              ),
           },
           child: FluxerGestureDetector(
             behavior: HitTestBehavior.opaque,

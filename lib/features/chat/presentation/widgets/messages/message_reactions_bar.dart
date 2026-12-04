@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/reaction_chip_colors.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -139,25 +140,52 @@ class _ReactionChip extends StatelessWidget {
     final String emojiName = reaction.emoji;
     final Message? message = this.message;
     final bool desktopInteractive = desktop && message != null;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool hasCustomMenu = desktopInteractive && reaction.isCustom;
+    void openCustomMenu(Offset position) => unawaited(
+      showEmojiContextMenu(
+        context,
+        position: position,
+        emoji: EmojiInfoData.fromMarkdownLongPress(
+          emojiId: reaction.emojiId,
+          name: reaction.emoji,
+          animated: reaction.animated,
+        ),
+      ),
+    );
     final Widget chip = Semantics(
+      container: true,
       button: true,
       toggled: hasReacted,
-      label: '$emojiName, ${reaction.count}',
+      label: l10n.chatA11yReactionChip(
+        reaction.isCustom ? l10n.uiA11yEmojiNamed(emojiName) : emojiName,
+        reaction.count,
+      ),
+      onTap: onTap,
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        if (message != null)
+          CustomSemanticsAction(label: l10n.chatA11yShowWhoReacted): () =>
+              unawaited(
+                showMessageReactionsSheet(
+                  context,
+                  message: message,
+                  initialReaction: reaction,
+                ),
+              ),
+        if (hasCustomMenu)
+          CustomSemanticsAction(label: l10n.a11yMoreOptions): () {
+            final RenderObject? box = context.findRenderObject();
+            if (box is RenderBox && box.hasSize) {
+              openCustomMenu(box.localToGlobal(box.size.center(Offset.zero)));
+            }
+          },
+      },
+      excludeSemantics: true,
       child: FluxerGestureDetector(
         onTap: onTap,
         onLongPress: desktopInteractive ? null : onLongPress,
-        onSecondaryTapUp: desktopInteractive && reaction.isCustom
-            ? (TapUpDetails details) => unawaited(
-                showEmojiContextMenu(
-                  context,
-                  position: details.globalPosition,
-                  emoji: EmojiInfoData.fromMarkdownLongPress(
-                    emojiId: reaction.emojiId,
-                    name: reaction.emoji,
-                    animated: reaction.animated,
-                  ),
-                ),
-              )
+        onSecondaryTapUp: hasCustomMenu
+            ? (TapUpDetails details) => openCustomMenu(details.globalPosition)
             : null,
         child: ExcludeSemantics(
           child: _ReactionChipSurface(
@@ -388,6 +416,7 @@ class _InlineAddReactionButtonState extends State<_InlineAddReactionButton> {
     return Semantics(
       label: FluxerLocalizations.of(context).chatMessageAddReaction,
       button: true,
+      expanded: widget.isMobile ? null : _isPickerOpen,
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),

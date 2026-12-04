@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
@@ -15,6 +16,7 @@ import 'package:fluxer_app/features/ui/emoji_picker/expression_picker_resize_han
 import 'package:fluxer_app/features/ui/emoji_picker/fluxer_selected_emoji.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer_stack.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 enum FluxerEmojiPickerPlacement { verticalEnd, leftStart, rightStart }
@@ -168,7 +170,24 @@ class FluxerEmojiPickerPopoutState
     } else {
       _animationController.value = 1;
     }
+    _refreshAnchorSemantics();
     widget.onOpenChanged?.call(true);
+  }
+
+  void _refreshAnchorSemantics() {
+    if (!mounted) {
+      return;
+    }
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
+      return;
+    }
+    setState(() {});
   }
 
   void close() {
@@ -177,6 +196,7 @@ class FluxerEmojiPickerPopoutState
     }
     _closing = true;
     _drag = null;
+    _refreshAnchorSemantics();
     final bool restoreFocus = _panelFocus.hasFocus;
     widget.onOpenChanged?.call(false);
     if (restoreFocus) {
@@ -468,11 +488,19 @@ class FluxerEmojiPickerPopoutState
     return OverlayPortal(
       controller: _overlayController,
       overlayLocation: OverlayChildLocation.rootOverlay,
-      overlayChildBuilder: (BuildContext overlayContext) =>
-          FluxerLayer(onClose: close, child: _buildOverlay(overlayContext)),
+      overlayChildBuilder: (BuildContext overlayContext) => FluxerLayer(
+        onClose: close,
+        semanticLabel: FluxerLocalizations.of(
+          overlayContext,
+        ).pickerA11yEmojiPicker,
+        child: _buildOverlay(overlayContext),
+      ),
       child: TapRegion(
         groupId: _tapRegionGroup,
-        child: CompositedTransformTarget(link: _layerLink, child: widget.child),
+        child: CompositedTransformTarget(
+          link: _layerLink,
+          child: Semantics(expanded: isOpen, child: widget.child),
+        ),
       ),
     );
   }

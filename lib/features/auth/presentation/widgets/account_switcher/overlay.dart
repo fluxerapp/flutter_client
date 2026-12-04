@@ -456,6 +456,7 @@ class _AccountSwitcherOverlayState
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
                 onTap: widget.onClose,
               ),
             ),
@@ -598,6 +599,20 @@ class _AccountSwitcherOverlayState
                               isManaging: _managing,
                               showInstance: showInstance,
                               slot: _slotFor(ordered, visible[i]),
+                              semanticsActions: _canReorder
+                                  ? <CustomSemanticsAction, VoidCallback>{
+                                      if (i > 0)
+                                        CustomSemanticsAction(
+                                          label: l10n.accountSwitcherMoveLeft,
+                                        ): () =>
+                                            _moveAccount(visible[i], -1),
+                                      if (i < visible.length - 1)
+                                        CustomSemanticsAction(
+                                          label: l10n.accountSwitcherMoveRight,
+                                        ): () =>
+                                            _moveAccount(visible[i], 1),
+                                    }
+                                  : null,
                               onTap: (Rect anchor) =>
                                   _activateAccount(visible[i], anchor),
                             ),

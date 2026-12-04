@@ -44,10 +44,13 @@ class _StageSpeakerInviteNagbarState
       textColor: Colors.white,
       dismissible: true,
       onDismiss: dismiss,
+      dismissLabel: l10n.stageA11yDismissInvite,
+      liveRegion: false,
       child: FluxerNagbarContent(
         isMobile: isMobile,
         message: l10n.stageInvitedNotice,
         onDismiss: dismiss,
+        dismissLabel: l10n.stageA11yDismissInvite,
         actions: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 8,

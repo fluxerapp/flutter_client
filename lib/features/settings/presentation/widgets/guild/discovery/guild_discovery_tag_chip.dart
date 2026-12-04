@@ -36,10 +36,12 @@ class GuildDiscoveryTagChip extends StatelessWidget {
               tooltip: removeLabel,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-              icon: Text(
-                '×',
-                style: context.textStyles.bodySmall.copyWith(
-                  color: context.colors.textSecondary,
+              icon: ExcludeSemantics(
+                child: Text(
+                  '×',
+                  style: context.textStyles.bodySmall.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
                 ),
               ),
             ),

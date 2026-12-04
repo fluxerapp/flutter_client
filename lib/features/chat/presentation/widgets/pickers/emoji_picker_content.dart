@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
@@ -1312,16 +1314,21 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
           )
         : null;
 
+    void toggle() => unawaited(
+      ref
+          .read(collapsedEmojiPickerCategoriesProvider.notifier)
+          .toggle(category),
+    );
+
     return Semantics(
       button: true,
+      header: true,
       expanded: !isCollapsed,
       label: label,
+      onTap: toggle,
+      excludeSemantics: true,
       child: FluxerGestureDetector(
-        onTap: () => unawaited(
-          ref
-              .read(collapsedEmojiPickerCategoriesProvider.notifier)
-              .toggle(category),
-        ),
+        onTap: toggle,
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1758,6 +1765,21 @@ class _PressableEmojiCellState extends State<_PressableEmojiCell> {
     widget.onLongPress?.call();
   }
 
+  void _openContextMenuAtCenter() {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    final Offset local = box.size.center(Offset.zero);
+    widget.onSecondaryTapUp?.call(
+      TapUpDetails(
+        kind: PointerDeviceKind.mouse,
+        localPosition: local,
+        globalPosition: box.localToGlobal(local),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Widget cell = FluxerGestureDetector(
@@ -1779,9 +1801,21 @@ class _PressableEmojiCellState extends State<_PressableEmojiCell> {
     if (widget.semanticLabel == null) {
       return cell;
     }
+    final VoidCallback? menu = widget.onSecondaryTapUp != null
+        ? _openContextMenuAtCenter
+        : widget.onLongPress;
     return Semantics(
       button: true,
       label: widget.semanticLabel,
+      onTap: widget.onTap,
+      onLongPress: menu,
+      customSemanticsActions: menu == null
+          ? null
+          : <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: FluxerLocalizations.of(context).a11yMoreOptions,
+              ): menu,
+            },
       excludeSemantics: true,
       child: cell,
     );

@@ -326,6 +326,12 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     onMiddleClickLink: _fluxerOnMiddleClickLink,
     onMaskedLinkHover: handleMaskedLinkHover,
     spoilersInitiallyRevealed: revealSpoilers,
+    spoilerHiddenSemanticsLabel: context == null
+        ? null
+        : Localizations.of<FluxerLocalizations>(
+            context,
+            FluxerLocalizations,
+          )?.chatA11ySpoilerHidden,
     spoilerSyncController: spoilerSyncController,
     spoilerSyncKeyNormalizer: normalizeSpoilerUrl,
     timestampFormatter: timestampFormatter,

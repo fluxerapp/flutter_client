@@ -124,12 +124,14 @@ class FluxerSettingsCompactSelectRow<T> extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: layout.s1,
                       children: <Widget>[
-                        Text(
-                          label,
-                          style: labelStyle,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
+                        ExcludeSemantics(
+                          child: Text(
+                            label,
+                            style: labelStyle,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (description case final String text)
                           Padding(
@@ -176,6 +178,7 @@ class FluxerSettingsCompactSelectRow<T> extends StatelessWidget {
       FluxerBottomSheetMenuItem(
         label: label,
         hint: description,
+        semanticValue: selected,
         enabled: enabled,
         onTap: () => unawaited(
           showFluxerSelectOptions<T>(

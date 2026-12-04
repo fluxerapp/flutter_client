@@ -96,15 +96,18 @@ class UserArea extends ConsumerWidget {
                                   imageUrl: user.avatarUrl,
                                   avatarColor: user.avatarColor,
                                   size: 36,
+                                  semanticLabel: user.displayName,
                                 ),
                                 SizedBox(width: layout.s2),
                                 Expanded(
-                                  child: Text(
-                                    user.displayName,
-                                    style: context.textStyles.label.copyWith(
-                                      height: 18 / 14,
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                      user.displayName,
+                                      style: context.textStyles.label.copyWith(
+                                        height: 18 / 14,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],

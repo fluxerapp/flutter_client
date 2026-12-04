@@ -155,6 +155,7 @@ class FluxerMarkdownConfig {
     this.onMaskedLinkHover,
     this.alertBuilder,
     this.spoilersInitiallyRevealed = false,
+    this.spoilerHiddenSemanticsLabel,
     this.spoilerSyncController,
     this.spoilerSyncKeyNormalizer,
     this.onCopyCode,
@@ -196,6 +197,7 @@ class FluxerMarkdownConfig {
   final FluxerMaskedLinkHoverHandler? onMaskedLinkHover;
   final FluxerAlertBuilder? alertBuilder;
   final bool spoilersInitiallyRevealed;
+  final String? spoilerHiddenSemanticsLabel;
   final FluxerSpoilerSyncController? spoilerSyncController;
   final FluxerSpoilerSyncKeyNormalizer? spoilerSyncKeyNormalizer;
   final FluxerCodeCopyHandler? onCopyCode;
@@ -222,6 +224,7 @@ class FluxerMarkdownConfig {
     tableBorderRadius,
     spoilerBackgroundColor,
     spoilersInitiallyRevealed,
+    spoilerHiddenSemanticsLabel,
     alwaysUnderlineLinks,
     dimStrikethroughText,
     ansiPalette,

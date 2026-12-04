@@ -10,25 +10,27 @@ class KeybindCheatsheetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: kKeybindCheatsheetRowMinHeight,
-      ),
-      child: Padding(
-        padding: kKeybindCheatsheetRowPadding,
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                row.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: keybindCheatsheetLabelStyle(context),
+    return MergeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: kKeybindCheatsheetRowMinHeight,
+        ),
+        child: Padding(
+          padding: kKeybindCheatsheetRowPadding,
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  row.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: keybindCheatsheetLabelStyle(context),
+                ),
               ),
-            ),
-            const SizedBox(width: kKeybindCheatsheetRowGap),
-            Flexible(child: KeybindCheatsheetChipGroups(groups: row.groups)),
-          ],
+              const SizedBox(width: kKeybindCheatsheetRowGap),
+              Flexible(child: KeybindCheatsheetChipGroups(groups: row.groups)),
+            ],
+          ),
         ),
       ),
     );

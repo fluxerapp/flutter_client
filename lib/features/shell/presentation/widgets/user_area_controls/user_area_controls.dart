@@ -65,6 +65,20 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
     required bool pushToTalk,
     required bool muted,
     required CustomKeybindEntry? pushToTalkEntry,
+  }) =>
+      _micStatusNote(
+        l10n,
+        audio,
+        pushToTalk: pushToTalk,
+        pushToTalkEntry: pushToTalkEntry,
+      ) ??
+      (muted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone);
+
+  String? _micStatusNote(
+    FluxerLocalizations l10n,
+    VoiceSelfAudioState audio, {
+    required bool pushToTalk,
+    required CustomKeybindEntry? pushToTalkEntry,
   }) {
     if (audio.guildDeaf) {
       return l10n.voiceDeafenedByModerators;
@@ -83,7 +97,7 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
           ? l10n.userAreaPushToTalkOnNoKey
           : l10n.userAreaPushToTalkOn(hint);
     }
-    return muted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone;
+    return null;
   }
 
   @override
@@ -124,6 +138,13 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
                   : PhosphorIconsFill.microphone,
             ),
             isActive: micMuted,
+            toggleSemanticLabel: l10n.userAreaMuteMicrophone,
+            semanticHint: _micStatusNote(
+              l10n,
+              audio,
+              pushToTalk: pushToTalk,
+              pushToTalkEntry: pushToTalkEntry,
+            ),
             locked: micLocked,
             forceHover: _openMenu == UserAreaMenu.microphone,
             tooltip: _micTooltip(
@@ -160,6 +181,10 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
                   : PhosphorIconsFill.speakerHigh,
             ),
             isActive: speakerOff,
+            toggleSemanticLabel: l10n.voiceControlDeafen,
+            semanticHint: audio.guildDeaf
+                ? l10n.voiceDeafenedByModerators
+                : null,
             locked: audio.guildDeaf,
             forceHover: _openMenu == UserAreaMenu.speaker,
             tooltip: speakerTooltip,

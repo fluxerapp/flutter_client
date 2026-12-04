@@ -1759,8 +1759,10 @@ class _ScopeButtonState extends State<_ScopeButton> {
     return Semantics(
       button: true,
       label: widget.scopeLabel,
+      expanded: _menuOpen,
       child: Tooltip(
         message: widget.scopeLabel,
+        excludeFromSemantics: true,
         child: _SearchFieldInkWell(
           focusColor: widget.colors.clearHoverBackground,
           onTap: () => unawaited(_openMenu()),

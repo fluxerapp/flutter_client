@@ -43,7 +43,6 @@ class _VoiceStageInviteCardState extends ConsumerState<VoiceStageInviteCard>
             ),
             child: Semantics(
               container: true,
-              liveRegion: true,
               child: Container(
                 padding: EdgeInsets.all(context.layout.s4),
                 decoration: BoxDecoration(
@@ -90,7 +89,7 @@ class _VoiceStageInviteCardState extends ConsumerState<VoiceStageInviteCard>
                           onTap: () => ref
                               .read(stageInviteDismissalProvider.notifier)
                               .dismiss(invite.channelId),
-                          semanticLabel: l10n.uiClose,
+                          semanticLabel: l10n.stageA11yDismissInvite,
                           excludeChildSemantics: true,
                           minSize: Size.square(context.layout.touchTargetMin),
                           focusRingRadius: BorderRadius.circular(

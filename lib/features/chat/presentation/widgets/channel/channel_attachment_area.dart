@@ -190,6 +190,7 @@ class _AttachmentChip extends ConsumerWidget {
                       children: [
                         _RoundIconButton(
                           tooltip: l10n.chatAttachmentSpoilerLabel,
+                          toggled: isSpoiler,
                           icon: isSpoiler
                               ? PhosphorIconsFill.eyeSlash
                               : PhosphorIconsFill.eye,
@@ -210,6 +211,7 @@ class _AttachmentChip extends ConsumerWidget {
                         ),
                         _RoundIconButton(
                           tooltip: l10n.chatAttachmentRemove,
+                          semanticValue: attachment.filename,
                           icon: PhosphorIconsFill.trash,
                           onPressed: () => unawaited(
                             removePendingAttachment(
@@ -271,12 +273,16 @@ class _RoundIconButton extends StatelessWidget {
     required this.onPressed,
     required this.tooltip,
     this.danger = false,
+    this.toggled,
+    this.semanticValue,
   });
 
   final IconData icon;
   final VoidCallback onPressed;
   final String tooltip;
   final bool danger;
+  final bool? toggled;
+  final String? semanticValue;
 
   @override
   Widget build(BuildContext context) {
@@ -286,8 +292,11 @@ class _RoundIconButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: tooltip,
+        value: semanticValue,
+        toggled: toggled,
         child: Tooltip(
           message: tooltip,
+          excludeFromSemantics: true,
           child: Material(
             color: colors.backgroundPrimary.withValues(alpha: 0.75),
             shape: const CircleBorder(),

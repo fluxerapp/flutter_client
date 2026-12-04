@@ -45,8 +45,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('Connection failed'), findsOneWidget);
-    expect(find.byTooltip('Try again'), findsOneWidget);
-    expect(find.byTooltip('Dismiss'), findsOneWidget);
+    expect(find.bySemanticsLabel('Try again'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dismiss'), findsOneWidget);
   });
 
   testWidgets('shows connected voice status with channel link', (
@@ -82,7 +82,7 @@ void main() {
 
     expect(find.text('In voice chat'), findsOneWidget);
     expect(find.textContaining('general'), findsOneWidget);
-    expect(find.byTooltip('Disconnect'), findsOneWidget);
+    expect(find.bySemanticsLabel('Disconnect'), findsOneWidget);
   });
 }
 

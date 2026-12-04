@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -226,6 +227,14 @@ class _SystemMessageDesktopFrameState
     unawaited(_showMenu(anchor.topLeft, anchorRect: anchor));
   }
 
+  void _openMenuAtCentre() {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    unawaited(_showMenu(box.localToGlobal(box.size.center(Offset.zero))));
+  }
+
   @override
   Widget build(BuildContext context) {
     final Color hoverTint = context.colors.backgroundModifierHover;
@@ -256,7 +265,15 @@ class _SystemMessageDesktopFrameState
                         : const SizedBox.shrink(),
                   ),
                 ),
-                widget.child,
+                Semantics(
+                  container: true,
+                  customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+                    CustomSemanticsAction(
+                      label: FluxerLocalizations.of(context).a11yMoreOptions,
+                    ): _openMenuAtCentre,
+                  },
+                  child: widget.child,
+                ),
               ],
             ),
           ),
@@ -336,6 +353,7 @@ class _SystemMessageDesktopFrameState
     builder: (BuildContext buttonContext) => MessageActionBarButton(
       label: FluxerLocalizations.of(context).chatMessageMore,
       active: _menuOpen.value,
+      expanded: _menuOpen.value,
       onTap: () => _openMoreMenu(buttonContext),
       child: const PhosphorIcon(PhosphorIconsBold.dotsThree),
     ),
@@ -405,6 +423,7 @@ class _SystemMessageDesktopFrameState
           child: MessageActionBarButton(
             label: l10n.chatMessageAddReaction,
             active: _pickerOpen.value,
+            expanded: _pickerOpen.value,
             onTap: () => _pickerKey.currentState?.toggle(),
             child: const PhosphorIcon(PhosphorIconsFill.smiley),
           ),

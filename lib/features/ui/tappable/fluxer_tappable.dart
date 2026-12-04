@@ -1,6 +1,10 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_semantic_label_scope.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -26,6 +30,10 @@ class FluxerTappable extends StatefulWidget {
     this.button,
     this.minSize,
     this.semanticLabel,
+    this.semanticHint,
+    this.semanticValue,
+    this.customSemanticsActions,
+    this.contextMenuSemanticLabel,
     this.excludeChildSemantics = false,
     this.hitTestBehavior = HitTestBehavior.opaque,
     this.showFocusRing = true,
@@ -53,6 +61,10 @@ class FluxerTappable extends StatefulWidget {
   final bool? button;
   final Size? minSize;
   final String? semanticLabel;
+  final String? semanticHint;
+  final String? semanticValue;
+  final Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions;
+  final String? contextMenuSemanticLabel;
   final bool excludeChildSemantics;
   final HitTestBehavior hitTestBehavior;
   final bool showFocusRing;
@@ -93,6 +105,63 @@ class _FluxerTappableState extends State<FluxerTappable> {
     setState(() => _isPressed = false);
   }
 
+  void _openContextMenuAtCenter() {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    final Offset local = box.size.center(Offset.zero);
+    widget.onSecondaryTapUp?.call(
+      TapUpDetails(
+        kind: PointerDeviceKind.mouse,
+        localPosition: local,
+        globalPosition: box.localToGlobal(local),
+      ),
+    );
+  }
+
+  Map<CustomSemanticsAction, VoidCallback>? _semanticsActions(
+    BuildContext context,
+  ) {
+    final Map<CustomSemanticsAction, VoidCallback>? custom =
+        widget.customSemanticsActions;
+    if (!widget.enabled) {
+      return null;
+    }
+    if (widget.onSecondaryTapUp == null) {
+      return custom;
+    }
+    final String label =
+        widget.contextMenuSemanticLabel ??
+        FluxerLocalizations.of(context).a11yMoreOptions;
+    return <CustomSemanticsAction, VoidCallback>{
+      ...?custom,
+      CustomSemanticsAction(label: label): _openContextMenuAtCenter,
+    };
+  }
+
+  bool _debugLabelReported = false;
+
+  bool _debugCheckLabel(BuildContext context, {required bool isInteractive}) {
+    if (!_debugLabelReported &&
+        isInteractive &&
+        widget.excludeChildSemantics &&
+        widget.semanticLabel == null &&
+        !FluxerSemanticLabelScope.hasLabel(context)) {
+      _debugLabelReported = true;
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: FlutterError(
+            'FluxerTappable excludes its children but has no semanticLabel, '
+            'so screen readers announce it without a name.',
+          ),
+          library: 'fluxer_ui',
+        ),
+      );
+    }
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final motion = context.motion;
@@ -109,12 +178,24 @@ class _FluxerTappableState extends State<FluxerTappable> {
           );
 
     final isInteractive = widget.onTap != null || widget.onLongPress != null;
+    assert(
+      _debugCheckLabel(context, isInteractive: isInteractive),
+      'FluxerTappable label check',
+    );
+    final VoidCallback? contextMenu = !widget.enabled
+        ? null
+        : widget.onSecondaryTapUp != null
+        ? _openContextMenuAtCenter
+        : widget.onLongPress;
     final semanticsChild = widget.excludeChildSemantics
         ? ExcludeSemantics(child: constrainedContent)
         : constrainedContent;
 
     return Semantics(
       label: widget.semanticLabel,
+      hint: widget.semanticHint,
+      value: widget.semanticValue,
+      customSemanticsActions: _semanticsActions(context),
       button:
           widget.button ?? ((isInteractive || !widget.enabled) && !widget.link),
       link: widget.link,
@@ -128,7 +209,9 @@ class _FluxerTappableState extends State<FluxerTappable> {
       header: widget.header,
       container: widget.container || !widget.enabled,
       onTap: widget.enabled ? widget.onTap : null,
-      onLongPress: widget.enabled ? widget.onLongPress : null,
+      onLongPress: widget.enabled && widget.onSecondaryTapUp == null
+          ? widget.onLongPress
+          : null,
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click
@@ -146,6 +229,7 @@ class _FluxerTappableState extends State<FluxerTappable> {
         },
         child: FluxerActivatable(
           onActivate: widget.onKeyboardActivate ?? widget.onTap,
+          onContextMenu: contextMenu,
           enabled: widget.enabled,
           focusable: isInteractive,
           showFocusRing: widget.showFocusRing,

@@ -3,16 +3,22 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class FluxerSelectedCheck extends StatelessWidget {
-  const FluxerSelectedCheck({this.size = 22, this.borderColor, super.key});
+  const FluxerSelectedCheck({
+    this.size = 22,
+    this.borderColor,
+    this.semanticLabel,
+    super.key,
+  });
 
   final double size;
   final Color? borderColor;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final Color? ring = borderColor;
-    return Container(
+    final Widget check = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -26,6 +32,15 @@ class FluxerSelectedCheck extends StatelessWidget {
         size: size * 0.58,
         color: colors.brandPrimaryFill,
       ),
+    );
+    final String? label = semanticLabel;
+    if (label == null) {
+      return ExcludeSemantics(child: check);
+    }
+    return Semantics(
+      label: label,
+      image: true,
+      child: ExcludeSemantics(child: check),
     );
   }
 }

@@ -24,28 +24,33 @@ Future<Uri?> showSignInWebViewDialog(
     useRootNavigator: true,
     builder: (dialogContext, _) => SizedBox(
       height: (MediaQuery.sizeOf(dialogContext).height - 200).clamp(240, 640),
-      child: InAppWebView(
-        initialUrlRequest: URLRequest(url: WebUri(url)),
-        gestureRecognizers: _gestureRecognizers,
-        initialSettings: InAppWebViewSettings(
-          incognito: true,
-          useShouldOverrideUrlLoading: true,
-        ),
-        shouldOverrideUrlLoading: (controller, action) {
-          final WebUri? uri = action.request.url;
-          if (uri == null || !uri.isScheme(callbackScheme)) {
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: FluxerLocalizations.of(dialogContext).navA11ySignInPage,
+        child: InAppWebView(
+          initialUrlRequest: URLRequest(url: WebUri(url)),
+          gestureRecognizers: _gestureRecognizers,
+          initialSettings: InAppWebViewSettings(
+            incognito: true,
+            useShouldOverrideUrlLoading: true,
+          ),
+          shouldOverrideUrlLoading: (controller, action) {
+            final WebUri? uri = action.request.url;
+            if (uri == null || !uri.isScheme(callbackScheme)) {
+              return Future<NavigationActionPolicy>.value(
+                NavigationActionPolicy.ALLOW,
+              );
+            }
+            if (!completed) {
+              completed = true;
+              Navigator.of(dialogContext).pop(uri.uriValue);
+            }
             return Future<NavigationActionPolicy>.value(
-              NavigationActionPolicy.ALLOW,
+              NavigationActionPolicy.CANCEL,
             );
-          }
-          if (!completed) {
-            completed = true;
-            Navigator.of(dialogContext).pop(uri.uriValue);
-          }
-          return Future<NavigationActionPolicy>.value(
-            NavigationActionPolicy.CANCEL,
-          );
-        },
+          },
+        ),
       ),
     ),
   );

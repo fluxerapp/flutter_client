@@ -1,8 +1,10 @@
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -39,6 +41,8 @@ class UserPanelControlButton extends StatefulWidget {
     this.onLongPress,
     this.locked = false,
     this.forceHover = false,
+    this.toggleSemanticLabel,
+    this.semanticHint,
     super.key,
   });
 
@@ -46,6 +50,8 @@ class UserPanelControlButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final bool isActive;
   final bool isSelected;
+  final String? toggleSemanticLabel;
+  final String? semanticHint;
   final String? tooltip;
   final KeybindAction? tooltipKeybindAction;
   final GestureTapUpCallback? onContextMenu;
@@ -98,11 +104,17 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
 
   Widget _buildDesktop(BuildContext context) {
     final bool enabled = widget.onPressed != null;
+    final String? toggleLabel = widget.toggleSemanticLabel;
+    final String? tooltip = widget.tooltip;
     final Widget button = FluxerTappable(
       onTap: widget.onPressed,
       onSecondaryTapUp: widget.onContextMenu,
       onLongPress: widget.onLongPress,
       selected: widget.isSelected,
+      toggled: toggleLabel == null ? null : widget.isActive,
+      semanticLabel: toggleLabel ?? tooltip,
+      semanticHint: widget.semanticHint,
+      excludeChildSemantics: toggleLabel != null || tooltip != null,
       builder: (BuildContext context, Set<WidgetState> states) {
         final bool hovered =
             (enabled && states.contains(WidgetState.hovered)) ||
@@ -140,6 +152,7 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
     return FluxerTooltip(
       message: widget.tooltip,
       keybindAction: widget.tooltipKeybindAction,
+      excludeFromSemantics: true,
       child: button,
     );
   }
@@ -153,10 +166,16 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
     final bool enabled = widget.onPressed != null;
     final bool hovered = enabled && _hovered;
 
+    final String? toggleLabel = widget.toggleSemanticLabel;
+    final String? tooltip = widget.tooltip;
     final Widget button = Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       selected: widget.isSelected,
+      toggled: toggleLabel == null ? null : widget.isActive,
+      label: toggleLabel ?? tooltip,
+      hint: widget.semanticHint,
       child: Opacity(
         opacity: widget.locked ? 0.5 : 1,
         child: MouseRegion(
@@ -192,7 +211,11 @@ class _UserPanelControlButtonState extends State<UserPanelControlButton> {
     if (widget.tooltip == null || widget.tooltip!.isEmpty) {
       return button;
     }
-    return Tooltip(message: widget.tooltip, child: button);
+    return Tooltip(
+      message: widget.tooltip,
+      excludeFromSemantics: true,
+      child: button,
+    );
   }
 }
 
@@ -203,6 +226,7 @@ class UserPanelMediaButton extends StatefulWidget {
     this.isActive = false,
     this.enabled = true,
     this.tooltip,
+    this.semanticLabel,
     this.onContextMenu,
     this.onLongPress,
     super.key,
@@ -213,6 +237,7 @@ class UserPanelMediaButton extends StatefulWidget {
   final bool isActive;
   final bool enabled;
   final String? tooltip;
+  final String? semanticLabel;
   final void Function(TapDownDetails details)? onContextMenu;
   final VoidCallback? onLongPress;
 
@@ -268,7 +293,7 @@ class _UserPanelMediaButtonState extends State<UserPanelMediaButton> {
       button: true,
       enabled: canInteract,
       toggled: widget.isActive,
-      label: widget.tooltip,
+      label: widget.semanticLabel ?? widget.tooltip,
       child: MouseRegion(
         onEnter: canInteract ? (_) => setState(() => _hovered = true) : null,
         onExit: canInteract ? (_) => setState(() => _hovered = false) : null,
@@ -341,11 +366,22 @@ class _UserPanelMediaButtonState extends State<UserPanelMediaButton> {
       border = colors.backgroundModifierSelected;
     }
 
+    final void Function(TapDownDetails details)? onContextMenu =
+        widget.onContextMenu;
     final Widget button = Semantics(
+      container: true,
       button: true,
       enabled: canInteract,
       toggled: widget.isActive,
-      label: widget.tooltip,
+      label: widget.semanticLabel ?? widget.tooltip,
+      customSemanticsActions: onContextMenu == null
+          ? null
+          : <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: FluxerLocalizations.of(context).a11yMoreOptions,
+              ): () =>
+                  onContextMenu(_centerTapDown(context)),
+            },
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click
@@ -392,6 +428,22 @@ class _UserPanelMediaButtonState extends State<UserPanelMediaButton> {
     if (widget.tooltip == null || widget.tooltip!.isEmpty) {
       return button;
     }
-    return FluxerTooltip(message: widget.tooltip, child: button);
+    return FluxerTooltip(
+      message: widget.tooltip,
+      excludeFromSemantics: true,
+      child: button,
+    );
+  }
+
+  TapDownDetails _centerTapDown(BuildContext context) {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return TapDownDetails();
+    }
+    final Offset local = box.size.center(Offset.zero);
+    return TapDownDetails(
+      localPosition: local,
+      globalPosition: box.localToGlobal(local),
+    );
   }
 }

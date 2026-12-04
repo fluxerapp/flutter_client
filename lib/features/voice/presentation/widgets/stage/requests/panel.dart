@@ -18,6 +18,7 @@ class VoiceStageRequestsPanel extends ConsumerWidget {
       children: <Widget>[
         VoiceStagePanelHeader(
           title: FluxerLocalizations.of(context).stageRequestsToSpeak,
+          autofocus: true,
           onClose: () =>
               ref.read(stagePanelsProvider.notifier).close(channel.id),
         ),

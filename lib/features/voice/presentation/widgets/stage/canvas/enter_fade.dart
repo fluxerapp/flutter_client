@@ -19,7 +19,7 @@ class VoiceStageEnterFade extends StatelessWidget {
       curve: Curves.easeOut,
       child: child,
       builder: (BuildContext context, double opacity, Widget? child) =>
-          Opacity(opacity: opacity, child: child),
+          Opacity(opacity: opacity, alwaysIncludeSemantics: true, child: child),
     );
   }
 }

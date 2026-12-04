@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/locale_upper_case.dart';
 
@@ -625,6 +626,7 @@ class _GuildScrollIndicatorPill extends StatelessWidget {
                 child: GuildScrollIndicator(
                   severity: state.severity,
                   label: label,
+                  edge: edge,
                   onTap: () => onTap(state.targetId),
                 ),
               ),
@@ -645,12 +647,14 @@ class GuildScrollIndicator extends StatelessWidget {
     required this.severity,
     required this.onTap,
     required this.label,
+    this.edge,
     super.key,
   });
 
   final GuildScrollIndicatorSeverity severity;
   final VoidCallback onTap;
   final String label;
+  final GuildScrollIndicatorEdge? edge;
 
   @override
   Widget build(BuildContext context) {
@@ -658,40 +662,57 @@ class GuildScrollIndicator extends StatelessWidget {
       GuildScrollIndicatorSeverity.mention => context.colors.statusDanger,
       GuildScrollIndicatorSeverity.unread => _kUnreadPillColor,
     };
-    return FluxerGestureDetector(
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      value: severity == GuildScrollIndicatorSeverity.mention
+          ? l10n.navA11yUnreadMentions
+          : null,
+      hint: switch (edge) {
+        GuildScrollIndicatorEdge.top => l10n.navA11yJumpToUnreadAbove,
+        GuildScrollIndicatorEdge.bottom => l10n.navA11yJumpToUnreadBelow,
+        null => null,
+      },
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: _kPillHitSlop),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.75),
-                blurRadius: 20,
-                spreadRadius: -12,
-                offset: Offset(0, 10),
+      excludeSemantics: true,
+      child: FluxerGestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: _kPillHitSlop),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color.fromRGBO(0, 0, 0, 0.75),
+                  blurRadius: 20,
+                  spreadRadius: -12,
+                  offset: Offset(0, 10),
+                ),
+                BoxShadow(
+                  color: Color.fromRGBO(0, 0, 0, 0.45),
+                  blurRadius: 6,
+                  spreadRadius: -2,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Text(
+              localeUpperCase(context, label),
+              maxLines: 1,
+              style: context.textStyles.smallText.copyWith(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                height: 16 / 11,
+                letterSpacing: 0.275,
               ),
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.45),
-                blurRadius: 6,
-                spreadRadius: -2,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Text(
-            localeUpperCase(context, label),
-            maxLines: 1,
-            style: context.textStyles.smallText.copyWith(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              height: 16 / 11,
-              letterSpacing: 0.275,
             ),
           ),
         ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
@@ -873,72 +874,85 @@ class _FavoriteMediaTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return FluxerGestureDetector(
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String altText = meme.altText?.trim() ?? '';
+    return Semantics(
+      button: true,
+      label: l10n.pickerA11ySavedMediaItem(meme.name, meme.mediaType.name),
+      hint: altText.isEmpty ? null : altText,
       onTap: onTap,
       onLongPress: onLongPress,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: colors.backgroundTertiary),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final height = _tileHeight(width, meme);
-              return SizedBox(
-                height: height,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _FavoriteMediaPreview(
-                      meme: meme,
-                      isVisible: isVisible,
-                      allowVideoPlayback: allowVideoPlayback,
-                      allowAnimatedImagePlayback: allowAnimatedImagePlayback,
-                    ),
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.28),
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.32),
-                            ],
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(label: l10n.a11yMoreOptions): onLongPress,
+      },
+      excludeSemantics: true,
+      child: FluxerGestureDetector(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: colors.backgroundTertiary),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final height = _tileHeight(width, meme);
+                return SizedBox(
+                  height: height,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _FavoriteMediaPreview(
+                        meme: meme,
+                        isVisible: isVisible,
+                        allowVideoPlayback: allowVideoPlayback,
+                        allowAnimatedImagePlayback: allowAnimatedImagePlayback,
+                      ),
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0.28),
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.32),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    if (meme.mediaType == FavoriteMemeMediaType.gif)
-                      PositionedDirectional(
-                        start: 8,
-                        top: 8,
-                        child: _MediaBadge(
-                          label: FluxerLocalizations.of(
-                            context,
-                          ).savedMediaGifBadge,
+                      if (meme.mediaType == FavoriteMemeMediaType.gif)
+                        PositionedDirectional(
+                          start: 8,
+                          top: 8,
+                          child: _MediaBadge(
+                            label: FluxerLocalizations.of(
+                              context,
+                            ).savedMediaGifBadge,
+                          ),
+                        ),
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 8,
+                        child: Text(
+                          meme.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.smallText.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            shadows: const [Shadow(blurRadius: 4)],
+                          ),
                         ),
                       ),
-                    Positioned(
-                      left: 8,
-                      right: 8,
-                      bottom: 8,
-                      child: Text(
-                        meme.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.textStyles.smallText.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          shadows: const [Shadow(blurRadius: 4)],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

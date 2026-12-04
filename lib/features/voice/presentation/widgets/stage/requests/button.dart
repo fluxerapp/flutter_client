@@ -44,8 +44,12 @@ class VoiceStageRequestsButton extends ConsumerWidget {
         VoiceStageHeaderButton(
           icon: PhosphorIconsFill.handPalm,
           label: label,
+          semanticLabel: raised > 0
+              ? l10n.stageA11yHeadingCount(l10n.stageRequestsToSpeak, raised)
+              : l10n.stageRequestsToSpeak,
           mobile: mobile,
           selected: open,
+          expanded: mobile ? null : open,
           onPressed: () {
             if (mobile) {
               unawaited(showVoiceStageRequestsSheet(context, channel: channel));

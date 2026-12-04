@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/semantics_enabled_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
@@ -68,11 +71,13 @@ import 'package:fluxer_app/features/chat/utils/embeds/embed_render_utils.dart';
 import 'package:fluxer_app/features/chat/utils/messages/double_tap_reaction.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_accessibility_summary.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
+import 'package:fluxer_app/features/chat/utils/messages/message_content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_timestamp_format.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
+import 'package:fluxer_app/features/guilds/providers/role_providers.dart';
 import 'package:fluxer_app/features/input/providers/focused_message_provider.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
@@ -91,6 +96,7 @@ import 'package:fluxer_app/features/threads/presentation/thread_messages.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
@@ -303,11 +309,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   bool _animateJumpHighlight = false;
 
   Message? _semanticLabelMessage;
-  String? _semanticLabelAuthor;
+  MessageSemanticsInput? _semanticLabelInput;
   FluxerLocalizations? _semanticLabelL10n;
   bool _semanticLabelSending = false;
   bool _semanticLabelFailed = false;
+  bool _semanticLabelRevealSpoilers = false;
+  bool _spokenSpoilersRevealed = false;
   String? _semanticLabel;
+  Message? _semanticActionsMessage;
+  Object? _semanticActionsKey;
+  Map<CustomSemanticsAction, VoidCallback>? _semanticActions;
 
   FluxerSpoilerSyncController get _spoilerSyncController =>
       ref.watch(channelSpoilerSyncProvider(widget.message.channelId));
@@ -437,6 +448,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isJumpHighlighted != widget.isJumpHighlighted) {
       _animateJumpHighlight = true;
+    }
+    if (oldWidget.message.displayedContent != widget.message.displayedContent) {
+      _spokenSpoilersRevealed = false;
     }
   }
 
@@ -1207,13 +1221,26 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       message: msg,
       guildId: guildId,
       currentUserId: widget.currentUserId,
-      label: (String author) => _messageSemanticLabel(
+      label: (MessageSemanticsInput input) => _messageSemanticLabel(
         context,
         msg,
-        author: author,
+        input: input,
         isSending: isSending,
         isFailed: isFailed,
+        revealSpoilers: revealSpoilers || _spokenSpoilersRevealed,
       ),
+      actions: (MessageSemanticsInput input) => _messageSemanticActions(
+        context,
+        msg,
+        input: input,
+        desktop: desktop,
+        canEditOwnMessage: canEditOwnMessage,
+        revealSpoilers: revealSpoilers,
+        guildId: guildId,
+      ),
+      onActivate: widget.inboxPreviewMode
+          ? null
+          : () => _openActionsFromSemantics(context, desktop: desktop),
       child: body,
     );
     final bool hasChannelDetailsSession = ref.watch(
@@ -1298,23 +1325,35 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   String _messageSemanticLabel(
     BuildContext context,
     Message msg, {
-    required String author,
+    required MessageSemanticsInput input,
     required bool isSending,
     required bool isFailed,
+    required bool revealSpoilers,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String? cached = _semanticLabel;
     if (cached != null &&
         identical(msg, _semanticLabelMessage) &&
-        author == _semanticLabelAuthor &&
+        input == _semanticLabelInput &&
         identical(l10n, _semanticLabelL10n) &&
         isSending == _semanticLabelSending &&
-        isFailed == _semanticLabelFailed) {
+        isFailed == _semanticLabelFailed &&
+        revealSpoilers == _semanticLabelRevealSpoilers) {
       return cached;
     }
-    final String summary = messageAccessibilitySummary(msg, l10n);
     final StringBuffer label = StringBuffer(
-      l10n.messageAccessibilityLabel(author, summary),
+      messageAccessibilityDescription(
+        msg,
+        l10n,
+        author: input.author,
+        timestamp: input.timestamp,
+        userName: (String id) => input.userNames[id],
+        roleName: (String id) => input.roleNames[id],
+        channelName: (String id) => input.channelNames[id],
+        revealSpoilers: revealSpoilers,
+        isSilent: (msg.flags & messageFlagSuppressNotifications) != 0,
+        currentUserId: widget.currentUserId,
+      ),
     );
     if (isSending) {
       label.write(l10n.messageAccessibilitySendingSuffix);
@@ -1322,11 +1361,107 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       label.write(l10n.messageAccessibilityFailedSuffix);
     }
     _semanticLabelMessage = msg;
-    _semanticLabelAuthor = author;
+    _semanticLabelInput = input;
     _semanticLabelL10n = l10n;
     _semanticLabelSending = isSending;
     _semanticLabelFailed = isFailed;
+    _semanticLabelRevealSpoilers = revealSpoilers;
     return _semanticLabel = label.toString();
+  }
+
+  void _openActionsFromSemantics(
+    BuildContext context, {
+    required bool desktop,
+  }) {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    final Offset center = box.localToGlobal(box.size.center(Offset.zero));
+    if (desktop) {
+      unawaited(_showContextMenu(context, center));
+    } else {
+      unawaited(_showActions(context, center));
+    }
+  }
+
+  Map<CustomSemanticsAction, VoidCallback> _messageSemanticActions(
+    BuildContext context,
+    Message msg, {
+    required MessageSemanticsInput input,
+    required bool desktop,
+    required bool canEditOwnMessage,
+    required bool revealSpoilers,
+    required String? guildId,
+  }) {
+    final Map<CustomSemanticsAction, VoidCallback>? cached = _semanticActions;
+    final Object cacheKey = Object.hash(
+      input,
+      desktop,
+      canEditOwnMessage,
+      revealSpoilers,
+      _spokenSpoilersRevealed,
+      widget.canSendMessages,
+      widget.canAddReactions,
+    );
+    if (cached != null &&
+        identical(msg, _semanticActionsMessage) &&
+        cacheKey == _semanticActionsKey) {
+      return cached;
+    }
+    final String author = input.author;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool interactive =
+        !widget.inboxPreviewMode && msg.supportsInteractiveActions;
+    final bool isMobile = !desktop;
+    void dispatch(MessageAction action) => _dispatchMenuAction(
+      action,
+      modifiers: FluxerKeyModifiers.none,
+      isMobile: isMobile,
+    );
+    final List<String> links = messageAccessibilityLinks(msg.content);
+    _semanticActionsMessage = msg;
+    _semanticActionsKey = cacheKey;
+    return _semanticActions = <CustomSemanticsAction, VoidCallback>{
+      if (interactive && widget.canSendMessages && widget.onReply != null)
+        CustomSemanticsAction(label: l10n.chatMessageReply): () =>
+            dispatch(MessageAction.reply),
+      if (interactive && widget.canAddReactions && widget.onReaction != null)
+        CustomSemanticsAction(label: l10n.chatMessageAddReaction): () =>
+            dispatch(MessageAction.addReaction),
+      if (interactive && canEditOwnMessage)
+        CustomSemanticsAction(label: l10n.chatMessageEdit): () =>
+            dispatch(MessageAction.edit),
+      if (!widget.inboxPreviewMode && msg.content.trim().isNotEmpty)
+        CustomSemanticsAction(label: l10n.chatMessageCopyText): () =>
+            dispatch(MessageAction.copyText),
+      if (msg.hasFailed && widget.onRetry != null)
+        CustomSemanticsAction(label: l10n.retry): widget.onRetry!,
+      if (_canOpenAuthorProfile(msg))
+        CustomSemanticsAction(label: l10n.messageA11yViewProfile(author)): () =>
+            _openAuthorProfile(context, msg),
+      for (final MapEntry<String, String> mention in input.userNames.entries)
+        if (mention.key != msg.authorId && mention.value.isNotEmpty)
+          CustomSemanticsAction(
+            label: l10n.messageA11yViewProfile(mention.value),
+          ): () => unawaited(
+            FluxerUserProfileSheet.show(
+              context,
+              userId: mention.key,
+              guildId: guildId,
+            ),
+          ),
+      if (!revealSpoilers &&
+          !_spokenSpoilersRevealed &&
+          MessageContentPatterns.spoiler.hasMatch(msg.displayedContent))
+        CustomSemanticsAction(label: l10n.messageA11yReadSpoilers): () =>
+            setState(() => _spokenSpoilersRevealed = true),
+      for (final String url in links)
+        CustomSemanticsAction(
+          label: l10n.messageA11yOpenLink(messageAccessibilityLinkTarget(url)),
+        ): () =>
+            unawaited(handleExternalLinkTap(context, url)),
+    };
   }
 
   bool _hasUploadingPlaceholderAttachments(Message msg) {
@@ -1745,6 +1880,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         (Set<String> ids) => ids.contains(msg.id),
       ),
     );
+    markdown = ExcludeSemantics(child: markdown);
     final MessageTranslation? translation = msg.translation;
     if (!msg.hasValidTranslation && !isTranslating) {
       return markdown;
@@ -1831,9 +1967,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     required String formattedTime,
     required TextStyle style,
   }) {
-    final Widget timestamp = MessageTimestampTooltip(
-      timestamp: widget.message.timestamp,
-      child: Text(formattedTime, style: style, softWrap: false, maxLines: 1),
+    final Widget timestamp = ExcludeSemantics(
+      child: MessageTimestampTooltip(
+        timestamp: widget.message.timestamp,
+        child: Text(formattedTime, style: style, softWrap: false, maxLines: 1),
+      ),
     );
     if (!isGrouped) {
       return timestamp;
@@ -1858,13 +1996,37 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       color: roleColor ?? context.colors.textPrimary,
       fontWeight: FontWeight.w500,
     );
-    return Wrap(
-      spacing: kCompactAuthorGap,
-      runSpacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        ..._authorTags(context, msg),
-        if (showAvatar)
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: kCompactAuthorGap,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ..._authorTags(context, msg),
+          if (showAvatar)
+            MessageAuthorTapTarget(
+              target: _authorMenuTarget(msg),
+              onPointerDown: (int pointer) =>
+                  _doubleTapExemption.pointer = pointer,
+              onMenuOpenChanged: _setAuthorMenuOpen,
+              onOpenProfile: _canOpenAuthorProfile(msg)
+                  ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
+                  : null,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: kCompactTimestampGap,
+                ),
+                child: FluxerAvatar.user(
+                  key: ValueKey<String>('compact-msg-avatar-${msg.authorId}'),
+                  fallbackText: authorDisplay.displayName,
+                  userId: msg.authorId,
+                  imageUrl: authorDisplay.avatarUrl,
+                  avatarColor: authorDisplay.avatarColor,
+                  showStatus: false,
+                  size: kCompactAvatarSize,
+                ),
+              ),
+            ),
           MessageAuthorTapTarget(
             target: _authorMenuTarget(msg),
             onPointerDown: (int pointer) =>
@@ -1873,38 +2035,17 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             onOpenProfile: _canOpenAuthorProfile(msg)
                 ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
                 : null,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: kCompactTimestampGap,
-              ),
-              child: FluxerAvatar.user(
-                key: ValueKey<String>('compact-msg-avatar-${msg.authorId}'),
-                fallbackText: authorDisplay.displayName,
-                userId: msg.authorId,
-                imageUrl: authorDisplay.avatarUrl,
-                avatarColor: authorDisplay.avatarColor,
-                showStatus: false,
-                size: kCompactAvatarSize,
-              ),
+            child: MessageAuthorName(
+              name: authorDisplay.displayName,
+              underlineOnHover: _canOpenAuthorProfile(msg),
+              style: nameStyle,
             ),
           ),
-        MessageAuthorTapTarget(
-          target: _authorMenuTarget(msg),
-          onPointerDown: (int pointer) => _doubleTapExemption.pointer = pointer,
-          onMenuOpenChanged: _setAuthorMenuOpen,
-          onOpenProfile: _canOpenAuthorProfile(msg)
-              ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
-              : null,
-          child: MessageAuthorName(
-            name: authorDisplay.displayName,
-            underlineOnHover: _canOpenAuthorProfile(msg),
-            style: nameStyle,
-          ),
-        ),
-        if (iconRole != null && iconRole.hasIcon)
-          RoleIcon(role: iconRole, size: 16),
-        Text(':', style: nameStyle),
-      ],
+          if (iconRole != null && iconRole.hasIcon)
+            RoleIcon(role: iconRole, size: 16),
+          Text(':', style: nameStyle),
+        ],
+      ),
     );
   }
 
@@ -2094,29 +2235,31 @@ class _MessageItemState extends ConsumerState<MessageItem> {
 
   Widget _buildGroupedHoverTimestamp(BuildContext context, Message msg) {
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    return SizedBox(
-      width: kMessageAvatarSize,
-      height: kCompactMessageLineHeight,
-      child: Transform.translate(
-        offset: Offset(rtl ? -8 : 8, 0),
-        child: OverflowBox(
-          alignment: AlignmentDirectional.centerEnd,
-          maxWidth: double.infinity,
-          child: MessageTimestampTooltip(
-            timestamp: msg.timestamp,
-            child: Text(
-              formatUserTime(
-                msg.timestamp.toLocal(),
-                Localizations.localeOf(context).toString(),
-                use12Hour: ref.watch(use12HourTimeFormatProvider),
-              ),
-              softWrap: false,
-              maxLines: 1,
-              style: context.textStyles.timestamp.copyWith(
-                color: context.colors.textPrimaryMuted,
-                fontSize: kCompactTimestampFontSize,
-                fontWeight: FontWeight.w500,
-                height: kCompactMessageLineHeight / kCompactTimestampFontSize,
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: kMessageAvatarSize,
+        height: kCompactMessageLineHeight,
+        child: Transform.translate(
+          offset: Offset(rtl ? -8 : 8, 0),
+          child: OverflowBox(
+            alignment: AlignmentDirectional.centerEnd,
+            maxWidth: double.infinity,
+            child: MessageTimestampTooltip(
+              timestamp: msg.timestamp,
+              child: Text(
+                formatUserTime(
+                  msg.timestamp.toLocal(),
+                  Localizations.localeOf(context).toString(),
+                  use12Hour: ref.watch(use12HourTimeFormatProvider),
+                ),
+                softWrap: false,
+                maxLines: 1,
+                style: context.textStyles.timestamp.copyWith(
+                  color: context.colors.textPrimaryMuted,
+                  fontSize: kCompactTimestampFontSize,
+                  fontWeight: FontWeight.w500,
+                  height: kCompactMessageLineHeight / kCompactTimestampFontSize,
+                ),
               ),
             ),
           ),
@@ -2167,12 +2310,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     children: [
       _wrapMessageSendingDim(
         dim: dimMessagePartsExceptAttachments,
-        child: Semantics(
-          button: _canOpenAuthorProfile(msg),
-          label: _canOpenAuthorProfile(msg)
-              ? FluxerLocalizations.of(context).voiceParticipantMenuViewProfile
-              : null,
-          image: true,
+        child: ExcludeSemantics(
           child: MessageAuthorTapTarget(
             target: _authorMenuTarget(msg),
             onPointerDown: (int pointer) =>
@@ -2204,69 +2342,75 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           children: [
             _wrapMessageSendingDim(
               dim: dimMessagePartsExceptAttachments,
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: MessageAuthorTapTarget(
-                            target: _authorMenuTarget(msg),
-                            onPointerDown: (int pointer) =>
-                                _doubleTapExemption.pointer = pointer,
-                            onMenuOpenChanged: _setAuthorMenuOpen,
-                            onOpenProfile: _canOpenAuthorProfile(msg)
-                                ? (BuildContext anchor) =>
-                                      _openAuthorProfile(anchor, msg)
-                                : null,
-                            child: MessageAuthorName(
-                              name: authorDisplay.displayName,
-                              underlineOnHover: _canOpenAuthorProfile(msg),
-                              style: context.textStyles.username.copyWith(
-                                color: roleColor ?? context.colors.textPrimary,
-                                fontWeight: FontWeight.w500,
+              child: ExcludeSemantics(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: MessageAuthorTapTarget(
+                              target: _authorMenuTarget(msg),
+                              onPointerDown: (int pointer) =>
+                                  _doubleTapExemption.pointer = pointer,
+                              onMenuOpenChanged: _setAuthorMenuOpen,
+                              onOpenProfile: _canOpenAuthorProfile(msg)
+                                  ? (BuildContext anchor) =>
+                                        _openAuthorProfile(anchor, msg)
+                                  : null,
+                              child: MessageAuthorName(
+                                name: authorDisplay.displayName,
+                                underlineOnHover: _canOpenAuthorProfile(msg),
+                                style: context.textStyles.username.copyWith(
+                                  color:
+                                      roleColor ?? context.colors.textPrimary,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        if (iconRole != null && iconRole.hasIcon)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 4),
-                            child: RoleIcon(role: iconRole, size: 20),
-                          ),
-                        for (final Widget tag in _authorTags(context, msg)) ...[
-                          const SizedBox(width: 6),
-                          tag,
+                          if (iconRole != null && iconRole.hasIcon)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 4,
+                              ),
+                              child: RoleIcon(role: iconRole, size: 20),
+                            ),
+                          for (final Widget tag in _authorTags(
+                            context,
+                            msg,
+                          )) ...[const SizedBox(width: 6), tag],
                         ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: _kHeaderTimestampGap),
-                  MessageTimestampTooltip(
-                    timestamp: msg.timestamp,
-                    child: Text(
-                      formatMessageTimestamp(
-                        msg.timestamp.toLocal(),
-                        FluxerLocalizations.of(context),
-                        Localizations.localeOf(context).toString(),
-                        use12Hour: ref.watch(use12HourTimeFormatProvider),
-                        now: ref.watch(localDayProvider),
                       ),
-                      style: context.textStyles.timestamp.copyWith(
-                        color: context.colors.textPrimaryMuted.withValues(
-                          alpha:
-                              context.colors.textPrimaryMuted.a *
-                              _kHeaderTimestampOpacity,
+                    ),
+                    const SizedBox(width: _kHeaderTimestampGap),
+                    MessageTimestampTooltip(
+                      timestamp: msg.timestamp,
+                      child: Text(
+                        formatMessageTimestamp(
+                          msg.timestamp.toLocal(),
+                          FluxerLocalizations.of(context),
+                          Localizations.localeOf(context).toString(),
+                          use12Hour: ref.watch(use12HourTimeFormatProvider),
+                          now: ref.watch(localDayProvider),
+                        ),
+                        style: context.textStyles.timestamp.copyWith(
+                          color: context.colors.textPrimaryMuted.withValues(
+                            alpha:
+                                context.colors.textPrimaryMuted.a *
+                                _kHeaderTimestampOpacity,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if ((msg.flags & messageFlagSuppressNotifications) != 0) ...[
-                    const SizedBox(width: 6),
-                    _buildSilentIndicator(context),
+                    if ((msg.flags & messageFlagSuppressNotifications) !=
+                        0) ...[
+                      const SizedBox(width: 6),
+                      _buildSilentIndicator(context),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             const SizedBox(height: 2),
@@ -2590,6 +2734,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       builder: (BuildContext buttonContext) => MessageActionBarButton(
         label: FluxerLocalizations.of(context).chatMessageMore,
         active: _moreMenuOpen.value,
+        expanded: _moreMenuOpen.value,
         onTap: () => _openMoreMenu(buttonContext),
         child: const PhosphorIcon(PhosphorIconsBold.dotsThree),
       ),
@@ -2706,6 +2851,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           child: MessageActionBarButton(
             label: l10n.chatMessageAddReaction,
             active: _reactionPickerOpen.value,
+            expanded: _reactionPickerOpen.value,
             onTap: () => _reactionPickerKey.currentState?.toggle(),
             child: const PhosphorIcon(PhosphorIconsFill.smiley),
           ),
@@ -2799,30 +2945,128 @@ class _MessageDoubleTapGestureRecognizer extends DoubleTapGestureRecognizer {
   }
 }
 
+@immutable
+class MessageSemanticsInput {
+  const MessageSemanticsInput({
+    required this.author,
+    required this.timestamp,
+    required this.userNames,
+    required this.roleNames,
+    required this.channelNames,
+  });
+
+  final String author;
+  final String timestamp;
+  final Map<String, String> userNames;
+  final Map<String, String> roleNames;
+  final Map<String, String> channelNames;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MessageSemanticsInput &&
+      other.author == author &&
+      other.timestamp == timestamp &&
+      mapEquals(other.userNames, userNames) &&
+      mapEquals(other.roleNames, roleNames) &&
+      mapEquals(other.channelNames, channelNames);
+
+  @override
+  int get hashCode => Object.hash(
+    author,
+    timestamp,
+    Object.hashAllUnordered(userNames.values),
+    Object.hashAllUnordered(roleNames.values),
+    Object.hashAllUnordered(channelNames.values),
+  );
+}
+
 class _MessageSemantics extends ConsumerWidget {
   const _MessageSemantics({
     required this.message,
     required this.guildId,
     required this.currentUserId,
     required this.label,
+    required this.actions,
+    required this.onActivate,
     required this.child,
   });
 
   final Message message;
   final String? guildId;
   final String? currentUserId;
-  final String Function(String author) label;
+  final String Function(MessageSemanticsInput input) label;
+  final Map<CustomSemanticsAction, VoidCallback> Function(
+    MessageSemanticsInput input,
+  )
+  actions;
+  final VoidCallback? onActivate;
   final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(semanticsEnabledProvider)) {
+      return Semantics(container: true, child: child);
+    }
     final String author = watchMessageAuthorDisplay(
       ref: ref,
       message: message,
       guildId: guildId,
       currentUserId: currentUserId,
     ).displayName;
-    return Semantics(container: true, label: label(author), child: child);
+    final String timestamp = formatMessageTimestamp(
+      message.timestamp.toLocal(),
+      FluxerLocalizations.of(context),
+      Localizations.localeOf(context).toString(),
+      use12Hour: ref.watch(use12HourTimeFormatProvider),
+      now: ref.watch(localDayProvider),
+    );
+    final String content = message.displayedContent;
+    final Map<String, String> userNames = <String, String>{
+      for (final String id in messageMentionIds(
+        content,
+        MessageContentPatterns.userMention,
+      ))
+        id: watchMentionUserDisplayName(
+          ref: ref,
+          userId: id,
+          channelId: message.channelId,
+          guildId: guildId,
+        ),
+    };
+    final Map<String, String> roleNames = <String, String>{
+      for (final String id in messageMentionIds(
+        content,
+        MessageContentPatterns.roleMention,
+      ))
+        if (ref.watch(roleByIdProvider(id).select((async) => async.value?.name))
+            case final String name)
+          id: name,
+    };
+    final Map<String, String> channelNames = <String, String>{
+      for (final String id in messageMentionIds(
+        content,
+        MessageContentPatterns.channelMention,
+      ))
+        if (ref.watch(
+              channelByIdProvider(id).select((async) => async.value?.name),
+            )
+            case final String name)
+          id: name,
+    };
+    final MessageSemanticsInput input = MessageSemanticsInput(
+      author: author,
+      timestamp: timestamp,
+      userNames: userNames,
+      roleNames: roleNames,
+      channelNames: channelNames,
+    );
+    return Semantics(
+      container: true,
+      label: label(input),
+      customSemanticsActions: actions(input),
+      onTap: onActivate,
+      child: child,
+    );
   }
 }
 

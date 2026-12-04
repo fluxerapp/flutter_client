@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer_stack.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_route_semantics.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class FluxerLayer extends StatefulWidget {
@@ -11,6 +12,7 @@ class FluxerLayer extends StatefulWidget {
     required this.child,
     this.trapFocus = false,
     this.active = true,
+    this.semanticLabel,
     super.key,
   });
 
@@ -18,6 +20,7 @@ class FluxerLayer extends StatefulWidget {
   final Widget child;
   final bool trapFocus;
   final bool active;
+  final String? semanticLabel;
 
   @override
   State<FluxerLayer> createState() => _FluxerLayerState();
@@ -87,6 +90,11 @@ class _FluxerLayerState extends State<FluxerLayer> {
     super.dispose();
   }
 
+  void _dismissFromSemantics() {
+    _handle?.remove();
+    _close();
+  }
+
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent || event.logicalKey != LogicalKeyboardKey.escape) {
       return KeyEventResult.ignored;
@@ -100,13 +108,22 @@ class _FluxerLayerState extends State<FluxerLayer> {
   @override
   Widget build(BuildContext context) {
     final FocusScopeNode? scope = _scope;
-    return Focus(
+    final Widget focused = Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: _handleKeyEvent,
       child: scope == null
           ? widget.child
           : FocusScope(node: scope, child: widget.child),
+    );
+    final String? label = widget.semanticLabel;
+    if (label == null) {
+      return focused;
+    }
+    return FluxerRouteSemantics(
+      label: label,
+      onDismiss: _dismissFromSemantics,
+      child: focused,
     );
   }
 }

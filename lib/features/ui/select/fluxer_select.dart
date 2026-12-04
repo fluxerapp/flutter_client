@@ -136,13 +136,15 @@ class _FluxerSelectState<T> extends State<FluxerSelect<T>> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null)
-          Padding(
-            padding: EdgeInsets.only(bottom: layout.s1_5),
-            child: Text(
-              label!,
-              style: textStyles.label.copyWith(
-                color: colors.textSecondary,
-                fontWeight: FontWeight.bold,
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: layout.s1_5),
+              child: Text(
+                label!,
+                style: textStyles.label.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -329,13 +331,15 @@ class _FluxerSelectState<T> extends State<FluxerSelect<T>> {
       spacing: 4,
       children: [
         if (label != null)
-          Text(
-            label!,
-            style: textStyles.label.copyWith(
-              color: colors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              height: 20 / 14,
+          ExcludeSemantics(
+            child: Text(
+              label!,
+              style: textStyles.label.copyWith(
+                color: colors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                height: 20 / 14,
+              ),
             ),
           ),
         trigger,

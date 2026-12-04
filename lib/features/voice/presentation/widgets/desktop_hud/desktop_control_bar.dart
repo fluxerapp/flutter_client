@@ -157,6 +157,9 @@ class VoiceDesktopControlBar extends ConsumerWidget {
                   : PhosphorIconsFill.cameraSlash,
               tone: isVideoOn ? VoiceHudTone.success : VoiceHudTone.neutral,
               tooltip: l10n.voiceControlVideo,
+              semanticHint: isConnected && !canToggleVideo
+                  ? l10n.voiceA11yStageMediaBlocked
+                  : null,
               toggled: isVideoOn,
               onPressed: canToggleVideo
                   ? (_) => unawaited(session.toggleSelfVideo())
@@ -175,6 +178,9 @@ class VoiceDesktopControlBar extends ConsumerWidget {
                     ? l10n.voiceScreenShareEndTooltip
                     : l10n.voiceControlStartScreenShare,
                 semanticLabel: l10n.voiceControlScreenShare,
+                semanticHint: isConnected && !canToggleShare
+                    ? l10n.voiceA11yStageMediaBlocked
+                    : null,
                 toggled: isScreenSharing,
                 onPressed: canToggleShare ? (_) => toggleScreenShare() : null,
                 onSecondaryPressed: isConnected ? openScreenShareMenu : null,

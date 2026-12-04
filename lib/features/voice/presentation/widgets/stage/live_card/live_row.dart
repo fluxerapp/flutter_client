@@ -27,8 +27,8 @@ class VoiceStageLiveRow extends StatelessWidget {
             0.72,
           )
         : context.colors.statusOnline;
-    return SizedBox(
-      height: _kHeight,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _kHeight),
       child: Row(
         children: <Widget>[
           Container(
@@ -57,6 +57,7 @@ class VoiceStageLiveRow extends StatelessWidget {
             ),
             child: FluxerTooltip(
               message: l10n.stageLiveCardDismiss,
+              excludeFromSemantics: true,
               child: FluxerTappable(
                 onTap: onDismiss,
                 semanticLabel: l10n.stageLiveCardDismiss,

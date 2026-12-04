@@ -24,7 +24,6 @@ class _MembersSidebarTile extends ConsumerWidget {
       semanticLabel: navigationItemSemanticLabel(
         l10n: l10n,
         name: l10n.guildMembersChannelListLabel,
-        isSelected: isSelected,
       ),
       onTap: () => context.go(RoutePaths.guildMembers(guildId)),
       child: Row(
@@ -61,7 +60,6 @@ class _MembersSidebarTile extends ConsumerWidget {
         semanticLabel: navigationItemSemanticLabel(
           l10n: l10n,
           name: l10n.guildMembersChannelListLabel,
-          isSelected: isSelected,
         ),
         onTap: () => context.go(RoutePaths.guildMembers(guildId)),
         childBuilder: (BuildContext context, Set<WidgetState> states) {

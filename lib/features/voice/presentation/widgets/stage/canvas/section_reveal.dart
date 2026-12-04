@@ -57,6 +57,7 @@ class _VoiceStageSectionRevealState extends State<VoiceStageSectionReveal> {
             ignoring: t < 1,
             child: Opacity(
               opacity: t,
+              alwaysIncludeSemantics: widget.visible,
               child: Transform.translate(
                 offset: Offset(0, (t - 1) * _kDrift),
                 child: child,

@@ -123,8 +123,8 @@ class MessageListLoadErrorBar extends StatelessWidget {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Color danger = context.colors.statusDanger;
     return Semantics(
-      label: l10n.chatMessagesFailedToLoad,
       container: true,
+      liveRegion: true,
       child: Material(
         color: Color.alphaBlend(
           danger.withValues(alpha: 0.12),
@@ -254,7 +254,10 @@ class MessageListNewMessagesBar extends ConsumerWidget {
               Expanded(
                 child: Semantics(
                   button: true,
-                  label: l10n.chatNewMessagesBarJumpToFirstUnread,
+                  label: label,
+                  hint: l10n.chatNewMessagesBarJumpToFirstUnread,
+                  excludeSemantics: true,
+                  onTap: onJumpToUnread,
                   child: InkWell(
                     onTap: onJumpToUnread,
                     hoverColor: overlayColor,

@@ -7,12 +7,14 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_move_operation.dart';
 import 'package:fluxer_app/features/channels/domain/channel_reorder_drop.dart';
+import 'package:fluxer_app/features/channels/presentation/sheets/move_channel_to_category_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/create_channel_category_picker_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_drop_indicator.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_drop_session.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_move_handler.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_entries.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_list_layout.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_reorder_actions.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_row.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/guild/guild_channel_settings_providers.dart';
@@ -42,6 +44,7 @@ class GuildChannelsSettingsWidget extends ConsumerStatefulWidget {
 class _GuildChannelsSettingsWidgetState
     extends ConsumerState<GuildChannelsSettingsWidget> {
   ChannelReorderDragItem? _activeDragItem;
+  bool _semanticMovePending = false;
   final GuildChannelDropSession _dropSession = GuildChannelDropSession();
   final ValueNotifier<GuildChannelSettingsDropHover?> _hoverNotifier =
       ValueNotifier<GuildChannelSettingsDropHover?>(null);
@@ -207,6 +210,35 @@ class _GuildChannelsSettingsWidgetState
         computation: computation,
         currentChannels: channels,
       ),
+    );
+  }
+
+  void _moveFromSemanticsAction({
+    required BuildContext context,
+    required ChannelReorderDragItem item,
+    required List<Channel> channels,
+    required ChannelReorderDropResult dropResult,
+  }) {
+    if (_semanticMovePending || _activeDragItem != null) {
+      return;
+    }
+    final ChannelMoveComputation? computation = computeChannelMove(
+      channels: channels,
+      dragItem: item,
+      dropResult: dropResult,
+    );
+    if (computation == null) {
+      return;
+    }
+    _semanticMovePending = true;
+    unawaited(
+      performGuildChannelMove(
+        ref: ref,
+        context: context,
+        guildId: widget.guildId,
+        computation: computation,
+        currentChannels: channels,
+      ).whenComplete(() => _semanticMovePending = false),
     );
   }
 
@@ -606,6 +638,32 @@ class _GuildChannelsSettingsWidgetState
                 _finalizeDrag(context: context, channels: channels);
               },
               onDragMove: _updateDragPosition,
+              reorderActions: buildGuildChannelSettingsReorderActions(
+                l10n: FluxerLocalizations.of(context),
+                entry: entry,
+                entries: entries,
+                onMove:
+                    (
+                      ChannelReorderDragItem item,
+                      ChannelReorderDropResult dropResult,
+                    ) => _moveFromSemanticsAction(
+                      context: context,
+                      item: item,
+                      channels: channels,
+                      dropResult: dropResult,
+                    ),
+                onMoveToCategory:
+                    entry.kind == GuildChannelSettingsEntryKind.channel
+                    ? () => unawaited(
+                        showMoveChannelToCategorySheet(
+                          context,
+                          ref,
+                          guildId: widget.guildId,
+                          channelId: entry.id,
+                        ),
+                      )
+                    : null,
+              ),
             );
           },
         );

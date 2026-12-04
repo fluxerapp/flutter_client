@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -34,6 +35,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
+import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -297,6 +299,7 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
               ],
               Expanded(
                 child: FluxerPopout(
+                  semanticLabel: statusText,
                   position: FluxerPopoutPosition.above,
                   gap: desktop ? 16 : 4,
                   fadeOnDesktop: false,
@@ -304,6 +307,20 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                       ? fluxerFormSurfaceBackground(context)
                       : null,
                   anchorBuilder: (BuildContext context, VoidCallback toggle) {
+                    final Map<CustomSemanticsAction, VoidCallback>
+                    displayOptionsActions =
+                        <CustomSemanticsAction, VoidCallback>{
+                          CustomSemanticsAction(
+                            label: l10n.a11yMoreOptions,
+                          ): () => unawaited(
+                            _showDisplayOptions(
+                              context,
+                              ref,
+                              voiceMenuAnchor(context),
+                              desktop: desktop,
+                            ),
+                          ),
+                        };
                     if (desktop) {
                       return _DesktopVoiceStatusButton(
                         label: statusText,
@@ -321,29 +338,35 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                         },
                       );
                     }
-                    return FluxerGestureDetector(
-                      onLongPressStart: (LongPressStartDetails details) {
-                        unawaited(
-                          _showDisplayOptions(
-                            context,
-                            ref,
-                            details.globalPosition,
-                            desktop: desktop,
-                          ),
-                        );
-                      },
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          alignment: AlignmentDirectional.centerStart,
-                          foregroundColor: statusColor,
-                        ),
-                        onPressed: toggle,
-                        child: Text(
-                          statusText,
-                          style: context.textStyles.categoryName.copyWith(
-                            height: 18 / 14,
-                            color: statusColor,
+                    return MergeSemantics(
+                      child: Semantics(
+                        customSemanticsActions: displayOptionsActions,
+                        child: FluxerGestureDetector(
+                          excludeFromSemantics: true,
+                          onLongPressStart: (LongPressStartDetails details) {
+                            unawaited(
+                              _showDisplayOptions(
+                                context,
+                                ref,
+                                details.globalPosition,
+                                desktop: desktop,
+                              ),
+                            );
+                          },
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              alignment: AlignmentDirectional.centerStart,
+                              foregroundColor: statusColor,
+                            ),
+                            onPressed: toggle,
+                            child: Text(
+                              statusText,
+                              style: context.textStyles.categoryName.copyWith(
+                                height: 18 / 14,
+                                color: statusColor,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -410,24 +433,39 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
           else
             Tooltip(
               message: l10n.voiceJumpToChannel(channelSourceLabel),
-              child: InkWell(
-                onTap: () => _navigateToChannel(context, ref),
-                child: Text.rich(
-                  TextSpan(
-                    style: context.textStyles.timestamp.copyWith(
-                      color: colors.textSecondary,
-                      height: 16 / 12,
+              child: Semantics(
+                container: true,
+                link: true,
+                customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+                  CustomSemanticsAction(label: l10n.a11yMoreOptions): () =>
+                      unawaited(
+                        _showDisplayOptions(
+                          context,
+                          ref,
+                          voiceMenuAnchor(context),
+                          desktop: desktop,
+                        ),
+                      ),
+                },
+                child: InkWell(
+                  onTap: () => _navigateToChannel(context, ref),
+                  child: Text.rich(
+                    TextSpan(
+                      style: context.textStyles.timestamp.copyWith(
+                        color: colors.textSecondary,
+                        height: 16 / 12,
+                      ),
+                      children: _isGuildVoice
+                          ? <InlineSpan>[
+                              TextSpan(text: channelLabel),
+                              const TextSpan(text: ' / '),
+                              TextSpan(text: guildLabel),
+                            ]
+                          : <InlineSpan>[TextSpan(text: channelLabel)],
                     ),
-                    children: _isGuildVoice
-                        ? <InlineSpan>[
-                            TextSpan(text: channelLabel),
-                            const TextSpan(text: ' / '),
-                            TextSpan(text: guildLabel),
-                          ]
-                        : <InlineSpan>[TextSpan(text: channelLabel)],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -555,13 +593,27 @@ class _VoiceLatencyIcon extends ConsumerWidget {
       }),
     );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    return Tooltip(
-      message: latencyMs == null
+    final String quality = switch (tone) {
+      VoiceLatencySignalTone.green => l10n.voiceA11yConnectionGood,
+      VoiceLatencySignalTone.yellow => l10n.voiceA11yConnectionFair,
+      VoiceLatencySignalTone.orange ||
+      VoiceLatencySignalTone.red => l10n.voiceA11yConnectionPoor,
+      VoiceLatencySignalTone.loading => l10n.voiceMeasuringLatency,
+    };
+    return Semantics(
+      label: latencyMs == null
           ? l10n.voiceMeasuringLatency
-          : l10n.voicePingMs(latencyMs),
-      child: VoiceSignalStrengthIcon(
-        tone: tone,
-        desktop: usesDesktopPointerUi(context),
+          : l10n.voiceA11yConnectionQuality(quality, latencyMs),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: latencyMs == null
+            ? l10n.voiceMeasuringLatency
+            : l10n.voicePingMs(latencyMs),
+        excludeFromSemantics: true,
+        child: VoiceSignalStrengthIcon(
+          tone: tone,
+          desktop: usesDesktopPointerUi(context),
+        ),
       ),
     );
   }

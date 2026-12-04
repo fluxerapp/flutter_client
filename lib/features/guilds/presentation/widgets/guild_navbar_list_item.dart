@@ -314,6 +314,7 @@ class _GuildListItem extends StatefulWidget {
   final VoidCallback? onMounted;
   final bool enableLongPressMenu;
   final bool opaqueHitTarget;
+  final bool? semanticExpanded;
   final Future<void> Function(Offset position)? onContextMenu;
   final Future<int> Function()? resolveMenuPermissions;
   final Future<bool> Function()? resolveCanInvite;
@@ -361,6 +362,7 @@ class _GuildListItem extends StatefulWidget {
     this.onMounted,
     this.enableLongPressMenu = true,
     this.opaqueHitTarget = false,
+    this.semanticExpanded,
     this.onContextMenu,
     this.resolveMenuPermissions,
     this.resolveCanInvite,

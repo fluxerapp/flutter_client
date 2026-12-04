@@ -179,6 +179,7 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
           speakerCount: speakers.length,
           panelOpen: panelOpen,
           titleHeight: _titleHeight,
+          textScale: MediaQuery.textScalerOf(context).scale(14) / 14,
         );
         final int slots = audience.loaded
             ? audience.count
@@ -361,6 +362,7 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
                           channelId: _channelId,
                           speaker: speaker,
                           moderator: isModerator(speaker.userId),
+                          isSelf: speaker.userId == selfId,
                         )
                       : VoiceStageSpeakerTile(
                           guildId: guildId,
@@ -368,6 +370,7 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
                           speaker: speaker,
                           height: rect.height,
                           moderator: isModerator(speaker.userId),
+                          isSelf: speaker.userId == selfId,
                         ),
                 ),
               ),

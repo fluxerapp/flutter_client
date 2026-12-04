@@ -175,6 +175,7 @@ class ChannelPermissionsOverridesView extends StatelessWidget {
       );
     }
     return FluxerPopout(
+      semanticLabel: l10n.channelSettingsPermissionsAddOverride,
       anchorBuilder: (BuildContext context, VoidCallback toggle) {
         return _addOverrideButton(
           context,

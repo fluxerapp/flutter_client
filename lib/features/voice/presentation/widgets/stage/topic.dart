@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -136,6 +137,11 @@ Future<void> _submit(
   final bool done = await controller.submit(FluxerLocalizations.of(context));
   if (done && navigator.mounted) {
     navigator.pop();
+    return;
+  }
+  final String? error = controller.error;
+  if (!done && error != null && context.mounted) {
+    announceForScreenReader(context, error);
   }
 }
 

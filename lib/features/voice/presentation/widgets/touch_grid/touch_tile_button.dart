@@ -28,32 +28,43 @@ class VoiceTouchTileButton extends StatelessWidget {
     final String? label = this.label;
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: context.colors.backgroundSecondary,
-        borderRadius: context.layout.radiusFull,
-        child: InkWell(
-          onTap: onPressed,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: label == null ? tooltip : '$label. $tooltip',
+        onTap: onPressed,
+        excludeSemantics: true,
+        child: Material(
+          color: context.colors.backgroundSecondary,
           borderRadius: context.layout.radiusFull,
-          child: Padding(
-            padding: label == null
-                ? const EdgeInsets.all(_kPadding)
-                : const EdgeInsets.symmetric(
-                    horizontal: _kLabelHorizontalPadding,
-                    vertical: _kLabelVerticalPadding,
-                  ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: _kLabelGap,
-              children: <Widget>[
-                Icon(icon, size: _kIconSize, color: context.colors.textPrimary),
-                if (label != null)
-                  Text(
-                    label,
-                    style: context.textStyles.smallText.copyWith(
-                      color: context.colors.textPrimary,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: context.layout.radiusFull,
+            child: Padding(
+              padding: label == null
+                  ? const EdgeInsets.all(_kPadding)
+                  : const EdgeInsets.symmetric(
+                      horizontal: _kLabelHorizontalPadding,
+                      vertical: _kLabelVerticalPadding,
                     ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: _kLabelGap,
+                children: <Widget>[
+                  Icon(
+                    icon,
+                    size: _kIconSize,
+                    color: context.colors.textPrimary,
                   ),
-              ],
+                  if (label != null)
+                    Text(
+                      label,
+                      style: context.textStyles.smallText.copyWith(
+                        color: context.colors.textPrimary,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

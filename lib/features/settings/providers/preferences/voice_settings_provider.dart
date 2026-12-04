@@ -190,6 +190,10 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(disableScreenSharePip: value));
   }
 
+  Future<void> setAlwaysShowCallControls({required bool value}) async {
+    _update(state.copyWith(alwaysShowCallControls: value));
+  }
+
   Future<void> setShareScreenAudio({required bool value}) async {
     _update(state.copyWith(shareScreenAudio: value));
   }

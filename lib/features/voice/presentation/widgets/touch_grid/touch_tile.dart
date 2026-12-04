@@ -42,6 +42,7 @@ class VoiceTouchTile extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: borderRadius,
         child: FluxerGestureDetector(
+          excludeFromSemantics: true,
           onTap: data.embedded && !data.isFullscreen
               ? actions.toggleOverlay
               : () => actions.tap(data.tile, data.slot),

@@ -204,10 +204,12 @@ class _FavoriteToolbarButton extends StatelessWidget {
 
     return Tooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: FluxerButton.mediaOverlay(
         onPressed: onPressed,
         icon: icon,
         isSquare: true,
+        semanticLabel: tooltip,
       ),
     );
   }

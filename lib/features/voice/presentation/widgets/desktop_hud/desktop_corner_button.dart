@@ -11,6 +11,7 @@ class VoiceDesktopCornerButton extends StatelessWidget {
     required this.onPressed,
     this.toggled = false,
     this.badge,
+    this.semanticLabel,
     super.key,
   });
 
@@ -19,11 +20,13 @@ class VoiceDesktopCornerButton extends StatelessWidget {
   final VoidCallback onPressed;
   final bool toggled;
   final Widget? badge;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     return VoiceHudPressable(
       tooltip: tooltip,
+      semanticLabel: semanticLabel,
       toggled: toggled,
       onPressed: (_) => onPressed(),
       builder: (BuildContext context, Set<WidgetState> states) {

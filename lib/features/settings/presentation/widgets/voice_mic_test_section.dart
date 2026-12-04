@@ -248,6 +248,7 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
                 valueListenable: _levelNotifier,
                 builder: (BuildContext context, double level, Widget? child) {
                   return AudioLevelMeter(
+                    semanticLabel: l10n.voiceMenuInputLevel,
                     level: _isRunning ? level : 0,
                     inactiveColor: colors.backgroundModifierAccent,
                     inactiveBorderColor: colors.textPrimary.withValues(

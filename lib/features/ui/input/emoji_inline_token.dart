@@ -2,6 +2,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/input/inline_token_text_editing_controller.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_sprite_sheet.dart';
@@ -147,7 +148,12 @@ class _EmojiChip extends StatelessWidget {
         ? _buildCustom(context, custom)
         : (_buildUnicode() ?? _FallbackChip(name: name));
     return IgnorePointer(
-      child: Semantics(label: ':$name:', child: chip),
+      child: Semantics(
+        label: FluxerLocalizations.of(
+          context,
+        ).uiA11yEmojiNamed(name.replaceAll('_', ' ')),
+        child: ExcludeSemantics(child: chip),
+      ),
     );
   }
 

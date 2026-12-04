@@ -2,18 +2,25 @@ import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_icon_peek_gesture_host.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_icon_peek_menu.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_long_press_menu_host.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/guild_rail_item_semantics.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_folder_icon.dart';
+import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
+import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
+import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -359,26 +366,191 @@ class _GuildDragWrapperState extends ConsumerState<GuildDragWrapper>
             child: dragTarget,
           );
 
+    final Map<CustomSemanticsAction, VoidCallback> semanticsActions =
+        _reorderSemanticsActions(context);
     final SidebarPeekContent? peekContent =
         widget.folderPeekMenu ?? widget.peekMenu;
     if (peekContent != null && useTouchDrag) {
-      return GuildIconPeekGestureHost(
-        itemId: widget.itemId,
-        content: peekContent,
-        onPeekOpened: widget.onPeekOpened,
-        child: peekHostChild,
+      return GuildRailItemSemantics(
+        actions: semanticsActions,
+        child: GuildIconPeekGestureHost(
+          itemId: widget.itemId,
+          content: peekContent,
+          onPeekOpened: widget.onPeekOpened,
+          child: peekHostChild,
+        ),
       );
     }
     final ValueGetter<GuildLongPressMenu?>? longPressMenu =
         widget.longPressMenu;
     if (longPressMenu != null && useTouchDrag) {
-      return GuildLongPressMenuHost(
-        itemId: widget.itemId,
-        menu: longPressMenu,
-        child: peekHostChild,
+      return GuildRailItemSemantics(
+        actions: semanticsActions,
+        openMenu: _openLongPressMenu,
+        child: GuildLongPressMenuHost(
+          itemId: widget.itemId,
+          menu: longPressMenu,
+          child: peekHostChild,
+        ),
       );
     }
-    return peekHostChild;
+    return GuildRailItemSemantics(
+      actions: semanticsActions,
+      child: peekHostChild,
+    );
+  }
+
+  Map<CustomSemanticsAction, VoidCallback> _reorderSemanticsActions(
+    BuildContext context,
+  ) {
+    if (!widget.enabled ||
+        !ref.watch(screenReaderActiveProvider) ||
+        !ref.watch(organizedGuildListProvider.exists)) {
+      return const <CustomSemanticsAction, VoidCallback>{};
+    }
+    final GuildRailMoveTargets targets = ref.watch(
+      organizedGuildListProvider.select(_currentMoveTargets),
+    );
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String? parentFolderId = widget.parentFolderId;
+    return <CustomSemanticsAction, VoidCallback>{
+      if (targets.previous != null)
+        CustomSemanticsAction(label: l10n.navA11yMoveUp): _moveEarlier,
+      if (targets.next != null)
+        CustomSemanticsAction(label: l10n.navA11yMoveDown): _moveLater,
+      if (!widget.isFolder && parentFolderId == null && targets.folderCount > 0)
+        CustomSemanticsAction(label: l10n.navA11yAddToFolder): _chooseFolder,
+      if (!widget.isFolder && parentFolderId != null)
+        CustomSemanticsAction(label: l10n.navA11yRemoveFromFolder):
+            _removeFromFolder,
+    };
+  }
+
+  GuildRailMoveTargets _currentMoveTargets(List<GuildNavbarItem> items) =>
+      guildRailMoveTargets(
+        items,
+        itemId: widget.itemId,
+        parentFolderId: widget.parentFolderId,
+      );
+
+  void _moveEarlier() {
+    final GuildRailSibling? previous = _currentMoveTargets(
+      ref.read(organizedGuildListProvider),
+    ).previous;
+    if (previous == null) {
+      return;
+    }
+    _applyDragDrop(
+      sourceId: widget.itemId,
+      targetId: previous.id,
+      targetIsFolder: previous.isFolder,
+      position: DropPosition.before,
+    );
+  }
+
+  void _moveLater() {
+    final GuildRailSibling? next = _currentMoveTargets(
+      ref.read(organizedGuildListProvider),
+    ).next;
+    if (next == null) {
+      return;
+    }
+    _applyDragDrop(
+      sourceId: widget.itemId,
+      targetId: next.id,
+      targetIsFolder: next.isFolder,
+      position: DropPosition.after,
+    );
+  }
+
+  void _removeFromFolder() {
+    final String? parentFolderId = widget.parentFolderId;
+    if (parentFolderId == null) {
+      return;
+    }
+    ref
+        .read(organizedGuildListProvider.notifier)
+        .reorder(
+          sourceId: widget.itemId,
+          targetId: parentFolderId,
+          insertAfter: true,
+        );
+  }
+
+  void _openLongPressMenu() {
+    widget.longPressMenu?.call()
+      ?..prepareMenu()
+      ..openMenu();
+  }
+
+  void _moveIntoFolder(int folderId) {
+    ref
+        .read(organizedGuildListProvider.notifier)
+        .moveIntoFolder(guildId: widget.itemId, folderId: folderId);
+  }
+
+  void _chooseFolder() {
+    final List<GuildNavbarFolder> folders = ref
+        .read(organizedGuildListProvider)
+        .whereType<GuildNavbarFolder>()
+        .toList();
+    final String title = FluxerLocalizations.of(context).navA11yChooseFolder;
+    if (usesDesktopPointerUi(context)) {
+      unawaited(_chooseFolderFromMenu(folders, title));
+      return;
+    }
+    unawaited(
+      FluxerBottomSheet.show<void>(
+        context,
+        title: title,
+        builder: (BuildContext sheetContext, VoidCallback close) =>
+            FluxerMenuGroup(
+              roundedRows: true,
+              children: <Widget>[
+                for (final GuildNavbarFolder folder in folders)
+                  FluxerBottomSheetMenuItem(
+                    label: guildRailFolderName(folder),
+                    icon: guildFolderIconForName(folder.icon),
+                    onTap: () {
+                      close();
+                      _moveIntoFolder(folder.id);
+                    },
+                  ),
+              ],
+            ),
+      ),
+    );
+  }
+
+  Future<void> _chooseFolderFromMenu(
+    List<GuildNavbarFolder> folders,
+    String title,
+  ) async {
+    final int? folderId = await pushFluxerDesktopMenu<int>(
+      context,
+      position: contextMenuPositionAtCenter(context),
+      builder: (BuildContext menuContext, VoidCallback _) =>
+          FluxerDesktopMenuPanel.fitContent(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  FluxerDesktopMenuGroupLabel(label: title),
+                  for (final GuildNavbarFolder folder in folders)
+                    ContextMenuItem(
+                      label: guildRailFolderName(folder),
+                      icon: guildFolderIconForName(folder.icon),
+                      onTap: () => Navigator.of(menuContext).pop(folder.id),
+                    ),
+                ],
+              ),
+            ),
+          ),
+    );
+    if (folderId != null && mounted) {
+      _moveIntoFolder(folderId);
+    }
   }
 
   void _startDragWithCapturedSlot({required double? anchorGlobalCenterX}) {

@@ -68,6 +68,7 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
 
   Widget _action({
     required String label,
+    required String semanticLabel,
     required double size,
     required Widget icon,
     required bool invite,
@@ -75,12 +76,13 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
   }) {
     return FluxerTooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Opacity(
         opacity: onPressed == null ? _kDisabledOpacity : 1,
         child: FluxerTappable(
           enabled: onPressed != null,
           onTap: onPressed,
-          semanticLabel: label,
+          semanticLabel: semanticLabel,
           excludeChildSemantics: true,
           focusRingRadius: BorderRadius.circular(size / 2),
           builder: (BuildContext context, Set<WidgetState> states) {
@@ -131,17 +133,27 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
     final bool touch = widget.touch;
     final double inviteSize = touch ? _kTouchActionSize : _kInviteSize;
     final double dismissSize = touch ? _kTouchActionSize : _kDismissSize;
+    final String name = row.displayName;
     final String inviteLabel = invited
         ? l10n.stageInviteSent
         : l10n.stageInviteToSpeak;
+    final String rowLabel = <String>[
+      if (invited)
+        l10n.stageAudienceInvitedLabel(name)
+      else
+        l10n.stageAudienceHandLabel(name),
+      ?roleName,
+    ].join(', ');
     return VoiceStageEnterFade(
       child: FluxerTappable(
         container: true,
-        semanticLabel: row.displayName,
+        semanticLabel: rowLabel,
         builder: (BuildContext context, Set<WidgetState> states) =>
             AnimatedContainer(
               duration: context.motion.fast,
-              height: touch ? _kTouchHeight : _kHeight,
+              constraints: BoxConstraints(
+                minHeight: touch ? _kTouchHeight : _kHeight,
+              ),
               padding: EdgeInsets.symmetric(horizontal: context.layout.s2),
               decoration: BoxDecoration(
                 color: states.contains(WidgetState.hovered)
@@ -165,44 +177,49 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                     showStatus: false,
                   ),
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: context.layout.s2,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            row.displayName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.textStyles.bodyMedium.copyWith(
-                              color: roleColor == null
-                                  ? context.colors.textPrimary
-                                  : Color(roleColor),
-                              fontSize: _kNameSize,
-                              fontWeight: FontWeight.w500,
-                              height: 20 / _kNameSize,
-                            ),
-                          ),
-                          if (roleName != null)
+                    child: ExcludeSemantics(
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: context.layout.s2,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
                             Text(
-                              roleName,
+                              row.displayName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: context.textStyles.bodyMedium.copyWith(
-                                color: context.colors.textTertiary,
-                                fontSize: _kRoleSize,
-                                height: 18 / _kRoleSize,
+                                color: roleColor == null
+                                    ? context.colors.textPrimary
+                                    : Color(roleColor),
+                                fontSize: _kNameSize,
+                                fontWeight: FontWeight.w500,
+                                height: 20 / _kNameSize,
                               ),
                             ),
-                        ],
+                            if (roleName != null)
+                              Text(
+                                roleName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textStyles.bodyMedium.copyWith(
+                                  color: context.colors.textTertiary,
+                                  fontSize: _kRoleSize,
+                                  height: 18 / _kRoleSize,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   _action(
                     label: inviteLabel,
+                    semanticLabel: invited
+                        ? inviteLabel
+                        : l10n.stageA11yInviteToSpeak(name),
                     size: inviteSize,
                     invite: true,
                     icon: const _InviteIcon(),
@@ -214,10 +231,12 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                               widget.channelId,
                               row.userId,
                             ),
+                            success: l10n.stageA11yInviteSentTo(name),
                           ),
                   ),
                   _action(
                     label: l10n.stageDismissRequest,
+                    semanticLabel: l10n.stageA11yDismissRequest(name),
                     size: dismissSize,
                     invite: false,
                     icon: const Icon(
@@ -232,6 +251,7 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                               widget.channelId,
                               row.userId,
                             ),
+                            success: l10n.stageA11yMovedToAudienceName(name),
                           ),
                   ),
                 ],

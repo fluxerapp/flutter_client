@@ -1,11 +1,12 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_unsaved_changes_entry.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class FluxerUnsavedChangesBanner extends StatelessWidget {
+class FluxerUnsavedChangesBanner extends StatefulWidget {
   const FluxerUnsavedChangesBanner({
     required this.entry,
     required this.flashing,
@@ -16,7 +17,31 @@ class FluxerUnsavedChangesBanner extends StatelessWidget {
   final bool flashing;
 
   @override
+  State<FluxerUnsavedChangesBanner> createState() =>
+      _FluxerUnsavedChangesBannerState();
+}
+
+class _FluxerUnsavedChangesBannerState
+    extends State<FluxerUnsavedChangesBanner> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      announceForScreenReader(
+        context,
+        widget.entry.label ??
+            FluxerLocalizations.of(context).uiUnsavedChangesCareful,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final FluxerUnsavedChangesEntry entry = widget.entry;
+    final bool flashing = widget.flashing;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Row(
       children: <Widget>[

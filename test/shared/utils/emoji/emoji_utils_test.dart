@@ -1,7 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 
+import '../../../helpers/test_l10n.dart';
+
 void main() {
+  group('skinToneSemanticLabel', () {
+    test('names every skin tone and falls back to the default tone', () {
+      expect(skinToneSemanticLabel(testL10n, ''), 'Default skin tone');
+      expect(
+        kSkinToneSurrogates
+            .map((String tone) => skinToneSemanticLabel(testL10n, tone))
+            .toList(),
+        <String>[
+          'Light skin tone',
+          'Medium-light skin tone',
+          'Medium skin tone',
+          'Medium-dark skin tone',
+          'Dark skin tone',
+        ],
+      );
+    });
+  });
+
   group('emojiToCodePoints', () {
     test('converts simple emoji to code points', () {
       expect(emojiToCodePoints('\u{1F600}'), '1f600');

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
@@ -339,6 +340,8 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
               FluxerTappable(
                 onTap: _goToLanding,
                 minSize: const Size(40, 44),
+                semanticLabel: l10n.back,
+                excludeChildSemantics: true,
                 builder: (context, states) => Padding(
                   padding: const EdgeInsetsDirectional.only(start: 16, end: 10),
                   child: PhosphorIcon(
@@ -349,16 +352,19 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
                 ),
               ),
               Expanded(
-                child: Text(
-                  _view == _GifPickerView.trending
-                      ? l10n.gifPickerTrending
-                      : l10n.gifPickerFavorites,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.channelName.copyWith(
-                    color: colors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    _view == _GifPickerView.trending
+                        ? l10n.gifPickerTrending
+                        : l10n.gifPickerFavorites,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.channelName.copyWith(
+                      color: colors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -1401,10 +1407,21 @@ class _GifTile extends StatelessWidget {
     final isLight = Theme.of(context).brightness == Brightness.light;
     final borderRadius = layout.radiusSm;
 
+    final VoidCallback? longPress = onLongPress;
     return FluxerTappable(
       onTap: onTap,
-      onLongPress: onLongPress,
-      semanticLabel: title,
+      onLongPress: longPress,
+      semanticLabel: !isCategory && isFavorite
+          ? FluxerLocalizations.of(context).pickerA11yFavoritedItem(title)
+          : title,
+      customSemanticsActions: longPress == null
+          ? null
+          : <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: FluxerLocalizations.of(context).a11yMoreOptions,
+              ): longPress,
+            },
+      excludeChildSemantics: true,
       builder: (context, states) {
         final isHovered = states.contains(WidgetState.hovered);
         final overlayColor =

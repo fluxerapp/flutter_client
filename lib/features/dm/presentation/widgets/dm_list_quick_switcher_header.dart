@@ -23,66 +23,65 @@ class DmListQuickSwitcherHeader extends ConsumerWidget {
     final colors = context.colors;
     final String label = FluxerLocalizations.of(context).quickSwitcherTitle;
     final List<String> keys = formatKeybindComboChips(_kQuickSwitcherCombo);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: FluxerTappable(
-        onTap: () => unawaited(QuickSwitcherBottomSheet.show(context, ref)),
-        builder: (BuildContext context, Set<WidgetState> states) {
-          final bool hovered = states.contains(WidgetState.hovered);
-          return Container(
-            height: context.layout.headerHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: hovered
-                  ? colors.backgroundModifierHover
-                  : colors.backgroundSecondary,
-              border: Border(
-                bottom: BorderSide(color: colors.userAreaDividerColor),
-              ),
+    return FluxerTappable(
+      onTap: () => unawaited(QuickSwitcherBottomSheet.show(context, ref)),
+      semanticLabel: label,
+      excludeChildSemantics: true,
+      builder: (BuildContext context, Set<WidgetState> states) {
+        final bool hovered = states.contains(WidgetState.hovered);
+        return Container(
+          constraints: BoxConstraints(minHeight: context.layout.headerHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: hovered
+                ? colors.backgroundModifierHover
+                : colors.backgroundSecondary,
+            border: Border(
+              bottom: BorderSide(color: colors.userAreaDividerColor),
             ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 28,
-              child: Stack(
-                alignment: AlignmentDirectional.centerStart,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textStyles.label.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        height: 16 / 13,
-                        color: hovered
-                            ? colors.textPrimary
-                            : colors.textPrimaryMuted,
-                      ),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: 28,
+            ),
+            child: Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.label.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 16 / 13,
+                      color: hovered
+                          ? colors.textPrimary
+                          : colors.textPrimaryMuted,
                     ),
                   ),
-                  PositionedDirectional(
-                    end: 8,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: FluxerKeybindHint(
-                        keys: keys,
-                        style: FluxerKeybindHintStyle.compact,
-                      ),
+                ),
+                PositionedDirectional(
+                  end: 8,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: FluxerKeybindHint(
+                      keys: keys,
+                      style: FluxerKeybindHintStyle.compact,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
