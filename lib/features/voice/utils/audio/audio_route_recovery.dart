@@ -13,20 +13,6 @@ bool isExplicitVoiceDeviceId(String deviceId) {
   return deviceId != kDefaultVoiceDeviceId && deviceId.isNotEmpty;
 }
 
-bool shouldReapplyMobileVoiceOutputOnDeviceChange({
-  required bool isIos,
-  required bool isAndroid,
-  required bool outputChanged,
-}) {
-  if (!outputChanged) {
-    return false;
-  }
-  if (isAndroid) {
-    return false;
-  }
-  return isIos;
-}
-
 bool shouldReapplyDesktopAudioOutputOnDeviceChange({
   required bool isDesktop,
   required bool outputChanged,

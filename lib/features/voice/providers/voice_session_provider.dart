@@ -4142,16 +4142,7 @@ class VoiceSession extends _$VoiceSession {
 
     _isRecoveringAudioRoute = true;
     try {
-      if (shouldReapplyMobileVoiceOutputOnDeviceChange(
-        isIos: isIos,
-        isAndroid: isAndroid,
-        outputChanged: outputChanged || outputRoutesChanged,
-      )) {
-        await _runAudioRouteRecoveryStep(
-          'applySpeakerOutput',
-          () => applicator.applySpeakerOutput(settings: settings),
-        );
-      } else if (shouldReapplyDesktopAudioOutputOnDeviceChange(
+      if (shouldReapplyDesktopAudioOutputOnDeviceChange(
         isDesktop: isDesktop,
         outputChanged: outputChanged,
         configuredOutputDeviceId: settings.outputDeviceId,
