@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usage (as root in ubuntu:22.04): build.sh OUT_DIR
 set -euo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 OUT=$(realpath -m "$1")
 P=/opt/libmpv-slim
 W=/tmp/libmpv-build
@@ -145,8 +146,11 @@ rm -rf lib/*.a lib/*.la lib/cmake lib/xml2Conf.sh share/man share/doc share/aclo
 sed -i "/^Requires.private:/d" lib/pkgconfig/mpv.pc
 # shellcheck disable=SC2016
 for pc in lib/pkgconfig/*.pc; do sed -i -E 's|^prefix=.*|prefix=${pcfiledir}/../..|' "$pc"; done
-mkdir -p share/libmpv-slim
-cp "$W/mpv_configure.txt" "$W/ffmpeg_configure.txt" "$W/checksums.txt" share/libmpv-slim/
+# The AppImage ships the recipe, the configure lines and the upstream license texts (LGPL section 6).
+mkdir -p share/libmpv-slim/licenses
+cp "$HERE/build.sh" "$W/mpv_configure.txt" "$W/ffmpeg_configure.txt" "$W/checksums.txt" share/libmpv-slim/
+(cd "$W" && find "mpv-$MPV_V" "ffmpeg-$FFMPEG_V" "libxml2-$XML2_V" dav1d libplacebo -path '*/.git' -prune -o \
+  -type f -regextype posix-extended -iregex '.*/(license|copying|copyright)[^/]*' -exec cp --parents -t "$P/share/libmpv-slim/licenses" {} +)
 tar -C /opt -I 'xz -T0' -cf "$OUT/libmpv-slim-jammy.tar.xz" libmpv-slim
 rm -rf "$W"
 ls -l "$OUT/libmpv-slim-jammy.tar.xz"

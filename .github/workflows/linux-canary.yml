@@ -226,8 +226,16 @@ jobs:
             bash tool/linux_appimage/bundle_libs.sh "$APP_DIR" "$RUNNER_TEMP/bundled_libs.txt" /opt/libmpv-slim/lib
           cat "$RUNNER_TEMP/bundled_libs.txt"
 
+      - name: Bundle license notices
+        run: |
+          bash tool/linux_appimage/bundle_notices.sh "$APP_DIR" "$RUNNER_TEMP/bundled_libs.txt" \
+            /opt/wpe-2.54.3 /opt/libmpv-slim
+          cat "$APP_DIR/licenses/ubuntu/packages.txt"
+
       - name: Check bundle
-        run: bash tool/linux_appimage/bundle_checks.sh "$APP_DIR" "$RUNNER_TEMP/bundle_checks.txt"
+        run: |
+          bash tool/linux_appimage/bundle_checks.sh "$APP_DIR" "$RUNNER_TEMP/bundle_checks.txt" \
+            "$RUNNER_TEMP/bundled_libs.txt"
 
       - name: Download previous release for delta packages
         run: |
@@ -270,7 +278,6 @@ jobs:
             exit 1
           fi
           APPIMAGE_FILE="$(realpath "$APPIMAGE_FILE")"
-          echo "APPIMAGE_FILE=$APPIMAGE_FILE" >> "$GITHUB_ENV"
           VERIFY_DIR="$RUNNER_TEMP/vpk-verify"
           rm -rf "$VERIFY_DIR"
           mkdir -p "$VERIFY_DIR"
@@ -297,6 +304,10 @@ jobs:
           done
           if [ ! -f "$BIN/data/app_icon.png" ]; then
             echo "::error::usr/bin/data/app_icon.png is missing; desktop integration installs it."
+            exit 1
+          fi
+          if [ ! -s "$BIN/licenses/README.txt" ] || [ ! -s "$BIN/licenses/ubuntu/packages.txt" ]; then
+            echo "::error::usr/bin/licenses is missing from the AppImage."
             exit 1
           fi
           # Plugin libraries keep build-tree RUNPATHs, so ldd here would find
@@ -332,66 +343,23 @@ jobs:
           EOF
           rm -rf "$VERIFY_DIR"
 
-      - name: Smoke test packaged AppImage
+      - name: Build runtime checks
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          SMOKE="$RUNNER_TEMP/smoke"
-          mkdir -p "$SMOKE/home" "$SMOKE/run"
-          chmod 700 "$SMOKE/run"
-          # jammy's weston 9 predates --renderer.
-          XDG_RUNTIME_DIR="$SMOKE/run" weston --backend=headless-backend.so --use-pixman \
-            --width=1280 --height=800 --idle-time=0 --socket=smoke > "$SMOKE/weston.log" 2>&1 &
-          WESTON_PID=$!
-          for _ in $(seq 1 100); do
-            [ -S "$SMOKE/run/smoke" ] && break
-            sleep 0.1
-          done
-          if [ ! -S "$SMOKE/run/smoke" ]; then
-            cat "$SMOKE/weston.log"
-            echo "::error::Headless weston did not start."
-            exit 1
-          fi
-          # The job container has no /dev/fuse, so the runtime extracts instead of mounting.
-          APPIMAGE_EXTRACT_AND_RUN=1 HOME="$SMOKE/home" XDG_RUNTIME_DIR="$SMOKE/run" WAYLAND_DISPLAY=smoke \
-            dbus-run-session -- "$APPIMAGE_FILE" > "$SMOKE/app.log" 2>&1 &
-          APP_PID=$!
-          EXPECTED=('startup\.first_frame=' '\[AppStartup\] Completed' '\[WebView\] Sandbox probe:')
-          seen_all() {
-            for pattern in "${EXPECTED[@]}"; do
-              grep -q "$pattern" "$SMOKE/app.log" || return 1
-            done
-          }
-          for _ in $(seq 1 600); do
-            seen_all && break
-            kill -0 "$APP_PID" 2>/dev/null || break
-            sleep 0.1
-          done
-          ALIVE=no
-          kill -0 "$APP_PID" 2>/dev/null && ALIVE=yes
-          pkill -TERM -x "$OXYGEN_MAIN_EXE" || true
-          for _ in $(seq 1 100); do
-            kill -0 "$APP_PID" 2>/dev/null || break
-            sleep 0.1
-          done
-          pkill -KILL -x "$OXYGEN_MAIN_EXE" || true
-          set +e
-          wait "$APP_PID"
-          STATUS=$?
-          set -e
-          kill "$WESTON_PID" 2>/dev/null || true
-          grep -E 'first_frame|\[AppStartup\]|\[WebView\] Sandbox probe:|\[Oxygen\]' "$SMOKE/app.log" || true
-          FAILURES=""
-          for pattern in "${EXPECTED[@]}"; do
-            grep -q "$pattern" "$SMOKE/app.log" || FAILURES+="missing '$pattern'; "
-          done
-          [ "$ALIVE" = yes ] || FAILURES+="exited before the checks (status $STATUS); "
-          CRASHES="$(grep -E 'Unable to spawn|Failed to fully launch dbus-proxy|bwrap:|Aborted|Segmentation|symbol lookup|error while loading shared libraries' "$SMOKE/app.log" || true)"
-          [ -z "$CRASHES" ] || FAILURES+="crash strings: $CRASHES; "
-          if [ -n "$FAILURES" ]; then
-            tail -n 80 "$SMOKE/app.log"
-            echo "::error::Smoke test failed: $FAILURES"
-            exit 1
-          fi
-          echo "Reached first frame, startup completed and the sandbox probe ran; exit status after SIGTERM: $STATUS"
+          # The bundle is packed already, so the encoder's libraries cannot leak into it.
+          apt-get install -y --no-install-recommends ffmpeg
+          mkdir -p runtime-checks
+          # shellcheck disable=SC2016
+          RPATH='-Wl,--as-needed,-rpath,$ORIGIN/lib'
+          # shellcheck disable=SC2046
+          cc -O2 -o runtime-checks/webview_probe tool/linux_appimage/probe/webview_probe.c "$RPATH" \
+            $(pkg-config --cflags --libs wpe-webkit-2.0 wpe-platform-headless-2.0)
+          # shellcheck disable=SC2046
+          cc -O2 -o runtime-checks/mpv_probe tool/linux_appimage/probe/mpv_probe.c "$RPATH" \
+            $(pkg-config --cflags --libs mpv)
+          bash tool/linux_appimage/probe/make_media.sh runtime-checks/media
+          cp tool/linux_appimage/smoke_test.sh tool/linux_appimage/runtime_packages.txt runtime-checks/
 
       - name: Lay out release feed
         run: |
@@ -410,3 +378,91 @@ jobs:
           path: feed
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload runtime checks
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-linux-runtime-checks
+          path: runtime-checks
+          if-no-files-found: error
+          retention-days: 1
+
+  runtime-check:
+    name: Run the AppImage on a clean Ubuntu 22.04
+    needs: build-and-pack
+    runs-on: ubuntu-24.04
+    # The stock LINUX_BUILD_IMAGE: no git or checkout, so nothing but runtime_packages.txt
+    # is installed when ldd runs.
+    container:
+      image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Download AppImage
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-canary-linux
+          path: feed
+
+      - name: Download runtime checks
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-linux-runtime-checks
+          path: checks
+
+      - name: Install declared runtime packages
+        run: |
+          apt-get update
+          sed 's/#.*//' checks/runtime_packages.txt | xargs apt-get install -y --no-install-recommends
+
+      - name: Check libraries on the clean image
+        run: |
+          APPIMAGE_FILE="$(realpath "$(find feed -type f -name '*.AppImage' | head -1)")"
+          chmod +x "$APPIMAGE_FILE"
+          echo "APPIMAGE_FILE=$APPIMAGE_FILE" >> "$GITHUB_ENV"
+          (cd "$RUNNER_TEMP" && "$APPIMAGE_FILE" --appimage-extract >/dev/null)
+          BIN="$RUNNER_TEMP/squashfs-root/usr/bin"
+          echo "BIN=$BIN" >> "$GITHUB_ENV"
+          install -m 755 checks/webview_probe checks/mpv_probe "$BIN/"
+          MISSING=""
+          n=0
+          while IFS= read -r f; do
+            [ "$(head -c4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
+            n=$((n + 1))
+            nf="$(ldd "$f" 2>&1 | grep 'not found' || true)"
+            [ -z "$nf" ] || MISSING+="${f#"$BIN"/}: $nf"$'\n'
+          done < <(find "$BIN" -type f)
+          if [ -n "$MISSING" ]; then
+            printf '%s' "$MISSING"
+            echo "::error::Libraries missing on ubuntu:22.04 with only runtime_packages.txt installed."
+            exit 1
+          fi
+          echo "ldd resolved every library of $n ELF files."
+
+      - name: Install smoke test tools
+        run: apt-get install -y --no-install-recommends weston dbus procps
+
+      - name: Smoke test without bubblewrap
+        run: bash checks/smoke_test.sh "$APPIMAGE_FILE" "$RUNNER_TEMP/smoke-no-bwrap" missingExecutable
+
+      - name: Play media through WebKit, GStreamer and libmpv
+        run: |
+          # main.cc adds lib/gstreamer-1.0 for the app. Without bwrap installed, WebKit aborts unless the sandbox is off.
+          GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+            "$BIN/webview_probe" checks/media/opus.webm
+          "$BIN/mpv_probe" checks/media/*
+
+      - name: Smoke test with bubblewrap
+        run: |
+          apt-get install -y --no-install-recommends bubblewrap xdg-dbus-proxy
+          # Job containers may deny user namespaces, which the app reports as probeFailed.
+          bash checks/smoke_test.sh "$APPIMAGE_FILE" "$RUNNER_TEMP/smoke-bwrap" 'available|probeFailed'
+          # The app opens the web view only when its probe reports available. As root, bwrap creates
+          # no user namespace and WebKit's sandbox cannot start, so the probe runs as a desktop user would.
+          if grep -q 'Sandbox probe: available' "$RUNNER_TEMP/smoke-bwrap/app.log"; then
+            useradd --create-home probe
+            setpriv --reuid=probe --regid=probe --init-groups env HOME=/home/probe \
+              GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" "$BIN/webview_probe" checks/media/opus.webm
+          else
+            echo "::notice::bwrap cannot create namespaces in this container; the sandboxed web view was not run."
+          fi

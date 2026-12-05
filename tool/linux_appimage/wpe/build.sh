@@ -71,6 +71,12 @@ cmake -G Ninja "../wpewebkit-$V" \
 ninja -j"$JOBS" DerivedSources/WebKit/WebKitDirectoryInputStreamData.h > /dev/null
 ninja -j"$JOBS"
 DESTDIR="$WORK/dest" ninja install > /dev/null
+# The AppImage ships the recipe, the patch and the upstream license texts (LGPL-2.1 section 6).
+DOC="$WORK/dest$PREFIX/share/doc/wpewebkit"
+mkdir -p "$DOC"
+cp "$HERE/build.sh" "$HERE/relocatable.patch" "$DOC/"
+(cd "../wpewebkit-$V" && find Source -type f -regextype posix-extended -iregex '.*/(license|copying)[^/]*' \
+  -exec cp --parents -t "$DOC" {} +)
 
 tar -C "$WORK/dest/opt" -I 'xz -T0' -cf "$OUT/wpe-$V-ubuntu2204.tar.xz" "wpe-$V"
 rm -rf "$WORK"

@@ -1,9 +1,11 @@
 #!/bin/bash
-# Usage: bundle_checks.sh BUNDLE_DIR REPORT_FILE. Exits 1 if any check fails.
+# Usage: bundle_checks.sh BUNDLE_DIR REPORT_FILE BUNDLED_LIBS. Exits 1 if any check fails.
 set -u
 B=$1
 R=$2
+LIST=$3
 LIB=$B/lib
+L=$B/licenses
 BAD=0
 : > "$R"
 note() { echo "$*" | tee -a "$R"; }
@@ -37,4 +39,29 @@ for p in GLIBC GLIBCXX CXXABI; do
 done
 [ "$(printf '%s\n' "$GLIBC_MAX" GLIBC_2.35 | sort -V | tail -1)" = GLIBC_2.35 ] || fail "$GLIBC_MAX is above the ubuntu 22.04 floor GLIBC_2.35"
 note "NEEDED libpipewire in: $(elfs | while IFS= read -r f; do readelf -d "$f" 2>/dev/null | grep -q 'NEEDED.*libpipewire' && echo "${f#"$B"/}"; done | tr '\n' ' ')"
+
+present() { local m; m=$(compgen -G "$1" | head -1); [ -n "$m" ] && [ -s "$m" ]; }
+for f in README.txt common-licenses/LGPL-2 common-licenses/LGPL-2.1 common-licenses/LGPL-3 common-licenses/GPL-3 \
+  wpewebkit/build.sh wpewebkit/relocatable.patch wpewebkit/Source/WebCore/LICENSE-LGPL-2.1 \
+  wpewebkit/Source/WebCore/LICENSE-APPLE wpewebkit/Source/JavaScriptCore/COPYING.LIB \
+  libmpv/build.sh libmpv/checksums.txt libmpv/mpv_configure.txt libmpv/ffmpeg_configure.txt \
+  'libmpv/licenses/mpv-*/LICENSE.LGPL' 'libmpv/licenses/ffmpeg-*/COPYING.LGPLv3' 'libmpv/licenses/ffmpeg-*/LICENSE.md' \
+  'libmpv/licenses/libplacebo/LICENSE' 'libmpv/licenses/dav1d/COPYING' 'libmpv/licenses/libxml2-*/Copyright'; do
+  present "$L/$f" || fail "licenses/$f is missing"
+done
+for f in linux-wpewebkit.txt linux-libmpv.txt linux-ubuntu.txt; do
+  present "$B/data/flutter_assets/assets/licenses/$f" || fail "in-app notice assets/licenses/$f is missing"
+done
+while read -r name path; do
+  case $path in /opt/*) continue ;; esac
+  grep -q "^lib/$name " "$L/ubuntu/packages.txt" || fail "licenses/ubuntu/packages.txt does not list lib/$name"
+done < "$LIST"
+grep -q '^lib/gstreamer-1.0/libgstopusparse.so ' "$L/ubuntu/packages.txt" \
+  || fail "licenses/ubuntu/packages.txt does not list lib/gstreamer-1.0/libgstopusparse.so"
+while read -r file pkg _; do
+  [ -s "$L/ubuntu/$pkg/copyright" ] || fail "licenses/ubuntu/$pkg/copyright is missing ($file)"
+done < "$L/ubuntu/packages.txt"
+unreadable=$(find "$L" ! -perm -a=r | head -3)
+[ -z "$unreadable" ] || fail "not readable by every user: $unreadable"
+note "licenses: $(find "$L" -type f | wc -l) files, $(wc -l < "$L/ubuntu/packages.txt") Ubuntu library entries"
 exit $BAD

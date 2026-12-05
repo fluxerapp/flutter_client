@@ -7,6 +7,7 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
   final bool apple =
       platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
   final bool ios = platform == TargetPlatform.iOS;
+  final bool linux = platform == TargetPlatform.linux;
   return <BundledLicense>[
     (packages: <String>['IBM Plex'], asset: 'assets/licenses/ibm-plex.txt'),
     (packages: <String>['Twemoji'], asset: 'assets/licenses/twemoji.txt'),
@@ -31,6 +32,20 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
       (
         packages: <String>['Swift Collections'],
         asset: 'assets/licenses/swift-collections.txt',
+      ),
+    ],
+    if (linux) ...<BundledLicense>[
+      (
+        packages: <String>['WPE WebKit'],
+        asset: 'assets/licenses/linux-wpewebkit.txt',
+      ),
+      (
+        packages: <String>['libmpv', 'FFmpeg', 'libplacebo', 'dav1d'],
+        asset: 'assets/licenses/linux-libmpv.txt',
+      ),
+      (
+        packages: <String>['GStreamer', 'Ubuntu libraries'],
+        asset: 'assets/licenses/linux-ubuntu.txt',
       ),
     ],
     if (ios) ...<BundledLicense>[

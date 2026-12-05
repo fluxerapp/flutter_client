@@ -16,6 +16,12 @@ TMP=$(mktemp -d)
 (cd "$TMP" && apt-get download gstreamer1.0-plugins-bad && dpkg-deb -x gstreamer1.0-plugins-bad_*.deb x)
 mkdir -p "$LIB/gstreamer-1.0"
 cp "$TMP/x/usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstopusparse.so" "$LIB/gstreamer-1.0/"
+DOC=$B/licenses/ubuntu/gstreamer1.0-plugins-bad
+mkdir -p "$DOC"
+cp "$TMP/x/usr/share/doc/gstreamer1.0-plugins-bad/copyright" "$DOC/"
+DEB=$(echo "$TMP"/gstreamer1.0-plugins-bad_*.deb)
+echo "lib/gstreamer-1.0/libgstopusparse.so gstreamer1.0-plugins-bad $(dpkg-deb -f "$DEB" Source | cut -d' ' -f1) $(dpkg-deb -f "$DEB" Version)" \
+  >> "$B/licenses/ubuntu/packages.txt"
 rm -rf "$TMP"
 # shellcheck disable=SC2016
 patchelf --set-rpath '$ORIGIN/..' "$LIB/gstreamer-1.0/libgstopusparse.so"
