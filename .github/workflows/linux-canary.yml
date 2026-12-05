@@ -224,9 +224,9 @@ jobs:
         run: bash tool/linux_appimage/bundle_wpe.sh "$APP_DIR" /opt/wpe-2.54.3
 
       - name: Bundle shared libraries
-        # Stock desktops lack these two, though their families are host libraries.
+        # Stock desktops lack the two FORCERE libraries, though their families are host libraries.
         run: |
-          FORCERE='^(libharfbuzz-icu|libgstgl-1\.0)\.so' \
+          FORCERE='^(libharfbuzz-icu|libgstgl-1\.0)\.so' HOSTFIRST='libgstgl-1.0.so.0 libnghttp2.so.14' \
             bash tool/linux_appimage/bundle_libs.sh "$APP_DIR" "$RUNNER_TEMP/bundled_libs.txt" /opt/libmpv-slim/lib
           cat "$RUNNER_TEMP/bundled_libs.txt"
 
@@ -363,7 +363,7 @@ jobs:
           cc -O2 -o runtime-checks/mpv_probe tool/linux_appimage/probe/mpv_probe.c "$RPATH" \
             $(pkg-config --cflags --libs mpv)
           bash tool/linux_appimage/probe/make_media.sh runtime-checks/media
-          cp tool/linux_appimage/smoke_test.sh tool/linux_appimage/runtime_packages.txt runtime-checks/
+          cp tool/linux_appimage/smoke_test.sh tool/linux_appimage/runtime_packages*.txt runtime-checks/
 
       - name: Lay out release feed
         run: |
@@ -392,14 +392,23 @@ jobs:
           retention-days: 1
 
   runtime-check:
-    name: Run the AppImage on a clean Ubuntu 22.04
+    name: Run the AppImage on a clean ${{ matrix.name }}
     needs: build-and-pack
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # The stock LINUX_BUILD_IMAGE: no git or checkout, so nothing but runtime_packages.txt
-    # is installed when ldd runs.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ubuntu 22.04
+            image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+            packages: runtime_packages.txt
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+            packages: runtime_packages_2404.txt
+    # Stock images: no git or checkout, so nothing but the package list is installed when ldd runs.
     container:
-      image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+      image: ${{ matrix.image }}
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
@@ -418,7 +427,7 @@ jobs:
       - name: Install declared runtime packages
         run: |
           apt-get update
-          sed 's/#.*//' checks/runtime_packages.txt | xargs apt-get install -y --no-install-recommends
+          sed 's/#.*//' "checks/${{ matrix.packages }}" | xargs apt-get install -y --no-install-recommends
 
       - name: Check libraries on the clean image
         run: |
@@ -439,7 +448,7 @@ jobs:
           done < <(find "$BIN" -type f)
           if [ -n "$MISSING" ]; then
             printf '%s' "$MISSING"
-            echo "::error::Libraries missing on ubuntu:22.04 with only runtime_packages.txt installed."
+            echo "::error::Libraries missing on ${{ matrix.name }} with only ${{ matrix.packages }} installed."
             exit 1
           fi
           echo "ldd resolved every library of $n ELF files."
@@ -455,6 +464,8 @@ jobs:
           # main.cc adds lib/gstreamer-1.0 for the app. Without bwrap installed, WebKit aborts unless the sandbox is off.
           GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
             "$BIN/webview_probe" checks/media/opus.webm
+          GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+            "$BIN/webview_probe" checks/media/vp9_opus.webm 'video/webm; codecs="vp9,opus"'
           "$BIN/mpv_probe" checks/media/*
 
       - name: Smoke test with bubblewrap

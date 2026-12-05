@@ -1,39 +1,49 @@
-// Usage: webview_probe CLIP.webm
+// Usage: webview_probe CLIP.webm [TYPE]
 // Loads a page in the bundled WPE WebKit (headless WPEPlatform, as the web view plugin does),
-// runs JavaScript and plays an Opus/WebM clip through Media Source Extensions, which needs the
-// web process, GStreamer and the bundled opusparse plugin. Exits 0 once the clip has played.
+// runs JavaScript and plays a WebM clip, which needs the web process and GStreamer. TYPE defaults
+// to Opus audio, played through Media Source Extensions (needs the bundled opusparse plugin).
+// A video/ TYPE plays from a blob URL and needs WebKit's video sink to receive frames; under
+// MSE, WPE 2.54 reports videoWidth 0 here even while frames render. Exits 0 once the clip has played.
 #include <wpe/headless/wpe-headless.h>
 #include <wpe/webkit.h>
 
 static const char *play_clip =
     "const bytes = Uint8Array.from(atob(clip), (c) => c.charCodeAt(0));"
-    "const type = 'audio/webm; codecs=\"opus\"';"
     "if (!MediaSource.isTypeSupported(type)) throw new Error(type + ' is not supported');"
-    "const source = new MediaSource();"
-    "const audio = document.createElement('audio');"
-    "audio.src = URL.createObjectURL(source);"
-    "document.body.appendChild(audio);"
-    "await new Promise((resolve) => source.addEventListener('sourceopen', resolve, { once: true }));"
-    "const buffer = source.addSourceBuffer(type);"
-    "await new Promise((resolve, reject) => {"
-    "  buffer.addEventListener('updateend', resolve, { once: true });"
-    "  buffer.addEventListener('error', () => reject(new Error('appendBuffer failed')), { once: true });"
-    "  buffer.appendBuffer(bytes);"
-    "});"
-    "source.endOfStream();"
-    "await audio.play();"
+    "const video = type.startsWith('video/');"
+    "const media = document.createElement(video ? 'video' : 'audio');"
+    "document.body.appendChild(media);"
+    "if (video) {"
+    "  media.src = URL.createObjectURL(new Blob([bytes], { type }));"
+    "} else {"
+    "  const source = new MediaSource();"
+    "  media.src = URL.createObjectURL(source);"
+    "  await new Promise((resolve) => source.addEventListener('sourceopen', resolve, { once: true }));"
+    "  const buffer = source.addSourceBuffer(type);"
+    "  await new Promise((resolve, reject) => {"
+    "    buffer.addEventListener('updateend', resolve, { once: true });"
+    "    buffer.addEventListener('error', () => reject(new Error('appendBuffer failed')), { once: true });"
+    "    buffer.appendBuffer(bytes);"
+    "  });"
+    "  source.endOfStream();"
+    "}"
+    "await media.play();"
     "const start = performance.now();"
-    "while (audio.currentTime < 0.5) {"
-    "  if (audio.error) throw new Error('media error ' + audio.error.code + ': ' + audio.error.message);"
+    "const frames = () => video ? media.getVideoPlaybackQuality().totalVideoFrames : 1;"
+    "while (media.currentTime < 0.5 || frames() === 0) {"
+    "  if (media.error) throw new Error('media error ' + media.error.code + ': ' + media.error.message);"
     "  if (performance.now() - start > 15000)"
-    "    throw new Error('stalled at ' + audio.currentTime + ' s, readyState ' + audio.readyState);"
+    "    throw new Error('stalled at ' + media.currentTime + ' s, readyState ' + media.readyState + ', frames ' + frames());"
     "  await new Promise((resolve) => setTimeout(resolve, 100));"
     "}"
-    "return (6 * 7) + ' played ' + audio.currentTime.toFixed(2) + ' s';";
+    "if (video && media.videoWidth === 0) throw new Error('video played without a size');"
+    "return (6 * 7) + ' played ' + media.currentTime.toFixed(2) + ' s'"
+    "  + (video ? ', ' + media.videoWidth + 'x' + media.videoHeight + ', ' + frames() + ' frames' : '');";
 
 static GMainLoop *loop;
 static int status = 1;
 static char *clip_base64;
+static const char *clip_type = "audio/webm; codecs=\"opus\"";
 
 static void finish(int code)
 {
@@ -62,6 +72,7 @@ static void on_load_changed(WebKitWebView *view, WebKitLoadEvent event, gpointer
     GVariantDict arguments;
     g_variant_dict_init(&arguments, NULL);
     g_variant_dict_insert(&arguments, "clip", "s", clip_base64);
+    g_variant_dict_insert(&arguments, "type", "s", clip_type);
     webkit_web_view_call_async_javascript_function(view, play_clip, -1, g_variant_dict_end(&arguments), NULL, NULL,
                                                    NULL, on_played, NULL);
 }
@@ -91,10 +102,12 @@ int main(int argc, char **argv)
     GError *error = NULL;
     char *clip;
     gsize length;
-    if (argc != 2 || !g_file_get_contents(argv[1], &clip, &length, &error)) {
-        g_printerr("usage: webview_probe CLIP.webm%s%s\n", error ? ": " : "", error ? error->message : "");
+    if (argc < 2 || argc > 3 || !g_file_get_contents(argv[1], &clip, &length, &error)) {
+        g_printerr("usage: webview_probe CLIP.webm [TYPE]%s%s\n", error ? ": " : "", error ? error->message : "");
         return 2;
     }
+    if (argc == 3)
+        clip_type = argv[2];
     clip_base64 = g_base64_encode((const guchar *)clip, length);
     loop = g_main_loop_new(NULL, FALSE);
     WPEDisplay *display = wpe_display_headless_new();

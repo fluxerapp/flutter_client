@@ -1,8 +1,9 @@
 #!/bin/bash
-# Usage: [FORCERE=regex] bundle_libs.sh BUNDLE_DIR OUT_LIST [COMPAT_LIB_DIR]
+# Usage: [FORCERE=regex] [HOSTFIRST="soname..."] bundle_libs.sh BUNDLE_DIR OUT_LIST [COMPAT_LIB_DIR]
 # The closure follows DT_NEEDED only: host-listed libraries are neither copied nor recursed into.
 # COMPAT_LIB_DIR is the preferred source for libraries rebuilt outside the system (the slim libmpv).
 # FORCERE: sonames bundled even when they match the host-library list (WPE needs libraries stock desktops lack).
+# HOSTFIRST: bundled sonames loaded from the host when it has them, since host plugins linking them need the host's version (jammy libgstgl made WebKit abort on GStreamer 1.24+, and host libcurl, loaded by gst-libav and libproxy, needs libnghttp2 symbols jammy's copy lacks).
 # libgcrypt and libgpg-error stay on the host: host libsecret links them, and a bundled older libgpg-error broke Arch's libgcrypt (symbol lookup error, gpgrt_add_post_log_func).
 # libz and libasound are host libraries (every target ships them); libssl and libcrypto stay bundled (Fedora 45 and Arch ship OpenSSL 4 only).
 set -u
@@ -29,11 +30,24 @@ while [ ${#queue[@]} -gt 0 ]; do
     queue+=("$LIB/$name")
   done
 done
+# Dangling links (host lacks the soname) are skipped by the loader, which then takes the bundled copy from $ORIGIN.
+HOSTRPATH=""
+for d in x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu lib64:/usr/lib64 lib:/usr/lib; do
+  HOSTRPATH+="\$ORIGIN/hostfirst/${d%%:*}:"
+  for name in ${HOSTFIRST:-}; do
+    mkdir -p "$LIB/hostfirst/${d%%:*}" && ln -sfn "${d#*:}/$name" "$LIB/hostfirst/${d%%:*}/$name" || exit 1
+  done
+done
 for f in "$LIB"/*.so*; do
   [ "$(basename "$f")" = libapp.so ] && continue
   is_elf "$f" || continue
   # shellcheck disable=SC2016
-  patchelf --set-rpath '$ORIGIN' "$f" || { echo "patchelf failed on $f"; exit 1; }
+  rpath='$ORIGIN'
+  needed=$(readelf -d "$f" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
+  for name in ${HOSTFIRST:-}; do
+    grep -qxF "$name" <<< "$needed" && rpath="$HOSTRPATH\$ORIGIN"
+  done
+  patchelf --set-rpath "$rpath" "$f" || { echo "patchelf failed on $f"; exit 1; }
 done
 sort "$OUTLIST.raw" > "$OUTLIST"; rm "$OUTLIST.raw"
 echo "bundled $(wc -l < "$OUTLIST") libraries"
