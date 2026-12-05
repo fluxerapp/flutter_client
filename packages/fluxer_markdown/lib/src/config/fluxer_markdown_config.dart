@@ -144,6 +144,7 @@ class FluxerMarkdownConfig {
     this.linkColor,
     this.blockquoteBorderColor,
     this.blockquoteTextColor,
+    this.subtextTextColor,
     this.inlineCodeBackgroundColor,
     this.inlineCodeTextColor,
     this.codeTextStyle,
@@ -186,6 +187,7 @@ class FluxerMarkdownConfig {
   final Color? linkColor;
   final Color? blockquoteBorderColor;
   final Color? blockquoteTextColor;
+  final Color? subtextTextColor;
   final Color? inlineCodeBackgroundColor;
   final Color? inlineCodeTextColor;
   final TextStyle? codeTextStyle;
@@ -225,6 +227,7 @@ class FluxerMarkdownConfig {
     linkColor,
     blockquoteBorderColor,
     blockquoteTextColor,
+    subtextTextColor,
     inlineCodeBackgroundColor,
     inlineCodeTextColor,
     codeTextStyle,

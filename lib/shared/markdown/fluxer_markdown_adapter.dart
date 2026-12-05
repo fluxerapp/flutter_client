@@ -302,6 +302,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     linkColor: context?.colors.textLink,
     blockquoteBorderColor: context?.colors.interactiveMuted,
     blockquoteTextColor: context?.colors.textChatMuted,
+    subtextTextColor: context?.colors.textChatMuted,
     alwaysUnderlineLinks: alwaysUnderlineLinks,
     dimStrikethroughText: dimStrikethroughText,
     inlineCodeBackgroundColor: context?.colors.bgCodeBlock,

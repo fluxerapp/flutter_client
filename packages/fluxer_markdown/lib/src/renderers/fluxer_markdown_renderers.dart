@@ -36,6 +36,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 enum _BlockSpacingKind {
   paragraph(0, FluxerMarkupSpacing.blockGap),
+  subtext(0, 0),
   list(FluxerMarkupSpacing.listBlockMargin, 0),
   blank(0, 0),
   padded(0, 0);
@@ -44,9 +45,14 @@ enum _BlockSpacingKind {
 
   final double marginTop;
   final double marginBottom;
+
+  bool get isText => this == paragraph || this == subtext;
 }
 
 double _collapsedBlockGap(_BlockSpacingKind previous, _BlockSpacingKind next) {
+  if (previous.isText && next.isText) {
+    return 0;
+  }
   return previous.marginBottom > next.marginTop
       ? previous.marginBottom
       : next.marginTop;
@@ -66,6 +72,7 @@ _BlockSpacingKind _spacingKindFor(md.Node node) {
     'pre' ||
     'table' ||
     'alert' => _BlockSpacingKind.padded,
+    'subtext' => _BlockSpacingKind.subtext,
     _ => _BlockSpacingKind.paragraph,
   };
 }
@@ -422,7 +429,8 @@ class _MarkdownBlockRenderer {
       }
       final _BlockSlot slot = slots[i];
       if (slot.kind == _BlockSpacingKind.blank) {
-        final double gapAfter = i < slots.length - 1
+        final bool hasNext = i < slots.length - 1;
+        final double gapAfter = hasNext
             ? _collapsedBlockGap(slot.kind, slots[i + 1].kind)
             : 0;
         children.add(
@@ -430,6 +438,11 @@ class _MarkdownBlockRenderer {
             slot.blankLineCount,
             gapBefore: gapBefore,
             gapAfter: gapAfter,
+            betweenText:
+                i > 0 &&
+                hasNext &&
+                slots[i - 1].kind.isText &&
+                slots[i + 1].kind.isText,
           ),
         );
       } else {
@@ -721,11 +734,12 @@ class _MarkdownBlockRenderer {
     int count, {
     required double gapBefore,
     required double gapAfter,
+    required bool betweenText,
   }) {
     final double lines =
         count * _textLineHeight(baseStyle, MediaQuery.textScalerOf(context));
-    final double height =
-        lines + FluxerMarkupSpacing.blockGap - gapBefore - gapAfter;
+    final double blockGap = betweenText ? 0 : FluxerMarkupSpacing.blockGap;
+    final double height = lines + blockGap - gapBefore - gapAfter;
     return SizedBox(height: height > 0 ? height : 0);
   }
 
@@ -753,7 +767,9 @@ class _MarkdownBlockRenderer {
   Widget _buildSubtext(md.Element node) {
     final TextStyle subtextStyle = baseStyle.copyWith(
       fontSize: (baseStyle.fontSize ?? 16) * 0.8125,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      color:
+          config.subtextTextColor ??
+          Theme.of(context).colorScheme.onSurfaceVariant,
       height: 1.375,
     );
     return _buildParagraph(node.children ?? const [], style: subtextStyle);
