@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       build_number:
-        description: Build number appended to the version (defaults to the run number)
-        required: false
+        description: Build number appended to the version; must sort above the last canary release
+        required: true
         type: string
   workflow_call:
     inputs:
@@ -38,7 +38,10 @@ jobs:
   native-deps:
     name: Build ${{ matrix.name }} (cached)
     runs-on: ubuntu-24.04
+    timeout-minutes: 240
     strategy:
+      # A libmpv failure must not cancel the WPE build before its cache is saved.
+      fail-fast: false
       matrix:
         include:
           - name: WPE WebKit
@@ -82,6 +85,7 @@ jobs:
     name: Build and pack canary Linux app
     needs: native-deps
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     # Ubuntu 22.04 sets the glibc floor (2.35) for every target distro. Keep the
     # digest equal to LINUX_BUILD_IMAGE, which builds WPE WebKit and the slim libmpv.
     container:
@@ -391,6 +395,7 @@ jobs:
     name: Run the AppImage on a clean Ubuntu 22.04
     needs: build-and-pack
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     # The stock LINUX_BUILD_IMAGE: no git or checkout, so nothing but runtime_packages.txt
     # is installed when ldd runs.
     container:

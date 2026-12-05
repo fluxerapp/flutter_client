@@ -53,6 +53,8 @@ for pattern in "${EXPECTED[@]}"; do
   grep -qE "$pattern" "$SMOKE/app.log" || FAILURES+="missing '$pattern'; "
 done
 [ "$ALIVE" = yes ] || FAILURES+="exited before the checks (status $STATUS); "
+# The AppImage runtime reports any death by signal as 127, so a crash or the KILL above lands there.
+case $STATUS in 0 | 143) ;; *) FAILURES+="exit status $STATUS after SIGTERM, expected 0 or 143; " ;; esac
 CRASHES="$(grep -E 'Unable to spawn|Failed to fully launch dbus-proxy|bwrap:|Aborted|Segmentation|symbol lookup|error while loading shared libraries|cannot open shared object' "$SMOKE/app.log" || true)"
 [ -z "$CRASHES" ] || FAILURES+="crash strings: $CRASHES; "
 if [ -n "$FAILURES" ]; then

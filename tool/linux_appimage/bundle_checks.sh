@@ -32,12 +32,17 @@ while IFS= read -r f; do
 done < <(elfs)
 note "ldd checked $n ELF files"
 
-for p in GLIBC GLIBCXX CXXABI; do
+# Ubuntu 22.04 floors: glibc 2.35 and libstdc++6 12.3.0 (jammy-updates).
+for floor in GLIBC_2.35 GLIBCXX_3.4.30 CXXABI_1.3.13; do
+  p=${floor%%_*}
   max=$(elfs | while IFS= read -r f; do objdump -T "$f" 2>/dev/null; done | grep -o "${p}_[0-9.]*" | sort -uV | tail -1)
   note "$p max: $max"
-  [ "$p" = GLIBC ] && GLIBC_MAX=$max
+  if [ -z "$max" ]; then
+    fail "no $p version found"
+  elif [ "$(printf '%s\n' "$max" "$floor" | sort -V | tail -1)" != "$floor" ]; then
+    fail "$max is above the ubuntu 22.04 floor $floor"
+  fi
 done
-[ "$(printf '%s\n' "$GLIBC_MAX" GLIBC_2.35 | sort -V | tail -1)" = GLIBC_2.35 ] || fail "$GLIBC_MAX is above the ubuntu 22.04 floor GLIBC_2.35"
 note "NEEDED libpipewire in: $(elfs | while IFS= read -r f; do readelf -d "$f" 2>/dev/null | grep -q 'NEEDED.*libpipewire' && echo "${f#"$B"/}"; done | tr '\n' ' ')"
 
 present() { local m; m=$(compgen -G "$1" | head -1); [ -n "$m" ] && [ -s "$m" ]; }

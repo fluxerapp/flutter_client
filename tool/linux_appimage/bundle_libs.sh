@@ -24,15 +24,16 @@ while [ ${#queue[@]} -gt 0 ]; do
     [ -n "$path" ] && [ "$path" != "not" ] || path=$(ldconfig -p | awk -v s="$name" '$1==s {print $NF; exit}')
     [ -e "$COMPAT/$name" ] && path=$COMPAT/$name
     [ -n "$path" ] && [ -e "$path" ] || { echo "UNRESOLVED $name needed by $f"; continue; }
-    cp -L "$path" "$LIB/$name"; chmod 755 "$LIB/$name"
+    cp -L "$path" "$LIB/$name" && chmod 755 "$LIB/$name" || exit 1
     echo "$name $path" >> "$OUTLIST.raw"
     queue+=("$LIB/$name")
   done
 done
 for f in "$LIB"/*.so*; do
   [ "$(basename "$f")" = libapp.so ] && continue
+  is_elf "$f" || continue
   # shellcheck disable=SC2016
-  is_elf "$f" && patchelf --set-rpath '$ORIGIN' "$f"
+  patchelf --set-rpath '$ORIGIN' "$f" || { echo "patchelf failed on $f"; exit 1; }
 done
 sort "$OUTLIST.raw" > "$OUTLIST"; rm "$OUTLIST.raw"
 echo "bundled $(wc -l < "$OUTLIST") libraries"
