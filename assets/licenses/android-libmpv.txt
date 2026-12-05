@@ -1,0 +1,25 @@
+libmpv and FFmpeg (Android build)
+
+The Android app plays media through libmpv.so, a prebuilt libmpv from media_kit ("default" flavor, for arm64-v8a, armeabi-v7a, x86_64 and x86):
+Build: https://github.com/media-kit/libmpv-android-video-build/releases/tag/v1.1.11 (default-<abi>.jar)
+Build recipe: https://github.com/media-kit/libmpv-android-video-build/tree/v1.1.11 (commit 1ecf5100ec0f75e1d0630f48851b85769c92eed2), see buildscripts/flavors/default.sh, buildscripts/scripts/mpv.sh and buildscripts/include/depinfo.sh. The recipe scripts are MIT licensed.
+Downloaded by media_kit_libs_android_video 1.3.9 from https://github.com/fluxerapp/media-kit (commit 088c2ce004514fb16e6b48c8aae03ec44270e596)
+
+mpv v0.36.0-549-g78d43740f5: Copyright (C) the mpv developers. GNU Lesser General Public License version 2.1 or later (built with -Dgpl=false).
+Source: https://github.com/mpv-player/mpv/tree/78d43740f52db817d98bcf24fb30a76ab6fa13ff
+
+FFmpeg 6.0: Copyright (C) the FFmpeg developers. GNU Lesser General Public License version 3 or later (built with --disable-gpl --disable-nonfree --enable-version3).
+Source: https://ffmpeg.org/releases/ffmpeg-6.0.tar.xz
+
+Linked statically into libmpv.so:
+FriBidi 1.0.12: GNU Lesser General Public License version 2.1 or later
+dav1d 1.2.0: BSD 2-Clause License
+libass 0.17.1: ISC License
+FreeType 2.13.0: FreeType License
+HarfBuzz 7.2.0: MIT License
+libxml2 2.10.3: MIT License
+Mbed TLS 3.4.0: Apache License 2.0
+
+The package also ships libmediakitandroidhelper.so from https://github.com/media-kit/media-kit-android-helper (commit 42054e5d479f39ccbb0ae604862e2bcaf59b74c2), MIT License.
+
+libmpv.so is a separate shared library in the APK and can be replaced with a compatible build. The full texts of the GNU LGPL version 2.1, the GNU LGPL version 3 and the GNU GPL version 3 it builds on are at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt, https://www.gnu.org/licenses/lgpl-3.0.txt and https://www.gnu.org/licenses/gpl-3.0.txt. To get the complete corresponding source code on physical media, email legal@fluxer.com.

@@ -48,6 +48,16 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
         asset: 'assets/licenses/linux-ubuntu.txt',
       ),
     ],
+    if (platform == TargetPlatform.windows)
+      (
+        packages: <String>['libmpv', 'FFmpeg', 'ANGLE'],
+        asset: 'assets/licenses/windows-libmpv.txt',
+      ),
+    if (platform == TargetPlatform.android)
+      (
+        packages: <String>['libmpv', 'FFmpeg'],
+        asset: 'assets/licenses/android-libmpv.txt',
+      ),
     if (ios) ...<BundledLicense>[
       (
         packages: <String>['CryptoSwift'],
