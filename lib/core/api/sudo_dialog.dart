@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/data/passkey_relying_party.dart';
 import 'package:fluxer_app/features/auth/data/webauthn_service.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/sign_in_browser_dialog.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -235,7 +236,18 @@ class _SudoVerificationSheetContentState
       return;
     }
     setState(() => _error = null);
-    final bool? ok = await reauthenticate();
+    final bool? ok;
+    try {
+      ok = await reauthenticate();
+    } on SignInBrowserLaunchException {
+      if (mounted) {
+        setState(
+          () =>
+              _error = FluxerLocalizations.of(context).signInBrowserOpenFailed,
+        );
+      }
+      return;
+    }
     if (!mounted || ok == null) {
       return;
     }
