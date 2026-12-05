@@ -20,6 +20,7 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 
 const _kReactionEmojiSize = 19.0;
 const _kAddReactionIconSize = 19.0;
@@ -189,7 +190,6 @@ class _ReactionChip extends StatelessWidget {
             : null,
         child: ExcludeSemantics(
           child: _ReactionChipSurface(
-            desktop: desktop,
             hasReacted: hasReacted,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -238,13 +238,8 @@ class _ReactionChip extends StatelessWidget {
 }
 
 class _ReactionChipSurface extends StatefulWidget {
-  const _ReactionChipSurface({
-    required this.desktop,
-    required this.hasReacted,
-    required this.child,
-  });
+  const _ReactionChipSurface({required this.hasReacted, required this.child});
 
-  final bool desktop;
   final bool hasReacted;
   final Widget child;
 
@@ -252,10 +247,12 @@ class _ReactionChipSurface extends StatefulWidget {
   State<_ReactionChipSurface> createState() => _ReactionChipSurfaceState();
 }
 
-class _ReactionChipSurfaceState extends State<_ReactionChipSurface> {
+class _ReactionChipSurfaceState extends State<_ReactionChipSurface>
+    with WindowHoverGate<_ReactionChipSurface> {
   bool _hovered = false;
 
   void _setHovered(bool value) {
+    syncHoverGate(hovered: value);
     if (_hovered != value) {
       setState(() => _hovered = value);
     }
@@ -263,14 +260,15 @@ class _ReactionChipSurfaceState extends State<_ReactionChipSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final bool desktop = widget.desktop;
     final bool hasReacted = widget.hasReacted;
-    final bool hovered = _hovered && desktop;
+    final bool hovered = _hovered && hoverAllowed;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: desktop ? (_) => _setHovered(true) : null,
-      onExit: desktop ? (_) => _setHovered(false) : null,
-      child: Container(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: AnimatedContainer(
+        duration: context.motion.fast,
+        curve: Curves.ease,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         decoration: BoxDecoration(
           color: hovered

@@ -84,6 +84,7 @@ class AppearancePreferencesState {
     this.showTextareaFocusRing = true,
     this.escapeExitsKeyboardMode = false,
     this.showContextMenuShortcuts = false,
+    this.stayInteractiveWhenUnfocused = false,
     this.confirmBeforeStartingCalls = true,
     this.mobileGifAutoplayOverridden = false,
     this.mobileAnimateEmojiOverridden = false,
@@ -127,6 +128,7 @@ class AppearancePreferencesState {
   final bool showTextareaFocusRing;
   final bool escapeExitsKeyboardMode;
   final bool showContextMenuShortcuts;
+  final bool stayInteractiveWhenUnfocused;
   final bool confirmBeforeStartingCalls;
   final bool mobileGifAutoplayOverridden;
   final bool mobileAnimateEmojiOverridden;
@@ -170,6 +172,7 @@ class AppearancePreferencesState {
     bool? showTextareaFocusRing,
     bool? escapeExitsKeyboardMode,
     bool? showContextMenuShortcuts,
+    bool? stayInteractiveWhenUnfocused,
     bool? confirmBeforeStartingCalls,
     bool? mobileGifAutoplayOverridden,
     bool? mobileAnimateEmojiOverridden,
@@ -232,6 +235,8 @@ class AppearancePreferencesState {
           escapeExitsKeyboardMode ?? this.escapeExitsKeyboardMode,
       showContextMenuShortcuts:
           showContextMenuShortcuts ?? this.showContextMenuShortcuts,
+      stayInteractiveWhenUnfocused:
+          stayInteractiveWhenUnfocused ?? this.stayInteractiveWhenUnfocused,
       confirmBeforeStartingCalls:
           confirmBeforeStartingCalls ?? this.confirmBeforeStartingCalls,
       mobileGifAutoplayOverridden:
@@ -316,6 +321,7 @@ class AppearancePreferences extends _$AppearancePreferences {
         showTextareaFocusRing: prefs.showTextareaFocusRing,
         escapeExitsKeyboardMode: prefs.escapeExitsKeyboardMode,
         showContextMenuShortcuts: prefs.showContextMenuShortcuts,
+        stayInteractiveWhenUnfocused: prefs.stayInteractiveWhenUnfocused,
         confirmBeforeStartingCalls: prefs.confirmBeforeStartingCalls,
         mobileGifAutoplayOverridden: prefs.mobileGifAutoplayOverridden,
         mobileAnimateEmojiOverridden: prefs.mobileAnimateEmojiOverridden,
@@ -366,6 +372,7 @@ class AppearancePreferences extends _$AppearancePreferences {
         showTextareaFocusRing: value.showTextareaFocusRing,
         escapeExitsKeyboardMode: value.escapeExitsKeyboardMode,
         showContextMenuShortcuts: value.showContextMenuShortcuts,
+        stayInteractiveWhenUnfocused: value.stayInteractiveWhenUnfocused,
         confirmBeforeStartingCalls: value.confirmBeforeStartingCalls,
         syncReducedMotionWithSystem: value.syncReducedMotionWithSystem,
         reducedMotionOverride: value.reducedMotionOverride,
@@ -622,6 +629,12 @@ class AppearancePreferences extends _$AppearancePreferences {
     _markAccessibilityDirty();
   }
 
+  Future<void> setStayInteractiveWhenUnfocused({required bool value}) async {
+    state = state.copyWith(stayInteractiveWhenUnfocused: value);
+    await _persist();
+    _markAccessibilityDirty();
+  }
+
   Future<void> setConfirmBeforeStartingCalls({required bool value}) async {
     state = state.copyWith(confirmBeforeStartingCalls: value);
     await _persist();
@@ -760,6 +773,7 @@ class AppearancePreferences extends _$AppearancePreferences {
         showTextareaFocusRing: Value(state.showTextareaFocusRing),
         escapeExitsKeyboardMode: Value(state.escapeExitsKeyboardMode),
         showContextMenuShortcuts: Value(state.showContextMenuShortcuts),
+        stayInteractiveWhenUnfocused: Value(state.stayInteractiveWhenUnfocused),
         confirmBeforeStartingCalls: Value(state.confirmBeforeStartingCalls),
         mobileGifAutoplayOverridden: Value(state.mobileGifAutoplayOverridden),
         mobileAnimateEmojiOverridden: Value(state.mobileAnimateEmojiOverridden),

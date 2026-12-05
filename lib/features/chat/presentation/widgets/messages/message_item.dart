@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show ValueListenable, mapEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -109,6 +109,7 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/input_modality.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
@@ -127,6 +128,7 @@ const double _kMessageActionBarOffset = 48;
 
 const _kJumpHighlightBarWidth = 2.0;
 const _kJumpHighlightFadeCurve = Cubic(0.32, 0.72, 0, 1);
+const _kJumpHighlightFadeDuration = Duration(milliseconds: 320);
 
 const _kReplyRowHeight = 18.0;
 
@@ -299,6 +301,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   final _shiftHeld = ValueNotifier<bool>(false);
   final _contextMenuOpen = ValueNotifier<bool>(false);
   final _keyboardFocused = ValueNotifier<bool>(false);
+  final _hoverAllowed = ValueNotifier<bool>(true);
+  ValueListenable<bool>? _hoverGate;
   bool _pendingKeyboardFocused = false;
   Offset? _altClickOrigin;
   final LayerLink _actionBarLink = LayerLink();
@@ -330,6 +334,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _moreMenuOpen,
     _contextMenuOpen,
     _keyboardFocused,
+    _hoverAllowed,
   ]);
 
   late final Listenable _actionBarContentState = Listenable.merge([
@@ -339,13 +344,18 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   ]);
 
   bool get _pointerEngaged =>
-      _hovered.value || _actionBarHovered.value || _moreMenuOpen.value;
+      (_hoverAllowed.value && (_hovered.value || _actionBarHovered.value)) ||
+      _moreMenuOpen.value;
 
   bool get _actionBarActive =>
-      _pointerEngaged || _reactionPickerOpen.value || _keyboardFocused.value;
+      _pointerEngaged ||
+      _reactionPickerOpen.value ||
+      (_hoverAllowed.value && _keyboardFocused.value);
 
   bool get _rowHoverActive =>
-      _pointerEngaged || _contextMenuOpen.value || _keyboardFocused.value;
+      _pointerEngaged ||
+      _contextMenuOpen.value ||
+      (_hoverAllowed.value && _keyboardFocused.value);
 
   void _syncKeyboardFocused(bool focused) {
     if (_pendingKeyboardFocused == focused) {
@@ -411,6 +421,23 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _hoverState.addListener(_syncActionBarPortal);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hoverGate == null) {
+      final ValueListenable<bool> gate = windowHoverControlsOf(context);
+      _hoverGate = gate..addListener(_syncHoverAllowed);
+      _hoverAllowed.value = gate.value;
+    }
+  }
+
+  void _syncHoverAllowed() {
+    final ValueListenable<bool>? gate = _hoverGate;
+    if (gate != null && mounted) {
+      _hoverAllowed.value = gate.value;
+    }
+  }
+
   void _syncActionBarPortal() {
     if (!mounted) {
       return;
@@ -457,6 +484,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   @override
   void dispose() {
     _hoverState.removeListener(_syncActionBarPortal);
+    _hoverGate?.removeListener(_syncHoverAllowed);
     if (_listeningForShift) {
       HardwareKeyboard.instance.removeHandler(_handleShiftKey);
     }
@@ -468,6 +496,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _shiftHeld.dispose();
     _contextMenuOpen.dispose();
     _keyboardFocused.dispose();
+    _hoverAllowed.dispose();
     super.dispose();
   }
 
@@ -934,30 +963,35 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           ),
         );
     _syncKeyboardFocused(isKeyboardFocused && showDesktopActionBar);
-    final bool showMentionHighlight =
-        shouldHighlightMention && !showJumpHighlight;
+    final bool showMentionHighlight = shouldHighlightMention;
+    final bool mentionJumpHighlight =
+        showMentionHighlight &&
+        showJumpHighlight &&
+        !MediaQuery.disableAnimationsOf(context);
     final bool hasLeftAccentBar = showJumpHighlight || showMentionHighlight;
-    final Color rowBackgroundColor = showJumpHighlight
+    final Color rowBackgroundColor = showMentionHighlight
+        ? _kMentionColor.withValues(alpha: mentionJumpHighlight ? 0.14 : 0.1)
+        : showJumpHighlight
         ? _kJumpHighlightBg
-        : showMentionHighlight
-        ? _kMentionColor.withValues(alpha: 0.1)
         : Colors.transparent;
-    final BoxBorder? rowBorder = showJumpHighlight
+    final BoxBorder? rowBorder = showMentionHighlight
+        ? const BorderDirectional(
+            start: BorderSide(color: _kMentionColor, width: 2),
+          )
+        : showJumpHighlight
         ? BorderDirectional(
             start: BorderSide(
               color: context.colors.brandPrimaryLight,
               width: _kJumpHighlightBarWidth,
             ),
           )
-        : showMentionHighlight
-        ? const BorderDirectional(
-            start: BorderSide(color: _kMentionColor, width: 2),
-          )
         : null;
-    final Color? hoverTintColor = showJumpHighlight
+    final Color? hoverTintColor = mentionJumpHighlight
         ? null
         : showMentionHighlight
         ? _kMentionColor.withValues(alpha: _kMentionHoverOverlayAlpha)
+        : showJumpHighlight
+        ? null
         : context.colors.backgroundModifierHover;
     final bool isFailed = msg.hasFailed;
     final bool isSending = msg.isSending;
@@ -1042,6 +1076,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               border: rowBorder,
             ),
             hoverTintColor: hoverTintColor,
+            tintOnKeyboardFocus: !showMentionHighlight,
             padding: contentOnly
                 ? EdgeInsets.zero
                 : widget.inboxPreviewMode
@@ -1479,6 +1514,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     required Decoration decoration,
     required EdgeInsetsGeometry padding,
     required Color? hoverTintColor,
+    required bool tintOnKeyboardFocus,
     required Widget child,
   }) {
     final Widget stacked = Stack(
@@ -1495,7 +1531,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           child: ListenableBuilder(
             listenable: _hoverState,
             builder: (context, _) {
-              if (!_rowHoverActive || hoverTintColor == null) {
+              final bool tinted = tintOnKeyboardFocus
+                  ? _rowHoverActive
+                  : _pointerEngaged || _contextMenuOpen.value;
+              if (!tinted || hoverTintColor == null) {
                 return const SizedBox.shrink();
               }
               return ColoredBox(color: hoverTintColor);
@@ -1505,7 +1544,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         Padding(padding: padding, child: child),
       ],
     );
-    final Duration duration = context.motion.slow;
+    final Duration duration = context.motion.slow == Duration.zero
+        ? Duration.zero
+        : _kJumpHighlightFadeDuration;
     if (duration == Duration.zero ||
         (!_animateJumpHighlight && !widget.isJumpHighlighted) ||
         MediaQuery.disableAnimationsOf(context)) {

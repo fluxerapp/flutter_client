@@ -184,12 +184,20 @@ class _DesktopChannelHeaderIconButton extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Center(
-                  child: PhosphorIcon(
-                    icon,
-                    size: ChannelHeaderIconButton._iconSize,
-                    color: highlighted
-                        ? colors.textPrimary
-                        : colors.textPrimaryMuted,
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(
+                      end: highlighted
+                          ? colors.textPrimary
+                          : colors.textPrimaryMuted,
+                    ),
+                    duration: context.motion.fast,
+                    curve: Curves.ease,
+                    builder: (BuildContext context, Color? color, _) =>
+                        PhosphorIcon(
+                          icon,
+                          size: ChannelHeaderIconButton._iconSize,
+                          color: color,
+                        ),
                   ),
                 ),
                 if (showIndicator)

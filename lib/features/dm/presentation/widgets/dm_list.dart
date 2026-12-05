@@ -1123,13 +1123,10 @@ class _DMListState extends ConsumerState<DMList> {
                   builder: (BuildContext context, Set<WidgetState> states) {
                     final bool hovered =
                         !isRestricted && states.contains(WidgetState.hovered);
-                    return Opacity(
-                      opacity: isRestricted ? 0.45 : 1,
-                      child: PhosphorIcon(
-                        PhosphorIconsBold.plus,
-                        size: 16,
-                        color: hovered ? context.colors.textPrimary : muted,
-                      ),
+                    return PhosphorIcon(
+                      PhosphorIconsBold.plus,
+                      size: 16,
+                      color: hovered ? context.colors.textPrimary : muted,
                     );
                   },
                 ),

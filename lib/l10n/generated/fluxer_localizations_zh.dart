@@ -5603,6 +5603,14 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get accessibilityReducedMotionOverrideLabel => '减少动态效果';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       '禁用动画和过渡效果。当前由你的系统设置控制。';
 

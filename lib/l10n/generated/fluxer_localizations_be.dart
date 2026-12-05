@@ -6080,6 +6080,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get accessibilityReducedMotionOverrideLabel => 'Памяншаць рух';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       'Адключыць анімацыі і пераходы. Зараз гэтым кіруе сістэмная налада.';
 

@@ -1,6 +1,7 @@
 part of 'guild_navbar.dart';
 
-class _GuildListItemState extends State<_GuildListItem> {
+class _GuildListItemState extends State<_GuildListItem>
+    with WindowHoverGate<_GuildListItem> {
   var _isHovered = false;
   var _isPressed = false;
   var _isMenuOpen = false;
@@ -129,7 +130,7 @@ class _GuildListItemState extends State<_GuildListItem> {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool showHoverState = _isHovered || _isMenuOpen;
+    final bool showHoverState = (_isHovered && hoverAllowed) || _isMenuOpen;
     final isActive = widget.isSelected || showHoverState || _isPressed;
     final activeAnimatedIconUrl = widget.isSelected || showHoverState
         ? widget.guild?.animatedIconUrl
@@ -181,8 +182,14 @@ class _GuildListItemState extends State<_GuildListItem> {
                     )
                   : _TooltipLabel(label: widget.label),
               child: MouseRegion(
-                onEnter: (_) => setState(() => _isHovered = true),
-                onExit: (_) => setState(() => _isHovered = false),
+                onEnter: (_) {
+                  attachHoverGate();
+                  setState(() => _isHovered = true);
+                },
+                onExit: (_) {
+                  detachHoverGate();
+                  setState(() => _isHovered = false);
+                },
                 child: Semantics(
                   container: true,
                   button: true,
@@ -197,9 +204,7 @@ class _GuildListItemState extends State<_GuildListItem> {
                   },
                   excludeSemantics: true,
                   child: FluxerGestureDetector(
-                    behavior: widget.opaqueHitTarget
-                        ? HitTestBehavior.opaque
-                        : null,
+                    behavior: HitTestBehavior.opaque,
                     onTap: widget.onTap,
                     onTapDown: (_) => _setPressed(true),
                     onTapUp: (_) => _setPressed(false),
@@ -223,9 +228,7 @@ class _GuildListItemState extends State<_GuildListItem> {
                         ? () => unawaited(showActionSheet())
                         : null,
                     child: SizedBox(
-                      width: widget.opaqueHitTarget
-                          ? kGuildNavbarWidth
-                          : GuildNavbarIconShape.sizeOf(context),
+                      width: kGuildNavbarWidth,
                       height: GuildNavbarIconShape.sizeOf(context),
                       child: Center(
                         child: FluxerRovingFocusItem(

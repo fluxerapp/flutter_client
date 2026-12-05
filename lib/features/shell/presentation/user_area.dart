@@ -324,7 +324,9 @@ class _DesktopUserIdentityButtonState
                 top: -layout.s1,
                 right: -layout.s1,
                 bottom: -layout.s1,
-                child: DecoratedBox(
+                child: AnimatedContainer(
+                  duration: context.motion.panel,
+                  curve: Curves.ease,
                   decoration: BoxDecoration(
                     color: rolled
                         ? fluxerCssColorMix(

@@ -9599,6 +9599,18 @@ abstract class FluxerLocalizations {
   /// **'Reduce motion'**
   String get accessibilityReducedMotionOverrideLabel;
 
+  /// Toggle label for keeping hover effects active while the desktop window is not focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay fully interactive when unfocused'**
+  String get accessibilityStayInteractiveWhenUnfocusedLabel;
+
+  /// Toggle description for keeping hover effects active while the desktop window is not focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep hover effects and message action buttons working while the window is unfocused.'**
+  String get accessibilityStayInteractiveWhenUnfocusedDescription;
+
   /// Reduce motion description while synced with system.
   ///
   /// In en, this message translates to:

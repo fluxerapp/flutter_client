@@ -12,11 +12,15 @@ class FluxerMarkdownLinkRegistry extends InheritedWidget {
   const FluxerMarkdownLinkRegistry({
     required this.obtainRecognizer,
     required super.child,
+    this.hoveredHref,
+    this.onLinkHover,
     super.key,
   });
 
   final FluxerMarkdownLinkRecognizer Function(String href, VoidCallback onTap)
   obtainRecognizer;
+  final String? hoveredHref;
+  final void Function(String href, {required bool entered})? onLinkHover;
 
   static FluxerMarkdownLinkRegistry? maybeOf(BuildContext context) {
     return context.getInheritedWidgetOfExactType<FluxerMarkdownLinkRegistry>();

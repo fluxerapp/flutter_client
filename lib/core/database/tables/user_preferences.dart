@@ -152,6 +152,8 @@ class UserPreferencesTable extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get showContextMenuShortcuts =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get stayInteractiveWhenUnfocused =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get confirmBeforeStartingCalls =>
       boolean().withDefault(const Constant(true))();
   BoolColumn get mobileGifAutoplayOverridden =>

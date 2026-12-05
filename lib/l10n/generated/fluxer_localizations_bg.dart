@@ -5997,6 +5997,14 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Намаляване на движението';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       'Деактивиране на анимациите и преходите. В момента се контролира от системната ти настройка.';
 

@@ -1439,9 +1439,11 @@ class _MarkdownInlineRenderer {
       }
     }
     final linkColor = config.linkColor ?? Theme.of(context).colorScheme.primary;
+    final bool hovered =
+        FluxerMarkdownLinkRegistry.maybeOf(context)?.hoveredHref == href;
     final linkStyle = style.copyWith(
       color: linkColor,
-      decoration: config.alwaysUnderlineLinks
+      decoration: config.alwaysUnderlineLinks || hovered
           ? _mergeTextDecoration(style.decoration, TextDecoration.underline)
           : style.decoration ?? TextDecoration.none,
       decorationColor: linkColor,
@@ -1492,17 +1494,25 @@ class _MarkdownInlineRenderer {
           ? config.onMaskedLinkHover
           : null;
       final BuildContext hoverContext = context;
-      final PointerEnterEventListener? onEnter = hover == null
-          ? null
-          : (PointerEnterEvent event) =>
-                hover(hoverContext, href, event, entered: true);
-      final PointerExitEventListener? onExit = hover == null
-          ? null
-          : (PointerExitEvent event) =>
-                hover(hoverContext, href, event, entered: false);
-
       final FluxerMarkdownLinkRegistry? registry =
           FluxerMarkdownLinkRegistry.maybeOf(context);
+      final void Function(String href, {required bool entered})? linkHover =
+          registry?.onLinkHover;
+      final PointerEnterEventListener? onEnter =
+          hover == null && linkHover == null
+          ? null
+          : (PointerEnterEvent event) {
+              linkHover?.call(href, entered: true);
+              hover?.call(hoverContext, href, event, entered: true);
+            };
+      final PointerExitEventListener? onExit =
+          hover == null && linkHover == null
+          ? null
+          : (PointerExitEvent event) {
+              linkHover?.call(href, entered: false);
+              hover?.call(hoverContext, href, event, entered: false);
+            };
+
       if (registry != null) {
         return TextSpan(
           text: span.text,
@@ -2036,6 +2046,8 @@ class _FluxerSpoilerRevealHostState extends State<_FluxerSpoilerRevealHost>
   @override
   Widget build(BuildContext context) {
     _beginRecognizerRebuild();
+    final FluxerMarkdownLinkRegistry? outerRegistry =
+        FluxerMarkdownLinkRegistry.maybeOf(context);
     return _FluxerSpoilerRevealScope(
       isRevealed: _isRevealed,
       reveal: _reveal,
@@ -2043,6 +2055,8 @@ class _FluxerSpoilerRevealHostState extends State<_FluxerSpoilerRevealHost>
       obtainRecognizer: _obtainRecognizer,
       child: FluxerMarkdownLinkRegistry(
         obtainRecognizer: _obtainLinkRecognizer,
+        hoveredHref: outerRegistry?.hoveredHref,
+        onLinkHover: outerRegistry?.onLinkHover,
         child: Builder(builder: widget.builder),
       ),
     );

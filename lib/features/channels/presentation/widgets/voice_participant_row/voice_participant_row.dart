@@ -249,6 +249,7 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
       customSemanticsActions: semanticsActions,
       onTap: () => unawaited(_openProfile()),
       onDoubleTap: canWatch ? () => unawaited(_watch()) : null,
+      waitForDoubleTap: true,
       onContextMenuRequested: (TapUpDetails details) =>
           widget.onMenu(details.globalPosition),
       childBuilder: (BuildContext context, Set<WidgetState> states) {

@@ -313,7 +313,6 @@ class _GuildListItem extends StatefulWidget {
   final void Function(String channelId)? onRemoveChannelOverride;
   final VoidCallback? onMounted;
   final bool enableLongPressMenu;
-  final bool opaqueHitTarget;
   final bool? semanticExpanded;
   final Future<void> Function(Offset position)? onContextMenu;
   final Future<int> Function()? resolveMenuPermissions;
@@ -361,7 +360,6 @@ class _GuildListItem extends StatefulWidget {
     this.onRemoveChannelOverride,
     this.onMounted,
     this.enableLongPressMenu = true,
-    this.opaqueHitTarget = false,
     this.semanticExpanded,
     this.onContextMenu,
     this.resolveMenuPermissions,

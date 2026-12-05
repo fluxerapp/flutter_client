@@ -216,6 +216,17 @@ class UserAccessibility extends ConsumerWidget {
                       appearanceNotifier.setReducedMotionOverride(value: value),
                     ),
                   ),
+                  FluxerSettingsSwitchItem.grouped(
+                    label: l10n.accessibilityStayInteractiveWhenUnfocusedLabel,
+                    description: l10n
+                        .accessibilityStayInteractiveWhenUnfocusedDescription,
+                    value: appearance.stayInteractiveWhenUnfocused,
+                    onChanged: (value) => unawaited(
+                      appearanceNotifier.setStayInteractiveWhenUnfocused(
+                        value: value,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ],

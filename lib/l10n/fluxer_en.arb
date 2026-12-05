@@ -7512,6 +7512,14 @@
   "@accessibilityReducedMotionOverrideLabel": {
     "description": "Toggle label for reducing motion in Fluxer."
   },
+  "accessibilityStayInteractiveWhenUnfocusedLabel": "Stay fully interactive when unfocused",
+  "@accessibilityStayInteractiveWhenUnfocusedLabel": {
+    "description": "Toggle label for keeping hover effects active while the desktop window is not focused."
+  },
+  "accessibilityStayInteractiveWhenUnfocusedDescription": "Keep hover effects and message action buttons working while the window is unfocused.",
+  "@accessibilityStayInteractiveWhenUnfocusedDescription": {
+    "description": "Toggle description for keeping hover effects active while the desktop window is not focused."
+  },
   "accessibilityReducedMotionOverrideSyncedDescription": "Disable animations and transitions. Currently controlled by your system setting.",
   "@accessibilityReducedMotionOverrideSyncedDescription": {
     "description": "Reduce motion description while synced with system."

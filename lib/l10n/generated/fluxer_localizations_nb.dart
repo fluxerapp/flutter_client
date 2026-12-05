@@ -5955,6 +5955,14 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
   String get accessibilityReducedMotionOverrideLabel => 'Reduser bevegelse';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       'Deaktiver animasjoner og overganger. Kontrolleres for øyeblikket av systeminnstillingene dine.';
 

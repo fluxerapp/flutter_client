@@ -5,8 +5,10 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/focus_ring/fluxer_focus_ring.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 
 const EdgeInsetsGeometry kFluxerDesktopSidebarRowMargin =
     EdgeInsetsDirectional.only(start: 8, end: 8);
@@ -38,6 +40,7 @@ class FluxerSelectableRow extends StatefulWidget {
     this.contextMenuSemanticLabel,
     this.onTap,
     this.onDoubleTap,
+    this.waitForDoubleTap = false,
     this.onLongPress,
     this.onSecondaryTapUp,
     this.onContextMenuRequested,
@@ -71,6 +74,7 @@ class FluxerSelectableRow extends StatefulWidget {
   final String? contextMenuSemanticLabel;
   final VoidCallback? onTap;
   final VoidCallback? onDoubleTap;
+  final bool waitForDoubleTap;
   final VoidCallback? onLongPress;
   final GestureTapUpCallback? onSecondaryTapUp;
   final Future<void> Function(TapUpDetails details)? onContextMenuRequested;
@@ -81,11 +85,13 @@ class FluxerSelectableRow extends StatefulWidget {
   State<FluxerSelectableRow> createState() => _FluxerSelectableRowState();
 }
 
-class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
+class _FluxerSelectableRowState extends State<FluxerSelectableRow>
+    with WindowHoverGate<FluxerSelectableRow> {
   bool _pressed = false;
   bool _hovered = false;
   bool _focused = false;
   bool _contextMenuOpen = false;
+  Duration? _lastTapStamp;
 
   Future<void> _handleContextMenuRequested(TapUpDetails details) async {
     setState(() => _contextMenuOpen = true);
@@ -95,6 +101,15 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
       if (mounted) {
         setState(() => _contextMenuOpen = false);
       }
+    }
+  }
+
+  void _handleSecondaryTapDown(TapDownDetails details) {
+    final TapUpDetails up = fluxerTapUpFromDown(details);
+    if (widget.onContextMenuRequested != null) {
+      _handleContextMenuRequested(up).ignore();
+    } else {
+      widget.onSecondaryTapUp?.call(up);
     }
   }
 
@@ -137,6 +152,7 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
   }
 
   void _setHovered(bool value) {
+    syncHoverGate(hovered: value);
     if (_hovered != value) {
       setState(() => _hovered = value);
     }
@@ -152,6 +168,25 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
     if (_pressed != value) {
       setState(() => _pressed = value);
     }
+  }
+
+  void _handleTap() {
+    final VoidCallback? onDoubleTap = widget.onDoubleTap;
+    if (onDoubleTap == null) {
+      widget.onTap?.call();
+      return;
+    }
+    final Duration now = Duration(
+      microseconds: DateTime.now().microsecondsSinceEpoch,
+    );
+    final Duration? last = _lastTapStamp;
+    if (last != null && now - last <= kDoubleTapTimeout) {
+      _lastTapStamp = null;
+      onDoubleTap();
+      return;
+    }
+    _lastTapStamp = now;
+    widget.onTap?.call();
   }
 
   @override
@@ -171,16 +206,23 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
     final BorderRadius borderRadius = desktop
         ? context.layout.radiusMd
         : widget.borderRadius;
+    final bool hoverPainted =
+        _contextMenuOpen ||
+        (_hovered &&
+            hoverAllowed &&
+            (isInteractive ||
+                (widget.onDoubleTap != null && hoverColor != null)));
     final Color? fill = widget.isSelected
         ? (desktop ? colors.surfaceInteractiveSelectedBg : widget.selectedColor)
-        : _contextMenuOpen
+        : hoverPainted
         ? effectiveHoverColor
         : (_pressed || widget.isActive)
         ? (desktop ? colors.surfaceInteractiveHoverBg : widget.pressedColor) ??
               colors.listItemPressedBg
         : null;
     final bool showHoverState =
-        !widget.isSelected && (_hovered || _contextMenuOpen || _pressed);
+        !widget.isSelected &&
+        ((_hovered && hoverAllowed) || _contextMenuOpen || _pressed);
     final Color? borderColor = widget.isSelected && !isFluxerMobileOs
         ? widget.selectedBorderColor
         : null;
@@ -194,19 +236,26 @@ class _FluxerSelectableRowState extends State<FluxerSelectableRow> {
           highlightColor: Colors.transparent,
           focusColor: Colors.transparent,
           hoverDuration: Duration.zero,
-          hoverColor: widget.isSelected
-              ? Colors.transparent
-              : hoverColor ?? (isInteractive ? effectiveHoverColor : null),
-          onHover: widget.childBuilder == null ? null : _setHovered,
+          hoverColor: Colors.transparent,
+          onHover: _setHovered,
           onFocusChange: _setFocused,
           mouseCursor: isInteractive
               ? SystemMouseCursors.click
               : MouseCursor.defer,
           onHighlightChanged: isInteractive ? _setPressed : null,
-          onTap: widget.onTap,
-          onDoubleTap: widget.onDoubleTap,
+          onTap: widget.waitForDoubleTap
+              ? widget.onTap
+              : widget.onTap == null && widget.onDoubleTap == null
+              ? null
+              : _handleTap,
+          onDoubleTap: widget.waitForDoubleTap ? widget.onDoubleTap : null,
           onLongPress: widget.onLongPress,
-          onSecondaryTapUp: widget.onContextMenuRequested != null
+          onSecondaryTapDown: _hasContextMenu && fluxerContextMenuOnPointerDown
+              ? _handleSecondaryTapDown
+              : null,
+          onSecondaryTapUp: fluxerContextMenuOnPointerDown
+              ? null
+              : widget.onContextMenuRequested != null
               ? _handleContextMenuRequested
               : widget.onSecondaryTapUp,
           child: FluxerFocusRing(

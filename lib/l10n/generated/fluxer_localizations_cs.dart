@@ -5978,6 +5978,14 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   String get accessibilityReducedMotionOverrideLabel => 'Omezit pohyb';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       'Vypnout animace a přechody. Momentálně řízeno nastavením vašeho systému.';
 

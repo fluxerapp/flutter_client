@@ -1,12 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_semantic_label_scope.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_app/shared/utils/input_modality.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 
 typedef FluxerTappableBuilder =
     Widget Function(BuildContext context, Set<WidgetState> states);
@@ -77,24 +80,30 @@ class FluxerTappable extends StatefulWidget {
   State<FluxerTappable> createState() => _FluxerTappableState();
 }
 
-class _FluxerTappableState extends State<FluxerTappable> {
+class _FluxerTappableState extends State<FluxerTappable>
+    with WindowHoverGate<FluxerTappable> {
   bool _isHovered = false;
   bool _isPressed = false;
+  bool _pressedByTouch = false;
   bool _isFocused = false;
 
   Set<WidgetState> get _states => {
     if (!widget.enabled) WidgetState.disabled,
     if (widget.selected) WidgetState.selected,
-    if (_isHovered && widget.enabled) WidgetState.hovered,
+    if (_isHovered && widget.enabled && hoverAllowed) WidgetState.hovered,
     if (_isPressed && widget.enabled) WidgetState.pressed,
     if (_isFocused && widget.enabled) WidgetState.focused,
   };
 
-  void _handleTapDown(TapDownDetails _) {
+  void _handleTapDown(TapDownDetails details) {
     if (!widget.enabled) {
       return;
     }
-    setState(() => _isPressed = true);
+    final PointerDeviceKind? kind = details.kind;
+    setState(() {
+      _isPressed = true;
+      _pressedByTouch = kind == null || isTouchPointerKind(kind);
+    });
   }
 
   void _handleTapUp(TapUpDetails _) {
@@ -103,6 +112,10 @@ class _FluxerTappableState extends State<FluxerTappable> {
 
   void _handleTapCancel() {
     setState(() => _isPressed = false);
+  }
+
+  void _handleSecondaryTapDown(TapDownDetails details) {
+    widget.onSecondaryTapUp?.call(fluxerTapUpFromDown(details));
   }
 
   void _openContextMenuAtCenter() {
@@ -165,7 +178,7 @@ class _FluxerTappableState extends State<FluxerTappable> {
   @override
   Widget build(BuildContext context) {
     final motion = context.motion;
-    final bool dimOnPress = !usesDesktopPointerUi(context);
+    final bool dimOnPress = _pressedByTouch;
     final content = widget.builder(context, _states);
     final constrainedContent = widget.minSize == null
         ? content
@@ -187,6 +200,10 @@ class _FluxerTappableState extends State<FluxerTappable> {
         : widget.onSecondaryTapUp != null
         ? _openContextMenuAtCenter
         : widget.onLongPress;
+    final bool contextMenuOnDown =
+        widget.enabled &&
+        widget.onSecondaryTapUp != null &&
+        fluxerContextMenuOnPointerDown;
     final semanticsChild = widget.excludeChildSemantics
         ? ExcludeSemantics(child: constrainedContent)
         : constrainedContent;
@@ -215,12 +232,14 @@ class _FluxerTappableState extends State<FluxerTappable> {
       child: MouseRegion(
         cursor: widget.enabled
             ? SystemMouseCursors.click
-            : SystemMouseCursors.basic,
+            : SystemMouseCursors.forbidden,
         onEnter: (_) {
+          attachHoverGate();
           setState(() => _isHovered = true);
           widget.onHoverChange?.call(true);
         },
         onExit: (_) {
+          detachHoverGate();
           setState(() {
             _isHovered = false;
             _isPressed = false;
@@ -242,7 +261,12 @@ class _FluxerTappableState extends State<FluxerTappable> {
             excludeFromSemantics: true,
             onTap: widget.enabled ? widget.onTap : null,
             onLongPress: widget.enabled ? widget.onLongPress : null,
-            onSecondaryTapUp: widget.enabled ? widget.onSecondaryTapUp : null,
+            onSecondaryTapDown: contextMenuOnDown
+                ? _handleSecondaryTapDown
+                : null,
+            onSecondaryTapUp: widget.enabled && !contextMenuOnDown
+                ? widget.onSecondaryTapUp
+                : null,
             onTapDown: _handleTapDown,
             onTapUp: _handleTapUp,
             onTapCancel: _handleTapCancel,

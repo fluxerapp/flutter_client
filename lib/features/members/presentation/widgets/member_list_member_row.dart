@@ -24,6 +24,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/widgets/custom_status_display.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -64,7 +65,8 @@ class MemberListSidebarMemberRow extends ConsumerStatefulWidget {
 }
 
 class _MemberListSidebarMemberRowState
-    extends ConsumerState<MemberListSidebarMemberRow> {
+    extends ConsumerState<MemberListSidebarMemberRow>
+    with WindowHoverGate<MemberListSidebarMemberRow> {
   var _isHovered = false;
   var _contextMenuOpen = false;
   var _profileOpen = false;
@@ -155,8 +157,14 @@ class _MemberListSidebarMemberRowState
       child: SizedBox(
         height: memberListRowHeightOf(context),
         child: MouseRegion(
-          onEnter: (_) => setState(() => _isHovered = true),
-          onExit: (_) => setState(() => _isHovered = false),
+          onEnter: (_) {
+            attachHoverGate();
+            setState(() => _isHovered = true);
+          },
+          onExit: (_) {
+            detachHoverGate();
+            setState(() => _isHovered = false);
+          },
           cursor: SystemMouseCursors.click,
           child: FluxerActivatable(
             onActivate: _showProfile,
@@ -173,7 +181,7 @@ class _MemberListSidebarMemberRowState
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: layout.s2),
                   decoration: BoxDecoration(
-                    color: _isHovered
+                    color: (_isHovered && hoverAllowed)
                         ? context.colors.backgroundModifierHover
                         : Colors.transparent,
                     borderRadius: layout.radiusMd,
@@ -287,7 +295,7 @@ class _MemberListSidebarMemberRowState
     final colors = context.colors;
     final bool active = _contextMenuOpen || _profileOpen;
     final double rowHeight = memberListRowHeightOf(context);
-    final bool highlighted = _isHovered || active;
+    final bool highlighted = (_isHovered && hoverAllowed) || active;
     final bool faded = widget.dimmed && !highlighted;
     final Color nameColor = roleColor != null
         ? Color(roleColor)
@@ -298,8 +306,14 @@ class _MemberListSidebarMemberRowState
       height: rowHeight,
       child: Center(
         child: MouseRegion(
-          onEnter: (_) => setState(() => _isHovered = true),
-          onExit: (_) => setState(() => _isHovered = false),
+          onEnter: (_) {
+            attachHoverGate();
+            setState(() => _isHovered = true);
+          },
+          onExit: (_) {
+            detachHoverGate();
+            setState(() => _isHovered = false);
+          },
           cursor: SystemMouseCursors.click,
           child: FluxerActivatable(
             onActivate: _showProfile,
@@ -321,7 +335,7 @@ class _MemberListSidebarMemberRowState
                   decoration: BoxDecoration(
                     color: active
                         ? colors.backgroundModifierSelected
-                        : _isHovered
+                        : (_isHovered && hoverAllowed)
                         ? colors.backgroundModifierHover
                         : Colors.transparent,
                     borderRadius: context.layout.radiusMd,

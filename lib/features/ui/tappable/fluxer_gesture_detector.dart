@@ -1,5 +1,12 @@
 import 'package:flutter/gestures.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/material_ui.dart';
+
+TapUpDetails fluxerTapUpFromDown(TapDownDetails details) => TapUpDetails(
+  kind: details.kind ?? PointerDeviceKind.mouse,
+  localPosition: details.localPosition,
+  globalPosition: details.globalPosition,
+);
 
 class FluxerGestureDetector extends StatelessWidget {
   const FluxerGestureDetector({
@@ -76,16 +83,29 @@ class FluxerGestureDetector extends StatelessWidget {
       onSecondaryTapDown != null ||
       onSecondaryTapUp != null;
 
+  bool get _secondaryOnPointerDown =>
+      onSecondaryTapUp != null &&
+      onSecondaryTapDown == null &&
+      onSecondaryTap == null &&
+      fluxerContextMenuOnPointerDown;
+
+  void _handleSecondaryTapDownAsUp(TapDownDetails details) {
+    onSecondaryTapUp?.call(fluxerTapUpFromDown(details));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool secondaryOnDown = _secondaryOnPointerDown;
     final detector = GestureDetector(
       onTapDown: onTapDown,
       onTapUp: onTapUp,
       onTap: onTap,
       onTapCancel: onTapCancel,
       onSecondaryTap: onSecondaryTap,
-      onSecondaryTapDown: onSecondaryTapDown,
-      onSecondaryTapUp: onSecondaryTapUp,
+      onSecondaryTapDown: secondaryOnDown
+          ? _handleSecondaryTapDownAsUp
+          : onSecondaryTapDown,
+      onSecondaryTapUp: secondaryOnDown ? null : onSecondaryTapUp,
       onDoubleTapDown: onDoubleTapDown,
       onDoubleTap: onDoubleTap,
       onLongPress: onLongPress,
