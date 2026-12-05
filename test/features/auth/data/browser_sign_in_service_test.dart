@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
@@ -133,7 +133,7 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final ProviderContainer container = ProviderContainer(
         overrides: [
-          webViewSandboxAvailableProvider.overrideWith((Ref ref) => false),
+          webViewAvailableProvider.overrideWith((Ref ref) => false),
           authInstanceSnapshotProvider.overrideWithValue(
             selfHostedInstanceSnapshot(),
           ),
@@ -142,7 +142,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await container.read(webViewSandboxAvailableProvider.future);
+      await container.read(webViewAvailableProvider.future);
 
       expect(
         container.read(authInstanceOffersBrowserSignInProvider),
@@ -160,7 +160,10 @@ class _Browser implements SsoAuthService {
   final List<Uri> opened = <Uri>[];
 
   @override
-  Future<Uri> authenticate({required String authorizationUrl}) async {
+  Future<Uri> authenticate({
+    required String authorizationUrl,
+    bool Function(Uri link)? accepts,
+  }) async {
     final Uri uri = Uri.parse(authorizationUrl);
     opened.add(uri);
     return _respond(uri);

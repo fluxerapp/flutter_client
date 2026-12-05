@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 
 class _RecordingRunner {
   _RecordingRunner(this.exitCode);

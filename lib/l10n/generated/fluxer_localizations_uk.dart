@@ -355,6 +355,10 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
       'Finish signing in in your browser. This window closes when you\'re done.';
 
   @override
+  String get signInBrowserOpenFailed =>
+      'Couldn\'t open your browser. Set a default browser and try again.';
+
+  @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
       'both':

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -293,7 +293,7 @@ void main() {
       await tester.pumpWidget(
         pumpFluxerApp(
           overrides: [
-            webViewSandboxAvailableProvider.overrideWith((Ref ref) => false),
+            webViewAvailableProvider.overrideWith((Ref ref) => false),
           ],
           child: Builder(
             builder: (BuildContext context) {
@@ -326,4 +326,55 @@ void main() {
       expect(find.textContaining('www.youtube.com'), findsWidgets);
     },
   );
+
+  group('showChatMobileFullscreenVideo', () {
+    testWidgets(
+      'a YouTube embed opens the browser on Windows without the WebView2 Runtime',
+      (tester) async {
+        await tester.pumpWidget(
+          pumpFluxerApp(
+            overrides: [
+              webView2RuntimeVersionProvider.overrideWith((Ref ref) => null),
+            ],
+            child: Builder(
+              builder: (BuildContext context) {
+                return Center(
+                  child: TextButton(
+                    onPressed: () {
+                      unawaited(
+                        showChatMobileFullscreenVideo(
+                          context,
+                          launchContext: const ChatFullscreenVideoLaunchContext(
+                            source: _source,
+                            youtubeEmbed: _youtubeEmbed,
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text(_chatBeneath),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+
+        await tester.tap(find.text(_chatBeneath));
+        await pumpFluxerFrames(tester);
+
+        expect(
+          find.byType(ChatYouTubeWebView),
+          findsNothing,
+          reason: 'The InAppWebView player stays empty without WebView2',
+        );
+        expect(
+          find.textContaining('www.youtube.com'),
+          findsWidgets,
+          reason: 'The external link prompt offers the video in the browser',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+  });
 }

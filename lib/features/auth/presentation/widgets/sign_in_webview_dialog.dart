@@ -10,12 +10,14 @@ final Set<Factory<OneSequenceGestureRecognizer>> _gestureRecognizers =
       const Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
     };
 
-/// Opens [url] in an in-app webview and completes with the first navigation to
-/// a [callbackScheme] URL, or with null when the user closes the dialog.
+/// Opens [url] in an in-app webview and completes with the first navigation
+/// that [isCallback] accepts, or with null when the user closes the dialog.
+/// Other navigations to [callbackScheme] are blocked.
 Future<Uri?> showSignInWebViewDialog(
   BuildContext context, {
   required String url,
   required String callbackScheme,
+  required bool Function(Uri link) isCallback,
 }) {
   bool completed = false;
   return FluxerModal.show<Uri>(
@@ -42,7 +44,7 @@ Future<Uri?> showSignInWebViewDialog(
                 NavigationActionPolicy.ALLOW,
               );
             }
-            if (!completed) {
+            if (!completed && isCallback(uri.uriValue)) {
               completed = true;
               Navigator.of(dialogContext).pop(uri.uriValue);
             }

@@ -1,21 +1,27 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+class SignInBrowserLaunchException implements Exception {
+  const SignInBrowserLaunchException();
+}
+
 /// Opens [url] with [launchBrowser] and completes with the first [links] URL
-/// in [callbackScheme], or with null when the user cancels or the browser
-/// cannot be opened.
+/// that [isCallback] accepts, or with null when the user cancels. Throws
+/// [SignInBrowserLaunchException] when the browser cannot be opened.
 Future<Uri?> showSignInBrowserDialog(
   BuildContext context, {
   required String url,
-  required String callbackScheme,
+  required bool Function(Uri link) isCallback,
   required Stream<Uri> links,
   required Future<bool> Function(Uri url) launchBrowser,
-}) {
+}) async {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-  return FluxerModal.show<Uri>(
+  bool launchFailed = false;
+  final Uri? callback = await FluxerModal.show<Uri>(
     context,
     title: l10n.logIn,
     description: l10n.signInFinishInBrowser,
@@ -25,25 +31,32 @@ Future<Uri?> showSignInBrowserDialog(
     ],
     builder: (dialogContext, _) => _BrowserCallbackListener(
       url: Uri.parse(url),
-      callbackScheme: callbackScheme,
+      isCallback: isCallback,
       links: links,
       launchBrowser: launchBrowser,
+      onLaunchFailed: () => launchFailed = true,
     ),
   );
+  if (launchFailed) {
+    throw const SignInBrowserLaunchException();
+  }
+  return callback;
 }
 
 class _BrowserCallbackListener extends StatefulWidget {
   const _BrowserCallbackListener({
     required this.url,
-    required this.callbackScheme,
+    required this.isCallback,
     required this.links,
     required this.launchBrowser,
+    required this.onLaunchFailed,
   });
 
   final Uri url;
-  final String callbackScheme;
+  final bool Function(Uri link) isCallback;
   final Stream<Uri> links;
   final Future<bool> Function(Uri url) launchBrowser;
+  final VoidCallback onLaunchFailed;
 
   @override
   State<_BrowserCallbackListener> createState() =>
@@ -58,7 +71,7 @@ class _BrowserCallbackListenerState extends State<_BrowserCallbackListener> {
   void initState() {
     super.initState();
     _subscription = widget.links.listen((Uri link) {
-      if (link.isScheme(widget.callbackScheme)) {
+      if (widget.isCallback(link)) {
         _finish(link);
       }
     });
@@ -66,7 +79,16 @@ class _BrowserCallbackListenerState extends State<_BrowserCallbackListener> {
   }
 
   Future<void> _launch() async {
-    if (!await widget.launchBrowser(widget.url)) {
+    bool launched;
+    try {
+      launched = await widget.launchBrowser(widget.url);
+    } on Object catch (error) {
+      // url_launcher_linux throws instead of returning false.
+      talker.warning('[SignIn] Opening the browser failed: $error');
+      launched = false;
+    }
+    if (!launched && !_finished && mounted) {
+      widget.onLaunchFailed();
       _finish(null);
     }
   }

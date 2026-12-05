@@ -166,11 +166,17 @@ Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
   final AuthRepository repository = container.read(authRepositoryProvider);
   try {
     final SsoStartResponse start = await repository.startSso(
-      redirectUri: 'fluxer://auth/sso/callback',
+      redirectUri: SsoAuthService.ssoCallbackUrl,
     );
     final Uri callback = await container
         .read(ssoAuthServiceProvider)
-        .authenticate(authorizationUrl: start.authorizationUrl);
+        .authenticate(
+          authorizationUrl: start.authorizationUrl,
+          accepts: (Uri link) => SsoAuthService.isSsoCallback(
+            link,
+            authorizationUrl: start.authorizationUrl,
+          ),
+        );
     final String? code = callback.queryParameters['code'];
     final String? state = callback.queryParameters['state'];
     if (code == null || code.isEmpty || state == null || state.isEmpty) {
@@ -190,8 +196,8 @@ Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
     return true;
   } on SsoAuthCancelledException {
     return null;
-  } on Exception catch (error) {
-    talker.warning('[Sudo] SSO re-authentication failed: $error');
+  } on Object catch (error) {
+    talker.error('[Sudo] SSO re-authentication failed: $error');
     return null;
   }
 }

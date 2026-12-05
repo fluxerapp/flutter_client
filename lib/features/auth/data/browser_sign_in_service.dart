@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/desktop/linux/web_view_sandbox_provider.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
@@ -31,7 +31,7 @@ final Provider<bool> authInstanceOffersBrowserSignInProvider = Provider<bool>(
       // On Linux the sign-in only reaches a passkey-capable browser when the
       // web view is unavailable and the system browser is used instead.
       (!passkeysUnavailableOnPlatform ||
-          ref.watch(webViewSandboxAvailableProvider).value == false) &&
+          ref.watch(webViewAvailableProvider).value == false) &&
       !ref.watch(authInstanceSupportsPasskeysProvider) &&
       browserSignInWebApp(ref.watch(authInstanceSnapshotProvider)) != null,
 );

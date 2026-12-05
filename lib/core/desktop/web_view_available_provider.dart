@@ -2,10 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'web_view_sandbox_provider.g.dart';
+part 'web_view_available_provider.g.dart';
 
 typedef ProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
@@ -21,23 +22,40 @@ enum WebKitSandboxStatus {
 const String _bwrapExecutable = '/usr/bin/bwrap';
 const String _dbusProxyExecutable = '/usr/bin/xdg-dbus-proxy';
 
-/// Whether the Linux web view can start inside WebKit's bubblewrap sandbox.
-/// WebKit aborts the app when bwrap cannot start the web process, and runs it
-/// unsandboxed in containers where bwrap fails, so when this is false the
-/// caller uses the system browser instead. Always true on other platforms.
+/// Whether the embedded web view can run. On Linux it needs WebKit's
+/// bubblewrap sandbox: WebKit aborts the app when bwrap cannot start the web
+/// process, and runs it unsandboxed in containers where bwrap fails. On
+/// Windows it needs the WebView2 Runtime. When this is false the caller uses
+/// the system browser instead. Always true on other platforms.
 @Riverpod(keepAlive: true)
-Future<bool> webViewSandboxAvailable(Ref ref) async {
-  if (defaultTargetPlatform != TargetPlatform.linux) {
-    return true;
+Future<bool> webViewAvailable(Ref ref) async {
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.linux:
+      final WebKitSandboxStatus status = await probeWebKitSandbox(
+        run: Process.run,
+        exists: (String path) async => File(path).existsSync(),
+        environment: Platform.environment,
+      );
+      talker.info('[WebView] Sandbox probe: ${status.name}');
+      return status == WebKitSandboxStatus.available;
+    case TargetPlatform.windows:
+      final String? version = await ref.read(
+        webView2RuntimeVersionProvider.future,
+      );
+      talker.info('[WebView] WebView2 Runtime: ${version ?? 'missing'}');
+      return version != null;
+    case TargetPlatform.android:
+    case TargetPlatform.fuchsia:
+    case TargetPlatform.iOS:
+    case TargetPlatform.macOS:
+      return true;
   }
-  final WebKitSandboxStatus status = await probeWebKitSandbox(
-    run: Process.run,
-    exists: (String path) async => File(path).existsSync(),
-    environment: Platform.environment,
-  );
-  talker.info('[WebView] Sandbox probe: ${status.name}');
-  return status == WebKitSandboxStatus.available;
 }
+
+/// The installed WebView2 Runtime version on Windows, or null without one.
+@Riverpod(keepAlive: true)
+Future<String?> webView2RuntimeVersion(Ref ref) =>
+    WebViewEnvironment.getAvailableVersion();
 
 Future<WebKitSandboxStatus> probeWebKitSandbox({
   required ProcessRunner run,

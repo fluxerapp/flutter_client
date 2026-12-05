@@ -23,50 +23,81 @@ class SsoAuthService {
            ((Uri url) => launchUrl(url, mode: LaunchMode.externalApplication));
 
   static const String callbackUrlScheme = 'fluxer';
+  static const String ssoCallbackUrl = 'fluxer://auth/sso/callback';
+
+  /// Whether [link] is the [ssoCallbackUrl] redirect carrying the `state` of
+  /// [authorizationUrl].
+  static bool isSsoCallback(Uri link, {required String authorizationUrl}) {
+    final Uri expected = Uri.parse(ssoCallbackUrl);
+    final String? state = Uri.parse(authorizationUrl).queryParameters['state'];
+    return link.scheme == expected.scheme &&
+        link.host == expected.host &&
+        link.path == expected.path &&
+        state != null &&
+        state.isNotEmpty &&
+        link.queryParameters['state'] == state;
+  }
 
   final Future<bool> Function() _webViewAvailable;
   final Stream<Uri> _links;
   final Future<bool> Function(Uri url) _launchBrowser;
 
-  Future<Uri> authenticate({required String authorizationUrl}) async {
-    if (defaultTargetPlatform == TargetPlatform.linux) {
+  /// Signs in at [authorizationUrl] and completes with the first
+  /// [callbackUrlScheme] link that [accepts] allows; other links are ignored.
+  Future<Uri> authenticate({
+    required String authorizationUrl,
+    bool Function(Uri link)? accepts,
+  }) async {
+    bool isCallback(Uri link) =>
+        link.isScheme(callbackUrlScheme) && (accepts?.call(link) ?? true);
+    final bool linux = defaultTargetPlatform == TargetPlatform.linux;
+    if (linux || defaultTargetPlatform == TargetPlatform.windows) {
+      final bool webView = await _webViewAvailable();
       // flutter_web_auth_2 opens a WebKitGTK window on Linux, which cannot
       // share a process with the WPE WebKit of flutter_inappwebview.
-      final BuildContext context = rootNavigatorKey.currentContext!;
-      final bool webView = await _webViewAvailable();
-      if (!context.mounted) {
-        throw const SsoAuthCancelledException();
+      if (linux || !webView) {
+        final BuildContext? context = rootNavigatorKey.currentContext;
+        if (context == null || !context.mounted) {
+          throw const SsoAuthCancelledException();
+        }
+        final Future<Uri?> dialog = webView
+            ? showSignInWebViewDialog(
+                context,
+                url: authorizationUrl,
+                callbackScheme: callbackUrlScheme,
+                isCallback: isCallback,
+              )
+            : showSignInBrowserDialog(
+                context,
+                url: authorizationUrl,
+                isCallback: isCallback,
+                links: _links,
+                launchBrowser: _launchBrowser,
+              );
+        final Uri? callback = await dialog;
+        if (callback == null) {
+          throw const SsoAuthCancelledException();
+        }
+        return callback;
       }
-      final Future<Uri?> dialog = webView
-          ? showSignInWebViewDialog(
-              context,
-              url: authorizationUrl,
-              callbackScheme: callbackUrlScheme,
-            )
-          : showSignInBrowserDialog(
-              context,
-              url: authorizationUrl,
-              callbackScheme: callbackUrlScheme,
-              links: _links,
-              launchBrowser: _launchBrowser,
-            );
-      final Uri? callback = await dialog;
-      if (callback == null) {
-        throw const SsoAuthCancelledException();
-      }
-      return callback;
     }
+    final Uri callback;
     try {
-      final String result = await FlutterWebAuth2.authenticate(
-        url: authorizationUrl,
-        callbackUrlScheme: callbackUrlScheme,
+      callback = Uri.parse(
+        await FlutterWebAuth2.authenticate(
+          url: authorizationUrl,
+          callbackUrlScheme: callbackUrlScheme,
+        ),
       );
-      return Uri.parse(result);
     } on PlatformException catch (error) {
       if (error.code == 'CANCELED') {
         throw const SsoAuthCancelledException();
       }
       rethrow;
     }
+    if (!isCallback(callback)) {
+      throw const FormatException('Unexpected sign-in callback');
+    }
+    return callback;
   }
 }

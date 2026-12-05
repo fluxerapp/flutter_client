@@ -468,7 +468,11 @@
   },
   "signInFinishInBrowser": "Finish signing in in your browser. This window closes when you're done.",
   "@signInFinishInBrowser": {
-    "description": "Shown on Linux while the sign-in page is open in the system browser, until the browser sends the user back to the app."
+    "description": "Shown on Linux, and on Windows without the WebView2 Runtime, while the sign-in page is open in the system browser, until the browser sends the user back to the app."
+  },
+  "signInBrowserOpenFailed": "Couldn't open your browser. Set a default browser and try again.",
+  "@signInBrowserOpenFailed": {
+    "description": "Error on the sign-in screen when the app cannot open the system browser for signing in."
   },
   "loginLegalAgreement": "{links, select, both{By signing in, you agree to the <terms>Terms of service</terms> and <privacy>Privacy policy</privacy>.} terms{By signing in, you agree to the <terms>Terms of service</terms>.} other{By signing in, you agree to the <privacy>Privacy policy</privacy>.}}",
   "@loginLegalAgreement": {
