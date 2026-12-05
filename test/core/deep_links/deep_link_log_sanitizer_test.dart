@@ -23,6 +23,18 @@ void main() {
       );
     });
 
+    test('redacts handoff grant and code', () {
+      final Uri uri = Uri.parse(
+        'fluxer://handoff?grant=secret-grant&code=ABCD',
+      );
+      final String sanitized = sanitizeDeepLinkForLog(uri);
+      expect(
+        sanitized,
+        'fluxer://handoff/?grant=%3Credacted%3E&code=%3Credacted%3E',
+        reason: 'handoff grant is a bearer secret and must not reach logs',
+      );
+    });
+
     test('redacts invite and gift path segments', () {
       expect(
         sanitizeDeepLinkForLog(
