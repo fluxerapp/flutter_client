@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart'
+    show OpeningDetails, QueryExecutor, QueryExecutorUser;
+import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/sqlite_connection.dart';
+import 'package:fluxer_app/core/database/sqlite_pragmas.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -317,6 +321,145 @@ void main() {
       },
     );
   });
+
+  group('migrateLegacyDatabase', () {
+    late String documents;
+    late String legacyDirectory;
+    late String legacyPath;
+    late String targetDirectory;
+    late String targetPath;
+
+    setUp(() {
+      documents = p.join(root.path, 'Documents');
+      legacyDirectory = p.join(documents, 'fluxer_app');
+      Directory(legacyDirectory).createSync(recursive: true);
+      legacyPath = p.join(legacyDirectory, 'fluxer.db');
+      targetDirectory = p.join(root.path, 'support', 'database');
+      targetPath = p.join(targetDirectory, 'fluxer.sqlite');
+      _writeDatabaseWithWal(p.join(root.path, 'scratch'), legacyPath);
+    });
+
+    Future<File> migrate(List<File> legacyFiles) => migrateLegacyDatabase(
+      legacyFiles: legacyFiles,
+      target: File(targetPath),
+      legacyRoot: Directory(documents),
+    );
+
+    test('opens a copy under the target when the move fails', () async {
+      final File resolved = await migrate(<File>[
+        _LockedOnceFile(File(legacyPath)),
+      ]);
+
+      expect(resolved.path, targetPath);
+      expect(_entries(targetDirectory), <String>[
+        'fluxer.sqlite',
+        'fluxer.sqlite-wal',
+      ], reason: 'the copy is in place with no staged pieces left');
+      final NativeDatabase database = NativeDatabase(
+        resolved,
+        setup: driftSqliteSetup(isMobile: false),
+      );
+      try {
+        await database.ensureOpen(const _OpenOnly());
+        final List<Map<String, Object?>> integrity = await database.runSelect(
+          'PRAGMA integrity_check',
+          const <Object?>[],
+        );
+        final List<Map<String, Object?>> notes = await database.runSelect(
+          'SELECT COUNT(*) AS count FROM notes',
+          const <Object?>[],
+        );
+        expect(integrity.single.values.single, 'ok');
+        expect(
+          notes.single['count'],
+          2,
+          reason: 'rows committed only to the WAL must survive the copy',
+        );
+      } finally {
+        await database.close();
+      }
+    });
+
+    test('removes the copied legacy files from Documents', () async {
+      await migrate(<File>[_LockedOnceFile(File(legacyPath))]);
+
+      expect(_entries(documents), <String>[]);
+    });
+
+    test('retries removing the legacy files on the next start', () async {
+      Process.runSync('chmod', <String>['a-w', legacyDirectory]);
+      addTearDown(
+        () => Process.runSync('chmod', <String>['u+w', legacyDirectory]),
+      );
+
+      final File first = await migrate(<File>[File(legacyPath)]);
+
+      expect(first.path, targetPath);
+      expect(_entries(legacyDirectory), <String>[
+        'fluxer.db',
+        'fluxer.db-wal',
+      ], reason: 'a read-only folder blocks the move and the removal');
+      sqlite3.open(targetPath)
+        ..execute("INSERT INTO notes VALUES ('after copy')")
+        ..close();
+      Process.runSync('chmod', <String>['u+w', legacyDirectory]);
+
+      final File second = await migrate(<File>[File(legacyPath)]);
+
+      expect(second.path, targetPath);
+      expect(_entries(documents), <String>[]);
+      expect(_notes(targetPath), <String>[
+        'checkpointed',
+        'only in wal',
+        'after copy',
+      ], reason: 'the next start must not copy over the opened database');
+    });
+
+    test(
+      'never deletes a legacy database the target was not copied from',
+      () async {
+        final String otherPath = p.join(documents, 'fluxer.sqlite');
+        _writeDatabaseWithWal(p.join(root.path, 'other scratch'), otherPath);
+
+        final File first = await migrate(<File>[
+          _LockedOnceFile(File(legacyPath)),
+          File(otherPath),
+        ]);
+        await migrate(<File>[File(legacyPath), File(otherPath)]);
+
+        expect(first.path, targetPath, reason: 'the copy fallback ran');
+        expect(_entries(documents), <String>[
+          'fluxer.sqlite',
+          'fluxer.sqlite-wal',
+        ]);
+      },
+    );
+
+    test(
+      'fails the open and keeps the legacy database when the copy fails',
+      () async {
+        Directory(
+          p.join(targetDirectory, 'fluxer.sqlite.partial'),
+        ).createSync(recursive: true);
+
+        await expectLater(
+          migrate(<File>[_LockedOnceFile(File(legacyPath))]),
+          throwsA(isA<FileSystemException>()),
+          reason: 'a directory in place of the staged main file fails the copy',
+        );
+
+        expect(_entries(targetDirectory), <String>[
+          'fluxer.sqlite.copied-from',
+          'fluxer.sqlite.partial',
+        ], reason: 'the WAL placed before the failure is taken back');
+        expect(File('$targetPath.copied-from').readAsStringSync(), isEmpty);
+        expect(_entries(legacyDirectory), <String>[
+          'fluxer.db',
+          'fluxer.db-wal',
+        ]);
+      },
+    );
+  });
 }
 
 void _writeDatabaseWithWal(String scratchDirectory, String path) {
@@ -403,4 +546,46 @@ final class _PausedRenameFile implements File {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// Fails the first rename like a file another process holds open.
+final class _LockedOnceFile implements File {
+  _LockedOnceFile(this._file);
+
+  final File _file;
+  bool _locked = true;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  Directory get parent => _file.parent;
+
+  @override
+  bool existsSync() => _file.existsSync();
+
+  @override
+  Future<File> rename(String newPath) async {
+    if (_locked) {
+      _locked = false;
+      throw FileSystemException('locked', path);
+    }
+    return await _file.rename(newPath);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _OpenOnly implements QueryExecutorUser {
+  const _OpenOnly();
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  Future<void> beforeOpen(
+    QueryExecutor executor,
+    OpeningDetails details,
+  ) async {}
 }

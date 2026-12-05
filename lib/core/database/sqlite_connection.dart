@@ -69,7 +69,7 @@ Future<File> _resolveDatabaseFile() async {
             File(p.join(documents.path, 'fluxer_app', 'fluxer.db')),
             File(p.join(documents.path, _databaseFileName)),
           ];
-    return await _migrateLegacyDatabase(
+    return await migrateLegacyDatabase(
       legacyFiles: legacyFiles,
       target: target,
       legacyRoot: documents,
@@ -79,11 +79,17 @@ Future<File> _resolveDatabaseFile() async {
   return File(p.join(dir.path, _databaseFileName));
 }
 
-Future<File> _migrateLegacyDatabase({
+@visibleForTesting
+Future<File> migrateLegacyDatabase({
   required List<File> legacyFiles,
   required File target,
   required Directory legacyRoot,
 }) async {
+  await _removeCopiedLegacyDatabase(
+    legacyFiles: legacyFiles,
+    target: target,
+    legacyRoot: legacyRoot,
+  );
   for (final File legacy in legacyFiles) {
     if (!legacy.existsSync() && !_legacyClaim(legacy, target).existsSync()) {
       continue;
@@ -103,19 +109,116 @@ Future<File> _migrateLegacyDatabase({
         error,
         stackTrace,
       );
-      // A claimed database that could not be put back has no complete file
-      // to open. The next start of this channel finishes the move.
-      if (!target.existsSync() && !legacy.existsSync()) {
-        rethrow;
-      }
-      return target.existsSync() ? target : legacy;
+      // Opening the legacy file would keep writing into Documents. When the
+      // copy fails too, the open fails and the startup retry tries again.
+      await _copyLegacyDatabase(legacy: legacy, target: target);
+      await _removeCopiedLegacyDatabase(
+        legacyFiles: legacyFiles,
+        target: target,
+        legacyRoot: legacyRoot,
+      );
+      return target;
     }
   }
   return target;
 }
 
-// Channels with different application ids have different application support
-// directories, so the claim names the channel that may finish the move.
+// Holds the path of the legacy database the target was copied from, until
+// that database is removed. Also the lock of processes sharing the target.
+File _copiedFromMarker(File target) => File('${target.path}.copied-from');
+
+Future<void> _copyLegacyDatabase({
+  required File legacy,
+  required File target,
+}) async {
+  final File source = legacy.existsSync()
+      ? File(legacy.path)
+      : _legacyClaim(legacy, target);
+  final List<File> placed = <File>[];
+  final RandomAccessFile marker = await _copiedFromMarker(
+    target,
+  ).open(mode: FileMode.append);
+  try {
+    await marker.lock(FileLock.blockingExclusive);
+    if (target.existsSync()) {
+      return;
+    }
+    await marker.truncate(0);
+    await marker.writeString(legacy.path);
+    await marker.flush();
+    // The main file goes last: the copy counts as complete once it exists.
+    for (final String suffix in <String>['-wal', '-journal', '']) {
+      final File piece = File(
+        suffix.isEmpty ? source.path : '${legacy.path}$suffix',
+      );
+      if (suffix.isNotEmpty && !piece.existsSync()) {
+        continue;
+      }
+      final File partial = await piece.copy('${target.path}$suffix.partial');
+      placed.add(await partial.rename('${target.path}$suffix'));
+    }
+  } on Object {
+    for (final String suffix in <String>['-wal', '-journal', '']) {
+      final File partial = File('${target.path}$suffix.partial');
+      if (partial.existsSync()) {
+        await partial.delete();
+      }
+    }
+    for (final File file in placed) {
+      await file.delete();
+    }
+    await marker.truncate(0);
+    rethrow;
+  } finally {
+    await marker.close();
+  }
+}
+
+Future<void> _removeCopiedLegacyDatabase({
+  required List<File> legacyFiles,
+  required File target,
+  required Directory legacyRoot,
+}) async {
+  final File marker = _copiedFromMarker(target);
+  if (!target.existsSync() || !marker.existsSync()) {
+    return;
+  }
+  try {
+    final String copiedFrom = await marker.readAsString();
+    for (final File legacy in legacyFiles) {
+      if (!p.equals(legacy.path, copiedFrom)) {
+        continue;
+      }
+      // Claimed first, so a channel moving the same database never loses its
+      // WAL. Without a main file or claim, another channel owns the rest.
+      final File claim = _legacyClaim(legacy, target);
+      if (legacy.existsSync()) {
+        await legacy.rename(claim.path);
+      }
+      if (claim.existsSync()) {
+        for (final String suffix in <String>['-wal', '-shm', '-journal']) {
+          final File piece = File('${legacy.path}$suffix');
+          if (piece.existsSync()) {
+            await piece.delete();
+          }
+        }
+        await claim.delete();
+      }
+      if (!p.equals(legacy.parent.path, legacyRoot.path)) {
+        await deleteDirectoryIfEmpty(legacy.parent);
+      }
+    }
+    await marker.delete();
+  } on FileSystemException catch (error, stackTrace) {
+    talker.error(
+      '[Database] Failed to remove copied legacy database',
+      error,
+      stackTrace,
+    );
+  }
+}
+
+// Named after the target's support directory, shared by all Windows channels.
 File _legacyClaim(File legacy, File target) =>
     File('${legacy.path}.moving-to-${p.basename(target.parent.parent.path)}');
 
