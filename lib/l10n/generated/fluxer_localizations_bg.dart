@@ -1731,6 +1731,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Емоджи по подразбиране';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Това е емоджи по подразбиране във $productName.';
   }

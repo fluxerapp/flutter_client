@@ -1649,6 +1649,9 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => '기본 이모티콘';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return '이모티콘은 $productName의 기본 이모티콘입니다.';
   }

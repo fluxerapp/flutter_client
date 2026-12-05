@@ -2258,6 +2258,10 @@
   "@emojiAutocompleteDefaultLabel": {
     "description": "Short right-side label in the chat composer emoji autocomplete shown for built-in (unicode) emoji; custom emoji show their guild name instead. Keep it concise."
   },
+  "messageEmojiTooltipHint": "Click to learn more",
+  "@messageEmojiTooltipHint": {
+    "description": "Muted second line of the tooltip shown when hovering an emoji in a message, hinting that clicking it opens the emoji info card."
+  },
   "emojiInfoDefaultDescription": "This is a default emoji on {productName}.",
   "@emojiInfoDefaultDescription": {
     "description": "Emoji info sheet description for built-in unicode emoji.",

@@ -1737,6 +1737,9 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Emoji implicit';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Acesta este un emoji implicit pe $productName.';
   }

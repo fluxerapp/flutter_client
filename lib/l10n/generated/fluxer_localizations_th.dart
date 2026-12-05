@@ -1696,6 +1696,9 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'อิโมจิเริ่มต้น';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'นี่คืออิโมจิเริ่มต้นบน $productName';
   }

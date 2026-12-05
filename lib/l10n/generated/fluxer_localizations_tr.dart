@@ -1709,6 +1709,9 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Varsayılan emoji';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Bu, $productName uygulamasında varsayılan bir emojidir.';
   }

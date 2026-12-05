@@ -147,8 +147,8 @@ class _ReactionChip extends StatelessWidget {
       showEmojiContextMenu(
         context,
         position: position,
-        emoji: EmojiInfoData.fromMarkdownLongPress(
-          emojiId: reaction.emojiId,
+        emoji: EmojiInfoData(
+          id: reaction.emojiId,
           name: reaction.emoji,
           animated: reaction.animated,
         ),

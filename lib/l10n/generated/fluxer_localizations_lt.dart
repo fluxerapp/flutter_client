@@ -1742,6 +1742,9 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Numatytasis jaustukas';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Tai numatytasis „$productName\" jaustukas.';
   }

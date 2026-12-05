@@ -14,7 +14,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_a
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_mention.dart';
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
-import 'package:fluxer_app/features/emoji/presentation/sheets/emoji_info_bottom_sheet.dart';
+import 'package:fluxer_app/features/emoji/presentation/widgets/message_emoji/message_emoji_interaction.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
@@ -338,7 +338,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     alertBuilder: _fluxerAlertBuilder,
     onCopyCode: _fluxerOnCopyCode,
     selectionContextMenuBuilder: selectionContextMenuBuilder,
-    onEmojiLongPress: fluxerMarkdownEmojiLongPressHandler,
+    emojiInteractionBuilder: buildMessageEmojiInteraction,
   );
 }
 

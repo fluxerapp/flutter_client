@@ -1702,6 +1702,9 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'אימוג\'י ברירת מחדל';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'זהו אימוג\'י ברירת מחדל ב- $productName.';
   }

@@ -1726,6 +1726,9 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Alapértelmezett emoji';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Ez egy alapértelmezett emoji a $productName alkalmazásban.';
   }

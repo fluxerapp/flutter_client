@@ -1710,6 +1710,9 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Biểu tượng cảm xúc mặc định';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Đây là biểu tượng cảm xúc mặc định trên $productName.';
   }

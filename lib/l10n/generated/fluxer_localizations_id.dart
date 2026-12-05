@@ -1708,6 +1708,9 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Emoji default';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Ini adalah emoji default di $productName.';
   }

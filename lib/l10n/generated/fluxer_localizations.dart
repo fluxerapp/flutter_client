@@ -2948,6 +2948,12 @@ abstract class FluxerLocalizations {
   /// **'Default emoji'**
   String get emojiAutocompleteDefaultLabel;
 
+  /// Muted second line of the tooltip shown when hovering an emoji in a message, hinting that clicking it opens the emoji info card.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to learn more'**
+  String get messageEmojiTooltipHint;
+
   /// Emoji info sheet description for built-in unicode emoji.
   ///
   /// In en, this message translates to:

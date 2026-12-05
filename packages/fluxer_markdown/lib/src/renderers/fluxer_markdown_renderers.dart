@@ -1212,7 +1212,7 @@ class _MarkdownInlineRenderer {
   final _SpoilerIndexCounter spoilerIndexCounter;
   final int? maxLines;
   final TextOverflow? overflow;
-  int _linkDepth = 0;
+  String? _linkHref;
 
   List<InlineSpan> build(List<md.Node> nodes, {TextStyle? style}) {
     final effectiveStyle = style ?? baseStyle;
@@ -1294,14 +1294,14 @@ class _MarkdownInlineRenderer {
         final TextStyle codeStyle = codeTextStyleFrom(
           effectiveStyle,
           codeTextStyle: config.codeTextStyle,
-          color: _linkDepth > 0
+          color: _linkHref != null
               ? effectiveStyle.color
               : config.inlineCodeTextColor,
           backgroundColor: config.inlineCodeBackgroundColor,
         );
         return TextSpan(
           text: node.textContent,
-          style: _linkDepth > 0
+          style: _linkHref != null
               ? codeStyle.copyWith(
                   decoration: effectiveStyle.decoration,
                   decorationColor: effectiveStyle.decorationColor,
@@ -1392,19 +1392,26 @@ class _MarkdownInlineRenderer {
       // Unicode emoji render as images at every size, jumbo only scales them: https://feedback.fluxer.com/p/2041
       case FluxerMarkdownElementTags.emojiUnicode:
       case FluxerMarkdownElementTags.emojiCustom:
+        final String? linkHref = _linkHref;
+        final Widget emoji = FluxerEmojiWidget(
+          element: node,
+          baseStyle: effectiveStyle,
+          unicodeEmojiUrlBuilder: config.unicodeEmojiUrlBuilder,
+          customEmojiUrlBuilder: config.customEmojiUrlBuilder,
+          animateCustomEmoji: config.animateCustomEmoji,
+          emojiInteractionBuilder: linkHref == null
+              ? config.emojiInteractionBuilder
+              : null,
+          inlinePreview: features.isRestrictedInlinePreview,
+          jumbo: jumbo,
+          fitToLineHeight: features.isRestrictedInlinePreview,
+        );
         return WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: MediaQuery.withNoTextScaling(
-            child: FluxerEmojiWidget(
-              element: node,
-              baseStyle: effectiveStyle,
-              unicodeEmojiUrlBuilder: config.unicodeEmojiUrlBuilder,
-              customEmojiUrlBuilder: config.customEmojiUrlBuilder,
-              animateCustomEmoji: config.animateCustomEmoji,
-              onEmojiLongPress: config.onEmojiLongPress,
-              jumbo: jumbo,
-              fitToLineHeight: features.isRestrictedInlinePreview,
-            ),
+            child: linkHref == null
+                ? emoji
+                : _buildLinkedWidget(linkHref, emoji),
           ),
         );
       default:
@@ -1413,6 +1420,22 @@ class _MarkdownInlineRenderer {
           children: build(node.children ?? const [], style: effectiveStyle),
         );
     }
+  }
+
+  Widget _buildLinkedWidget(String href, Widget child) {
+    final FluxerLinkTapHandler? onMiddleClick = config.onMiddleClickLink;
+    final BuildContext linkContext = context;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => unawaited(_handleLinkTap(href)),
+        onTertiaryTapUp: onMiddleClick == null
+            ? null
+            : (_) => unawaited(onMiddleClick(linkContext, href)),
+        child: child,
+      ),
+    );
   }
 
   InlineSpan _buildLink(md.Element element, TextStyle style) {
@@ -1448,12 +1471,13 @@ class _MarkdownInlineRenderer {
           : style.decoration ?? TextDecoration.none,
       decorationColor: linkColor,
     );
-    _linkDepth++;
+    final String? outerLinkHref = _linkHref;
+    _linkHref = href;
     final List<InlineSpan> labelSpans;
     try {
       labelSpans = build(element.children ?? [md.Text(text)], style: linkStyle);
     } finally {
-      _linkDepth--;
+      _linkHref = outerLinkHref;
     }
     final children = _attachLinkRecognizers(
       labelSpans,
@@ -2789,7 +2813,8 @@ class FluxerEmojiWidget extends StatelessWidget {
     required this.unicodeEmojiUrlBuilder,
     required this.customEmojiUrlBuilder,
     this.animateCustomEmoji = true,
-    this.onEmojiLongPress,
+    this.emojiInteractionBuilder,
+    this.inlinePreview = false,
     this.jumbo = false,
     this.fitToLineHeight = false,
     super.key,
@@ -2802,7 +2827,8 @@ class FluxerEmojiWidget extends StatelessWidget {
   final bool animateCustomEmoji;
   final FluxerUnicodeEmojiUrlBuilder unicodeEmojiUrlBuilder;
   final FluxerCustomEmojiUrlBuilder customEmojiUrlBuilder;
-  final FluxerEmojiLongPressHandler? onEmojiLongPress;
+  final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
+  final bool inlinePreview;
 
   double get size => fluxerMarkdownEmojiSize(
     fontSize: baseStyle.fontSize,
@@ -2820,39 +2846,29 @@ class FluxerEmojiWidget extends StatelessWidget {
     } else {
       emoji = _buildUnicode(size);
     }
-    return _wrapLongPress(context, emoji);
+    return _wrapInteraction(context, emoji);
   }
 
-  Widget _wrapLongPress(BuildContext context, Widget emoji) {
-    final handler = onEmojiLongPress;
-    if (handler == null) {
+  Widget _wrapInteraction(BuildContext context, Widget emoji) {
+    final FluxerEmojiInteractionBuilder? builder = emojiInteractionBuilder;
+    if (builder == null) {
       return emoji;
     }
-
-    final isCustom = element.tag == FluxerMarkdownElementTags.emojiCustom;
-    final String name;
-    final String? emojiId;
-    final bool animated;
-    if (isCustom) {
-      name = element.textContent;
-      emojiId = element.attributes['id'];
-      animated = animateCustomEmoji && element.attributes['animated'] == 'true';
-    } else {
-      name = element.attributes['surrogate'] ?? element.textContent;
-      emojiId = null;
-      animated = false;
-    }
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onLongPress: () => handler(
-        context,
-        emojiId: emojiId,
-        name: name,
-        animated: animated,
-        isCustom: isCustom,
-      ),
-      child: emoji,
+    return builder(
+      context,
+      element.tag == FluxerMarkdownElementTags.emojiCustom
+          ? FluxerMarkdownEmoji(
+              id: element.attributes['id'],
+              name: element.textContent,
+              animated:
+                  animateCustomEmoji &&
+                  element.attributes['animated'] == 'true',
+            )
+          : FluxerMarkdownEmoji(
+              name: element.attributes['surrogate'] ?? element.textContent,
+            ),
+      emoji,
+      inlinePreview: inlinePreview,
     );
   }
 

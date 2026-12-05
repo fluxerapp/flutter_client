@@ -30,6 +30,7 @@ class FluxerTooltip extends StatefulWidget {
     this.showDelay,
     this.onTooltipTap,
     this.excludeFromSemantics = false,
+    this.enabled = true,
     super.key,
   }) : assert(
          message != null || richMessage != null,
@@ -46,6 +47,7 @@ class FluxerTooltip extends StatefulWidget {
   final Duration? showDelay;
   final VoidCallback? onTooltipTap;
   final bool excludeFromSemantics;
+  final bool enabled;
 
   bool get _interactive => onTooltipTap != null;
 
@@ -106,6 +108,19 @@ class _FluxerTooltipState extends State<FluxerTooltip>
   }
 
   @override
+  void didUpdateWidget(FluxerTooltip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enabled && !widget.enabled) {
+      _showTimer?.cancel();
+      _hideTimer?.cancel();
+      _longPressTimer?.cancel();
+      if (_overlayController.isShowing) {
+        _hideTooltip();
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _showTimer?.cancel();
     _hideTimer?.cancel();
@@ -145,6 +160,9 @@ class _FluxerTooltipState extends State<FluxerTooltip>
   void _handleMouseEnter(PointerEvent _) {
     _isHovering = true;
     _hideTimer?.cancel();
+    if (!widget.enabled) {
+      return;
+    }
     if (usesDesktopPointerUi(context)) {
       _showTimer?.cancel();
       final Duration? delay = widget.showDelay;
@@ -217,7 +235,8 @@ class _FluxerTooltipState extends State<FluxerTooltip>
     }
     _isFocused = focused;
     if (focused) {
-      if (HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
+      if (widget.enabled &&
+          HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
         _showTimer?.cancel();
         _showTooltip();
       }
@@ -243,6 +262,9 @@ class _FluxerTooltipState extends State<FluxerTooltip>
   }
 
   void _handleLongPress() {
+    if (!widget.enabled) {
+      return;
+    }
     _showTooltip();
     _longPressTimer?.cancel();
     _longPressTimer = Timer(_longPressDuration, () {

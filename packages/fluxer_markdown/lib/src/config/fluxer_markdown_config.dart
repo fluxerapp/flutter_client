@@ -80,13 +80,25 @@ typedef FluxerSelectionContextMenuBuilder =
       BuildContext context,
       SelectableRegionState selectableRegionState,
     );
-typedef FluxerEmojiLongPressHandler =
-    void Function(
-      BuildContext context, {
-      required String? emojiId,
-      required String name,
-      required bool animated,
-      required bool isCustom,
+
+class FluxerMarkdownEmoji {
+  const FluxerMarkdownEmoji({
+    required this.name,
+    this.id,
+    this.animated = false,
+  });
+
+  final String? id;
+  final String name;
+  final bool animated;
+}
+
+typedef FluxerEmojiInteractionBuilder =
+    Widget Function(
+      BuildContext context,
+      FluxerMarkdownEmoji emoji,
+      Widget child, {
+      required bool inlinePreview,
     });
 
 class FluxerSpoilerSyncController extends ChangeNotifier {
@@ -161,7 +173,7 @@ class FluxerMarkdownConfig {
     this.onCopyCode,
     this.timestampFormatter,
     this.selectionContextMenuBuilder,
-    this.onEmojiLongPress,
+    this.emojiInteractionBuilder,
     this.alwaysUnderlineLinks = false,
     this.dimStrikethroughText = true,
     this.ansiPalette,
@@ -203,7 +215,7 @@ class FluxerMarkdownConfig {
   final FluxerCodeCopyHandler? onCopyCode;
   final FluxerTimestampFormatter? timestampFormatter;
   final FluxerSelectionContextMenuBuilder? selectionContextMenuBuilder;
-  final FluxerEmojiLongPressHandler? onEmojiLongPress;
+  final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
   final bool alwaysUnderlineLinks;
   final bool dimStrikethroughText;
   final AnsiPalette? ansiPalette;

@@ -24,14 +24,6 @@ class EmojiInfoData {
     );
   }
 
-  factory EmojiInfoData.fromMarkdownLongPress({
-    required String? emojiId,
-    required String name,
-    required bool animated,
-  }) {
-    return EmojiInfoData(id: emojiId, name: name, animated: animated);
-  }
-
   final String? id;
   final String name;
   final bool animated;

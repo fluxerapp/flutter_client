@@ -1620,6 +1620,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => '默认表情';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return '这是 $productName 上的默认表情符号。';
   }

@@ -1747,6 +1747,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Стандартнае эмоджы';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Гэта стандартнае эмоджы ў $productName.';
   }

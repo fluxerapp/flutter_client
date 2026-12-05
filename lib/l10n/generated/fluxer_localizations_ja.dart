@@ -1649,6 +1649,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'デフォルトの絵文字';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'これは$productNameのデフォルトの絵文字です。';
   }

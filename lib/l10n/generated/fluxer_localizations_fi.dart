@@ -1725,6 +1725,9 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Oletusemoji';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Tämä on oletusemoji palvelussa $productName.';
   }

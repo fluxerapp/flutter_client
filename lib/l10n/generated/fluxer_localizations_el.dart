@@ -1737,6 +1737,9 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
   String get emojiAutocompleteDefaultLabel => 'Προεπιλεγμένο emoji';
 
   @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
+
+  @override
   String emojiInfoDefaultDescription(String productName) {
     return 'Αυτό είναι ένα προεπιλεγμένο emoji στο $productName.';
   }
