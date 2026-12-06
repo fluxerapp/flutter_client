@@ -1,0 +1,585 @@
+name: Linux Canary Build (Velopack)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Build number appended to the version; must sort above the last canary release
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      build_number:
+        description: Build number appended to the version (defaults to the run number)
+        required: false
+        type: string
+    outputs:
+      version:
+        description: Velopack package version
+        value: ${{ jobs.build-and-pack.outputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  OXYGEN_CHANNEL: canary
+  OXYGEN_PACK_ID: com.fluxer.oxygen.canary
+  OXYGEN_APP_NAME: Fluxer Oxygen
+  OXYGEN_MAIN_EXE: fluxer_oxygen
+  OXYGEN_FEED_BASE_URL: https://pkgs.fluxer.com/oxygen/canary/linux
+  VPK_VERSION: 1.2.161
+  LINUX_BUILD_IMAGE: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native-deps:
+    name: Build ${{ matrix.name }} (cached)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      # A libmpv failure must not cancel the WPE build before its cache is saved.
+      fail-fast: false
+      matrix:
+        include:
+          - name: WPE WebKit
+            recipe: wpe
+            artifact: wpe-2.54.3-ubuntu2204.tar.xz
+          - name: slim libmpv
+            recipe: libmpv
+            artifact: libmpv-slim-jammy.tar.xz
+    steps:
+      - name: Checkout recipes
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout: tool/linux_appimage
+
+      - name: Restore cached build
+        id: cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: linux-deps/${{ matrix.artifact }}
+          key: linux-${{ matrix.recipe }}-${{ env.LINUX_BUILD_IMAGE }}-${{ hashFiles(format('tool/linux_appimage/{0}/**', matrix.recipe)) }}
+
+      - name: Build ${{ matrix.name }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          RECIPE: ${{ matrix.recipe }}
+        run: |
+          mkdir -p linux-deps
+          docker run --rm -v "$PWD/tool:/repo/tool:ro" -v "$PWD/linux-deps:/out" "$LINUX_BUILD_IMAGE" \
+            bash "/repo/tool/linux_appimage/$RECIPE/build.sh" /out
+
+      - name: Hand over to the build job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: linux-deps-${{ matrix.recipe }}
+          path: linux-deps/${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  build-and-pack:
+    name: Build and pack canary Linux app
+    needs: native-deps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # Ubuntu 22.04 sets the glibc floor (2.35) for every target distro. Keep the
+    # digest equal to LINUX_BUILD_IMAGE, which builds WPE WebKit and the slim libmpv.
+    container:
+      image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    outputs:
+      version: ${{ steps.version.outputs.pack_version }}
+    steps:
+      - name: Install git
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git
+          # The workspace is owned by the runner user, not the container's root.
+          git config --global --add safe.directory '*'
+          # jammy's git 2.34 intermittently fails GitHub clones over HTTP/2 with "expected flush after ref listing".
+          git config --global http.version HTTP/1.1
+
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Sync submodules
+        run: git submodule update --init --recursive
+
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          bash tool/linux_appimage/apt_install.sh
+          apt-get install -y --no-install-recommends fonts-dejavu-core libegl-mesa0 libgl1-mesa-dri weston
+
+      - name: Download WPE WebKit and slim libmpv
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: linux-deps-*
+          path: linux-deps
+          merge-multiple: true
+
+      - name: Extract WPE WebKit and slim libmpv
+        run: |
+          tar -xJf linux-deps/wpe-2.54.3-ubuntu2204.tar.xz -C /opt
+          tar -xJf linux-deps/libmpv-slim-jammy.tar.xz -C /opt
+          rm -rf linux-deps
+          echo "PKG_CONFIG_PATH=/opt/wpe-2.54.3/lib/pkgconfig:/opt/libmpv-slim/lib/pkgconfig" >> "$GITHUB_ENV"
+          PKG_CONFIG_PATH=/opt/wpe-2.54.3/lib/pkgconfig:/opt/libmpv-slim/lib/pkgconfig \
+            pkg-config --modversion wpe-webkit-2.0 wpe-platform-headless-2.0 mpv gtk+-3.0
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          python3 .github/scripts/app_version.py read
+          BUILD_NUMBER="${INPUT_BUILD_NUMBER:-$GITHUB_RUN_NUMBER}"
+          if ! [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid build number: $BUILD_NUMBER"
+            exit 1
+          fi
+          VERSION_NAME="$(grep '^release_drafter_version=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2 | tr -d '\r')"
+          {
+            echo "build_number=$BUILD_NUMBER"
+            echo "pack_version=$VERSION_NAME-canary.$BUILD_NUMBER"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter
+        # Temp use while waiting for a pr: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: Set up Rust and native asset build hooks
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            . "$HOME/.cargo/env"
+          fi
+          rustup show active-toolchain || rustup toolchain install stable
+          (cd fluxer && rustup toolchain install)
+          flutter config --enable-native-assets
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Install vpk
+        run: |
+          dotnet tool install -g vpk --version "$VPK_VERSION"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Restore pub cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Configure OSS build tree
+        run: dart tool/configure_build.dart --profile=oss
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Prefetch Rust toolchains for native asset hooks
+        run: bash tool/prefetch_native_rust_toolchains.sh
+
+      - name: Run build_runner
+        run: dart run build_runner build
+
+      - name: Build Linux app
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.release_drafter_version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+          LDFLAGS: -Wl,-rpath-link,/opt/wpe-2.54.3/lib:/opt/libmpv-slim/lib
+        run: |
+          flutter build linux --release \
+            --build-name "$VERSION_NAME" \
+            --build-number "$BUILD_NUMBER" \
+            --dart-define-from-file=tool/dart_defines/canary.json \
+            --dart-define=BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --dart-define=CANARY_NUMBER="$BUILD_NUMBER"
+          APP_DIR="build/linux/x64/release/bundle"
+          if [ ! -f "$APP_DIR/$OXYGEN_MAIN_EXE" ]; then
+            echo "::error::Expected executable at $APP_DIR/$OXYGEN_MAIN_EXE"
+            exit 1
+          fi
+          echo "APP_DIR=$GITHUB_WORKSPACE/$APP_DIR" >> "$GITHUB_ENV"
+
+      - name: Bundle WPE WebKit
+        run: bash tool/linux_appimage/bundle_wpe.sh "$APP_DIR" /opt/wpe-2.54.3
+
+      - name: Bundle shared libraries
+        # Stock desktops lack the two FORCERE libraries, though their families are host libraries.
+        run: |
+          FORCERE='^(libharfbuzz-icu|libgstgl-1\.0)\.so' HOSTFIRST='libgstgl-1.0.so.0 libnghttp2.so.14' \
+            bash tool/linux_appimage/bundle_libs.sh "$APP_DIR" "$RUNNER_TEMP/bundled_libs.txt" /opt/libmpv-slim/lib
+          cat "$RUNNER_TEMP/bundled_libs.txt"
+
+      - name: Bundle license notices
+        run: |
+          bash tool/linux_appimage/bundle_notices.sh "$APP_DIR" "$RUNNER_TEMP/bundled_libs.txt" \
+            /opt/wpe-2.54.3 /opt/libmpv-slim
+          cat "$APP_DIR/licenses/ubuntu/packages.txt"
+
+      - name: Check bundle
+        run: |
+          bash tool/linux_appimage/bundle_checks.sh "$APP_DIR" "$RUNNER_TEMP/bundle_checks.txt" \
+            "$RUNNER_TEMP/bundled_libs.txt"
+
+      - name: Archive bundle for the Flatpak
+        run: tar -C "$APP_DIR" -czf oxygen-linux-bundle.tar.gz .
+
+      - name: Hand over bundle to the Flatpak job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-linux-bundle
+          path: oxygen-linux-bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Download previous release for delta packages
+        run: |
+          mkdir -p Releases
+          if ! vpk download http --url "$OXYGEN_FEED_BASE_URL/x64" --channel "$OXYGEN_CHANNEL" --outputDir Releases --allowEmptyChannel; then
+            echo "::notice::No previous release found at $OXYGEN_FEED_BASE_URL/x64; packing without deltas."
+          fi
+
+      - name: Pack with Velopack
+        env:
+          PACK_VERSION: ${{ steps.version.outputs.pack_version }}
+        run: |
+          touch "$RUNNER_TEMP/vpk-pack.marker"
+          sleep 1
+          vpk pack \
+            --packId "$OXYGEN_PACK_ID" \
+            --packVersion "$PACK_VERSION" \
+            --packDir "$APP_DIR" \
+            --packTitle "$OXYGEN_APP_NAME Canary" \
+            --packAuthors "Fluxer Platform AB" \
+            --mainExe "$OXYGEN_MAIN_EXE" \
+            --icon linux/runner/resources/app_icon.png \
+            --categories "Network;InstantMessaging;Chat" \
+            --exclude '.*\.pdb' \
+            --channel "$OXYGEN_CHANNEL" \
+            --outputDir Releases
+
+      - name: Verify packaged AppImage
+        env:
+          PACK_VERSION: ${{ steps.version.outputs.pack_version }}
+        run: |
+          APPIMAGE_FILE="$(find Releases -maxdepth 1 -type f -name '*.AppImage' -newer "$RUNNER_TEMP/vpk-pack.marker" | head -1)"
+          FULL_NUPKG="$(find Releases -maxdepth 1 -type f -name "*-$PACK_VERSION-*full.nupkg" -newer "$RUNNER_TEMP/vpk-pack.marker" | head -1)"
+          if [ -z "$APPIMAGE_FILE" ] || [ -z "$FULL_NUPKG" ]; then
+            echo "::error::Velopack did not produce an AppImage and a full package for $PACK_VERSION."
+            exit 1
+          fi
+          if [ ! -x "$APPIMAGE_FILE" ]; then
+            echo "::error::$APPIMAGE_FILE is not executable."
+            exit 1
+          fi
+          APPIMAGE_FILE="$(realpath "$APPIMAGE_FILE")"
+          VERIFY_DIR="$RUNNER_TEMP/vpk-verify"
+          rm -rf "$VERIFY_DIR"
+          mkdir -p "$VERIFY_DIR"
+          (cd "$VERIFY_DIR" && "$APPIMAGE_FILE" --appimage-extract >/dev/null)
+          ROOT="$VERIFY_DIR/squashfs-root"
+          BIN="$ROOT/usr/bin"
+          for file in "$BIN/$OXYGEN_MAIN_EXE" "$BIN/UpdateNix" "$ROOT/AppRun"; do
+            if [ ! -x "$file" ]; then
+              echo "::error::Missing or not executable in the AppImage: ${file#"$ROOT"/}"
+              exit 1
+            fi
+          done
+          for pattern in "<id>$OXYGEN_PACK_ID</id>" "<version>$PACK_VERSION</version>" "<channel>$OXYGEN_CHANNEL</channel>"; do
+            if ! grep -qF "$pattern" "$BIN/sq.version"; then
+              echo "::error::usr/bin/sq.version lacks $pattern"
+              exit 1
+            fi
+          done
+          for desktop in "$ROOT/$OXYGEN_PACK_ID.desktop" "$BIN/data/$OXYGEN_PACK_ID.desktop"; do
+            if ! grep -qx "StartupWMClass=$OXYGEN_PACK_ID" "$desktop"; then
+              echo "::error::${desktop#"$ROOT"/} is missing or does not name $OXYGEN_PACK_ID."
+              exit 1
+            fi
+          done
+          if [ ! -f "$BIN/data/app_icon.png" ]; then
+            echo "::error::usr/bin/data/app_icon.png is missing; desktop integration installs it."
+            exit 1
+          fi
+          if [ ! -s "$BIN/licenses/README.txt" ] || [ ! -s "$BIN/licenses/ubuntu/packages.txt" ]; then
+            echo "::error::usr/bin/licenses is missing from the AppImage."
+            exit 1
+          fi
+          # Plugin libraries keep build-tree RUNPATHs, so ldd here would find
+          # libraries the AppImage lacks. Check each NEEDED name against the
+          # bundle and the system loader cache instead.
+          SYSTEM_LIBS="$(ldconfig -p | awk 'NR > 1 { print $1 }')"
+          MISSING=""
+          while IFS= read -r elf; do
+            for lib in $(readelf -d "$elf" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'); do
+              if [ ! -e "$BIN/lib/$lib" ] && ! grep -qxF "$lib" <<< "$SYSTEM_LIBS"; then
+                MISSING+="${elf#"$ROOT"/}: $lib"$'\n'
+              fi
+            done
+          done < <(find "$BIN" -maxdepth 2 -type f \( -name "$OXYGEN_MAIN_EXE" -o -name '*.so*' \))
+          if [ -n "$MISSING" ]; then
+            echo "::error::Shared libraries found neither in the AppImage nor in the build image:"
+            printf '%s' "$MISSING"
+            exit 1
+          fi
+          GLIBC="$(find "$BIN" -maxdepth 2 -type f \( -name "$OXYGEN_MAIN_EXE" -o -name '*.so*' \) -exec objdump -T {} \; 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+          echo "::notice::Highest glibc symbol version required: $GLIBC"
+          python3 - "$OXYGEN_CHANNEL" "$PACK_VERSION" "$(basename "$FULL_NUPKG")" <<'EOF'
+          import json
+          import sys
+          from pathlib import Path
+
+          channel, version, full_name = sys.argv[1:]
+          feed = json.loads(Path(f"Releases/releases.{channel}.json").read_text(encoding="utf-8-sig"))
+          entries = [a for a in feed["Assets"] if a["Version"] == version and a["Type"] == "Full"]
+          if not entries or entries[0]["FileName"] != full_name:
+              sys.exit(f"::error::releases.{channel}.json does not list {full_name} as the full package of {version}.")
+          print(f"releases.{channel}.json lists {full_name}.")
+          EOF
+          rm -rf "$VERIFY_DIR"
+
+      - name: Build runtime checks
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # The bundle is packed already, so the encoder's libraries cannot leak into it.
+          apt-get install -y --no-install-recommends ffmpeg
+          mkdir -p runtime-checks
+          # shellcheck disable=SC2016
+          RPATH='-Wl,--as-needed,-rpath,$ORIGIN/lib'
+          # shellcheck disable=SC2046
+          cc -O2 -o runtime-checks/webview_probe tool/linux_appimage/probe/webview_probe.c "$RPATH" \
+            $(pkg-config --cflags --libs wpe-webkit-2.0 wpe-platform-headless-2.0)
+          # shellcheck disable=SC2046
+          cc -O2 -o runtime-checks/mpv_probe tool/linux_appimage/probe/mpv_probe.c "$RPATH" \
+            $(pkg-config --cflags --libs mpv)
+          bash tool/linux_appimage/probe/make_media.sh runtime-checks/media
+          cp tool/linux_appimage/smoke_test.sh tool/linux_appimage/runtime_packages*.txt runtime-checks/
+
+      - name: Lay out release feed
+        run: |
+          FEED_DIR="feed/oxygen/$OXYGEN_CHANNEL/linux"
+          mkdir -p "$FEED_DIR/x64"
+          find Releases -maxdepth 1 -type f -newer "$RUNNER_TEMP/vpk-pack.marker" -print0 \
+            | while IFS= read -r -d '' file; do
+                cp "$file" "$FEED_DIR/x64/"
+              done
+          ls -la "$FEED_DIR/x64"
+
+      - name: Upload release feed artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-canary-linux
+          path: feed
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload runtime checks
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-linux-runtime-checks
+          path: runtime-checks
+          if-no-files-found: error
+          retention-days: 1
+
+  runtime-check:
+    name: Run the AppImage on a clean ${{ matrix.name }}
+    needs: build-and-pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ubuntu 22.04
+            image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+            packages: runtime_packages.txt
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+            packages: runtime_packages_2404.txt
+    # Stock images: no git or checkout, so nothing but the package list is installed when ldd runs.
+    container:
+      image: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Download AppImage
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-canary-linux
+          path: feed
+
+      - name: Download runtime checks
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-linux-runtime-checks
+          path: checks
+
+      - name: Install declared runtime packages
+        run: |
+          apt-get update
+          sed 's/#.*//' "checks/${{ matrix.packages }}" | xargs apt-get install -y --no-install-recommends
+
+      - name: Check libraries on the clean image
+        run: |
+          APPIMAGE_FILE="$(realpath "$(find feed -type f -name '*.AppImage' | head -1)")"
+          chmod +x "$APPIMAGE_FILE"
+          echo "APPIMAGE_FILE=$APPIMAGE_FILE" >> "$GITHUB_ENV"
+          (cd "$RUNNER_TEMP" && "$APPIMAGE_FILE" --appimage-extract >/dev/null)
+          BIN="$RUNNER_TEMP/squashfs-root/usr/bin"
+          echo "BIN=$BIN" >> "$GITHUB_ENV"
+          install -m 755 checks/webview_probe checks/mpv_probe "$BIN/"
+          MISSING=""
+          n=0
+          while IFS= read -r f; do
+            [ "$(head -c4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
+            n=$((n + 1))
+            nf="$(ldd "$f" 2>&1 | grep 'not found' || true)"
+            [ -z "$nf" ] || MISSING+="${f#"$BIN"/}: $nf"$'\n'
+          done < <(find "$BIN" -type f)
+          if [ -n "$MISSING" ]; then
+            printf '%s' "$MISSING"
+            echo "::error::Libraries missing on ${{ matrix.name }} with only ${{ matrix.packages }} installed."
+            exit 1
+          fi
+          echo "ldd resolved every library of $n ELF files."
+
+      - name: Install smoke test tools
+        run: apt-get install -y --no-install-recommends weston dbus procps
+
+      - name: Smoke test without bubblewrap
+        run: bash checks/smoke_test.sh "$APPIMAGE_FILE" "$RUNNER_TEMP/smoke-no-bwrap" missingExecutable
+
+      - name: Play media through WebKit, GStreamer and libmpv
+        run: |
+          # main.cc adds lib/gstreamer-1.0 for the app. Without bwrap installed, WebKit aborts unless the sandbox is off.
+          GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+            "$BIN/webview_probe" checks/media/opus.webm
+          GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+            "$BIN/webview_probe" checks/media/vp9_opus.webm 'video/webm; codecs="vp9,opus"'
+          "$BIN/mpv_probe" checks/media/*
+
+      - name: Smoke test with bubblewrap
+        run: |
+          apt-get install -y --no-install-recommends bubblewrap xdg-dbus-proxy
+          # Job containers may deny user namespaces, which the app reports as probeFailed.
+          bash checks/smoke_test.sh "$APPIMAGE_FILE" "$RUNNER_TEMP/smoke-bwrap" 'available|probeFailed'
+          # The app opens the web view only when its probe reports available. As root, bwrap creates
+          # no user namespace and WebKit's sandbox cannot start, so the probe runs as a desktop user would.
+          if grep -q 'Sandbox probe: available' "$RUNNER_TEMP/smoke-bwrap/app.log"; then
+            useradd --create-home probe
+            setpriv --reuid=probe --regid=probe --init-groups env HOME=/home/probe \
+              GST_PLUGIN_PATH="$BIN/lib/gstreamer-1.0" "$BIN/webview_probe" checks/media/opus.webm
+          else
+            echo "::notice::bwrap cannot create namespaces in this container; the sandboxed web view was not run."
+          fi
+
+  flatpak:
+    name: Build canary Flatpak repository
+    needs: build-and-pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50@sha256:78d76be2bc92dec9f793c5183e3a0fe0b6b04c2827d8ed2c5425d9643b5eab98
+      options: --privileged
+    steps:
+      - name: Checkout Flatpak recipe
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout: tool/linux_flatpak
+
+      - name: Download bundle
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-linux-bundle
+          path: bundle-archive
+
+      - name: Build Flatpak repository
+        env:
+          PACK_VERSION: ${{ needs.build-and-pack.outputs.version }}
+        run: |
+          REPO_ARCHIVE="flatpak/Fluxer-Oxygen-Canary-$PACK_VERSION-flatpak-x86_64.ostree.tar.zst"
+          bash tool/linux_flatpak/build.sh bundle-archive/oxygen-linux-bundle.tar.gz \
+            "$PACK_VERSION" "$REPO_ARCHIVE"
+          echo "REPO_ARCHIVE=$REPO_ARCHIVE" >> "$GITHUB_ENV"
+
+      - name: Check libraries inside the sandbox
+        run: |
+          bash tool/linux_flatpak/install_from_repo.sh "$REPO_ARCHIVE"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/run"
+          mkdir -m 700 "$XDG_RUNTIME_DIR"
+          dbus-run-session -- flatpak run --command=bash "$OXYGEN_PACK_ID" -s < tool/linux_flatpak/check_libraries.sh
+
+      - name: Upload Flatpak repository artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-canary-linux-flatpak
+          path: flatpak
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  flatpak-runtime-check:
+    name: Run the Flatpak on a clean Ubuntu 24.04
+    needs: flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+      options: --privileged
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Checkout Flatpak recipe
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout: tool/linux_flatpak
+
+      - name: Download Flatpak repository
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-canary-linux-flatpak
+          path: flatpak
+
+      - name: Download runtime checks
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-linux-runtime-checks
+          path: checks
+
+      - name: Install the Flatpak with Ubuntu's flatpak
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates flatpak zstd weston dbus procps
+          flatpak --version
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          bash tool/linux_flatpak/install_from_repo.sh "$(find flatpak -type f -name '*.ostree.tar.zst' | head -1)"
+
+      - name: Smoke test the Flatpak
+        run: |
+          mkdir -p /run/dbus
+          dbus-daemon --system --fork
+          printf '#!/bin/sh\nexec flatpak run %s "$@"\n' "$OXYGEN_PACK_ID" > "$RUNNER_TEMP/run-flatpak"
+          chmod +x "$RUNNER_TEMP/run-flatpak"
+          bash checks/smoke_test.sh "$RUNNER_TEMP/run-flatpak" "$RUNNER_TEMP/smoke-flatpak" available

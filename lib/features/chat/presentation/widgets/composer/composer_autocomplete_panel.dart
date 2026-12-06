@@ -292,13 +292,16 @@ class ComposerAutocompletePanelBody extends StatelessWidget {
                           if (snap.heading != null && index == 0) {
                             return Padding(
                               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                              child: Text(
-                                snap.heading!,
-                                style: context.textStyles.timestamp.copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.colors.textPrimaryMuted,
-                                  letterSpacing: 0,
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  snap.heading!,
+                                  style: context.textStyles.timestamp.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.colors.textPrimaryMuted,
+                                    letterSpacing: 0,
+                                  ),
                                 ),
                               ),
                             );
@@ -317,12 +320,15 @@ class ComposerAutocompletePanelBody extends StatelessWidget {
                           if (row.isSectionHeading) {
                             return Padding(
                               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                              child: Text(
-                                row.title,
-                                style: context.textStyles.timestamp.copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.colors.textPrimaryMuted,
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  row.title,
+                                  style: context.textStyles.timestamp.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.colors.textPrimaryMuted,
+                                  ),
                                 ),
                               ),
                             );
@@ -437,89 +443,98 @@ class ComposerAutocompletePanelListTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(
         horizontal: _kAutocompleteButtonHorizontalPadding,
       ),
-      child: Material(
-        color: isSelected ? hoverFill : Colors.transparent,
-        borderRadius: BorderRadius.circular(radius),
-        child: InkWell(
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: isSelected,
+        onTap: onTap,
+        child: Material(
+          color: isSelected ? hoverFill : Colors.transparent,
           borderRadius: BorderRadius.circular(radius),
-          onTap: onTap,
-          hoverColor: hoverFill,
-          child: Padding(
-            padding: const EdgeInsets.all(_kAutocompleteRowInnerPadding),
-            child: Row(
-              children: <Widget>[
-                if (_showsUserAvatar) ...<Widget>[
-                  FluxerAvatar.userPresence(
-                    imageUrl: userAvatarImageUrl,
-                    fallbackText: userAvatarFallbackText,
-                    userId:
-                        _snowflakeUserIdForDefaultAvatar(userAvatarUserId) ??
-                        userAvatarUserId ??
-                        '',
-                    avatarColor: userAvatarColor,
-                    size: _kAutocompleteAvatarSize,
-                  ),
-                  const SizedBox(width: _kAutocompleteAvatarGap),
-                ],
-                if (_showsChannelGlyph) ...<Widget>[
-                  ChannelIcon(
-                    type: channelRowType!,
-                    size: 16,
-                    color: context.colors.textTertiary,
-                  ),
-                  const SizedBox(width: _kAutocompleteAvatarGap),
-                ],
-                if (_showsMediaPreview) ...<Widget>[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: SizedBox(
-                      width: _kAutocompleteMediaPreviewSize,
-                      height: _kAutocompleteMediaPreviewSize,
-                      child: CachedNetworkImage(
-                        imageUrl: mediaPreviewUrl!,
-                        httpHeaders: AttachmentRequestAuth.headersFor(
-                          mediaPreviewUrl!,
-                        ),
-                        cacheKey: mediaPreviewCacheKey,
+          child: InkWell(
+            excludeFromSemantics: true,
+            borderRadius: BorderRadius.circular(radius),
+            onTap: onTap,
+            hoverColor: hoverFill,
+            child: Padding(
+              padding: const EdgeInsets.all(_kAutocompleteRowInnerPadding),
+              child: Row(
+                children: <Widget>[
+                  if (_showsUserAvatar) ...<Widget>[
+                    FluxerAvatar.userPresence(
+                      imageUrl: userAvatarImageUrl,
+                      fallbackText: userAvatarFallbackText,
+                      userId:
+                          _snowflakeUserIdForDefaultAvatar(userAvatarUserId) ??
+                          userAvatarUserId ??
+                          '',
+                      avatarColor: userAvatarColor,
+                      size: _kAutocompleteAvatarSize,
+                    ),
+                    const SizedBox(width: _kAutocompleteAvatarGap),
+                  ],
+                  if (_showsChannelGlyph) ...<Widget>[
+                    ChannelIcon(
+                      type: channelRowType!,
+                      size: 16,
+                      color: context.colors.textTertiary,
+                    ),
+                    const SizedBox(width: _kAutocompleteAvatarGap),
+                  ],
+                  if (_showsMediaPreview) ...<Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: SizedBox(
                         width: _kAutocompleteMediaPreviewSize,
                         height: _kAutocompleteMediaPreviewSize,
-                        fit: BoxFit.cover,
+                        child: CachedNetworkImage(
+                          imageUrl: mediaPreviewUrl!,
+                          httpHeaders: AttachmentRequestAuth.headersFor(
+                            mediaPreviewUrl!,
+                          ),
+                          cacheKey: mediaPreviewCacheKey,
+                          width: _kAutocompleteMediaPreviewSize,
+                          height: _kAutocompleteMediaPreviewSize,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: _kAutocompleteAvatarGap),
+                  ],
+                  if (_showsEmojiPreview) ...<Widget>[
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        width: _kAutocompleteEmojiPreviewSize,
+                        height: _kAutocompleteEmojiPreviewSize,
+                        child: emojiSurrogates != null
+                            ? UnicodeEmojiWidget(
+                                emoji: emojiSurrogates!,
+                                size: _kAutocompleteEmojiPreviewSize,
+                              )
+                            : CachedNetworkImage(
+                                imageUrl: emojiImageUrl!,
+                                cacheKey: emojiCacheKey,
+                                width: _kAutocompleteEmojiPreviewSize,
+                                height: _kAutocompleteEmojiPreviewSize,
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: _kAutocompleteAvatarGap),
+                  ],
+                  Expanded(
+                    child: _AutocompleteNameAndDescription(
+                      title: title,
+                      titleStyle: titleStyle,
+                      description: subtitle,
+                      descriptionStyle: context.textStyles.timestamp.copyWith(
+                        fontSize: _kAutocompleteDescFontSize,
+                        height: 1.33,
+                        color: context.colors.textPrimaryMuted,
                       ),
                     ),
                   ),
-                  const SizedBox(width: _kAutocompleteAvatarGap),
                 ],
-                if (_showsEmojiPreview) ...<Widget>[
-                  SizedBox(
-                    width: _kAutocompleteEmojiPreviewSize,
-                    height: _kAutocompleteEmojiPreviewSize,
-                    child: emojiSurrogates != null
-                        ? UnicodeEmojiWidget(
-                            emoji: emojiSurrogates!,
-                            size: _kAutocompleteEmojiPreviewSize,
-                          )
-                        : CachedNetworkImage(
-                            imageUrl: emojiImageUrl!,
-                            cacheKey: emojiCacheKey,
-                            width: _kAutocompleteEmojiPreviewSize,
-                            height: _kAutocompleteEmojiPreviewSize,
-                          ),
-                  ),
-                  const SizedBox(width: _kAutocompleteAvatarGap),
-                ],
-                Expanded(
-                  child: _AutocompleteNameAndDescription(
-                    title: title,
-                    titleStyle: titleStyle,
-                    description: subtitle,
-                    descriptionStyle: context.textStyles.timestamp.copyWith(
-                      fontSize: _kAutocompleteDescFontSize,
-                      height: 1.33,
-                      color: context.colors.textPrimaryMuted,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -619,12 +634,15 @@ class ComposerAutocompleteGifGrid extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              l10n.composerAutocompleteGifsHeading,
-              style: context.textStyles.bodyMedium.copyWith(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: context.colors.textPrimary,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.composerAutocompleteGifsHeading,
+                style: context.textStyles.bodyMedium.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: context.colors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -641,9 +659,12 @@ class ComposerAutocompleteGifGrid extends StatelessWidget {
                     final ComposerAutocompleteGifTile gif = gifs[i];
                     final bool selected = i == selectedIndex;
                     return Semantics(
+                      container: true,
                       button: true,
                       selected: selected,
                       label: gif.title,
+                      onTap: gif.onTap,
+                      excludeSemantics: true,
                       child: GestureDetector(
                         onTap: gif.onTap,
                         child: DecoratedBox(

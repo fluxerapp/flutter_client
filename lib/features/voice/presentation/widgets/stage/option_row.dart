@@ -10,6 +10,8 @@ class VoiceStageOptionRow extends StatelessWidget {
     required this.description,
     required this.onPressed,
     this.primary = false,
+    this.waiting = false,
+    this.height = _kHeight,
     super.key,
   });
 
@@ -18,8 +20,15 @@ class VoiceStageOptionRow extends StatelessWidget {
   final String description;
   final VoidCallback? onPressed;
   final bool primary;
+  final bool waiting;
+  final double height;
 
   static const double _kHeight = 72;
+  static const double _kWaitingHeight = 64;
+  static const double _kWaitingTitleSize = 15;
+  static const double _kWaitingDescriptionSize = 13;
+  static const double _kWaitingSurfaceAlpha = 0.88;
+  static const double _kPrimaryMix = 0.76;
   static const double _kDiscSize = 40;
   static const double _kIconSize = 20;
   static const double _kDisabledOpacity = 0.6;
@@ -29,21 +38,35 @@ class VoiceStageOptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool light = Theme.of(context).brightness == Brightness.light;
-    final Color surface = light
+    final Color base = light
         ? context.colors.backgroundSecondary
         : context.colors.backgroundTertiary;
+    final Color surface = waiting
+        ? base.withValues(alpha: base.a * _kWaitingSurfaceAlpha)
+        : base;
+    final double titleSize = waiting ? _kWaitingTitleSize : _kTitleSize;
+    final double descriptionSize = waiting
+        ? _kWaitingDescriptionSize
+        : _kDescriptionSize;
     return Opacity(
       opacity: onPressed == null ? _kDisabledOpacity : 1,
       child: FluxerTappable(
         enabled: onPressed != null,
         onTap: onPressed,
         semanticLabel: title,
+        semanticHint: description,
+        excludeChildSemantics: true,
         focusRingRadius: context.layout.radiusXl,
         builder: (BuildContext context, Set<WidgetState> states) =>
             AnimatedContainer(
               duration: context.motion.fast,
-              height: _kHeight,
-              padding: EdgeInsets.symmetric(horizontal: context.layout.s4),
+              constraints: BoxConstraints(
+                minHeight: waiting ? _kWaitingHeight : height,
+              ),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.layout.s4,
+                vertical: waiting ? context.layout.s3 : context.layout.s2,
+              ),
               decoration: BoxDecoration(
                 color: states.contains(WidgetState.hovered)
                     ? context.colors.controlButtonHoverBg
@@ -58,7 +81,11 @@ class VoiceStageOptionRow extends StatelessWidget {
                     height: _kDiscSize,
                     decoration: BoxDecoration(
                       color: primary
-                          ? context.colors.brandPrimary
+                          ? fluxerCssColorMix(
+                              context.colors.statusOnline,
+                              const Color(0xFF000000),
+                              _kPrimaryMix,
+                            )
                           : context.colors.backgroundModifierAccent,
                       shape: BoxShape.circle,
                     ),
@@ -66,7 +93,7 @@ class VoiceStageOptionRow extends StatelessWidget {
                       icon,
                       size: _kIconSize,
                       color: primary
-                          ? context.colors.textOnBrandPrimary
+                          ? Colors.white
                           : context.colors.textSecondary,
                     ),
                   ),
@@ -82,19 +109,21 @@ class VoiceStageOptionRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: context.textStyles.bodyMedium.copyWith(
                             color: context.colors.textPrimary,
-                            fontSize: _kTitleSize,
+                            fontSize: titleSize,
                             fontWeight: FontWeight.w600,
-                            height: 20 / _kTitleSize,
+                            height: 20 / titleSize,
                           ),
                         ),
                         Text(
                           description,
-                          maxLines: 1,
+                          maxLines: waiting ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.textStyles.bodyMedium.copyWith(
-                            color: context.colors.textTertiary,
-                            fontSize: _kDescriptionSize,
-                            height: 18 / _kDescriptionSize,
+                            color: waiting
+                                ? context.colors.textSecondary
+                                : context.colors.textTertiary,
+                            fontSize: descriptionSize,
+                            height: 18 / descriptionSize,
                           ),
                         ),
                       ],

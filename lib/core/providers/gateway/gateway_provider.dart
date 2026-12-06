@@ -461,6 +461,28 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
           .handleChannelDelete(channelId);
     }),
+    onStageChannelCreate: (channelId) => ifMounted(() {
+      unawaited(
+        ref
+            .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+            .refreshInstance(channelId),
+      );
+    }),
+    onStageVoiceStateNoted: (voiceState) => ifMounted(() {
+      final String? channelId = voiceState.channelId;
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .noteVoiceState(
+            voiceState,
+            selfModerator:
+                channelId != null &&
+                voiceState.userId == readAccountUserId(ref) &&
+                ref
+                    .read(stageChannelIndexProvider(readAccountUserId(ref)))
+                    .isStage(channelId) &&
+                ref.read(stagePermissionsProvider(channelId)).canModerate,
+          );
+    }),
     onStageInstanceUpsert: (instance) => ifMounted(() {
       ref
           .read(stageChannelsProvider(readAccountUserId(ref)).notifier)

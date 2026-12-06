@@ -16,6 +16,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/widgets/adjustable_semantics.dart';
 import 'package:fluxer_app/shared/widgets/playback_seek_gesture_target.dart';
 import 'package:fluxer_app/shared/widgets/volume_popout_control.dart';
 
@@ -220,14 +221,26 @@ class _VoiceMessagePlayerBody extends StatelessWidget {
                               hasStarted: controller.hasStarted,
                               prePlaySeconds: 0,
                             );
+                        final Duration total = Duration(
+                          milliseconds: (displayDurationSeconds * 1000).round(),
+                        );
                         return Focus(
                           onKeyEvent: onWaveformKey,
-                          child: Semantics(
-                            slider: true,
+                          child: AdjustableSemantics.time(
                             label: l10n.voiceMessageTitle,
-                            value: progressPercent.round().toString(),
-                            increasedValue: l10n.voiceMessageSeekForward,
-                            decreasedValue: l10n.voiceMessageSeekBackward,
+                            position: total * (progressPercent / 100),
+                            duration: total,
+                            onSeek:
+                                controller.isPlaying && total > Duration.zero
+                                ? (Duration target) {
+                                    unawaited(
+                                      controller.seekToRelativePosition(
+                                        target.inMilliseconds /
+                                            total.inMilliseconds,
+                                      ),
+                                    );
+                                  }
+                                : null,
                             child: PlaybackSeekGestureTarget(
                               enabled: controller.isPlaying,
                               onSeekFraction: (double fraction) {
@@ -254,34 +267,44 @@ class _VoiceMessagePlayerBody extends StatelessWidget {
                   final String timestampText =
                       '${formatVoiceDurationSeconds(voiceMessagePlayerCurrentSeconds(position: position, trackDuration: controller.duration, durationSeconds: displayDurationSeconds, hasStarted: controller.hasStarted, prePlaySeconds: 0))} / '
                       '${formatVoiceDurationSeconds(displayDurationSeconds)}';
-                  return Text(
-                    timestampText,
-                    style: context.textStyles.smallText.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                      color: timestampColor,
+                  return ExcludeSemantics(
+                    child: Text(
+                      timestampText,
+                      style: context.textStyles.smallText.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                        color: timestampColor,
+                      ),
                     ),
                   );
                 },
               ),
               if (showDesktopControls) ...<Widget>[
                 const SizedBox(width: 4),
-                TextButton(
-                  onPressed: controller.cyclePlaybackRate,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(36, 28),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    foregroundColor: timestampColor,
+                Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: l10n.videoPlayerPlaybackSpeed(
+                    controller.playbackRate.toString(),
                   ),
-                  child: Text(
-                    '${controller.playbackRate}x',
-                    style: context.textStyles.smallText.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: timestampColor,
+                  onTap: controller.cyclePlaybackRate,
+                  child: TextButton(
+                    onPressed: controller.cyclePlaybackRate,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(36, 28),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      foregroundColor: timestampColor,
+                    ),
+                    child: Text(
+                      '${controller.playbackRate}x',
+                      style: context.textStyles.smallText.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: timestampColor,
+                      ),
                     ),
                   ),
                 ),

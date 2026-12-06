@@ -177,50 +177,56 @@ class _MobileHomeUtilityShellState extends ConsumerState<MobileHomeUtilityShell>
   Widget _buildSwipeTransition(BuildContext context, Widget child) {
     final double screenWidth = MediaQuery.sizeOf(context).width;
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    if (_swipeController.value == 0) {
-      return Column(
-        children: <Widget>[
-          Expanded(child: child),
-          widget.bottomNav,
-        ],
-      );
-    }
     final double t = _swipeController.value;
-    final double slideOffset = t * screenWidth;
+    final bool swiping = t > 0;
     final double sign = isRtl ? -1.0 : 1.0;
-    final double foregroundOffset = sign * slideOffset;
-    final Widget slidingContent = Column(
-      children: <Widget>[
-        Expanded(child: child),
-        widget.bottomNav,
-      ],
-    );
+    final double foregroundOffset = sign * t * screenWidth;
     return Stack(
+      fit: StackFit.expand,
       children: <Widget>[
-        IgnorePointer(
-          child: RepaintBoundary(
-            child: Column(
-              children: <Widget>[
-                Expanded(
-                  child: mobileSidebarForLocation(
-                    context,
-                    widget.shellLocation,
+        if (swiping)
+          KeyedSubtree(
+            key: const ValueKey<String>('swipe-background'),
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: Column(
+                    children: <Widget>[
+                      Expanded(
+                        child: mobileSidebarForLocation(
+                          context,
+                          widget.shellLocation,
+                        ),
+                      ),
+                      widget.bottomNav,
+                    ],
                   ),
                 ),
-                widget.bottomNav,
-              ],
+              ),
             ),
           ),
-        ),
-        Positioned.fill(
-          child: ColoredBox(
-            color: Colors.black.withValues(alpha: 0.5 * (1 - t)),
+        if (swiping)
+          Positioned.fill(
+            key: const ValueKey<String>('swipe-scrim'),
+            child: ExcludeSemantics(
+              child: ColoredBox(
+                color: Colors.black.withValues(alpha: 0.5 * (1 - t)),
+              ),
+            ),
           ),
-        ),
         Transform.translate(
+          key: const ValueKey<String>('swipe-foreground'),
           offset: Offset(foregroundOffset, 0),
           child: RepaintBoundary(
-            child: ExcludeSemantics(child: slidingContent),
+            child: ExcludeSemantics(
+              excluding: swiping,
+              child: Column(
+                children: <Widget>[
+                  Expanded(child: child),
+                  widget.bottomNav,
+                ],
+              ),
+            ),
           ),
         ),
       ],

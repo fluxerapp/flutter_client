@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_button.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_style.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -192,37 +193,52 @@ class _WindowButtonState extends State<_WindowButton> {
     }
   }
 
+  String _semanticLabel(FluxerLocalizations l10n) => switch (widget.icon) {
+    _ControlIcon.minimize => l10n.navA11yWindowMinimize,
+    _ControlIcon.maximize => l10n.navA11yWindowMaximize,
+    _ControlIcon.restore => l10n.navA11yWindowRestore,
+    _ControlIcon.close => l10n.uiClose,
+  };
+
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: FluxerGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        onTap: widget.onPressed,
-        child: AnimatedContainer(
-          duration: _kControlTransition,
-          curve: Curves.ease,
-          width: _kControlWidth,
-          height: kNativeTitlebarHeight,
-          color: _backgroundColor(context),
-          alignment: Alignment.center,
-          child: TweenAnimationBuilder<Color?>(
-            tween: ColorTween(end: _iconColor(context)),
+    return Semantics(
+      container: true,
+      button: true,
+      label: _semanticLabel(FluxerLocalizations.of(context)),
+      onTap: widget.onPressed,
+      excludeSemantics: true,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: FluxerGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapDown: (_) => _setPressed(true),
+          onTapUp: (_) => _setPressed(false),
+          onTapCancel: () => _setPressed(false),
+          onTap: widget.onPressed,
+          child: AnimatedContainer(
             duration: _kControlTransition,
             curve: Curves.ease,
-            builder: (BuildContext context, Color? color, Widget? _) =>
-                SvgPicture.string(
-                  widget.icon.svg,
-                  width: _kControlIconSize,
-                  height: _kControlIconSize,
-                  colorFilter: color == null
-                      ? null
-                      : ColorFilter.mode(color, BlendMode.srcIn),
-                ),
+            width: _kControlWidth,
+            height: kNativeTitlebarHeight,
+            color: _backgroundColor(context),
+            alignment: Alignment.center,
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: _iconColor(context)),
+              duration: _kControlTransition,
+              curve: Curves.ease,
+              builder: (BuildContext context, Color? color, Widget? _) =>
+                  SvgPicture.string(
+                    widget.icon.svg,
+                    width: _kControlIconSize,
+                    height: _kControlIconSize,
+                    colorFilter: color == null
+                        ? null
+                        : ColorFilter.mode(color, BlendMode.srcIn),
+                  ),
+            ),
           ),
         ),
       ),

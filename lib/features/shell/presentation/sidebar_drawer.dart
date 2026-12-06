@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.
 import 'package:fluxer_app/features/shell/providers/layout/shell_blocks_horizontal_gestures_provider.dart';
 import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/horizontal_reveal_physics.dart';
 import 'package:fluxer_app/shared/gestures/nested_horizontal_scrollable.dart';
@@ -473,13 +474,23 @@ class _SidebarDrawerState extends ConsumerState<SidebarDrawer>
                     ),
                   );
                   scrim = peek
-                      ? GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          excludeFromSemantics: true,
+                      ? Semantics(
+                          container: true,
+                          button: true,
+                          label: FluxerLocalizations.of(
+                            context,
+                          ).navA11yShowChat,
                           onTap: () {
                             unawaited(_moveToState(RevealSide.main));
                           },
-                          child: scrim,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            excludeFromSemantics: true,
+                            onTap: () {
+                              unawaited(_moveToState(RevealSide.main));
+                            },
+                            child: scrim,
+                          ),
                         )
                       : IgnorePointer(child: scrim);
                   layer = Stack(

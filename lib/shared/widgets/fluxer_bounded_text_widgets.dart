@@ -169,7 +169,10 @@ class RichText extends material.StatelessWidget {
       locale: locale,
       softWrap: softWrap,
       overflow: overflow,
-      textScaler: textScaler ?? material.TextScaler.noScaling,
+      textScaler:
+          textScaler ??
+          material.MediaQuery.maybeTextScalerOf(context) ??
+          material.TextScaler.noScaling,
       maxLines: maxLines,
       textWidthBasis: textWidthBasis,
       textHeightBehavior: effectiveHeightBehavior,

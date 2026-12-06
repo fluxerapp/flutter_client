@@ -16,19 +16,38 @@ abstract final class FluxerMediaUrl {
 
   static const int defaultAvatarCount = 6;
 
+  static const List<int> _defaultAvatarPrimaryColors = <int>[
+    0x4641d9,
+    0xf0b100,
+    0x00bba7,
+    0x2b7fff,
+    0xad46ff,
+    0x6a7282,
+  ];
+
   static String? defaultAvatar({required String userId, String? staticCdn}) {
+    final int? index = _defaultAvatarIndex(userId);
+    if (index == null) {
+      return null;
+    }
+    return '${staticCdn ?? fluxerStaticCdn}/avatars/$index.png';
+  }
+
+  static int? defaultAvatarPrimaryColor(String userId) {
+    final int? index = _defaultAvatarIndex(userId);
+    return index == null ? null : _defaultAvatarPrimaryColors[index];
+  }
+
+  static int? _defaultAvatarIndex(String userId) {
     if (userId.isEmpty) {
       return null;
     }
-    final String cdn = staticCdn ?? fluxerStaticCdn;
     final int? index = _decimalMod(userId, defaultAvatarCount);
     if (index != null) {
-      return '$cdn/avatars/$index.png';
+      return index;
     }
     try {
-      final BigInt bigIndex =
-          BigInt.parse(userId) % BigInt.from(defaultAvatarCount);
-      return '$cdn/avatars/$bigIndex.png';
+      return (BigInt.parse(userId) % BigInt.from(defaultAvatarCount)).toInt();
     } on FormatException {
       return null;
     }

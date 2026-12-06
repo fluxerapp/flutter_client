@@ -38,6 +38,7 @@ class PlaybackSeekGestureTarget extends StatelessWidget {
           child: enabled
               ? FluxerGestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
                   onTapDown: (TapDownDetails details) {
                     _seekFromLocalDx(details.localPosition.dx, width);
                   },

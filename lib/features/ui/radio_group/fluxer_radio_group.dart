@@ -97,7 +97,7 @@ class FluxerRadioGroup<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        FluxerFieldLabel(label!),
+        ExcludeSemantics(child: FluxerFieldLabel(label!)),
         SizedBox(height: layout.s2),
         Semantics(container: true, label: label, child: group),
       ],
@@ -127,32 +127,39 @@ class FluxerRadioGroup<T> extends StatelessWidget {
       enabled: item.enabled,
       checked: isSelected,
       inMutuallyExclusiveGroup: true,
-      label: item.label,
+      label: item.description != null
+          ? '${item.label}. ${item.description}'
+          : item.label,
       onTap: item.enabled ? () => _onChanged(item.value) : null,
-      child: ExcludeSemantics(
-        child: FluxerGestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: item.enabled ? () => _onChanged(item.value) : null,
-          child: Row(
-            crossAxisAlignment: crossAxisAlignment,
-            children: [
-              Padding(
+      child: FluxerGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: item.enabled ? () => _onChanged(item.value) : null,
+        child: Row(
+          crossAxisAlignment: crossAxisAlignment,
+          children: [
+            ExcludeSemantics(
+              child: Padding(
                 padding: EdgeInsets.only(
                   top: dense || item.leading != null ? 0 : 2,
                 ),
                 child: FluxerRadioIndicator(selected: isSelected),
               ),
-              const SizedBox(width: 8),
-              if (item.leading != null) ...[
-                item.leading!,
-                const SizedBox(width: 10),
-              ],
-              if (direction == Axis.vertical)
-                Expanded(child: _buildLabel(context, item, isSelected))
-              else
-                _buildLabel(context, item, isSelected),
+            ),
+            const SizedBox(width: 8),
+            if (item.leading != null) ...[
+              ExcludeSemantics(child: item.leading),
+              const SizedBox(width: 10),
             ],
-          ),
+            if (direction == Axis.vertical)
+              Expanded(
+                child: ExcludeSemantics(
+                  child: _buildLabel(context, item, isSelected),
+                ),
+              )
+            else
+              ExcludeSemantics(child: _buildLabel(context, item, isSelected)),
+          ],
         ),
       ),
     );
@@ -358,37 +365,40 @@ class _FluxerDesktopRadioOptionState extends State<_FluxerDesktopRadioOption> {
       enabled: widget.enabled,
       checked: widget.selected,
       inMutuallyExclusiveGroup: true,
-      label: widget.label,
+      label: widget.description != null
+          ? '${widget.label}. ${widget.description}'
+          : widget.label,
       onTap: widget.enabled ? widget.onTap : null,
-      child: ExcludeSemantics(
-        child: MouseRegion(
-          cursor: widget.enabled
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.forbidden,
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: FluxerGestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.enabled ? widget.onTap : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: widget.centered
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Padding(
+      child: MouseRegion(
+        cursor: widget.enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.forbidden,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: FluxerGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: widget.enabled ? widget.onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              crossAxisAlignment: widget.centered
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                ExcludeSemantics(
+                  child: Padding(
                     padding: EdgeInsets.only(top: widget.centered ? 0 : 2),
                     child: FluxerRadioIndicator(selected: widget.selected),
                   ),
-                  ?widget.leading,
-                  if (widget.expand)
-                    Expanded(child: labelColumn)
-                  else
-                    Flexible(child: labelColumn),
-                ],
-              ),
+                ),
+                ?widget.leading,
+                if (widget.expand)
+                  Expanded(child: ExcludeSemantics(child: labelColumn))
+                else
+                  Flexible(child: ExcludeSemantics(child: labelColumn)),
+              ],
             ),
           ),
         ),

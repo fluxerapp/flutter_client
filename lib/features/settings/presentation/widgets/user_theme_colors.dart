@@ -189,6 +189,8 @@ class _UserThemeColorsState extends ConsumerState<UserThemeColors> {
               });
             },
             semanticLabel: title,
+            expanded: expanded,
+            excludeChildSemantics: true,
             builder: (context, states) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: layout.s2),
@@ -293,24 +295,21 @@ class _UserThemeColorsState extends ConsumerState<UserThemeColors> {
           : null,
     );
 
-    return Semantics(
-      label: '$humanLabel, ${token.cssVariable}',
-      child: propertyName == 'chatBackground'
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                picker,
-                SizedBox(height: layout.s1),
-                Text(
-                  l10n.lookAndFeelThemeColorsChatBackgroundWallpaperNote,
-                  style: textStyles.bodySmall.copyWith(
-                    color: colors.textSecondary,
-                  ),
+    return propertyName == 'chatBackground'
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              picker,
+              SizedBox(height: layout.s1),
+              Text(
+                l10n.lookAndFeelThemeColorsChatBackgroundWallpaperNote,
+                style: textStyles.bodySmall.copyWith(
+                  color: colors.textSecondary,
                 ),
-              ],
-            )
-          : picker,
-    );
+              ),
+            ],
+          )
+        : picker;
   }
 
   Future<void> _confirmReset(

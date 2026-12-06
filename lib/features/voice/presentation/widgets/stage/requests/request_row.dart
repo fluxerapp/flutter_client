@@ -6,7 +6,6 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_request_member.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/enter_fade.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/pending_command.dart';
 import 'package:fluxer_app/features/voice/providers/stage_request_member_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
@@ -37,15 +36,15 @@ class VoiceStageRequestRow extends ConsumerStatefulWidget {
 class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
     with VoiceStagePendingCommand<VoiceStageRequestRow> {
   static const Duration _kArmDelay = Duration(milliseconds: 1000);
-  static const double _kHeight = 56;
+  static const double _kHeight = 44;
   static const double _kTouchHeight = 64;
-  static const double _kInviteSize = 36;
-  static const double _kDismissSize = 32;
+  static const double _kActionSize = 32;
   static const double _kTouchActionSize = 44;
+  static const double _kAvatarSize = 32;
+  static const double _kActionIconSize = 16;
   static const double _kNameSize = 15;
   static const double _kRoleSize = 13;
   static const double _kDisabledOpacity = 0.5;
-  static const double _kDismissIconSize = 18;
 
   Timer? _armTimer;
   bool _armed = false;
@@ -68,47 +67,42 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
 
   Widget _action({
     required String label,
+    required String semanticLabel,
     required double size,
-    required Widget icon,
-    required bool invite,
+    required IconData icon,
+    required Color hoverColor,
     required VoidCallback? onPressed,
   }) {
     return FluxerTooltip(
       message: label,
+      excludeFromSemantics: true,
       child: Opacity(
         opacity: onPressed == null ? _kDisabledOpacity : 1,
         child: FluxerTappable(
           enabled: onPressed != null,
           onTap: onPressed,
-          semanticLabel: label,
+          semanticLabel: semanticLabel,
           excludeChildSemantics: true,
           focusRingRadius: BorderRadius.circular(size / 2),
           builder: (BuildContext context, Set<WidgetState> states) {
-            final bool hovered = states.contains(WidgetState.hovered);
-            final Color background = invite
-                ? (hovered
-                      ? context.colors.statusOnline
-                      : context.colors.backgroundTertiary)
-                : (hovered
-                      ? context.colors.controlButtonHoverBg
-                      : Colors.transparent);
-            final Color foreground = invite
-                ? (hovered
-                      ? context.colors.textOnBrandPrimary
-                      : context.colors.textPrimary)
-                : context.colors.textSecondary;
+            final bool hovered =
+                onPressed != null && states.contains(WidgetState.hovered);
             return AnimatedContainer(
               duration: context.motion.fast,
+              curve: context.motion.curve,
               width: size,
               height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: background,
+                color: hovered ? hoverColor : context.colors.backgroundTertiary,
                 shape: BoxShape.circle,
               ),
-              child: IconTheme(
-                data: IconThemeData(color: foreground),
-                child: icon,
+              child: Icon(
+                icon,
+                size: _kActionIconSize,
+                color: hovered
+                    ? context.colors.textOnBrandPrimary
+                    : context.colors.textPrimary,
               ),
             );
           },
@@ -129,53 +123,66 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
     final int? roleColor = member?.color;
     final String? roleName = member?.roleName;
     final bool touch = widget.touch;
-    final double inviteSize = touch ? _kTouchActionSize : _kInviteSize;
-    final double dismissSize = touch ? _kTouchActionSize : _kDismissSize;
+    final double actionSize = touch ? _kTouchActionSize : _kActionSize;
+    final String name = row.displayName;
     final String inviteLabel = invited
         ? l10n.stageInviteSent
         : l10n.stageInviteToSpeak;
-    return VoiceStageEnterFade(
-      child: FluxerTappable(
-        container: true,
-        semanticLabel: row.displayName,
-        builder: (BuildContext context, Set<WidgetState> states) =>
-            AnimatedContainer(
-              duration: context.motion.fast,
-              height: touch ? _kTouchHeight : _kHeight,
-              padding: EdgeInsets.symmetric(horizontal: context.layout.s2),
-              decoration: BoxDecoration(
-                color: states.contains(WidgetState.hovered)
-                    ? context.colors.backgroundModifierHover
-                    : Colors.transparent,
-                borderRadius: context.layout.radiusLg,
-              ),
-              child: Row(
-                spacing: context.layout.s2,
-                children: <Widget>[
-                  FluxerAvatar.user(
+    final String? subtitle = invited ? inviteLabel : roleName;
+    final String rowLabel = <String>[
+      if (invited)
+        l10n.stageAudienceInvitedLabel(name)
+      else
+        l10n.stageAudienceHandLabel(name),
+      ?roleName,
+    ].join(', ');
+    return FluxerTappable(
+      container: true,
+      semanticLabel: rowLabel,
+      builder: (BuildContext context, Set<WidgetState> states) =>
+          AnimatedContainer(
+            duration: context.motion.fast,
+            constraints: BoxConstraints(
+              minHeight: touch ? _kTouchHeight : _kHeight,
+            ),
+            padding: EdgeInsets.symmetric(horizontal: context.layout.s2),
+            decoration: BoxDecoration(
+              color: states.contains(WidgetState.hovered)
+                  ? context.colors.backgroundModifierHover
+                  : Colors.transparent,
+              borderRadius: context.layout.radiusLg,
+            ),
+            child: Row(
+              spacing: context.layout.s1,
+              children: <Widget>[
+                FluxerAvatar.user(
+                  userId: row.userId,
+                  size: _kAvatarSize,
+                  imageUrl: resolveGuildMemberAvatarUrl(
+                    guildId: widget.guildId,
                     userId: row.userId,
-                    imageUrl: resolveGuildMemberAvatarUrl(
-                      guildId: widget.guildId,
-                      userId: row.userId,
-                      memberAvatar: row.memberAvatar,
-                      userAvatarHash: row.userAvatar,
-                    ),
-                    fallbackText: row.displayName,
-                    avatarColor: row.avatarColor,
-                    showStatus: false,
+                    memberAvatar: row.memberAvatar,
+                    userAvatarHash: row.userAvatar,
                   ),
-                  Expanded(
+                  fallbackText: row.displayName,
+                  avatarColor: row.avatarColor,
+                  showStatus: false,
+                ),
+                Expanded(
+                  child: ExcludeSemantics(
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(
                         start: context.layout.s2,
+                        end: context.layout.s1,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            row.displayName,
+                            name,
                             maxLines: 1,
+                            softWrap: false,
                             overflow: TextOverflow.ellipsis,
                             style: context.textStyles.bodyMedium.copyWith(
                               color: roleColor == null
@@ -186,10 +193,11 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                               height: 20 / _kNameSize,
                             ),
                           ),
-                          if (roleName != null)
+                          if (subtitle != null)
                             Text(
-                              roleName,
+                              subtitle,
                               maxLines: 1,
+                              softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: context.textStyles.bodyMedium.copyWith(
                                 color: context.colors.textTertiary,
@@ -201,70 +209,46 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                       ),
                     ),
                   ),
-                  _action(
-                    label: inviteLabel,
-                    size: inviteSize,
-                    invite: true,
-                    icon: const _InviteIcon(),
-                    onPressed: locked || invited
-                        ? null
-                        : () => runCommand(
-                            (StageCommands c) => c.bringToStage(
-                              widget.guildId,
-                              widget.channelId,
-                              row.userId,
-                            ),
+                ),
+                _action(
+                  label: inviteLabel,
+                  semanticLabel: invited
+                      ? inviteLabel
+                      : l10n.stageA11yInviteToSpeak(name),
+                  size: actionSize,
+                  icon: PhosphorIconsFill.microphone,
+                  hoverColor: context.colors.statusOnline,
+                  onPressed: locked || invited
+                      ? null
+                      : () => runCommand(
+                          (StageCommands c) => c.bringToStage(
+                            widget.guildId,
+                            widget.channelId,
+                            row.userId,
                           ),
-                  ),
-                  _action(
-                    label: l10n.stageDismissRequest,
-                    size: dismissSize,
-                    invite: false,
-                    icon: const Icon(
-                      PhosphorIconsBold.x,
-                      size: _kDismissIconSize,
-                    ),
-                    onPressed: locked
-                        ? null
-                        : () => runCommand(
-                            (StageCommands c) => c.moveToAudience(
-                              widget.guildId,
-                              widget.channelId,
-                              row.userId,
-                            ),
+                          success: l10n.stageA11yInviteSentTo(name),
+                        ),
+                ),
+                _action(
+                  label: l10n.stageDismissRequest,
+                  semanticLabel: l10n.stageA11yDismissRequest(name),
+                  size: actionSize,
+                  icon: PhosphorIconsBold.x,
+                  hoverColor: context.colors.statusDanger,
+                  onPressed: locked
+                      ? null
+                      : () => runCommand(
+                          (StageCommands c) => c.moveToAudience(
+                            widget.guildId,
+                            widget.channelId,
+                            row.userId,
                           ),
-                  ),
-                ],
-              ),
+                          success: l10n.stageA11yMovedToAudienceName(name),
+                        ),
+                ),
+              ],
             ),
-      ),
-    );
-  }
-}
-
-class _InviteIcon extends StatelessWidget {
-  const _InviteIcon();
-
-  static const double _kIconSize = 18;
-  static const double _kArrowSize = 10;
-  static const double _kArrowTop = -3;
-  static const double _kArrowEnd = -5;
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.square(
-      dimension: _kIconSize,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          Icon(PhosphorIconsFill.microphone, size: _kIconSize),
-          PositionedDirectional(
-            top: _kArrowTop,
-            end: _kArrowEnd,
-            child: Icon(PhosphorIconsBold.arrowUpRight, size: _kArrowSize),
           ),
-        ],
-      ),
     );
   }
 }

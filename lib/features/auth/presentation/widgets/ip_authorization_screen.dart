@@ -79,10 +79,13 @@ class IpAuthorizationScreen extends ConsumerWidget {
               : colors.textDanger,
         ),
         SizedBox(height: layout.s4),
-        Text(
-          title,
-          style: context.textStyles.heading,
-          textAlign: TextAlign.center,
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: context.textStyles.heading,
+            textAlign: TextAlign.center,
+          ),
         ),
         SizedBox(height: layout.s2),
         Text(

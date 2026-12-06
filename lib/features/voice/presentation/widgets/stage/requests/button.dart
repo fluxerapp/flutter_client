@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_badge.dart';
 import 'package:fluxer_app/features/voice/domain/stage_panel_kind.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/requests/sheet.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/requests.dart';
@@ -28,7 +28,7 @@ class VoiceStageRequestsButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final int raised = ref.watch(
-      stageAudienceListProvider(channel.id).select(stageRaisedHandCount),
+      stageAudienceViewProvider(channel.id).select(stageRaisedHandCount),
     );
     final bool open =
         ref.watch(stageOpenPanelProvider(channel.id)) ==
@@ -44,8 +44,12 @@ class VoiceStageRequestsButton extends ConsumerWidget {
         VoiceStageHeaderButton(
           icon: PhosphorIconsFill.handPalm,
           label: label,
+          semanticLabel: raised > 0
+              ? l10n.stageA11yHeadingCount(l10n.stageRequestsToSpeak, raised)
+              : l10n.stageRequestsToSpeak,
           mobile: mobile,
           selected: open,
+          expanded: mobile ? null : open,
           onPressed: () {
             if (mobile) {
               unawaited(showVoiceStageRequestsSheet(context, channel: channel));
@@ -65,7 +69,7 @@ class VoiceStageRequestsButton extends ConsumerWidget {
                 translation: const Offset(0.4, -0.3),
                 child: FluxerBadge.count(
                   count: raised,
-                  cutoutColor: context.colors.backgroundPrimary,
+                  cutoutColor: VoiceStageSurface.kCanvas,
                 ),
               ),
             ),

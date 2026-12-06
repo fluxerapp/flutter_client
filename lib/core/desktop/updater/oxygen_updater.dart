@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
+import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:path/path.dart' as p;
 import 'package:velopack_flutter/velopack_flutter.dart' as velopack;
 
@@ -91,7 +92,8 @@ class OxygenUpdater {
   static bool get isInitialized => _initialized;
 
   static Future<void> initialize() async {
-    if (_initialized) {
+    if (_initialized ||
+        (Platform.isLinux && linuxDesktopIsSandboxed(Platform.environment))) {
       return;
     }
     final String? url = oxygenUpdateUrl(

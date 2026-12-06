@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -20,6 +21,7 @@ class AccountSwitcherTile extends StatelessWidget {
     required this.showInstance,
     required this.onTap,
     this.slot,
+    this.semanticsActions,
     super.key,
   });
 
@@ -31,6 +33,14 @@ class AccountSwitcherTile extends StatelessWidget {
   final bool showInstance;
   final int? slot;
   final ValueChanged<Rect> onTap;
+  final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
+
+  Rect _boundsOf(BuildContext context) {
+    final RenderObject? box = context.findRenderObject();
+    return box is RenderBox && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : Rect.zero;
+  }
 
   String? _secondLine(FluxerLocalizations l10n) {
     if (!account.isValid) {
@@ -148,8 +158,11 @@ class AccountSwitcherTile extends StatelessWidget {
     final String? secondLine = _secondLine(l10n);
     final Widget avatar = _buildAvatar(context);
     return Semantics(
+      container: true,
       button: true,
       selected: isCurrent,
+      onTap: () => onTap(_boundsOf(context)),
+      customSemanticsActions: semanticsActions,
       label: account.displayName,
       value: <String>[
         if (isCurrent) l10n.accountSwitcherCurrentAccount,

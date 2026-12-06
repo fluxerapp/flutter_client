@@ -7,9 +7,9 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/voice_call_system_ui_sync.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_bar.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_panel_settings.dart';
-import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
@@ -20,7 +20,6 @@ import 'package:fluxer_app/features/voice/utils/grid_layout/call_grid_stage_inse
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
-import 'package:fluxer_dart/gateway.dart';
 
 const double _kExpandedSheetHeightFraction = 0.88;
 const double _kNarrowVoiceControlBarWidth = 360;
@@ -531,33 +530,29 @@ class _VoiceChannelControlExpandableSheetState
       }
     });
     final double maxBarWidth = widget.parentWidth - 16;
-    final ({bool video, bool stream}) selfMedia = ref.watch(
-      activeSelfVoiceStateProvider.select(
-        (VoiceState? vs) =>
-            (video: vs?.selfVideo ?? false, stream: vs?.selfStream ?? false),
-      ),
-    );
+    final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: _canScreenShare,
-      stageAction: ref.watch(stageSessionListenerActionProvider),
+      stage: stage != null,
       stageSpeaker:
-          ref.watch(stageSessionChannelProvider) != null &&
-          ref.watch(stageSessionListenerActionProvider) == null,
-      stageMediaBlocked: ref.watch(stageSessionMediaBlockedProvider),
-      videoOn: selfMedia.video,
-      screenSharing: selfMedia.stream,
-      canSpeakOnStage: ref.watch(stageSessionCanSpeakOnStageProvider),
+          stage != null &&
+          ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)) ==
+              StageRole.speaker,
     );
+    final bool useNarrowControls =
+        widget.parentWidth < _kNarrowVoiceControlBarWidth;
     final double collapsedWidth = voiceChannelControlMorphingCollapsedWidth(
       buttonCount: buttonCount,
+      buttonSize: voiceChannelControlCircleSize(
+        buttonCount: buttonCount,
+        narrow: useNarrowControls,
+      ),
     ).clamp(0, maxBarWidth);
     final double collapsedBarInnerWidth =
         collapsedWidth - (kVoiceControlMorphingBarBorderWidth * 2);
     final double expandedBarInnerWidth =
         maxBarWidth - (kVoiceControlMorphingBarBorderWidth * 2);
     final double homeIndicatorInset = MediaQuery.viewPaddingOf(context).bottom;
-    final bool useNarrowControls =
-        widget.parentWidth < _kNarrowVoiceControlBarWidth;
     final Widget sheet = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

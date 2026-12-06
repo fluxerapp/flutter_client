@@ -348,42 +348,65 @@ class _GuildSidebarHeaderBodyState extends State<GuildSidebarHeaderBody> {
     final VoidCallback? onTap = widget.onTap == null
         ? null
         : () => unawaited(_handleTap());
+    final String? semanticHint = outageUnavailable || onTap == null
+        ? null
+        : l10n.navA11yCommunityOptionsHint;
     if (desktop) {
       if (onTap == null) {
-        return DesktopSidebarHeaderSurface(height: height, child: content);
+        return Semantics(
+          container: true,
+          header: true,
+          label: headerTitle,
+          excludeSemantics: true,
+          child: DesktopSidebarHeaderSurface(height: height, child: content),
+        );
       }
-      return FluxerGestureDetector(
+      return FluxerTappable(
+        onTap: onTap,
         onSecondaryTapUp: widget.onContextMenu == null
             ? null
             : (TapUpDetails details) =>
                   unawaited(_handleContextMenu(details.globalPosition)),
-        child: FluxerTappable(
-          onTap: onTap,
-          builder: (BuildContext context, Set<WidgetState> states) =>
-              DesktopSidebarHeaderSurface(
-                height: height,
-                active:
-                    (_menuOpen || states.contains(WidgetState.hovered)) &&
-                    !showBannerImage,
-                child: content,
-              ),
-        ),
+        header: true,
+        expanded: _menuOpen,
+        semanticLabel: headerTitle,
+        semanticHint: semanticHint,
+        excludeChildSemantics: true,
+        builder: (BuildContext context, Set<WidgetState> states) =>
+            DesktopSidebarHeaderSurface(
+              height: height,
+              active:
+                  (_menuOpen || states.contains(WidgetState.hovered)) &&
+                  !showBannerImage,
+              child: content,
+            ),
       );
     }
-    return FluxerGestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Semantics(
+      container: true,
+      header: true,
+      button: onTap != null,
+      expanded: onTap == null ? null : _menuOpen,
+      label: headerTitle,
+      hint: semanticHint,
       onTap: onTap,
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: sidebarBackground,
-            border: Border(
-              bottom: BorderSide(color: context.colors.borderColor),
+      excludeSemantics: true,
+      child: FluxerGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: SizedBox(
+          height: height,
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: sidebarBackground,
+              border: Border(
+                bottom: BorderSide(color: context.colors.borderColor),
+              ),
             ),
+            child: content,
           ),
-          child: content,
         ),
       ),
     );

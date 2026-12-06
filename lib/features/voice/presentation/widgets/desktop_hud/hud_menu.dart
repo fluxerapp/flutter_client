@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_submenu.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -28,7 +28,7 @@ Future<void> showVoiceHudMenu(
       placement: placement,
       builder: (BuildContext menuContext, VoidCallback close) {
         return FluxerDesktopMenuPanel(
-          width: kVoiceHudMenuWidth,
+          width: VoiceStreamQualitySubmenu.kMenuWidth,
           child: SingleChildScrollView(child: builder(close)),
         );
       },

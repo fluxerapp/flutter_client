@@ -5,11 +5,11 @@ import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.d
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_result_unread_state.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_result_semantics.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_app/shared/utils/navigation_item_semantics.dart';
 
 const double _kLeadingSlotSize = 32;
 const double _kAvatarRenderSize = 24;
@@ -34,38 +34,37 @@ class QuickSwitcherResultRow extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final bool isHighlighted = unreadState.shouldHighlight;
-    final String title = _title;
-    final String semanticLabel = navigationItemSemanticLabel(
-      l10n: FluxerLocalizations.of(context),
-      name: title,
-      hasUnread: unreadState.hasUnread && unreadState.mentionCount == 0,
-      mentionCount: unreadState.mentionCount,
+    final String semanticLabel = quickSwitcherResultSemanticLabel(
+      FluxerLocalizations.of(context),
+      result,
+      unreadState: unreadState,
     );
     return Semantics(
+      container: true,
       button: true,
       label: semanticLabel,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: context.layout.radiusMd,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Row(
-                children: <Widget>[
-                  _buildLeading(context, isHighlighted: isHighlighted),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildText(context, isHighlighted: isHighlighted),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: context.layout.radiusMd,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Row(
+              children: <Widget>[
+                _buildLeading(context, isHighlighted: isHighlighted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildText(context, isHighlighted: isHighlighted),
+                ),
+                if (unreadState.mentionCount > 0)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 8),
+                    child: FluxerBadge.count(count: unreadState.mentionCount),
                   ),
-                  if (unreadState.mentionCount > 0)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 8),
-                      child: FluxerBadge.count(count: unreadState.mentionCount),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
@@ -73,18 +72,7 @@ class QuickSwitcherResultRow extends StatelessWidget {
     );
   }
 
-  String get _title => switch (result) {
-    QuickSwitcherUserResult(:final title) => title,
-    QuickSwitcherGroupDmResult(:final title) => title,
-    QuickSwitcherTextChannelResult(:final title) => title,
-    QuickSwitcherVoiceChannelResult(:final title) => title,
-    QuickSwitcherGuildResult(:final title) => title,
-    QuickSwitcherVirtualGuildResult(:final title) => title,
-    QuickSwitcherSettingsResult(:final title) => title,
-    QuickSwitcherLinkResult(:final title) => title,
-    QuickSwitcherAccountResult(:final title) => title,
-    QuickSwitcherHeaderResult(:final title) => title,
-  };
+  String get _title => quickSwitcherResultTitle(result);
 
   Widget _buildLeading(BuildContext context, {required bool isHighlighted}) {
     final Color mutedColor = context.colors.textPrimaryMuted;

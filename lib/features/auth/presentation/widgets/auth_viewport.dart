@@ -16,6 +16,7 @@ class AuthViewport extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
       onTap: () => FocusScope.of(context).unfocus(),
       child: SafeArea(
         child: Center(

@@ -1,13 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_reorder_drop.dart';
 import 'package:fluxer_app/features/channels/presentation/channel_settings/channel_settings_flow.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
+import 'package:fluxer_app/features/channels/utils/channel_semantics.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_drop_indicator.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_draggable.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_entries.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channel_settings_reorder_actions.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 typedef GuildChannelDropHoverCallback =
@@ -37,6 +42,7 @@ class GuildChannelSettingsRow extends ConsumerStatefulWidget {
     this.activeDragItem,
     this.activeHoverEntryId,
     this.onDragMove,
+    this.reorderActions,
     super.key,
   });
 
@@ -51,6 +57,7 @@ class GuildChannelSettingsRow extends ConsumerStatefulWidget {
   final ChannelReorderDragItem? activeDragItem;
   final String? activeHoverEntryId;
   final ValueChanged<Offset>? onDragMove;
+  final Map<CustomSemanticsAction, VoidCallback>? reorderActions;
 
   @override
   ConsumerState<GuildChannelSettingsRow> createState() =>
@@ -72,15 +79,7 @@ class _GuildChannelSettingsRowState
   @override
   Widget build(BuildContext context) {
     final GuildChannelSettingsEntry entry = widget.entry;
-    final ChannelReorderDragItem dragItem = switch (entry.kind) {
-      GuildChannelSettingsEntryKind.category => ChannelReorderDragItem(
-        id: entry.id,
-        kind: ChannelReorderDragKind.category,
-        channelType: entry.channelType,
-      ),
-      GuildChannelSettingsEntryKind.channel =>
-        ChannelReorderDragItem.fromChannel(entry.channel!),
-    };
+    final ChannelReorderDragItem dragItem = guildChannelSettingsDragItem(entry);
     final ChannelReorderIntent? visibleIntent = _resolveVisibleDropIntent();
     final bool isCategory =
         entry.kind == GuildChannelSettingsEntryKind.category;
@@ -158,6 +157,7 @@ class _GuildChannelSettingsRowState
                     onDragStarted: () => widget.onDragStarted(dragItem),
                     onDragEnded: widget.onDragEnded,
                     onDragMove: widget.onDragMove ?? (_) {},
+                    reorderActions: widget.reorderActions,
                     onTap: () {
                       unawaited(
                         ChannelSettingsFlow.show(context, channelId: entry.id),
@@ -238,6 +238,7 @@ class _GuildChannelSettingsRowContent extends StatelessWidget {
     required this.onDragEnded,
     required this.onDragMove,
     required this.onTap,
+    this.reorderActions,
   });
 
   final GuildChannelSettingsEntry entry;
@@ -247,6 +248,7 @@ class _GuildChannelSettingsRowContent extends StatelessWidget {
   final VoidCallback onDragEnded;
   final ValueChanged<Offset> onDragMove;
   final VoidCallback onTap;
+  final Map<CustomSemanticsAction, VoidCallback>? reorderActions;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +256,15 @@ class _GuildChannelSettingsRowContent extends StatelessWidget {
         entry.kind == GuildChannelSettingsEntryKind.category;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final ChannelType? channelType = entry.channel?.type;
+        final String semanticLabel = <String?>[
+          entry.label,
+          if (channelType != null)
+            channelKindSemanticWord(
+              FluxerLocalizations.of(context),
+              channelType,
+            ),
+        ].nonNulls.join(', ');
         final Widget dragHandle = buildGuildChannelSettingsDragHandle(
           color: context.colors.textPrimaryMuted,
         );
@@ -266,22 +277,30 @@ class _GuildChannelSettingsRowContent extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: InkWell(
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: semanticLabel,
                   onTap: onTap,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: kGuildChannelSettingsRowHorizontalPadding,
-                      vertical: 6,
-                    ),
-                    child: _RowBody(
-                      entry: entry,
-                      isCategory: isCategory,
-                      textStyle: context.textStyles.channelName.copyWith(
-                        color: context.colors.textSecondary,
-                        fontWeight: FontWeight.w500,
+                  customSemanticsActions: reorderActions,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(4),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: kGuildChannelSettingsRowHorizontalPadding,
+                        vertical: 6,
                       ),
-                      categoryTextStyle: context.textStyles.categoryName,
+                      child: _RowBody(
+                        entry: entry,
+                        isCategory: isCategory,
+                        textStyle: context.textStyles.channelName.copyWith(
+                          color: context.colors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        categoryTextStyle: context.textStyles.categoryName,
+                      ),
                     ),
                   ),
                 ),
@@ -330,22 +349,30 @@ class _GuildChannelSettingsRowContent extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: InkWell(
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: semanticLabel,
                   onTap: onTap,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: kGuildChannelSettingsRowHorizontalPadding,
-                      vertical: 6,
-                    ),
-                    child: _RowBody(
-                      entry: entry,
-                      isCategory: isCategory,
-                      textStyle: context.textStyles.channelName.copyWith(
-                        color: context.colors.textSecondary,
-                        fontWeight: FontWeight.w500,
+                  customSemanticsActions: reorderActions,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(4),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: kGuildChannelSettingsRowHorizontalPadding,
+                        vertical: 6,
                       ),
-                      categoryTextStyle: context.textStyles.categoryName,
+                      child: _RowBody(
+                        entry: entry,
+                        isCategory: isCategory,
+                        textStyle: context.textStyles.channelName.copyWith(
+                          color: context.colors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        categoryTextStyle: context.textStyles.categoryName,
+                      ),
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 enum StageLayoutRowKind {
   title,
+  notice,
   speakersHeading,
   audienceHeading,
   speakerRow,

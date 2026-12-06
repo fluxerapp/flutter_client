@@ -16,10 +16,21 @@ String stageNotLiveSpeakingLine(FluxerLocalizations l10n, List<String> names) {
   };
 }
 
-String stageLiveCardSpeakerLine(FluxerLocalizations l10n, List<String> names) {
+String stageSpeakerLine(FluxerLocalizations l10n, List<String> names) {
+  if (names.isEmpty) {
+    return l10n.stageNobodyOnStageLine;
+  }
+  return stageSpeakerNames(l10n, names);
+}
+
+String stageSpeakerNames(FluxerLocalizations l10n, List<String> names) {
   return switch (names) {
-    <String>[] => l10n.stageNobodySpeaking,
+    <String>[] => '',
     [final String name] => name,
+    [final String first, final String second] => l10n.stageTwoSpeakers(
+      first,
+      second,
+    ),
     [final String name, ...] => l10n.stageSpeakerAndOthers(
       name,
       names.length - 1,

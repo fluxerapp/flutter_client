@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/chat/utils/composer/inline_expression_panel_
 import 'package:fluxer_app/features/chat/utils/composer/inline_expression_panel_scroll_physics.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 import 'package:fluxer_app/shared/gestures/nested_horizontal_scrollable.dart';
@@ -705,20 +706,7 @@ class ChatExpressionExpandableSheetState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          ExpandableSheetDragTarget(
-                            key: kChatExpressionSheetDragHeaderKey,
-                            onVerticalDragStart: _onHeaderDragStart,
-                            onVerticalDragUpdate: _onHeaderDragUpdate,
-                            onVerticalDragEnd: _onHeaderDragEnd,
-                            child: SizedBox(
-                              key: kChatExpressionSheetDragHandleKey,
-                              height: widget.dragHandleHeight,
-                              width: double.infinity,
-                              child: const IgnorePointer(
-                                child: _ExpressionSheetHandle(),
-                              ),
-                            ),
-                          ),
+                          _buildDragHeader(context),
                           Expanded(
                             child: ClipRect(
                               child: OverflowBox(
@@ -785,6 +773,39 @@ class ChatExpressionExpandableSheetState
     );
   }
 
+  Widget _buildDragHeader(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool expanded = _isExpanded;
+    return Semantics(
+      button: true,
+      label: l10n.uiClose,
+      onTap: _isClosing ? null : _closePanel,
+      customSemanticsActions: _isClosing
+          ? null
+          : <CustomSemanticsAction, VoidCallback>{
+              if (expanded)
+                CustomSemanticsAction(label: l10n.pickerA11yCollapse):
+                    _snapToDockedIfNeeded
+              else
+                CustomSemanticsAction(label: l10n.pickerA11yExpand):
+                    _expandForBrowse,
+            },
+      excludeSemantics: true,
+      child: ExpandableSheetDragTarget(
+        key: kChatExpressionSheetDragHeaderKey,
+        onVerticalDragStart: _onHeaderDragStart,
+        onVerticalDragUpdate: _onHeaderDragUpdate,
+        onVerticalDragEnd: _onHeaderDragEnd,
+        child: SizedBox(
+          key: kChatExpressionSheetDragHandleKey,
+          height: widget.dragHandleHeight,
+          width: double.infinity,
+          child: const IgnorePointer(child: _ExpressionSheetHandle()),
+        ),
+      ),
+    );
+  }
+
   Widget _buildScrim(BuildContext context) {
     return ExpandableSheetHeightBuilder(
       heightNotifier: _heightNotifier,
@@ -823,6 +844,7 @@ class ChatExpressionExpandableSheetState
                       ignoring: progress <= 0,
                       child: FluxerGestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
                         onTap: _snapToDockedIfNeeded,
                         child: AnimatedOpacity(
                           duration: duration,

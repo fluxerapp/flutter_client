@@ -36,6 +36,7 @@ Future<void> showVoiceStageAudienceMenu(
           userId: row.userId,
           role: row.role,
           isSelf: isSelf,
+          name: row.displayName,
         ),
         <Widget>[
           FluxerMenuItem(

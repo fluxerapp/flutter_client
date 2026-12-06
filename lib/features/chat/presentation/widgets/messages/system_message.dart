@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -144,13 +145,19 @@ class SystemMessage extends ConsumerWidget {
           : null,
       currentUserId: currentUserId,
     );
-    final String timestampText = formatMessageTimestamp(
-      message.timestamp.toLocal(),
-      FluxerLocalizations.of(context),
-      Localizations.localeOf(context).toString(),
-      use12Hour: ref.watch(use12HourTimeFormatProvider),
-      now: ref.watch(localDayProvider),
-    );
+    final String timestampText = isStageSystemMessageType(message.type)
+        ? formatUserTime(
+            message.timestamp.toLocal(),
+            Localizations.localeOf(context).toString(),
+            use12Hour: ref.watch(use12HourTimeFormatProvider),
+          )
+        : formatMessageTimestamp(
+            message.timestamp.toLocal(),
+            FluxerLocalizations.of(context),
+            Localizations.localeOf(context).toString(),
+            use12Hour: ref.watch(use12HourTimeFormatProvider),
+            now: ref.watch(localDayProvider),
+          );
     final TextStyle timestampStyle = context.textStyles.timestamp.copyWith(
       color: context.colors.textTertiaryMuted,
       fontSize: kSystemMessageTimestampFontSize,
@@ -540,26 +547,38 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
     }
   }
 
+  void _fireFromSemantics() {
+    unawaited(_fireLongPress());
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: _handlePointerDown,
-      onPointerMove: _handlePointerMove,
-      onPointerUp: (_) => _cancelHold(),
-      onPointerCancel: (_) => _cancelHold(),
-      child: Stack(
-        children: [
-          AbsorbPointer(absorbing: _absorbPointers, child: widget.child),
-          Positioned.fill(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: _pressHighlight,
-              builder: (context, active, _) {
-                return MessageLongPressHighlight(active: active);
-              },
+    return Semantics(
+      container: true,
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(
+          label: FluxerLocalizations.of(context).a11yMoreOptions,
+        ): _fireFromSemantics,
+      },
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _handlePointerDown,
+        onPointerMove: _handlePointerMove,
+        onPointerUp: (_) => _cancelHold(),
+        onPointerCancel: (_) => _cancelHold(),
+        child: Stack(
+          children: [
+            AbsorbPointer(absorbing: _absorbPointers, child: widget.child),
+            Positioned.fill(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _pressHighlight,
+                builder: (context, active, _) {
+                  return MessageLongPressHighlight(active: active);
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -25,6 +25,8 @@ class VoiceStageTopicFormController extends ChangeNotifier {
     required this.commands,
     required this.canNotify,
     required String initialTopic,
+    this.guildId,
+    this.isDrafting,
     this.notifyEveryone = false,
     this.onSaved,
   }) : topic = TextEditingController(text: initialTopic);
@@ -35,9 +37,15 @@ class VoiceStageTopicFormController extends ChangeNotifier {
   final bool canNotify;
   final TextEditingController topic;
   final void Function(String topic, bool? notifyEveryone)? onSaved;
+  final String? guildId;
+  final bool Function()? isDrafting;
   bool notifyEveryone;
   bool submitting = false;
   String? error;
+
+  int get topicLength => topic.text.trim().length;
+
+  bool get hasTopic => topicLength >= StageLimits.topicMin;
 
   void setNotifyEveryone(bool value) {
     notifyEveryone = value;
@@ -53,7 +61,7 @@ class VoiceStageTopicFormController extends ChangeNotifier {
   }
 
   String? _validate(FluxerLocalizations l10n) {
-    final int length = topic.text.trim().length;
+    final int length = topicLength;
     if (length < StageLimits.topicMin) {
       return l10n.stageTopicRequired;
     }
@@ -77,7 +85,18 @@ class VoiceStageTopicFormController extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      if (mode == StageTopicMode.start) {
+      final String? draftGuildId = guildId;
+      if (mode == StageTopicMode.start &&
+          draftGuildId != null &&
+          draftGuildId.isNotEmpty &&
+          (isDrafting?.call() ?? false)) {
+        await commands.startStageFromDraft(
+          draftGuildId,
+          channelId,
+          topic: topic.text.trim(),
+          sendStartNotification: canNotify && notifyEveryone,
+        );
+      } else if (mode == StageTopicMode.start) {
         await commands.startStage(
           channelId,
           topic: topic.text,

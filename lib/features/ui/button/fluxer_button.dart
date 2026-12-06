@@ -195,6 +195,7 @@ class FluxerButton extends StatefulWidget {
        );
 
   const FluxerButton.mediaOverlay({
+    required String this.semanticLabel,
     this.onPressed,
     this.onPressedAsync,
     this.label,
@@ -206,7 +207,6 @@ class FluxerButton extends StatefulWidget {
     this.fitContent = false,
     this.recording = false,
     this.child,
-    this.semanticLabel,
     super.key,
   }) : _desktopIcon = null,
        _variant = FluxerButtonVariant.secondary,
@@ -283,6 +283,8 @@ class FluxerButton extends StatefulWidget {
     double borderRadius = 4,
     bool circle = false,
     bool active = false,
+    bool? semanticToggled,
+    bool? semanticExpanded,
     Color? color,
     Color? hoverColor,
     Color? background,
@@ -300,6 +302,8 @@ class FluxerButton extends StatefulWidget {
          borderRadius: borderRadius,
          circle: circle,
          active: active,
+         semanticToggled: semanticToggled,
+         semanticExpanded: semanticExpanded,
          color: color,
          hoverColor: hoverColor,
          background: background,
@@ -351,6 +355,7 @@ class FluxerButton extends StatefulWidget {
 
 class _FluxerButtonState extends State<FluxerButton> {
   bool _asyncLoading = false;
+  bool _reportedMissingLabel = false;
 
   bool get _effectiveLoading => widget.isLoading || _asyncLoading;
   bool get _enabled =>
@@ -386,7 +391,28 @@ class _FluxerButtonState extends State<FluxerButton> {
 
   String? _resolveSemanticsLabel(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String? base = widget.semanticLabel ?? widget.label;
+    final Widget? child = widget.child;
+    String? base =
+        widget.semanticLabel ??
+        widget.label ??
+        (child is Text ? child.data ?? child.textSpan?.toPlainText() : null);
+    if (widget.recording && base != null) {
+      base = '$base, ${l10n.a11yRecording}';
+    }
+    assert(() {
+      if (base == null && _enabled && !_reportedMissingLabel) {
+        _reportedMissingLabel = true;
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: FlutterError(
+              'FluxerButton has no accessible name. Pass label or semanticLabel.',
+            ),
+            library: 'fluxer_ui',
+          ),
+        );
+      }
+      return true;
+    }(), 'FluxerButton label check');
     if (!_effectiveLoading) {
       return base;
     }
@@ -506,12 +532,15 @@ class _FluxerButtonState extends State<FluxerButton> {
         final double minWidth = widget.isSquare
             ? metrics.height
             : (widget.fitContent ? 0 : metrics.minWidth);
+        final bool textScaled = MediaQuery.textScalerOf(context).scale(1) > 1;
         Widget container = AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           curve: Curves.ease,
           constraints: BoxConstraints(
             minHeight: metrics.height,
-            maxHeight: metrics.height,
+            maxHeight: widget.isSquare || !textScaled
+                ? metrics.height
+                : double.infinity,
             minWidth: minWidth,
             maxWidth: widget.isSquare ? metrics.height : double.infinity,
           ),

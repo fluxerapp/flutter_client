@@ -245,6 +245,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                               desktop: desktop,
                               hovered: hovered,
                               emphasized: hovered || folderSelected,
+                              containsCurrent: folderSelected,
                               anyUnread: anyUnread,
                               totalMentions: totalMentions,
                               folderVoiceActivity: folderVoiceActivity,
@@ -288,6 +289,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
     required bool desktop,
     required bool hovered,
     required bool emphasized,
+    required bool containsCurrent,
     required bool anyUnread,
     required int totalMentions,
     required VoiceActivityType folderVoiceActivity,
@@ -297,6 +299,26 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String folderName = folder.name ?? _derivedFolderName;
     final double iconSize = GuildNavbarIconShape.sizeOf(context);
+    final GuildRailItemSemantics? railSemantics =
+        GuildRailItemSemantics.maybeOf(context);
+    void toggleExpanded() =>
+        ref.read(folderExpandedStateProvider.notifier).toggle(folder.id);
+    final VoidCallback openMenu =
+        railSemantics?.openMenu ??
+        () => unawaited(
+          _showFolderContextMenu(context, contextMenuPositionAtCenter(context)),
+        );
+    final String semanticLabel = navigationItemSemanticLabel(
+      l10n: l10n,
+      name: folderName,
+      details: <String?>[
+        l10n.navA11yFolder,
+        if (containsCurrent) l10n.navA11yFolderContainsCurrent,
+        guildVoiceActivitySemanticWord(l10n, folderVoiceActivity),
+      ],
+      hasUnread: anyUnread,
+      mentionCount: totalMentions,
+    );
     return SizedBox(
       width: kGuildNavbarWidth,
       child: Stack(
@@ -331,16 +353,22 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
                   onEnter: (_) => _hovered.value = true,
                   onExit: (_) => _hovered.value = false,
                   child: Semantics(
+                    container: true,
                     button: true,
                     expanded: isExpanded,
-                    label: isExpanded
-                        ? l10n.guildNavbarCollapseFolder(folderName)
-                        : folderName,
+                    label: semanticLabel,
+                    onTap: toggleExpanded,
+                    customSemanticsActions:
+                        <CustomSemanticsAction, VoidCallback>{
+                          CustomSemanticsAction(label: l10n.a11yMoreOptions):
+                              openMenu,
+                          ...?railSemantics?.actions,
+                        },
+                    excludeSemantics: true,
                     child: FluxerRovingFocusItem(
                       child: FluxerActivatable(
-                        onActivate: () => ref
-                            .read(folderExpandedStateProvider.notifier)
-                            .toggle(folder.id),
+                        onActivate: toggleExpanded,
+                        onContextMenu: openMenu,
                         focusRingRadius: BorderRadius.circular(
                           desktop
                               ? emphasized

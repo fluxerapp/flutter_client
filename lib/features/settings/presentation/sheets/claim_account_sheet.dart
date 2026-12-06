@@ -232,6 +232,7 @@ class _ClaimAccountSheetState extends ConsumerState<ClaimAccountSheet>
               controller: _codeController,
               label: l10n.verificationCode,
               hint: 'XXXX-XXXX',
+              semanticHint: l10n.uiA11yEightCharacterCodeHint,
               autofocus: true,
               maxLength: 9,
               keyboardType: TextInputType.text,

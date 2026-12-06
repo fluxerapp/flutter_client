@@ -233,8 +233,12 @@ class _SlowmodePill extends StatelessWidget {
     );
     return FluxerTooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: Semantics(
+        container: true,
         label: label,
+        hint: tooltip,
+        excludeSemantics: true,
         child: compact
             ? content
             : ConstrainedBox(

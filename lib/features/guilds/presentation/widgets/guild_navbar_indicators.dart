@@ -46,6 +46,17 @@ class _AvatarStack extends StatelessWidget {
   }
 }
 
+String? guildVoiceActivitySemanticWord(
+  FluxerLocalizations l10n,
+  VoiceActivityType type,
+) => switch (type) {
+  VoiceActivityType.voice => l10n.navA11yGuildVoiceActive,
+  VoiceActivityType.screenshare => l10n.navA11yGuildStreaming,
+  VoiceActivityType.video => l10n.navA11yGuildVideoActive,
+  VoiceActivityType.stage => l10n.navA11yGuildStageLive,
+  VoiceActivityType.none => null,
+};
+
 double _ringBadgeOffset(BuildContext context) =>
     usesDesktopPointerUi(context) ? -7 : -4;
 
@@ -53,6 +64,8 @@ class _VoiceActivityBadge extends StatelessWidget {
   final VoiceActivityType type;
 
   const _VoiceActivityBadge({required this.type});
+
+  static const double _kOutset = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -87,18 +100,22 @@ class _VoiceActivityBadge extends StatelessWidget {
         return const SizedBox.shrink();
     }
     final double size = usesDesktopPointerUi(context) ? 26 : 24;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: context.colors.statusOnline,
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: context.colors.serverSidebarBackground,
-          width: 3,
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    return Transform.translate(
+      offset: Offset(rtl ? -_kOutset : _kOutset, -_kOutset),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: context.colors.statusOnline,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: context.colors.serverSidebarBackground,
+            width: 3,
+          ),
         ),
+        child: Center(child: glyph),
       ),
-      child: Center(child: glyph),
     );
   }
 }

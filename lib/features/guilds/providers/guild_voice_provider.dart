@@ -1,21 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/gateway/stage_channel_index.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
+import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/voice/domain/stage_guild_line.dart';
+import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'guild_voice_provider.g.dart';
 
-Map<String, List<VoiceState>> _groupVoiceByUserInGuild(
+bool _canViewChannel(Ref ref, String channelId) {
+  final int? bits = ref.watch(
+    channelPermissionCacheProvider(
+      watchAccountUserId(ref),
+    ).select((ChannelPermissionCaches caches) => caches[channelId]),
+  );
+  return bits == null || hasPermission(bits, Permission.viewChannel);
+}
+
+Map<String, List<VoiceState>> _regularVoiceByUser(
+  Ref ref,
   List<VoiceState> voiceStates,
   String guildId,
 ) {
+  final StageChannelIndex stageIndex = ref.read(
+    stageChannelIndexProvider(readAccountUserId(ref)),
+  );
+  final Map<String, bool> visible = <String, bool>{};
   final Map<String, List<VoiceState>> byUser = <String, List<VoiceState>>{};
   for (final VoiceState vs in voiceStates) {
-    if (vs.guildId != guildId || vs.channelId == null) {
+    final String? channelId = vs.channelId;
+    if (vs.guildId != guildId ||
+        channelId == null ||
+        stageIndex.isStage(channelId) ||
+        !visible.putIfAbsent(
+          channelId,
+          () => _canViewChannel(ref, channelId),
+        )) {
       continue;
     }
     byUser.putIfAbsent(vs.userId, () => <VoiceState>[]).add(vs);
@@ -23,53 +55,75 @@ Map<String, List<VoiceState>> _groupVoiceByUserInGuild(
   return byUser;
 }
 
-List<VoiceState> _outsideStages(
-  List<VoiceState> sessions,
-  StageChannelIndex stageIndex,
-) => <VoiceState>[
-  for (final VoiceState s in sessions)
-    if (!stageIndex.isStage(s.channelId)) s,
-];
-
 enum VoiceActivityType { none, voice, screenshare, video, stage }
 
 class VoiceParticipantRow {
   const VoiceParticipantRow({
     required this.isScreenshare,
     required this.avatarUrls,
-    this.isStage = false,
   });
 
   final bool isScreenshare;
-  final bool isStage;
   final List<String> avatarUrls;
 }
 
 @riverpod
+List<StageGuildLine> guildStageLines(Ref ref, String guildId) {
+  final List<StageInstance> instances = ref.watch(
+    stageLiveInstancesProvider(guildId),
+  );
+  if (instances.isEmpty) {
+    return const <StageGuildLine>[];
+  }
+  final List<({int position, StageGuildLine line})> lines =
+      <({int position, StageGuildLine line})>[];
+  for (final StageInstance instance in instances) {
+    final String channelId = instance.channelId;
+    final Channel? channel = ref.watch(channelByIdProvider(channelId)).value;
+    if (channel == null ||
+        !channel.type.isStage ||
+        !_canViewChannel(ref, channelId)) {
+      continue;
+    }
+    final String topic = instance.topic.trim();
+    lines.add((
+      position: channel.position,
+      line: (
+        channelId: channelId,
+        title: topic.isEmpty ? channel.name : topic,
+        speakers: ref.watch(stageSpeakersProvider(guildId, channelId)),
+        listenerCount: ref.watch(
+          stageHeldListenersProvider(
+            channelId,
+            ref.watch(stageListenerCountProvider(channelId)),
+          ),
+        ),
+      ),
+    ));
+  }
+  lines.sort((a, b) => a.position.compareTo(b.position));
+  return List<StageGuildLine>.unmodifiable(<StageGuildLine>[
+    for (final ({int position, StageGuildLine line}) entry in lines) entry.line,
+  ]);
+}
+
+@riverpod
 VoiceActivityType guildVoiceActivity(Ref ref, String guildId) {
-  final List<VoiceState> voiceStates = ref.watch(
-    voiceStatesInGuildProvider(guildId),
-  );
-  final Map<String, List<VoiceState>> byUser = _groupVoiceByUserInGuild(
-    voiceStates,
+  if (ref.watch(guildStageLinesProvider(guildId)).isNotEmpty) {
+    return VoiceActivityType.stage;
+  }
+  final Map<String, List<VoiceState>> byUser = _regularVoiceByUser(
+    ref,
+    ref.watch(voiceStatesInGuildProvider(guildId)),
     guildId,
-  );
-  final StageChannelIndex stageIndex = ref.read(
-    stageChannelIndexProvider(readAccountUserId(ref)),
   );
   VoiceActivityType activity = VoiceActivityType.none;
   for (final List<VoiceState> sessions in byUser.values) {
-    final List<VoiceState> regular = _outsideStages(sessions, stageIndex);
-    final VoiceActivityType user = regular.length < sessions.length
-        ? VoiceActivityType.stage
-        : regular.any((VoiceState s) => s.selfVideo)
+    final VoiceActivityType user = sessions.any((VoiceState s) => s.selfVideo)
         ? VoiceActivityType.video
-        : regular.any((VoiceState s) => s.selfStream)
+        : sessions.any((VoiceState s) => s.selfStream)
         ? VoiceActivityType.screenshare
         : VoiceActivityType.voice;
-    if (user == VoiceActivityType.stage) {
-      return user;
-    }
     if (user.index > activity.index) {
       activity = user;
     }
@@ -82,39 +136,27 @@ Stream<List<VoiceParticipantRow>> guildVoiceParticipants(
   Ref ref,
   String guildId,
 ) {
-  final List<VoiceState> voiceStates = ref.watch(
-    voiceStatesInGuildProvider(guildId),
+  final Map<String, List<VoiceState>> byUser = _regularVoiceByUser(
+    ref,
+    ref.watch(voiceStatesInGuildProvider(guildId)),
+    guildId,
   );
   final db = ref.watch(fluxerDatabaseProvider);
-
-  final StageChannelIndex stageIndex = ref.read(
-    stageChannelIndexProvider(readAccountUserId(ref)),
-  );
   final List<String> voiceUserIds = <String>[];
-  final List<String> stageUserIds = <String>[];
   final List<String> screenshareUserIds = <String>[];
-  for (final MapEntry<String, List<VoiceState>> e in _groupVoiceByUserInGuild(
-    voiceStates,
-    guildId,
-  ).entries) {
-    final String userId = e.key;
-    final List<VoiceState> regular = _outsideStages(e.value, stageIndex);
-    if (regular.isEmpty) {
-      stageUserIds.add(userId);
-    } else if (regular.any((VoiceState s) => s.selfStream)) {
-      screenshareUserIds.add(userId);
+  for (final MapEntry<String, List<VoiceState>> e in byUser.entries) {
+    if (e.value.any((VoiceState s) => s.selfStream)) {
+      screenshareUserIds.add(e.key);
     } else {
-      voiceUserIds.add(userId);
+      voiceUserIds.add(e.key);
     }
   }
 
-  if (voiceUserIds.isEmpty &&
-      stageUserIds.isEmpty &&
-      screenshareUserIds.isEmpty) {
+  if (voiceUserIds.isEmpty && screenshareUserIds.isEmpty) {
     return Stream<List<VoiceParticipantRow>>.value(const []);
   }
 
-  final allUserIds = {...voiceUserIds, ...stageUserIds, ...screenshareUserIds};
+  final allUserIds = {...voiceUserIds, ...screenshareUserIds};
   return db.userDao.watchUsersByIds(allUserIds.toList()).map((users) {
     final userMap = {for (final u in users) u.id: u};
 
@@ -133,12 +175,6 @@ Stream<List<VoiceParticipantRow>> guildVoiceParticipants(
         VoiceParticipantRow(
           isScreenshare: false,
           avatarUrls: avatars(voiceUserIds),
-        ),
-      if (stageUserIds.isNotEmpty)
-        VoiceParticipantRow(
-          isScreenshare: false,
-          isStage: true,
-          avatarUrls: avatars(stageUserIds),
         ),
       if (screenshareUserIds.isNotEmpty)
         VoiceParticipantRow(

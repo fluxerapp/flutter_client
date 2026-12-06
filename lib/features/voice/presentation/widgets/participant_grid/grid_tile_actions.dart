@@ -42,6 +42,21 @@ class VoiceGridTileActions {
     toggleOverlay();
   }
 
+  bool tapOnlyTogglesOverlay(
+    VoiceGridTile tile,
+    VoiceGridCardSlot slot, {
+    required bool embedded,
+    required bool isFullscreen,
+  }) {
+    if (slot.isDesktop) {
+      return false;
+    }
+    if (embedded && !isFullscreen) {
+      return true;
+    }
+    return !_opensFullscreen(tile) || _isFullscreen(tile, slot);
+  }
+
   void watch(VoiceGridTile tile, VoiceGridCardSlot slot) {
     if (slot.isDesktop) {
       _watchDesktop(tile);

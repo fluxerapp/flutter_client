@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/ui/scroller/fluxer_smooth_scrollbar.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -13,96 +12,77 @@ import 'package:fluxer_app/features/voice/domain/stage_layout_metrics.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_row.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_row_kind.dart';
 import 'package:fluxer_app/features/voice/domain/stage_live_counts.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_section.dart';
 import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
+import 'package:fluxer_app/features/voice/domain/stage_tile.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/audience_grid.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/compact_speaker_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/empty_row.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/enter_fade.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/media_slot.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/filmstrip.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/media_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/section_heading.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/section_reveal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_preview.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_tile.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/start_row.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/start_prompt.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/title_row.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/invite_strip.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/pip_slot.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_moderators_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/layout.dart';
+import 'package:fluxer_app/features/voice/utils/stage/tiles.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 class VoiceStageCanvas extends ConsumerStatefulWidget {
   const VoiceStageCanvas({
     required this.guildId,
     required this.channel,
     required this.mobile,
-    this.media,
-    this.mediaFilmstrip = false,
     super.key,
   });
 
   final String guildId;
   final Channel channel;
   final bool mobile;
-  final Widget? media;
-  final bool mediaFilmstrip;
 
   @override
   ConsumerState<VoiceStageCanvas> createState() => _VoiceStageCanvasState();
 }
 
 class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
-  static const double _kNotLiveModeratorHeight = 112;
+  static const double _kNoticeHeight = 56;
+  static const double _kMobileNoticeHeight = 96;
+  static const double _kNoticeGap = 8;
+  static const double _kMediaAspect = 16 / 9;
+  static const double _kStartPromptBottom = 12;
+  static const double _kEdgeFadeHeight =
+      VoiceDesktopStage.kEdgeGradientExtension;
+  static const Duration _kEdgeFade = Duration(milliseconds: 120);
 
   final ScrollController _scroll = ScrollController();
   final GlobalKey _titleKey = GlobalKey();
+  final GlobalKey _noticeKey = GlobalKey();
   double? _titleHeight;
-  Widget? _media;
-  double _mediaHeight = 0;
-  bool _mediaEntering = false;
+  double? _noticeHeight;
+  bool _fadeTop = false;
+  bool _fadeBottom = false;
 
   String get _channelId => widget.channel.id;
-
-  @override
-  void initState() {
-    super.initState();
-    _media = widget.media;
-  }
-
-  @override
-  void didUpdateWidget(covariant VoiceStageCanvas oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final Widget? media = widget.media;
-    if (media == null) {
-      if (_mediaEntering) {
-        _mediaEntering = false;
-        _media = null;
-      }
-      return;
-    }
-    if (_media == null) {
-      _mediaEntering = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _mediaEntering) {
-          setState(() => _mediaEntering = false);
-        }
-      });
-    }
-    _media = media;
-  }
-
-  void _onMediaSettled() {
-    if (mounted && widget.media == null && _media != null) {
-      setState(() => _media = null);
-    }
-  }
 
   @override
   void dispose() {
@@ -110,16 +90,42 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
     super.dispose();
   }
 
-  void _measureTitle() {
-    final RenderBox? box =
-        _titleKey.currentContext?.findRenderObject() as RenderBox?;
+  double? _measure(GlobalKey key) {
+    final RenderBox? box = key.currentContext?.findRenderObject() as RenderBox?;
     if (!mounted || box == null || !box.hasSize) {
-      return;
+      return null;
     }
     final double height = box.size.height.ceilToDouble();
-    if (height > 0 && height != _titleHeight) {
-      setState(() => _titleHeight = height);
+    return height > 0 ? height : null;
+  }
+
+  void _measureMobileRows() {
+    final double? title = _measure(_titleKey);
+    final double? notice = _measure(_noticeKey);
+    final bool titleChanged = title != null && title != _titleHeight;
+    final bool noticeChanged = notice != null && notice != _noticeHeight;
+    if (titleChanged || noticeChanged) {
+      setState(() {
+        _titleHeight = title ?? _titleHeight;
+        _noticeHeight = notice ?? _noticeHeight;
+      });
     }
+  }
+
+  bool _onScrollMetrics(ScrollMetrics metrics) {
+    final bool top = metrics.pixels > 0;
+    final bool bottom = metrics.pixels < metrics.maxScrollExtent - 1;
+    if (top != _fadeTop || bottom != _fadeBottom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _fadeTop = top;
+            _fadeBottom = bottom;
+          });
+        }
+      });
+    }
+    return false;
   }
 
   @override
@@ -130,55 +136,123 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
     final List<StageSpeaker> speakers = ref.watch(
       stageSpeakersProvider(guildId, _channelId),
     );
+    final String? selfId = ref.watch(currentUserIdProvider);
+    final bool showOwnCamera = ref.watch(
+      voiceCallDisplayPreferencesProvider.select(
+        (VoiceCallDisplayPreferencesState s) => s.showOwnCamera,
+      ),
+    );
+    final List<StageTile> tiles = buildStageTiles(
+      speakers,
+      hiddenCameraUserId: showOwnCamera ? null : selfId,
+    );
+    final String? pinnedTileId = ref.watch(
+      voiceCallLayoutProvider.select(
+        (VoiceCallLayoutState s) => s.pinnedTileId,
+      ),
+    );
+    StageTile? focusedTile;
+    for (final StageTile tile in tiles) {
+      if (isFocusedStageTile(tile, pinnedTileId)) {
+        focusedTile = tile;
+        break;
+      }
+    }
+    final bool pinned = focusedTile != null;
+    final List<StageTile> mediaTiles = <StageTile>[
+      for (final StageTile tile in tiles)
+        if (tile.tileId != null) tile,
+    ];
+    final bool docked = !usesDesktopPointerUi(context) && mediaTiles.length > 1;
+    if (docked) {
+      focusedTile ??= autoStageFocusTile(
+        tiles,
+        watchedTileIds: ref.watch(voiceScreenShareWatchTileProvider),
+        currentUserId: selfId,
+      );
+    }
+    final List<StageTile> stripTiles = <StageTile>[
+      if (docked)
+        for (final StageTile tile in mediaTiles)
+          if (tile.key != focusedTile?.key) tile,
+    ];
+    final Set<String> stripKeys = <String>{
+      for (final StageTile tile in stripTiles) tile.key,
+    };
+    final List<StageTile> gridTiles = <StageTile>[
+      for (final StageTile tile in tiles)
+        if (tile.key != focusedTile?.key && !stripKeys.contains(tile.key)) tile,
+    ];
+    final bool focused = focusedTile != null;
+    final bool compact = mobile && !stageTilesHaveMedia(tiles);
     final bool panelOpen =
         ref.watch(stageOpenPanelProvider(_channelId)) != null;
     final StageInstance? instance = ref.watch(
-      stageInstanceProvider(_channelId),
+      stageShownInstanceProvider(_channelId),
     );
     final bool ended = ref.watch(stageHasEndedProvider(_channelId));
     final bool moderator = ref.watch(
       stagePermissionsProvider(_channelId).select((p) => p.canModerate),
     );
+    final bool connected = ref.watch(
+      voiceSessionProvider.select(
+        (VoiceSessionState s) => s.isInVoice && s.channelId == _channelId,
+      ),
+    );
     final StageLiveCounts counts = ref.watch(
       stageLiveCountsProvider(guildId, _channelId),
     );
     final ({bool loaded, int count}) audience = ref.watch(
-      stageAudienceListProvider(_channelId).select(
+      stageAudienceViewProvider(_channelId).select(
         (StageAudienceList? list) =>
             (loaded: list?.loaded ?? false, count: list?.count ?? 0),
       ),
     );
-    final Set<String> speakerIds = <String>{
-      for (final StageSpeaker s in speakers) s.userId,
-    };
     final Map<String, bool> moderatorFlags =
         ref
             .watch(
               stageModeratorsProvider(
                 guildId,
                 _channelId,
-                voiceParticipantUserIdsKey(speakerIds),
+                voiceParticipantUserIdsKey(<String>{
+                  for (final StageSpeaker s in speakers) s.userId,
+                }),
               ),
             )
             .value ??
         const <String, bool>{};
     bool isModerator(String userId) => moderatorFlags[userId] ?? false;
-    final String? selfId = ref.watch(currentUserIdProvider);
+    final bool invited =
+        ref.watch(stageSelfRoleProvider(guildId, _channelId)) ==
+        StageRole.invited;
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final double noticeHeight = invited
+        ? (mobile
+              ? (_noticeHeight ??
+                        textScaler.scale(_kMobileNoticeHeight - _kNoticeGap)) +
+                    _kNoticeGap
+              : _kNoticeHeight)
+        : 0;
+    final bool startPrompt = instance == null && moderator && connected;
     final bool speakersOpen = !ref.watch(
       stageSectionCollapsedProvider(_channelId, StageSection.speakers),
     );
     final bool audienceOpen = !ref.watch(
       stageSectionCollapsedProvider(_channelId, StageSection.audience),
     );
-    final bool notLiveModerator = instance == null && moderator;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final double viewportHeight = constraints.maxHeight;
         final StageLayoutMetrics metrics = resolveStageLayoutMetrics(
           containerWidth: constraints.maxWidth,
           mobile: mobile,
-          speakerCount: speakers.length,
+          speakerCount: gridTiles.length,
           panelOpen: panelOpen,
           titleHeight: _titleHeight,
+          compact: compact,
+          focused: focused,
+          viewportHeight: viewportHeight,
+          textScale: textScaler.scale(14) / 14,
         );
         final int slots = audience.loaded
             ? audience.count
@@ -186,64 +260,58 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
                 counts.listeners,
                 math.max(audience.count, metrics.audienceColumns),
               );
-        final bool mediaShown = widget.media != null;
-        if (mediaShown) {
-          _mediaHeight = stageMediaHeight(
-            metrics: metrics,
-            viewportHeight: constraints.maxHeight,
-            filmstrip: widget.mediaFilmstrip,
-          );
-        }
-        final double mediaHeight = mediaShown ? _mediaHeight : 0;
+        final double focusHeight = focused
+            ? stageFocusHeightFor(
+                metrics: metrics,
+                viewportHeight: viewportHeight,
+                noticeHeight: noticeHeight,
+                filmstrip: docked,
+              )
+            : 0;
         final StageLayout layout = buildStageRows(
           metrics: metrics,
-          mediaHeight: mediaHeight,
-          speakerCount: notLiveModerator ? 0 : speakers.length,
+          focusHeight: focusHeight,
+          speakerCount: gridTiles.length,
           audienceSlots: slots,
-          speakersOpen: speakersOpen || notLiveModerator,
+          speakersOpen: speakersOpen,
           audienceOpen: audienceOpen,
-          emptySpeakerHeight: notLiveModerator
-              ? _kNotLiveModeratorHeight
-              : metrics.speakerHeight,
+          noticeHeight: noticeHeight,
+          bottomReserve: startPrompt
+              ? VoiceStageStartPrompt.reserveFor(textScaler)
+              : 0,
         );
-        final double speakerTop = layout.rows
-            .firstWhere(
-              (StageLayoutRow row) =>
-                  row.kind == StageLayoutRowKind.speakerRow ||
-                  row.kind == StageLayoutRowKind.speakerEmpty,
-              orElse: () => layout.rows.first,
-            )
-            .top;
-        WidgetsBinding.instance.addPostFrameCallback((_) => _measureTitle());
-        final Duration move = context.motion.normal;
-        final Curve curve = context.motion.emphasizedCurve;
-        final List<Widget> children = <Widget>[];
-        final Widget? media = _media;
-        if (media != null) {
-          final bool open = mediaShown && !_mediaEntering;
-          children.add(
-            AnimatedPositioned(
-              key: const ValueKey<String>('media'),
-              duration: move,
-              curve: curve,
-              top: stageMediaTop(metrics),
-              left: metrics.padding,
-              right: metrics.padding,
-              height: open ? mediaHeight : 0,
-              onEnd: _onMediaSettled,
-              child: VoiceStageMediaSlot(
-                height: _mediaHeight,
-                visible: open,
-                child: media,
-              ),
-            ),
+        double speakerTop = 0;
+        for (final StageLayoutRow row in layout.rows) {
+          if (row.kind == StageLayoutRowKind.speakerRow ||
+              row.kind == StageLayoutRowKind.speakerEmpty) {
+            speakerTop = row.top;
+            break;
+          }
+        }
+        if (mobile) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _measureMobileRows(),
           );
         }
+        final List<Widget> children = <Widget>[];
+        Rect? pipTarget;
+        void notePipTarget(Rect rect) =>
+            pipTarget = pipTarget?.expandToInclude(rect) ?? rect;
         for (final StageLayoutRow row in layout.rows) {
-          final Widget? child = switch (row.kind) {
+          if (row.collapsed) {
+            continue;
+          }
+          final Widget child = switch (row.kind) {
             StageLayoutRowKind.title => KeyedSubtree(
               key: _titleKey,
               child: VoiceStageTitleRow(
+                guildId: guildId,
+                channelId: _channelId,
+              ),
+            ),
+            StageLayoutRowKind.notice => KeyedSubtree(
+              key: _noticeKey,
+              child: VoiceStageInviteStrip(
                 guildId: guildId,
                 channelId: _channelId,
                 mobile: mobile,
@@ -254,10 +322,8 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
               child: VoiceStageSectionHeading(
                 channelId: _channelId,
                 section: StageSection.speakers,
-                icon: PhosphorIconsFill.microphone,
                 label: l10n.stageSpeakersHeading,
                 count: counts.speakers,
-                reserved: notLiveModerator,
                 preview: VoiceStageSpeakerPreview(
                   avatars: <Widget>[
                     for (final StageSpeaker s in speakers)
@@ -278,18 +344,10 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
               child: VoiceStageSectionHeading(
                 channelId: _channelId,
                 section: StageSection.audience,
-                icon: PhosphorIconsFill.users,
                 label: l10n.stageAudienceHeading,
                 count: counts.listeners,
               ),
             ),
-            StageLayoutRowKind.speakerEmpty when notLiveModerator =>
-              VoiceStageStartRow(
-                channel: widget.channel,
-                speakerNames: <String>[
-                  for (final StageSpeaker s in speakers) s.displayName,
-                ],
-              ),
             StageLayoutRowKind.speakerEmpty => VoiceStageEmptyRow(
               text: instance != null
                   ? l10n.stageNobodySpeaking
@@ -297,98 +355,241 @@ class _VoiceStageCanvasState extends ConsumerState<VoiceStageCanvas> {
                   ? l10n.stageEndedEmpty
                   : l10n.stageWaitingToStart,
             ),
-            StageLayoutRowKind.audienceEmpty => VoiceStageSectionReveal(
-              visible: !row.collapsed,
-              height: row.height,
-              child: VoiceStageEmptyRow(text: l10n.stageNobodyListening),
+            StageLayoutRowKind.audienceEmpty => VoiceStageEmptyRow(
+              text: l10n.stageNobodyListening,
+              start: true,
             ),
-            StageLayoutRowKind.audienceGrid => VoiceStageSectionReveal(
-              visible: !row.collapsed,
-              height: row.height,
-              child: VoiceStageAudienceGrid(
-                guildId: guildId,
-                channelId: _channelId,
-                scroll: _scroll,
-                metrics: metrics,
-                top: row.top,
-                slots: slots,
-                viewportHeight: constraints.maxHeight,
-                speakerIds: speakerIds,
-                selfId: selfId,
-              ),
+            StageLayoutRowKind.audienceGrid => VoiceStageAudienceGrid(
+              guildId: guildId,
+              channelId: _channelId,
+              scroll: _scroll,
+              metrics: metrics,
+              top: row.top,
+              slots: slots,
+              viewportHeight: viewportHeight,
+              selfId: selfId,
             ),
-            StageLayoutRowKind.speakerRow => null,
+            StageLayoutRowKind.speakerRow => const SizedBox.shrink(),
           };
-          if (child == null) {
+          if (row.kind == StageLayoutRowKind.speakerRow) {
             continue;
           }
+          if (row.kind == StageLayoutRowKind.speakerEmpty) {
+            notePipTarget(
+              Rect.fromLTWH(0, row.top, constraints.maxWidth, row.height),
+            );
+          }
           children.add(
-            AnimatedPositioned(
+            Positioned(
               key: ValueKey<String>(row.key),
-              duration: move,
-              curve: curve,
               top: row.top,
               left: 0,
               right: 0,
-              height: row.kind == StageLayoutRowKind.title
+              height:
+                  row.kind == StageLayoutRowKind.title ||
+                      (mobile && row.kind == StageLayoutRowKind.notice)
                   ? null
-                  : row.collapsed
-                  ? 0
                   : row.height,
               child: child,
             ),
           );
         }
-        if (!notLiveModerator && speakersOpen) {
-          for (int index = 0; index < speakers.length; index++) {
-            final StageSpeaker speaker = speakers[index];
+        final StageTile? focusTile = focusedTile;
+        if (focusTile != null) {
+          final Rect rect = placeStageFocus(
+            metrics: metrics,
+            focusHeight: focusHeight,
+            noticeHeight: noticeHeight,
+            aspect: _kMediaAspect,
+            filmstrip: docked,
+          );
+          notePipTarget(rect);
+          children.add(
+            Positioned.fromRect(
+              key: ValueKey<String>('tile-${focusTile.key}'),
+              rect: rect,
+              child: _tile(
+                focusTile,
+                rect: rect,
+                metrics: metrics,
+                focused: true,
+                unfocusable: pinned,
+                moderator: isModerator(focusTile.speaker.userId),
+                selfId: selfId,
+              ),
+            ),
+          );
+        }
+        if (stripTiles.isNotEmpty) {
+          final Rect rect = placeStageFilmstrip(
+            metrics: metrics,
+            focusHeight: focusHeight,
+            noticeHeight: noticeHeight,
+          );
+          notePipTarget(rect);
+          children.add(
+            Positioned.fromRect(
+              key: const ValueKey<String>('filmstrip'),
+              rect: rect,
+              child: VoiceStageFilmstrip(
+                guildId: guildId,
+                channelId: _channelId,
+                tiles: stripTiles,
+                height: rect.height,
+                edgePadding: metrics.padding,
+                isModerator: isModerator,
+              ),
+            ),
+          );
+        }
+        if (speakersOpen) {
+          for (int index = 0; index < gridTiles.length; index++) {
+            final StageTile tile = gridTiles[index];
             final Rect rect = placeStageSpeaker(
               metrics: metrics,
               firstRowTop: speakerTop,
               index: index,
-              count: speakers.length,
+              count: gridTiles.length,
             );
+            notePipTarget(rect);
             children.add(
-              AnimatedPositioned.fromRect(
-                key: ValueKey<String>('speaker-${speaker.identity}'),
-                duration: move,
-                curve: curve,
+              Positioned.fromRect(
+                key: ValueKey<String>('tile-${tile.key}'),
                 rect: rect,
-                child: VoiceStageEnterFade(
-                  child: metrics.mobile
-                      ? VoiceStageCompactSpeakerTile(
-                          guildId: guildId,
-                          channelId: _channelId,
-                          speaker: speaker,
-                          moderator: isModerator(speaker.userId),
-                        )
-                      : VoiceStageSpeakerTile(
-                          guildId: guildId,
-                          channelId: _channelId,
-                          speaker: speaker,
-                          height: rect.height,
-                          moderator: isModerator(speaker.userId),
-                        ),
+                child: _tile(
+                  tile,
+                  rect: rect,
+                  metrics: metrics,
+                  focused: false,
+                  moderator: isModerator(tile.speaker.userId),
+                  selfId: selfId,
                 ),
               ),
             );
           }
         }
-        return ColoredBox(
-          color: context.colors.backgroundPrimary,
-          child: FluxerSmoothScrollbar(
-            controller: _scroll,
-            child: SingleChildScrollView(
-              controller: _scroll,
-              child: SizedBox(
-                height: layout.height + MediaQuery.paddingOf(context).bottom,
-                width: constraints.maxWidth,
-                child: Stack(clipBehavior: Clip.none, children: children),
-              ),
+        children.insert(
+          0,
+          Positioned.fromRect(
+            key: const ValueKey<String>('pip-target'),
+            rect:
+                pipTarget ??
+                Rect.fromLTWH(0, 0, constraints.maxWidth, viewportHeight),
+            child: const IgnorePointer(
+              child: VoiceStagePipSlot(child: SizedBox.expand()),
             ),
           ),
         );
+        return ColoredBox(
+          color: VoiceStageSurface.kCanvas,
+          child: Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (ScrollMetricsNotification n) =>
+                      _onScrollMetrics(n.metrics),
+                  child: NotificationListener<ScrollUpdateNotification>(
+                    onNotification: (ScrollUpdateNotification n) =>
+                        _onScrollMetrics(n.metrics),
+                    child: FluxerSmoothScrollbar(
+                      controller: _scroll,
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        child: SizedBox(
+                          height:
+                              layout.height +
+                              MediaQuery.paddingOf(context).bottom,
+                          width: constraints.maxWidth,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: children,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              _edgeFade(top: true, visible: _fadeTop),
+              _edgeFade(top: false, visible: _fadeBottom),
+              if (startPrompt)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom:
+                      _kStartPromptBottom +
+                      MediaQuery.paddingOf(context).bottom,
+                  child: VoiceStageStartPrompt(channel: widget.channel),
+                ),
+            ],
+          ),
+        );
       },
+    );
+  }
+
+  Widget _edgeFade({required bool top, required bool visible}) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: top ? 0 : null,
+      bottom: top ? null : 0,
+      height: _kEdgeFadeHeight,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : _kEdgeFade,
+          curve: Curves.easeOut,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: top
+                  ? VoiceDesktopStage.kHeaderGradient
+                  : VoiceDesktopStage.kFooterGradient,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tile(
+    StageTile tile, {
+    required Rect rect,
+    required StageLayoutMetrics metrics,
+    required bool focused,
+    required bool moderator,
+    required String? selfId,
+    bool unfocusable = true,
+  }) {
+    if (tile.tileId != null) {
+      return VoiceStageMediaTile(
+        guildId: widget.guildId,
+        channelId: _channelId,
+        tile: tile,
+        size: rect.size,
+        focused: focused,
+        unfocusable: unfocusable,
+        moderator: moderator,
+      );
+    }
+    if (metrics.compact) {
+      return VoiceStageCompactSpeakerTile(
+        guildId: widget.guildId,
+        channelId: _channelId,
+        speaker: tile.speaker,
+        moderator: moderator,
+        isSelf: tile.speaker.userId == selfId,
+      );
+    }
+    return VoiceStageSpeakerTile(
+      guildId: widget.guildId,
+      channelId: _channelId,
+      speaker: tile.speaker,
+      height: rect.height,
+      moderator: moderator,
+      isSelf: tile.speaker.userId == selfId,
     );
   }
 }

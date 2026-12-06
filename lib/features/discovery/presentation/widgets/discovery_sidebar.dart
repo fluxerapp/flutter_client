@@ -72,7 +72,7 @@ class _DiscoverySidebarItem extends StatelessWidget {
         ? colors.textPrimary
         : colors.textSecondary;
     return Semantics(
-      button: true,
+      container: true,
       enabled: !disabled,
       selected: isActive,
       label: semanticLabel ?? label,

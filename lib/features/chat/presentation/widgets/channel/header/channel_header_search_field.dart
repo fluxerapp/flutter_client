@@ -51,6 +51,8 @@ class ChannelHeaderSearchField extends ConsumerStatefulWidget {
     required this.guildId,
     this.dm,
     this.highContrast = false,
+    this.width = kChannelHeaderSearchFieldWidth,
+    this.focusNode,
     super.key,
   });
 
@@ -58,6 +60,8 @@ class ChannelHeaderSearchField extends ConsumerStatefulWidget {
   final String? guildId;
   final DmConversation? dm;
   final bool highContrast;
+  final double width;
+  final FocusNode? focusNode;
 
   @override
   ConsumerState<ChannelHeaderSearchField> createState() =>
@@ -70,7 +74,7 @@ class _ChannelHeaderSearchFieldState
   static const Duration _kUserSearchDebounce = Duration(milliseconds: 300);
 
   final TextEditingController _controller = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
+  FocusNode? _ownedFocusNode;
   final LayerLink _layerLink = LayerLink();
   final GlobalKey _searchAnchorKey = GlobalKey();
   final OverlayPortalController _overlayController = OverlayPortalController();
@@ -94,6 +98,9 @@ class _ChannelHeaderSearchFieldState
 
   bool get _isGuildChannel => widget.guildId != null;
 
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownedFocusNode ??= FocusNode());
+
   MessageSearchScopeFilter get _effectiveScope =>
       ref.watch(channelHeaderSearchProvider).scope;
 
@@ -113,9 +120,7 @@ class _ChannelHeaderSearchFieldState
       curve: Curves.easeOut,
     );
     _controller.addListener(_onQueryChanged);
-    _focusNode
-      ..addListener(_onFocusChanged)
-      ..onKeyEvent = _handleKeyEvent;
+    _attachFocusNode(_focusNode);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(channelHeaderSearchProvider.notifier)
@@ -126,6 +131,10 @@ class _ChannelHeaderSearchFieldState
   @override
   void didUpdateWidget(ChannelHeaderSearchField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      _detachFocusNode(oldWidget.focusNode ?? _ownedFocusNode);
+      _attachFocusNode(_focusNode);
+    }
     if (oldWidget.channelId != widget.channelId ||
         oldWidget.guildId != widget.guildId) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,11 +160,26 @@ class _ChannelHeaderSearchFieldState
     _controller
       ..removeListener(_onQueryChanged)
       ..dispose();
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _detachFocusNode(_focusNode);
+    _ownedFocusNode?.dispose();
     _animationController.dispose();
     super.dispose();
+  }
+
+  void _attachFocusNode(FocusNode node) {
+    node
+      ..addListener(_onFocusChanged)
+      ..onKeyEvent = _handleKeyEvent;
+  }
+
+  void _detachFocusNode(FocusNode? node) {
+    if (node == null) {
+      return;
+    }
+    node.removeListener(_onFocusChanged);
+    if (node.onKeyEvent == _handleKeyEvent) {
+      node.onKeyEvent = null;
+    }
   }
 
   void _onQueryChanged() {
@@ -1504,7 +1528,7 @@ class _ChannelHeaderSearchFieldState
       key: _searchAnchorKey,
       link: _layerLink,
       child: SizedBox(
-        width: kChannelHeaderSearchFieldWidth,
+        width: widget.width,
         child: AnimatedContainer(
           duration: context.motion.fast,
           constraints: const BoxConstraints(minHeight: 36),
@@ -1759,8 +1783,10 @@ class _ScopeButtonState extends State<_ScopeButton> {
     return Semantics(
       button: true,
       label: widget.scopeLabel,
+      expanded: _menuOpen,
       child: Tooltip(
         message: widget.scopeLabel,
+        excludeFromSemantics: true,
         child: _SearchFieldInkWell(
           focusColor: widget.colors.clearHoverBackground,
           onTap: () => unawaited(_openMenu()),

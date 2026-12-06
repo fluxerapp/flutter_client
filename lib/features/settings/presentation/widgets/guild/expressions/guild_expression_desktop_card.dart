@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/guild_desktop_hover_card.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class GuildExpressionDesktopCard extends StatelessWidget {
@@ -162,6 +163,7 @@ class _GuildExpressionInlineNameEditState
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Widget content = _editing
         ? Row(
             children: <Widget>[
@@ -171,18 +173,23 @@ class _GuildExpressionInlineNameEditState
                   bindings: <ShortcutActivator, VoidCallback>{
                     const SingleActivator(LogicalKeyboardKey.escape): _cancel,
                   },
-                  child: EditableText(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    style: widget.style,
-                    cursorColor: colors.textPrimary,
-                    backgroundCursorColor: colors.textTertiary,
-                    selectionColor: colors.brandPrimary.withValues(alpha: 0.3),
-                    readOnly: _saving,
-                    inputFormatters: <TextInputFormatter>[
-                      LengthLimitingTextInputFormatter(widget.maxLength),
-                    ],
-                    onSubmitted: (_) => unawaited(_commit()),
+                  child: Semantics(
+                    label: l10n.settingsA11yExpressionName,
+                    child: EditableText(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      style: widget.style,
+                      cursorColor: colors.textPrimary,
+                      backgroundCursorColor: colors.textTertiary,
+                      selectionColor: colors.brandPrimary.withValues(
+                        alpha: 0.3,
+                      ),
+                      readOnly: _saving,
+                      inputFormatters: <TextInputFormatter>[
+                        LengthLimitingTextInputFormatter(widget.maxLength),
+                      ],
+                      onSubmitted: (_) => unawaited(_commit()),
+                    ),
                   ),
                 ),
               ),
@@ -197,6 +204,8 @@ class _GuildExpressionInlineNameEditState
           );
     return FluxerTappable(
       onTap: _editing ? null : _startEditing,
+      semanticLabel: _editing ? null : l10n.settingsA11yRename(widget.value),
+      excludeChildSemantics: !_editing,
       builder: (BuildContext context, Set<WidgetState> states) => MouseRegion(
         cursor: _editing ? SystemMouseCursors.text : MouseCursor.defer,
         child: AnimatedContainer(

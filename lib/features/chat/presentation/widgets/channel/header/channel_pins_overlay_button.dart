@@ -99,7 +99,7 @@ class _ChannelPinsOverlayButtonState
       return;
     }
     if (!_overlayController.isShowing) {
-      _overlayController.show();
+      setState(_overlayController.show);
     }
     _animationController.forward();
   }
@@ -108,7 +108,7 @@ class _ChannelPinsOverlayButtonState
     unawaited(
       _animationController.reverse().then((_) {
         if (mounted && _overlayController.isShowing) {
-          _overlayController.hide();
+          setState(_overlayController.hide);
         }
       }),
     );
@@ -132,6 +132,7 @@ class _ChannelPinsOverlayButtonState
         Positioned.fill(
           child: FluxerGestureDetector(
             onTap: _close,
+            excludeFromSemantics: true,
             behavior: HitTestBehavior.opaque,
             child: const ColoredBox(color: Colors.transparent),
           ),
@@ -201,6 +202,9 @@ class _ChannelPinsOverlayButtonState
       overlayChildBuilder: (BuildContext context) => FluxerLayer(
         onClose: _close,
         trapFocus: usesDesktopPointerUi(context),
+        semanticLabel: FluxerLocalizations.of(
+          context,
+        ).channelHeaderPinnedMessages,
         child: _buildOverlay(context),
       ),
       child: CompositedTransformTarget(
@@ -232,6 +236,7 @@ ChannelPinsOverlayButton buildChannelPinsButton({
                 ? l10n.channelHeaderPinnedMessagesUnread
                 : l10n.channelHeaderPinnedMessages,
             isActive: isOpen,
+            expanded: usesDesktopPointerUi(context) ? isOpen : null,
             showIndicator: hasUnreadPins,
             keybindAction: KeybindAction.chatTogglePins,
             onPressed: toggle,

@@ -19,6 +19,7 @@ class _DesktopUserAreaCard extends ConsumerStatefulWidget {
 class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
   final ScrollController _scrollController = ScrollController();
   bool _hovered = false;
+  bool _statusPointerDown = false;
 
   @override
   void dispose() {
@@ -117,6 +118,7 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
           avatarColor: profile.avatarColor,
           showStatus: true,
           onTap: () => _openFullProfile(profile.id),
+          actionHint: FluxerLocalizations.of(context).navA11yViewFullProfile,
         ),
         footer: Column(
           mainAxisSize: MainAxisSize.min,
@@ -124,15 +126,37 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
           children: <Widget>[
             _ActionGroup(
               children: <Widget>[
-                FluxerDesktopSubmenu.hover(
+                FluxerDesktopSubmenu(
                   width: _kStatusFlyoutWidth,
                   builder: (BuildContext _) =>
                       StatusFlyoutMenu(onClose: widget.onClose),
-                  child: _ActionRow(
-                    icon: FluxerStatusIndicator(status: status, size: 14),
-                    label: presenceStatusLabel(status, l10n),
-                    showChevron: true,
-                  ),
+                  triggerBuilder:
+                      (BuildContext _, FluxerDesktopSubmenuHandle submenu) =>
+                          MouseRegion(
+                            onEnter: (_) => submenu.hoverTrigger(inside: true),
+                            onExit: (_) => submenu.hoverTrigger(inside: false),
+                            child: Listener(
+                              onPointerDown: (_) => _statusPointerDown = true,
+                              onPointerUp: (_) => scheduleMicrotask(
+                                () => _statusPointerDown = false,
+                              ),
+                              onPointerCancel: (_) =>
+                                  _statusPointerDown = false,
+                              child: _ActionRow(
+                                icon: FluxerStatusIndicator(
+                                  status: status,
+                                  size: 14,
+                                ),
+                                label: presenceStatusLabel(status, l10n),
+                                showChevron: true,
+                                onTap: () => submenu.open(
+                                  focusFirst: !_statusPointerDown,
+                                ),
+                                onKeyboardActivate: () =>
+                                    submenu.open(focusFirst: true),
+                              ),
+                            ),
+                          ),
                 ),
                 FluxerDesktopSubmenu.hover(
                   width: _kAccountFlyoutWidth,
@@ -286,6 +310,7 @@ class _ActionRow extends StatelessWidget {
     this.hint,
     this.showChevron = false,
     this.onTap,
+    this.onKeyboardActivate,
     super.key,
   });
 
@@ -294,13 +319,16 @@ class _ActionRow extends StatelessWidget {
   final String? hint;
   final bool showChevron;
   final VoidCallback? onTap;
+  final VoidCallback? onKeyboardActivate;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final String? hint = this.hint;
     return FluxerTappable(
-      onTap: onTap ?? () {},
-      semanticLabel: label,
+      onTap: onTap,
+      onKeyboardActivate: onKeyboardActivate,
+      semanticLabel: hint == null ? label : '$label, $hint',
       excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) {
         return Container(

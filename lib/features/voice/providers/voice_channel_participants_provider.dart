@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
+import 'package:fluxer_app/features/voice/utils/stage/tile_color.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -225,6 +226,7 @@ class VoiceSidebarParticipant {
     required this.avatarUrl,
     required this.primaryVoice,
     this.avatarColor,
+    this.tileColor,
   });
 
   final String userId;
@@ -232,6 +234,7 @@ class VoiceSidebarParticipant {
   final String? avatarUrl;
   final VoiceState primaryVoice;
   final int? avatarColor;
+  final int? tileColor;
 }
 
 class VoiceSidebarVoiceFlags {
@@ -515,6 +518,12 @@ List<VoiceSidebarParticipant> voiceChannelSidebarParticipants(
         avatarUrl: display.avatarUrl,
         primaryVoice: primaryVoiceByUserId[userId]!,
         avatarColor: user.avatarColor,
+        tileColor: stageTileColor(
+          userId: userId,
+          avatarColor: user.avatarColor,
+          avatar: user.avatar,
+          accentColor: user.accentColor,
+        ),
       ),
     );
   }

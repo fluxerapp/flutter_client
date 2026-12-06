@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/registration_result.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/sign_in_browser_dialog.dart';
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_runtime_config_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_snapshot_provider.dart';
@@ -236,10 +237,16 @@ class LoginViewModel extends _$LoginViewModel {
     try {
       final SsoStartResponse startResponse = await ref
           .read(authRepositoryProvider)
-          .startSso(redirectUri: 'fluxer://auth/sso/callback');
+          .startSso(redirectUri: SsoAuthService.ssoCallbackUrl);
       final Uri callbackUri = await ref
           .read(ssoAuthServiceProvider)
-          .authenticate(authorizationUrl: startResponse.authorizationUrl);
+          .authenticate(
+            authorizationUrl: startResponse.authorizationUrl,
+            accepts: (Uri link) => SsoAuthService.isSsoCallback(
+              link,
+              authorizationUrl: startResponse.authorizationUrl,
+            ),
+          );
       final String? code = callbackUri.queryParameters['code'];
       final String? callbackState = callbackUri.queryParameters['state'];
       if (code == null ||
@@ -286,6 +293,16 @@ class LoginViewModel extends _$LoginViewModel {
         errorType: LoginError.ssoCancelled,
         isStartingSso: false,
       );
+    } on SignInBrowserLaunchException {
+      if (isAddingAccount) {
+        ref
+            .read(addAccountInstanceGuardProvider.notifier)
+            .restoreActiveInstance();
+      }
+      state = state.copyWith(
+        ssoError: ref.read(appLocalizationsProvider).signInBrowserOpenFailed,
+        isStartingSso: false,
+      );
     } on AuthFailure catch (error) {
       if (isAddingAccount) {
         ref
@@ -295,7 +312,7 @@ class LoginViewModel extends _$LoginViewModel {
       state = error.kind == AuthFailureKind.accountRestricted
           ? _stateAfterAuthFailure(state, error)
           : state.copyWith(ssoError: error.message, isStartingSso: false);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       if (isAddingAccount) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -913,9 +930,9 @@ class LoginViewModel extends _$LoginViewModel {
       state = e is AuthFailure
           ? _stateAfterAuthFailure(state, e)
           : state.copyWith(
-              errorMessage: ref
-                  .read(appLocalizationsProvider)
-                  .browserSignInFailed,
+              errorMessage: e is SignInBrowserLaunchException
+                  ? ref.read(appLocalizationsProvider).signInBrowserOpenFailed
+                  : ref.read(appLocalizationsProvider).browserSignInFailed,
               errorType: null,
               isLoggingIn: false,
             );

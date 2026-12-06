@@ -1737,10 +1737,13 @@ class VoiceCallKitCoordinatorLogic {
       if (ctx == null || !ctx.mounted) {
         return;
       }
-      final String? result = await showForeignIncomingVoiceCallSheet(
-        ctx,
-        callerName: callerName,
-        avatarUrl: avatarUrl,
+      final String? result = resolveIncomingVoiceSheetResult(
+        await showForeignIncomingVoiceCallSheet(
+          ctx,
+          callerName: callerName,
+          avatarUrl: avatarUrl,
+        ),
+        stillRinging: true,
       );
       if (result == kIncomingVoiceResultAccept) {
         if (_acceptInFlight.contains(callKitId) ||

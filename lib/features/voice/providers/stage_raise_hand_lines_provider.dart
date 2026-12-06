@@ -35,7 +35,11 @@ class StageRaiseHandLines extends _$StageRaiseHandLines {
     }
     state = <String, StageRaiseHandLine>{
       ...state,
-      messageId: (channelId: channelId, userId: row.userId),
+      messageId: (
+        channelId: channelId,
+        userId: row.userId,
+        displayName: row.displayName,
+      ),
     };
   }
 

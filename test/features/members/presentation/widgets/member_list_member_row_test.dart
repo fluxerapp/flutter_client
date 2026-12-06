@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/members/presentation/widgets/member_list_mem
 import 'package:fluxer_app/features/members/presentation/widgets/member_list_shared_widgets.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -40,6 +41,7 @@ Widget _app(Widget child) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
+      localizationsDelegates: FluxerLocalizations.localizationsDelegates,
       theme: buildFluxerTheme(
         colorTheme: colorTheme,
         textTheme: FluxerTextTheme.fromColors(colorTheme),

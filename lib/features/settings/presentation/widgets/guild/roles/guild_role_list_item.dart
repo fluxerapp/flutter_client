@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/role_icon.dart';
 import 'package:fluxer_app/features/ui/list/fluxer_selectable_row.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -86,6 +87,22 @@ class GuildRoleListItem extends StatelessWidget {
           ),
       ],
     );
+    final Widget mobile = _buildMobile(context, contentPadding, row);
+    return Semantics(
+      container: true,
+      selected: isSelected,
+      value: isLocked
+          ? FluxerLocalizations.of(context).settingsA11yLocked
+          : null,
+      child: mobile,
+    );
+  }
+
+  Widget _buildMobile(
+    BuildContext context,
+    EdgeInsets contentPadding,
+    Widget row,
+  ) {
     if (useMobileTileStyle) {
       return Material(
         color: context.colors.backgroundSecondary,
@@ -174,6 +191,9 @@ class GuildRoleListItem extends StatelessWidget {
       pressedColor: colors.backgroundModifierHover,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       onTap: onTap,
+      semanticValue: isLocked
+          ? FluxerLocalizations.of(context).settingsA11yLocked
+          : null,
       child: dragHandle == null
           ? row
           : Row(

@@ -47,6 +47,7 @@ class AccessibilityLocalState {
     this.showTextareaFocusRing = true,
     this.escapeExitsKeyboardMode = false,
     this.showContextMenuShortcuts = false,
+    this.stayInteractiveWhenUnfocused = false,
     this.confirmBeforeStartingCalls = true,
     this.syncReducedMotionWithSystem = true,
     this.reducedMotionOverride = false,
@@ -95,6 +96,7 @@ class AccessibilityLocalState {
   final bool showTextareaFocusRing;
   final bool escapeExitsKeyboardMode;
   final bool showContextMenuShortcuts;
+  final bool stayInteractiveWhenUnfocused;
   final bool confirmBeforeStartingCalls;
   final bool syncReducedMotionWithSystem;
   final bool reducedMotionOverride;
@@ -176,6 +178,7 @@ class AccessibilitySyncedField
       showTextareaFocusRing: appearance.showTextareaFocusRing,
       escapeExitsKeyboardMode: appearance.escapeExitsKeyboardMode,
       showContextMenuShortcuts: appearance.showContextMenuShortcuts,
+      stayInteractiveWhenUnfocused: appearance.stayInteractiveWhenUnfocused,
       confirmBeforeStartingCalls: appearance.confirmBeforeStartingCalls,
       syncReducedMotionWithSystem: appearance.syncReducedMotionWithSystem,
       reducedMotionOverride: appearance.reducedMotionOverride,
@@ -301,6 +304,7 @@ class AccessibilitySyncedField
         a.showTextareaFocusRing == b.showTextareaFocusRing &&
         a.escapeExitsKeyboardMode == b.escapeExitsKeyboardMode &&
         a.showContextMenuShortcuts == b.showContextMenuShortcuts &&
+        a.stayInteractiveWhenUnfocused == b.stayInteractiveWhenUnfocused &&
         a.confirmBeforeStartingCalls == b.confirmBeforeStartingCalls &&
         a.syncReducedMotionWithSystem == b.syncReducedMotionWithSystem &&
         a.reducedMotionOverride == b.reducedMotionOverride &&
@@ -416,6 +420,7 @@ class AccessibilitySyncedField
       showTextareaFocusRing: remote.showTextareaFocusRing,
       escapeExitsKeyboardMode: remote.escapeExitsKeyboardMode,
       showContextMenuShortcuts: remote.showContextMenuShortcuts,
+      stayInteractiveWhenUnfocused: remote.stayInteractiveWhenUnfocused,
       confirmBeforeStartingCalls: remote.confirmBeforeStartingCalls,
       syncReducedMotionWithSystem: remote.syncReducedMotionWithSystem,
       reducedMotionOverride: remote.reducedMotionOverride,
@@ -564,6 +569,9 @@ class AccessibilitySyncedField
           proto.hasEscapeExitsKeyboardMode() && proto.escapeExitsKeyboardMode,
       showContextMenuShortcuts:
           proto.hasShowContextMenuShortcuts() && proto.showContextMenuShortcuts,
+      stayInteractiveWhenUnfocused:
+          proto.hasStayInteractiveWhenUnfocused() &&
+          proto.stayInteractiveWhenUnfocused,
       confirmBeforeStartingCalls:
           !proto.hasConfirmBeforeStartingCalls() ||
           proto.confirmBeforeStartingCalls,
@@ -640,6 +648,7 @@ class AccessibilitySyncedField
           ..showTextareaFocusRing = local.showTextareaFocusRing
           ..escapeExitsKeyboardMode = local.escapeExitsKeyboardMode
           ..showContextMenuShortcuts = local.showContextMenuShortcuts
+          ..stayInteractiveWhenUnfocused = local.stayInteractiveWhenUnfocused
           ..confirmBeforeStartingCalls = local.confirmBeforeStartingCalls
           ..syncReducedMotionWithSystem = local.syncReducedMotionWithSystem
           ..reducedMotionOverride = local.reducedMotionOverride
@@ -698,6 +707,7 @@ class AccessibilitySyncedField
       showTextareaFocusRing: local.showTextareaFocusRing,
       escapeExitsKeyboardMode: local.escapeExitsKeyboardMode,
       showContextMenuShortcuts: local.showContextMenuShortcuts,
+      stayInteractiveWhenUnfocused: local.stayInteractiveWhenUnfocused,
       confirmBeforeStartingCalls: local.confirmBeforeStartingCalls,
       syncReducedMotionWithSystem: local.syncReducedMotionWithSystem,
       reducedMotionOverride: local.reducedMotionOverride,

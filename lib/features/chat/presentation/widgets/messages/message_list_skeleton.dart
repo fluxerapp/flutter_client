@@ -49,6 +49,7 @@ class MessageListSkeleton extends ConsumerWidget {
       fontSize: fontSize,
     );
     return Semantics(
+      container: true,
       label: FluxerLocalizations.of(context).chatLoadingMessages,
       child: ExcludeSemantics(
         child: LayoutBuilder(
@@ -92,6 +93,7 @@ class MessageSkeletonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       label: FluxerLocalizations.of(context).chatLoadingMessages,
       child: ExcludeSemantics(
         child: Padding(
@@ -125,6 +127,7 @@ class MessageListEdgeFiller extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       label: FluxerLocalizations.of(context).chatLoadingMessages,
       child: ExcludeSemantics(
         child: SizedBox(

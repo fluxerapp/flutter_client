@@ -4,6 +4,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
@@ -48,6 +49,7 @@ class ForumTagChip extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.compact = false,
+    this.disabledHint,
     super.key,
   });
 
@@ -55,6 +57,7 @@ class ForumTagChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final bool compact;
+  final String? disabledHint;
 
   static double rowHeight(BuildContext context, {bool compact = false}) {
     final TextStyle style = DefaultTextStyle.of(context).style.merge(
@@ -125,7 +128,20 @@ class ForumTagChip extends StatelessWidget {
     );
     final VoidCallback? handler = onTap;
     if (handler == null) {
-      return body;
+      final String? hint = disabledHint;
+      if (hint == null) {
+        return body;
+      }
+      return Semantics(
+        container: true,
+        button: true,
+        enabled: false,
+        toggled: selected,
+        label: tag.name,
+        hint: hint,
+        excludeSemantics: true,
+        child: body,
+      );
     }
     return FluxerTappable(
       onTap: handler,
@@ -168,6 +184,9 @@ class ForumTagSelector extends StatelessWidget {
                     selected.length < max
                 ? () => onToggle(tag.id)
                 : null,
+            disabledHint: max == null
+                ? null
+                : FluxerLocalizations.of(context).forumTagsLimitHint(max),
           ),
       ],
     );

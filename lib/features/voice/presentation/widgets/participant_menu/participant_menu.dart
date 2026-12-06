@@ -432,6 +432,7 @@ List<Widget> buildVoiceParticipantMenuItems(
           userId: userId,
           role: resolveStageRole(voice),
           isSelf: isSelf,
+          name: menuContext.userState.displayName,
         )
       : const <Widget>[];
   final List<Widget> moderation = <Widget>[

@@ -40,6 +40,7 @@ import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_dart/models/channel_type.dart' as sdk_channel_type;
 
 const int _messageTypeThreadStarter = 21;
 const int _cachedMessagesKeptPerChannel = 100;
@@ -200,6 +201,8 @@ class GatewayEventHandler {
     this.onStageGuildUpdate,
     this.onStageGuildDelete,
     this.onStageChannelDelete,
+    this.onStageChannelCreate,
+    this.onStageVoiceStateNoted,
     this.onStageInstanceUpsert,
     this.onStageInstanceDelete,
     this.onStageCounts,
@@ -306,6 +309,8 @@ class GatewayEventHandler {
   final StageGuildUpdateCallback? onStageGuildUpdate;
   final GuildCallback? onStageGuildDelete;
   final GuildCallback? onStageChannelDelete;
+  final GuildCallback? onStageChannelCreate;
+  final VoiceStateCallback? onStageVoiceStateNoted;
   final StageInstanceCallback? onStageInstanceUpsert;
   final StageInstanceCallback? onStageInstanceDelete;
   final StageCountsCallback? onStageCounts;
@@ -463,6 +468,10 @@ class GatewayEventHandler {
           () => talker.debug('[Gateway] CHANNEL_CREATE: ${event.channel.id}'),
         );
         await _handleChannelUpsert(event.channel);
+        if (event.channel.type ==
+            sdk_channel_type.ChannelType.guildStageVoice) {
+          _emit(() => onStageChannelCreate?.call(event.channel.id));
+        }
       case ChannelUpdateEvent():
         _logGatewayDebug(
           () => talker.debug('[Gateway] CHANNEL_UPDATE: ${event.channel.id}'),
@@ -723,6 +732,8 @@ class GatewayEventHandler {
         if (voiceGuildId != null && voiceMember != null) {
           await _hydrateMemberIfMissing(voiceGuildId, voiceMember);
         }
+        final VoiceState rawVoiceState = event.state;
+        _emit(() => onStageVoiceStateNoted?.call(rawVoiceState));
         final VoiceState storedVoiceState = _storedStageVoiceState(event.state);
         _emit(() => onVoiceStateUpdate?.call(storedVoiceState));
       case final VoiceServerUpdateEvent e:

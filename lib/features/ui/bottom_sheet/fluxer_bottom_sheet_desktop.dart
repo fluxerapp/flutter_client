@@ -23,6 +23,7 @@ Future<T?> _showFluxerDesktopSheet<T>(
   ValueNotifier<bool>? canDismissNotifier,
   VoidCallback? onBack,
   double? maxHeight,
+  String? semanticLabel,
 }) {
   final NavigatorState navigator = Navigator.of(
     context,
@@ -67,6 +68,7 @@ Future<T?> _showFluxerDesktopSheet<T>(
     origin: origin,
     dismissible: isDismissible,
     barrierTint: barrierColor,
+    semanticLabel: semanticLabel,
     duration: !isModal && presentation.reveal ? context.motion.popout : null,
     onCreated: (FluxerDesktopRoute<T> route) {
       _lastDesktopByNavigator[navigator] = route;

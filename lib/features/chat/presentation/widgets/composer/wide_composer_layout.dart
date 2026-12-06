@@ -173,6 +173,7 @@ class WideComposerMouseButton extends StatelessWidget {
     this.keybindAction,
     this.keybindCombo,
     this.active = false,
+    this.expanded,
     super.key,
   });
 
@@ -182,6 +183,7 @@ class WideComposerMouseButton extends StatelessWidget {
   final KeybindAction? keybindAction;
   final KeybindCombo? keybindCombo;
   final bool active;
+  final bool? expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +198,7 @@ class WideComposerMouseButton extends StatelessWidget {
       iconSize: WideComposerLayout.mouseButtonIconSize,
       borderRadius: WideComposerLayout.mouseButtonRadius,
       active: active,
+      semanticExpanded: expanded,
     );
   }
 }

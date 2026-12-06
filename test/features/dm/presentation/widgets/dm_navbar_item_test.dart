@@ -312,12 +312,15 @@ void main() {
         }
 
         await pumpAt(const Size(402, 874));
-        expect(find.bySemanticsLabel('Other User, unread'), findsOneWidget);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Other User, unread')),
+          isSemantics(label: 'Other User, unread', isSelected: false),
+        );
 
         await pumpAt(const Size(1280, 800));
         expect(
-          find.bySemanticsLabel('Other User, selected, unread'),
-          findsOneWidget,
+          tester.getSemantics(find.bySemanticsLabel('Other User, unread')),
+          isSemantics(label: 'Other User, unread', isSelected: true),
         );
 
         semantics.dispose();

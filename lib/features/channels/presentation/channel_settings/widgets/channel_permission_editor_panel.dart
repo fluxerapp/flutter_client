@@ -142,9 +142,12 @@ class _ChannelPermissionEditorPanelState
           ),
           SizedBox(height: context.layout.s4),
         ],
-        Text(
-          l10n.channelSettingsPermissionsEditAccessFor(widget.entry.label),
-          style: context.textStyles.heading,
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.channelSettingsPermissionsEditAccessFor(widget.entry.label),
+            style: context.textStyles.heading,
+          ),
         ),
         SizedBox(height: context.layout.s1),
         Text(
@@ -168,6 +171,7 @@ class _ChannelPermissionEditorPanelState
               currentState:
                   allPermissionsState ?? ChannelPermissionState.inherit,
               disabled: !widget.canEdit,
+              permissionName: l10n.navA11yAllPermissions,
               onStateChange: _setAllPermissions,
             ),
           ],

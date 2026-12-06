@@ -289,6 +289,9 @@ class _BlockedUserCard extends ConsumerWidget {
             FluxerButton.secondary(
               key: _moreButtonKey,
               icon: PhosphorIconsBold.dotsThreeVertical,
+              semanticLabel: FluxerLocalizations.of(
+                context,
+              ).a11yMoreOptionsFor(friend.displayName),
               isSquare: true,
               size: FluxerButtonSize.compact,
               onPressed: _emitMorePosition,

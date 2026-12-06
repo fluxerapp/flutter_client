@@ -61,11 +61,16 @@ class MfaScreen extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(child: Text(l10n.mfaTitle, style: textStyles.heading)),
+        Center(
+          child: Semantics(
+            header: true,
+            child: Text(l10n.mfaTitle, style: textStyles.heading),
+          ),
+        ),
         SizedBox(height: layout.s4),
         if (passkeyOnlyUnavailable) ...[
           Text(
-            passkeysUnavailableOnPlatform
+            passkeysUnavailableOnPlatform && !offerBrowserSignIn
                 ? l10n.mfaPasskeyUnavailableOnLinux
                 : l10n.mfaPasskeyUnavailable,
             style: textStyles.bodySmall.copyWith(

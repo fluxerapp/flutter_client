@@ -146,9 +146,12 @@ class _GuildRoleEditorState extends ConsumerState<GuildRoleEditor> {
             ],
           ),
           const SizedBox(height: 24),
-          Text(
-            l10n.guildSettingsRolesDisplaySection,
-            style: context.textStyles.categoryName,
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.guildSettingsRolesDisplaySection,
+              style: context.textStyles.categoryName,
+            ),
           ),
           const SizedBox(height: 12),
           if (!isEveryone) ...<Widget>[
@@ -221,9 +224,12 @@ class _GuildRoleEditorState extends ConsumerState<GuildRoleEditor> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
-            l10n.guildSettingsRolesPermissionsSection,
-            style: context.textStyles.categoryName,
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.guildSettingsRolesPermissionsSection,
+              style: context.textStyles.categoryName,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -239,14 +245,24 @@ class _GuildRoleEditorState extends ConsumerState<GuildRoleEditor> {
                 message: layout.isComfy
                     ? l10n.guildSettingsRolesDenseLayout
                     : l10n.guildSettingsRolesComfyLayout,
-                child: IconButton(
-                  onPressed: () => ref
+                excludeFromSemantics: true,
+                child: Semantics(
+                  button: true,
+                  toggled: !layout.isComfy,
+                  label: l10n.guildSettingsRolesDenseLayout,
+                  onTap: () => ref
                       .read(permissionLayoutProvider.notifier)
                       .toggleLayoutMode(),
-                  icon: PhosphorIcon(
-                    layout.isComfy
-                        ? PhosphorIconsBold.rows
-                        : PhosphorIconsBold.listBullets,
+                  excludeSemantics: true,
+                  child: IconButton(
+                    onPressed: () => ref
+                        .read(permissionLayoutProvider.notifier)
+                        .toggleLayoutMode(),
+                    icon: PhosphorIcon(
+                      layout.isComfy
+                          ? PhosphorIconsBold.rows
+                          : PhosphorIconsBold.listBullets,
+                    ),
                   ),
                 ),
               ),
@@ -254,14 +270,24 @@ class _GuildRoleEditorState extends ConsumerState<GuildRoleEditor> {
                 message: layout.isGrid
                     ? l10n.guildSettingsRolesSingleColumn
                     : l10n.guildSettingsRolesTwoColumns,
-                child: IconButton(
-                  onPressed: () => ref
+                excludeFromSemantics: true,
+                child: Semantics(
+                  button: true,
+                  toggled: layout.isGrid,
+                  label: l10n.guildSettingsRolesTwoColumns,
+                  onTap: () => ref
                       .read(permissionLayoutProvider.notifier)
                       .toggleGridMode(),
-                  icon: PhosphorIcon(
-                    layout.isGrid
-                        ? PhosphorIconsBold.list
-                        : PhosphorIconsBold.gridFour,
+                  excludeSemantics: true,
+                  child: IconButton(
+                    onPressed: () => ref
+                        .read(permissionLayoutProvider.notifier)
+                        .toggleGridMode(),
+                    icon: PhosphorIcon(
+                      layout.isGrid
+                          ? PhosphorIconsBold.list
+                          : PhosphorIconsBold.gridFour,
+                    ),
                   ),
                 ),
               ),

@@ -1,10 +1,24 @@
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const int _barCount = 20;
 const double _barGap = 1.28;
+
+String audioLevelSemanticWord(FluxerLocalizations l10n, double level) {
+  if (level < 0.05) {
+    return l10n.settingsA11yLevelSilent;
+  }
+  if (level < 0.35) {
+    return l10n.settingsA11yLevelLow;
+  }
+  if (level < 0.7) {
+    return l10n.settingsA11yLevelMedium;
+  }
+  return l10n.settingsA11yLevelHigh;
+}
 
 class AudioLevelMeter extends StatelessWidget {
   const AudioLevelMeter({
@@ -12,6 +26,7 @@ class AudioLevelMeter extends StatelessWidget {
     required this.inactiveColor,
     required this.inactiveBorderColor,
     this.height,
+    this.semanticLabel,
     super.key,
   });
 
@@ -19,12 +34,13 @@ class AudioLevelMeter extends StatelessWidget {
   final Color inactiveColor;
   final Color inactiveBorderColor;
   final double? height;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final layout = context.layout;
-
-    return RepaintBoundary(
+    final String? semanticLabel = this.semanticLabel;
+    final Widget meter = RepaintBoundary(
       child: SizedBox(
         height: height ?? layout.s10,
         width: double.infinity,
@@ -36,6 +52,18 @@ class AudioLevelMeter extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (semanticLabel == null) {
+      return ExcludeSemantics(child: meter);
+    }
+    return Semantics(
+      label: semanticLabel,
+      value: audioLevelSemanticWord(
+        FluxerLocalizations.of(context),
+        level.clamp(0, 1),
+      ),
+      excludeSemantics: true,
+      child: meter,
     );
   }
 }

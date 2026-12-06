@@ -36,7 +36,9 @@ class GiftPickerField extends StatelessWidget {
     final Widget trigger = FluxerTappable(
       enabled: enabled,
       onTap: onTap,
-      semanticLabel: value == null ? label : '$label, $value',
+      semanticLabel: label,
+      semanticValue: value ?? placeholder,
+      excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) {
         final bool hovered = enabled && states.contains(WidgetState.hovered);
         return Container(

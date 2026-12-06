@@ -124,7 +124,7 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
     final String label = FluxerLocalizations.of(context).voiceMenuInputLevel;
     final bool inMenu = FluxerDesktopSurfaceScope.isMenu(context);
     return Semantics(
-      label: label,
+      container: true,
       child: Padding(
         padding: inMenu
             ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
@@ -136,23 +136,26 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              label,
-              style: inMenu
-                  ? fluxerDesktopMenuLabelStyle(context).copyWith(
-                      color: colors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    )
-                  : context.textStyles.username.copyWith(
-                      color: colors.textPrimary,
-                    ),
+            ExcludeSemantics(
+              child: Text(
+                label,
+                style: inMenu
+                    ? fluxerDesktopMenuLabelStyle(context).copyWith(
+                        color: colors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      )
+                    : context.textStyles.username.copyWith(
+                        color: colors.textPrimary,
+                      ),
+              ),
             ),
             const SizedBox(height: 4),
             ValueListenableBuilder<double>(
               valueListenable: _level,
               builder: (BuildContext context, double level, Widget? _) =>
                   AudioLevelMeter(
+                    semanticLabel: label,
                     level: level,
                     height: _kMeterHeight,
                     inactiveColor: colors.backgroundModifierAccent,

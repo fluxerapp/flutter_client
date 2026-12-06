@@ -14,6 +14,7 @@ import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provi
 import 'package:fluxer_app/core/quick_actions/home_quick_actions_binding.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_pointer_ink_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_mode.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
@@ -44,6 +45,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/widgets/beta_banner.dart';
 import 'package:fluxer_app/shared/widgets/input_modality_listener.dart';
 import 'package:fluxer_app/shared/widgets/legacy_material_scope.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 import 'package:foldable/foldable.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -213,9 +215,15 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
               enabled: disableAnimations,
               child: FluxerAppTextScale(
                 child: DesktopPointerUiScope(
-                  child: isFluxerNativeAndroid
-                      ? VoiceSystemPipHost(child: AppLockGate(child: content))
-                      : AppLockGate(child: content),
+                  child: WindowHoverControlsScope(
+                    child: FluxerPointerInkTheme(
+                      child: isFluxerNativeAndroid
+                          ? VoiceSystemPipHost(
+                              child: AppLockGate(child: content),
+                            )
+                          : AppLockGate(child: content),
+                    ),
+                  ),
                 ),
               ),
             );

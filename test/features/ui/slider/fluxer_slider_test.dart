@@ -49,6 +49,7 @@ void main() {
       _app(
         StatefulBuilder(
           builder: (context, setState) => FluxerSlider(
+            semanticLabel: 'Volume',
             value: value,
             defaultValue: value,
             maxValue: 200,
@@ -88,9 +89,16 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(const FluxerSlider(value: 40, defaultValue: 40, step: 1)),
+      _app(
+        const FluxerSlider(
+          semanticLabel: 'Volume',
+          value: 40,
+          defaultValue: 40,
+          step: 1,
+        ),
+      ),
     );
-    expect(_sliderValue(tester), '40.0');
+    expect(_sliderValue(tester), '40');
   });
 
   testWidgets('RTL maps the left of the track to the maximum', (tester) async {
@@ -100,6 +108,7 @@ void main() {
         Directionality(
           textDirection: TextDirection.rtl,
           child: FluxerSlider(
+            semanticLabel: 'Volume',
             value: 100,
             defaultValue: 100,
             maxValue: 200,

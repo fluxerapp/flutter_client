@@ -14,6 +14,7 @@ class ExpressionCategoryRailButton extends StatefulWidget {
     required this.onTap,
     required this.builder,
     this.tooltip,
+    this.semanticLabel,
     this.selected = false,
     super.key,
   });
@@ -21,6 +22,7 @@ class ExpressionCategoryRailButton extends StatefulWidget {
   final VoidCallback onTap;
   final Widget Function(BuildContext context, bool hovered) builder;
   final String? tooltip;
+  final String? semanticLabel;
   final bool selected;
 
   @override
@@ -58,15 +60,23 @@ class _ExpressionCategoryRailButtonState
     );
     final String? tooltip = widget.tooltip;
     if (tooltip != null) {
-      button = Tooltip(message: tooltip, child: button);
+      button = Tooltip(
+        message: tooltip,
+        excludeFromSemantics: true,
+        child: button,
+      );
     }
-    return Semantics(
-      button: true,
-      label: tooltip,
-      selected: widget.selected,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: kExpressionCategoryRailGap),
-        child: Center(child: button),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: kExpressionCategoryRailGap),
+      child: Center(
+        child: Semantics(
+          button: true,
+          label: widget.semanticLabel ?? tooltip,
+          selected: widget.selected,
+          onTap: widget.onTap,
+          excludeSemantics: true,
+          child: button,
+        ),
       ),
     );
   }
@@ -77,6 +87,7 @@ class ExpressionCategoryRailIconButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.tooltip,
+    this.semanticLabel,
     this.selected = false,
     super.key,
   });
@@ -84,11 +95,13 @@ class ExpressionCategoryRailIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final String? tooltip;
+  final String? semanticLabel;
   final bool selected;
 
   @override
   Widget build(BuildContext context) => ExpressionCategoryRailButton(
     tooltip: tooltip,
+    semanticLabel: semanticLabel,
     selected: selected,
     onTap: onTap,
     builder: (BuildContext context, bool hovered) => PhosphorIcon(

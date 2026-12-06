@@ -7,6 +7,8 @@ class _FluxerDesktopIconStyle {
     required this.borderRadius,
     required this.circle,
     required this.active,
+    this.semanticToggled,
+    this.semanticExpanded,
     this.tooltipKeybindAction,
     this.tooltipKeybindCombo,
     this.color,
@@ -26,6 +28,8 @@ class _FluxerDesktopIconStyle {
   final double borderRadius;
   final bool circle;
   final bool active;
+  final bool? semanticToggled;
+  final bool? semanticExpanded;
   final Color? color;
   final Color? hoverColor;
   final Color? background;
@@ -52,6 +56,8 @@ Widget _buildFluxerDesktopIconButton(
     enabled: onPressed != null,
     semanticLabel: label,
     excludeChildSemantics: true,
+    toggled: style.semanticToggled,
+    expanded: style.semanticExpanded,
     focusRingRadius: BorderRadius.circular(
       style.circle ? style.extent / 2 : style.borderRadius,
     ),
@@ -95,6 +101,7 @@ Widget _buildFluxerDesktopIconButton(
   }
   return FluxerTooltip(
     message: label,
+    excludeFromSemantics: true,
     keybindAction: style.tooltipKeybindAction,
     keybindCombo: style.tooltipKeybindCombo,
     child: button,

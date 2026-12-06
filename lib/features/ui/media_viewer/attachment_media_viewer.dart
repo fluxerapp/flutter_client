@@ -17,7 +17,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/media_load_e
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_download_service.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/gif_preview_media_policy.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
@@ -26,95 +25,35 @@ import 'package:fluxer_app/features/mature_content/providers/mature_content_agre
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/foldable/tabletop_hinge_column.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
+import 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/action_bar.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/control_button.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/info_bar.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/layout.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/nav_button.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/region.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_carousel.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_strip.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/touch_top_bar.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismiss.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_drag_recognizers.dart';
 import 'package:fluxer_app/features/ui/media_viewer/touch_media_viewer_page.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+
+export 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
 
 const double _kDesktopMinZoom = 1;
 const double _kDesktopMaxZoom = 5;
 const double _kDesktopZoomStep = 1.25;
-const double _kDesktopZoomEpsilon = 0.001;
-
-class AttachmentMediaViewerItem {
-  const AttachmentMediaViewerItem({
-    required this.url,
-    required this.filename,
-    this.width,
-    this.height,
-    this.isMatureMedia = false,
-    this.attachmentId,
-    this.embedIndex,
-    this.linkUrl,
-    this.proxyUrl,
-    this.contentType,
-    this.downloadUrl,
-    this.contentHash,
-    this.description,
-    this.animated = false,
-    this.localPath,
-  });
-
-  factory AttachmentMediaViewerItem.fromAttachment(Attachment attachment) {
-    return AttachmentMediaViewerItem(
-      url: attachment.url,
-      filename: attachment.filename,
-      width: attachment.width,
-      height: attachment.height,
-      isMatureMedia: attachment.isMatureMedia,
-      attachmentId: attachment.id,
-      proxyUrl: attachment.proxyUrl,
-      contentType: attachment.contentType,
-      downloadUrl: attachmentEffectiveDownloadUrl(
-        url: attachment.url,
-        isExpired: attachment.expired ?? false,
-        proxyUrl: attachment.proxyUrl,
-      ),
-      contentHash: attachment.contentHash,
-      description: attachment.description,
-      animated: attachment.isAnimated,
-    );
-  }
-
-  final String url;
-  final String filename;
-  final int? width;
-  final int? height;
-  final bool isMatureMedia;
-  final String? attachmentId;
-  final int? embedIndex;
-  final String? linkUrl;
-  final String? proxyUrl;
-
-  String get shareableUrl {
-    final String resolved = linkUrl?.trim() ?? '';
-    return resolved.isNotEmpty ? resolved : url;
-  }
-
-  final String? contentType;
-  final String? downloadUrl;
-  final String? contentHash;
-  final String? description;
-  final bool animated;
-  final String? localPath;
-}
-
-bool _mayBeAnimated(AttachmentMediaViewerItem item) {
-  final String? contentType = item.contentType?.toLowerCase();
-  return item.animated ||
-      mediaProxyUrlIsAnimated(item.url) ||
-      isAnimatedImagePreviewUrl(item.filename) ||
-      contentType == 'image/gif' ||
-      contentType == 'image/webp' ||
-      contentType == 'image/avif';
-}
+const double _kDesktopZoomEpsilon = 0.015;
 
 Future<void> showAttachmentMediaViewer(
   BuildContext context, {
@@ -184,16 +123,28 @@ class _AttachmentMediaViewerShellState
     extends ConsumerState<AttachmentMediaViewerShell> {
   static const double _desktopZoomScale = 2.5;
   static const double _pageDecodeScreenFactor = 2;
+  static const double _kCompactNavHeight = 48;
+  static const double _kCompactNavBottomPadding = 8;
+  static const double _kNavButtonInset = 6;
+  static const double _kDesktopBackdropOpacity = 0.78;
+  static const double _kDesktopBackdropBlur = 5;
+  static const double _kCompactBackdropOpacity = 0.9;
+  static const double _kCompactBackdropBlur = 8;
+  static const Duration _kZoomDuration = Duration(milliseconds: 220);
+  static const Duration _kRotationDuration = Duration(milliseconds: 250);
+  static const Curve _kRotationCurve = Cubic(0.22, 1, 0.36, 1);
   late final PageController _pageController;
   late final List<TransformationController> _touchControllers;
+  final GlobalKey _desktopContentKey = GlobalKey();
   late int _currentIndex;
   double _desktopScale = _kDesktopMinZoom;
-  int _quarterTurns = 0;
+  int _rotationDegrees = 0;
   Offset _desktopPanOffset = Offset.zero;
   Offset? _desktopDragOrigin;
+  bool _animateDesktopTransform = false;
+  double _panZoomScale = 1;
   bool _isPointerDownInsideContent = false;
-  bool _desktopMediaHovered = false;
-  bool _isDesktopDragging = false;
+  bool _hudHovered = false;
   double _touchDismissProgress = 0;
   bool _isTouchZoomed = false;
   ScrollHoldController? _touchPageHold;
@@ -251,11 +202,15 @@ class _AttachmentMediaViewerShellState
     onViewPost();
   }
 
-  void _executeSelectIndex(int index) {
+  void _executeSelectIndex(int index, {bool animate = true}) {
     if (index == _currentIndex) {
       return;
     }
     _resetZoomState();
+    if (!animate) {
+      _pageController.jumpToPage(index);
+      return;
+    }
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 180),
@@ -277,14 +232,37 @@ class _AttachmentMediaViewerShellState
     _executeSelectIndex(_currentIndex - 1);
   }
 
+  void _executeStepWrapping(int delta) {
+    final int count = widget.items.length;
+    if (count < 2) {
+      return;
+    }
+    _executeSelectIndex(
+      (_currentIndex + delta + count) % count,
+      animate: false,
+    );
+  }
+
   bool get _isDesktopZoomed =>
       _desktopScale > _kDesktopMinZoom + _kDesktopZoomEpsilon;
+
+  bool get _isDesktopTransformDefault =>
+      !_isDesktopZoomed &&
+      _desktopPanOffset.dx.abs() <= _kDesktopZoomEpsilon &&
+      _desktopPanOffset.dy.abs() <= _kDesktopZoomEpsilon;
 
   bool get _canDesktopZoomIn =>
       _desktopScale < _kDesktopMaxZoom - _kDesktopZoomEpsilon;
 
+  bool get _canDesktopZoomOut =>
+      _desktopScale > _kDesktopMinZoom + _kDesktopZoomEpsilon;
+
+  bool get _hasCustomRotation => _rotationDegrees % 360 != 0;
+
+  bool get _isRotationSideways => _rotationDegrees % 180 != 0;
+
   bool get _canDesktopReset =>
-      _isDesktopZoomed || _desktopPanOffset != Offset.zero;
+      !_isDesktopTransformDefault || _hasCustomRotation;
 
   Offset _clampDesktopPan(Offset offset, double scale) {
     final Size viewportSize = MediaQuery.sizeOf(context);
@@ -302,12 +280,13 @@ class _AttachmentMediaViewerShellState
     );
   }
 
-  void _desktopZoomTo(double target, {Offset? focal}) {
+  void _desktopZoomTo(double target, {Offset? focal, bool animate = true}) {
     final double next = target.clamp(_kDesktopMinZoom, _kDesktopMaxZoom);
-    if ((next - _desktopScale).abs() < _kDesktopZoomEpsilon) {
+    if ((next - _desktopScale).abs() < 0.0001) {
       return;
     }
     setState(() {
+      _animateDesktopTransform = animate;
       if (next <= _kDesktopMinZoom + _kDesktopZoomEpsilon) {
         _desktopScale = _kDesktopMinZoom;
         _desktopPanOffset = Offset.zero;
@@ -315,9 +294,24 @@ class _AttachmentMediaViewerShellState
       }
       final Offset anchor = focal ?? Offset.zero;
       final Offset pan =
-          anchor - (anchor - _desktopPanOffset) * (next / _desktopScale);
+          anchor -
+          (anchor - _desktopPanOffset) *
+              (next / math.max(_desktopScale, _kDesktopMinZoom));
       _desktopScale = next;
       _desktopPanOffset = _clampDesktopPan(pan, next);
+    });
+  }
+
+  void _panDesktopBy(Offset delta) {
+    if (!_isDesktopZoomed) {
+      return;
+    }
+    setState(() {
+      _animateDesktopTransform = false;
+      _desktopPanOffset = _clampDesktopPan(
+        _desktopPanOffset + delta,
+        _desktopScale,
+      );
     });
   }
 
@@ -329,28 +323,115 @@ class _AttachmentMediaViewerShellState
 
   void _executeDesktopResetPosition() {
     setState(() {
+      _animateDesktopTransform = true;
       _desktopScale = _kDesktopMinZoom;
       _desktopPanOffset = Offset.zero;
-      _isDesktopDragging = false;
+      final int normalized = _rotationDegrees % 360;
+      if (normalized != 0) {
+        _rotationDegrees += normalized <= 180 ? -normalized : 360 - normalized;
+      }
     });
   }
 
   void _executeRotate(int delta) {
     setState(() {
-      _quarterTurns = (_quarterTurns + delta) % 4;
+      _rotationDegrees += delta * 90;
     });
   }
 
-  void _handleDesktopWheel(PointerSignalEvent event, Size pageSize) {
-    if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) {
+  void _setHudHovered(bool hovered) {
+    if (_hudHovered == hovered) {
       return;
     }
+    setState(() {
+      _hudHovered = hovered;
+    });
+  }
+
+  void _handleDesktopPointerSignal(PointerSignalEvent event, Size pageSize) {
     final Offset focal = event.localPosition - pageSize.center(Offset.zero);
+    if (event is PointerScaleEvent) {
+      GestureBinding.instance.pointerSignalResolver.register(
+        event,
+        (_) => _desktopZoomTo(
+          _desktopScale * event.scale,
+          focal: focal,
+          animate: false,
+        ),
+      );
+      return;
+    }
+    if (event is! PointerScrollEvent) {
+      return;
+    }
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed || keyboard.isMetaPressed) {
+      if (event.scrollDelta.dy == 0) {
+        return;
+      }
+      GestureBinding.instance.pointerSignalResolver.register(
+        event,
+        (_) => _desktopZoomTo(
+          event.scrollDelta.dy < 0
+              ? _desktopScale * _kDesktopZoomStep
+              : _desktopScale / _kDesktopZoomStep,
+          focal: focal,
+        ),
+      );
+      return;
+    }
+    if (!_isDesktopZoomed) {
+      return;
+    }
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _panDesktopBy(-event.scrollDelta),
+    );
+  }
+
+  void _handleDesktopPanZoomUpdate(
+    PointerPanZoomUpdateEvent event,
+    Size pageSize,
+  ) {
+    final double ratio = event.scale / _panZoomScale;
+    _panZoomScale = event.scale;
+    if ((ratio - 1).abs() > 0.0001) {
+      _desktopZoomTo(
+        _desktopScale * ratio,
+        focal: event.localPosition - pageSize.center(Offset.zero),
+        animate: false,
+      );
+      return;
+    }
+    _panDesktopBy(event.panDelta);
+  }
+
+  bool _isOnDesktopContent(Offset globalPosition) {
+    final RenderObject? renderObject = _desktopContentKey.currentContext
+        ?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) {
+      return false;
+    }
+    final Offset local = renderObject.globalToLocal(globalPosition);
+    return (Offset.zero & renderObject.size).contains(local);
+  }
+
+  void _handleDesktopTap(TapUpDetails details, Size pageSize) {
+    if (!_isOnDesktopContent(details.globalPosition)) {
+      _executeClose();
+      return;
+    }
+    if (_isDesktopZoomed) {
+      setState(() {
+        _animateDesktopTransform = true;
+        _desktopScale = _kDesktopMinZoom;
+        _desktopPanOffset = Offset.zero;
+      });
+      return;
+    }
     _desktopZoomTo(
-      event.scrollDelta.dy < 0
-          ? _desktopScale * _kDesktopZoomStep
-          : _desktopScale / _kDesktopZoomStep,
-      focal: focal,
+      _desktopZoomScale,
+      focal: details.localPosition - pageSize.center(Offset.zero),
     );
   }
 
@@ -394,18 +475,18 @@ class _AttachmentMediaViewerShellState
       (TransformationController controller) =>
           (controller.value.getMaxScaleOnAxis() - 1).abs() >= 0.01,
     );
-    if (!_isDesktopZoomed &&
-        _desktopPanOffset == Offset.zero &&
-        _quarterTurns == 0 &&
+    if (_isDesktopTransformDefault &&
+        _rotationDegrees == 0 &&
         !hasTouchZoom &&
         !_isTouchZoomed) {
       return;
     }
     setState(() {
+      _animateDesktopTransform = false;
       _desktopScale = _kDesktopMinZoom;
-      _quarterTurns = 0;
+      _rotationDegrees = 0;
       _desktopPanOffset = Offset.zero;
-      _isDesktopDragging = false;
+      _desktopDragOrigin = null;
       _isTouchZoomed = false;
       _touchDismissProgress = 0;
       for (final TransformationController controller in _touchControllers) {
@@ -468,21 +549,7 @@ class _AttachmentMediaViewerShellState
           _touchDismissProgress < 0.01 &&
           !_isTouchZoomed;
     }
-    if (_isDesktopZoomed) {
-      return false;
-    }
-    return _desktopPanOffset.distance < 0.5;
-  }
-
-  void _executeDesktopToggleZoom() {
-    setState(() {
-      if (_isDesktopZoomed) {
-        _desktopScale = _kDesktopMinZoom;
-        _desktopPanOffset = Offset.zero;
-      } else {
-        _desktopScale = _desktopZoomScale;
-      }
-    });
+    return true;
   }
 
   bool _hasOptionsMenu(AttachmentMediaViewerItem item) =>
@@ -506,7 +573,10 @@ class _AttachmentMediaViewerShellState
     );
   }
 
-  Widget _buildMediaPageView({required bool useTouchGestures}) {
+  Widget _buildMediaPageView({
+    required bool useTouchGestures,
+    required Size fitSize,
+  }) {
     final ScrollBehavior scrollBehavior = ScrollConfiguration.of(context);
     final DeviceGestureSettings? gestureSettings =
         MediaQuery.maybeGestureSettingsOf(context);
@@ -540,275 +610,316 @@ class _AttachmentMediaViewerShellState
                   },
                 ),
         },
-        child: _buildPageView(useTouchGestures: useTouchGestures),
+        child: PageView.builder(
+          clipBehavior: Clip.none,
+          controller: _pageController,
+          physics: useTouchGestures
+              ? const _ExternallyDraggedPagePhysics()
+              : (_isDesktopZoomed
+                    ? const NeverScrollableScrollPhysics()
+                    : const ClampingScrollPhysics()),
+          onPageChanged: (int index) {
+            setState(() {
+              _currentIndex = index;
+              _desktopDragOrigin = null;
+            });
+            _resetZoomState();
+          },
+          itemCount: widget.items.length,
+          itemBuilder: (BuildContext context, int index) {
+            return _buildMediaPage(
+              context: context,
+              item: widget.items[index],
+              useTouchGestures: useTouchGestures,
+              index: index,
+              fitSize: fitSize,
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildPageView({required bool useTouchGestures}) {
-    return PageView.builder(
-      clipBehavior: Clip.none,
-      controller: _pageController,
-      physics: useTouchGestures
-          ? const _ExternallyDraggedPagePhysics()
-          : (_isDesktopZoomed
-                ? const NeverScrollableScrollPhysics()
-                : const ClampingScrollPhysics()),
-      onPageChanged: (int index) {
-        setState(() {
-          _currentIndex = index;
-          _desktopMediaHovered = false;
-          _isDesktopDragging = false;
-        });
-        _resetZoomState();
-      },
-      itemCount: widget.items.length,
-      itemBuilder: (BuildContext context, int index) {
-        return _buildMediaPage(
-          context: context,
-          item: widget.items[index],
-          useTouchGestures: useTouchGestures,
-          index: index,
-        );
-      },
-    );
+  bool _resolveDownloadsHidden({required bool matureMediaHidden}) {
+    final MessageMediaActionScope? actionScope = widget.actionScope;
+    return widget.downloadsHidden ||
+        matureMediaHidden ||
+        (actionScope != null &&
+            ref.watch(
+              mediaDownloadHiddenProvider(actionScope.message.channelId),
+            ));
   }
 
-  Widget _buildTopBar({
+  bool _canDeleteAttachment(Attachment? attachment) =>
+      attachment != null && (widget.actionScope?.canDeleteAttachments ?? false);
+
+  List<Widget> _buildDesktopHud({
     required FluxerLocalizations l10n,
+    required MediaViewerHudLayout layout,
+    required Size viewportSize,
+    required AttachmentMediaViewerItem currentItem,
+    required bool matureMediaHidden,
+    MessageMediaFavoriteTarget? favoriteTarget,
+    Attachment? attachment,
+  }) {
+    final bool hidden = !_isDesktopTransformDefault && !_hudHovered;
+    final bool hasMultiple = widget.items.length > 1;
+    final bool downloadsHidden = _resolveDownloadsHidden(
+      matureMediaHidden: matureMediaHidden,
+    );
+    final bool hasDownloadUrl = (currentItem.downloadUrl ?? currentItem.url)
+        .trim()
+        .isNotEmpty;
+    final MessageMediaActionScope? actionScope = widget.actionScope;
+    final EdgeInsets safeArea = layout.safeArea;
+    final String? sizeLabel = formatAttachmentByteSize(currentItem.size);
+    final String? dimensions = _buildDimensionsLabel(currentItem);
+    return <Widget>[
+      if (hasMultiple) ...[
+        Positioned.fill(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: math.max(_kNavButtonInset, safeArea.left),
+              ),
+              child: MediaViewerHudRegion(
+                hidden: hidden,
+                onHoverChanged: _setHudHovered,
+                child: MediaViewerNavButton(
+                  icon: PhosphorIconsBold.caretLeft,
+                  tooltip: l10n.mediaViewerPreviousAttachment,
+                  tooltipPosition: FluxerTooltipPosition.right,
+                  onPressed: () => _executeStepWrapping(-1),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: EdgeInsets.only(
+                right: math.max(_kNavButtonInset, safeArea.right),
+              ),
+              child: MediaViewerHudRegion(
+                hidden: hidden,
+                onHoverChanged: _setHudHovered,
+                child: MediaViewerNavButton(
+                  icon: PhosphorIconsBold.caretRight,
+                  tooltip: l10n.mediaViewerNextAttachment,
+                  tooltipPosition: FluxerTooltipPosition.left,
+                  onPressed: () => _executeStepWrapping(1),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: layout.safeTop,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: MediaViewerHudRegion(
+              hidden: hidden,
+              onHoverChanged: _setHudHovered,
+              child: MediaViewerThumbnailCarousel(
+                items: widget.items,
+                currentIndex: _currentIndex,
+                channelId: widget.channelId,
+                availableWidth:
+                    viewportSize.width - layout.safeLeft - layout.safeRight,
+                onSelectIndex: (int index) =>
+                    _executeSelectIndex(index, animate: false),
+              ),
+            ),
+          ),
+        ),
+      ],
+      Positioned(
+        right: layout.safeRight,
+        bottom: layout.safeBottom,
+        child: MediaViewerHudRegion(
+          hidden: hidden,
+          child: MediaViewerInfoBar(
+            viewportWidth: viewportSize.width,
+            parts: <String>[
+              currentItem.filename,
+              ?dimensions,
+              ?sizeLabel,
+              NumberFormat.percentPattern(
+                l10n.localeName,
+              ).format((_desktopScale * 100).round() / 100),
+            ],
+          ),
+        ),
+      ),
+      Positioned(
+        left: layout.safeLeft,
+        bottom: layout.safeBottom,
+        child: MediaViewerHudRegion(
+          hidden: hidden,
+          onHoverChanged: _setHudHovered,
+          child: MediaViewerActionBar(
+            onClose: _executeClose,
+            onOpenInBrowser: downloadsHidden ? null : _executeOpenInBrowser,
+            onCopyLink: downloadsHidden ? null : _executeCopyLink,
+            favoriteMessage: actionScope?.message,
+            favoriteTarget: favoriteTarget,
+            onDownload: !downloadsHidden && hasDownloadUrl
+                ? _executeDownload
+                : null,
+            onDeleteAttachment: _canDeleteAttachment(attachment)
+                ? () => _executeDeleteAttachment(attachment!)
+                : null,
+            onRotateCounterclockwise: () => _executeRotate(-1),
+            onRotateClockwise: () => _executeRotate(1),
+            onReset: _canDesktopReset ? _executeDesktopResetPosition : null,
+            onZoomIn: _canDesktopZoomIn ? _executeDesktopZoomIn : null,
+            onZoomOut: _canDesktopZoomOut ? _executeDesktopZoomOut : null,
+            onViewPost: widget.onViewPost == null ? null : _executeViewPost,
+            onForward: widget.onForward == null ? null : _executeForward,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildCompactHud({
+    required FluxerLocalizations l10n,
+    required MediaViewerHudLayout layout,
     required bool isMobile,
     required bool useTouchGestures,
     required AttachmentMediaViewerItem currentItem,
     required String indexLabel,
     required double dismissChromeOpacity,
     required bool showOptionsButton,
-    required bool matureMediaHidden,
     MessageMediaFavoriteTarget? favoriteTarget,
     Attachment? attachment,
   }) {
     final MessageMediaActionScope? actionScope = widget.actionScope;
-    final bool canDelete =
-        !isMobile &&
-        attachment != null &&
-        (actionScope?.canDeleteAttachments ?? false);
-    final bool hasDownloadUrl = (currentItem.downloadUrl ?? currentItem.url)
-        .trim()
-        .isNotEmpty;
-    final bool downloadsHidden =
-        widget.downloadsHidden ||
-        matureMediaHidden ||
-        (actionScope != null &&
-            ref.watch(
-              mediaDownloadHiddenProvider(actionScope.message.channelId),
-            ));
+    final bool canDelete = !isMobile && _canDeleteAttachment(attachment);
+    final Widget topBar = MediaViewerTouchTopBar(
+      onClose: _executeClose,
+      onOptions: showOptionsButton ? _openOptions : null,
+      trailing: <Widget>[
+        if (widget.onViewPost != null)
+          MediaViewerTouchTopBar.item(
+            MediaViewerControlButton(
+              icon: PhosphorIconsBold.chatCircle,
+              tooltip: l10n.forumOpenPost,
+              onPressed: _executeViewPost,
+              tooltipPosition: FluxerTooltipPosition.below,
+              surface: true,
+            ),
+          ),
+        if (!isMobile && widget.onForward != null)
+          MediaViewerTouchTopBar.item(
+            MediaViewerControlButton(
+              icon: PhosphorIconsBold.arrowBendUpRight,
+              tooltip: l10n.mediaViewerForward,
+              onPressed: _executeForward,
+              tooltipPosition: FluxerTooltipPosition.below,
+              surface: true,
+            ),
+          ),
+        if (canDelete)
+          MediaViewerTouchTopBar.item(
+            MediaViewerControlButton(
+              icon: PhosphorIconsBold.trash,
+              tooltip: l10n.chatMessageDeleteAttachment,
+              onPressed: () => _executeDeleteAttachment(attachment!),
+              tooltipPosition: FluxerTooltipPosition.below,
+              surface: true,
+            ),
+          ),
+        if (favoriteTarget != null && actionScope != null)
+          SavedMediaFavoriteToolbarButton(
+            message: actionScope.message,
+            target: favoriteTarget,
+            builder:
+                (
+                  BuildContext context, {
+                  required IconData icon,
+                  required String tooltip,
+                  required bool favorited,
+                  required VoidCallback onPressed,
+                }) => MediaViewerTouchTopBar.item(
+                  MediaViewerControlButton(
+                    icon: icon,
+                    tooltip: tooltip,
+                    active: favorited,
+                    onPressed: onPressed,
+                    tooltipPosition: FluxerTooltipPosition.below,
+                    surface: true,
+                  ),
+                ),
+          ),
+      ],
+    );
     return Opacity(
       opacity: useTouchGestures ? dismissChromeOpacity : 1,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            if (!isMobile && !_isDesktopZoomed) ...[
-              Flexible(
-                child: _MediaViewerInfoPill(
-                  filename: currentItem.filename,
-                  dimensions: _buildDimensionsLabel(currentItem),
-                  indexLabel: indexLabel,
-                  description: currentItem.description,
-                ),
+      child: SafeArea(
+        child: TabletopHingeColumn(
+          upper: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                layout.inlineOffset,
+                layout.topOffset,
+                layout.inlineOffset,
+                0,
               ),
-              const SizedBox(width: 8),
-            ],
-            if (isMobile)
-              Tooltip(
-                message: l10n.mediaViewerClose,
-                child: FluxerButton.mediaOverlay(
-                  onPressed: _executeClose,
-                  icon: PhosphorIconsBold.x,
-                  isSquare: true,
-                ),
-              ),
-            const Spacer(),
-            if (widget.onViewPost != null) ...[
-              Tooltip(
-                message: l10n.forumOpenPost,
-                child: FluxerButton.mediaOverlay(
-                  onPressed: _executeViewPost,
-                  icon: PhosphorIconsBold.chatCircle,
-                  isSquare: true,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            if (!isMobile && widget.onForward != null) ...[
-              Tooltip(
-                message: l10n.mediaViewerForward,
-                child: FluxerButton.mediaOverlay(
-                  onPressed: _executeForward,
-                  icon: PhosphorIconsBold.arrowBendUpRight,
-                  isSquare: true,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            if (!isMobile) ...[
-              if (!downloadsHidden) ...[
-                _overlayButton(
-                  tooltip: l10n.mediaViewerOpenInBrowser,
-                  icon: PhosphorIconsBold.arrowSquareOut,
-                  onPressed: _executeOpenInBrowser,
-                ),
-                _overlayButton(
-                  tooltip: l10n.mediaViewerCopyLink,
-                  icon: PhosphorIconsBold.link,
-                  onPressed: _executeCopyLink,
-                ),
-              ],
-              if (favoriteTarget != null && actionScope != null) ...[
-                SavedMediaFavoriteToolbarButton(
-                  message: actionScope.message,
-                  target: favoriteTarget,
-                ),
-                const SizedBox(width: 8),
-              ],
-              if (!downloadsHidden && hasDownloadUrl)
-                _overlayButton(
-                  tooltip: l10n.mediaViewerDownload,
-                  icon: PhosphorIconsBold.downloadSimple,
-                  onPressed: _executeDownload,
-                ),
-              if (canDelete)
-                _overlayButton(
-                  tooltip: l10n.chatMessageDeleteAttachment,
-                  icon: PhosphorIconsBold.trash,
-                  onPressed: () => _executeDeleteAttachment(attachment),
-                ),
-              if (!useTouchGestures) ...[
-                const SizedBox(width: 8),
-                _overlayButton(
-                  tooltip: l10n.mediaViewerRotateCounterclockwise,
-                  icon: PhosphorIconsBold.arrowCounterClockwise,
-                  onPressed: () => _executeRotate(-1),
-                ),
-                _overlayButton(
-                  tooltip: l10n.mediaViewerRotateClockwise,
-                  icon: PhosphorIconsBold.arrowClockwise,
-                  onPressed: () => _executeRotate(1),
-                ),
-                _overlayButton(
-                  tooltip: l10n.mediaViewerResetPosition,
-                  icon: PhosphorIconsBold.arrowsInSimple,
-                  onPressed: _canDesktopReset
-                      ? _executeDesktopResetPosition
-                      : null,
-                ),
-                _overlayButton(
-                  tooltip: l10n.mediaViewerZoomIn,
-                  icon: PhosphorIconsBold.magnifyingGlassPlus,
-                  onPressed: _canDesktopZoomIn ? _executeDesktopZoomIn : null,
-                ),
-                _overlayButton(
-                  tooltip: l10n.mediaViewerZoomOut,
-                  icon: PhosphorIconsBold.magnifyingGlassMinus,
-                  onPressed: _isDesktopZoomed ? _executeDesktopZoomOut : null,
-                ),
-                const SizedBox(width: 8),
-              ],
-              Tooltip(
-                message: l10n.mediaViewerClose,
-                child: FluxerButton.mediaOverlay(
-                  onPressed: _executeClose,
-                  icon: PhosphorIconsBold.x,
-                  isSquare: true,
-                ),
-              ),
-            ],
-            if (isMobile &&
-                favoriteTarget != null &&
-                widget.actionScope != null) ...[
-              SavedMediaFavoriteToolbarButton(
-                message: widget.actionScope!.message,
-                target: favoriteTarget,
-              ),
-              const SizedBox(width: 8),
-            ],
-            if (showOptionsButton)
-              Tooltip(
-                message: l10n.mediaViewerOptions,
-                child: FluxerButton.mediaOverlay(
-                  onPressed: _openOptions,
-                  icon: PhosphorIconsBold.dotsThree,
-                  isSquare: true,
-                ),
-              ),
-          ],
+              child: topBar,
+            ),
+          ),
+          lower: _buildCompactBottom(
+            l10n: l10n,
+            indexLabel: indexLabel,
+            currentItem: currentItem,
+          ),
         ),
       ),
     );
   }
 
-  Widget _overlayButton({
-    required String tooltip,
-    required IconData icon,
-    required VoidCallback? onPressed,
-  }) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: Tooltip(
-        message: tooltip,
-        child: FluxerButton.mediaOverlay(
-          onPressed: onPressed,
-          icon: icon,
-          isSquare: true,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomChrome({
+  Widget _buildCompactBottom({
     required FluxerLocalizations l10n,
-    required bool isMobile,
-    required bool useTouchGestures,
     required String indexLabel,
-    required double dismissChromeOpacity,
-    required bool canGoPrevious,
-    required bool canGoNext,
     required AttachmentMediaViewerItem currentItem,
   }) {
     final String? altText = currentItem.description?.trim();
+    final bool hasMultiple = widget.items.length > 1;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (altText != null &&
-            altText.isNotEmpty &&
-            (isMobile || _isDesktopZoomed))
-          Opacity(
-            opacity: useTouchGestures ? dismissChromeOpacity : 1,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: IgnorePointer(
-                child: Align(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: context.colors.backgroundTextarea.withValues(
-                          alpha: 0.92,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
+        if (altText != null && altText.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: IgnorePointer(
+              child: Align(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.colors.backgroundTextarea.withValues(
+                        alpha: 0.92,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        child: Text(
-                          altText,
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: context.textStyles.smallText.copyWith(
-                            color: context.colors.textSecondary,
-                          ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        altText,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: context.textStyles.smallText.copyWith(
+                          color: context.colors.textSecondary,
                         ),
                       ),
                     ),
@@ -817,26 +928,22 @@ class _AttachmentMediaViewerShellState
               ),
             ),
           ),
-        if (widget.items.length > 1 && (!_isDesktopZoomed || useTouchGestures))
-          Opacity(
-            opacity: useTouchGestures ? dismissChromeOpacity : 1,
-            child: _MediaViewerThumbnailStrip(
-              items: widget.items,
-              currentIndex: _currentIndex,
-              channelId: widget.channelId,
-              onSelectIndex: _executeSelectIndex,
-            ),
+        if (hasMultiple) ...[
+          MediaViewerThumbnailStrip(
+            items: widget.items,
+            currentIndex: _currentIndex,
+            channelId: widget.channelId,
+            onSelectIndex: _executeSelectIndex,
           ),
-        if (widget.items.length > 1)
-          Opacity(
-            opacity: useTouchGestures ? dismissChromeOpacity : 1,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+          Padding(
+            padding: const EdgeInsets.only(bottom: _kCompactNavBottomPadding),
+            child: SizedBox(
+              height: _kCompactNavHeight,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    onPressed: canGoPrevious ? _executePrevious : null,
+                    onPressed: _currentIndex > 0 ? _executePrevious : null,
                     tooltip: l10n.mediaViewerPreviousAttachment,
                     icon: const Icon(PhosphorIconsBold.caretLeft),
                   ),
@@ -847,7 +954,9 @@ class _AttachmentMediaViewerShellState
                     ),
                   ),
                   IconButton(
-                    onPressed: canGoNext ? _executeNext : null,
+                    onPressed: _currentIndex < widget.items.length - 1
+                        ? _executeNext
+                        : null,
                     tooltip: l10n.mediaViewerNextAttachment,
                     icon: const Icon(PhosphorIconsBold.caretRight),
                   ),
@@ -855,8 +964,35 @@ class _AttachmentMediaViewerShellState
               ),
             ),
           ),
+        ],
       ],
     );
+  }
+
+  KeyEventResult _handleKeyEvent(KeyEvent event, {required bool desktopHud}) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      _executeClose();
+      return KeyEventResult.handled;
+    }
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool left = event.logicalKey == LogicalKeyboardKey.arrowLeft;
+    final bool right = event.logicalKey == LogicalKeyboardKey.arrowRight;
+    if (!left && !right) {
+      return KeyEventResult.ignored;
+    }
+    if (desktopHud) {
+      _executeStepWrapping(left ? -1 : 1);
+      return KeyEventResult.handled;
+    }
+    if (left != isRtl) {
+      _executePrevious();
+    } else {
+      _executeNext();
+    }
+    return KeyEventResult.handled;
   }
 
   @override
@@ -864,13 +1000,31 @@ class _AttachmentMediaViewerShellState
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool isMobile = isMobileLayout(context);
     final bool useTouchGestures = isTouchPrimaryInput(ref);
+    final bool desktopHud = !useTouchGestures && !isMobile;
+    final Size viewportSize = MediaQuery.sizeOf(context);
+    final EdgeInsets safeArea = MediaQuery.paddingOf(context);
+    final bool hasMultiple = widget.items.length > 1;
+    final MediaViewerHudLayout hudLayout = desktopHud
+        ? MediaViewerHudLayout.desktop(
+            size: viewportSize,
+            safeArea: safeArea,
+            hasCarousel: hasMultiple,
+            hasSideNav: hasMultiple,
+          )
+        : MediaViewerHudLayout.compact(
+            size: viewportSize,
+            safeArea: safeArea,
+            bottomReserve: hasMultiple
+                ? MediaViewerThumbnailStrip.kHeight +
+                      _kCompactNavHeight +
+                      _kCompactNavBottomPadding
+                : 0,
+          );
     final AttachmentMediaViewerItem currentItem = widget.items[_currentIndex];
     final String indexLabel = l10n.mediaViewerAttachmentIndex(
       _currentIndex + 1,
       widget.items.length,
     );
-    final bool canGoPrevious = _currentIndex > 0;
-    final bool canGoNext = _currentIndex < widget.items.length - 1;
     final Attachment? resolvedAttachment = widget.actionScope == null
         ? null
         : resolveMessageAttachment(
@@ -897,8 +1051,12 @@ class _AttachmentMediaViewerShellState
             attachment: resolvedAttachment,
             forMediaViewerToolbar: true,
           );
-    final bool showOptionsButton = _hasOptionsMenu(currentItem);
-    final double backdropBaseOpacity = isMobile ? 0.85 : 0.6;
+    final double backdropBaseOpacity = isMobile
+        ? _kCompactBackdropOpacity
+        : _kDesktopBackdropOpacity;
+    final double backdropBlur = isMobile
+        ? _kCompactBackdropBlur
+        : _kDesktopBackdropBlur;
     final double backdropOpacity = useTouchGestures
         ? mediaViewerDismissBackdropOpacity(
             baseOpacity: backdropBaseOpacity,
@@ -910,25 +1068,8 @@ class _AttachmentMediaViewerShellState
     );
     return Focus(
       autofocus: true,
-      onKeyEvent: (_, KeyEvent event) {
-        if (event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.escape) {
-          _executeClose();
-          return KeyEventResult.handled;
-        }
-        final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-        if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-          isRtl ? _executeNext() : _executePrevious();
-          return KeyEventResult.handled;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-          isRtl ? _executePrevious() : _executeNext();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
+      onKeyEvent: (_, KeyEvent event) =>
+          _handleKeyEvent(event, desktopHud: desktopHud),
       child: Material(
         color: Colors.transparent,
         child: Stack(
@@ -949,8 +1090,8 @@ class _AttachmentMediaViewerShellState
                     color: Colors.black.withValues(alpha: backdropOpacity),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(
-                        sigmaX: isMobile ? 8 : 4,
-                        sigmaY: isMobile ? 8 : 4,
+                        sigmaX: backdropBlur,
+                        sigmaY: backdropBlur,
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -958,76 +1099,37 @@ class _AttachmentMediaViewerShellState
                 ),
               ),
             ),
-            if (useTouchGestures)
-              Positioned.fill(
-                child: _buildMediaPageView(useTouchGestures: useTouchGestures),
+            Positioned.fill(
+              child: _buildMediaPageView(
+                useTouchGestures: useTouchGestures,
+                fitSize: hudLayout.fitSize,
               ),
-            SafeArea(
-              child: useTouchGestures
-                  ? TabletopHingeColumn(
-                      upper: Column(
-                        children: <Widget>[
-                          _buildTopBar(
-                            l10n: l10n,
-                            isMobile: isMobile,
-                            useTouchGestures: useTouchGestures,
-                            currentItem: currentItem,
-                            indexLabel: indexLabel,
-                            dismissChromeOpacity: dismissChromeOpacity,
-                            showOptionsButton: showOptionsButton,
-                            matureMediaHidden: matureMediaHidden,
-                            favoriteTarget: favoriteTarget,
-                            attachment: resolvedAttachment,
-                          ),
-                          const Spacer(),
-                        ],
-                      ),
-                      lower: _buildBottomChrome(
-                        l10n: l10n,
-                        isMobile: isMobile,
-                        useTouchGestures: useTouchGestures,
-                        indexLabel: indexLabel,
-                        dismissChromeOpacity: dismissChromeOpacity,
-                        canGoPrevious: canGoPrevious,
-                        canGoNext: canGoNext,
-                        currentItem: currentItem,
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        _buildTopBar(
-                          l10n: l10n,
-                          isMobile: isMobile,
-                          useTouchGestures: useTouchGestures,
-                          currentItem: currentItem,
-                          indexLabel: indexLabel,
-                          dismissChromeOpacity: dismissChromeOpacity,
-                          showOptionsButton: showOptionsButton,
-                          matureMediaHidden: matureMediaHidden,
-                          favoriteTarget: favoriteTarget,
-                          attachment: resolvedAttachment,
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                            child: _buildMediaPageView(
-                              useTouchGestures: useTouchGestures,
-                            ),
-                          ),
-                        ),
-                        _buildBottomChrome(
-                          l10n: l10n,
-                          isMobile: isMobile,
-                          useTouchGestures: useTouchGestures,
-                          indexLabel: indexLabel,
-                          dismissChromeOpacity: dismissChromeOpacity,
-                          canGoPrevious: canGoPrevious,
-                          canGoNext: canGoNext,
-                          currentItem: currentItem,
-                        ),
-                      ],
-                    ),
             ),
+            if (desktopHud)
+              ..._buildDesktopHud(
+                l10n: l10n,
+                layout: hudLayout,
+                viewportSize: viewportSize,
+                currentItem: currentItem,
+                matureMediaHidden: matureMediaHidden,
+                favoriteTarget: favoriteTarget,
+                attachment: resolvedAttachment,
+              )
+            else
+              Positioned.fill(
+                child: _buildCompactHud(
+                  l10n: l10n,
+                  layout: hudLayout,
+                  isMobile: isMobile,
+                  useTouchGestures: useTouchGestures,
+                  currentItem: currentItem,
+                  indexLabel: indexLabel,
+                  dismissChromeOpacity: dismissChromeOpacity,
+                  showOptionsButton: _hasOptionsMenu(currentItem),
+                  favoriteTarget: favoriteTarget,
+                  attachment: resolvedAttachment,
+                ),
+              ),
           ],
         ),
       ),
@@ -1040,7 +1142,7 @@ class _AttachmentMediaViewerShellState
     if (width == null || height == null || width <= 0 || height <= 0) {
       return null;
     }
-    return '${width}x$height';
+    return '$width×$height';
   }
 
   Widget _buildMediaPage({
@@ -1048,6 +1150,7 @@ class _AttachmentMediaViewerShellState
     required AttachmentMediaViewerItem item,
     required bool useTouchGestures,
     required int index,
+    required Size fitSize,
   }) {
     final HdrDisplayMode hdrDisplayMode = ref.watch(
       appearancePreferencesProvider.select(
@@ -1062,7 +1165,7 @@ class _AttachmentMediaViewerShellState
       animated: item.animated,
     );
     const Widget errorPlaceholder = MediaLoadErrorPlaceholder();
-    final int? decodeCap = _mayBeAnimated(item)
+    final int? decodeCap = item.mayBeAnimated
         ? null
         : _pageDecodeCap ??=
               (MediaQuery.sizeOf(context).longestSide *
@@ -1089,13 +1192,10 @@ class _AttachmentMediaViewerShellState
               errorPlaceholder: errorPlaceholder,
             ),
           );
-    final bool isCurrent = index == _currentIndex;
     final Widget media = MatureMediaOverlay(
       channelId: widget.channelId,
       isMatureMedia: item.isMatureMedia,
-      child: !useTouchGestures && isCurrent && _quarterTurns != 0
-          ? RotatedBox(quarterTurns: _quarterTurns, child: image)
-          : image,
+      child: image,
     );
     if (useTouchGestures) {
       return TouchMediaViewerPage(
@@ -1105,291 +1205,115 @@ class _AttachmentMediaViewerShellState
         onClose: _executeClose,
         onZoomChanged: _handleTouchZoomChanged,
         onLongPress: _hasOptionsMenu(item) ? _openOptions : null,
-        child: media,
+        child: ConstrainedBox(
+          constraints: BoxConstraints.loose(fitSize),
+          child: media,
+        ),
       );
     }
-    return MouseRegion(
-      cursor: _resolveDesktopMediaCursor(index),
-      onEnter: index == _currentIndex
-          ? (_) {
-              setState(() {
-                _desktopMediaHovered = true;
-              });
-            }
-          : null,
-      onExit: index == _currentIndex
-          ? (_) {
-              setState(() {
-                _desktopMediaHovered = false;
-              });
-            }
-          : null,
-      child: FluxerGestureDetector(
-        onDoubleTap: _executeDesktopToggleZoom,
-        onPanStart: _isDesktopZoomed
-            ? (DragStartDetails details) {
-                setState(() {
-                  _isDesktopDragging = true;
-                  _desktopDragOrigin =
-                      details.localPosition - _desktopPanOffset;
-                });
-              }
-            : null,
-        onPanUpdate: _isDesktopZoomed
-            ? (DragUpdateDetails details) {
-                final Offset? dragOrigin = _desktopDragOrigin;
-                if (dragOrigin == null) {
-                  return;
-                }
-                final Offset nextOffset = details.localPosition - dragOrigin;
-                setState(() {
-                  _desktopPanOffset = _clampDesktopPan(
-                    nextOffset,
-                    _desktopScale,
-                  );
-                });
-              }
-            : null,
-        onPanEnd: _isDesktopZoomed
-            ? (_) {
-                setState(() {
-                  _isDesktopDragging = false;
-                  _desktopDragOrigin = null;
-                });
-              }
-            : null,
-        onPanCancel: _isDesktopZoomed
-            ? () {
-                setState(() {
-                  _isDesktopDragging = false;
-                  _desktopDragOrigin = null;
-                });
-              }
-            : null,
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final Size pageSize = constraints.biggest;
-            return Listener(
-              onPointerSignal: isCurrent
-                  ? (PointerSignalEvent event) =>
-                        GestureBinding.instance.pointerSignalResolver.register(
-                          event,
-                          (PointerSignalEvent resolved) =>
-                              _handleDesktopWheel(resolved, pageSize),
-                        )
-                  : null,
-              child: Center(
-                child: Transform.translate(
-                  offset: isCurrent ? _desktopPanOffset : Offset.zero,
-                  child: Transform.scale(
-                    scale: isCurrent ? _desktopScale : _kDesktopMinZoom,
-                    child: media,
-                  ),
-                ),
-              ),
-            );
-          },
+    return _buildDesktopMediaPage(
+      item: item,
+      index: index,
+      fitSize: fitSize,
+      media: media,
+    );
+  }
+
+  Widget _buildDesktopMediaPage({
+    required AttachmentMediaViewerItem item,
+    required int index,
+    required Size fitSize,
+    required Widget media,
+  }) {
+    final bool isCurrent = index == _currentIndex;
+    final bool sideways = isCurrent && _isRotationSideways;
+    final double scale = isCurrent ? _desktopScale : _kDesktopMinZoom;
+    final Offset pan = isCurrent ? _desktopPanOffset : Offset.zero;
+    final Widget content = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: sideways ? fitSize.height : fitSize.width,
+        maxHeight: sideways ? fitSize.width : fitSize.height,
+      ),
+      child: MouseRegion(
+        cursor: isCurrent
+            ? (_isDesktopZoomed
+                  ? SystemMouseCursors.zoomOut
+                  : SystemMouseCursors.zoomIn)
+            : MouseCursor.defer,
+        child: KeyedSubtree(
+          key: isCurrent ? _desktopContentKey : null,
+          child: media,
         ),
       ),
     );
-  }
-
-  MouseCursor _resolveDesktopMediaCursor(int index) {
-    if (index != _currentIndex) {
-      return MouseCursor.defer;
-    }
-    if (_isDesktopZoomed && _isDesktopDragging) {
-      return SystemMouseCursors.grabbing;
-    }
-    if (_desktopMediaHovered) {
-      return _isDesktopZoomed
-          ? SystemMouseCursors.zoomOut
-          : SystemMouseCursors.zoomIn;
-    }
-    return MouseCursor.defer;
-  }
-}
-
-class _MediaViewerInfoPill extends StatelessWidget {
-  const _MediaViewerInfoPill({
-    required this.filename,
-    required this.dimensions,
-    required this.indexLabel,
-    this.description,
-  });
-
-  final String filename;
-  final String? dimensions;
-  final String indexLabel;
-  final String? description;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<String> metaChunks = <String>[indexLabel];
-    if (dimensions != null && dimensions!.isNotEmpty) {
-      metaChunks.add(dimensions!);
-    }
-    final String? altText = description?.trim();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.colors.backgroundTextarea,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: context.colors.backgroundModifierAccent),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              filename,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.textStyles.bodyMedium.copyWith(
-                color: context.colors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              metaChunks.join(' • '),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.textStyles.smallText.copyWith(
-                color: context.colors.textPrimaryMuted,
-              ),
-            ),
-            if (altText != null && altText.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                altText,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: context.textStyles.smallText.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MediaViewerThumbnailStrip extends ConsumerWidget {
-  const _MediaViewerThumbnailStrip({
-    required this.items,
-    required this.currentIndex,
-    required this.onSelectIndex,
-    this.channelId,
-  });
-
-  final List<AttachmentMediaViewerItem> items;
-  final int currentIndex;
-  final String? channelId;
-  final ValueChanged<int> onSelectIndex;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final HdrDisplayMode hdrDisplayMode = ref.watch(
-      appearancePreferencesProvider.select(
-        (AppearancePreferencesState state) => state.hdrDisplayMode,
-      ),
-    );
-    final int thumbnailDecodeSide =
-        (56 * MediaQuery.devicePixelRatioOf(context)).ceil();
-    return SizedBox(
-      height: 70,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        itemBuilder: (BuildContext context, int index) {
-          final bool isSelected = index == currentIndex;
-          final AttachmentMediaViewerItem item = items[index];
-          final bool hideMatureThumbnail =
-              item.isMatureMedia && channelId != null;
-          final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-          return Semantics(
-            button: true,
-            selected: isSelected,
-            label: l10n.mediaViewerAttachmentThumbnail(index + 1),
-            child: ExcludeSemantics(
-              child: FluxerGestureDetector(
-                onTap: () => onSelectIndex(index),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
-                  width: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isSelected
-                          ? context.colors.brandPrimary
-                          : context.colors.backgroundModifierAccent,
-                      width: isSelected ? 2 : 1,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(7),
-                    child: hideMatureThumbnail
-                        ? ColoredBox(
-                            color: context.colors.spoilerBackground,
-                            child: const SizedBox.expand(),
-                          )
-                        : _thumbnailImage(
-                            item,
-                            hdrDisplayMode,
-                            thumbnailDecodeSide,
-                          ),
-                  ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Size pageSize = constraints.biggest;
+        return Listener(
+          onPointerSignal: isCurrent
+              ? (PointerSignalEvent event) =>
+                    _handleDesktopPointerSignal(event, pageSize)
+              : null,
+          onPointerPanZoomStart: isCurrent ? (_) => _panZoomScale = 1 : null,
+          onPointerPanZoomUpdate: isCurrent
+              ? (PointerPanZoomUpdateEvent event) =>
+                    _handleDesktopPanZoomUpdate(event, pageSize)
+              : null,
+          child: FluxerGestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: isCurrent
+                ? (TapUpDetails details) => _handleDesktopTap(details, pageSize)
+                : null,
+            onSecondaryTapUp: isCurrent && _hasOptionsMenu(item)
+                ? (_) => unawaited(_openOptions())
+                : null,
+            onPanStart: isCurrent && _isDesktopZoomed
+                ? (DragStartDetails details) {
+                    _desktopDragOrigin =
+                        details.localPosition - _desktopPanOffset;
+                  }
+                : null,
+            onPanUpdate: isCurrent && _isDesktopZoomed
+                ? (DragUpdateDetails details) {
+                    final Offset? dragOrigin = _desktopDragOrigin;
+                    if (dragOrigin == null) {
+                      return;
+                    }
+                    setState(() {
+                      _animateDesktopTransform = false;
+                      _desktopPanOffset = _clampDesktopPan(
+                        details.localPosition - dragOrigin,
+                        _desktopScale,
+                      );
+                    });
+                  }
+                : null,
+            onPanEnd: isCurrent && _isDesktopZoomed
+                ? (_) => _desktopDragOrigin = null
+                : null,
+            onPanCancel: isCurrent && _isDesktopZoomed
+                ? () => _desktopDragOrigin = null
+                : null,
+            child: Center(
+              child: AnimatedContainer(
+                duration: _animateDesktopTransform
+                    ? _kZoomDuration
+                    : Duration.zero,
+                curve: Curves.easeOutCubic,
+                transformAlignment: Alignment.center,
+                transform: Matrix4.translationValues(pan.dx, pan.dy, 0)
+                  ..scaleByDouble(scale, scale, 1, 1),
+                child: AnimatedRotation(
+                  turns: isCurrent ? _rotationDegrees / 360 : 0,
+                  duration: _kRotationDuration,
+                  curve: _kRotationCurve,
+                  child: content,
                 ),
               ),
             ),
-          );
-        },
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemCount: items.length,
-      ),
-    );
-  }
-
-  Widget _thumbnailImage(
-    AttachmentMediaViewerItem item,
-    HdrDisplayMode hdrDisplayMode,
-    int decodeSide,
-  ) {
-    final String imageUrl = buildHdrAwareDisplayImageUrl(
-      url: item.url,
-      proxyUrl: item.proxyUrl,
-      mode: hdrDisplayMode,
-      contentType: item.contentType,
-    );
-    const Widget errorPlaceholder = MediaLoadErrorPlaceholder(showLabel: false);
-    final String? localPath = item.localPath;
-    if (localPath != null) {
-      return Image.file(
-        File(localPath),
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (_, _, _) => errorPlaceholder,
-      );
-    }
-    if (imageUrl.isEmpty) {
-      return errorPlaceholder;
-    }
-    final int? decodeCap = _mayBeAnimated(item) ? null : decodeSide;
-    final bool isLandscape = (item.width ?? 0) > (item.height ?? 0);
-    return ChatNetworkImage(
-      imageUrl: imageUrl,
-      filename: item.filename,
-      contentType: item.contentType,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      memCacheWidth: isLandscape ? null : decodeCap,
-      memCacheHeight: isLandscape ? decodeCap : null,
-      errorPlaceholder: errorPlaceholder,
+          ),
+        );
+      },
     );
   }
 }

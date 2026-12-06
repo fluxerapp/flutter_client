@@ -75,15 +75,19 @@ class ChannelOverwriteListItem extends StatelessWidget {
         ),
       );
     }
-    return Material(
-      color: isSelected
-          ? context.colors.backgroundModifierSelected
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(4),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      container: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected
+            ? context.colors.backgroundModifierSelected
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(4),
-        child: Padding(padding: contentPadding, child: row),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(padding: contentPadding, child: row),
+        ),
       ),
     );
   }

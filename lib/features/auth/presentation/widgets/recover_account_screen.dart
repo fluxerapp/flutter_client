@@ -109,10 +109,13 @@ class _RecoverAccountScreenState extends ConsumerState<RecoverAccountScreen> {
               color: colors.brandPrimary,
             ),
             SizedBox(height: layout.s4),
-            Text(
-              l10n.recoverAccountTitle,
-              style: textStyles.heading.copyWith(color: colors.textPrimary),
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.recoverAccountTitle,
+                style: textStyles.heading.copyWith(color: colors.textPrimary),
+                textAlign: TextAlign.center,
+              ),
             ),
             SizedBox(height: layout.s2),
             Text(
@@ -139,6 +142,7 @@ class _RecoverAccountScreenState extends ConsumerState<RecoverAccountScreen> {
               focusNode: _keyFocus,
               label: l10n.recoveryKitKeyLabel,
               hint: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
+              semanticHint: l10n.uiA11yRecoveryKeyHint,
               autocorrect: false,
               textCapitalization: TextCapitalization.characters,
               keyboardType: TextInputType.visiblePassword,

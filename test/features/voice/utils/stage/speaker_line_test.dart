@@ -18,23 +18,23 @@ void main() {
     );
   });
 
-  test('live card and prejoin lines', () {
+  test('speaker line and names', () {
+    expect(stageSpeakerLine(l10n, <String>[]), 'Nobody is on stage');
+    expect(stageSpeakerLine(l10n, <String>['Ann']), 'Ann');
+    expect(stageSpeakerLine(l10n, <String>['Ann', 'Bo']), 'Ann and Bo');
     expect(
-      stageLiveCardSpeakerLine(l10n, <String>[]),
-      'Nobody is speaking right now.',
+      stageSpeakerLine(l10n, <String>['Ann', 'Bo', 'Cy']),
+      'Ann and 2 others',
     );
-    expect(stageLiveCardSpeakerLine(l10n, <String>['Ann']), 'Ann');
-    expect(
-      stageLiveCardSpeakerLine(l10n, <String>['Ann', 'Bo']),
-      'Ann and 1 other',
-    );
-    expect(
-      stagePrejoinSummary(l10n, <String>['Ann']),
-      'Ann is currently speaking.',
-    );
+    expect(stageSpeakerNames(l10n, <String>[]), '');
+    expect(stageSpeakerNames(l10n, <String>['Ann', 'Bo']), 'Ann and Bo');
+  });
+
+  test('prejoin lines', () {
+    expect(stagePrejoinSummary(l10n, <String>['Ann']), 'Ann is on stage.');
     expect(
       stagePrejoinSummary(l10n, <String>['Ann', 'Bo']),
-      '2 people are speaking.',
+      '2 people are on stage.',
     );
   });
 }

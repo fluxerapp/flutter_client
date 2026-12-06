@@ -10,6 +10,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/widgets/adjustable_semantics.dart';
 import 'package:fluxer_app/shared/widgets/playback_seek_gesture_target.dart';
 import 'package:fluxer_app/shared/widgets/volume_popout_control.dart';
 
@@ -195,37 +196,59 @@ class _AttachmentAudioBody extends StatelessWidget {
                       elapsed: position,
                       total: controller.duration,
                     );
+                    final Duration total = controller.duration;
                     return Row(
                       children: [
                         Expanded(
-                          child: PlaybackSeekGestureTarget(
-                            enabled: controller.isPlaying,
-                            onSeekFraction: (double fraction) {
-                              unawaited(
-                                controller.seekToRelativePosition(fraction),
-                              );
-                            },
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(99),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                minHeight: 4,
-                                backgroundColor: colors.textTertiary.withValues(
-                                  alpha: 0.35,
-                                ),
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  colors.brandPrimary,
+                          child: AdjustableSemantics.time(
+                            label: FluxerLocalizations.of(
+                              context,
+                            ).mediaA11ySeekBar,
+                            position: position,
+                            duration: total,
+                            onSeek:
+                                controller.isPlaying && total > Duration.zero
+                                ? (Duration target) {
+                                    unawaited(
+                                      controller.seekToRelativePosition(
+                                        target.inMilliseconds /
+                                            total.inMilliseconds,
+                                      ),
+                                    );
+                                  }
+                                : null,
+                            child: PlaybackSeekGestureTarget(
+                              enabled: controller.isPlaying,
+                              onSeekFraction: (double fraction) {
+                                unawaited(
+                                  controller.seekToRelativePosition(fraction),
+                                );
+                              },
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(99),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  minHeight: 4,
+                                  backgroundColor: colors.textTertiary
+                                      .withValues(alpha: 0.35),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    colors.brandPrimary,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          timeText,
-                          style: context.textStyles.smallText.copyWith(
-                            color: colors.textTertiary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                        ExcludeSemantics(
+                          child: Text(
+                            timeText,
+                            style: context.textStyles.smallText.copyWith(
+                              color: colors.textTertiary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -241,23 +264,33 @@ class _AttachmentAudioBody extends StatelessWidget {
                   onVolumeChanged: controller.setVolume,
                 ),
                 const Spacer(),
-                TextButton(
-                  onPressed: controller.cyclePlaybackRate,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 28),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  child: Text(
-                    '${controller.playbackRate}x',
-                    style: context.textStyles.smallText.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w600,
+                Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: FluxerLocalizations.of(context)
+                      .videoPlayerPlaybackSpeed(
+                        controller.playbackRate.toString(),
+                      ),
+                  onTap: controller.cyclePlaybackRate,
+                  child: TextButton(
+                    onPressed: controller.cyclePlaybackRate,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 28),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    child: Text(
+                      '${controller.playbackRate}x',
+                      style: context.textStyles.smallText.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 4),
                 Tooltip(
                   message: FluxerLocalizations.of(context).uiDownload,
+                  excludeFromSemantics: true,
                   child: FluxerButton.circle(
                     onPressed: onDownload,
                     variant: FluxerButtonVariant.ghost,

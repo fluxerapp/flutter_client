@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sh
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 
 class DesktopTrayActions {
@@ -67,13 +68,17 @@ class DesktopTrayActions {
   }
 
   void toggleMute() {
-    unawaited(_container.read(voiceSessionProvider.notifier).toggleSelfMute());
+    unawaited(() async {
+      await _container.read(voiceSessionProvider.notifier).toggleSelfMute();
+      _container.read(voiceCallAnnouncerProvider.notifier).announceSelfMute();
+    }());
   }
 
   void toggleDeafen() {
-    unawaited(
-      _container.read(voiceSessionProvider.notifier).toggleSelfDeafen(),
-    );
+    unawaited(() async {
+      await _container.read(voiceSessionProvider.notifier).toggleSelfDeafen();
+      _container.read(voiceCallAnnouncerProvider.notifier).announceSelfDeafen();
+    }());
   }
 
   void disconnectVoice() {

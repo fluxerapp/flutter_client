@@ -12,8 +12,10 @@ import 'package:fluxer_app/features/settings/presentation/widgets/user_accessibi
 import 'package:fluxer_app/features/settings/presentation/widgets/user_accessibility_tts_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -53,7 +55,7 @@ class UserAccessibility extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showPreview) ...[
-            const UserAccessibilityPreview(),
+            const ExcludeSemantics(child: UserAccessibilityPreview()),
             SizedBox(height: layout.s8),
           ],
           FluxerSettingsSection(
@@ -96,7 +98,6 @@ class UserAccessibility extends ConsumerWidget {
                 title: l10n.accessibilityDmMessagePreviewGroupTitle,
                 children: [
                   Semantics(
-                    label: l10n.accessibilityDmMessagePreviewModeLabel,
                     container: true,
                     child: FluxerRadioGroup<DmMessagePreviewMode>(
                       value: appearance.dmMessagePreviewMode,
@@ -166,6 +167,20 @@ class UserAccessibility extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  FluxerSettingsSwitchItem.grouped(
+                    label: l10n.settingsAlwaysShowCallControlsLabel,
+                    description: l10n.settingsAlwaysShowCallControlsDescription,
+                    value: ref.watch(
+                      voiceSettingsProvider.select(
+                        (VoiceSettingsState s) => s.alwaysShowCallControls,
+                      ),
+                    ),
+                    onChanged: (value) => unawaited(
+                      ref
+                          .read(voiceSettingsProvider.notifier)
+                          .setAlwaysShowCallControls(value: value),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -199,6 +214,17 @@ class UserAccessibility extends ConsumerWidget {
                     enabled: !appearance.syncReducedMotionWithSystem,
                     onChanged: (value) => unawaited(
                       appearanceNotifier.setReducedMotionOverride(value: value),
+                    ),
+                  ),
+                  FluxerSettingsSwitchItem.grouped(
+                    label: l10n.accessibilityStayInteractiveWhenUnfocusedLabel,
+                    description: l10n
+                        .accessibilityStayInteractiveWhenUnfocusedDescription,
+                    value: appearance.stayInteractiveWhenUnfocused,
+                    onChanged: (value) => unawaited(
+                      appearanceNotifier.setStayInteractiveWhenUnfocused(
+                        value: value,
+                      ),
                     ),
                   ),
                 ],

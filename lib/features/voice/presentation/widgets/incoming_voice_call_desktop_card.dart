@@ -441,6 +441,7 @@ class _IncomingVoiceCallDesktopCardState
                 cursor: SystemMouseCursors.grab,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
                   onPanStart: (DragStartDetails details) =>
                       widget.onDragStart?.call(details.globalPosition),
                   onPanUpdate: (DragUpdateDetails details) =>
@@ -543,6 +544,7 @@ class _IncomingCallActionState extends State<_IncomingCallAction> {
         Semantics(
           button: true,
           label: widget.label,
+          onTap: widget.onPressed,
           excludeSemantics: true,
           child: FocusableActionDetector(
             autofocus: widget.autofocus,
@@ -600,12 +602,14 @@ class _IncomingCallActionState extends State<_IncomingCallAction> {
           ),
         ),
         const SizedBox(height: 10),
-        Text(
-          widget.label,
-          style: widget.textStyle.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: _Palette.textAction,
+        ExcludeSemantics(
+          child: Text(
+            widget.label,
+            style: widget.textStyle.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: _Palette.textAction,
+            ),
           ),
         ),
       ],

@@ -1,8 +1,8 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_pressable.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceDesktopTileDevicePill extends StatelessWidget {
@@ -41,7 +41,9 @@ class VoiceDesktopTileDevicePill extends StatelessWidget {
           constraints: BoxConstraints(minWidth: size),
           padding: EdgeInsets.symmetric(horizontal: context.layout.s1),
           decoration: voiceTileHudChipDecoration(
-            color: highlighted ? kVoiceHudSurfaceHover : kVoiceHudSurface,
+            color: highlighted
+                ? VoiceDesktopStage.kSurfaceHover
+                : VoiceDesktopStage.kSurface,
             radius: compact ? _kCompactRadius : _kRadius,
           ),
           child: Center(

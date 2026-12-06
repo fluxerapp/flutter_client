@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
+import 'package:fluxer_app/features/voice/providers/self_can_stream_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
@@ -116,9 +117,7 @@ List<Override> stageTestOverrides({
     stageSessionCanSpeakOnStageProvider.overrideWithValue(
       role != StageRole.speaker,
     ),
-    stageSessionMediaBlockedProvider.overrideWithValue(
-      role != StageRole.speaker,
-    ),
+    selfCanStreamProvider.overrideWithValue(role == StageRole.speaker),
   ];
 }
 

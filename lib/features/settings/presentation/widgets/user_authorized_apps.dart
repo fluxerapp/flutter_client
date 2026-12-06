@@ -281,56 +281,60 @@ class _AuthorizedAppCard extends StatelessWidget {
     );
     final l10n = FluxerLocalizations.of(context);
 
-    return InkWell(
-      onTap: onToggle,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: layout.s3,
-          vertical: layout.s3,
-        ),
-        child: Row(
-          children: [
-            _buildAppIcon(context, colors, iconUrl),
-            SizedBox(width: layout.s2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    authorization.application.name,
-                    style: context.textStyles.bodySmall.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
+    return Semantics(
+      button: true,
+      expanded: isExpanded,
+      child: InkWell(
+        onTap: onToggle,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: layout.s3,
+            vertical: layout.s3,
+          ),
+          child: Row(
+            children: [
+              _buildAppIcon(context, colors, iconUrl),
+              SizedBox(width: layout.s2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      authorization.application.name,
+                      style: context.textStyles.bodySmall.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: layout.s1 / 2),
-                  Text(
-                    l10n.authorizedAppsAuthorizedOn(
-                      _formatDate(l10n.localeName),
+                    SizedBox(height: layout.s1 / 2),
+                    Text(
+                      l10n.authorizedAppsAuthorizedOn(
+                        _formatDate(l10n.localeName),
+                      ),
+                      style: context.textStyles.bodySmall.copyWith(
+                        color: colors.textPrimaryMuted,
+                        fontSize: 12,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    style: context.textStyles.bodySmall.copyWith(
-                      color: colors.textPrimaryMuted,
-                      fontSize: 12,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: layout.s2),
-            AnimatedRotation(
-              turns: isExpanded ? 0.5 : 0,
-              duration: context.motion.panel,
-              child: PhosphorIcon(
-                PhosphorIconsBold.caretDown,
-                size: 20,
-                color: colors.textTertiary,
+              SizedBox(width: layout.s2),
+              AnimatedRotation(
+                turns: isExpanded ? 0.5 : 0,
+                duration: context.motion.panel,
+                child: PhosphorIcon(
+                  PhosphorIconsBold.caretDown,
+                  size: 20,
+                  color: colors.textTertiary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

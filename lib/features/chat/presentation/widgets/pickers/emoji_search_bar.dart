@@ -1,14 +1,15 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_layer.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart'
-    show kSkinToneSurrogates;
+    show kSkinToneSurrogates, skinToneSemanticLabel;
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
 
 export 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart'
-    show kSkinToneSurrogates, skinToneToName;
+    show kSkinToneSurrogates;
 
 const _kClapEmoji = '\u{1F44F}';
 
@@ -96,82 +97,114 @@ class _SkinToneButtonState extends State<_SkinToneButton> {
 
   void _toggle() {
     if (_overlayController.isShowing) {
-      _overlayController.hide();
+      _hide();
     } else {
-      _overlayController.show();
+      setState(_overlayController.show);
     }
+  }
+
+  void _hide() {
+    if (!mounted || !_overlayController.isShowing) {
+      return;
+    }
+    setState(_overlayController.hide);
   }
 
   void _select(String tone) {
     widget.onSkinToneChanged(tone);
-    _overlayController.hide();
+    _hide();
   }
 
   String get _previewEmoji => _kClapEmoji + widget.skinTone;
 
   Widget _buildOverlay(BuildContext context) {
     final colors = context.colors;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final tones = [
       widget.skinTone,
       ...['', ...kSkinToneSurrogates].where((t) => t != widget.skinTone),
     ];
 
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: FluxerGestureDetector(
-            onTap: _overlayController.hide,
-            behavior: HitTestBehavior.opaque,
-            child: const ColoredBox(color: Colors.transparent),
+    return FluxerLayer(
+      onClose: _hide,
+      semanticLabel: l10n.pickerA11ySkinTone,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: FluxerGestureDetector(
+              onTap: _hide,
+              excludeFromSemantics: true,
+              behavior: HitTestBehavior.opaque,
+              child: const ColoredBox(color: Colors.transparent),
+            ),
           ),
-        ),
-        CompositedTransformFollower(
-          link: _layerLink,
-          targetAnchor: Alignment.bottomCenter,
-          followerAnchor: Alignment.topCenter,
-          offset: const Offset(0, 4),
-          child: Material(
-            color: colors.backgroundSecondary,
-            borderRadius: BorderRadius.circular(4),
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: tones.map((tone) {
-                  final emoji = _kClapEmoji + tone;
-                  return FluxerGestureDetector(
-                    onTap: () => _select(tone),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: UnicodeEmojiWidget(emoji: emoji, size: 24),
-                    ),
-                  );
-                }).toList(),
+          CompositedTransformFollower(
+            link: _layerLink,
+            targetAnchor: Alignment.bottomCenter,
+            followerAnchor: Alignment.topCenter,
+            offset: const Offset(0, 4),
+            child: Material(
+              color: colors.backgroundSecondary,
+              borderRadius: BorderRadius.circular(4),
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: tones.map((tone) {
+                    final emoji = _kClapEmoji + tone;
+                    return Semantics(
+                      button: true,
+                      selected: tone == widget.skinTone,
+                      inMutuallyExclusiveGroup: true,
+                      label: skinToneSemanticLabel(l10n, tone),
+                      onTap: () => _select(tone),
+                      excludeSemantics: true,
+                      child: FluxerGestureDetector(
+                        onTap: () => _select(tone),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: UnicodeEmojiWidget(emoji: emoji, size: 24),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => CompositedTransformTarget(
-    link: _layerLink,
-    child: OverlayPortal(
-      controller: _overlayController,
-      overlayChildBuilder: _buildOverlay,
-      child: FluxerGestureDetector(
-        onTap: _toggle,
-        child: SizedBox(
-          width: 28,
-          height: 28,
-          child: Center(
-            child: UnicodeEmojiWidget(emoji: _previewEmoji, size: 26),
+  Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: OverlayPortal(
+        controller: _overlayController,
+        overlayChildBuilder: _buildOverlay,
+        child: Semantics(
+          button: true,
+          label: l10n.pickerA11ySkinTone,
+          value: skinToneSemanticLabel(l10n, widget.skinTone),
+          expanded: _overlayController.isShowing,
+          onTap: _toggle,
+          excludeSemantics: true,
+          child: FluxerGestureDetector(
+            onTap: _toggle,
+            child: SizedBox(
+              width: 28,
+              height: 28,
+              child: Center(
+                child: UnicodeEmojiWidget(emoji: _previewEmoji, size: 26),
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

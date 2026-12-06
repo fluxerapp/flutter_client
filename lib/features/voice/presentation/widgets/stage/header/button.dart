@@ -9,6 +9,8 @@ class VoiceStageHeaderButton extends StatelessWidget {
     required this.mobile,
     required this.onPressed,
     this.selected = false,
+    this.expanded,
+    this.semanticLabel,
     this.onPressedAt,
     super.key,
   });
@@ -17,8 +19,10 @@ class VoiceStageHeaderButton extends StatelessWidget {
   final String label;
   final bool mobile;
   final VoidCallback? onPressed;
-  final ValueChanged<Offset>? onPressedAt;
+  final ValueChanged<Rect>? onPressedAt;
   final bool selected;
+  final bool? expanded;
+  final String? semanticLabel;
 
   static const double _kSize = 32;
   static const double _kMobileSize = 40;
@@ -33,25 +37,26 @@ class VoiceStageHeaderButton extends StatelessWidget {
     final double size = sizeFor(mobile: mobile);
     return FluxerTooltip(
       message: label,
+      excludeFromSemantics: true,
       position: FluxerTooltipPosition.below,
       child: Builder(
         builder: (BuildContext anchorContext) => FluxerTappable(
           onTap: () {
-            final ValueChanged<Offset>? at = onPressedAt;
+            final ValueChanged<Rect>? at = onPressedAt;
             if (at != null) {
-              final RenderBox? box =
-                  anchorContext.findRenderObject() as RenderBox?;
+              final RenderObject? box = anchorContext.findRenderObject();
               at(
-                box == null
-                    ? Offset.zero
-                    : box.localToGlobal(box.size.bottomRight(Offset.zero)),
+                box is RenderBox && box.hasSize
+                    ? box.localToGlobal(Offset.zero) & box.size
+                    : Rect.zero,
               );
               return;
             }
             onPressed?.call();
           },
-          toggled: selected,
-          semanticLabel: label,
+          expanded: expanded,
+          semanticLabel: semanticLabel ?? label,
+          excludeChildSemantics: true,
           focusRingRadius: BorderRadius.circular(size / 2),
           builder: (BuildContext context, Set<WidgetState> states) {
             final bool hovered =

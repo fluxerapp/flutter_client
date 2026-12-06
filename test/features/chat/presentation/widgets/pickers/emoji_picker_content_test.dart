@@ -15,6 +15,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_picker_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_category_rail_button.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
@@ -340,6 +341,7 @@ void main() {
   });
 
   testWidgets('category sidebar buttons expose tooltip labels', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
     await tester.pumpWidget(
       _buildTestApp(
         allGuildEmojis: const <GuildEmojiEntry>[],
@@ -357,7 +359,67 @@ void main() {
     final FluxerLocalizations l10n = lookupFluxerLocalizations(
       const Locale('en', 'US'),
     );
-    expect(find.bySemanticsLabel(l10n.emojiCategoryPeople), findsOneWidget);
+    final Finder railButton = find.descendant(
+      of: find.byType(ExpressionCategoryRailIconButton),
+      matching: find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Semantics &&
+            widget.properties.label == l10n.emojiCategoryPeople,
+      ),
+    );
+    expect(railButton, findsOneWidget);
+    expect(
+      tester.getSemantics(railButton),
+      isSemantics(
+        label: l10n.emojiCategoryPeople,
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('desktop category headers are expandable headings', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _buildTestApp(
+        allGuildEmojis: const <GuildEmojiEntry>[],
+        rankedUsageKeys: const <String>[],
+        child: const SizedBox(
+          width: 400,
+          height: 400,
+          child: EmojiPickerContent(channelId: 'channel-1'),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final FluxerLocalizations l10n = lookupFluxerLocalizations(
+      const Locale('en', 'US'),
+    );
+    final Finder header = find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is Semantics &&
+          (widget.properties.header ?? false) &&
+          widget.properties.label == l10n.emojiCategoryPeople,
+    );
+    expect(header, findsOneWidget);
+    expect(
+      tester.getSemantics(header),
+      matchesSemantics(
+        label: l10n.emojiCategoryPeople,
+        isButton: true,
+        isHeader: true,
+        hasExpandedState: true,
+        isExpanded: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
     await releaseTestWidgetTree(tester);
   });
 }

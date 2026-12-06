@@ -12,12 +12,16 @@ import 'package:fluxer_dart/export.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../helpers/core_test_provider_overrides.dart';
+import '../../../../helpers/test_l10n.dart';
 
 Widget buildTestApp(Widget child) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
     overrides: coreTestProviderOverrides(),
     child: MaterialApp(
+      locale: kTestLocale,
+      localizationsDelegates: fluxerLocalizationsDelegates,
+      supportedLocales: FluxerLocalizations.supportedLocales,
       theme: buildFluxerTheme(
         colorTheme: colorTheme,
         textTheme: FluxerTextTheme.fromColors(colorTheme),

@@ -283,46 +283,61 @@ class _ReactionTab extends StatelessWidget {
       context,
       surface: card,
     );
-    return FluxerGestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isSelected,
+      label: l10n.chatA11yReactionChip(
+        reaction.isCustom
+            ? l10n.uiA11yEmojiNamed(reaction.emoji)
+            : reaction.emoji,
+        reaction.count,
+      ),
+      excludeSemantics: true,
       onTap: onTap,
-      child: Container(
-        key: ValueKey<String>('reaction-tab-${reaction.apiParam}'),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? selected.background : card,
-          border: Border.all(
-            color: isSelected ? selected.border : Colors.transparent,
-          ),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (reaction.isCustom)
-              CachedNetworkImage(
-                imageUrl: FluxerMediaUrl.customEmoji(
-                  id: reaction.emojiId!,
-                  animated: reaction.animated,
-                  size: _kReactionTabEmojiSize.toInt(),
-                ),
-                width: _kReactionTabEmojiSize,
-                height: _kReactionTabEmojiSize,
-              )
-            else
-              UnicodeEmojiWidget(
-                emoji: reaction.emoji,
-                size: _kReactionTabEmojiSize,
-              ),
-            const SizedBox(width: 6),
-            Text(
-              '${reaction.count}',
-              style: context.textStyles.label.copyWith(
-                color: isSelected ? selected.foreground : colors.textChat,
-                fontWeight: FontWeight.w600,
-              ),
+      child: FluxerGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: Container(
+          key: ValueKey<String>('reaction-tab-${reaction.apiParam}'),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: isSelected ? selected.background : card,
+            border: Border.all(
+              color: isSelected ? selected.border : Colors.transparent,
             ),
-          ],
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (reaction.isCustom)
+                CachedNetworkImage(
+                  imageUrl: FluxerMediaUrl.customEmoji(
+                    id: reaction.emojiId!,
+                    animated: reaction.animated,
+                    size: _kReactionTabEmojiSize.toInt(),
+                  ),
+                  width: _kReactionTabEmojiSize,
+                  height: _kReactionTabEmojiSize,
+                )
+              else
+                UnicodeEmojiWidget(
+                  emoji: reaction.emoji,
+                  size: _kReactionTabEmojiSize,
+                ),
+              const SizedBox(width: 6),
+              Text(
+                '${reaction.count}',
+                style: context.textStyles.label.copyWith(
+                  color: isSelected ? selected.foreground : colors.textChat,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

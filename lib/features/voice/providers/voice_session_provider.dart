@@ -46,6 +46,8 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_callkit_engine_gate_provider.dart';
@@ -1613,11 +1615,11 @@ class VoiceSession extends _$VoiceSession {
     final bool isStage = ref
         .read(stageChannelIndexProvider(readAccountUserId(ref)))
         .isStage(voiceState.channelId);
-    if (isStage &&
-        state.isConnected &&
-        voiceState.selfVideo &&
-        !isStageSpeakerState(voiceState)) {
-      unawaited(toggleSelfVideo());
+    if (isStage && state.isConnected) {
+      _runVoiceAsync(
+        () => _enforceStreamPermission(reason: 'stage_voice_state'),
+        label: 'enforce stage stream permission',
+      );
     }
     final bool canPublish = _canPublishAudioInChannel();
     final bool stagePublishChanged =
@@ -2412,7 +2414,7 @@ class VoiceSession extends _$VoiceSession {
   }
 
   Future<void> _enableCameraAfterConnect({required int attempt}) async {
-    if (_togglingVideo || !_hasTransport()) {
+    if (_togglingVideo || !_hasTransport() || !_canStreamInChannel()) {
       return;
     }
     final SystemPermissionOutcome cameraOutcome = await requestSystemPermission(
@@ -2450,6 +2452,16 @@ class VoiceSession extends _$VoiceSession {
     } finally {
       _togglingVideo = false;
     }
+  }
+
+  void playSelfJoinChime() {
+    unawaited(
+      playFluxerSoundEffect(
+        prefs: ref.read(soundPreferencesProvider),
+        sfx: ref.read(fluxerSfxProvider),
+        clip: FluxerSfxClip.userJoin,
+      ),
+    );
   }
 
   Future<void> leaveVoice({bool endCall = true}) async {
@@ -2564,13 +2576,15 @@ class VoiceSession extends _$VoiceSession {
     _cancelRegionHotSwapTimeout();
     _cancelDeferredServerDisconnect();
     _startWithVideoAfterConnect = false;
-    unawaited(
-      playFluxerSoundEffect(
-        prefs: ref.read(soundPreferencesProvider),
-        sfx: ref.read(fluxerSfxProvider),
-        clip: FluxerSfxClip.voiceDisconnect,
-      ),
-    );
+    if (!ref.read(stageStartDraftStateProvider).silencesVoice) {
+      unawaited(
+        playFluxerSoundEffect(
+          prefs: ref.read(soundPreferencesProvider),
+          sfx: ref.read(fluxerSfxProvider),
+          clip: FluxerSfxClip.voiceDisconnect,
+        ),
+      );
+    }
     ref.read(voiceScreenShareWatchTileProvider.notifier).setActiveTileId(null);
     ref.read(voiceScreenShareFullscreenProvider.notifier).reset();
     ref.read(activeScreenShareSourceProvider.notifier).set(null);
@@ -3051,6 +3065,12 @@ class VoiceSession extends _$VoiceSession {
     if (!_hasTransport()) {
       return;
     }
+    if (nextVideo && !_canStreamInChannel()) {
+      talker.warning(
+        '[Voice] toggleSelfVideo blocked: no stream permission in channel.',
+      );
+      return;
+    }
     if (nextVideo) {
       final bool camOk = await _ensureSystemPermissionForVoice(
         SystemPermissionKind.camera,
@@ -3171,6 +3191,12 @@ class VoiceSession extends _$VoiceSession {
     final bool nextSelfStream = !_hasPublishedLocalScreenShareVideo(
       requireTrack: false,
     );
+    if (nextSelfStream && !_canStreamInChannel()) {
+      talker.warning(
+        '[Voice] toggleSelfStream blocked: no stream permission in channel.',
+      );
+      return;
+    }
     final Room? room = s.liveKitRoom;
     final LocalParticipant? lp = room?.localParticipant;
     if (mesh == null && (room == null || lp == null)) {
@@ -3413,6 +3439,13 @@ class VoiceSession extends _$VoiceSession {
     if (!Platform.isAndroid) {
       return;
     }
+    await _disableLocalScreenShare(room: room, participant: participant);
+  }
+
+  Future<void> _disableLocalScreenShare({
+    required Room? room,
+    required LocalParticipant? participant,
+  }) async {
     try {
       final VoiceMeshTransport? mesh = state.mesh;
       if (mesh != null) {
@@ -3426,7 +3459,7 @@ class VoiceSession extends _$VoiceSession {
         );
       }
     } on Object catch (e) {
-      talker.warning('[Voice] Cancelling timed-out screen share failed: $e');
+      talker.warning('[Voice] Disabling local screen share failed: $e');
     }
   }
 
@@ -3938,6 +3971,9 @@ class VoiceSession extends _$VoiceSession {
     );
     _refreshChannelPermissionsSnapshot();
     SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(stageStartDraftStateProvider).silencesVoice) {
+        return;
+      }
       unawaited(
         playFluxerSoundEffect(
           prefs: ref.read(soundPreferencesProvider),
@@ -4142,16 +4178,7 @@ class VoiceSession extends _$VoiceSession {
 
     _isRecoveringAudioRoute = true;
     try {
-      if (shouldReapplyMobileVoiceOutputOnDeviceChange(
-        isIos: isIos,
-        isAndroid: isAndroid,
-        outputChanged: outputChanged || outputRoutesChanged,
-      )) {
-        await _runAudioRouteRecoveryStep(
-          'applySpeakerOutput',
-          () => applicator.applySpeakerOutput(settings: settings),
-        );
-      } else if (shouldReapplyDesktopAudioOutputOnDeviceChange(
+      if (shouldReapplyDesktopAudioOutputOnDeviceChange(
         isDesktop: isDesktop,
         outputChanged: outputChanged,
         configuredOutputDeviceId: settings.outputDeviceId,
@@ -4869,13 +4896,97 @@ class VoiceSession extends _$VoiceSession {
         .isStage(channelId)) {
       return isStageSpeakerState(_selfConnectionVoiceState());
     }
-    final int? bits = ref
-        .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
-        .getChannelBits(channelId);
+    final int? bits = _channelPermissionBits(channelId);
     if (bits == null) {
       return true;
     }
     return hasPermission(bits, Permission.speak);
+  }
+
+  int? _channelPermissionBits(String channelId) => ref
+      .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
+      .getChannelBits(channelId);
+
+  bool _canStreamInChannel() {
+    final String? channelId = state.channelId;
+    final String? guildId = state.guildId;
+    if (channelId == null || guildId == null) {
+      return true;
+    }
+    final bool isStage = _isInStageChannel();
+    return resolveSelfCanStream(
+      isStage: isStage,
+      permissionBits: _channelPermissionBits(channelId),
+      stageSpeaker: isStage && isStageSpeakerState(_selfConnectionVoiceState()),
+      stageVideoAllowed:
+          !isStage || ref.read(stageVideoAllowedProvider(guildId, channelId)),
+    );
+  }
+
+  bool _hasLocalScreenShareCapture() {
+    final VoiceMeshTransport? mesh = state.mesh;
+    if (mesh != null) {
+      return mesh.hasScreenShare;
+    }
+    return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
+          TrackSource.screenShareVideo,
+        ) !=
+        null;
+  }
+
+  bool _hasLocalCameraCapture() {
+    final VoiceMeshTransport? mesh = state.mesh;
+    if (mesh != null) {
+      return mesh.local.hasCamera;
+    }
+    return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
+          TrackSource.camera,
+        ) !=
+        null;
+  }
+
+  Future<void> _enforceStreamPermission({required String reason}) async {
+    final String? channelId = state.channelId;
+    if (!state.isConnected ||
+        channelId == null ||
+        _channelPermissionBits(channelId) == null ||
+        _canStreamInChannel()) {
+      return;
+    }
+    if (!_togglingScreenShare && _hasLocalScreenShareCapture()) {
+      talker.info(
+        '[Voice] Stopping screen share without permission ($reason).',
+      );
+      _togglingScreenShare = true;
+      try {
+        await _disableLocalScreenShare(
+          room: state.liveKitRoom,
+          participant: state.liveKitRoom?.localParticipant,
+        );
+        await disableAndroidScreenShareBackground();
+        ref.read(activeScreenShareSourceProvider.notifier).set(null);
+      } finally {
+        _togglingScreenShare = false;
+      }
+      await _reconcileSelfStreamState(reason: 'stream_permission_lost');
+    }
+    if (!_togglingVideo && _hasLocalCameraCapture()) {
+      talker.info('[Voice] Stopping camera without permission ($reason).');
+      _togglingVideo = true;
+      try {
+        await _setSessionCameraEnabled(enabled: false);
+        final VoiceState? vs = _selfConnectionVoiceState();
+        await _applySelfVoiceState(
+          selfMute: vs?.selfMute ?? false,
+          selfDeaf: vs?.selfDeaf ?? false,
+          selfVideo: false,
+        );
+      } on Object catch (e) {
+        talker.warning('[Voice] Stopping camera without permission failed: $e');
+      } finally {
+        _togglingVideo = false;
+      }
+    }
   }
 
   Future<void> _onChannelPermissionsChanged() async {
@@ -4883,6 +4994,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _refreshChannelPermissionsSnapshot();
+    await _enforceStreamPermission(reason: 'permission_cache_changed');
     final bool canPublish = _canPublishAudioInChannel();
     if (canPublish == _lastCanPublishAudio) {
       return;

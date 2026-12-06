@@ -1,6 +1,7 @@
 part of 'guild_navbar.dart';
 
-class _GuildListItemState extends State<_GuildListItem> {
+class _GuildListItemState extends State<_GuildListItem>
+    with WindowHoverGate<_GuildListItem> {
   var _isHovered = false;
   var _isPressed = false;
   var _isMenuOpen = false;
@@ -37,20 +38,47 @@ class _GuildListItemState extends State<_GuildListItem> {
   int get _displayMentionCount =>
       widget.guildUnreadReady ? widget.mentionCount : 0;
 
-  String _guildSemanticLabel(FluxerLocalizations l10n) {
-    final StringBuffer label = StringBuffer(widget.label);
-    if (widget.isUnavailable) {
-      label.write(', ${l10n.guildNavbarTemporarilyUnavailable}');
+  String _guildSemanticLabel(FluxerLocalizations l10n) =>
+      navigationItemSemanticLabel(
+        l10n: l10n,
+        name: widget.label,
+        details: <String?>[
+          if (widget.isUnavailable) l10n.guildNavbarTemporarilyUnavailable,
+          if (!widget.isUnavailable)
+            guildVoiceActivitySemanticWord(l10n, widget.voiceActivity),
+          if (!widget.isUnavailable && widget.invitesPaused)
+            l10n.navA11yInvitesPaused,
+        ],
+        hasUnread: _displayHasUnread,
+        mentionCount: _displayMentionCount,
+        isMuted: widget.isMuted,
+      );
+
+  VoidCallback? _semanticMenuAction(
+    BuildContext context,
+    GuildRailItemSemantics? railSemantics,
+  ) {
+    final bool hasContextMenu =
+        widget.guild != null || widget.onContextMenu != null;
+    if (usesDesktopPointerUi(context)) {
+      return hasContextMenu
+          ? () => unawaited(
+              _showContextMenu(context, contextMenuPositionAtCenter(context)),
+            )
+          : null;
     }
-    if (widget.isSelected) {
-      label.write(', ${l10n.guildNavbarGuildSelected}');
+    final VoidCallback? railMenu = railSemantics?.openMenu;
+    if (railMenu != null) {
+      return railMenu;
     }
-    if (_displayMentionCount > 0) {
-      label.write(', ${l10n.guildNavbarGuildMentions(_displayMentionCount)}');
-    } else if (_displayHasUnread) {
-      label.write(', ${l10n.guildNavbarGuildUnread}');
+    if (widget.guild != null) {
+      return () => unawaited(showActionSheet());
     }
-    return label.toString();
+    return hasContextMenu
+        ? () => unawaited(
+            _showContextMenu(context, contextMenuPositionAtCenter(context)),
+          )
+        : null;
   }
 
   Widget _buildIconFace(
@@ -102,7 +130,7 @@ class _GuildListItemState extends State<_GuildListItem> {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool showHoverState = _isHovered || _isMenuOpen;
+    final bool showHoverState = (_isHovered && hoverAllowed) || _isMenuOpen;
     final isActive = widget.isSelected || showHoverState || _isPressed;
     final activeAnimatedIconUrl = widget.isSelected || showHoverState
         ? widget.guild?.animatedIconUrl
@@ -111,6 +139,9 @@ class _GuildListItemState extends State<_GuildListItem> {
     final hasImage = iconUrl != null;
 
     final String? guildId = widget.guild?.id;
+    final GuildRailItemSemantics? railSemantics =
+        GuildRailItemSemantics.maybeOf(context);
+    final VoidCallback? openMenu = _semanticMenuAction(context, railSemantics);
     return ChannelHoverPreload(
       enabled: !widget.isSelected && !widget.isUnavailable && guildId != null,
       resolveChannelId: (WidgetRef ref) => guildId == null
@@ -151,16 +182,29 @@ class _GuildListItemState extends State<_GuildListItem> {
                     )
                   : _TooltipLabel(label: widget.label),
               child: MouseRegion(
-                onEnter: (_) => setState(() => _isHovered = true),
-                onExit: (_) => setState(() => _isHovered = false),
+                onEnter: (_) {
+                  attachHoverGate();
+                  setState(() => _isHovered = true);
+                },
+                onExit: (_) {
+                  detachHoverGate();
+                  setState(() => _isHovered = false);
+                },
                 child: Semantics(
+                  container: true,
                   button: true,
                   selected: widget.isSelected,
+                  expanded: widget.semanticExpanded,
                   label: _guildSemanticLabel(l10n),
+                  onTap: widget.onTap,
+                  customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+                    CustomSemanticsAction(label: l10n.a11yMoreOptions):
+                        ?openMenu,
+                    ...?railSemantics?.actions,
+                  },
+                  excludeSemantics: true,
                   child: FluxerGestureDetector(
-                    behavior: widget.opaqueHitTarget
-                        ? HitTestBehavior.opaque
-                        : null,
+                    behavior: HitTestBehavior.opaque,
                     onTap: widget.onTap,
                     onTapDown: (_) => _setPressed(true),
                     onTapUp: (_) => _setPressed(false),
@@ -184,14 +228,13 @@ class _GuildListItemState extends State<_GuildListItem> {
                         ? () => unawaited(showActionSheet())
                         : null,
                     child: SizedBox(
-                      width: widget.opaqueHitTarget
-                          ? kGuildNavbarWidth
-                          : GuildNavbarIconShape.sizeOf(context),
+                      width: kGuildNavbarWidth,
                       height: GuildNavbarIconShape.sizeOf(context),
                       child: Center(
                         child: FluxerRovingFocusItem(
                           child: FluxerActivatable(
                             onActivate: widget.onTap,
+                            onContextMenu: openMenu,
                             focusRingRadius: BorderRadius.circular(
                               isActive
                                   ? GuildNavbarIconShape.activeRadiusOf(context)

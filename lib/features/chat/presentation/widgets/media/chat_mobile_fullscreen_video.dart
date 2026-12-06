@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/chat_video_source.dart';
 import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
@@ -29,8 +31,10 @@ import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+import 'package:fluxer_app/shared/widgets/adjustable_semantics.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart' as mkv;
 
@@ -41,9 +45,21 @@ Future<void> showChatMobileFullscreenVideo(
   if (!launchContext.hasPlayableContent) {
     return;
   }
-  final ShellManualGestureBlock shellGestureBlock = ProviderScope.containerOf(
-    context,
-  ).read(shellManualGestureBlockProvider.notifier)..setBlocked(value: true);
+  final ProviderContainer container = ProviderScope.containerOf(context);
+  if (launchContext.isYouTubeEmbed &&
+      !await container.read(webViewAvailableProvider.future)) {
+    final Embed embed = launchContext.youtubeEmbed!;
+    if (context.mounted) {
+      await handleExternalLinkTap(context, embed.url ?? embed.video!.url);
+    }
+    return;
+  }
+  if (!context.mounted) {
+    return;
+  }
+  final ShellManualGestureBlock shellGestureBlock = container.read(
+    shellManualGestureBlockProvider.notifier,
+  )..setBlocked(value: true);
   try {
     final String barrierLabel = FluxerLocalizations.of(
       context,
@@ -366,7 +382,7 @@ class _ChatMobileFullscreenVideoPageState
 
   void _scheduleHudHide() {
     _hudHideTimer?.cancel();
-    if (!_isPlaying) {
+    if (!_isPlaying || ref.read(screenReaderActiveProvider)) {
       return;
     }
     _hudHideTimer = Timer(_hudHideDelay, () {
@@ -423,6 +439,13 @@ class _ChatMobileFullscreenVideoPageState
     if (mounted) {
       setState(() {});
     }
+    if (_isPlaying) {
+      _scheduleHudHide();
+    }
+  }
+
+  void _seekTo(Duration target) {
+    unawaited(_player?.seek(target));
     if (_isPlaying) {
       _scheduleHudHide();
     }
@@ -517,6 +540,13 @@ class _ChatMobileFullscreenVideoPageState
     );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final mkv.VideoController? controller = _controller;
+    ref.listen<bool>(screenReaderActiveProvider, (bool? previous, bool next) {
+      if (next) {
+        _keepHudVisible();
+      } else if (_isPlaying) {
+        _scheduleHudHide();
+      }
+    });
     final bool showOptionsButton = widget.launchContext.hasOptionsMenu;
     final double backdropOpacity = mediaViewerDismissBackdropOpacity(
       baseOpacity: 1,
@@ -573,13 +603,16 @@ class _ChatMobileFullscreenVideoPageState
                       child: _hudVisible
                           ? FluxerGestureDetector(
                               behavior: HitTestBehavior.translucent,
+                              excludeFromSemantics: true,
                               onTap: _toggleHudVisibility,
                               child: const SizedBox.expand(),
                             )
                           : Semantics(
                               label: l10n.chatAttachmentVideoToggleControls,
                               button: true,
+                              onTap: _toggleHudVisibility,
                               child: FluxerGestureDetector(
+                                excludeFromSemantics: true,
                                 behavior: HitTestBehavior.translucent,
                                 onTap: _toggleHudVisibility,
                                 child: const SizedBox.expand(),
@@ -604,6 +637,7 @@ class _ChatMobileFullscreenVideoPageState
                         position: _position,
                         duration: _duration,
                         onSeekFromGlobalDx: _seekFromGlobalDx,
+                        onSeekTo: _seekTo,
                       ),
                     ),
                   if (_playbackFailed)
@@ -826,6 +860,7 @@ class _MobileVideoHud extends StatelessWidget {
     required this.position,
     required this.duration,
     required this.onSeekFromGlobalDx,
+    this.onSeekTo,
     this.onOpenOptions,
     this.onViewPost,
     this.favoriteButton,
@@ -844,6 +879,7 @@ class _MobileVideoHud extends StatelessWidget {
   final ValueListenable<Duration> duration;
   final Future<void> Function(double globalDx, BuildContext sliderContext)
   onSeekFromGlobalDx;
+  final ValueChanged<Duration>? onSeekTo;
 
   @override
   Widget build(BuildContext context) {
@@ -920,23 +956,33 @@ class _MobileVideoHud extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
-                  IconButton(
-                    onPressed: () {
+                  Semantics(
+                    container: true,
+                    button: true,
+                    toggled: isMuted,
+                    excludeSemantics: true,
+                    label: l10n.chatAttachmentVideoMute,
+                    onTap: () {
                       unawaited(onMute());
                     },
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black.withValues(alpha: 0.5),
-                      foregroundColor: Colors.white,
-                    ),
-                    tooltip: isMuted
-                        ? l10n.chatAttachmentVideoUnmute
-                        : l10n.chatAttachmentVideoMute,
-                    icon: PhosphorIcon(
-                      isMuted
-                          ? PhosphorIconsFill.speakerSlash
-                          : PhosphorIconsFill.speakerHigh,
-                      color: Colors.white,
-                      size: 18,
+                    child: IconButton(
+                      onPressed: () {
+                        unawaited(onMute());
+                      },
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.5),
+                        foregroundColor: Colors.white,
+                      ),
+                      tooltip: isMuted
+                          ? l10n.chatAttachmentVideoUnmute
+                          : l10n.chatAttachmentVideoMute,
+                      icon: PhosphorIcon(
+                        isMuted
+                            ? PhosphorIconsFill.speakerSlash
+                            : PhosphorIconsFill.speakerHigh,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -978,6 +1024,7 @@ class _MobileVideoHud extends StatelessWidget {
                               position: position,
                               duration: duration,
                               onSeekFromGlobalDx: onSeekFromGlobalDx,
+                              onSeekTo: onSeekTo,
                             ),
                           ),
                         ],
@@ -999,6 +1046,7 @@ class MobileVideoHudProgress extends StatelessWidget {
     required this.position,
     required this.duration,
     required this.onSeekFromGlobalDx,
+    this.onSeekTo,
     super.key,
   });
 
@@ -1006,6 +1054,7 @@ class MobileVideoHudProgress extends StatelessWidget {
   final ValueListenable<Duration> duration;
   final Future<void> Function(double globalDx, BuildContext sliderContext)
   onSeekFromGlobalDx;
+  final ValueChanged<Duration>? onSeekTo;
 
   @override
   Widget build(BuildContext context) {
@@ -1023,12 +1072,14 @@ class MobileVideoHudProgress extends StatelessWidget {
             Expanded(
               child: Builder(
                 builder: (BuildContext sliderContext) {
-                  return Semantics(
+                  return AdjustableSemantics.time(
                     label: l10n.chatAttachmentVideoProgress,
-                    value: '${(progress * 100).round()}%',
-                    slider: true,
+                    position: elapsed,
+                    duration: total,
+                    onSeek: total > Duration.zero ? onSeekTo : null,
                     child: FluxerGestureDetector(
                       behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
                       onTapDown: (TapDownDetails details) {
                         unawaited(
                           onSeekFromGlobalDx(
@@ -1070,12 +1121,19 @@ class MobileVideoHudProgress extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              formatAttachmentElapsedTotalMmSs(elapsed: elapsed, total: total),
-              style: context.textStyles.timestamp.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
-                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ExcludeSemantics(
+              child: Text(
+                formatAttachmentElapsedTotalMmSs(
+                  elapsed: elapsed,
+                  total: total,
+                ),
+                style: context.textStyles.timestamp.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
               ),
             ),
           ],

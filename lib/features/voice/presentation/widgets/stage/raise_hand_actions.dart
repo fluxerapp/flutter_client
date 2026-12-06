@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/stage_raise_hand_line.dart';
 import 'package:fluxer_app/features/voice/providers/stage_raise_hand_lines_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -37,6 +38,7 @@ class VoiceStageRaiseHandActions extends ConsumerWidget {
       fontSize: _kNoteSize,
       height: 16 / _kNoteSize,
     );
+    final String name = line.displayName;
     void dismiss() =>
         ref.read(stageRaiseHandLinesProvider.notifier).dismiss(messageId);
     return Padding(
@@ -53,11 +55,17 @@ class VoiceStageRaiseHandActions extends ConsumerWidget {
             onPressed: guildId == null
                 ? null
                 : () {
-                    unawaited(
-                      StageCommands(
-                        ref,
-                      ).bringToStage(guildId, line.channelId, line.userId),
+                    final VoiceCallAnnouncer announcer = ref.read(
+                      voiceCallAnnouncerProvider.notifier,
                     );
+                    unawaited(() async {
+                      final bool done = await StageCommands(
+                        ref,
+                      ).bringToStage(guildId, line.channelId, line.userId);
+                      if (done && name.isNotEmpty) {
+                        announcer.announce(l10n.stageA11yInviteSentTo(name));
+                      }
+                    }());
                     dismiss();
                   },
           ),

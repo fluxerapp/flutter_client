@@ -54,7 +54,6 @@ class AppBottomNavBar extends ConsumerWidget {
               config: items[index],
               isSelected: currentIndex == index,
               user: user,
-              ref: ref,
               onTap: () => onBranchSelected(index),
             ),
           ),
@@ -113,31 +112,29 @@ class _NavItemConfig {
   final bool showsUnreadBadge;
 }
 
-class _AppBottomNavItem extends StatefulWidget {
+class _AppBottomNavItem extends ConsumerStatefulWidget {
   const _AppBottomNavItem({
     required this.config,
     required this.isSelected,
     required this.user,
-    required this.ref,
     required this.onTap,
   });
 
   final _NavItemConfig config;
   final bool isSelected;
   final UserSettingsViewState user;
-  final WidgetRef ref;
   final VoidCallback onTap;
 
   @override
-  State<_AppBottomNavItem> createState() => _AppBottomNavItemState();
+  ConsumerState<_AppBottomNavItem> createState() => _AppBottomNavItemState();
 }
 
-class _AppBottomNavItemState extends State<_AppBottomNavItem> {
+class _AppBottomNavItemState extends ConsumerState<_AppBottomNavItem> {
   static const double _kNavAvatarSize = 24;
 
   void _openProfileMenu() {
     FluxerHaptics.medium();
-    unawaited(ProfileTabMenuSheet.show(context, widget.ref));
+    unawaited(ProfileTabMenuSheet.show(context, ref));
   }
 
   @override
@@ -147,11 +144,23 @@ class _AppBottomNavItemState extends State<_AppBottomNavItem> {
         ? colors.textChat
         : colors.textPrimaryMuted;
 
+    final int unreadCount = widget.config.showsUnreadBadge && !widget.isSelected
+        ? ref.watch(
+                appIconBadgeProvider.select(
+                  (AppIconBadgeValue? badge) => badge?.count,
+                ),
+              ) ??
+              0
+        : 0;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return FluxerTappable(
       onTap: widget.onTap,
       onLongPress: widget.config.isProfile ? _openProfileMenu : null,
       selected: widget.isSelected,
       semanticLabel: widget.config.label,
+      semanticValue: unreadCount > 0
+          ? l10n.desktopBadgeUnreadMessages(unreadCount)
+          : null,
       excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) {
         return Column(

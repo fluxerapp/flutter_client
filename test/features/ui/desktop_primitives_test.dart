@@ -105,7 +105,10 @@ Widget _gallery() {
       const FluxerWarningAlert(title: 'Heads up', message: 'Careful'),
       const FluxerKeybindHint(keys: ['⌘', 'K']),
       const FluxerFocusRing(focused: true, child: Text('Focus')),
-      const SizedBox(width: 280, child: FluxerSlider(defaultValue: 40)),
+      const SizedBox(
+        width: 280,
+        child: FluxerSlider(defaultValue: 40, semanticLabel: 'Volume'),
+      ),
     ],
   );
 }

@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role_move.dart';
+import 'package:fluxer_app/features/voice/providers/stage_optimistic_roles_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_voice_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/role.dart';
@@ -629,6 +632,28 @@ VoiceState? voiceStateForConnection(Ref ref, String connectionId) {
 }
 
 @riverpod
+List<VoiceState> stageStoredVoiceStates(
+  Ref ref,
+  String guildId,
+  String channelId,
+) {
+  ref.watch(
+    voiceStatesMapProvider(watchAccountUserId(ref)).select(
+      (Map<String, VoiceState> map) => _voiceStatesFingerprint(
+        _voiceStatesInGuildChannel(map, guildId, channelId),
+      ),
+    ),
+  );
+  return List<VoiceState>.unmodifiable(
+    _voiceStatesInGuildChannel(
+      ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
+      guildId,
+      channelId,
+    ),
+  );
+}
+
+@riverpod
 List<VoiceState> voiceStatesInChannel(
   Ref ref,
   String guildId,
@@ -637,13 +662,22 @@ List<VoiceState> voiceStatesInChannel(
   final bool isStage = ref
       .read(stageChannelIndexProvider(readAccountUserId(ref)))
       .isStage(channelId);
+  final Map<String, StageRoleMove> moves = isStage
+      ? ref.watch(stageOptimisticRolesProvider)
+      : const <String, StageRoleMove>{};
   Iterable<VoiceState> visible(Map<String, VoiceState> map) {
     final Iterable<VoiceState> states = _voiceStatesInGuildChannel(
       map,
       guildId,
       channelId,
     );
-    return isStage ? states.where(isStageSpeakerState) : states;
+    return isStage
+        ? states.where(
+            (VoiceState state) =>
+                resolveOptimisticStageRole(state, moves[state.connectionId]) ==
+                StageRole.speaker,
+          )
+        : states;
   }
 
   ref.watch(

@@ -192,27 +192,29 @@ class FriendsList extends ConsumerWidget {
                   required bool isOpen,
                   required VoidCallback toggle,
                 }) {
-                  return Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(6),
-                      hoverColor: context.colors.backgroundModifierHover,
-                      onTap: toggle,
-                      child: Semantics(
-                        button: true,
-                        label: FluxerLocalizations.of(context).friendsOpenInbox,
+                  return Semantics(
+                    container: true,
+                    button: true,
+                    expanded: isOpen,
+                    label: FluxerLocalizations.of(context).friendsOpenInbox,
+                    onTap: toggle,
+                    excludeSemantics: true,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        hoverColor: context.colors.backgroundModifierHover,
+                        onTap: toggle,
                         child: Padding(
                           padding: EdgeInsets.all(context.layout.s2),
-                          child: ExcludeSemantics(
-                            child: SvgPicture.asset(
-                              'assets/images/inbox-icon.svg',
-                              width: 24,
-                              height: 24,
-                              theme: SvgTheme(
-                                currentColor: isOpen
-                                    ? context.colors.interactiveActive
-                                    : context.colors.interactiveNormal,
-                              ),
+                          child: SvgPicture.asset(
+                            'assets/images/inbox-icon.svg',
+                            width: 24,
+                            height: 24,
+                            theme: SvgTheme(
+                              currentColor: isOpen
+                                  ? context.colors.interactiveActive
+                                  : context.colors.interactiveNormal,
                             ),
                           ),
                         ),
@@ -272,26 +274,31 @@ class FriendsList extends ConsumerWidget {
     }
     return Padding(
       padding: EdgeInsetsDirectional.only(end: context.layout.s2),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(6),
-          hoverColor: context.colors.backgroundModifierHover,
-          onTap: () => ref.read(dmViewModelProvider.notifier).selectTab(tab),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: isActive
-                  ? context.colors.backgroundModifierSelected
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              label,
-              style: context.textStyles.channelName.copyWith(
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: isActive,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(6),
+            hoverColor: context.colors.backgroundModifierHover,
+            onTap: () => ref.read(dmViewModelProvider.notifier).selectTab(tab),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
                 color: isActive
-                    ? context.colors.textPrimary
-                    : context.colors.textPrimaryMuted,
+                    ? context.colors.backgroundModifierSelected
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                label,
+                style: context.textStyles.channelName.copyWith(
+                  color: isActive
+                      ? context.colors.textPrimary
+                      : context.colors.textPrimaryMuted,
+                ),
               ),
             ),
           ),
@@ -354,13 +361,16 @@ class FriendsList extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            '$label \u2014 $friendCount',
-            style: context.textStyles.smallText.copyWith(
-              color: context.colors.textPrimaryMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              height: 16 / 12,
+          child: Semantics(
+            header: true,
+            child: Text(
+              '$label \u2014 $friendCount',
+              style: context.textStyles.smallText.copyWith(
+                color: context.colors.textPrimaryMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                height: 16 / 12,
+              ),
             ),
           ),
         ),
@@ -375,9 +385,12 @@ class FriendsList extends ConsumerWidget {
       ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          '$label \u2014 $friendCount',
-          style: context.textStyles.smallText,
+        child: Semantics(
+          header: true,
+          child: Text(
+            '$label \u2014 $friendCount',
+            style: context.textStyles.smallText,
+          ),
         ),
       ),
     );
@@ -401,10 +414,13 @@ class FriendsList extends ConsumerWidget {
           ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              FluxerLocalizations.of(context).friendsActiveNowTitle,
-              style: context.textStyles.channelName.copyWith(
-                fontWeight: FontWeight.w700,
+            child: Semantics(
+              header: true,
+              child: Text(
+                FluxerLocalizations.of(context).friendsActiveNowTitle,
+                style: context.textStyles.channelName.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -900,6 +916,8 @@ class _DesktopFriendsTabButton extends StatelessWidget {
     return FluxerTappable(
       onTap: onTap,
       semanticLabel: label,
+      selected: !primary && isActive,
+      excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) {
         final bool hovered = states.contains(WidgetState.hovered);
         final Color background = primary

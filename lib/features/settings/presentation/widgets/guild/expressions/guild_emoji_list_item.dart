@@ -216,7 +216,7 @@ class _GuildEmojiListItemState extends State<GuildEmojiListItem> {
               isSquare: true,
               size: FluxerButtonSize.compact,
               onPressed: _emitMenuPosition,
-              semanticLabel: l10n.guildSettingsEmojiRenameTitle,
+              semanticLabel: l10n.a11yMoreOptionsFor(widget.entry.name),
             ),
         ],
       ),

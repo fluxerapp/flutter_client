@@ -126,12 +126,22 @@ FluxerBottomSheetMenuItem _favoriteMenuItem({
   );
 }
 
+typedef SavedMediaFavoriteButtonBuilder =
+    Widget Function(
+      BuildContext context, {
+      required IconData icon,
+      required String tooltip,
+      required bool favorited,
+      required VoidCallback onPressed,
+    });
+
 class SavedMediaFavoriteToolbarButton extends ConsumerWidget {
   const SavedMediaFavoriteToolbarButton({
     required this.message,
     required this.target,
     this.useHudStyle = false,
     this.forMediaViewerToolbar = true,
+    this.builder,
     super.key,
   });
 
@@ -139,6 +149,7 @@ class SavedMediaFavoriteToolbarButton extends ConsumerWidget {
   final MessageMediaFavoriteTarget target;
   final bool useHudStyle;
   final bool forMediaViewerToolbar;
+  final SavedMediaFavoriteButtonBuilder? builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -158,19 +169,30 @@ class SavedMediaFavoriteToolbarButton extends ConsumerWidget {
     final String tooltip = state.isToolbarFavorited
         ? l10n.favoritesRemoveFromFavorites
         : l10n.favoritesAddToFavorites;
+    void onPressed() => unawaited(
+      toggleMediaFavoriteToolbar(
+        ref: ref,
+        context: context,
+        message: message,
+        state: state,
+      ),
+    );
+    final SavedMediaFavoriteButtonBuilder? builder = this.builder;
+    if (builder != null) {
+      return builder(
+        context,
+        icon: icon,
+        tooltip: tooltip,
+        favorited: state.isToolbarFavorited,
+        onPressed: onPressed,
+      );
+    }
 
     return _FavoriteToolbarButton(
       icon: icon,
       tooltip: tooltip,
       useHudStyle: useHudStyle,
-      onPressed: () => unawaited(
-        toggleMediaFavoriteToolbar(
-          ref: ref,
-          context: context,
-          message: message,
-          state: state,
-        ),
-      ),
+      onPressed: onPressed,
     );
   }
 }
@@ -204,10 +226,12 @@ class _FavoriteToolbarButton extends StatelessWidget {
 
     return Tooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: FluxerButton.mediaOverlay(
         onPressed: onPressed,
         icon: icon,
         isSquare: true,
+        semanticLabel: tooltip,
       ),
     );
   }

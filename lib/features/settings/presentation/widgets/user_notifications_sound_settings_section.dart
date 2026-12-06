@@ -435,6 +435,9 @@ class _UserNotificationsSoundSettingsSectionState
               factoryDefaultValue: soundPrefs.masterVolume,
               maxValue: 200,
               disabled: rowDisabled,
+              semanticLabel: l10n.settingsA11ySoundVolume(label),
+              semanticValue: (double value) =>
+                  l10n.settingsA11yPercent(value.round()),
               onValueRender: _volumePercentageLabel,
               onValueChange: (double value) => unawaited(
                 soundNotifier.setSoundOverride(
@@ -500,6 +503,9 @@ class _UserNotificationsSoundSettingsSectionState
           maxValue: 200,
           markers: const [0, 50, 100, 150, 200],
           disabled: soundPrefs.allSoundsDisabled,
+          semanticLabel: l10n.notificationsMasterVolumeLabel,
+          semanticValue: (double value) =>
+              l10n.settingsA11yPercent(value.round()),
           onMarkerRender: (double value) => _volumePercentageMarker(
             value,
             factoryDefault: _kMasterVolumeDefault,

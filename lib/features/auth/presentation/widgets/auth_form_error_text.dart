@@ -2,14 +2,15 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class AuthFormErrorText extends StatelessWidget {
-  const AuthFormErrorText(this.errorText, {super.key});
+  const AuthFormErrorText(this.errorText, {this.liveRegion = true, super.key});
 
   final String errorText;
+  final bool liveRegion;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      liveRegion: true,
+      liveRegion: liveRegion,
       label: errorText,
       child: ExcludeSemantics(
         child: Text(

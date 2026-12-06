@@ -18,6 +18,8 @@ typedef GuildIconPeekActionHandler =
 enum PeekSelection { dismiss, keepOpen }
 
 abstract class SidebarPeekContent {
+  String get semanticLabel;
+
   Widget buildPanel({
     required BuildContext context,
     required ValueChanged<Object> onSelect,
@@ -40,6 +42,9 @@ class GuildIconPeekMenuConfig implements SidebarPeekContent {
   final String guildName;
   final bool hasUnread;
   final GuildIconPeekActionHandler onAction;
+
+  @override
+  String get semanticLabel => guildName;
   final Map<GuildIconPeekAction, GlobalKey> itemKeys =
       <GuildIconPeekAction, GlobalKey>{
         for (final GuildIconPeekAction action in GuildIconPeekAction.values)

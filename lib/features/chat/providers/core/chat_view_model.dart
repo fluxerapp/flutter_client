@@ -720,6 +720,7 @@ class ChatViewModel extends _$ChatViewModel {
   bool _stickySnapshotArmed = false;
   bool _ackRerunRequested = false;
   bool _viewportWasAtTail = false;
+  String? _userComposerModeMessageId;
   Timer? _draftSaveTimer;
   final Map<String, Future<void>> _pendingDraftWrites =
       <String, Future<void>>{};
@@ -7011,12 +7012,21 @@ class ChatViewModel extends _$ChatViewModel {
       message: message,
       channelId: channelId,
     );
+    _userComposerModeMessageId = message.id;
     state = state.copyWith(
       replyingTo: message,
       replyMentioning: replyMentioning,
       editingMessage: null,
     );
     unawaited(_flushComposerDraftSave());
+  }
+
+  bool takeUserComposerModeChange(String messageId) {
+    if (_userComposerModeMessageId != messageId) {
+      return false;
+    }
+    _userComposerModeMessageId = null;
+    return true;
   }
 
   void setReplyMentioning({required bool mentioning}) {
@@ -7397,6 +7407,7 @@ class ChatViewModel extends _$ChatViewModel {
     }
     _endingEdit = null;
     unawaited(_flushComposerDraftSave());
+    _userComposerModeMessageId = message.id;
     state = state.copyWith(
       editingMessage: message,
       replyingTo: null,

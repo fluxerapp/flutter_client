@@ -64,6 +64,25 @@ static void set_window_icon(GtkWindow* window) {
   gtk_window_set_icon_name(window, APPLICATION_ID);
 }
 
+static void queue_resize_leaves(GtkWidget* widget, gpointer) {
+  if (GTK_IS_CONTAINER(widget)) {
+    gtk_container_forall(GTK_CONTAINER(widget), queue_resize_leaves, nullptr);
+  } else {
+    gtk_widget_queue_resize(widget);
+  }
+}
+
+// On Wayland the view renders into a subsurface of the window's surface, which
+// GTK replaces each time the window is hidden and shown. The view only moves
+// to the new surface on a size allocation, so a window shown again at the same
+// size stays black until resized:
+// https://github.com/flutter/flutter/issues/197519
+static gboolean window_map_cb(GtkWidget* window, GdkEvent* event,
+                              FlView* view) {
+  queue_resize_leaves(GTK_WIDGET(view), nullptr);
+  return FALSE;
+}
+
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
 
@@ -102,6 +121,7 @@ static void my_application_activate(GApplication* application) {
 
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
                            self);
+  g_signal_connect(window, "map-event", G_CALLBACK(window_map_cb), view);
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));

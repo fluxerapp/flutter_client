@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 114;
+const int _expectedSchemaVersion = 115;
 
 const int _guardedBaselineVersion = 67;
 
@@ -54,6 +54,7 @@ const Map<String, List<String>> _guardedColumns = <String, List<String>>{
     'show_textarea_focus_ring',
     'escape_exits_keyboard_mode',
     'show_context_menu_shortcuts',
+    'stay_interactive_when_unfocused',
     'confirm_before_starting_calls',
     'mobile_gif_autoplay_overridden',
     'mobile_animate_emoji_overridden',

@@ -27,6 +27,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
 
   static const double _kDragSourceOpacity = 0.3;
   static const double _kVoiceDragDimOpacity = 0.6;
+  static const double _kStageVerticalPadding = 4;
 
   @override
   final Channel channel;
@@ -41,7 +42,8 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     final bool isSelected = ref.watch(
       activeChannelIdProvider.select((String? id) => id == channel.id),
     );
-    final String? liveStageTopic = channel.type.isStage
+    final bool isStage = channel.type.isStage;
+    final String? liveStageTopic = isStage
         ? ref.watch(
             stageInstanceProvider(
               channel.id,
@@ -149,13 +151,27 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         voiceUserLimit > 0 &&
         !isSelected &&
         mentionCount == 0;
-    final int voiceCurrentCount = showVoiceUserCount
+    final bool semanticsOn = ref.watch(semanticsEnabledProvider);
+    final int voiceOccupantCount =
+        isVoice && (semanticsOn || showVoiceUserCount)
         ? ref.watch(
             voiceChannelMemberCountProvider(
               voiceChannelParticipantsFamilyKey(guildId, channel.id),
             ),
           )
         : 0;
+    final int voiceCurrentCount = showVoiceUserCount ? voiceOccupantCount : 0;
+    final bool isTyping =
+        semanticsOn && ref.watch(channelHasRecentTypingProvider(channel.id));
+    final bool inThisStage =
+        isStage &&
+        connectedVoiceGuildId == guildId &&
+        connectedVoiceChannelId == channel.id;
+    final bool isConnectedHere =
+        isVoice &&
+        connectedVoiceGuildId == guildId &&
+        connectedVoiceChannelId == channel.id &&
+        !(isStage && ref.watch(stageHidesConnectionProvider(channel.id)));
 
     final Object? activeDrag = desktopPointer
         ? SidebarDragScope.activeItemOf(context)
@@ -186,6 +202,83 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         activeDrag == null &&
         (showOpenChatAction || inviteCapability.canInvite || showEditAction);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool isStageLive =
+        isStage && ref.watch(stageLiveProvider(channel.id));
+    final bool stageEnded =
+        isStage && ref.watch(stageHasEndedProvider(channel.id));
+    final String? stageLine =
+        liveStageTopic != null && liveStageTopic.isNotEmpty
+        ? liveStageTopic
+        : inThisStage
+        ? l10n.stageWaitingTitle
+        : stageEnded
+        ? l10n.stageEnded
+        : null;
+    final String semanticLabel = navigationItemSemanticLabel(
+      l10n: l10n,
+      name: channel.name,
+      details: <String?>[
+        channelKindSemanticWord(l10n, channel.type),
+        if (isStageLive) l10n.channelA11yStageLive,
+        stageLine,
+        ...channelAccessSemanticWords(
+          l10n,
+          overlay: resolveChannelIconAccessOverlay(
+            channel: channel,
+            effectivePermissionBits: connectPermissionBits,
+            canConnectPermissionBits: connectPermissionBits,
+          ),
+          e2eeEncrypted: showE2eeVoiceIcon,
+        ),
+        if (channel.type.isStage && voiceOccupantCount > 0)
+          l10n.navA11yStageCount(voiceOccupantCount)
+        else if (isVoice && !channel.type.isStage)
+          voiceOccupancySemanticWord(
+            l10n,
+            count: voiceOccupantCount,
+            limit: voiceUserLimit > 0 ? voiceUserLimit : null,
+          ),
+        if (isConnectedHere) l10n.channelA11yConnected,
+        if (isTyping) l10n.channelA11yTyping,
+      ],
+      hasUnread: showUnreadIndicator,
+      mentionCount: showMentionBadge ? mentionCount : 0,
+      isMuted: isChannelDirectlyMuted,
+    );
+    Future<void> openInvite() => showChannelInviteModal(
+      context,
+      ref,
+      channelId: channel.id,
+      channelName: channel.name,
+      guildId: guildId,
+      useVanityUrl: inviteCapability.useVanityUrl,
+      vanityUrlCode: inviteCapability.vanityUrlCode,
+    );
+    Future<void> openSettings() =>
+        ChannelSettingsFlow.show(context, channelId: channel.id);
+    Future<void> joinVoice() => joinGuildVoiceChannelFromList(
+      context: context,
+      ref: ref,
+      guildId: guildId,
+      channel: channel,
+    );
+    final Map<CustomSemanticsAction, VoidCallback> rowSemanticsActions =
+        <CustomSemanticsAction, VoidCallback>{
+          if (joinsVoiceOnDoubleClick)
+            CustomSemanticsAction(label: l10n.userProfileVoiceJoin): () =>
+                unawaited(joinVoice()),
+          if (showOpenChatAction)
+            CustomSemanticsAction(label: l10n.channelMenuOpenChat): () =>
+                unawaited(_openVoiceChannelChat(context, ref)),
+          if (inviteCapability.canInvite)
+            CustomSemanticsAction(label: l10n.guildMenuInviteMembers): () =>
+                unawaited(openInvite()),
+          if (showEditAction)
+            CustomSemanticsAction(
+              label: l10n.channelDetailsChannelSettingsTitle,
+            ): () =>
+                unawaited(openSettings()),
+        };
     final bool dimForVoiceDrag =
         activeDrag is ChannelReorderDragItem &&
         isGuildVoiceLikeChannelType(activeDrag.channelType) &&
@@ -193,8 +286,8 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         channel.parentId != null &&
         !isSelected;
 
-    Widget buildTile({required bool isOver}) => Stack(
-      key: tileKey,
+    Widget buildStack({required bool isOver, required Widget? line}) => Stack(
+      key: isStage ? null : tileKey,
       clipBehavior: Clip.none,
       children: [
         if (showUnreadIndicator)
@@ -212,7 +305,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
           ),
           padding: EdgeInsets.symmetric(
             horizontal: 8,
-            vertical: liveStageTopic != null ? 4 : 9,
+            vertical: isStage ? _kStageVerticalPadding : 9,
           ),
           desktopSidebar: desktopPointer,
           desktopMargin: const EdgeInsetsDirectional.only(
@@ -220,21 +313,8 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
             end: 8,
             top: 1,
           ),
-          semanticLabel: navigationItemSemanticLabel(
-            l10n: l10n,
-            name: channel.type.isStage
-                ? <String>[
-                    channel.name,
-                    l10n.channelA11yStageKind,
-                    if (ref.watch(stageLiveProvider(channel.id)))
-                      l10n.channelA11yStageLive,
-                  ].join(', ')
-                : channel.name,
-            isSelected: isSelected,
-            hasUnread: showUnreadIndicator,
-            mentionCount: showMentionBadge ? mentionCount : 0,
-            isMuted: isChannelDirectlyMuted,
-          ),
+          semanticLabel: semanticLabel,
+          customSemanticsActions: rowSemanticsActions,
           onContextMenuRequested: (details) => _showChannelActions(
             context,
             ref,
@@ -252,14 +332,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                 )
               : null,
           onDoubleTap: joinsVoiceOnDoubleClick
-              ? () => unawaited(
-                  joinGuildVoiceChannelFromList(
-                    context: context,
-                    ref: ref,
-                    guildId: guildId,
-                    channel: channel,
-                  ),
-                )
+              ? () => unawaited(joinVoice())
               : null,
           onTap: () async {
             await navigateToGuildChannelContent(
@@ -286,7 +359,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                   channel: channel,
                   effectivePermissionBits: connectPermissionBits,
                   canConnectPermissionBits: connectPermissionBits,
-                  color: liveStageTopic != null
+                  color: isStageLive
                       ? context.colors.statusOnline
                       : desktopPointer
                       ? desktopIconColor
@@ -296,7 +369,13 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                 const SizedBox(width: 6),
                 Expanded(
                   child: _StageNameColumn(
-                    subtitle: liveStageTopic,
+                    stage: isStage,
+                    desktop: desktopPointer,
+                    subtitle: line,
+                    subtitleColor:
+                        isSelected || states.contains(WidgetState.hovered)
+                        ? context.colors.textSecondary
+                        : context.colors.textTertiaryMuted,
                     child: FluxerTruncatedTooltipText(
                       channel.name,
                       style: context.textStyles.channelName.copyWith(
@@ -358,17 +437,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                       icon: PhosphorIconsFill.userPlus,
                       label: l10n.guildMenuInviteMembers,
                       selected: isSelected,
-                      onPressed: () => unawaited(
-                        showChannelInviteModal(
-                          context,
-                          ref,
-                          channelId: channel.id,
-                          channelName: channel.name,
-                          guildId: guildId,
-                          useVanityUrl: inviteCapability.useVanityUrl,
-                          vanityUrlCode: inviteCapability.vanityUrlCode,
-                        ),
-                      ),
+                      onPressed: () => unawaited(openInvite()),
                     ),
                   ],
                   if (showEditAction) ...[
@@ -377,12 +446,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                       icon: PhosphorIconsFill.gear,
                       label: l10n.channelDetailsChannelSettingsTitle,
                       selected: isSelected,
-                      onPressed: () => unawaited(
-                        ChannelSettingsFlow.show(
-                          context,
-                          channelId: channel.id,
-                        ),
-                      ),
+                      onPressed: () => unawaited(openSettings()),
                     ),
                   ],
                 ],
@@ -392,6 +456,19 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         ),
       ],
     );
+
+    Widget buildTile({required bool isOver}) {
+      if (!isStage) {
+        return buildStack(isOver: isOver, line: null);
+      }
+      return GuildSidebarLineReveal(
+        key: tileKey,
+        shown: stageLine != null,
+        line: _StageSubtitle(text: stageLine ?? ''),
+        builder: (BuildContext context, Widget? line) =>
+            buildStack(isOver: isOver, line: line),
+      );
+    }
 
     if (!desktopPointer) {
       return buildTile(isOver: false);
@@ -440,36 +517,92 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
 }
 
 class _StageNameColumn extends StatelessWidget {
-  const _StageNameColumn({required this.subtitle, required this.child});
+  const _StageNameColumn({
+    required this.stage,
+    required this.desktop,
+    required this.subtitle,
+    required this.subtitleColor,
+    required this.child,
+  });
 
-  final String? subtitle;
+  final bool stage;
+  final bool desktop;
+  final Widget? subtitle;
+  final Color subtitleColor;
   final Widget child;
 
-  static const double _kSubtitleSize = 13;
+  static const double _kNameHeight = 20;
+  static const double _kDesktopStackedHeight = 32;
+  static const double _kTouchHeight = 30;
+  static const double _kTouchStackedHeight = 36;
 
   @override
   Widget build(BuildContext context) {
-    final String? subtitle = this.subtitle;
-    if (subtitle == null) {
+    if (!stage) {
       return child;
     }
-    return Column(
+    final Widget? subtitle = this.subtitle;
+    final double height = desktop
+        ? (subtitle == null ? _kNameHeight : _kDesktopStackedHeight)
+        : (subtitle == null ? _kTouchHeight : _kTouchStackedHeight);
+    final Widget column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         child,
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: context.textStyles.bodySmall.copyWith(
-            color: context.colors.textTertiaryMuted,
-            fontSize: _kSubtitleSize,
-            fontWeight: FontWeight.w500,
-            height: 16 / _kSubtitleSize,
+        if (subtitle != null)
+          DefaultTextStyle.merge(
+            style: TextStyle(color: subtitleColor),
+            child: subtitle,
           ),
-        ),
       ],
+    );
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(_kNameHeight) > _kNameHeight) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: column,
+        ),
+      );
+    }
+    return SizedBox(
+      height: height,
+      child: OverflowBox(
+        alignment: AlignmentDirectional.centerStart,
+        maxHeight: double.infinity,
+        child: column,
+      ),
+    );
+  }
+}
+
+class _StageSubtitle extends StatelessWidget {
+  const _StageSubtitle({required this.text});
+
+  final String text;
+
+  static const double _kSize = 13;
+  static const double _kLineHeight = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle base = context.textStyles.bodySmall;
+    return Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: base.fontFamily,
+        fontFamilyFallback: base.fontFamilyFallback,
+        fontSize: _kSize,
+        fontWeight: FontWeight.w500,
+        height: _kLineHeight / _kSize,
+      ),
     );
   }
 }

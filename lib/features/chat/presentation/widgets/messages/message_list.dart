@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show FlutterView;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -18,6 +19,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/accessibility/domain/message_group_spacing.dart';
 import 'package:fluxer_app/features/accessibility/providers/effective_motion_preferences_provider.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/data/chat_unread_summary.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -474,6 +476,7 @@ class _MessageListState extends ConsumerState<MessageList> {
   @override
   Widget build(BuildContext context) {
     _refreshLiveTailFollowAnimated(context);
+    final bool screenReaderActive = ref.watch(screenReaderActiveProvider);
     ref
       ..listen<List<Message>>(
         chatViewModelProvider.select((ChatViewState s) => s.messages),
@@ -485,6 +488,7 @@ class _MessageListState extends ConsumerState<MessageList> {
           if (_advancesNewestRow(previous, next)) {
             _suspendTailEdgeHoldForFrame();
           }
+          _announceOlderMessagesLoaded(previous, next);
           if (previous != null) {
             final bool motionStateChanged = _applyMessageMotionTransitions(
               previous: previous,
@@ -770,7 +774,7 @@ class _MessageListState extends ConsumerState<MessageList> {
       final int addedItems = before == null || after == null
           ? 0
           : after - before;
-      if (addedItems > _kOlderRevealRowsPerFrame) {
+      if (addedItems > _kOlderRevealRowsPerFrame && !screenReaderActive) {
         _pendingOlderReveal.update(addedItems, notify: false);
         _scheduleOlderReveal();
       }
@@ -1141,7 +1145,8 @@ class _MessageListState extends ConsumerState<MessageList> {
                             endExclusive,
                             reverse: reverse,
                           ),
-                      scrollCacheExtentPixels: _useCompactScrollCache
+                      scrollCacheExtentPixels:
+                          _useCompactScrollCache && !screenReaderActive
                           ? _kMessageListCompactScrollCacheExtent
                           : _kMessageListScrollCacheExtent,
                       onScrollNotification: _onScrollNotification,
@@ -2543,7 +2548,9 @@ class _MessageListState extends ConsumerState<MessageList> {
     }
     if (_activePointers == 0 && _underfillReanchorDeferred) {
       _underfillReanchorDeferred = false;
-      _scheduleUnderfillBottomReanchor();
+      if (!_screenReaderActive) {
+        _scheduleUnderfillBottomReanchor();
+      }
       SchedulerBinding.instance.ensureVisualUpdate();
     }
   }
@@ -2595,7 +2602,7 @@ class _MessageListState extends ConsumerState<MessageList> {
       _armDetachedTrim();
     }
     _underfillReanchorDeferred = false;
-    if (_anchorId != null && _anchorFraction < 1.0) {
+    if (_anchorId != null && _anchorFraction < 1.0 && !_screenReaderActive) {
       _scheduleUnderfillBottomReanchor();
     }
     _reconcileScrollPastLoadedTail();
@@ -2606,6 +2613,9 @@ class _MessageListState extends ConsumerState<MessageList> {
   }
 
   void _armDetachedTrim() {
+    if (_screenReaderActive) {
+      return;
+    }
     _detachedTrimPending = true;
     _detachedTrimTimer?.cancel();
     final int epoch = _uiEpoch;
@@ -2933,7 +2943,41 @@ class _MessageListState extends ConsumerState<MessageList> {
         : (messageId: row.id, fraction: row.fraction, offset: row.correction);
   }
 
+  bool get _screenReaderActive => ref.read(screenReaderActiveProvider);
+
+  void _announceOlderMessagesLoaded(
+    List<Message>? previous,
+    List<Message> next,
+  ) {
+    if (!_screenReaderActive ||
+        previous == null ||
+        previous.isEmpty ||
+        next.length <= previous.length ||
+        next.first.id == previous.first.id) {
+      return;
+    }
+    final String oldestBefore = previous.first.id;
+    final int added = next.indexWhere((Message m) => m.id == oldestBefore);
+    if (added <= 0 || !mounted) {
+      return;
+    }
+    final FlutterView? view = View.maybeOf(context);
+    if (view == null) {
+      return;
+    }
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        view,
+        FluxerLocalizations.of(context).messageA11yNewMessagesLoaded(added),
+        Directionality.of(context),
+      ),
+    );
+  }
+
   void _maybeRecenterPinnedTail(List<Message> messages) {
+    if (_screenReaderActive) {
+      return;
+    }
     final String? anchor = _anchorId;
     if (messages.isEmpty) {
       return;
@@ -3056,6 +3100,7 @@ class _MessageListState extends ConsumerState<MessageList> {
     }
     if (_anchorId != null &&
         _anchorFraction < 1.0 &&
+        !_screenReaderActive &&
         metrics.maxScrollExtent <= 0 &&
         metrics.pixels >=
             metrics.maxScrollExtent - kMessageListMetricsEpsilon) {
@@ -4173,28 +4218,36 @@ class _MessageListState extends ConsumerState<MessageList> {
       height: 2,
       color: accent.withValues(alpha: accent.a * 0.3),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: SizedBox(
-        height: kDateDividerContentHeight,
-        child: Row(
-          children: [
-            Expanded(child: line),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                formatted,
-                maxLines: 1,
-                softWrap: false,
-                style: context.textStyles.smallText.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: context.colors.textTertiary,
+    return Semantics(
+      container: true,
+      header: true,
+      label: FluxerLocalizations.of(context).messageA11yDateDivider(formatted),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kDateDividerContentHeight,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: line),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  formatted,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: context.textStyles.smallText.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: context.colors.textTertiary,
+                  ),
                 ),
               ),
-            ),
-            Expanded(child: line),
-          ],
+              Expanded(child: line),
+            ],
+          ),
         ),
       ),
     );

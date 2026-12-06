@@ -59,6 +59,7 @@ class FluxerInput extends StatelessWidget {
     this.autocorrect = true,
     this.enableSuggestions = true,
     this.desktopFillColor,
+    this.semanticHint,
     super.key,
   }) : assert(
          action == null || trailing == null,
@@ -100,6 +101,7 @@ class FluxerInput extends StatelessWidget {
     this.autocorrect = true,
     this.enableSuggestions = true,
     this.desktopFillColor,
+    this.semanticHint,
     super.key,
   }) : action = null;
 
@@ -144,6 +146,7 @@ class FluxerInput extends StatelessWidget {
   final bool autocorrect;
   final bool enableSuggestions;
   final Color? desktopFillColor;
+  final String? semanticHint;
 
   static const double _multilineSuffixExtent = 20;
 
@@ -291,10 +294,11 @@ class FluxerInput extends StatelessWidget {
 
   Widget _accessibleField({required Widget field}) {
     final String? name = label;
+    final String? hint = semanticHint;
     if (name == null || name.isEmpty) {
-      return field;
+      return hint == null ? field : Semantics(hint: hint, child: field);
     }
-    return Semantics(label: name, textField: true, child: field);
+    return Semantics(label: name, hint: hint, textField: true, child: field);
   }
 
   Widget _visualLabel(BuildContext context) {

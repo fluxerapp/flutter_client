@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal_size.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_overlay_back_handler.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_route_semantics.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_autofocus.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -105,57 +106,60 @@ class FluxerModal {
             child: SingleChildScrollView(child: builder(dialogContext, close)),
           );
 
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: desktop
-                  ? size.desktopWidth(mediaQuery.size.width)
-                  : 400,
-              maxHeight: dialogMaxHeight,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(top: layout.s4, bottom: layout.s4),
-                  child: desktop
-                      ? FluxerDesktopSurfaceScope(
-                          surface: FluxerDesktopSurface.modal,
-                          child: header,
-                        )
-                      : header,
-                ),
-                if (mobileFullscreen)
-                  Flexible(child: body)
-                else
-                  LimitedBox(
-                    maxHeight:
-                        (dialogMaxHeight - layout.headerHeight - layout.s16)
-                            .clamp(0.0, dialogMaxHeight),
-                    child: body,
+          return FluxerRouteSemantics(
+            label: title,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: desktop
+                    ? size.desktopWidth(mediaQuery.size.width)
+                    : 400,
+                maxHeight: dialogMaxHeight,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: layout.s4, bottom: layout.s4),
+                    child: desktop
+                        ? FluxerDesktopSurfaceScope(
+                            surface: FluxerDesktopSurface.modal,
+                            child: header,
+                          )
+                        : header,
                   ),
-                if (footerActions.isNotEmpty && desktop)
-                  FluxerBottomSheetFooter(
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final Widget action in footerActions.reversed)
-                          if (!_isActionSpacer(action)) action,
-                      ],
+                  if (mobileFullscreen)
+                    Flexible(child: body)
+                  else
+                    LimitedBox(
+                      maxHeight:
+                          (dialogMaxHeight - layout.headerHeight - layout.s16)
+                              .clamp(0.0, dialogMaxHeight),
+                      child: body,
                     ),
-                  )
-                else if (footerActions.isNotEmpty)
-                  FluxerBottomSheetFooter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: footerActions,
+                  if (footerActions.isNotEmpty && desktop)
+                    FluxerBottomSheetFooter(
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final Widget action in footerActions.reversed)
+                            if (!_isActionSpacer(action)) action,
+                        ],
+                      ),
+                    )
+                  else if (footerActions.isNotEmpty)
+                    FluxerBottomSheetFooter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: footerActions,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           );
         }
@@ -303,6 +307,7 @@ Widget _buildFluxerModalOverlay(
         Positioned.fill(
           child: FluxerGestureDetector(
             onTap: close,
+            excludeFromSemantics: true,
             behavior: HitTestBehavior.opaque,
             child: routeBackdrop
                 ? const SizedBox.expand()

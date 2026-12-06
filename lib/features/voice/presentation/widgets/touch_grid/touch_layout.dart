@@ -117,6 +117,7 @@ class _VoiceTouchLayoutState extends ConsumerState<VoiceTouchLayout> {
       size: widget.size,
       child: FluxerGestureDetector(
         behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
         onTap: widget.onBackgroundTap,
         child: Stack(
           fit: StackFit.expand,

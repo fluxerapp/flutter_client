@@ -80,13 +80,25 @@ typedef FluxerSelectionContextMenuBuilder =
       BuildContext context,
       SelectableRegionState selectableRegionState,
     );
-typedef FluxerEmojiLongPressHandler =
-    void Function(
-      BuildContext context, {
-      required String? emojiId,
-      required String name,
-      required bool animated,
-      required bool isCustom,
+
+class FluxerMarkdownEmoji {
+  const FluxerMarkdownEmoji({
+    required this.name,
+    this.id,
+    this.animated = false,
+  });
+
+  final String? id;
+  final String name;
+  final bool animated;
+}
+
+typedef FluxerEmojiInteractionBuilder =
+    Widget Function(
+      BuildContext context,
+      FluxerMarkdownEmoji emoji,
+      Widget child, {
+      required bool inlinePreview,
     });
 
 class FluxerSpoilerSyncController extends ChangeNotifier {
@@ -132,6 +144,7 @@ class FluxerMarkdownConfig {
     this.linkColor,
     this.blockquoteBorderColor,
     this.blockquoteTextColor,
+    this.subtextTextColor,
     this.inlineCodeBackgroundColor,
     this.inlineCodeTextColor,
     this.codeTextStyle,
@@ -155,12 +168,13 @@ class FluxerMarkdownConfig {
     this.onMaskedLinkHover,
     this.alertBuilder,
     this.spoilersInitiallyRevealed = false,
+    this.spoilerHiddenSemanticsLabel,
     this.spoilerSyncController,
     this.spoilerSyncKeyNormalizer,
     this.onCopyCode,
     this.timestampFormatter,
     this.selectionContextMenuBuilder,
-    this.onEmojiLongPress,
+    this.emojiInteractionBuilder,
     this.alwaysUnderlineLinks = false,
     this.dimStrikethroughText = true,
     this.ansiPalette,
@@ -173,6 +187,7 @@ class FluxerMarkdownConfig {
   final Color? linkColor;
   final Color? blockquoteBorderColor;
   final Color? blockquoteTextColor;
+  final Color? subtextTextColor;
   final Color? inlineCodeBackgroundColor;
   final Color? inlineCodeTextColor;
   final TextStyle? codeTextStyle;
@@ -196,12 +211,13 @@ class FluxerMarkdownConfig {
   final FluxerMaskedLinkHoverHandler? onMaskedLinkHover;
   final FluxerAlertBuilder? alertBuilder;
   final bool spoilersInitiallyRevealed;
+  final String? spoilerHiddenSemanticsLabel;
   final FluxerSpoilerSyncController? spoilerSyncController;
   final FluxerSpoilerSyncKeyNormalizer? spoilerSyncKeyNormalizer;
   final FluxerCodeCopyHandler? onCopyCode;
   final FluxerTimestampFormatter? timestampFormatter;
   final FluxerSelectionContextMenuBuilder? selectionContextMenuBuilder;
-  final FluxerEmojiLongPressHandler? onEmojiLongPress;
+  final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
   final bool alwaysUnderlineLinks;
   final bool dimStrikethroughText;
   final AnsiPalette? ansiPalette;
@@ -211,6 +227,7 @@ class FluxerMarkdownConfig {
     linkColor,
     blockquoteBorderColor,
     blockquoteTextColor,
+    subtextTextColor,
     inlineCodeBackgroundColor,
     inlineCodeTextColor,
     codeTextStyle,
@@ -222,6 +239,7 @@ class FluxerMarkdownConfig {
     tableBorderRadius,
     spoilerBackgroundColor,
     spoilersInitiallyRevealed,
+    spoilerHiddenSemanticsLabel,
     alwaysUnderlineLinks,
     dimStrikethroughText,
     ansiPalette,

@@ -1,19 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role_control.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/move_icon.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/role_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/pending_command.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class VoiceStageRoleControls extends ConsumerStatefulWidget {
-  const VoiceStageRoleControls({required this.iconOnly, super.key});
+  const VoiceStageRoleControls({required this.stage, this.builder, super.key});
 
-  final bool iconOnly;
+  final StageSessionChannel stage;
+  final Widget Function(BuildContext context, StageRoleControl control)?
+  builder;
 
   @override
   ConsumerState<VoiceStageRoleControls> createState() =>
@@ -22,26 +24,22 @@ class VoiceStageRoleControls extends ConsumerStatefulWidget {
 
 class _VoiceStageRoleControlsState extends ConsumerState<VoiceStageRoleControls>
     with VoiceStagePendingCommand<VoiceStageRoleControls> {
-  static const double _kGap = 12;
-
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
-    if (stage == null) {
-      return const SizedBox.shrink();
-    }
-    final String guildId = stage.guildId;
-    final String channelId = stage.channelId;
-    final StageListenerAction? action = ref.watch(
-      stageSessionListenerActionProvider,
+    final String guildId = widget.stage.guildId;
+    final String channelId = widget.stage.channelId;
+    final StageRole role = ref.watch(stageSelfRoleProvider(guildId, channelId));
+    final StagePermissions permissions = ref.watch(
+      stagePermissionsProvider(channelId),
     );
-    final bool canSpeak = ref.watch(stageSessionCanSpeakOnStageProvider);
-    if (action == null) {
-      return VoiceStageRoleButton(
-        icon: const VoiceStageMoveIcon(up: false),
+    final bool live = ref.watch(stageShownInstanceProvider(channelId)) != null;
+    final StageRoleControl control = switch (role) {
+      StageRole.speaker => (
+        moveUp: false,
         label: l10n.stageLeaveTheStage,
-        showLabel: !widget.iconOnly,
+        active: false,
+        disabled: false,
         pending: pending,
         onPressed: () => runCommand(
           (StageCommands c) => c.moveSelfToAudience(
@@ -50,52 +48,54 @@ class _VoiceStageRoleControlsState extends ConsumerState<VoiceStageRoleControls>
             screenShareNotificationText: l10n.voiceScreenShareNotificationText,
           ),
         ),
-      );
-    }
-    const Icon hand = Icon(PhosphorIconsFill.handPalm);
-    final Widget? handButton = switch (action) {
-      StageListenerAction.none => null,
-      StageListenerAction.declineInvite ||
-      StageListenerAction.lowerHand => VoiceStageRoleButton(
-        icon: hand,
-        label: l10n.stageCancelRequest,
+      ),
+      StageRole.invited => (
+        moveUp: true,
+        label: l10n.stageAcceptInvite,
         active: true,
+        disabled: false,
         pending: pending,
         onPressed: () => runCommand(
-          (StageCommands c) => action == StageListenerAction.declineInvite
-              ? c.declineSpeakerInvite(guildId, channelId)
-              : c.lowerHand(guildId, channelId),
+          (StageCommands c) => c.acceptSpeakerInvite(guildId, channelId),
         ),
       ),
-      StageListenerAction.raiseHand => VoiceStageRoleButton(
-        icon: hand,
-        label: l10n.stageRequestToSpeak,
+      StageRole.requesting => (
+        moveUp: null,
+        label: l10n.stageCancelRequest,
+        active: true,
+        disabled: false,
         pending: pending,
         onPressed: () =>
-            runCommand((StageCommands c) => c.raiseHand(guildId, channelId)),
+            runCommand((StageCommands c) => c.lowerHand(guildId, channelId)),
       ),
-      StageListenerAction.raiseHandDisabled => VoiceStageRoleButton(
-        icon: hand,
-        label: l10n.stageRaiseHandDisabled,
+      StageRole.audience when permissions.canManageSpeakers => (
+        moveUp: true,
+        label: l10n.stageSpeakOnStage,
+        active: false,
+        disabled: false,
         pending: pending,
-        onPressed: null,
+        onPressed: () =>
+            runCommand((StageCommands c) => c.speakOnStage(guildId, channelId)),
+      ),
+      StageRole.audience => (
+        moveUp: null,
+        label: live && !permissions.canRequestToSpeak
+            ? l10n.stageRaiseHandDisabled
+            : l10n.stageRequestToSpeak,
+        active: false,
+        disabled: !live || !permissions.canRequestToSpeak,
+        pending: pending,
+        onPressed: () {
+          if (ref.read(stageLiveProvider(channelId))) {
+            runCommand((StageCommands c) => c.raiseHand(guildId, channelId));
+          }
+        },
       ),
     };
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: _kGap,
-      children: <Widget>[
-        ?handButton,
-        if (canSpeak)
-          VoiceStageRoleButton(
-            icon: const VoiceStageMoveIcon(up: true),
-            label: l10n.stageSpeakOnStage,
-            pending: pending,
-            onPressed: () => runCommand(
-              (StageCommands c) => c.speakOnStage(guildId, channelId),
-            ),
-          ),
-      ],
-    );
+    final Widget Function(BuildContext, StageRoleControl)? builder =
+        widget.builder;
+    return builder == null
+        ? VoiceStageRoleButton(control: control)
+        : builder(context, control);
   }
 }

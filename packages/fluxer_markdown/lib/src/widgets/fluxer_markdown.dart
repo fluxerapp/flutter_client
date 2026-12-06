@@ -68,6 +68,19 @@ class _FluxerMarkdownState extends State<FluxerMarkdown> {
 
   Widget? _cachedBody;
   Object? _cacheKey;
+  String? _hoveredLinkHref;
+
+  void _handleLinkHover(String href, {required bool entered}) {
+    final String? next = entered
+        ? href
+        : _hoveredLinkHref == href
+        ? null
+        : _hoveredLinkHref;
+    if (next == _hoveredLinkHref || !mounted) {
+      return;
+    }
+    setState(() => _hoveredLinkHref = next);
+  }
 
   @override
   void dispose() {
@@ -143,6 +156,7 @@ class _FluxerMarkdownState extends State<FluxerMarkdown> {
       Localizations.maybeLocaleOf(context),
       _timestampLayoutToken(),
       widget.config.layoutCacheKey,
+      _hoveredLinkHref,
     );
   }
 
@@ -151,6 +165,8 @@ class _FluxerMarkdownState extends State<FluxerMarkdown> {
     ensureFluxerMarkdownLanguagesRegistered();
     return FluxerMarkdownLinkRegistry(
       obtainRecognizer: _obtainRecognizer,
+      hoveredHref: _hoveredLinkHref,
+      onLinkHover: _handleLinkHover,
       child: Builder(
         builder: (BuildContext registryContext) {
           final ThemeData theme = Theme.of(registryContext);

@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/input/presentation/keybind_scope.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_shell_scaffold.dart';
 import 'package:fluxer_app/features/shell/presentation/shell_route_listeners.dart';
 import 'package:fluxer_app/features/shell/presentation/splash_shell_settle.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/channel_switch_announcer.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,15 +16,17 @@ class AppLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ShellRouteListeners(
-      child: SplashShellSettle(
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: <Widget>[
-            KeybindScope(
-              child: AppLayoutShell(navigationShell: navigationShell),
-            ),
-            const ChannelIconPrewarm(),
-          ],
+      child: ChannelSwitchAnnouncer(
+        child: SplashShellSettle(
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: <Widget>[
+              KeybindScope(
+                child: AppLayoutShell(navigationShell: navigationShell),
+              ),
+              const ChannelIconPrewarm(),
+            ],
+          ),
         ),
       ),
     );

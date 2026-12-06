@@ -12,6 +12,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/sign_in_browser_dialog.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -433,4 +434,43 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     },
   );
+
+  group('showSudoVerificationSheet', () {
+    testWidgets(
+      'shows the could-not-open error when SSO cannot open the browser',
+      (tester) async {
+        final navigatorKey = GlobalKey<NavigatorState>();
+        await tester.pumpWidget(_app(navigatorKey));
+        await tester.pumpAndSettle();
+
+        unawaited(
+          showSudoVerificationSheet(
+            navigatorKey: navigatorKey,
+            dio: _dio(),
+            challenge: const SudoChallenge(
+              hasMfa: false,
+              password: false,
+              totp: false,
+              webauthn: false,
+              backupCodes: false,
+              ssoReauth: true,
+            ),
+            reauthenticateWithSso: () =>
+                Future<bool?>.error(const SignInBrowserLaunchException()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final l10n = FluxerLocalizations.of(navigatorKey.currentContext!);
+        await tester.tap(find.text(l10n.sudoSsoReauthButtonGeneric));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(l10n.signInBrowserOpenFailed),
+          findsOneWidget,
+          reason: 'Without a browser the SSO button otherwise does nothing',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  });
 }

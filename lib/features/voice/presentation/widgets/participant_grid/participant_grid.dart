@@ -222,6 +222,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
               .isStage(widget.channelId);
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: handheld
             ? ref.read(voiceCallOverlayProvider.notifier).toggle
             : null,

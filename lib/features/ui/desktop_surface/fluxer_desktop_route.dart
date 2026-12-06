@@ -122,6 +122,7 @@ class FluxerDesktopRoute<T> extends PopupRoute<T> {
     this.reverseDuration,
     this.origin,
     this.barrierTint,
+    this.semanticLabel,
   });
 
   final FluxerDesktopSurface surface;
@@ -133,6 +134,7 @@ class FluxerDesktopRoute<T> extends PopupRoute<T> {
   final Duration? reverseDuration;
   final Route<dynamic>? origin;
   final Color? barrierTint;
+  final String? semanticLabel;
 
   bool get _isModal => surface == FluxerDesktopSurface.modal;
 
@@ -161,7 +163,21 @@ class FluxerDesktopRoute<T> extends PopupRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    final Widget page = Builder(builder: builder);
+    final String? routeLabel =
+        semanticLabel ??
+        switch (surface) {
+          FluxerDesktopSurface.menu => MaterialLocalizations.of(
+            context,
+          ).popupMenuLabel,
+          FluxerDesktopSurface.popout => FluxerLocalizations.of(
+            context,
+          ).a11yPopup,
+          FluxerDesktopSurface.modal => null,
+        };
+    final Widget page = FluxerRouteSemantics(
+      label: routeLabel,
+      child: Builder(builder: builder),
+    );
     return capturedThemes.wrap(
       _isModal
           ? page
@@ -339,9 +355,11 @@ Future<T?> pushFluxerDesktopRoute<T>(
   Color? barrierTint,
   Duration? duration,
   void Function(FluxerDesktopRoute<T> route)? onCreated,
+  String? semanticLabel,
 }) {
   final FluxerDesktopRoute<T> route = FluxerDesktopRoute<T>(
     surface: surface,
+    semanticLabel: semanticLabel,
     origin: origin,
     dismissible: dismissible,
     barrierTint: barrierTint,

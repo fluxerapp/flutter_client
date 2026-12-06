@@ -17,10 +17,12 @@ object MeasureReporting {
     fun startIfEnabled(application: Application) {
         val preferences = application.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         if (!preferences.getBoolean(ENABLED_KEY, false)) {
+            NativeCrashReporter.skipPending(application)
             return
         }
         if (initialize(application)) {
             Measure.start()
+            NativeCrashReporter.reportPending(application)
         }
     }
 

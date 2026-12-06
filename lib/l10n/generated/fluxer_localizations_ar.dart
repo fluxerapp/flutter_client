@@ -353,6 +353,14 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       'Couldn\'t sign in with your browser. Try again.';
 
   @override
+  String get signInFinishInBrowser =>
+      'Finish signing in in your browser. This window closes when you\'re done.';
+
+  @override
+  String get signInBrowserOpenFailed =>
+      'Couldn\'t open your browser. Set a default browser and try again.';
+
+  @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
       'both':
@@ -526,6 +534,9 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String get profileTabMenuSwitchAccounts => 'تبديل الحسابات';
+
+  @override
+  String get profileTabMenuFriends => 'Friends';
 
   @override
   String get statusChangeSheetTitle => 'تعيين الحالة';
@@ -1729,6 +1740,9 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String get emojiAutocompleteDefaultLabel => 'الرمز التعبيري الافتراضي';
+
+  @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
 
   @override
   String emojiInfoDefaultDescription(String productName) {
@@ -5934,6 +5948,14 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String get accessibilityReducedMotionOverrideLabel => 'تقليل الحركة';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
 
   @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
@@ -19989,7 +20011,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.';
 
   @override
-  String get stageAudienceHeading => 'Audience';
+  String get stageAudienceHeading => 'Listening';
 
   @override
   String get stageNotStarted => 'This stage hasn\'t started yet';
@@ -19998,10 +20020,10 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get stageEnded => 'This stage has ended';
 
   @override
-  String get stageJoin => 'Join stage';
+  String get stageJoin => 'Join';
 
   @override
-  String get stageStart => 'Start stage';
+  String get stageStart => 'Go live';
 
   @override
   String get stageEnd => 'End stage';
@@ -20013,16 +20035,16 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get stageEndConfirmBody => 'Everyone in the stage is disconnected.';
 
   @override
-  String get stageEditTopic => 'Edit topic';
+  String get stageEditTopic => 'Change the topic';
 
   @override
-  String get stageTopicLabel => 'Stage topic';
+  String get stageTopicLabel => 'Topic';
 
   @override
-  String get stageTopicPlaceholder => 'What will you be talking about?';
+  String get stageTopicPlaceholder => 'Ask me anything about the next update';
 
   @override
-  String get stageTopicRequired => 'Add a topic for the stage.';
+  String get stageTopicRequired => 'The topic cannot be empty.';
 
   @override
   String stageTopicTooLong(int max) {
@@ -20030,26 +20052,26 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   }
 
   @override
-  String get stageNotifyEveryone => 'Notify @everyone';
+  String get stageNotifyEveryone => 'Mention everyone in this community';
 
   @override
   String get stageNotifyEveryoneDescription =>
-      'Mentions everyone in this community.';
+      'They get a notification when you go live.';
 
   @override
   String get stageSaveTopic => 'Save';
 
   @override
-  String get stageRequestToSpeak => 'Request to speak';
+  String get stageRequestToSpeak => 'Raise hand';
 
   @override
-  String get stageCancelRequest => 'Cancel request';
+  String get stageCancelRequest => 'Lower hand';
 
   @override
-  String get stageMoveToAudience => 'Move to audience';
+  String get stageMoveToAudience => 'Move to listeners';
 
   @override
-  String get stageInviteToSpeak => 'Invite to speak';
+  String get stageInviteToSpeak => 'Ask to go on stage';
 
   @override
   String get stageCancelInvite => 'Cancel invite';
@@ -20140,12 +20162,12 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String systemStageSpeaker(String username) {
-    return '$username is now a speaker.';
+    return '$username is now on stage.';
   }
 
   @override
   String systemStageRaiseHand(String username) {
-    return '$username requested to speak.';
+    return '$username raised a hand.';
   }
 
   @override
@@ -20206,8 +20228,9 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString in audience',
-      one: '$countString in audience',
+      other: '$countString listening',
+      one: '$countString listening',
+      zero: 'Nobody is listening yet',
     );
     return '$_temp0';
   }
@@ -20221,20 +20244,20 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString speaking',
-      one: '$countString speaking',
+      other: '$countString on stage',
+      one: '$countString on stage',
     );
     return '$_temp0';
   }
 
   @override
-  String get stageSpeakersHeading => 'Speakers';
+  String get stageSpeakersHeading => 'On stage';
 
   @override
-  String get stageNobodySpeaking => 'Nobody is speaking right now.';
+  String get stageNobodySpeaking => 'Nobody is on stage.';
 
   @override
-  String get stageNobodyListening => 'Nobody is listening yet.';
+  String get stageNobodyListening => 'Nobody is listening yet';
 
   @override
   String get stageWaitingToStart => 'Waiting for the stage to start.';
@@ -20268,13 +20291,13 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   }
 
   @override
-  String get stageSpeakOnStage => 'Speak on stage';
+  String get stageSpeakOnStage => 'Go on stage';
 
   @override
-  String get stageAcceptInvite => 'Accept';
+  String get stageAcceptInvite => 'Go on stage';
 
   @override
-  String get stageDeclineInvite => 'Decline';
+  String get stageDeclineInvite => 'Keep listening';
 
   @override
   String get stageMute => 'Mute stage';
@@ -20295,17 +20318,17 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get stageRoleSpeaker => 'Speaker';
 
   @override
-  String get stageRequestsToSpeak => 'Requests to speak';
+  String get stageRequestsToSpeak => 'Raised hands';
 
   @override
-  String get stageNoRequests => 'No requests';
+  String get stageNoRequests => 'No requests yet';
 
   @override
   String get stageNoRequestsDescription =>
-      'Requests to speak will show up here.';
+      'When a listener raises a hand, they show up here.';
 
   @override
-  String get stageAllowRequests => 'Allow requests from @everyone';
+  String get stageAllowRequests => 'Let anyone raise a hand';
 
   @override
   String get stageShowRequests => 'Show requests';
@@ -20327,7 +20350,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String get stageEndConfirmStayBody =>
-      'Speakers move to the audience and nobody is disconnected.';
+      'Everyone on stage goes back to listening and nobody is disconnected.';
 
   @override
   String get stageEndTooTitle => 'Do you want to also end the stage?';
@@ -20342,11 +20365,11 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get stageDisconnectAndEnd => 'Disconnect and end';
 
   @override
-  String get stageInvitedNotice => 'You have been invited to speak.';
+  String get stageInvitedNotice => 'A moderator wants you on stage';
 
   @override
   String stageAudienceInvitedLabel(String name) {
-    return '$name, invited to speak';
+    return '$name, asked to go on stage';
   }
 
   @override
@@ -20372,27 +20395,26 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String stageInvitedNotification(String channel, String topic) {
-    return 'You have been invited to speak in $channel about $topic.';
+    return 'A moderator wants you on stage in $channel to talk about $topic.';
   }
 
   @override
   String stageInvitedNotificationNoTopic(String channel) {
-    return 'You have been invited to speak in $channel.';
+    return 'A moderator wants you on stage in $channel.';
   }
 
   @override
   String get stageMovedToAudienceToast =>
-      'A moderator moved you to the audience.';
+      'A moderator moved you back to listening.';
 
   @override
-  String get stageStartDescription => 'Pick a topic and go live.';
+  String get stageStartDescription => 'Everyone can listen once it is live.';
 
   @override
-  String get stageJoinWithoutStarting => 'Continue without starting';
+  String get stageJoinWithoutStarting => 'Mic check first';
 
   @override
-  String get stageJoinWithoutStartingDescription =>
-      'For mic checks. Start when you\'re ready.';
+  String get stageJoinWithoutStartingDescription => 'Join without going live.';
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
@@ -20408,19 +20430,19 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String stageSpeakerTileLabel(String name) {
-    return '$name, speaker';
+    return '$name, on stage';
   }
 
   @override
   String stageSpeakerTileMutedLabel(String name) {
-    return '$name, speaker, muted';
+    return '$name, on stage, muted';
   }
 
   @override
   String get stageModerator => 'Stage moderator';
 
   @override
-  String get stageLiveNow => 'Live now';
+  String get stageLiveNow => 'This stage is live';
 
   @override
   String get stageListenIn => 'Listen in';
@@ -20445,7 +20467,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String stageCurrentlySpeaking(String name) {
-    return '$name is currently speaking.';
+    return '$name is on stage.';
   }
 
   @override
@@ -20457,8 +20479,8 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString people are speaking.',
-      one: '$countString person is speaking.',
+      other: '$countString people are on stage.',
+      one: '$countString person is on stage.',
     );
     return '$_temp0';
   }
@@ -20494,4 +20516,1144 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get a11yRecording => 'recording';
+
+  @override
+  String a11yMoreOptionsFor(String name) {
+    return 'More options for $name';
+  }
+
+  @override
+  String get a11yMoreOptions => 'More options';
+
+  @override
+  String get channelA11yTextKind => 'text channel';
+
+  @override
+  String get channelA11yVoiceKind => 'voice channel';
+
+  @override
+  String get channelA11yAnnouncementKind => 'announcement channel';
+
+  @override
+  String get channelA11yForumKind => 'forum';
+
+  @override
+  String get channelA11yMediaKind => 'media channel';
+
+  @override
+  String get channelA11yLinkKind => 'link';
+
+  @override
+  String get channelA11yThreadKind => 'thread';
+
+  @override
+  String get channelA11yPrivateThreadKind => 'private thread';
+
+  @override
+  String get channelA11yAgeRestricted => 'age-restricted';
+
+  @override
+  String get channelA11yPrivate => 'private';
+
+  @override
+  String get channelA11yCannotConnect => 'you can\'t connect';
+
+  @override
+  String get channelA11yEncrypted => 'end-to-end encrypted';
+
+  @override
+  String get channelA11yTyping => 'someone is typing';
+
+  @override
+  String get channelA11yConnected => 'you\'re connected';
+
+  @override
+  String channelA11yVoiceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people in voice',
+      one: '1 person in voice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelA11yVoiceCountWithLimit(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString of $limitString people in voice';
+  }
+
+  @override
+  String get a11yPopup => 'Popup';
+
+  @override
+  String navA11yStageCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people in stage',
+      one: '1 person in stage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navA11yCameraOn => 'camera on';
+
+  @override
+  String get messageA11yEdited => 'edited';
+
+  @override
+  String get messageA11yPinned => 'pinned';
+
+  @override
+  String get messageA11ySilent => 'silent';
+
+  @override
+  String messageA11yReactions(String list) {
+    return 'reactions: $list';
+  }
+
+  @override
+  String messageA11yReactionItem(String emoji, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$emoji $countString';
+  }
+
+  @override
+  String messageA11yOpenLink(String target) {
+    return 'Open link: $target';
+  }
+
+  @override
+  String messageA11yViewProfile(String name) {
+    return 'View $name\'s profile';
+  }
+
+  @override
+  String messageA11yNewMessagesLoaded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString more messages loaded',
+      one: '1 more message loaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String messageA11yDateDivider(String date) {
+    return 'Messages from $date';
+  }
+
+  @override
+  String get settingsA11yColorHue => 'Hue';
+
+  @override
+  String settingsA11yColorHueValue(int degrees) {
+    final intl.NumberFormat degreesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String degreesString = degreesNumberFormat.format(degrees);
+
+    return '$degreesString degrees';
+  }
+
+  @override
+  String get settingsA11yColorArea => 'Saturation and brightness';
+
+  @override
+  String settingsA11yColorAreaValue(int saturation, int brightness) {
+    final intl.NumberFormat saturationNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String saturationString = saturationNumberFormat.format(saturation);
+    final intl.NumberFormat brightnessNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String brightnessString = brightnessNumberFormat.format(brightness);
+
+    return 'Saturation $saturationString%, brightness $brightnessString%';
+  }
+
+  @override
+  String get settingsA11yColorBrighter => 'Increase brightness';
+
+  @override
+  String get settingsA11yColorDarker => 'Decrease brightness';
+
+  @override
+  String get pickerA11ySkinToneDefault => 'Default skin tone';
+
+  @override
+  String get pickerA11ySkinToneLight => 'Light skin tone';
+
+  @override
+  String get pickerA11ySkinToneMediumLight => 'Medium-light skin tone';
+
+  @override
+  String get pickerA11ySkinToneMedium => 'Medium skin tone';
+
+  @override
+  String get pickerA11ySkinToneMediumDark => 'Medium-dark skin tone';
+
+  @override
+  String get pickerA11ySkinToneDark => 'Dark skin tone';
+
+  @override
+  String get pickerA11ySkinTone => 'Skin tone';
+
+  @override
+  String get pickerA11yEmojiPicker => 'Emoji picker';
+
+  @override
+  String pickerA11yReactWith(String emoji) {
+    return 'React with $emoji';
+  }
+
+  @override
+  String pickerA11yRemoveStickerNamed(String name) {
+    return 'Remove sticker $name';
+  }
+
+  @override
+  String get pickerA11yExpand => 'Expand';
+
+  @override
+  String get pickerA11yCollapse => 'Collapse';
+
+  @override
+  String pickerA11yFavoritedItem(String name) {
+    return '$name, favorite';
+  }
+
+  @override
+  String pickerA11ySavedMediaItem(String name, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'image': '$name, image',
+      'gif': '$name, GIF',
+      'video': '$name, video',
+      'audio': '$name, audio',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String pickerA11yGalleryPhoto(int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Photo, $positionString of $totalString';
+  }
+
+  @override
+  String pickerA11yGalleryVideo(int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video, $positionString of $totalString';
+  }
+
+  @override
+  String pickerA11yGalleryVideoDuration(
+    String duration,
+    int position,
+    int total,
+  ) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video, $duration, $positionString of $totalString';
+  }
+
+  @override
+  String get navA11yCommunityOptionsHint => 'Opens community options';
+
+  @override
+  String composerA11yUploading(String filename) {
+    return 'Uploading $filename';
+  }
+
+  @override
+  String composerA11yUploadComplete(String filename) {
+    return '$filename uploaded';
+  }
+
+  @override
+  String composerA11yUploadFailed(String filename) {
+    return 'Upload failed: $filename';
+  }
+
+  @override
+  String composerA11yReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get composerA11yEditingMessage => 'Editing message';
+
+  @override
+  String composerA11ySuggestionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString suggestions',
+      one: '1 suggestion',
+      zero: 'No suggestions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get composerA11yRecordVoiceMessage => 'Record voice message';
+
+  @override
+  String get composerA11yRecordVoiceMessageHint =>
+      'Starts a hands-free recording';
+
+  @override
+  String get voiceA11yAnnounceConnecting => 'Connecting to voice';
+
+  @override
+  String get voiceA11yAnnouncePoorConnection => 'Poor connection';
+
+  @override
+  String get voiceA11yAnnounceConnectionRecovered => 'Connection improved';
+
+  @override
+  String voiceA11yAnnounceCameraOn(String name) {
+    return '$name turned on their camera';
+  }
+
+  @override
+  String voiceA11yAnnounceCameraOff(String name) {
+    return '$name turned off their camera';
+  }
+
+  @override
+  String voiceA11yAnnounceScreenShareStarted(String name) {
+    return '$name started sharing their screen';
+  }
+
+  @override
+  String voiceA11yAnnounceScreenShareStopped(String name) {
+    return '$name stopped sharing their screen';
+  }
+
+  @override
+  String get voiceA11yAnnounceDeafened => 'Deafened';
+
+  @override
+  String get voiceA11yAnnounceUndeafened => 'Undeafened';
+
+  @override
+  String get stageA11yNowSpeaker => 'You\'re now a speaker';
+
+  @override
+  String get stageA11yNowAudience => 'You\'re now in the audience';
+
+  @override
+  String get stageA11yHandLowered => 'Hand lowered';
+
+  @override
+  String get stageA11yRequestDeclined => 'Your request to speak was declined';
+
+  @override
+  String get stageA11yInviteDeclined => 'Invite declined';
+
+  @override
+  String get stageA11yInviteWithdrawn => 'Your invite to speak was withdrawn';
+
+  @override
+  String stageA11yLive(String topic) {
+    return 'The stage is live: $topic';
+  }
+
+  @override
+  String stageA11yTopicChanged(String topic) {
+    return 'Stage topic changed to $topic';
+  }
+
+  @override
+  String stageA11yRaisedHand(String name) {
+    return '$name raised their hand';
+  }
+
+  @override
+  String stageA11yRaisedHands(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people raised their hand',
+      one: '$countString person raised their hand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stageA11yInviteSentTo(String name) {
+    return 'Invite sent to $name';
+  }
+
+  @override
+  String stageA11yMovedToAudienceName(String name) {
+    return '$name moved to the audience';
+  }
+
+  @override
+  String stageA11yInviteToSpeak(String name) {
+    return 'Invite $name to speak';
+  }
+
+  @override
+  String stageA11yMoveToAudience(String name) {
+    return 'Move $name to audience';
+  }
+
+  @override
+  String stageA11yCancelInvite(String name) {
+    return 'Cancel $name\'s invite';
+  }
+
+  @override
+  String stageA11yDismissRequest(String name) {
+    return 'Dismiss $name\'s request';
+  }
+
+  @override
+  String get stageA11yYou => 'you';
+
+  @override
+  String stageA11yHeadingCount(String label, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$label, $countString';
+  }
+
+  @override
+  String stageA11yTitleLive(String title) {
+    return '$title, live';
+  }
+
+  @override
+  String stageA11yLiveStageHeading(String name) {
+    return '$name, live stage';
+  }
+
+  @override
+  String get stageA11yLoadingListeners => 'Loading listeners';
+
+  @override
+  String get stageA11yDismissInvite => 'Dismiss invite';
+
+  @override
+  String stageA11yLiveCard(String topic, String channel) {
+    return 'This stage is live, $topic, $channel';
+  }
+
+  @override
+  String get stageA11yNowLive => 'The stage is live';
+
+  @override
+  String settingsA11yPermissionStateButton(String permission, String state) {
+    return '$permission, $state';
+  }
+
+  @override
+  String get settingsA11yMoveUp => 'Move up';
+
+  @override
+  String get settingsA11yMoveDown => 'Move down';
+
+  @override
+  String get messageA11yReadSpoilers => 'Read spoilers';
+
+  @override
+  String navA11yPendingFriendRequests(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pending friend requests',
+      one: '1 pending friend request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navA11yPinned => 'pinned';
+
+  @override
+  String get navA11yBotTag => 'bot';
+
+  @override
+  String get navA11yKindUser => 'user';
+
+  @override
+  String get navA11yKindGroupDm => 'group message';
+
+  @override
+  String get navA11yKindCommunity => 'community';
+
+  @override
+  String get navA11yKindAccount => 'account';
+
+  @override
+  String navA11yQuickSwitcherResultCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsA11yLocked => 'Locked';
+
+  @override
+  String get settingsA11yShowPresets => 'Show presets';
+
+  @override
+  String get settingsA11yLevelSilent => 'Silent';
+
+  @override
+  String get settingsA11yLevelLow => 'Low';
+
+  @override
+  String get settingsA11yLevelMedium => 'Medium';
+
+  @override
+  String get settingsA11yLevelHigh => 'High';
+
+  @override
+  String get voiceA11yConnectionGood => 'good';
+
+  @override
+  String get voiceA11yConnectionFair => 'fair';
+
+  @override
+  String get voiceA11yConnectionPoor => 'poor';
+
+  @override
+  String voiceA11yConnectionQuality(String quality, int latency) {
+    final intl.NumberFormat latencyNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String latencyString = latencyNumberFormat.format(latency);
+
+    return 'Connection: $quality, $latencyString ms';
+  }
+
+  @override
+  String voiceA11yPageOf(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Page $pageString of $countString';
+  }
+
+  @override
+  String get voiceA11yStageMediaBlocked =>
+      'Not available on this stage right now';
+
+  @override
+  String get voiceControlVideoNoPermission =>
+      'You can\'t turn on your camera in this channel';
+
+  @override
+  String get voiceControlScreenShareNoPermission =>
+      'You can\'t share your screen in this channel';
+
+  @override
+  String settingsA11yKeybindRecordFor(String action) {
+    return 'Record keybind for $action';
+  }
+
+  @override
+  String settingsA11yKeybindClearFor(String action) {
+    return 'Clear keybind for $action';
+  }
+
+  @override
+  String get settingsA11yKeybindEnabled => 'Keybind enabled';
+
+  @override
+  String settingsA11yKeybindEnabledFor(String action) {
+    return '$action keybind enabled';
+  }
+
+  @override
+  String get settingsA11yExpressionName => 'Name';
+
+  @override
+  String settingsA11yRename(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String get voiceA11yPipMoveTopLeft => 'Move to top left';
+
+  @override
+  String get voiceA11yPipMoveTopRight => 'Move to top right';
+
+  @override
+  String get voiceA11yPipMoveBottomLeft => 'Move to bottom left';
+
+  @override
+  String get voiceA11yPipMoveBottomRight => 'Move to bottom right';
+
+  @override
+  String voiceA11yScreenOf(String name) {
+    return '$name\'s screen';
+  }
+
+  @override
+  String settingsA11yPercent(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString%';
+  }
+
+  @override
+  String settingsA11ySoundVolume(String sound) {
+    return '$sound volume';
+  }
+
+  @override
+  String get voiceA11yYou => 'you';
+
+  @override
+  String get voiceA11yCameraOn => 'camera on';
+
+  @override
+  String get voiceA11ySharingScreen => 'sharing screen';
+
+  @override
+  String get voiceA11yFocused => 'focused';
+
+  @override
+  String get voiceA11yMuteStream => 'Mute stream';
+
+  @override
+  String voiceA11yMuteStreamOf(String name) {
+    return 'Mute $name\'s stream';
+  }
+
+  @override
+  String get settingsWallpaperPresetSlate => 'Slate';
+
+  @override
+  String get settingsWallpaperPresetNavy => 'Navy';
+
+  @override
+  String get settingsWallpaperPresetForest => 'Forest';
+
+  @override
+  String get settingsWallpaperPresetBurgundy => 'Burgundy';
+
+  @override
+  String get settingsWallpaperPresetPlum => 'Plum';
+
+  @override
+  String get settingsWallpaperPresetTeal => 'Teal';
+
+  @override
+  String get settingsWallpaperPresetCharcoal => 'Charcoal';
+
+  @override
+  String get settingsWallpaperPresetIndigo => 'Indigo';
+
+  @override
+  String get settingsWallpaperPresetDusk => 'Dusk';
+
+  @override
+  String get settingsWallpaperPresetOcean => 'Ocean';
+
+  @override
+  String get settingsWallpaperPresetEmber => 'Ember';
+
+  @override
+  String get settingsWallpaperPresetAurora => 'Aurora';
+
+  @override
+  String get settingsWallpaperPresetMidnight => 'Midnight';
+
+  @override
+  String get settingsWallpaperPresetGrape => 'Grape';
+
+  @override
+  String get navA11yMoveUp => 'Move up';
+
+  @override
+  String get navA11yMoveDown => 'Move down';
+
+  @override
+  String get navA11yAddToFolder => 'Add to folder…';
+
+  @override
+  String get navA11yChooseFolder => 'Choose a folder';
+
+  @override
+  String get navA11yRemoveFromFolder => 'Remove from folder';
+
+  @override
+  String get navA11yFolder => 'folder';
+
+  @override
+  String get navA11yFolderContainsCurrent => 'contains the current community';
+
+  @override
+  String get navA11yInvitesPaused => 'invites paused';
+
+  @override
+  String get navA11yGuildVoiceActive => 'people in voice';
+
+  @override
+  String get navA11yGuildStreaming => 'someone is streaming';
+
+  @override
+  String get navA11yGuildVideoActive => 'video on';
+
+  @override
+  String get navA11yGuildStageLive => 'stage live';
+
+  @override
+  String get navA11yUnreadMentions => 'mentions';
+
+  @override
+  String get navA11yJumpToUnreadAbove => 'Jumps to the unread item above';
+
+  @override
+  String get navA11yJumpToUnreadBelow => 'Jumps to the unread item below';
+
+  @override
+  String get navA11yShowChat => 'Show chat';
+
+  @override
+  String get navA11yWindowMinimize => 'Minimize';
+
+  @override
+  String get navA11yWindowMaximize => 'Maximize';
+
+  @override
+  String get navA11yWindowRestore => 'Restore';
+
+  @override
+  String get navA11yFilterActive => 'filtered';
+
+  @override
+  String navA11yPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Page $pageString';
+  }
+
+  @override
+  String get navA11yMorePages => 'More pages';
+
+  @override
+  String get navA11yViewFullProfile => 'Opens full profile';
+
+  @override
+  String get navA11yProfileBanner => 'Profile banner';
+
+  @override
+  String get navA11ySignInPage => 'Sign-in page';
+
+  @override
+  String get navA11yAllPermissions => 'All permissions';
+
+  @override
+  String get uiA11yEightCharacterCodeHint => '8-character code';
+
+  @override
+  String mediaA11yHours(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaA11yMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaA11ySeconds(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaA11yPositionOfDuration(String position, String duration) {
+    return '$position of $duration';
+  }
+
+  @override
+  String get mediaA11ySeekBar => 'Playback position';
+
+  @override
+  String mediaA11yPlayVideoNamed(String name) {
+    return 'Play video: $name';
+  }
+
+  @override
+  String mediaA11yGridImage(String name, int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$name, image $positionString of $totalString';
+  }
+
+  @override
+  String mediaA11yGridVideo(String name, int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$name, video $positionString of $totalString';
+  }
+
+  @override
+  String chatA11yReactionChip(String emoji, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reactions',
+      one: '1 reaction',
+    );
+    return '$emoji, $_temp0';
+  }
+
+  @override
+  String get chatA11yShowWhoReacted => 'Show who reacted';
+
+  @override
+  String get chatA11ySpoilerRevealed => 'Spoiler revealed';
+
+  @override
+  String get chatA11ySpoilerHidden => 'Spoiler, hidden';
+
+  @override
+  String get mediaA11yEmbedImage => 'Image';
+
+  @override
+  String mediaA11yEmbedImageNamed(String title) {
+    return 'Image: $title';
+  }
+
+  @override
+  String get uiA11yShowDetails => 'Show details';
+
+  @override
+  String uiA11yEmojiNamed(String name) {
+    return '$name emoji';
+  }
+
+  @override
+  String get uiA11yRecoveryKeyHint => '32 characters in 8 groups of 4';
+
+  @override
+  String forumA11yReactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reactions',
+      one: '1 reaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forumA11yYouReacted => 'You reacted';
+
+  @override
+  String get forumA11yRemoveReaction => 'Remove the default reaction';
+
+  @override
+  String get uiColorHexHelper => 'Type a hex color or use the picker.';
+
+  @override
+  String get uiColorInvalid => 'Invalid color. Try a hex value like #FF5733.';
+
+  @override
+  String voiceA11yStreamVolumeMuted(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'Muted, $valueString%';
+  }
+
+  @override
+  String get voiceA11yPages => 'Pages';
+
+  @override
+  String voiceA11yPipWidth(int width) {
+    final intl.NumberFormat widthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String widthString = widthNumberFormat.format(width);
+
+    return '$widthString pixels wide';
+  }
+
+  @override
+  String get navA11yConnectionVerified => 'verified';
+
+  @override
+  String get navA11yConnectionUnverified => 'unverified';
+
+  @override
+  String get stageDeclineInviteToSpeak => 'Decline invite to speak';
+
+  @override
+  String stageJoinChannelLabel(String channel) {
+    return 'Join $channel';
+  }
+
+  @override
+  String get stageStartTitle => 'Ready to go live?';
+
+  @override
+  String get stageStartSubtitle =>
+      'People see the topic in the channel list and on the stage.';
+
+  @override
+  String stageInvitedDialogBody(String channel) {
+    return 'Everyone in $channel will be able to hear you.';
+  }
+
+  @override
+  String get stageMusicTurnOff => 'Turn off music';
+
+  @override
+  String get stageMusicTurnOn => 'Turn on music';
+
+  @override
+  String get stageMusicDeafened => 'Music is off while you are deafened';
+
+  @override
+  String get stageMusicMicOn => 'Music is off while your mic is on';
+
+  @override
+  String get stageMusicStreamer => 'Music is off in streamer mode';
+
+  @override
+  String get stageMusicMenu => 'Background music';
+
+  @override
+  String get stageShowMyOwnCamera => 'Show my own camera';
+
+  @override
+  String get stageNobodyOnStageLine => 'Nobody is on stage';
+
+  @override
+  String stageTwoSpeakers(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get stageLiveCardOpenStage => 'Open stage';
+
+  @override
+  String get stageLiveCardViewing => 'Viewing this stage';
+
+  @override
+  String get stageLiveCardListening => 'You are listening';
+
+  @override
+  String get stageLiveCardOnStage => 'You are on stage';
+
+  @override
+  String get stageLiveCardShowAgain => 'Show again';
+
+  @override
+  String stageLiveCardEndedAt(String time) {
+    return 'Ended at $time';
+  }
+
+  @override
+  String get stageLiveCardHidden => 'Hidden from the list';
+
+  @override
+  String get stageLiveCardNoTopic => 'No topic yet';
+
+  @override
+  String get stageLiveCardJoining => 'Joining…';
+
+  @override
+  String get stageWelcomeTitle => 'You joined as a listener';
+
+  @override
+  String get stageWelcomeBody =>
+      'You are here to listen for now. Raise your hand if you want to say something, and a moderator can bring you up.';
+
+  @override
+  String get stageWelcomeConfirm => 'Start listening';
+
+  @override
+  String get stageInStageStatus => 'In stage';
+
+  @override
+  String get stagePanelVideo => 'Video';
+
+  @override
+  String get stagePanelScreen => 'Screen';
+
+  @override
+  String get stageCameraSpeakersOnly =>
+      'Only people on stage can turn on the camera';
+
+  @override
+  String get stageScreenSpeakersOnly =>
+      'Only people on stage can share their screen';
+
+  @override
+  String get stageWaitingTitle => 'Waiting for the stage to start';
+
+  @override
+  String get stageWaitingModerator => 'Go live when you are ready.';
+
+  @override
+  String get stageWaitingListener => 'A moderator will start it soon.';
+
+  @override
+  String stageWaitingOne(String name) {
+    return '$name is waiting';
+  }
+
+  @override
+  String stageWaitingTwo(String first, String second) {
+    return '$first and $second are waiting';
+  }
+
+  @override
+  String stageWaitingMany(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString others',
+      one: '$countString other',
+    );
+    return '$name and $_temp0 are waiting';
+  }
+
+  @override
+  String get settingsAlwaysShowCallControlsLabel => 'Always show call controls';
+
+  @override
+  String get settingsAlwaysShowCallControlsDescription =>
+      'Keep the call controls and tile buttons on screen during calls instead of hiding them when idle.';
+
+  @override
+  String get navA11yTyping => 'typing';
 }

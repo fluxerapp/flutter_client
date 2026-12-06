@@ -105,15 +105,26 @@ class _VoiceDesktopMembersDividerState
     } else {
       opacity = 0;
     }
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    String sizeWord(double height) {
+      final double range =
+          widget.maxRowHeight - voiceFocusMembersRowMinHeightPx;
+      final double fraction = range <= 0
+          ? 1
+          : ((height - voiceFocusMembersRowMinHeightPx) / range).clamp(0, 1);
+      return l10n.settingsA11yPercent((fraction * 100).round());
+    }
+
     return MouseRegion(
       cursor: SystemMouseCursors.resizeRow,
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
       child: Semantics(
-        label: FluxerLocalizations.of(context).voiceFocusResizeMembersRow,
-        value: widget.rowHeight.round().toString(),
-        increasedValue: _clamp(widget.rowHeight + _kStep).round().toString(),
-        decreasedValue: _clamp(widget.rowHeight - _kStep).round().toString(),
+        slider: true,
+        label: l10n.voiceFocusResizeMembersRow,
+        value: sizeWord(widget.rowHeight),
+        increasedValue: sizeWord(_clamp(widget.rowHeight + _kStep)),
+        decreasedValue: sizeWord(_clamp(widget.rowHeight - _kStep)),
         onIncrease: () => _nudge(_kStep),
         onDecrease: () => _nudge(-_kStep),
         child: Focus(
@@ -122,6 +133,7 @@ class _VoiceDesktopMembersDividerState
           onFocusChange: (_) => setState(() {}),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             onVerticalDragStart: (_) => setState(() => _dragging = true),
             onVerticalDragUpdate: _onDragUpdate,
             onVerticalDragEnd: (_) => _endDrag(),

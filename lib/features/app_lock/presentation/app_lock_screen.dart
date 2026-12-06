@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_biometric_label.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_pin_input.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -35,6 +36,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
   List<AppLockBiometricKind> _kinds = const <AppLockBiometricKind>[];
   bool _promptOnResume = false;
   bool _wrongPin = false;
+  bool _cooldownAnnounced = false;
   bool _biometricFailed = false;
   bool _unlocking = false;
   int _errorSignal = 0;
@@ -172,6 +174,22 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     await ref.read(appLockControllerProvider.notifier).disable();
   }
 
+  void _syncCooldownAnnouncement(String? cooldownMessage) {
+    if (cooldownMessage == null) {
+      _cooldownAnnounced = false;
+      return;
+    }
+    if (_cooldownAnnounced) {
+      return;
+    }
+    _cooldownAnnounced = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        announceForScreenReader(context, cooldownMessage);
+      }
+    });
+  }
+
   String _formatCooldown(Duration remaining) {
     final int totalSeconds = (remaining.inMilliseconds / 1000).ceil();
     final int hours = totalSeconds ~/ 3600;
@@ -196,6 +214,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     final AppLockState lock = ref.watch(appLockControllerProvider);
     final Duration cooldown = lock.remainingCooldown(clock.now());
     final String? pinError = _pinErrorText(l10n, cooldown);
+    _syncCooldownAnnouncement(cooldown > Duration.zero ? pinError : null);
     final String? biometricLabel = lock.biometricEnabled
         ? appLockBiometricLabel(l10n, _kinds)
         : null;
@@ -218,7 +237,13 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               ),
               SizedBox(height: layout.s8),
               Center(
-                child: Text(l10n.appLockUnlockTitle, style: textStyles.heading),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.appLockUnlockTitle,
+                    style: textStyles.heading,
+                  ),
+                ),
               ),
               SizedBox(height: layout.s2),
               Center(
@@ -259,7 +284,10 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               ),
               if (pinError != null) ...[
                 SizedBox(height: layout.s3),
-                AuthFormErrorText(pinError),
+                AuthFormErrorText(
+                  pinError,
+                  liveRegion: cooldown <= Duration.zero,
+                ),
               ],
               SizedBox(height: layout.s6),
               FluxerTextLink(

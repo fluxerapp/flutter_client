@@ -10,6 +10,19 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 enum FluxerSliderMarkerPosition { above, below }
 
+double fluxerSliderCoarseStep({
+  required double minValue,
+  required double maxValue,
+  double? step,
+}) {
+  final double coarse = (maxValue - minValue) / 20;
+  if (step == null || step <= 0) {
+    return coarse;
+  }
+  final double rounded = (coarse / step).roundToDouble() * step;
+  return rounded < step ? step : rounded;
+}
+
 class FluxerSlider extends StatefulWidget {
   const FluxerSlider({
     required this.defaultValue,
@@ -35,6 +48,7 @@ class FluxerSlider extends StatefulWidget {
     this.markerLabelWidth = 24,
     this.markerAreaHeight = 24,
     this.shrinkMarkerLabels = true,
+    this.focusable = true,
     super.key,
   });
 
@@ -56,6 +70,7 @@ class FluxerSlider extends StatefulWidget {
   final bool showMarkerDash;
   final ValueChanged<double>? asValueChanges;
   final double? step;
+  final bool focusable;
   final String? semanticLabel;
   final String Function(double value)? semanticValue;
   final double markerLabelWidth;
@@ -74,6 +89,7 @@ class _FluxerSliderState extends State<FluxerSlider> {
   bool _isDragging = false;
   bool _isHovering = false;
   bool _hasFocus = false;
+  bool _reportedMissingLabel = false;
   int? _stickToMarkerIndex;
 
   static const double _kTrackPadding = 5;
@@ -224,10 +240,101 @@ class _FluxerSliderState extends State<FluxerSlider> {
   }
 
   String _semanticValueFor(double value) =>
-      widget.semanticValue?.call(value) ?? value.toStringAsFixed(1);
+      widget.semanticValue?.call(value) ??
+      (value == value.roundToDouble()
+          ? value.toInt().toString()
+          : value.toStringAsFixed(1));
+
+  bool get _canStepContinuous =>
+      !widget.stickToMarkers &&
+      !widget.disabled &&
+      widget.maxValue > widget.minValue;
+
+  double _continuousTarget(int direction) {
+    final double? step = widget.step;
+    final double raw =
+        _effectiveValue +
+        direction *
+            fluxerSliderCoarseStep(
+              minValue: widget.minValue,
+              maxValue: widget.maxValue,
+              step: step,
+            );
+    final double snapped = step == null || step <= 0
+        ? raw
+        : widget.minValue +
+              ((raw - widget.minValue) / step).roundToDouble() * step;
+    return snapped.clamp(widget.minValue, widget.maxValue);
+  }
+
+  void _stepContinuous(int direction) {
+    final double next = _continuousTarget(direction);
+    if (next == _effectiveValue) {
+      return;
+    }
+    setState(() => _value = next);
+    widget.asValueChanges?.call(next);
+    widget.onValueChange?.call(next);
+  }
+
+  void _setContinuous(double next) {
+    if (next == _effectiveValue) {
+      return;
+    }
+    setState(() => _value = next);
+    widget.asValueChanges?.call(next);
+    widget.onValueChange?.call(next);
+  }
+
+  bool _debugCheckLabel() {
+    if (widget.semanticLabel == null && !_reportedMissingLabel) {
+      _reportedMissingLabel = true;
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: FlutterError(
+            'FluxerSlider has no semanticLabel, so screen readers announce '
+            'it without a name.',
+          ),
+          library: 'fluxer_ui',
+        ),
+      );
+    }
+    return true;
+  }
+
+  KeyEventResult _handleContinuousKeyEvent(KeyEvent event) {
+    final LogicalKeyboardKey key = event.logicalKey;
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key ==
+            (rtl
+                ? LogicalKeyboardKey.arrowLeft
+                : LogicalKeyboardKey.arrowRight)) {
+      _stepContinuous(1);
+    } else if (key == LogicalKeyboardKey.arrowDown ||
+        key ==
+            (rtl
+                ? LogicalKeyboardKey.arrowRight
+                : LogicalKeyboardKey.arrowLeft)) {
+      _stepContinuous(-1);
+    } else if (key == LogicalKeyboardKey.home) {
+      _setContinuous(widget.minValue);
+    } else if (key == LogicalKeyboardKey.end) {
+      _setContinuous(widget.maxValue);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
-    if (!_canStepMarkers || event is KeyUpEvent) {
+    if (event is KeyUpEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (_canStepContinuous) {
+      return _handleContinuousKeyEvent(event);
+    }
+    if (!_canStepMarkers) {
       return KeyEventResult.ignored;
     }
     final LogicalKeyboardKey key = event.logicalKey;
@@ -539,10 +646,18 @@ class _FluxerSliderState extends State<FluxerSlider> {
     final double totalHeight = marksBelow
         ? _kThumbSize + _kMarkerGapBelow + widget.markerAreaHeight
         : widget.markerAreaHeight + (_hasMarkers ? widget.markerAreaHeight : 0);
-    final bool canStep = _canStepMarkers;
-    final int markerIndex = canStep ? _currentMarkerIndex : 0;
-    final bool canIncrease = canStep && markerIndex < sorted.length - 1;
-    final bool canDecrease = canStep && markerIndex > 0;
+    assert(_debugCheckLabel(), 'FluxerSlider label check');
+    final bool continuous = _canStepContinuous;
+    final bool canStepMarkers = _canStepMarkers;
+    final bool canStep = canStepMarkers || continuous;
+    final int markerIndex = canStepMarkers ? _currentMarkerIndex : 0;
+    final double value = _effectiveValue;
+    final bool canIncrease = continuous
+        ? value < widget.maxValue
+        : canStepMarkers && markerIndex < sorted.length - 1;
+    final bool canDecrease = continuous
+        ? value > widget.minValue
+        : canStepMarkers && markerIndex > 0;
     final bool showFocusRing =
         _hasFocus &&
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
@@ -554,19 +669,31 @@ class _FluxerSliderState extends State<FluxerSlider> {
       child: Semantics(
         slider: true,
         label: widget.semanticLabel,
-        value: _semanticValueFor(_effectiveValue),
-        increasedValue: canIncrease
-            ? _semanticValueFor(sorted[markerIndex + 1])
-            : null,
-        decreasedValue: canDecrease
-            ? _semanticValueFor(sorted[markerIndex - 1])
-            : null,
-        onIncrease: canIncrease ? () => _selectMarker(markerIndex + 1) : null,
-        onDecrease: canDecrease ? () => _selectMarker(markerIndex - 1) : null,
+        value: _semanticValueFor(value),
+        increasedValue: !canIncrease
+            ? null
+            : _semanticValueFor(
+                continuous ? _continuousTarget(1) : sorted[markerIndex + 1],
+              ),
+        decreasedValue: !canDecrease
+            ? null
+            : _semanticValueFor(
+                continuous ? _continuousTarget(-1) : sorted[markerIndex - 1],
+              ),
+        onIncrease: !canIncrease
+            ? null
+            : continuous
+            ? () => _stepContinuous(1)
+            : () => _selectMarker(markerIndex + 1),
+        onDecrease: !canDecrease
+            ? null
+            : continuous
+            ? () => _stepContinuous(-1)
+            : () => _selectMarker(markerIndex - 1),
         enabled: !widget.disabled,
         child: Focus(
-          canRequestFocus: canStep,
-          skipTraversal: !canStep,
+          canRequestFocus: canStep && widget.focusable,
+          skipTraversal: !canStep || !widget.focusable,
           onKeyEvent: _handleKeyEvent,
           onFocusChange: (bool focused) => setState(() => _hasFocus = focused),
           child: Opacity(
@@ -577,6 +704,7 @@ class _FluxerSliderState extends State<FluxerSlider> {
 
                 return FluxerGestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
                   onHorizontalDragStart: _handleDragStart,
                   onHorizontalDragUpdate: (details) =>
                       _handleDragUpdate(details, constraints),
@@ -790,13 +918,16 @@ class _FluxerSliderState extends State<FluxerSlider> {
 
 @FluxerWidgetPreview(name: 'Default', group: 'FluxerSlider')
 Widget fluxerSliderPreview() {
-  return const SizedBox(width: 280, child: FluxerSlider(defaultValue: 40));
+  return const SizedBox(
+    width: 280,
+    child: FluxerSlider(defaultValue: 40, semanticLabel: 'Volume'),
+  );
 }
 
 @FluxerWidgetPreview(name: 'Mini', group: 'FluxerSlider')
 Widget fluxerSliderMiniPreview() {
   return const SizedBox(
     width: 200,
-    child: FluxerSlider(defaultValue: 60, mini: true),
+    child: FluxerSlider(defaultValue: 60, mini: true, semanticLabel: 'Volume'),
   );
 }

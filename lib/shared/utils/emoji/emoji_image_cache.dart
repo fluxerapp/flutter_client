@@ -17,6 +17,7 @@ class CachedEmojiImage extends ConsumerStatefulWidget {
     this.errorBuilder,
     this.pauseWhenOffscreen = true,
     this.isInView,
+    this.semanticLabel,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class CachedEmojiImage extends ConsumerStatefulWidget {
   final WidgetBuilder? errorBuilder;
   final bool pauseWhenOffscreen;
   final bool? isInView;
+  final String? semanticLabel;
 
   @override
   ConsumerState<CachedEmojiImage> createState() => _CachedEmojiImageState();
@@ -131,6 +133,20 @@ class _CachedEmojiImageState extends ConsumerState<CachedEmojiImage> {
 
   @override
   Widget build(BuildContext context) {
+    final String? label = widget.semanticLabel;
+    final Widget body = _buildBody(context);
+    if (label == null) {
+      return ExcludeSemantics(child: body);
+    }
+    return Semantics(
+      image: true,
+      label: label,
+      excludeSemantics: true,
+      child: body,
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
     final bool animateEmoji = effectiveMotionOf(
       ref,
       context,

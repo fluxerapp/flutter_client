@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -124,5 +125,21 @@ void main() {
     final TextField field = tester.widget(find.byType(TextField));
     expect(field.autofocus, isFalse);
     expect(field.focusNode?.hasFocus, isFalse);
+  });
+
+  testWidgets('exposes a single text field named by the hint', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      buildTestApp(const PickerSearchInput(hintText: 'Search GIFs')),
+    );
+
+    final SemanticsFinder textField = find.semantics.byFlag(
+      SemanticsFlag.isTextField,
+    );
+    expect(textField, findsOne);
+    final SemanticsData data = textField.evaluate().single.getSemanticsData();
+    expect('${data.label} ${data.hint}', contains('Search GIFs'));
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
   });
 }

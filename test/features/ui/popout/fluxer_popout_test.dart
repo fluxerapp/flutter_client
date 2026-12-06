@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/ui/popout/fluxer_popout.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 Widget buildTestApp(Widget child) {
@@ -14,12 +15,39 @@ Widget buildTestApp(Widget child) {
       textTheme: FluxerTextTheme.fromColors(colorTheme),
       layoutTheme: FluxerLayoutTheme.scaled(),
     ),
+    localizationsDelegates: FluxerLocalizations.localizationsDelegates,
+    supportedLocales: FluxerLocalizations.supportedLocales,
     home: Scaffold(body: child),
   );
 }
 
 void main() {
   group('FluxerPopout', () {
+    testWidgets('open popout keeps anchor and content in the semantics tree', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        buildTestApp(
+          FluxerPopout(
+            semanticLabel: 'Probe popup',
+            anchorBuilder: (context, toggle) =>
+                TextButton(onPressed: toggle, child: const Text('Anchor')),
+            contentBuilder: (context, close) => const Text('Popout Content'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Anchor'));
+      await tester.pumpAndSettle();
+
+      final List<String> labels = tester.semantics
+          .simulatedAccessibilityTraversal()
+          .map((node) => node.label)
+          .toList();
+      expect(labels, containsAllInOrder(<String>['Anchor', 'Popout Content']));
+      handle.dispose();
+    });
+
     testWidgets('content is not visible initially', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

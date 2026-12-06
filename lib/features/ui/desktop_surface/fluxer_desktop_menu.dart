@@ -195,6 +195,7 @@ class FluxerDesktopMenuRow extends StatefulWidget {
     this.hintColor,
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.semanticLabel,
+    this.semanticValue,
     this.shortcut,
     this.focusNode,
     this.highlighted = false,
@@ -222,6 +223,7 @@ class FluxerDesktopMenuRow extends StatefulWidget {
   final Color? hintColor;
   final CrossAxisAlignment crossAxisAlignment;
   final String? semanticLabel;
+  final String? semanticValue;
   final String? shortcut;
   final FocusNode? focusNode;
   final bool highlighted;
@@ -323,6 +325,7 @@ class _FluxerDesktopMenuRowState extends State<FluxerDesktopMenuRow>
       semanticLabel:
           widget.semanticLabel ??
           (hint != null ? '${widget.label}. $hint' : widget.label),
+      semanticValue: widget.semanticValue,
       excludeChildSemantics: true,
       showFocusRing: false,
       builder: (BuildContext context, Set<WidgetState> states) {
@@ -616,17 +619,20 @@ class FluxerDesktopMenuGroupLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
-      child: Text(
-        label,
-        style: context.textStyles.label.copyWith(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          height: 16 / 12,
-          letterSpacing: 0,
-          color: context.colors.textTertiary,
+      child: Semantics(
+        header: true,
+        child: Text(
+          label,
+          style: context.textStyles.label.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            height: 16 / 12,
+            letterSpacing: 0,
+            color: context.colors.textTertiary,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       ),
     );
   }

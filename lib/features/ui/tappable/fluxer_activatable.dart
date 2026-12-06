@@ -8,6 +8,7 @@ class FluxerActivatable extends StatefulWidget {
   const FluxerActivatable({
     required this.child,
     this.onActivate,
+    this.onContextMenu,
     this.enabled = true,
     this.focusable,
     this.showFocusRing = true,
@@ -20,6 +21,7 @@ class FluxerActivatable extends StatefulWidget {
 
   final Widget child;
   final VoidCallback? onActivate;
+  final VoidCallback? onContextMenu;
   final bool enabled;
   final bool? focusable;
   final bool showFocusRing;
@@ -37,6 +39,9 @@ class FluxerActivatable extends StatefulWidget {
     SingleActivator(LogicalKeyboardKey.numpadEnter, shift: true):
         ActivateIntent(),
     SingleActivator(LogicalKeyboardKey.space, shift: true): ActivateIntent(),
+    SingleActivator(LogicalKeyboardKey.f10, shift: true):
+        FluxerContextMenuIntent(),
+    SingleActivator(LogicalKeyboardKey.contextMenu): FluxerContextMenuIntent(),
   };
 
   @override
@@ -56,9 +61,16 @@ class _FluxerActivatableState extends State<FluxerActivatable> {
     return null;
   }
 
+  Object? _handleContextMenu(FluxerContextMenuIntent _) {
+    widget.onContextMenu?.call();
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool canActivate = widget.enabled && widget.onActivate != null;
+    final bool canOpenContextMenu =
+        widget.enabled && widget.onContextMenu != null;
     return Shortcuts(
       shortcuts: FluxerActivatable._kShortcuts,
       child: Actions(
@@ -67,13 +79,19 @@ class _FluxerActivatableState extends State<FluxerActivatable> {
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: _handleActivate,
             ),
+          if (canOpenContextMenu)
+            FluxerContextMenuIntent: CallbackAction<FluxerContextMenuIntent>(
+              onInvoke: _handleContextMenu,
+            ),
         },
         child: Focus(
           focusNode: widget.focusNode,
           autofocus:
               FluxerAutofocus.of(context) && usesDesktopPointerUi(context),
           includeSemantics: false,
-          canRequestFocus: widget.enabled && (widget.focusable ?? canActivate),
+          canRequestFocus:
+              widget.enabled &&
+              (widget.focusable ?? (canActivate || canOpenContextMenu)),
           onFocusChange: _handleFocusChange,
           child: FluxerFocusRing(
             focused: widget.showFocusRing && _focused && widget.enabled,
@@ -85,4 +103,8 @@ class _FluxerActivatableState extends State<FluxerActivatable> {
       ),
     );
   }
+}
+
+class FluxerContextMenuIntent extends Intent {
+  const FluxerContextMenuIntent();
 }

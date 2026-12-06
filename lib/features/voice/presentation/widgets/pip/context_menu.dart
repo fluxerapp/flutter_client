@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -8,10 +9,13 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 Future<void> showVoicePipContextMenu(
-  BuildContext context,
   WidgetRef ref, {
   required Offset position,
 }) {
+  final BuildContext? context = rootNavigatorKey.currentContext;
+  if (context == null || !context.mounted) {
+    return Future<void>.value();
+  }
   return FluxerActionMenu.show(
     context,
     position: position,

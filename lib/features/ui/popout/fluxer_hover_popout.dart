@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 typedef FluxerHoverPopoutBuilder =
@@ -39,9 +41,16 @@ class _FluxerHoverPopoutState extends State<FluxerHoverPopout> {
   Timer? _timer;
   bool _overTarget = false;
   bool _overPopout = false;
+  bool _pinned = false;
 
   bool get _wanted =>
-      widget.enabled && (widget.forceOpen || _overTarget || _overPopout);
+      widget.enabled &&
+      (widget.forceOpen || _overTarget || _overPopout || _pinned);
+
+  void _togglePinned() {
+    setState(() => _pinned = !_pinned);
+    _sync(immediate: true);
+  }
 
   @override
   void didUpdateWidget(covariant FluxerHoverPopout oldWidget) {
@@ -90,6 +99,7 @@ class _FluxerHoverPopoutState extends State<FluxerHoverPopout> {
     _timer?.cancel();
     _overTarget = false;
     _overPopout = false;
+    _pinned = false;
     _portal.hide();
   }
 
@@ -129,7 +139,20 @@ class _FluxerHoverPopoutState extends State<FluxerHoverPopout> {
               ),
             ),
           ),
-          child: widget.child,
+          child: MergeSemantics(
+            child: Semantics(
+              customSemanticsActions: widget.enabled
+                  ? <CustomSemanticsAction, VoidCallback>{
+                      CustomSemanticsAction(
+                        label: FluxerLocalizations.of(
+                          context,
+                        ).uiA11yShowDetails,
+                      ): _togglePinned,
+                    }
+                  : null,
+              child: widget.child,
+            ),
+          ),
         ),
       ),
     );

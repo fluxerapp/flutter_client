@@ -228,38 +228,44 @@ class ChannelHeader extends ConsumerWidget {
       ref,
       isThread: isThread,
     );
+    final bool desktopPointer = usesDesktopPointerUi(context);
     final Widget bar = Padding(
       padding: EdgeInsets.symmetric(horizontal: context.layout.s4),
-      child: Row(
-        children: [
-          if (showBackButton)
-            ChatBackButton(
-              unreadCount: backButtonUnreadCount,
-              badgeCutoutColor: highContrast
-                  ? Colors.transparent
-                  : context.colors.backgroundSecondaryLighter,
-              onPressed: () => invokeShellBack(context, ref),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) => Row(
+          children: [
+            if (showBackButton)
+              ChatBackButton(
+                unreadCount: backButtonUnreadCount,
+                badgeCutoutColor: highContrast
+                    ? Colors.transparent
+                    : context.colors.backgroundSecondaryLighter,
+                onPressed: () => invokeShellBack(context, ref),
+              ),
+            Expanded(
+              child: ChannelHeaderLeftSection(
+                channelId: channelId,
+                channel: channel,
+                dm: dm,
+                isPersonalNotes: isPersonalNotes,
+                highContrast: highContrast,
+              ),
             ),
-          Expanded(
-            child: ChannelHeaderLeftSection(
+            if (desktopPointer) const SizedBox(width: 16),
+            ChannelHeaderToolbar(
               channelId: channelId,
               channel: channel,
               dm: dm,
               isPersonalNotes: isPersonalNotes,
+              isMemberListVisible: isMemberListVisible,
+              showMessageActions: showMessageActions,
               highContrast: highContrast,
+              headerWidth: desktopPointer && constraints.hasBoundedWidth
+                  ? constraints.maxWidth
+                  : null,
             ),
-          ),
-          if (usesDesktopPointerUi(context)) const SizedBox(width: 16),
-          ChannelHeaderToolbar(
-            channelId: channelId,
-            channel: channel,
-            dm: dm,
-            isPersonalNotes: isPersonalNotes,
-            isMemberListVisible: isMemberListVisible,
-            showMessageActions: showMessageActions,
-            highContrast: highContrast,
-          ),
-        ],
+          ],
+        ),
       ),
     );
     final bool allowWindowDrag =
@@ -345,11 +351,20 @@ class ChannelHeader extends ConsumerWidget {
                       )
                     : Semantics(
                         key: const ValueKey<String>('channel-title'),
+                        container: true,
                         button: true,
-                        label: FluxerLocalizations.of(
+                        header: true,
+                        hint: FluxerLocalizations.of(
                           context,
                         ).channelHeaderOpenDetails,
+                        onTap: () => _openDetails(
+                          context,
+                          ref,
+                          channel: channel,
+                          dm: dm,
+                        ),
                         child: InkWell(
+                          excludeFromSemantics: true,
                           onTap: () => _openDetails(
                             context,
                             ref,

@@ -611,14 +611,22 @@ class _ShareMediaSheetBodyState extends ConsumerState<_ShareMediaSheetBody> {
                     ),
                     suffixIcon: Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: FluxerGestureDetector(
+                      child: Semantics(
+                        container: true,
+                        button: true,
+                        enabled: !messageDisabled,
+                        label: l10n.channelSettingsInsertEmoji,
                         onTap: messageDisabled ? null : _openEmojiPicker,
-                        child: Icon(
-                          PhosphorIconsFill.smiley,
-                          size: 22,
-                          color: messageDisabled || _isSending
-                              ? colors.textTertiaryMuted
-                              : colors.textTertiary,
+                        child: FluxerGestureDetector(
+                          excludeFromSemantics: true,
+                          onTap: messageDisabled ? null : _openEmojiPicker,
+                          child: Icon(
+                            PhosphorIconsFill.smiley,
+                            size: 22,
+                            color: messageDisabled || _isSending
+                                ? colors.textTertiaryMuted
+                                : colors.textTertiary,
+                          ),
                         ),
                       ),
                     ),
@@ -712,6 +720,11 @@ class _DestinationTile extends StatelessWidget {
     return FluxerTappable(
       onTap: disabled ? null : onTap,
       enabled: !disabled,
+      checked: isSelected,
+      semanticLabel: destination.displayName,
+      semanticValue: destination.guildName,
+      semanticHint: disabled ? disableReason : null,
+      excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) => row,
     );
   }

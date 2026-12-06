@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/chat_video_source.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_mobile_fullscreen_video.dart';
@@ -38,6 +39,7 @@ class ChatInlineVideoPlayer extends ConsumerStatefulWidget {
     this.dimensionSize = MediaDimensionSize.small,
     this.controlsBuilder,
     this.applyMaxHeight = true,
+    this.semanticLabel,
     super.key,
   });
 
@@ -46,6 +48,7 @@ class ChatInlineVideoPlayer extends ConsumerStatefulWidget {
   final MediaDimensionSize dimensionSize;
   final ChatVideoControlsBuilder? controlsBuilder;
   final bool applyMaxHeight;
+  final String? semanticLabel;
 
   @override
   ConsumerState<ChatInlineVideoPlayer> createState() =>
@@ -193,6 +196,18 @@ class _ChatInlineVideoPlayerState extends ConsumerState<ChatInlineVideoPlayer> {
         unawaited(applyChatVideoHdrProperties(player, next));
       },
     );
+    ref.listen<bool>(screenReaderActiveProvider, (bool? previous, bool next) {
+      if (!next) {
+        _showControlsTemporarily();
+        return;
+      }
+      _controlsHideTimer?.cancel();
+      if (!_showControls) {
+        setState(() {
+          _showControls = true;
+        });
+      }
+    });
     final bool isMobile = isMobileLayout(context);
     final FluxerMediaDimensions dimensions = mediaDimensionsForSize(
       widget.dimensionSize,
@@ -203,7 +218,7 @@ class _ChatInlineVideoPlayerState extends ConsumerState<ChatInlineVideoPlayer> {
           ? MessageDoubleTapExempt(
               child: Semantics(
                 button: true,
-                label: FluxerLocalizations.of(context).videoPlayerPlay,
+                label: _playLabel(context),
                 child: FluxerGestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _openMobileFullscreen,
@@ -248,7 +263,7 @@ class _ChatInlineVideoPlayerState extends ConsumerState<ChatInlineVideoPlayer> {
           : MessageDoubleTapExempt(
               child: Semantics(
                 button: true,
-                label: FluxerLocalizations.of(context).videoPlayerPlay,
+                label: _playLabel(context),
                 child: FluxerGestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _startPlayback,
@@ -388,7 +403,24 @@ class _ChatInlineVideoPlayerState extends ConsumerState<ChatInlineVideoPlayer> {
       onCyclePlaybackRate: _cyclePlaybackRate,
       onToggleFullscreen: _toggleFullscreen,
       onSeekFromGlobalDx: _seekFromGlobalDx,
+      position: _position,
+      duration: _duration,
+      onSeekTo: _seekTo,
     );
+  }
+
+  String _playLabel(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String? name = widget.semanticLabel?.trim();
+    if (name == null || name.isEmpty) {
+      return l10n.videoPlayerPlay;
+    }
+    return l10n.mediaA11yPlayVideoNamed(name);
+  }
+
+  void _seekTo(Duration target) {
+    unawaited(_player?.seek(target));
+    _showControlsTemporarily();
   }
 
   Future<void> _togglePlayPause() async {
@@ -475,7 +507,7 @@ class _ChatInlineVideoPlayerState extends ConsumerState<ChatInlineVideoPlayer> {
       });
     }
     _controlsHideTimer?.cancel();
-    if (!_isPlaying) {
+    if (!_isPlaying || ref.read(screenReaderActiveProvider)) {
       return;
     }
     _controlsHideTimer = Timer(const Duration(seconds: 2), () {

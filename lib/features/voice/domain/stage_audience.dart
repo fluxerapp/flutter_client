@@ -27,6 +27,19 @@ class StageAudienceRow {
   final String? userAvatar;
   final int? avatarColor;
 
+  StageAudienceRow copyWith({StageRole? role}) => StageAudienceRow(
+    userId: userId,
+    connectionId: connectionId,
+    role: role ?? this.role,
+    moderator: moderator,
+    nick: nick,
+    memberAvatar: memberAvatar,
+    username: username,
+    globalName: globalName,
+    userAvatar: userAvatar,
+    avatarColor: avatarColor,
+  );
+
   String get displayName {
     for (final String? name in <String?>[nick, globalName, username]) {
       if (name != null && name.isNotEmpty) {

@@ -126,6 +126,9 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
               minValue: 0,
               maxValue: 100,
               step: 1,
+              semanticLabel: l10n.audioAndVideoActivityThresholdLabel,
+              semanticValue: (double value) =>
+                  l10n.settingsA11yPercent(value.round()),
               onValueRender: (double value) => Text('${value.round()}%'),
               onValueChange: (double value) {
                 unawaited(settingsNotifier.setVadThreshold(value.round()));

@@ -350,6 +350,7 @@ class _PasswordChangeSheetState extends ConsumerState<PasswordChangeSheet>
             controller: _codeController,
             label: l10n.passwordChangeVerificationCode,
             hint: 'XXXX-XXXX',
+            semanticHint: l10n.uiA11yEightCharacterCodeHint,
             autofocus: true,
             maxLength: 9,
             keyboardType: TextInputType.text,

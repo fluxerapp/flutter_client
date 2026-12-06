@@ -363,6 +363,8 @@ class _ControlIconButton extends StatelessWidget {
       button: true,
       label: semanticLabel,
       toggled: toggled,
+      onTap: onPressed,
+      excludeSemantics: true,
       child: Tooltip(
         message: tooltip,
         excludeFromSemantics: true,

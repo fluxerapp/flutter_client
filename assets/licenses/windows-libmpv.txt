@@ -1,0 +1,30 @@
+libmpv and FFmpeg (Windows build)
+
+The Windows app plays media through libmpv-2.dll, a prebuilt libmpv from media_kit:
+Build: https://github.com/media-kit/libmpv-win32-video-cmake/releases/tag/20241021 (mpv-dev-x86_64-20241021-git-0f78584.7z and mpv-dev-aarch64-20241021-git-0f78584.7z)
+Build recipe: https://github.com/media-kit/libmpv-win32-video-cmake/tree/20241021 (commit 8ddbe5472465950b87853789f7173f2eedc5586a), see packages/mpv.cmake and packages/ffmpeg.cmake
+Downloaded by media_kit_libs_windows_video 1.0.12 from https://github.com/fluxerapp/media-kit (commit 088c2ce004514fb16e6b48c8aae03ec44270e596)
+
+mpv v0.39.0-179-g0f78584518: Copyright (C) the mpv developers. GNU Lesser General Public License version 2.1 or later (built with -Dgpl=false).
+Source: https://github.com/mpv-player/mpv/tree/0f7858451817c5fd5ebdb74a807a7c997662c390
+
+FFmpeg (development branch of 2024-10-21, libavcodec 61.22.100, libavformat 61.9.100): Copyright (C) the FFmpeg developers. GNU Lesser General Public License version 3 or later (built with --disable-gpl --disable-nonfree --enable-version3).
+Source: https://github.com/FFmpeg/FFmpeg
+
+Linked statically into libmpv-2.dll by the recipe, each from its upstream repository as of the build date:
+libplacebo, FriBidi, libbluray, libssh, libsoxr: GNU Lesser General Public License version 2.1 or later
+dav1d, libarchive: BSD 2-Clause License
+libjxl, libwebp, Speex, libmysofa: BSD 3-Clause License
+libass: ISC License
+FreeType: FreeType License
+HarfBuzz, Fontconfig, Little CMS, libxml2, libbs2b, libvpl: MIT License
+uchardet: Mozilla Public License 1.1, GNU GPL 2 or later or GNU LGPL 2.1 or later
+libjpeg-turbo: IJG License, BSD 3-Clause License and zlib License
+libpng: libpng License
+zlib: zlib License
+zimg: WTFPL
+OpenSSL 3, shaderc, SPIRV-Cross, Vulkan loader: Apache License 2.0
+
+media_kit_libs_windows_video also ships ANGLE (libEGL.dll, libGLESv2.dll: BSD 3-Clause License), SwiftShader (vk_swiftshader.dll: Apache License 2.0), the Vulkan loader (vulkan-1.dll: Apache License 2.0), zlib (zlib.dll: zlib License) and Microsoft's redistributable d3dcompiler_47.dll, from https://github.com/alexmercerind/flutter-windows-ANGLE-OpenGL-ES/releases/tag/v1.0.1.
+
+libmpv-2.dll is a separate DLL next to the app and can be replaced with a compatible build. The full texts of the GNU LGPL version 2.1, the GNU LGPL version 3 and the GNU GPL version 3 it builds on are at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt, https://www.gnu.org/licenses/lgpl-3.0.txt and https://www.gnu.org/licenses/gpl-3.0.txt. To get the complete corresponding source code on physical media, email legal@fluxer.com.

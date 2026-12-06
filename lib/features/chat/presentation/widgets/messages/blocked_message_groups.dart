@@ -64,13 +64,16 @@ class BlockedMessageGroups extends StatelessWidget {
                       horizontal: kMessageRowPaddingHorizontal,
                       vertical: 4,
                     ),
-                    child: FluxerButton.ghost(
-                      onPressed: onToggle,
-                      child: Text(
-                        label,
-                        style: context.textStyles.smallText.copyWith(
-                          color: context.colors.textPrimaryMuted,
-                          fontStyle: FontStyle.italic,
+                    child: Semantics(
+                      expanded: isRevealed,
+                      child: FluxerButton.ghost(
+                        onPressed: onToggle,
+                        child: Text(
+                          label,
+                          style: context.textStyles.smallText.copyWith(
+                            color: context.colors.textPrimaryMuted,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ),

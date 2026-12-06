@@ -155,7 +155,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 114;
+  int get schemaVersion => 115;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1743,6 +1743,17 @@ class FluxerDatabase extends _$FluxerDatabase {
             columnName: authSessions.globalName.name,
           )) {
         await m.addColumn(authSessions, authSessions.globalName);
+      }
+      if (from < 115 &&
+          !await _tableHasColumn(
+            m.database,
+            tableName: 'user_preferences',
+            columnName: 'stay_interactive_when_unfocused',
+          )) {
+        await m.addColumn(
+          userPreferencesTable,
+          userPreferencesTable.stayInteractiveWhenUnfocused,
+        );
       }
     },
     beforeOpen: (OpeningDetails details) async {

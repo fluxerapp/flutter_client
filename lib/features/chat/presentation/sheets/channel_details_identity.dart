@@ -127,17 +127,25 @@ class _TopicCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        InkWell(
+        Semantics(
+          container: true,
+          button: true,
+          expanded: expanded,
+          label: FluxerLocalizations.of(context).channelSettingsTopic,
           onTap: onToggle,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: PhosphorIcon(
-              expanded
-                  ? PhosphorIconsBold.caretUp
-                  : PhosphorIconsBold.caretDown,
-              size: 16,
-              color: context.colors.textSecondary,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: PhosphorIcon(
+                expanded
+                    ? PhosphorIconsBold.caretUp
+                    : PhosphorIconsBold.caretDown,
+                size: 16,
+                color: context.colors.textSecondary,
+              ),
             ),
           ),
         ),

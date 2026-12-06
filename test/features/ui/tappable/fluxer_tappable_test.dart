@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -91,7 +92,7 @@ void main() {
       expect(mouseRegion.cursor, SystemMouseCursors.click);
     });
 
-    testWidgets('shows basic cursor when disabled', (tester) async {
+    testWidgets('shows forbidden cursor when disabled', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
           FluxerTappable(
@@ -109,7 +110,7 @@ void main() {
           matching: find.byType(MouseRegion),
         ),
       );
-      expect(mouseRegion.cursor, SystemMouseCursors.basic);
+      expect(mouseRegion.cursor, SystemMouseCursors.forbidden);
     });
 
     testWidgets('calls onLongPress when long-pressed', (tester) async {
@@ -144,6 +145,42 @@ void main() {
         find.byType(AnimatedOpacity),
       );
       expect(animatedOpacity.opacity, 0.5);
+    });
+
+    testWidgets('dims while pressed by touch but not by a mouse', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          Center(
+            child: FluxerTappable(
+              onTap: () {},
+              builder: (context, states) =>
+                  const SizedBox(width: 100, height: 100),
+            ),
+          ),
+        ),
+      );
+      double opacity() =>
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+      final Offset center = tester.getCenter(find.byType(FluxerTappable));
+
+      final TestGesture mouse = await tester.startGesture(
+        center,
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(opacity(), 1.0);
+      await mouse.up();
+      await mouse.removePointer();
+      await tester.pumpAndSettle();
+
+      final TestGesture finger = await tester.startGesture(center);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(opacity(), 0.7);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(opacity(), 1.0);
     });
 
     testWidgets('exposes selected state and minimum hit target when provided', (

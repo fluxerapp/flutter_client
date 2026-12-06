@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/status_disc.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceStageTileDisc extends StatelessWidget {
@@ -21,7 +22,7 @@ class VoiceStageTileDisc extends StatelessWidget {
       color: danger
           ? context.colors.statusDanger
           : context.colors.textSecondary,
-      background: context.colors.backgroundPrimary.withValues(alpha: _kAlpha),
+      background: VoiceStageSurface.kCanvas.withValues(alpha: _kAlpha),
     );
   }
 }

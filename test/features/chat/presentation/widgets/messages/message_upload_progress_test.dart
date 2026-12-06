@@ -225,6 +225,76 @@ void main() {
     await tester.pump();
     expect(find.byKey(MessageUploadProgress.cancelButtonKey), findsOneWidget);
   });
+
+  testWidgets('announces a failed upload once when both failure sources fire', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    const String nonce = 'nonce-6';
+    PendingAttachment pending(PendingAttachmentStatus status) =>
+        PendingAttachment(
+          id: 1,
+          channelId: 'channel-1',
+          file: XFile('/nowhere/notes.txt'),
+          filename: 'notes.txt',
+          size: 2048,
+          contentType: 'text/plain',
+          status: status,
+          uploadProgress: 0.4,
+        );
+    Widget build({
+      required PendingAttachmentStatus status,
+      required bool failed,
+    }) {
+      return ProviderScope(
+        overrides: [
+          currentUserIdProvider.overrideWithValue(_testAccountUserId),
+          messageUploadSessionsProvider(_testAccountUserId).overrideWithValue(
+            <String, MessageUploadSession>{
+              nonce: MessageUploadSession(
+                nonce: nonce,
+                channelId: 'channel-1',
+                attachments: <PendingAttachment>[pending(status)],
+              ),
+            },
+          ),
+        ],
+        child: _buildTestApp(
+          child: MessageUploadProgress(
+            attachment: const Attachment(
+              id: kUploadingAttachmentPlaceholderId,
+              filename: 'notes.txt',
+              url: '',
+              size: 2048,
+            ),
+            messageId: nonce,
+            messageNonce: nonce,
+            failed: failed,
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(
+      build(status: PendingAttachmentStatus.uploading, failed: false),
+    );
+    await tester.pump();
+    tester.takeAnnouncements();
+
+    await tester.pumpWidget(
+      build(status: PendingAttachmentStatus.failed, failed: true),
+    );
+    await tester.pump();
+
+    expect(
+      tester
+          .takeAnnouncements()
+          .map((CapturedAccessibilityAnnouncement a) => a.message)
+          .toList(),
+      <String>[testL10n.composerA11yUploadFailed('notes.txt')],
+    );
+    handle.dispose();
+  });
 }
 
 Widget _buildTestApp({required Widget child}) {

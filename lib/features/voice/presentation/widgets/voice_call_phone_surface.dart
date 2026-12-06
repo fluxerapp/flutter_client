@@ -98,6 +98,7 @@ class _VoiceCallPhoneEnterState extends ConsumerState<_VoiceCallPhoneEnter>
   late final Animation<Offset> _slide;
   late final VoiceCallOverlay _overlay;
   ProviderSubscription<bool>? _exitSub;
+  ProviderSubscription<bool>? _heldSub;
   bool _exitHostRegistered = false;
   int _enterGeneration = 0;
 
@@ -123,6 +124,16 @@ class _VoiceCallPhoneEnterState extends ConsumerState<_VoiceCallPhoneEnter>
       (bool? previous, bool next) {
         if (next && _exitHostRegistered) {
           _playExit();
+        }
+      },
+    );
+    _heldSub = ref.listenManual<bool>(
+      voiceCallOverlayProvider.select(
+        (VoiceCallOverlayState s) => s.isExitHeld,
+      ),
+      (bool? previous, bool next) {
+        if ((previous ?? false) && !next) {
+          _enter.value = 1;
         }
       },
     );
@@ -187,6 +198,7 @@ class _VoiceCallPhoneEnterState extends ConsumerState<_VoiceCallPhoneEnter>
   @override
   void dispose() {
     _exitSub?.close();
+    _heldSub?.close();
     _unregisterExitHost();
     _enter.dispose();
     super.dispose();
@@ -211,7 +223,9 @@ class _VoiceCallPhoneEnterState extends ConsumerState<_VoiceCallPhoneEnter>
     if (!widget.active) {
       _unregisterExitHost();
     }
-    _enter.value = 1;
+    if (!ref.read(voiceCallOverlayProvider).isExitHeld) {
+      _enter.value = 1;
+    }
   }
 
   @override

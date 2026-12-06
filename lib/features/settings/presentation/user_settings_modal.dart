@@ -406,13 +406,18 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                         ),
                         child: Row(
                           children: [
-                            Text(
-                              selectedEntry.displayLabel(l10n),
-                              style: storePane
-                                  ? context.textStyles.heading.copyWith(
-                                      color: PremiumStoreStyle.of(context).ink,
-                                    )
-                                  : context.textStyles.heading,
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                selectedEntry.displayLabel(l10n),
+                                style: storePane
+                                    ? context.textStyles.heading.copyWith(
+                                        color: PremiumStoreStyle.of(
+                                          context,
+                                        ).ink,
+                                      )
+                                    : context.textStyles.heading,
+                              ),
                             ),
                             if (!isSettingsSearchActive &&
                                 selectedEntry.section != null) ...[
@@ -1406,6 +1411,9 @@ class _SettingsBuildInfoFooter extends ConsumerWidget {
         final Widget buildInfo = Semantics(
           button: true,
           label: l10n.userSettingsCopyAppInfo,
+          value: text,
+          excludeSemantics: true,
+          onTap: () => _copyBuildInfoToClipboard(context, info),
           child: FluxerGestureDetector(
             onTap: () => _copyBuildInfoToClipboard(context, info),
             child: Text(

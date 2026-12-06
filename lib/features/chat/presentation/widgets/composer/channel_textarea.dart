@@ -335,6 +335,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     FluxerButtonSize touchSize = FluxerButtonSize.small,
     bool leadingTouchGap = false,
     bool active = false,
+    bool? expanded,
   }) {
     final Widget button = isTouchPrimaryInput(ref)
         ? FluxerButton.circleAlt(
@@ -349,6 +350,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
             tooltip: tooltip,
             keybindAction: keybindAction,
             active: active,
+            expanded: expanded,
             onPressed: onPressed,
           );
     final Widget wrapped = _composerOpacity(
@@ -1031,7 +1033,6 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         enterSends: _enterSends,
         showComposerCounter: _showComposerCounter,
         sendableWireLength: () => _composerContentLength(_sendableWireText()),
-        hintSemanticsLabel: _resolveHintText(),
         onSendPressed: () => unawaited(_onSendPressed()),
         onComposerFieldTap: () => _keyboardSession.onComposerFieldTap(context),
         onPasteExceedsLimit: (String pastedText) =>
@@ -1926,6 +1927,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         tooltip: tooltip,
         keybindAction: keybindAction,
         active: !touchActions && _openPickerTab == tab,
+        expanded: touchActions ? null : _openPickerTab == tab,
         leadingTouchGap: _touchGapBeforeWideExpressionButton(
           composerButtonTabs,
           tab,

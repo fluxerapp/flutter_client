@@ -1,5 +1,5 @@
-import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceStageSpeakerPreview extends StatelessWidget {
@@ -19,7 +19,7 @@ class VoiceStageSpeakerPreview extends StatelessWidget {
       size: _kAvatarSize,
       overlap: _kOverlap,
       outlineWidth: _kRing,
-      outlineColor: context.colors.backgroundPrimary,
+      outlineColor: VoiceStageSurface.kCanvas,
     );
   }
 }

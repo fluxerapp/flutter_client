@@ -8,6 +8,7 @@ class VoiceStageStatusDisc extends StatelessWidget {
     this.size = 24,
     this.iconSize = 14,
     this.ring,
+    this.ringWidth = _kRingWidth,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class VoiceStageStatusDisc extends StatelessWidget {
   final double size;
   final double iconSize;
   final Color? ring;
+  final double ringWidth;
 
   static const double _kRingWidth = 2;
 
@@ -34,7 +36,7 @@ class VoiceStageStatusDisc extends StatelessWidget {
             ? null
             : Border.all(
                 color: ring,
-                width: _kRingWidth,
+                width: ringWidth,
                 strokeAlign: BorderSide.strokeAlignOutside,
               ),
       ),

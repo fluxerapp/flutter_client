@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/guilds/presentation/widgets/guild_drag_wrapp
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_rail_drag_auto_scroll.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -50,6 +51,7 @@ Future<ScrollController> _pumpRail(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
+        localizationsDelegates: FluxerLocalizations.localizationsDelegates,
         theme: buildFluxerTheme(
           colorTheme: colorTheme,
           textTheme: FluxerTextTheme.fromColors(colorTheme),

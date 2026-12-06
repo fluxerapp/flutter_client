@@ -50,6 +50,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/time_format_p
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/dialogs/listener.dart';
 import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
@@ -621,6 +622,6 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
         ref.watch(premiumStorePurchasesEnabledProvider)) {
       ref.listen(premiumStoreProvider, (_, _) {});
     }
-    return widget.child;
+    return VoiceStageDialogListener(child: widget.child);
   }
 }
