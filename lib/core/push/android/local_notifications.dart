@@ -407,11 +407,12 @@ final class LocalPushNotifications {
       title: title,
     );
     final PushMediaInstanceUrls mediaEndpoints = context.endpoints;
+    final String? authorAvatarUrl = pushAuthorAvatarUrl(
+      payload,
+      endpoints: mediaEndpoints,
+    );
     final List<String?> media = await Future.wait<String?>(<Future<String?>>[
-      _downloadOptional(
-        pushAuthorAvatarUrl(payload, endpoints: mediaEndpoints),
-        downloadPushNotificationAvatar,
-      ),
+      _downloadOptional(authorAvatarUrl, downloadPushNotificationAvatar),
       _downloadOptional(
         pushAttachmentImageUrl(payload, endpoints: mediaEndpoints),
         downloadPushNotificationImage,
@@ -433,6 +434,7 @@ final class LocalPushNotifications {
       body: body,
       timestampMs: whenMillis ?? DateTime.now().millisecondsSinceEpoch,
       authorId: payload['author_id'],
+      avatarUrl: authorAvatarUrl,
       avatarPath: media[0],
       imagePath: media[1],
     );

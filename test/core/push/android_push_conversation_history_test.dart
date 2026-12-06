@@ -192,6 +192,73 @@ void main() {
     expect(state.lines.last.avatarPath, '/cache/alice.png');
   });
 
+  test(
+    'reuses a sender avatar when the failed download had the same url',
+    () async {
+      await AndroidPushConversationHistoryStore.appendLine(
+        conversationTag: tag,
+        line: const PushConversationLine(
+          messageId: '10',
+          senderName: 'Alice',
+          senderKey: 'alice',
+          body: 'one',
+          timestampMs: 10,
+          avatarUrl: 'https://media.example/avatars/1/old.png',
+          avatarPath: '/cache/old.png',
+        ),
+        payload: payload,
+      );
+      final PushConversationState state =
+          (await AndroidPushConversationHistoryStore.appendLine(
+            conversationTag: tag,
+            line: const PushConversationLine(
+              messageId: '11',
+              senderName: 'Alice',
+              senderKey: 'alice',
+              body: 'two',
+              timestampMs: 11,
+              avatarUrl: 'https://media.example/avatars/1/old.png',
+            ),
+            payload: payload,
+          )).state;
+      expect(state.lines.last.avatarPath, '/cache/old.png');
+    },
+  );
+
+  test('does not reuse an old avatar after the sender changed it', () async {
+    await AndroidPushConversationHistoryStore.appendLine(
+      conversationTag: tag,
+      line: const PushConversationLine(
+        messageId: '10',
+        senderName: 'Alice',
+        senderKey: 'alice',
+        body: 'one',
+        timestampMs: 10,
+        avatarUrl: 'https://media.example/avatars/1/old.png',
+        avatarPath: '/cache/old.png',
+      ),
+      payload: payload,
+    );
+    final PushConversationState state =
+        (await AndroidPushConversationHistoryStore.appendLine(
+          conversationTag: tag,
+          line: const PushConversationLine(
+            messageId: '11',
+            senderName: 'Alice',
+            senderKey: 'alice',
+            body: 'two',
+            timestampMs: 11,
+            avatarUrl: 'https://media.example/avatars/1/new.png',
+          ),
+          payload: payload,
+        )).state;
+    expect(state.lines.last.avatarPath, isNull);
+    expect(
+      PushConversationLine.fromJson(state.lines.last.toJson())?.avatarUrl,
+      'https://media.example/avatars/1/new.png',
+    );
+  });
+
   test('keeps each line author through storage and avatar reuse', () async {
     await AndroidPushConversationHistoryStore.appendLine(
       conversationTag: tag,

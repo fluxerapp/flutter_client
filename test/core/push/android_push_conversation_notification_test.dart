@@ -241,6 +241,43 @@ void main() {
     );
   });
 
+  test('every line from a sender shows their newest avatar', () {
+    final List<Message> messages =
+        pushConversationMessages(<PushConversationLine>[
+          const PushConversationLine(
+            messageId: '1',
+            senderName: 'Alice',
+            senderKey: 'a',
+            body: 'old',
+            timestampMs: 1000,
+            avatarPath: '/cache/old.png',
+          ),
+          const PushConversationLine(
+            messageId: '2',
+            senderName: 'Bob',
+            senderKey: 'b',
+            body: 'hey',
+            timestampMs: 2000,
+            avatarPath: '/cache/bob.png',
+          ),
+          const PushConversationLine(
+            messageId: '3',
+            senderName: 'Alice',
+            senderKey: 'a',
+            body: 'new',
+            timestampMs: 3000,
+            avatarPath: '/cache/new.png',
+          ),
+        ]);
+    String? iconOf(Message message) =>
+        (message.person?.icon as BitmapFilePathAndroidIcon?)?.data;
+    expect(messages.map(iconOf), <String>[
+      '/cache/new.png',
+      '/cache/bob.png',
+      '/cache/new.png',
+    ]);
+  });
+
   test('sets accent and shortcut on conversation details', () {
     final AndroidNotificationDetails details =
         buildAndroidConversationNotificationDetails(

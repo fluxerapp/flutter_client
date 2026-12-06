@@ -17,6 +17,7 @@ class PushConversationLine {
     required this.body,
     required this.timestampMs,
     this.authorId,
+    this.avatarUrl,
     this.avatarPath,
     this.imagePath,
   });
@@ -27,6 +28,7 @@ class PushConversationLine {
   final String body;
   final int timestampMs;
   final String? authorId;
+  final String? avatarUrl;
   final String? avatarPath;
   final String? imagePath;
 
@@ -41,6 +43,7 @@ class PushConversationLine {
       body: body,
       timestampMs: timestampMs,
       authorId: authorId,
+      avatarUrl: avatarUrl,
       avatarPath: avatarPath,
       imagePath: imagePath,
     );
@@ -53,6 +56,7 @@ class PushConversationLine {
     'body': body,
     'timestampMs': timestampMs,
     if (authorId != null) 'authorId': authorId,
+    if (avatarUrl != null) 'avatarUrl': avatarUrl,
     if (avatarPath != null) 'avatarPath': avatarPath,
     if (imagePath != null) 'imagePath': imagePath,
   };
@@ -80,6 +84,7 @@ class PushConversationLine {
       body: body,
       timestampMs: timestamp.toInt(),
       authorId: _nonEmpty(raw['authorId']?.toString()),
+      avatarUrl: _nonEmpty(raw['avatarUrl']?.toString()),
       avatarPath: _nonEmpty(raw['avatarPath']?.toString()),
       imagePath: _nonEmpty(raw['imagePath']?.toString()),
     );
@@ -389,7 +394,7 @@ PushConversationLine _inheritSenderAvatar(
   required List<PushConversationLine> existing,
 }) {
   final String? avatarPath =
-      line.avatarPath ?? _avatarPathForSender(line.senderKey, existing);
+      line.avatarPath ?? _avatarPathForSender(line, existing);
   if (avatarPath == line.avatarPath) {
     return line;
   }
@@ -402,9 +407,7 @@ PushConversationLine _mergeConversationLineMedia(
   required List<PushConversationLine> existing,
 }) {
   final String? avatarPath =
-      line.avatarPath ??
-      previous.avatarPath ??
-      _avatarPathForSender(line.senderKey, existing);
+      line.avatarPath ?? _avatarPathForSender(line, existing);
   final String? imagePath = line.imagePath ?? previous.imagePath;
   if (avatarPath == line.avatarPath && imagePath == line.imagePath) {
     return line;
@@ -413,13 +416,20 @@ PushConversationLine _mergeConversationLineMedia(
 }
 
 String? _avatarPathForSender(
-  String senderKey,
+  PushConversationLine line,
   List<PushConversationLine> lines,
 ) {
-  for (final PushConversationLine line in lines.reversed) {
-    if (line.senderKey == senderKey && line.avatarPath != null) {
-      return line.avatarPath;
+  for (final PushConversationLine candidate in lines.reversed) {
+    if (candidate.senderKey == line.senderKey &&
+        candidate.avatarPath != null &&
+        _sameAvatarSource(line, candidate)) {
+      return candidate.avatarPath;
     }
   }
   return null;
+}
+
+bool _sameAvatarSource(PushConversationLine line, PushConversationLine other) {
+  final String? url = line.avatarUrl;
+  return url == null || url == other.avatarUrl;
 }
