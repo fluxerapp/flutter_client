@@ -23,6 +23,16 @@ const String kIncomingVoiceResultReject = 'reject';
 const String kIncomingVoiceResultIgnore = 'ignore';
 const String kIncomingVoiceResultRemoteDismiss = 'remote_dismiss';
 
+String? resolveIncomingVoiceSheetResult(
+  String? result, {
+  required bool stillRinging,
+}) {
+  if (result == null && stillRinging) {
+    return kIncomingVoiceResultIgnore;
+  }
+  return result;
+}
+
 String _resolveSheetHeaderTitle({
   required DmConversation? dm,
   required Channel? guildChannel,

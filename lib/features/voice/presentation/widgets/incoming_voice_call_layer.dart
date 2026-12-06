@@ -65,7 +65,7 @@ class _IncomingVoiceCallLayerState
       return;
     }
     try {
-      final String? result = await showIncomingVoiceCallSheet(
+      final String? sheetResult = await showIncomingVoiceCallSheet(
         sheetContext,
         ref: ref,
         channelId: channelId,
@@ -73,6 +73,12 @@ class _IncomingVoiceCallLayerState
       if (!mounted) {
         return;
       }
+      final String? result = resolveIncomingVoiceSheetResult(
+        sheetResult,
+        stillRinging: ref
+            .read(pendingIncomingVoiceChannelIdsProvider)
+            .contains(channelId),
+      );
       final BuildContext actionContext =
           rootNavigatorKey.currentContext ?? context;
       if (!actionContext.mounted) {
