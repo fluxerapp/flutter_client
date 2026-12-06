@@ -1,8 +1,8 @@
 Ubuntu 22.04 libraries (Linux build)
 
-The Linux AppImage carries unmodified libraries from Ubuntu 22.04 (jammy) that desktops do not reliably provide. Each is a separate shared library in usr/bin/lib. Their source code is published by Ubuntu at https://launchpad.net/ubuntu/+source/<source package>/<version>.
+The Linux AppImage carries the unmodified libraries from Ubuntu 22.04 (jammy) listed below, which desktops do not reliably provide. The Flatpak carries only those its GNOME runtime (org.gnome.Platform) lacks. The runtime provides the rest. Each is a separate shared library, in usr/bin/lib in the AppImage and in /app/oxygen/lib in the Flatpak. Their source code is published by Ubuntu at https://launchpad.net/ubuntu/+source/<source package>/<version>.
 
-Inside the AppImage, usr/bin/licenses/ubuntu/packages.txt lists every bundled file with its package, source package and exact version, and usr/bin/licenses/ubuntu/<package>/copyright is that package's full Debian copyright file. usr/bin/licenses/common-licenses holds the license texts those files refer to. To get the complete corresponding source code of the LGPL and GPL libraries on physical media, email legal@fluxer.com.
+In each build, licenses/ubuntu/packages.txt (usr/bin/licenses/ubuntu/packages.txt in the AppImage, /app/oxygen/licenses/ubuntu/packages.txt in the Flatpak) lists exactly the files that build carries, with their package, source package and exact version, and licenses/ubuntu/<package>/copyright next to it is that package's full Debian copyright file. licenses/common-licenses holds the license texts those files refer to. To get the complete corresponding source code of the LGPL and GPL libraries on physical media, email legal@fluxer.com.
 
 Source package (upstream version): license
 gst-plugins-bad1.0 (1.20.3), opusparse plugin only: LGPL-2-or-later

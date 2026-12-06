@@ -1,6 +1,6 @@
 #include "my_application.h"
 
-// Packaged builds carry GStreamer plugins that hosts often lack (opusparse,
+// The AppImage carries GStreamer plugins that hosts often lack (opusparse,
 // needed for YouTube's Opus audio in the web view) in lib/gstreamer-1.0. The
 // path has to be set before anything initializes GStreamer, and WebKit's web
 // process inherits it.
