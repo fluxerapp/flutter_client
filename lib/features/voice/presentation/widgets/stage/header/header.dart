@@ -284,8 +284,7 @@ class VoiceStageHeader extends ConsumerWidget {
           expanded: mobile ? null : chatOpen,
           onPressed: onPressed,
         ),
-        if (!chatOpen)
-          IgnorePointer(child: VoiceChatUnreadBadge(channelId: channel.id)),
+        if (!chatOpen) VoiceChatUnreadBadge(channelId: channel.id),
       ],
     );
   }

@@ -20,10 +20,12 @@ class VoiceChatUnreadBadge extends ConsumerWidget {
     return PositionedDirectional(
       top: 0,
       end: 0,
-      child: ExcludeSemantics(
-        child: FluxerBadgeEntrance(
-          child: FluxerBadge.count(
-            count: unread.mentionCount > 0 ? unread.mentionCount : 1,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: FluxerBadgeEntrance(
+            child: FluxerBadge.count(
+              count: unread.mentionCount > 0 ? unread.mentionCount : 1,
+            ),
           ),
         ),
       ),
