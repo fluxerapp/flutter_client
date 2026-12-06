@@ -1649,10 +1649,10 @@ packages:
     dependency: "direct main"
     description:
       name: measure_flutter
-      sha256: "92a44ded24222f51ea81bb702b617b4ba9a332cfe608baa7a4093f4ce19405a5"
+      sha256: ceef84e655a6e6f4b4dd6dcdd6e6d8030f0011ae7c099de0bf8f7d400ed33462
       url: "https://pub.dev"
     source: hosted
-    version: "0.9.2"
+    version: "0.10.1"
   media_kit:
     dependency: "direct main"
     description:

@@ -4063,7 +4063,7 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/measure-sh/measure.git";
 			requirement = {
-				branch = "ios-v0.14.2";
+				branch = "ios-v0.19.0";
 				kind = branch;
 			};
 		};
@@ -4072,7 +4072,7 @@
 			repositoryURL = "https://github.com/kstenerud/KSCrash.git";
 			requirement = {
 				kind = exactVersion;
-				version = 2.5.1;
+				version = 2.6.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
