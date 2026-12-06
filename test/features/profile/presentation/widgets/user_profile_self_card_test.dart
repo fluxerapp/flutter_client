@@ -8,8 +8,11 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/core/theme/themes/light.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/friends/domain/friend.dart';
+import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_self_card.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -58,7 +61,7 @@ void main() {
           customStatus: _kLongStatus,
         ),
       ]) {
-    testWidgets('status and account rows line up (${variant.name})', (
+    testWidgets('status, friends and account rows line up (${variant.name})', (
       WidgetTester tester,
     ) async {
       tester.view.physicalSize = const Size(1206, 2622);
@@ -75,6 +78,9 @@ void main() {
           overrides: [
             fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
             accountManagerProvider.overrideWith(_FakeAccountManager.new),
+            friendsListProvider.overrideWith(
+              (ref) => Stream<List<Friend>>.value(_friends),
+            ),
             userSettingsStatusStreamProvider.overrideWith(
               (ref) => Stream<UserSettingsResponse?>.value(
                 _settings(status: 'dnd', customStatus: variant.customStatus),
@@ -101,12 +107,20 @@ void main() {
       final Finder accountsLabel = find.text(
         testL10n.profileTabMenuSwitchAccounts,
       );
+      final Finder friendsLabel = find.text(testL10n.profileTabMenuFriends);
       final Finder statusRow = _rowOf(statusLabel);
+      final Finder friendsRow = _rowOf(friendsLabel);
       final Finder accountsRow = _rowOf(accountsLabel);
       final Rect statusIcon = tester.getRect(
         find.descendant(
           of: statusRow,
           matching: find.byType(FluxerStatusIndicator),
+        ),
+      );
+      final Rect friendsIcon = tester.getRect(
+        find.descendant(
+          of: friendsRow,
+          matching: find.byIcon(PhosphorIconsBold.usersThree),
         ),
       );
       final Rect accountsIcon = tester.getRect(
@@ -116,52 +130,45 @@ void main() {
         ),
       );
 
-      expect(
-        tester.getSize(statusRow).height,
-        tester.getSize(accountsRow).height,
-      );
-      expect(
-        tester.getTopLeft(statusLabel).dx,
-        tester.getTopLeft(accountsLabel).dx,
-      );
-      expect(statusIcon.center.dx, moreOrLessEquals(accountsIcon.center.dx));
-      for (final (Finder label, Rect icon, Finder row)
-          in <(Finder, Rect, Finder)>[
-            (statusLabel, statusIcon, statusRow),
-            (accountsLabel, accountsIcon, accountsRow),
-          ]) {
+      final List<(Finder, Rect, Finder)> rows = <(Finder, Rect, Finder)>[
+        (statusLabel, statusIcon, statusRow),
+        (friendsLabel, friendsIcon, friendsRow),
+        (accountsLabel, accountsIcon, accountsRow),
+      ];
+      final double caretRight = _caretRight(tester, statusRow);
+      for (final (Finder label, Rect icon, Finder row) in rows) {
+        expect(tester.getSize(row).height, tester.getSize(statusRow).height);
+        expect(tester.getTopLeft(label).dx, tester.getTopLeft(statusLabel).dx);
+        expect(icon.center.dx, moreOrLessEquals(statusIcon.center.dx));
         final double rowCenter = tester.getCenter(row).dy;
         expect(tester.getCenter(label).dy, moreOrLessEquals(rowCenter));
         expect(icon.center.dy, moreOrLessEquals(rowCenter));
+        expect(_caretRight(tester, row), caretRight);
       }
       expect(
-        tester
-            .getRect(
-              find.descendant(
-                of: statusRow,
-                matching: find.byIcon(PhosphorIconsBold.caretRight),
-              ),
-            )
-            .right,
-        tester
-            .getRect(
-              find.descendant(
-                of: accountsRow,
-                matching: find.byIcon(PhosphorIconsBold.caretRight),
-              ),
-            )
-            .right,
+        tester.getTopLeft(statusRow).dy,
+        lessThan(tester.getTopLeft(friendsRow).dy),
+      );
+      expect(
+        tester.getTopLeft(friendsRow).dy,
+        lessThan(tester.getTopLeft(accountsRow).dy),
+      );
+      expect(
+        find.descendant(of: friendsRow, matching: find.byType(FluxerAvatar)),
+        findsNWidgets(5),
       );
       final Rect card = tester.getRect(find.byType(FluxerMenuGroup));
-      final Rect separator = tester.getRect(
-        find.descendant(
-          of: find.byType(FluxerMenuGroup),
-          matching: find.byType(Divider),
-        ),
+      final Finder separators = find.descendant(
+        of: find.byType(FluxerMenuGroup),
+        matching: find.byType(Divider),
       );
+      expect(separators, findsNWidgets(2));
       final double inset = FluxerLayoutTheme.scaled().groupRowInset;
-      expect(separator.left, moreOrLessEquals(card.left + inset));
-      expect(separator.right, moreOrLessEquals(card.right - inset));
+      for (int i = 0; i < 2; i++) {
+        final Rect rect = tester.getRect(separators.at(i));
+        expect(rect.left, moreOrLessEquals(card.left + inset));
+        expect(rect.right, moreOrLessEquals(card.right - inset));
+      }
       if (variant.customStatus != null) {
         expect(find.text(_kLongStatus), findsOneWidget);
         expect(find.text(testL10n.statusDnd), findsNothing);
@@ -175,6 +182,30 @@ void main() {
 
 Finder _rowOf(Finder label) =>
     find.ancestor(of: label, matching: find.byType(AnimatedContainer)).first;
+
+double _caretRight(WidgetTester tester, Finder row) => tester
+    .getRect(
+      find.descendant(
+        of: row,
+        matching: find.byIcon(PhosphorIconsBold.caretRight),
+      ),
+    )
+    .right;
+
+final List<Friend> _friends = <Friend>[
+  for (int i = 0; i < 6; i++)
+    Friend(
+      id: 'friend-$i',
+      username: 'friend$i',
+      friendStatus: FriendStatus.accepted,
+      status: i.isEven ? 'online' : 'offline',
+    ),
+  const Friend(
+    id: 'pending',
+    username: 'pending',
+    friendStatus: FriendStatus.pendingIncoming,
+  ),
+];
 
 class _FakeAccountManager extends AccountManager {
   @override

@@ -707,6 +707,10 @@
   "@profileTabMenuSwitchAccounts": {
     "description": "Menu item to open the account switcher from the profile tab."
   },
+  "profileTabMenuFriends": "Friends",
+  "@profileTabMenuFriends": {
+    "description": "Menu item on the profile tab that opens the friends list."
+  },
   "statusChangeSheetTitle": "Set status",
   "@statusChangeSheetTitle": {
     "description": "Title for the status change bottom sheet."

@@ -38,9 +38,12 @@ class QuickSwitcherBottomSheet {
     BuildContext context,
     WidgetRef ref, {
     QuickSwitcherScope scope = QuickSwitcherScope.all,
+    QuickSwitcherSheetTab initialTab = QuickSwitcherSheetTab.search,
   }) {
     final l10n = FluxerLocalizations.of(context);
-    ref.read(quickSwitcherProvider.notifier).open(l10n, scope: scope);
+    ref.read(quickSwitcherProvider.notifier)
+      ..open(l10n, scope: scope)
+      ..setActiveTab(initialTab);
     VoidCallback closeWith(VoidCallback close) {
       void closeSheet() {
         ref.read(quickSwitcherProvider.notifier).close();
