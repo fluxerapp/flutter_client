@@ -578,6 +578,8 @@ jobs:
 
       - name: Smoke test the Flatpak
         run: |
+          mkdir -p /run/dbus
+          dbus-daemon --system --fork
           printf '#!/bin/sh\nexec flatpak run %s "$@"\n' "$OXYGEN_PACK_ID" > "$RUNNER_TEMP/run-flatpak"
           chmod +x "$RUNNER_TEMP/run-flatpak"
           bash checks/smoke_test.sh "$RUNNER_TEMP/run-flatpak" "$RUNNER_TEMP/smoke-flatpak" 'missingExecutable|probeFailed'
