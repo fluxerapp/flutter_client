@@ -22,11 +22,12 @@ enum WebKitSandboxStatus {
 const String _bwrapExecutable = '/usr/bin/bwrap';
 const String _dbusProxyExecutable = '/usr/bin/xdg-dbus-proxy';
 
-/// Whether the embedded web view can run. On Linux it needs WebKit's
-/// bubblewrap sandbox: WebKit aborts the app when bwrap cannot start the web
-/// process, and runs it unsandboxed in containers where bwrap fails. On
-/// Windows it needs the WebView2 Runtime. When this is false the caller uses
-/// the system browser instead. Always true on other platforms.
+/// Whether the embedded web view can run. On Linux it needs WebKit's sandbox,
+/// bubblewrap or, inside Flatpak, flatpak-spawn: WebKit aborts the app when
+/// bwrap cannot start the web process, and runs it unsandboxed where its own
+/// sandbox check fails. On Windows it needs the WebView2 Runtime. When this
+/// is false the caller uses the system browser instead. Always true on other
+/// platforms.
 @Riverpod(keepAlive: true)
 Future<bool> webViewAvailable(Ref ref) async {
   switch (defaultTargetPlatform) {
@@ -67,31 +68,55 @@ Future<WebKitSandboxStatus> probeWebKitSandbox({
   if (disabled != null && disabled != '0') {
     return WebKitSandboxStatus.disabledByEnvironment;
   }
+  if (await exists('/.flatpak-info')) {
+    // WebKit's own check, isFlatpakSpawnUsable() in
+    // Source/WebKit/UIProcess/Launcher/glib/ProcessLauncherGLib.cpp
+    // (wpewebkit-2.54.3). Inside Flatpak WebKit sandboxes the web process
+    // with flatpak-spawn instead of bwrap, which cannot nest there.
+    return await _runSandboxCheck(run, 'flatpak-spawn', const <String>[
+      '--sandbox',
+      '--directory=/',
+      '--sandbox-expose-path-ro-try=/this_path_doesnt_exist',
+      'echo',
+    ], notStarted: WebKitSandboxStatus.missingExecutable);
+  }
   if (!await exists(_bwrapExecutable) || !await exists(_dbusProxyExecutable)) {
     return WebKitSandboxStatus.missingExecutable;
   }
+  // WebKit's own bwrap check, isInsideUnsupportedContainer() in
+  // Source/WTF/wtf/glib/Sandbox.cpp (wpewebkit-2.54.3), with the user
+  // namespace required: Ubuntu 24.04 lets bwrap create it but denies the
+  // uid map, which is where WebKit's sandbox launch fails there.
+  return await _runSandboxCheck(run, _bwrapExecutable, const <String>[
+    '--unshare-user',
+    '--ro-bind',
+    '/',
+    '/',
+    '--proc',
+    '/proc',
+    '--dev',
+    '/dev',
+    '--unshare-all',
+    'true',
+  ], notStarted: WebKitSandboxStatus.probeFailed);
+}
+
+Future<WebKitSandboxStatus> _runSandboxCheck(
+  ProcessRunner run,
+  String executable,
+  List<String> arguments, {
+  required WebKitSandboxStatus notStarted,
+}) async {
   try {
-    // WebKit's own bwrap check, isInsideUnsupportedContainer() in
-    // Source/WTF/wtf/glib/Sandbox.cpp (wpewebkit-2.54.3), with the user
-    // namespace required: Ubuntu 24.04 lets bwrap create it but denies the
-    // uid map, which is where WebKit's sandbox launch fails there.
-    final ProcessResult result = await run(_bwrapExecutable, const <String>[
-      '--unshare-user',
-      '--ro-bind',
-      '/',
-      '/',
-      '--proc',
-      '/proc',
-      '--dev',
-      '/dev',
-      '--unshare-all',
-      'true',
-    ]).timeout(const Duration(seconds: 5));
+    final ProcessResult result = await run(
+      executable,
+      arguments,
+    ).timeout(const Duration(seconds: 5));
     return result.exitCode == 0
         ? WebKitSandboxStatus.available
         : WebKitSandboxStatus.probeFailed;
   } on ProcessException {
-    return WebKitSandboxStatus.probeFailed;
+    return notStarted;
   } on TimeoutException {
     return WebKitSandboxStatus.probeFailed;
   }
