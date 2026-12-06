@@ -10,8 +10,13 @@ import 'package:fluxer_app/features/settings/presentation/widgets/section_menu/s
 import 'package:fluxer_app/features/shell/domain/user_area_menu.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
+import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
+import 'package:fluxer_app/features/voice/domain/stage_start_draft.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/audio.dart';
+import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/self_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -65,6 +70,20 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
     required bool pushToTalk,
     required bool muted,
     required CustomKeybindEntry? pushToTalkEntry,
+  }) =>
+      _micStatusNote(
+        l10n,
+        audio,
+        pushToTalk: pushToTalk,
+        pushToTalkEntry: pushToTalkEntry,
+      ) ??
+      (muted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone);
+
+  String? _micStatusNote(
+    FluxerLocalizations l10n,
+    VoiceSelfAudioState audio, {
+    required bool pushToTalk,
+    required CustomKeybindEntry? pushToTalkEntry,
   }) {
     if (audio.guildDeaf) {
       return l10n.voiceDeafenedByModerators;
@@ -83,13 +102,33 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
           ? l10n.userAreaPushToTalkOnNoKey
           : l10n.userAreaPushToTalkOn(hint);
     }
-    return muted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone;
+    return null;
+  }
+
+  VoiceSelfAudioState? _drafting(WidgetRef ref) {
+    final String? channelId = ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.channelId),
+    );
+    final StageStartDraft draft = ref.watch(stageStartDraftStateProvider);
+    if (!draft.hidesConnection(channelId)) {
+      return null;
+    }
+    return VoiceSelfAudioState(
+      selfMute: draft.heldSelfMute,
+      selfDeaf: ref.watch(
+        localVoiceStateProvider.select((LocalVoiceStateData s) => s.selfDeaf),
+      ),
+      guildMute: false,
+      guildDeaf: false,
+      permissionMuted: false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final VoiceSelfAudioState audio = watchVoiceSelfAudioState(ref);
+    final VoiceSelfAudioState audio =
+        _drafting(ref) ?? watchVoiceSelfAudioState(ref);
     final bool pushToTalk = ref.watch(voicePushToTalkActiveProvider);
     final CustomKeybindEntry? pushToTalkEntry = ref.watch(
       keybindPreferencesProvider.select(
@@ -124,6 +163,13 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
                   : PhosphorIconsFill.microphone,
             ),
             isActive: micMuted,
+            toggleSemanticLabel: l10n.userAreaMuteMicrophone,
+            semanticHint: _micStatusNote(
+              l10n,
+              audio,
+              pushToTalk: pushToTalk,
+              pushToTalkEntry: pushToTalkEntry,
+            ),
             locked: micLocked,
             forceHover: _openMenu == UserAreaMenu.microphone,
             tooltip: _micTooltip(
@@ -160,6 +206,10 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
                   : PhosphorIconsFill.speakerHigh,
             ),
             isActive: speakerOff,
+            toggleSemanticLabel: l10n.voiceControlDeafen,
+            semanticHint: audio.guildDeaf
+                ? l10n.voiceDeafenedByModerators
+                : null,
             locked: audio.guildDeaf,
             forceHover: _openMenu == UserAreaMenu.speaker,
             tooltip: speakerTooltip,

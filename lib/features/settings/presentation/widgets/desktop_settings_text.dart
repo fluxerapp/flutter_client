@@ -34,7 +34,10 @@ class DesktopSettingsPageTitle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(title, style: desktopSettingsTitleStyle(context)),
+        Semantics(
+          header: true,
+          child: Text(title, style: desktopSettingsTitleStyle(context)),
+        ),
         const SizedBox(height: 8),
         Text(description, style: desktopSettingsSubtitleStyle(context)),
       ],
@@ -57,31 +60,39 @@ class DesktopSettingsSidebarTitle extends StatelessWidget {
     if (!large) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: context.textStyles.bodyMedium.copyWith(
-            fontSize: 12,
-            height: 16 / 12,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0,
-            color: context.colors.textTertiary,
+        child: Semantics(
+          header: true,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textStyles.bodyMedium.copyWith(
+              fontSize: 12,
+              height: 16 / 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
+              color: context.colors.textTertiary,
+            ),
           ),
         ),
       );
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
-      child: Text(
-        label.toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: fluxerDesktopEyebrowStyle(context).copyWith(
-          fontSize: 12,
-          height: 18 / 12,
-          letterSpacing: 12 * 0.02,
-          color: context.colors.textTertiary,
+      child: Semantics(
+        header: true,
+        label: label,
+        excludeSemantics: true,
+        child: Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: fluxerDesktopEyebrowStyle(context).copyWith(
+            fontSize: 12,
+            height: 18 / 12,
+            letterSpacing: 12 * 0.02,
+            color: context.colors.textTertiary,
+          ),
         ),
       ),
     );

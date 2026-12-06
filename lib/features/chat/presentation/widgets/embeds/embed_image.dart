@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_media_semantics.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/embed_animated_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/media_load_error_placeholder.dart';
@@ -104,49 +105,53 @@ class EmbedImage extends ConsumerWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: MessageDoubleTapExempt(
-              child: FluxerGestureDetector(
-                onTap: canOpenEmbedMediaViewer(media)
-                    ? () => openEmbedMediaViewer(
-                        context,
-                        media: media,
-                        title: embed.title,
-                        embedPageUrl: embed.url,
-                        animated: animate,
-                        embedIndex: embedIndex,
-                        channelId: channelId,
-                        messageId: messageId,
-                        actionScope: mediaActionScope,
-                      )
-                    : null,
-                child: animate
-                    ? SizedBox(
-                        width: cellWidth,
-                        height: cellHeight,
-                        child: EmbedAnimatedImage(
-                          animatedUrl: animatedEmbedImageUrl(
-                            embedMediaEffectiveUrl(media),
+              child: EmbedMediaSemantics(
+                title: embed.title,
+                canOpen: canOpenEmbedMediaViewer(media),
+                child: FluxerGestureDetector(
+                  onTap: canOpenEmbedMediaViewer(media)
+                      ? () => openEmbedMediaViewer(
+                          context,
+                          media: media,
+                          title: embed.title,
+                          embedPageUrl: embed.url,
+                          animated: animate,
+                          embedIndex: embedIndex,
+                          channelId: channelId,
+                          messageId: messageId,
+                          actionScope: mediaActionScope,
+                        )
+                      : null,
+                  child: animate
+                      ? SizedBox(
+                          width: cellWidth,
+                          height: cellHeight,
+                          child: EmbedAnimatedImage(
+                            animatedUrl: animatedEmbedImageUrl(
+                              embedMediaEffectiveUrl(media),
+                            ),
+                            staticUrl: staticEmbedImageUrl(
+                              embedMediaEffectiveUrl(media),
+                            ),
+                            placeholder: placeholder,
+                            errorPlaceholder: errorPlaceholder,
                           ),
-                          staticUrl: staticEmbedImageUrl(
-                            embedMediaEffectiveUrl(media),
+                        )
+                      : _EmbedStaticImage(
+                          imageUrl: buildHdrAwareImageUrl(
+                            url: embedMediaEffectiveUrl(media),
+                            mode: hdrDisplayMode,
+                            contentType: media.contentType,
                           ),
+                          contentType: media.contentType,
+                          cellWidth: cellWidth,
+                          cellHeight: cellHeight,
+                          sourceWidth: media.width,
+                          sourceHeight: media.height,
                           placeholder: placeholder,
                           errorPlaceholder: errorPlaceholder,
                         ),
-                      )
-                    : _EmbedStaticImage(
-                        imageUrl: buildHdrAwareImageUrl(
-                          url: embedMediaEffectiveUrl(media),
-                          mode: hdrDisplayMode,
-                          contentType: media.contentType,
-                        ),
-                        contentType: media.contentType,
-                        cellWidth: cellWidth,
-                        cellHeight: cellHeight,
-                        sourceWidth: media.width,
-                        sourceHeight: media.height,
-                        placeholder: placeholder,
-                        errorPlaceholder: errorPlaceholder,
-                      ),
+                ),
               ),
             ),
           ),

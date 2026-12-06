@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -16,6 +17,7 @@ import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/raise_hand_actions.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -143,13 +145,19 @@ class SystemMessage extends ConsumerWidget {
           : null,
       currentUserId: currentUserId,
     );
-    final String timestampText = formatMessageTimestamp(
-      message.timestamp.toLocal(),
-      FluxerLocalizations.of(context),
-      Localizations.localeOf(context).toString(),
-      use12Hour: ref.watch(use12HourTimeFormatProvider),
-      now: ref.watch(localDayProvider),
-    );
+    final String timestampText = isStageSystemMessageType(message.type)
+        ? formatUserTime(
+            message.timestamp.toLocal(),
+            Localizations.localeOf(context).toString(),
+            use12Hour: ref.watch(use12HourTimeFormatProvider),
+          )
+        : formatMessageTimestamp(
+            message.timestamp.toLocal(),
+            FluxerLocalizations.of(context),
+            Localizations.localeOf(context).toString(),
+            use12Hour: ref.watch(use12HourTimeFormatProvider),
+            now: ref.watch(localDayProvider),
+          );
     final TextStyle timestampStyle = context.textStyles.timestamp.copyWith(
       color: context.colors.textTertiaryMuted,
       fontSize: kSystemMessageTimestampFontSize,
@@ -235,6 +243,16 @@ class SystemMessage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (message.type == messageTypeStageRaiseHand)
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start:
+                      timestampColumnWidth +
+                      kCompactTimestampGap * 2 +
+                      kCompactSystemIconSize,
+                ),
+                child: VoiceStageRaiseHandActions(messageId: message.id),
+              ),
             if (showReactions)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -312,6 +330,13 @@ class SystemMessage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (message.type == messageTypeStageRaiseHand)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: kMessageAvatarColumnWidth,
+                ),
+                child: VoiceStageRaiseHandActions(messageId: message.id),
+              ),
             if (showReactions)
               Padding(
                 padding: const EdgeInsetsDirectional.only(
@@ -398,6 +423,16 @@ class SystemMessage extends ConsumerWidget {
         return (PhosphorIconsFill.pushPin, mutedColor, false);
       case messageTypeThreadCreated:
         return (PhosphorIconsBold.chatsCircle, mutedColor, false);
+      case messageTypeStageStart:
+        return (PhosphorIconsFill.broadcast, mutedColor, false);
+      case messageTypeStageEnd:
+        return (PhosphorIconsFill.stopCircle, mutedColor, false);
+      case messageTypeStageSpeaker:
+        return (PhosphorIconsFill.microphone, mutedColor, false);
+      case messageTypeStageRaiseHand:
+        return (PhosphorIconsFill.handPalm, mutedColor, false);
+      case messageTypeStageTopic:
+        return (PhosphorIconsFill.pencilSimple, mutedColor, false);
       case messageTypeRecipientAdd:
         return (
           PhosphorIconsBold.userPlus,
@@ -433,7 +468,7 @@ class SystemMessage extends ConsumerWidget {
         }
         return (PhosphorIconsFill.phone, _kSystemMessageOnlineIconColor, false);
       case messageTypeChannelNameChange:
-        return (PhosphorIconsBold.pencilSimple, mutedColor, false);
+        return (PhosphorIconsFill.pencilSimple, mutedColor, false);
       case messageTypeChannelIconChange:
         return (PhosphorIconsBold.imageSquare, mutedColor, false);
       default:
@@ -512,26 +547,38 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
     }
   }
 
+  void _fireFromSemantics() {
+    unawaited(_fireLongPress());
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: _handlePointerDown,
-      onPointerMove: _handlePointerMove,
-      onPointerUp: (_) => _cancelHold(),
-      onPointerCancel: (_) => _cancelHold(),
-      child: Stack(
-        children: [
-          AbsorbPointer(absorbing: _absorbPointers, child: widget.child),
-          Positioned.fill(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: _pressHighlight,
-              builder: (context, active, _) {
-                return MessageLongPressHighlight(active: active);
-              },
+    return Semantics(
+      container: true,
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(
+          label: FluxerLocalizations.of(context).a11yMoreOptions,
+        ): _fireFromSemantics,
+      },
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _handlePointerDown,
+        onPointerMove: _handlePointerMove,
+        onPointerUp: (_) => _cancelHold(),
+        onPointerCancel: (_) => _cancelHold(),
+        child: Stack(
+          children: [
+            AbsorbPointer(absorbing: _absorbPointers, child: widget.child),
+            Positioned.fill(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _pressHighlight,
+                builder: (context, active, _) {
+                  return MessageLongPressHighlight(active: active);
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -360,10 +360,16 @@ class VoiceJoinEmptyMark extends StatelessWidget {
 }
 
 class VoiceJoinEmptyTitle extends StatelessWidget {
-  const VoiceJoinEmptyTitle({required this.title, this.layout, super.key});
+  const VoiceJoinEmptyTitle({
+    required this.title,
+    this.layout,
+    this.maxLines = 1,
+    super.key,
+  });
 
   final String title;
   final VoiceJoinEmptyLayout? layout;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -378,7 +384,7 @@ class VoiceJoinEmptyTitle extends StatelessWidget {
     return Text(
       title,
       textAlign: TextAlign.center,
-      maxLines: 1,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       style: context.textStyles.heading.copyWith(
         fontSize: resolvedLayout.titleFontSize,

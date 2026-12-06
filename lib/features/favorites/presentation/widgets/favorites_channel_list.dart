@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/daos/favorite_channels_dao.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_unread_state.dart';
 import 'package:fluxer_app/features/channels/domain/hide_muted_channels_filter.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
@@ -13,6 +15,7 @@ import 'package:fluxer_app/features/channels/presentation/widgets/channel_unread
 import 'package:fluxer_app/features/channels/providers/channel_mute_provider.dart';
 import 'package:fluxer_app/features/channels/providers/channel_typing_provider.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
+import 'package:fluxer_app/features/channels/utils/channel_semantics.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
@@ -317,10 +320,23 @@ class _FavoriteCategoryHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ValueChanged<Offset>? onContextMenu = this.onContextMenu;
+    final VoidCallback? openMenuAtCenter = onContextMenu == null
+        ? null
+        : () => onContextMenu(contextMenuPositionAtCenter(context));
     return Semantics(
+      container: true,
+      header: true,
       button: onToggle != null,
       expanded: onToggle != null ? !isCollapsed : null,
       label: title,
+      onTap: onToggle,
+      customSemanticsActions: openMenuAtCenter == null
+          ? null
+          : <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(
+                label: FluxerLocalizations.of(context).a11yMoreOptions,
+              ): openMenuAtCenter,
+            },
       child: InkWell(
         onTap: onToggle,
         onSecondaryTapUp: onContextMenu == null
@@ -428,7 +444,11 @@ class _FavoriteChannelTile extends ConsumerWidget {
           semanticLabel: navigationItemSemanticLabel(
             l10n: FluxerLocalizations.of(context),
             name: entry.displayName(FluxerLocalizations.of(context)),
-            isSelected: isSelected,
+            details: <String?>[
+              if (entry.channel case final Channel channel)
+                channelKindSemanticWord(l10n, channel.type),
+              subtitle,
+            ],
             hasUnread: showUnreadIndicator,
             mentionCount: mentionCount,
             isMuted: isMuted,

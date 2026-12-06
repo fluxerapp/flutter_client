@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/pip_resize_edge.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_snap.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
@@ -22,6 +25,9 @@ class VoicePipResizeHandles extends StatelessWidget {
     required this.onResizeEnd,
     required this.onGripStep,
     required this.onGripReset,
+    required this.width,
+    required this.minWidth,
+    required this.maxWidth,
     super.key,
   });
 
@@ -33,6 +39,9 @@ class VoicePipResizeHandles extends StatelessWidget {
   final VoidCallback onResizeEnd;
   final ValueChanged<double> onGripStep;
   final VoidCallback onGripReset;
+  final double width;
+  final double minWidth;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +173,7 @@ class _ResizeZoneState extends State<_ResizeZone> {
       cursor: _cursorFor(widget.edge),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onPanStart: (DragStartDetails d) {
           _start = d.globalPosition;
           widget.handles.onResizeStart();
@@ -244,10 +254,27 @@ class _ResizeGripState extends State<_ResizeGrip> {
       VoicePipCorner.topLeft => 2,
       VoicePipCorner.topRight => 3,
     };
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final double upper = math.max(handles.minWidth, handles.maxWidth);
+    final double increased = (handles.width + kVoicePipDesktopKeyboardStep)
+        .clamp(handles.minWidth, upper);
+    final double decreased = (handles.width - kVoicePipDesktopKeyboardStep)
+        .clamp(handles.minWidth, upper);
     return FluxerTooltip(
       message: handles.label,
+      excludeFromSemantics: true,
       child: Semantics(
+        slider: true,
         label: handles.label,
+        value: l10n.voiceA11yPipWidth(handles.width.round()),
+        increasedValue: l10n.voiceA11yPipWidth(increased.round()),
+        decreasedValue: l10n.voiceA11yPipWidth(decreased.round()),
+        onIncrease: handles.width < handles.maxWidth
+            ? () => handles.onGripStep(kVoicePipDesktopKeyboardStep)
+            : null,
+        onDecrease: handles.width > handles.minWidth
+            ? () => handles.onGripStep(-kVoicePipDesktopKeyboardStep)
+            : null,
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -258,10 +285,12 @@ class _ResizeGripState extends State<_ResizeGrip> {
             child: AnimatedOpacity(
               opacity: handles.visible || _focused ? 1 : 0,
               duration: const Duration(milliseconds: 150),
+              alwaysIncludeSemantics: true,
               child: MouseRegion(
                 cursor: _cursorFor(_edge),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
                   onPanStart: (DragStartDetails d) {
                     _start = d.globalPosition;
                     handles.onResizeStart();

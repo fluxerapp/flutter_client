@@ -4,9 +4,14 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role_move.dart';
+import 'package:fluxer_app/features/voice/providers/stage_optimistic_roles_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_voice_state.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -46,6 +51,9 @@ bool _isInPrivateChannel(VoiceState voiceState, String channelId) {
 }
 
 bool _isNewerVoiceState(VoiceState voiceState, VoiceState other) {
+  if (isStageSpeakerState(voiceState) != isStageSpeakerState(other)) {
+    return false;
+  }
   final int? version = voiceState.version;
   final int? otherVersion = other.version;
   return version != null && otherVersion != null && version > otherVersion;
@@ -372,6 +380,43 @@ class VoiceStatesMap extends _$VoiceStatesMap {
     state = next;
   }
 
+  void syncStageChannel({
+    required String guildId,
+    required String channelId,
+    required List<VoiceState> states,
+    required String? currentUserId,
+  }) {
+    final Set<String> listed = <String>{
+      for (final VoiceState voiceState in states)
+        if (voiceState.connectionId != null) voiceState.connectionId!,
+    };
+    final Map<String, VoiceState> next = <String, VoiceState>{
+      for (final MapEntry<String, VoiceState> entry in state.entries)
+        if (entry.value.guildId != guildId ||
+            entry.value.channelId != channelId ||
+            entry.value.userId == currentUserId ||
+            listed.contains(entry.key))
+          entry.key: entry.value,
+    };
+    for (final VoiceState voiceState in states) {
+      if (voiceState.channelId != channelId ||
+          voiceState.userId == currentUserId) {
+        continue;
+      }
+      final String key = _voiceStateStorageKey(voiceState);
+      final VoiceState? current = next[key];
+      if (current != null &&
+          (voiceState.version ?? 0) < (current.version ?? 0)) {
+        continue;
+      }
+      next[key] = voiceState;
+    }
+    if (mapEquals(next, state)) {
+      return;
+    }
+    state = next;
+  }
+
   void replacePrivateChannel(String channelId, List<VoiceState> voiceStates) {
     final List<VoiceState> listed = <VoiceState>[
       for (final VoiceState voiceState in voiceStates)
@@ -587,7 +632,7 @@ VoiceState? voiceStateForConnection(Ref ref, String connectionId) {
 }
 
 @riverpod
-List<VoiceState> voiceStatesInChannel(
+List<VoiceState> stageStoredVoiceStates(
   Ref ref,
   String guildId,
   String channelId,
@@ -599,12 +644,51 @@ List<VoiceState> voiceStatesInChannel(
       ),
     ),
   );
+  return List<VoiceState>.unmodifiable(
+    _voiceStatesInGuildChannel(
+      ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
+      guildId,
+      channelId,
+    ),
+  );
+}
+
+@riverpod
+List<VoiceState> voiceStatesInChannel(
+  Ref ref,
+  String guildId,
+  String channelId,
+) {
+  final bool isStage = ref
+      .read(stageChannelIndexProvider(readAccountUserId(ref)))
+      .isStage(channelId);
+  final Map<String, StageRoleMove> moves = isStage
+      ? ref.watch(stageOptimisticRolesProvider)
+      : const <String, StageRoleMove>{};
+  Iterable<VoiceState> visible(Map<String, VoiceState> map) {
+    final Iterable<VoiceState> states = _voiceStatesInGuildChannel(
+      map,
+      guildId,
+      channelId,
+    );
+    return isStage
+        ? states.where(
+            (VoiceState state) =>
+                resolveOptimisticStageRole(state, moves[state.connectionId]) ==
+                StageRole.speaker,
+          )
+        : states;
+  }
+
+  ref.watch(
+    voiceStatesMapProvider(watchAccountUserId(ref)).select(
+      (Map<String, VoiceState> map) => _voiceStatesFingerprint(visible(map)),
+    ),
+  );
   final Map<String, VoiceState> map = ref.read(
     voiceStatesMapProvider(readAccountUserId(ref)),
   );
-  return List<VoiceState>.unmodifiable(
-    _voiceStatesInGuildChannel(map, guildId, channelId),
-  );
+  return List<VoiceState>.unmodifiable(visible(map));
 }
 
 @riverpod

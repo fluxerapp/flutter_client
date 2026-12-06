@@ -54,6 +54,8 @@ bool isVoiceServerRegionChange({
   required String incomingToken,
   required String? incomingChannelId,
   required String? e2eeKey,
+  String? currentRoom,
+  String? incomingRoom,
 }) {
   if (!voiceSessionHasLiveConnection(
     state: state,
@@ -75,7 +77,12 @@ bool isVoiceServerRegionChange({
   if (incomingEndpoint.isEmpty || incomingToken.isEmpty) {
     return false;
   }
-  if (incomingEndpoint == currentEndpoint) {
+  final bool roomChanged =
+      incomingRoom != null &&
+      currentRoom != null &&
+      incomingRoom.isNotEmpty &&
+      incomingRoom != currentRoom;
+  if (incomingEndpoint == currentEndpoint && !roomChanged) {
     return false;
   }
   return true;
@@ -90,6 +97,8 @@ bool shouldIgnoreVoiceServerUpdateForStableSession({
   required String incomingToken,
   required String? incomingChannelId,
   required String? e2eeKey,
+  String? currentRoom,
+  String? incomingRoom,
 }) {
   if (isVoiceServerRegionChange(
     state: state,
@@ -100,6 +109,8 @@ bool shouldIgnoreVoiceServerUpdateForStableSession({
     incomingToken: incomingToken,
     incomingChannelId: incomingChannelId,
     e2eeKey: e2eeKey,
+    currentRoom: currentRoom,
+    incomingRoom: incomingRoom,
   )) {
     return false;
   }

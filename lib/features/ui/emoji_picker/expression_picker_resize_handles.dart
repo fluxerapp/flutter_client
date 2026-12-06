@@ -55,6 +55,7 @@ class ExpressionPickerResizeHandles extends StatelessWidget {
         cursor: _cursorFor(edge),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
           onPanStart: (_) => onResizeStart(edge),
           onPanUpdate: (DragUpdateDetails details) =>
               onResizeUpdate(details.delta),

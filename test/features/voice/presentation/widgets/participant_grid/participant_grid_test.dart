@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -37,6 +39,8 @@ import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_dart/models/channel_response.dart';
+import 'package:fluxer_dart/models/channel_type.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../../helpers/input_modality_override.dart';
@@ -79,6 +83,18 @@ void main() {
     VisibilityDetectorController.instance.updateInterval = const Duration(
       milliseconds: 500,
     );
+  });
+
+  testWidgets('joining a stage does not preload your own tile', (
+    WidgetTester tester,
+  ) async {
+    await _pumpConnectingStage(tester);
+
+    expect(find.text('Connecting…'), findsOneWidget);
+    expect(find.byType(VoiceParticipantMediaTile), findsNothing);
+
+    await tester.pump(const Duration(seconds: 4));
+    await releaseTestWidgetTree(tester);
   });
 
   testWidgets('focus puts the watched stream on stage, not the avatar tile', (
@@ -594,6 +610,73 @@ Future<ProviderContainer> _pumpCall(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
   return container;
+}
+
+Future<void> _pumpConnectingStage(WidgetTester tester) async {
+  tester.view.physicalSize = _phone;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  final String participantKey = voiceChannelParticipantsFamilyKey(
+    _guildId,
+    _channelId,
+  );
+  final ProviderContainer container = ProviderContainer(
+    overrides: [
+      fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+      voiceSessionProvider.overrideWith(_ConnectingVoiceSession.new),
+      currentUserIdProvider.overrideWithValue(_me),
+      localVoiceStateProvider.overrideWithValue(const LocalVoiceStateData()),
+      voiceChannelGridStructureProvider(
+        participantKey,
+      ).overrideWith((Ref ref) => ''),
+      voiceChannelParticipantsProvider(
+        participantKey,
+      ).overrideWith((Ref ref) => const <VoiceChannelParticipantData>[]),
+    ],
+  );
+  addTearDown(container.dispose);
+  container
+      .read(stageChannelIndexProvider(readAccountUserId(container)))
+      .replaceGuild(_guildId, <ChannelResponse>[
+        ChannelResponse.fromJson(<String, Object?>{
+          'id': _channelId,
+          'guild_id': _guildId,
+          'name': 'stage',
+          'type': ChannelType.guildStageVoice.json,
+        }),
+      ]);
+  final FluxerColorTheme colorTheme = buildDarkColorTheme();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: kTestLocale,
+        localizationsDelegates: fluxerLocalizationsDelegates,
+        supportedLocales: FluxerLocalizations.supportedLocales,
+        theme: buildFluxerTheme(
+          colorTheme: colorTheme,
+          textTheme: FluxerTextTheme.fromColors(colorTheme),
+          layoutTheme: FluxerLayoutTheme.scaled(),
+        ),
+        home: const Scaffold(
+          body: VoiceParticipantGrid(guildId: _guildId, channelId: _channelId),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+class _ConnectingVoiceSession extends VoiceSession {
+  @override
+  VoiceSessionState build() => const VoiceSessionState(
+    isConnecting: true,
+    guildId: _guildId,
+    channelId: _channelId,
+  );
 }
 
 class _TouchPrimaryModality extends InputModalityNotifier {

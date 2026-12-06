@@ -26,6 +26,39 @@ const Color _kOverlayStrong = Color(0xC7000000);
 const Color _kOverlayLight = Color(0x1FFFFFFF);
 const Color _kTextStrong = Color(0xFFFFFFFF);
 
+String watchVoicePipParticipantName(
+  WidgetRef ref, {
+  required String tileId,
+  required String? participantsKey,
+  required String? guildId,
+}) {
+  final ({String identity, VoiceParticipantTileSource source})? parsed =
+      parseVoiceParticipantTileId(tileId);
+  if (participantsKey == null || parsed == null) {
+    return '';
+  }
+  for (final VoiceChannelParticipantData participant in ref.watch(
+    voiceChannelParticipantsProvider(participantsKey),
+  )) {
+    if (voiceParticipantTileId(
+          voice: participant.voice,
+          userId: participant.userId,
+          source: parsed.source,
+        ) !=
+        tileId) {
+      continue;
+    }
+    final GuildUserDisplay? display = watchGuildScopedUserDisplay(
+      ref: ref,
+      userId: participant.userId,
+      guildId: guildId,
+      currentUserId: ref.watch(currentUserIdProvider),
+    );
+    return display?.displayName ?? participant.user?.username ?? '';
+  }
+  return '';
+}
+
 class VoicePipDesktop extends StatefulWidget {
   const VoicePipDesktop({
     required this.tileId,
@@ -103,38 +136,6 @@ class _PipDesktopContent extends ConsumerWidget {
     return dm == null ? '' : dm.recipientName;
   }
 
-  String _displayName(
-    WidgetRef ref, {
-    required String? participantsKey,
-    required String? guildId,
-  }) {
-    final ({String identity, VoiceParticipantTileSource source})? parsed =
-        parseVoiceParticipantTileId(tileId);
-    if (participantsKey == null || parsed == null) {
-      return '';
-    }
-    for (final VoiceChannelParticipantData participant in ref.watch(
-      voiceChannelParticipantsProvider(participantsKey),
-    )) {
-      if (voiceParticipantTileId(
-            voice: participant.voice,
-            userId: participant.userId,
-            source: parsed.source,
-          ) !=
-          tileId) {
-        continue;
-      }
-      final GuildUserDisplay? display = watchGuildScopedUserDisplay(
-        ref: ref,
-        userId: participant.userId,
-        guildId: guildId,
-        currentUserId: ref.watch(currentUserIdProvider),
-      );
-      return display?.displayName ?? participant.user?.username ?? '';
-    }
-    return '';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -205,8 +206,9 @@ class _PipDesktopContent extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        _displayName(
+                        watchVoicePipParticipantName(
                           ref,
+                          tileId: tileId,
                           participantsKey: participantsKey,
                           guildId: guildId,
                         ),

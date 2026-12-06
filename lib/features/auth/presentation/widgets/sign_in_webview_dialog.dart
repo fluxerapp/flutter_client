@@ -10,12 +10,14 @@ final Set<Factory<OneSequenceGestureRecognizer>> _gestureRecognizers =
       const Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
     };
 
-/// Opens [url] in an in-app webview and completes with the first navigation to
-/// a [callbackScheme] URL, or with null when the user closes the dialog.
+/// Opens [url] in an in-app webview and completes with the first navigation
+/// that [isCallback] accepts, or with null when the user closes the dialog.
+/// Other navigations to [callbackScheme] are blocked.
 Future<Uri?> showSignInWebViewDialog(
   BuildContext context, {
   required String url,
   required String callbackScheme,
+  required bool Function(Uri link) isCallback,
 }) {
   bool completed = false;
   return FluxerModal.show<Uri>(
@@ -24,28 +26,33 @@ Future<Uri?> showSignInWebViewDialog(
     useRootNavigator: true,
     builder: (dialogContext, _) => SizedBox(
       height: (MediaQuery.sizeOf(dialogContext).height - 200).clamp(240, 640),
-      child: InAppWebView(
-        initialUrlRequest: URLRequest(url: WebUri(url)),
-        gestureRecognizers: _gestureRecognizers,
-        initialSettings: InAppWebViewSettings(
-          incognito: true,
-          useShouldOverrideUrlLoading: true,
-        ),
-        shouldOverrideUrlLoading: (controller, action) {
-          final WebUri? uri = action.request.url;
-          if (uri == null || !uri.isScheme(callbackScheme)) {
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: FluxerLocalizations.of(dialogContext).navA11ySignInPage,
+        child: InAppWebView(
+          initialUrlRequest: URLRequest(url: WebUri(url)),
+          gestureRecognizers: _gestureRecognizers,
+          initialSettings: InAppWebViewSettings(
+            incognito: true,
+            useShouldOverrideUrlLoading: true,
+          ),
+          shouldOverrideUrlLoading: (controller, action) {
+            final WebUri? uri = action.request.url;
+            if (uri == null || !uri.isScheme(callbackScheme)) {
+              return Future<NavigationActionPolicy>.value(
+                NavigationActionPolicy.ALLOW,
+              );
+            }
+            if (!completed && isCallback(uri.uriValue)) {
+              completed = true;
+              Navigator.of(dialogContext).pop(uri.uriValue);
+            }
             return Future<NavigationActionPolicy>.value(
-              NavigationActionPolicy.ALLOW,
+              NavigationActionPolicy.CANCEL,
             );
-          }
-          if (!completed) {
-            completed = true;
-            Navigator.of(dialogContext).pop(uri.uriValue);
-          }
-          return Future<NavigationActionPolicy>.value(
-            NavigationActionPolicy.CANCEL,
-          );
-        },
+          },
+        ),
       ),
     ),
   );

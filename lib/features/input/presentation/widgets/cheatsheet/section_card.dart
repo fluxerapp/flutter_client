@@ -30,9 +30,12 @@ class KeybindCheatsheetSectionCard extends StatelessWidget {
               decoration: BoxDecoration(border: Border(bottom: divider)),
               child: Padding(
                 padding: kKeybindCheatsheetTitlePadding,
-                child: Text(
-                  section.title,
-                  style: keybindCheatsheetTitleStyle(context),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    section.title,
+                    style: keybindCheatsheetTitleStyle(context),
+                  ),
                 ),
               ),
             ),

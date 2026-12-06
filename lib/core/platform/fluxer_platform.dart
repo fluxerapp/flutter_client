@@ -17,6 +17,8 @@ bool get isFluxerNativeMobileOs => Platform.isAndroid || Platform.isIOS;
 
 bool get isFluxerNativeAndroid => Platform.isAndroid;
 
+bool get fluxerContextMenuOnPointerDown => !Platform.isWindows;
+
 bool get isNativeVoiceCallKitPlatform => isFluxerNativeMobileOs;
 
 bool get isFluxerDesktopClassOs =>

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
@@ -9,6 +10,7 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
+import 'package:fluxer_app/features/accessibility/providers/semantics_enabled_provider.dart';
 import 'package:fluxer_app/features/channels/presentation/sheets/mute_duration_sheet.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_unread_indicator.dart';
 import 'package:fluxer_app/features/channels/providers/channel_typing_provider.dart';
@@ -43,7 +45,9 @@ import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_scroll_indicator.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/community_invite_candidates.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
+import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
+import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -80,6 +84,13 @@ const double _kDesktopAvatarSize = 32;
 const double _kDesktopPointerRowHeight = 42;
 const double _kDesktopPointerRowExtent = _kDesktopPointerRowHeight + 1;
 const String _kPersonalNotesRowKey = 'personal-notes';
+const double _kMobileRowTextHeight = 36;
+const double _kDesktopRowTextHeight = 32;
+
+double _rowTextGrowth(BuildContext context, double textHeight) {
+  final double grown = MediaQuery.textScalerOf(context).scale(textHeight);
+  return grown > textHeight ? grown - textHeight : 0;
+}
 
 class _DMListState extends ConsumerState<DMList> {
   late final DmListScrollStore _scrollStore;
@@ -423,6 +434,7 @@ class _DMListState extends ConsumerState<DMList> {
     GestureTapUpCallback? onSecondaryTapUp,
     double? height,
     String? semanticLabel,
+    Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions,
     bool isActive = false,
   }) => FluxerSelectableRow(
     isSelected: isSelected,
@@ -437,6 +449,7 @@ class _DMListState extends ConsumerState<DMList> {
     padding: padding,
     height: height,
     semanticLabel: semanticLabel,
+    customSemanticsActions: customSemanticsActions,
     onTap: onTap,
     onLongPress: onLongPress,
     onSecondaryTapUp: onSecondaryTapUp,
@@ -456,7 +469,7 @@ class _DMListState extends ConsumerState<DMList> {
     isSelected: isSelected,
     margin: EdgeInsets.symmetric(horizontal: context.layout.s2, vertical: 1),
     padding: EdgeInsets.symmetric(horizontal: context.layout.s2),
-    height: 42,
+    height: 42 + _rowTextGrowth(context, 20),
     onTap: onTap,
     onLongPress: onLongPress,
     child: Row(
@@ -494,9 +507,12 @@ class _DMListState extends ConsumerState<DMList> {
           ),
         ),
         if (badgeCount > 0)
-          ExcludeSemantics(
-            child: FluxerBadgeEntrance(
-              child: FluxerBadge.count(count: badgeCount),
+          FluxerBadgeEntrance(
+            child: FluxerBadge.count(
+              count: badgeCount,
+              semanticLabel: FluxerLocalizations.of(
+                context,
+              ).navA11yPendingFriendRequests(badgeCount),
             ),
           ),
       ],
@@ -512,10 +528,12 @@ class _DMListState extends ConsumerState<DMList> {
     double? width,
     double? height,
     String? semanticLabel,
+    String? semanticValue,
   }) {
     return FluxerTappable(
       onTap: onTap,
       semanticLabel: semanticLabel,
+      semanticValue: semanticValue,
       builder: (context, states) {
         final colors = context.colors;
         final motion = context.motion;
@@ -595,6 +613,9 @@ class _DMListState extends ConsumerState<DMList> {
                   _buildDmListSurfaceButton(
                     context,
                     onTap: () => AddFriendPage.show(context),
+                    semanticValue: pendingCount > 0
+                        ? l10n.navA11yPendingFriendRequests(pendingCount)
+                        : null,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
@@ -644,9 +665,13 @@ class _DMListState extends ConsumerState<DMList> {
   }) {
     final TextStyle titleStyle = context.textStyles.channelName;
     if (!iconOnly) {
-      return Text(l10n.dmListMessagesTitle, style: titleStyle);
+      return Semantics(
+        header: true,
+        child: Text(l10n.dmListMessagesTitle, style: titleStyle),
+      );
     }
     return Semantics(
+      header: true,
       label: l10n.dmListMessagesTitle,
       child: Icon(
         PhosphorIconsFill.chatCircle,
@@ -673,10 +698,11 @@ class _DMListState extends ConsumerState<DMList> {
         ? const EdgeInsets.only(bottom: 8)
         : EdgeInsets.zero;
     final double rowExtent = isMobile
-        ? _kMobileRowExtent
+        ? _kMobileRowExtent + _rowTextGrowth(context, _kMobileRowTextHeight)
         : desktop
-        ? _kDesktopPointerRowExtent
-        : _kDesktopRowExtent;
+        ? _kDesktopPointerRowExtent +
+              _rowTextGrowth(context, _kDesktopRowTextHeight)
+        : _kDesktopRowExtent + _rowTextGrowth(context, _kDesktopRowTextHeight);
     final int leadingRows = isMobile ? 1 : 0;
     if (_needsScrollRestore && convos.isNotEmpty) {
       final int routedConvoIndex = convos.indexWhere(
@@ -774,7 +800,10 @@ class _DMListState extends ConsumerState<DMList> {
     context,
     isSelected: isSelected,
     isActive: _contextMenuRowId == _kPersonalNotesRowKey,
-    height: _kMobileRowExtent - _kMobileRowGap,
+    height:
+        _kMobileRowExtent -
+        _kMobileRowGap +
+        _rowTextGrowth(context, _kMobileRowTextHeight),
     margin: EdgeInsets.symmetric(
       horizontal: context.layout.s2,
       vertical: _kMobileRowGap / 2,
@@ -857,17 +886,21 @@ class _DMListState extends ConsumerState<DMList> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              l10n.dmListDirectMessagesTitle,
-              style: context.textStyles.label.copyWith(
-                color: context.colors.textPrimaryMuted,
-                fontSize: 13,
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.dmListDirectMessagesTitle,
+                style: context.textStyles.label.copyWith(
+                  color: context.colors.textPrimaryMuted,
+                  fontSize: 13,
+                ),
               ),
             ),
           ),
           Semantics(
             label: l10n.createDm,
             button: true,
+            enabled: !isRestricted,
             child: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -947,6 +980,7 @@ class _DMListState extends ConsumerState<DMList> {
     childBuilder,
     Future<void> Function(TapUpDetails details)? onContextMenu,
     String? semanticLabel,
+    Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions,
   }) => FluxerSelectableRow(
     isSelected: isSelected,
     selectedColor: fluxerCssColorMix(
@@ -959,8 +993,11 @@ class _DMListState extends ConsumerState<DMList> {
     borderRadius: context.layout.radiusMd,
     margin: const EdgeInsetsDirectional.only(start: 8, end: 8, bottom: 1),
     padding: const EdgeInsets.symmetric(horizontal: 8),
-    height: _kDesktopPointerRowHeight,
+    height:
+        _kDesktopPointerRowHeight +
+        _rowTextGrowth(context, _kDesktopRowTextHeight),
     semanticLabel: semanticLabel,
+    customSemanticsActions: customSemanticsActions,
     onTap: onTap,
     onContextMenuRequested: onContextMenu,
     childBuilder: childBuilder,
@@ -1027,9 +1064,12 @@ class _DMListState extends ConsumerState<DMList> {
               ),
             ),
             if (badgeCount > 0)
-              ExcludeSemantics(
-                child: FluxerBadgeEntrance(
-                  child: FluxerBadge.count(count: badgeCount),
+              FluxerBadgeEntrance(
+                child: FluxerBadge.count(
+                  count: badgeCount,
+                  semanticLabel: FluxerLocalizations.of(
+                    context,
+                  ).navA11yPendingFriendRequests(badgeCount),
                 ),
               ),
           ],
@@ -1046,17 +1086,20 @@ class _DMListState extends ConsumerState<DMList> {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Text(
-              l10n.dmListDirectMessagesTitle,
-              style: context.textStyles.label.copyWith(
-                color: muted,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                height: 16 / 13,
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.dmListDirectMessagesTitle,
+                style: context.textStyles.label.copyWith(
+                  color: muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 16 / 13,
+                ),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           Consumer(
@@ -1069,27 +1112,23 @@ class _DMListState extends ConsumerState<DMList> {
               );
               return FluxerTooltip(
                 message: l10n.createDm,
-                child: Semantics(
-                  label: l10n.createDm,
-                  button: true,
+                excludeFromSemantics: true,
+                child: FluxerTappable(
+                  onTap: isRestricted
+                      ? null
+                      : () => unawaited(CreateDmFlow.show(context)),
                   enabled: !isRestricted,
-                  child: FluxerTappable(
-                    onTap: isRestricted
-                        ? null
-                        : () => unawaited(CreateDmFlow.show(context)),
-                    builder: (BuildContext context, Set<WidgetState> states) {
-                      final bool hovered =
-                          !isRestricted && states.contains(WidgetState.hovered);
-                      return Opacity(
-                        opacity: isRestricted ? 0.45 : 1,
-                        child: PhosphorIcon(
-                          PhosphorIconsBold.plus,
-                          size: 16,
-                          color: hovered ? context.colors.textPrimary : muted,
-                        ),
-                      );
-                    },
-                  ),
+                  semanticLabel: l10n.createDm,
+                  excludeChildSemantics: true,
+                  builder: (BuildContext context, Set<WidgetState> states) {
+                    final bool hovered =
+                        !isRestricted && states.contains(WidgetState.hovered);
+                    return PhosphorIcon(
+                      PhosphorIconsBold.plus,
+                      size: 16,
+                      color: hovered ? context.colors.textPrimary : muted,
+                    );
+                  },
                 ),
               );
             },
@@ -1098,6 +1137,65 @@ class _DMListState extends ConsumerState<DMList> {
       ),
     );
   }
+
+  String _convoSemanticLabel(
+    WidgetRef rowRef,
+    FluxerLocalizations l10n, {
+    required DmConversation convo,
+    required String displayName,
+    required bool hasUnread,
+    required bool isMuted,
+    required bool isPinned,
+  }) {
+    final bool semanticsOn = rowRef.watch(semanticsEnabledProvider);
+    final bool showPresence =
+        semanticsOn && !convo.isGroup && shouldShowDmRecipientPresence(convo);
+    final String? presenceStatus = showPresence
+        ? rowRef.watch(
+            userPresenceProvider(
+              convo.recipientId,
+            ).select((UserPresence? presence) => presence?.status),
+          )
+        : null;
+    final bool isTyping =
+        semanticsOn && rowRef.watch(dmAvatarIsTypingProvider(convo));
+    final int mentionCount = isMuted || !semanticsOn
+        ? 0
+        : rowRef.watch(
+            unreadDmChannelsProvider.select(
+              (UnreadDmState state) => state.mentionCountFor(convo.id),
+            ),
+          );
+    return navigationItemSemanticLabel(
+      l10n: l10n,
+      name: displayName,
+      details: <String?>[
+        if (!convo.isGroup && convo.isSystem)
+          l10n.userTagSystem
+        else if (!convo.isGroup && isBotOrSystemDmRecipient(convo))
+          l10n.navA11yBotTag,
+        if (showPresence)
+          presenceStatusLabel(presenceStatus ?? 'offline', l10n),
+        if (isTyping) l10n.navA11yTyping,
+        if (isPinned) l10n.navA11yPinned,
+      ],
+      hasUnread: hasUnread,
+      mentionCount: mentionCount,
+      isMuted: isMuted,
+    );
+  }
+
+  Map<CustomSemanticsAction, VoidCallback> _convoSemanticsActions(
+    BuildContext context,
+    FluxerLocalizations l10n, {
+    required DmConversation convo,
+    required String displayName,
+  }) => <CustomSemanticsAction, VoidCallback>{
+    CustomSemanticsAction(
+      label: convo.isGroup ? l10n.dmLeaveGroup : l10n.dmCloseDm,
+    ): () =>
+        _closeDmFromRow(context, convo, displayName),
+  };
 
   void _closeDmFromRow(
     BuildContext context,
@@ -1172,13 +1270,23 @@ class _DMListState extends ConsumerState<DMList> {
     final Widget row = _desktopSelectableRow(
       context,
       isSelected: isSelected,
-      semanticLabel: navigationItemSemanticLabel(
-        l10n: l10n,
-        name: displayName,
-        isSelected: isSelected,
+      semanticLabel: _convoSemanticLabel(
+        rowRef,
+        l10n,
+        convo: c,
+        displayName: displayName,
         hasUnread: hasUnread,
         isMuted: isMuted,
+        isPinned: isPinned,
       ),
+      customSemanticsActions: c.isPersonalNotes
+          ? null
+          : _convoSemanticsActions(
+              context,
+              l10n,
+              convo: c,
+              displayName: displayName,
+            ),
       onTap: () => unawaited(_navigateToDmChannel(c.id)),
       onContextMenu: (_) => _showDmContextMenu(context, c),
       childBuilder: (BuildContext context, Set<WidgetState> states) {
@@ -1283,7 +1391,12 @@ class _DMListState extends ConsumerState<DMList> {
     final avatarSize = isMobile ? _kMobileAvatarSize : _kDesktopAvatarSize;
     final rowGap = isMobile ? _kMobileRowGap : _kDesktopRowGap;
     final tileHeight =
-        (isMobile ? _kMobileRowExtent : _kDesktopRowExtent) - rowGap;
+        (isMobile ? _kMobileRowExtent : _kDesktopRowExtent) -
+        rowGap +
+        _rowTextGrowth(
+          context,
+          isMobile ? _kMobileRowTextHeight : _kDesktopRowTextHeight,
+        );
     final layout = context.layout;
     final hasUnread = c.unreadCount > 0;
     final currentUserId = rowRef.watch(currentUserIdProvider);
@@ -1317,38 +1430,7 @@ class _DMListState extends ConsumerState<DMList> {
         if (hasUnread) ChannelUnreadIndicator.positioned(faded: isMuted),
         Opacity(
           opacity: isMuted && !isSelected ? 0.5 : 1,
-          child: _selectableRow(
-            context,
-            isSelected: isSelected,
-            isActive: _contextMenuRowId == c.id,
-            height: tileHeight,
-            margin: EdgeInsets.symmetric(
-              horizontal: layout.s2,
-              vertical: rowGap / 2,
-            ),
-            padding: EdgeInsetsDirectional.only(
-              start: layout.s2,
-              end: layout.s3,
-            ),
-            semanticLabel: navigationItemSemanticLabel(
-              l10n: l10n,
-              name: displayName,
-              isSelected: isSelected,
-              hasUnread: hasUnread,
-              isMuted: isMuted,
-            ),
-            onTap: () {
-              unawaited(_navigateToDmChannel(c.id));
-            },
-            onLongPress: isMobile
-                ? () => _holdContextMenuHighlight(
-                    c.id,
-                    () => _showDmContextMenu(context, c),
-                  )
-                : null,
-            onSecondaryTapUp: isMobile
-                ? null
-                : (_) => unawaited(_showDmContextMenu(context, c)),
+          child: Consumer(
             child: Row(
               children: [
                 Consumer(
@@ -1441,6 +1523,52 @@ class _DMListState extends ConsumerState<DMList> {
                 ),
               ],
             ),
+            builder:
+                (BuildContext context, WidgetRef labelRef, Widget? rowChild) =>
+                    _selectableRow(
+                      context,
+                      isSelected: isSelected,
+                      isActive: _contextMenuRowId == c.id,
+                      height: tileHeight,
+                      margin: EdgeInsets.symmetric(
+                        horizontal: layout.s2,
+                        vertical: rowGap / 2,
+                      ),
+                      padding: EdgeInsetsDirectional.only(
+                        start: layout.s2,
+                        end: layout.s3,
+                      ),
+                      semanticLabel: _convoSemanticLabel(
+                        labelRef,
+                        l10n,
+                        convo: c,
+                        displayName: displayName,
+                        hasUnread: hasUnread,
+                        isMuted: isMuted,
+                        isPinned: isPinned,
+                      ),
+                      customSemanticsActions: c.isPersonalNotes
+                          ? null
+                          : _convoSemanticsActions(
+                              context,
+                              l10n,
+                              convo: c,
+                              displayName: displayName,
+                            ),
+                      onTap: () {
+                        unawaited(_navigateToDmChannel(c.id));
+                      },
+                      onLongPress: isMobile
+                          ? () => _holdContextMenuHighlight(
+                              c.id,
+                              () => _showDmContextMenu(context, c),
+                            )
+                          : null,
+                      onSecondaryTapUp: isMobile
+                          ? null
+                          : (_) => unawaited(_showDmContextMenu(context, c)),
+                      child: rowChild!,
+                    ),
           ),
         ),
       ],

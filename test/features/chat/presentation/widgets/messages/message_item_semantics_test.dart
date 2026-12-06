@@ -1,3 +1,6 @@
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
@@ -113,6 +116,46 @@ void main() {
     },
   );
 
+  messageItemTestWidgets(
+    'a message is one screen reader stop with its full text and actions',
+    (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final String longText = List<String>.generate(
+        60,
+        (int i) => 'word$i',
+      ).join(' ');
+      await _pumpApp(
+        tester,
+        MessageItem(
+          message: _message(content: '$longText https://example.com/page'),
+          renderSettings: _settings,
+          onReply: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final SemanticsFinder node = find.semantics.byLabel(
+        RegExp('^Webhook, word0 '),
+      );
+      expect(node, findsOne);
+      final SemanticsNode message = node.evaluate().single;
+      final SemanticsData data = message.getSemanticsData();
+      expect(data.label, contains('word59'));
+      expect(data.label, isNot(contains('...')));
+      final List<String> actions = <String>[
+        for (final int id in data.customSemanticsActionIds ?? <int>[])
+          CustomSemanticsAction.getAction(id)!.label!,
+      ];
+      expect(actions, contains('Reply'));
+      expect(actions, contains('Copy message'));
+      expect(actions, contains('Open link: example.com/page'));
+      expect(actions, isNot(contains('More options')));
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      expect(find.semantics.byLabel(RegExp('^word0')), findsNothing);
+      handle.dispose();
+    },
+  );
+
   messageItemTestWidgets('reaction chips expose emoji and count labels', (
     tester,
   ) async {
@@ -130,7 +173,11 @@ void main() {
       ),
     );
 
-    expect(find.bySemanticsLabel('👍, 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('👍, 3 reactions'), findsOneWidget);
+    final SemanticsData chip = tester
+        .getSemantics(find.bySemanticsLabel('👍, 3 reactions'))
+        .getSemanticsData();
+    expect(chip.flagsCollection.isToggled, Tristate.isTrue);
     handle.dispose();
   });
 }

@@ -13,6 +13,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
+import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
@@ -63,6 +64,9 @@ import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinat
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -95,9 +99,17 @@ void gatewayConnectBinding(Ref ref) {
     GatewayConnection next,
   ) {
     if (previous != null) {
+      final bool shellShown =
+          ref.read(gatewayReadyProvider) ||
+          ref.read(startupGatewayFallbackProvider).showsShell;
       ref.read(gatewayReadyProvider.notifier).reset();
       ref.read(guildAvailabilityProvider.notifier).clear();
       ref.read(guildDegradedProvider.notifier).clear();
+      if (shellShown) {
+        ref
+            .read(startupGatewayFallbackProvider.notifier)
+            .keepShellWhileReconnecting();
+      }
     }
     unawaited(backgroundDropGuard?.cancel());
     backgroundDropGuard = next.stateChanges.listen((GatewayState state) {
@@ -277,6 +289,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     channelLastMessageIndex: ref.read(
       channelLastMessageIndexProvider(readAccountUserId(ref)),
     ),
+    stageChannelIndex: ref.read(
+      stageChannelIndexProvider(readAccountUserId(ref)),
+    ),
     mentionFeedWriteBatcher: ref.read(mentionFeedWriteBatcherProvider),
     resolveMentionFilters: () => ref.read(mentionFiltersPreferencesProvider),
     reactionWriteBatcher: ref.read(reactionWriteBatcherProvider),
@@ -342,6 +357,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
       ref.read(voiceSessionProvider.notifier).handleGatewayResumed();
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleResumed();
     }),
     onTypingStart: (channelId, userId) => ifMounted(() {
       ref
@@ -402,6 +420,102 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onVoiceSignal: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleVoiceSignal(event);
+    }),
+    onStageChannelsReady: ({required supported, required guilds}) =>
+        ifMounted(() {
+          ref
+              .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+              .handleReady(supported: supported, guilds: guilds);
+          ref
+              .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+              .handleReady();
+        }),
+    onStageGuildCreate: (guild) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleGuildCreate(guild);
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleGuildCreate(guild.guild.id);
+      final StageWatches watches = ref.read(stageWatchesProvider.notifier);
+      scheduleMicrotask(() => watches.resendGuild(guild.guild.id));
+    }),
+    onStageGuildUpdate: (guild) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleGuildUpdate(guild);
+    }),
+    onStageGuildDelete: (guildId) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleGuildDelete(guildId);
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleGuildDelete(guildId);
+    }),
+    onStageChannelDelete: (channelId) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .handleChannelDelete(channelId);
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .handleChannelDelete(channelId);
+    }),
+    onStageChannelCreate: (channelId) => ifMounted(() {
+      unawaited(
+        ref
+            .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+            .refreshInstance(channelId),
+      );
+    }),
+    onStageVoiceStateNoted: (voiceState) => ifMounted(() {
+      final String? channelId = voiceState.channelId;
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .noteVoiceState(
+            voiceState,
+            selfModerator:
+                channelId != null &&
+                voiceState.userId == readAccountUserId(ref) &&
+                ref
+                    .read(stageChannelIndexProvider(readAccountUserId(ref)))
+                    .isStage(channelId) &&
+                ref.read(stagePermissionsProvider(channelId)).canModerate,
+          );
+    }),
+    onStageInstanceUpsert: (instance) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .upsertInstance(instance);
+    }),
+    onStageInstanceDelete: (instance) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .deleteInstance(id: instance.id, channelId: instance.channelId);
+    }),
+    onStageCounts: (guildId, counts) => ifMounted(() {
+      ref
+          .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
+          .applyPassiveCounts(guildId, counts);
+    }),
+    onStageAudienceListUpdate: (event) => ifMounted(() {
+      ref
+          .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
+          .apply(event);
+    }),
+    onStageVoiceStatesSync: (guildId, channelId, states) => ifMounted(() {
+      final String? currentUserId = ref.read(currentUserIdProvider);
+      ref
+          .read(voiceStatesMapProvider(readAccountUserId(ref)).notifier)
+          .syncStageChannel(
+            guildId: guildId,
+            channelId: channelId,
+            states: states,
+            currentUserId: currentUserId,
+          );
+    }),
+    onVoiceJoinQueued: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleVoiceJoinQueued(event);
     }),
     onCallCreate: (event) => ifMounted(() {
       ref

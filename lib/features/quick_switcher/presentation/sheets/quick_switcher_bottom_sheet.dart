@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/quick_switcher/presentation/widgets/quick_sw
 import 'package:fluxer_app/features/quick_switcher/presentation/widgets/quick_switcher_segmented_tabs.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_navigation.dart';
+import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_result_semantics.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_open_surface.dart';
@@ -37,9 +38,12 @@ class QuickSwitcherBottomSheet {
     BuildContext context,
     WidgetRef ref, {
     QuickSwitcherScope scope = QuickSwitcherScope.all,
+    QuickSwitcherSheetTab initialTab = QuickSwitcherSheetTab.search,
   }) {
     final l10n = FluxerLocalizations.of(context);
-    ref.read(quickSwitcherProvider.notifier).open(l10n, scope: scope);
+    ref.read(quickSwitcherProvider.notifier)
+      ..open(l10n, scope: scope)
+      ..setActiveTab(initialTab);
     VoidCallback closeWith(VoidCallback close) {
       void closeSheet() {
         ref.read(quickSwitcherProvider.notifier).close();
@@ -101,6 +105,15 @@ class _QuickSwitcherSheetBodyState
     extends ConsumerState<_QuickSwitcherSheetBody> {
   late final TextEditingController _searchController;
   late final TextEditingController _friendsSearchController;
+  Timer? _resultCountAnnounceTimer;
+
+  void _scheduleResultCountAnnouncement() {
+    _resultCountAnnounceTimer?.cancel();
+    _resultCountAnnounceTimer = scheduleQuickSwitcherResultCountAnnouncement(
+      context,
+      () => ref.read(quickSwitcherProvider),
+    );
+  }
 
   @override
   void initState() {
@@ -123,6 +136,7 @@ class _QuickSwitcherSheetBodyState
 
   @override
   void dispose() {
+    _resultCountAnnounceTimer?.cancel();
     _searchController.dispose();
     _friendsSearchController.dispose();
     _searchFocusNode.dispose();
@@ -135,6 +149,12 @@ class _QuickSwitcherSheetBodyState
   Widget build(BuildContext context) {
     final l10n = FluxerLocalizations.of(context);
     final state = ref.watch(quickSwitcherProvider);
+    ref.listen(
+      quickSwitcherProvider.select(
+        (QuickSwitcherState s) => (s.query, s.results.length),
+      ),
+      (_, _) => _scheduleResultCountAnnouncement(),
+    );
     final notifier = ref.read(quickSwitcherProvider.notifier);
     final bool isSearchTab = state.activeTab == QuickSwitcherSheetTab.search;
     _syncSearchControllers(state);
@@ -277,7 +297,10 @@ class _QuickSwitcherSheetBodyState
               context.layout.s3,
               context.layout.s1 + 2,
             ),
-            child: Text(result.title, style: context.textStyles.smallText),
+            child: Semantics(
+              header: true,
+              child: Text(result.title, style: context.textStyles.smallText),
+            ),
           ),
         );
         continue;

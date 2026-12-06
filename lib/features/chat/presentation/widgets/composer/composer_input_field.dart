@@ -43,7 +43,6 @@ class ComposerInputField extends ConsumerWidget {
     required this.enterSends,
     required this.showComposerCounter,
     required this.sendableWireLength,
-    required this.hintSemanticsLabel,
     required this.onSendPressed,
     required this.onComposerFieldTap,
     required this.onPasteExceedsLimit,
@@ -72,7 +71,6 @@ class ComposerInputField extends ConsumerWidget {
   final bool enterSends;
   final ValueNotifier<bool> showComposerCounter;
   final int Function() sendableWireLength;
-  final String hintSemanticsLabel;
   final VoidCallback onSendPressed;
   final VoidCallback onComposerFieldTap;
   final void Function(String pastedText) onPasteExceedsLimit;
@@ -143,125 +141,122 @@ class ComposerInputField extends ConsumerWidget {
             return Stack(
               clipBehavior: Clip.none,
               children: [
-                Semantics(
-                  label: hintSemanticsLabel,
-                  textField: true,
-                  child: wrapBoundedTextClip(
-                    maxLines: maxLines,
-                    child: slashSession.isActive
-                        ? SlashCommandComposer(
-                            session: slashSession,
-                            enabled: perms.isComposerEnabled,
-                            style: context.textStyles.inputText,
-                            enterSends: enterSends,
-                            onKeyEvent: onSlashKeyEvent,
-                            onSubmit: onSendPressed,
-                          )
-                        : ValueListenableBuilder<bool>(
-                            valueListenable: showComposerCounter,
-                            builder: (BuildContext context, bool showCounter, Widget? _) {
-                              final EdgeInsetsGeometry padding = showCounter
-                                  ? basePadding.add(
-                                      const EdgeInsetsDirectional.only(
-                                        end: 28,
-                                        bottom: 18,
-                                      ),
-                                    )
-                                  : basePadding;
-                              Widget field(int lines) {
-                                return AutoTextDirectionBuilder(
-                                  controller: controller,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        TextDirection? direction,
-                                      ) => TextField(
-                                        textDirection: direction,
-                                        key: const ValueKey<String>(
-                                          'channel-composer-field',
-                                        ),
-                                        controller: controller,
-                                        focusNode: fieldFocusNode,
-                                        scrollController:
-                                            composerScrollController,
-                                        enabled: perms.isComposerEnabled,
-                                        style: context.textStyles.inputText,
-                                        strutStyle: boundedStrutFor(
-                                          context.textStyles.inputText.copyWith(
-                                            height: kInlineEmojiLineHeight,
-                                          ),
-                                        ),
-                                        minLines: math.min(minLines, lines),
-                                        maxLines: lines,
-                                        selectionWidthStyle:
-                                            BoxWidthStyle.tight,
-                                        magnifierConfiguration:
-                                            _magnifierConfiguration,
-                                        decoration: decoration.copyWith(
-                                          contentPadding: padding,
-                                        ),
-                                        textAlignVertical: textAlignVertical,
-                                        cursorColor: cursorColor,
-                                        textCapitalization:
-                                            TextCapitalization.sentences,
-                                        autocorrect: true,
-                                        enableInlinePrediction: true,
-                                        spellCheckConfiguration: spellCheck
-                                            ? const SpellCheckConfiguration()
-                                            : const SpellCheckConfiguration.disabled(),
-                                        contextMenuBuilder:
-                                            clipboardScope.buildContextMenu,
-                                        contentInsertionConfiguration:
-                                            perms.isAttachEnabled
-                                            ? ContentInsertionConfiguration(
-                                                onContentInserted:
-                                                    (
-                                                      KeyboardInsertedContent
-                                                      content,
-                                                    ) {
-                                                      unawaited(() async {
-                                                        final FileUploadValidationResult?
-                                                        result = await handleComposerContentInserted(
-                                                          ref: ref,
-                                                          channelId: channelId,
-                                                          content: content,
-                                                          isAttachEnabled: perms
-                                                              .isAttachEnabled,
-                                                        );
-                                                        if (result != null) {
-                                                          onValidationResult(
-                                                            result,
-                                                          );
-                                                        }
-                                                      }());
-                                                    },
-                                              )
-                                            : null,
-                                        onTap: onComposerFieldTap,
-                                      ),
-                                );
-                              }
-
-                              if (!fitLinesToHeight) {
-                                return field(maxLines);
-                              }
-                              return LayoutBuilder(
+                wrapBoundedTextClip(
+                  maxLines: maxLines,
+                  child: slashSession.isActive
+                      ? SlashCommandComposer(
+                          session: slashSession,
+                          enabled: perms.isComposerEnabled,
+                          style: context.textStyles.inputText,
+                          enterSends: enterSends,
+                          onKeyEvent: onSlashKeyEvent,
+                          onSubmit: onSendPressed,
+                        )
+                      : ValueListenableBuilder<bool>(
+                          valueListenable: showComposerCounter,
+                          builder: (BuildContext context, bool showCounter, Widget? _) {
+                            final EdgeInsetsGeometry padding = showCounter
+                                ? basePadding.add(
+                                    const EdgeInsetsDirectional.only(
+                                      end: 28,
+                                      bottom: 18,
+                                    ),
+                                  )
+                                : basePadding;
+                            Widget field(int lines) {
+                              return AutoTextDirectionBuilder(
+                                controller: controller,
                                 builder:
                                     (
                                       BuildContext context,
-                                      BoxConstraints constraints,
-                                    ) => field(
-                                      composerLinesThatFit(
-                                        maxHeight: constraints.maxHeight,
-                                        verticalPadding: padding.vertical,
-                                        lineHeight: composerLineHeight(context),
-                                        maxLines: maxLines,
+                                      TextDirection? direction,
+                                    ) => TextField(
+                                      textDirection: direction,
+                                      key: const ValueKey<String>(
+                                        'channel-composer-field',
                                       ),
+                                      controller: controller,
+                                      focusNode: fieldFocusNode,
+                                      scrollController:
+                                          composerScrollController,
+                                      enabled: perms.isComposerEnabled,
+                                      style: context.textStyles.inputText,
+                                      strutStyle: boundedStrutFor(
+                                        context.textStyles.inputText.copyWith(
+                                          height: kInlineEmojiLineHeight,
+                                        ),
+                                      ),
+                                      minLines: math.min(minLines, lines),
+                                      maxLines: lines,
+                                      selectionWidthStyle: BoxWidthStyle.tight,
+                                      magnifierConfiguration:
+                                          _magnifierConfiguration,
+                                      decoration: decoration.copyWith(
+                                        contentPadding: padding,
+                                      ),
+                                      textAlignVertical: textAlignVertical,
+                                      cursorColor: cursorColor,
+                                      textCapitalization:
+                                          TextCapitalization.sentences,
+                                      autocorrect: true,
+                                      enableInlinePrediction: true,
+                                      spellCheckConfiguration: spellCheck
+                                          ? const SpellCheckConfiguration()
+                                          : const SpellCheckConfiguration.disabled(),
+                                      contextMenuBuilder:
+                                          clipboardScope.buildContextMenu,
+                                      contentInsertionConfiguration:
+                                          perms.isAttachEnabled
+                                          ? ContentInsertionConfiguration(
+                                              onContentInserted:
+                                                  (
+                                                    KeyboardInsertedContent
+                                                    content,
+                                                  ) {
+                                                    unawaited(() async {
+                                                      final FileUploadValidationResult?
+                                                      result =
+                                                          await handleComposerContentInserted(
+                                                            ref: ref,
+                                                            channelId:
+                                                                channelId,
+                                                            content: content,
+                                                            isAttachEnabled: perms
+                                                                .isAttachEnabled,
+                                                          );
+                                                      if (result != null) {
+                                                        onValidationResult(
+                                                          result,
+                                                        );
+                                                      }
+                                                    }());
+                                                  },
+                                            )
+                                          : null,
+                                      onTap: onComposerFieldTap,
                                     ),
                               );
-                            },
-                          ),
-                  ),
+                            }
+
+                            if (!fitLinesToHeight) {
+                              return field(maxLines);
+                            }
+                            return LayoutBuilder(
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    BoxConstraints constraints,
+                                  ) => field(
+                                    composerLinesThatFit(
+                                      maxHeight: constraints.maxHeight,
+                                      verticalPadding: padding.vertical,
+                                      lineHeight: composerLineHeight(context),
+                                      maxLines: maxLines,
+                                    ),
+                                  ),
+                            );
+                          },
+                        ),
                 ),
                 PositionedDirectional(
                   end: 8,

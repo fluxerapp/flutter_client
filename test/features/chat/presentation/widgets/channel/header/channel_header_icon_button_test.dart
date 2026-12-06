@@ -44,6 +44,42 @@ void main() {
     expect(box.width, 44);
     expect(box.height, 44);
   });
+
+  testWidgets('speaks the label once with only the expanded state', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          inputModalityProvider.overrideWith(_TouchPrimaryModality.new),
+        ],
+        child: _buildApp(
+          const ChannelHeaderIconButton(
+            icon: Icons.push_pin,
+            label: 'Pinned messages',
+            isActive: true,
+            expanded: true,
+            onPressed: _noop,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Pinned messages')),
+      isSemantics(
+        label: 'Pinned messages',
+        isButton: true,
+        isEnabled: true,
+        isExpanded: true,
+        hasToggledState: false,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
 }
 
 void _noop() {}

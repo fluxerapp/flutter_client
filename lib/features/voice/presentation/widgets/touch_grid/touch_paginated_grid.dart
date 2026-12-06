@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_keys.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_page_dots.dart';
@@ -90,31 +92,47 @@ class _VoiceTouchPaginatedGridState extends State<VoiceTouchPaginatedGrid> {
     return Column(
       children: <Widget>[
         Expanded(
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: pages.length,
-            itemBuilder: (BuildContext _, int index) => VoiceTouchTileStack(
-              key: ValueKey<int>(index),
-              size: pageSize,
-              tiles: pages[index],
-              rects: voiceGridTileRects(
-                metrics: resolveVoiceGridPackedLayoutMetrics(
-                  tileCount: pages[index].length,
-                  containerWidth: pageSize.width,
-                  containerHeight: pageSize.height,
-                  compact: widget.compact,
-                ).metrics,
-                tiles: pages[index],
-              ),
-              tileKeys: widget.tileKeys,
-              cardBuilder: widget.cardBuilder,
-            ),
+          child: Consumer(
+            builder: (BuildContext context, WidgetRef ref, Widget? _) =>
+                PageView.builder(
+                  controller: _controller,
+                  allowImplicitScrolling: ref.watch(screenReaderActiveProvider),
+                  itemCount: pages.length,
+                  itemBuilder: (BuildContext _, int index) =>
+                      VoiceTouchTileStack(
+                        key: ValueKey<int>(index),
+                        size: pageSize,
+                        tiles: pages[index],
+                        rects: voiceGridTileRects(
+                          metrics: resolveVoiceGridPackedLayoutMetrics(
+                            tileCount: pages[index].length,
+                            containerWidth: pageSize.width,
+                            containerHeight: pageSize.height,
+                            compact: widget.compact,
+                          ).metrics,
+                          tiles: pages[index],
+                        ),
+                        tileKeys: widget.tileKeys,
+                        cardBuilder: widget.cardBuilder,
+                      ),
+                ),
           ),
         ),
         ValueListenableBuilder<int>(
           valueListenable: _page,
-          builder: (BuildContext _, int page, Widget? _) =>
-              VoiceTouchPageDots(pageCount: pages.length, currentPage: page),
+          builder: (BuildContext _, int page, Widget? _) => VoiceTouchPageDots(
+            pageCount: pages.length,
+            currentPage: page,
+            onPageRequested: (int next) {
+              if (_controller.hasClients) {
+                _controller.animateToPage(
+                  next,
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                );
+              }
+            },
+          ),
         ),
       ],
     );

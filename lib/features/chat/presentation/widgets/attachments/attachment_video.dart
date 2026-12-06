@@ -60,6 +60,9 @@ class AttachmentVideo extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: ChatInlineVideoPlayer(
+                  semanticLabel:
+                      resolvedMediaAltText(attachment.description) ??
+                      attachment.filename,
                   source: launchContext.source,
                   launchContext: launchContext,
                   dimensionSize: dimensionSize,

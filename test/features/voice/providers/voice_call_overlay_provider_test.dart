@@ -3,6 +3,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -17,12 +19,23 @@ class _ScreenReaderOn extends ScreenReaderActive {
   bool build() => true;
 }
 
-ProviderContainer _overlayContainer({bool screenReader = false}) {
+class _AlwaysShowCallControls extends VoiceSettings {
+  @override
+  VoiceSettingsState build() =>
+      const VoiceSettingsState(alwaysShowCallControls: true);
+}
+
+ProviderContainer _overlayContainer({
+  bool screenReader = false,
+  bool alwaysShowCallControls = false,
+}) {
   final ProviderContainer container = ProviderContainer(
     overrides: [
       voiceSessionProvider.overrideWith(_IdleVoiceSession.new),
       if (screenReader)
         screenReaderActiveProvider.overrideWith(_ScreenReaderOn.new),
+      if (alwaysShowCallControls)
+        voiceSettingsProvider.overrideWith(_AlwaysShowCallControls.new),
     ],
   );
   addTearDown(container.dispose);
@@ -109,6 +122,30 @@ void main() {
     });
   });
 
+  group('VoiceCallOverlay with always show call controls', () {
+    test('stays visible when hidden, toggled or auto-hidden', () {
+      fakeAsync((FakeAsync async) {
+        final ProviderContainer container = _overlayContainer(
+          alwaysShowCallControls: true,
+        );
+        final VoiceCallOverlay overlay = container.read(
+          voiceCallOverlayProvider.notifier,
+        );
+        expect(
+          container.read(voiceCallOverlayProvider).isControlsAlwaysPinned,
+          isTrue,
+        );
+        overlay
+          ..reveal()
+          ..hide()
+          ..toggle()
+          ..scheduleAutoHide();
+        async.elapse(kVoiceCallOverlayAutoHideDelay * 2);
+        expect(container.read(voiceCallOverlayProvider).showsOverlay, isTrue);
+      });
+    });
+  });
+
   group('VoiceCallOverlay with a screen reader', () {
     test('stays visible when hidden, toggled or auto-hidden', () {
       fakeAsync((FakeAsync async) {
@@ -119,7 +156,7 @@ void main() {
           voiceCallOverlayProvider.notifier,
         );
         expect(
-          container.read(voiceCallOverlayProvider).isScreenReaderPinned,
+          container.read(voiceCallOverlayProvider).isControlsAlwaysPinned,
           isTrue,
         );
         overlay
@@ -152,6 +189,27 @@ void main() {
       overlay.completePhoneExit();
       await exit;
       expect(container.read(voiceCallOverlayProvider).showsOverlay, isTrue);
+    });
+
+    test('a finished phone exit holds the surface until released', () async {
+      final ProviderContainer container = _overlayContainer();
+      final VoiceCallOverlay overlay = container.read(
+        voiceCallOverlayProvider.notifier,
+      )..registerPhoneExitHost();
+      final Future<void> exit = overlay.playPhoneExit();
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isFalse);
+      overlay.completePhoneExit();
+      await exit;
+      expect(container.read(voiceCallOverlayProvider).isExiting, isFalse);
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isTrue);
+      overlay.releasePhoneExit();
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isFalse);
+
+      final Future<void> again = overlay.playPhoneExit();
+      overlay.completePhoneExit();
+      await again;
+      overlay.reset();
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isFalse);
     });
 
     test('auto-hide resumes when the screen reader turns off', () {

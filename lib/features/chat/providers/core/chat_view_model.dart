@@ -720,6 +720,7 @@ class ChatViewModel extends _$ChatViewModel {
   bool _stickySnapshotArmed = false;
   bool _ackRerunRequested = false;
   bool _viewportWasAtTail = false;
+  String? _userComposerModeMessageId;
   Timer? _draftSaveTimer;
   final Map<String, Future<void>> _pendingDraftWrites =
       <String, Future<void>>{};
@@ -4445,6 +4446,65 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
+  ({String channelId, String pointer, String? tailId, Future<bool> deleted})?
+  _pointerDeletionProbe;
+
+  Future<String?> _deletedPointerPastTail(
+    String channelId,
+    String? tailId,
+  ) async {
+    final String? pointer = await _channelLastMessagePointer(channelId);
+    if (pointer == null ||
+        pointer.isEmpty ||
+        compareSnowflakeIds(pointer, tailId) <= 0) {
+      return null;
+    }
+    final probe = _pointerDeletionProbe;
+    final Future<bool> deleted;
+    if (probe != null &&
+        probe.channelId == channelId &&
+        probe.pointer == pointer &&
+        probe.tailId == tailId) {
+      deleted = probe.deleted;
+    } else {
+      deleted = _serverHasNothingPastTail(channelId, tailId);
+      _pointerDeletionProbe = (
+        channelId: channelId,
+        pointer: pointer,
+        tailId: tailId,
+        deleted: deleted,
+      );
+    }
+    if (!await deleted) {
+      if (identical(_pointerDeletionProbe?.deleted, deleted)) {
+        _pointerDeletionProbe = null;
+      }
+      return null;
+    }
+    if (!ref.mounted) {
+      return null;
+    }
+    final String? current = await _channelLastMessagePointer(channelId);
+    return current == pointer ? pointer : null;
+  }
+
+  Future<bool> _serverHasNothingPastTail(
+    String channelId,
+    String? tailId,
+  ) async {
+    try {
+      final MessageListLoadResult page = await ref
+          .read(messageRepositoryProvider)
+          .loadMessagePage(channelId: channelId, limit: _kPageSize);
+      final String? newestId = newestServerBackedMessageId(page.messages);
+      return newestId == null ||
+          (tailId != null && compareSnowflakeIds(newestId, tailId) <= 0);
+    } on Exception catch (e) {
+      talker.warning('[ChatViewModel] pointer deletion probe failed', e);
+      return false;
+    }
+  }
+
   Future<void> ackCurrentChannel({bool force = false}) async {
     final channelId = state.channelId;
     if (channelId.isEmpty) {
@@ -4472,18 +4532,29 @@ class ChatViewModel extends _$ChatViewModel {
     final String? loadedTarget = force
         ? visibleTailId
         : ackTargetForLiveTail(eligible: autoAck, loadedTailId: visibleTailId);
-    if (!force && loadedTarget == null) {
+    final bool emptyLiveTail = !force && autoAck && visibleTailId == null;
+    if (!force && loadedTarget == null && !emptyLiveTail) {
       return;
     }
-    if (!force && loadedTarget != null) {
+    String? deletedPointer;
+    if (!force) {
       final peeked = ref
           .read(readStateWriteBatcherProvider)
           .peekCursor(channelId);
       if (peeked != null &&
           !peeked.manual &&
           peeked.mentionCount == 0 &&
-          compareSnowflakeIds(peeked.lastMessageId, loadedTarget) >= 0) {
-        return;
+          (loadedTarget == null ||
+              compareSnowflakeIds(peeked.lastMessageId, loadedTarget) >= 0)) {
+        deletedPointer = await _deletedPointerPastTail(channelId, loadedTarget);
+        if (deletedPointer == null ||
+            !ref.mounted ||
+            state.channelId != channelId ||
+            state.hasMoreNewerMessages ||
+            newestServerBackedMessageId(state.messages) != visibleTailId ||
+            compareSnowflakeIds(peeked.lastMessageId, deletedPointer) >= 0) {
+          return;
+        }
       }
     }
     final now = DateTime.now();
@@ -4546,7 +4617,21 @@ class ChatViewModel extends _$ChatViewModel {
           }
         }
       }
+      if (!force) {
+        deletedPointer ??= await _deletedPointerPastTail(
+          channelId,
+          loadedTarget,
+        );
+        if (!ref.mounted ||
+            state.channelId != channelId ||
+            state.hasMoreNewerMessages ||
+            newestServerBackedMessageId(state.messages) != visibleTailId ||
+            (loadedTarget == null && deletedPointer == null)) {
+          return;
+        }
+      }
       final String? ackTargetId =
+          deletedPointer ??
           loadedTarget ??
           await ref
               .read(readStateRepositoryProvider)
@@ -6256,6 +6341,35 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  bool insertLocalMessage(Message message) {
+    if (state.channelId != message.channelId ||
+        state.isLoading ||
+        state.hasMoreNewerMessages ||
+        state.messages.any((Message m) => m.id == message.id)) {
+      return false;
+    }
+    state = state.copyWith(
+      write: (
+        messages: <Message>[...state.messages, message],
+        origin: MessagesOrigin.localMutation,
+      ),
+    );
+    return true;
+  }
+
+  void removeLocalMessage(String channelId, String messageId) {
+    if (state.channelId != channelId) {
+      return;
+    }
+    final List<Message>? next = _removeIds(state.messages, {messageId});
+    if (next == null) {
+      return;
+    }
+    state = state.copyWith(
+      write: (messages: next, origin: MessagesOrigin.localMutation),
+    );
+  }
+
   void dismissClientSystemMessage(String messageId) {
     final int messageIndex = state.messages.indexWhere(
       (Message m) => m.id == messageId,
@@ -6898,12 +7012,21 @@ class ChatViewModel extends _$ChatViewModel {
       message: message,
       channelId: channelId,
     );
+    _userComposerModeMessageId = message.id;
     state = state.copyWith(
       replyingTo: message,
       replyMentioning: replyMentioning,
       editingMessage: null,
     );
     unawaited(_flushComposerDraftSave());
+  }
+
+  bool takeUserComposerModeChange(String messageId) {
+    if (_userComposerModeMessageId != messageId) {
+      return false;
+    }
+    _userComposerModeMessageId = null;
+    return true;
   }
 
   void setReplyMentioning({required bool mentioning}) {
@@ -7284,6 +7407,7 @@ class ChatViewModel extends _$ChatViewModel {
     }
     _endingEdit = null;
     unawaited(_flushComposerDraftSave());
+    _userComposerModeMessageId = message.id;
     state = state.copyWith(
       editingMessage: message,
       replyingTo: null,
@@ -7708,7 +7832,8 @@ class ChatViewModel extends _$ChatViewModel {
     if (target == null) {
       for (final Message message in state.messages.reversed) {
         if (message.deliveryState == MessageDeliveryState.sent &&
-            !message.isClientSystemMessage) {
+            !message.isClientSystemMessage &&
+            !message.isLocalStageLine) {
           target = message;
           break;
         }

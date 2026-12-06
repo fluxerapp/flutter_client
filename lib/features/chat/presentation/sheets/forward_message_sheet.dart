@@ -723,19 +723,27 @@ class _ForwardMessageSheetBodyState
                       horizontal: 12,
                       vertical: 12,
                     ),
-                    suffixIcon: FluxerGestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                    suffixIcon: Semantics(
+                      container: true,
+                      button: true,
+                      enabled: !commentDisabled,
+                      label: l10n.channelSettingsInsertEmoji,
                       onTap: commentDisabled ? null : _openCommentEmojiPicker,
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Center(
-                          child: PhosphorIcon(
-                            PhosphorIconsFill.smiley,
-                            size: 22,
-                            color: commentDisabled
-                                ? colors.textTertiaryMuted
-                                : colors.textTertiary,
+                      child: FluxerGestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: commentDisabled ? null : _openCommentEmojiPicker,
+                        child: SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Center(
+                            child: PhosphorIcon(
+                              PhosphorIconsFill.smiley,
+                              size: 22,
+                              color: commentDisabled
+                                  ? colors.textTertiaryMuted
+                                  : colors.textTertiary,
+                            ),
                           ),
                         ),
                       ),
@@ -831,6 +839,11 @@ class _DestinationTile extends StatelessWidget {
     return FluxerTappable(
       onTap: disabled ? null : onTap,
       enabled: !disabled,
+      checked: isSelected,
+      semanticLabel: destination.displayName,
+      semanticValue: destination.guildName,
+      semanticHint: disabled ? disableReason : null,
+      excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) =>
           AnimatedContainer(
             duration: context.motion.fast,

@@ -19,6 +19,7 @@ class ComposerSlashClearButton extends StatelessWidget {
     final bool enabled = onPressed != null;
     return FluxerTooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: FluxerTappable(
         onTap: onPressed,
         enabled: enabled,

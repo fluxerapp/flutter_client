@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -22,6 +23,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart'
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart'
     show shellShowsConcurrentChannelList;
+import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -130,11 +132,15 @@ class _DmNavbarItemState extends ConsumerState<DmNavbarItem> {
     final String semanticLabel = navigationItemSemanticLabel(
       l10n: FluxerLocalizations.of(context),
       name: displayName,
-      isSelected: isSelected,
       hasUnread: unreadState.show && mentionCount == 0,
       mentionCount: showBadge ? mentionCount : 0,
       isMuted: isMuted,
     );
+
+    final VoidCallback? openMenuAtCenter = widget.onContextMenu == null
+        ? null
+        : () =>
+              widget.onContextMenu?.call(contextMenuPositionAtCenter(context));
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -144,16 +150,25 @@ class _DmNavbarItemState extends ConsumerState<DmNavbarItem> {
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
         child: Semantics(
+          container: true,
           button: true,
           selected: isSelected,
           label: semanticLabel,
+          onTap: () => unawaited(_navigateToDm()),
+          customSemanticsActions: openMenuAtCenter == null
+              ? null
+              : <CustomSemanticsAction, VoidCallback>{
+                  CustomSemanticsAction(
+                    label: FluxerLocalizations.of(context).a11yMoreOptions,
+                  ): openMenuAtCenter,
+                },
           child: ExcludeSemantics(
             child: FluxerGestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => unawaited(_navigateToDm()),
               onSecondaryTapDown: (details) =>
                   widget.onContextMenu?.call(details.globalPosition),
-              onLongPress: () => widget.onContextMenu?.call(Offset.zero),
+              onLongPress: openMenuAtCenter,
               child: SizedBox(
                 width: kGuildNavbarWidth,
                 height: GuildNavbarIconShape.sizeOf(context),
@@ -179,6 +194,7 @@ class _DmNavbarItemState extends ConsumerState<DmNavbarItem> {
                       child: FluxerRovingFocusItem(
                         child: FluxerActivatable(
                           onActivate: () => unawaited(_navigateToDm()),
+                          onContextMenu: openMenuAtCenter,
                           focusRingRadius: BorderRadius.circular(
                             GuildNavbarIconShape.idleRadiusOf(context),
                           ),

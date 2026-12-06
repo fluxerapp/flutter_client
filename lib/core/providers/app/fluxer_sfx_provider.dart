@@ -4,8 +4,10 @@ import 'package:drift/drift.dart' show CancellationException;
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
 import 'package:fluxer_app/core/audio/message_notification_sfx_scheduler.dart';
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/audio/sound_effect_policy.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/desktop/window/desktop_window_focus_provider.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/obscuring_overlay_tracker_provider.dart';
@@ -61,6 +63,7 @@ void _playConfiguredSfx(Ref ref, FluxerSfxClip clip) {
 void _dropDisallowedPendingSfx(
   Ref ref,
   MessageNotificationSfxScheduler scheduler,
+  NotificationSoundCooldownTracker cooldown,
 ) {
   final FluxerSfxClip? pending = scheduler.pendingClip;
   if (pending == null) {
@@ -69,6 +72,7 @@ void _dropDisallowedPendingSfx(
   final String? soundType = soundTypeForFluxerSfxClip(pending);
   if (soundType == null || !_soundEffectAllowed(ref, soundType)) {
     scheduler.dropPending();
+    cooldown.dropPending();
   }
 }
 
@@ -87,9 +91,23 @@ FluxerSfxClip _clipForKind(MessageNotificationSfxClipKind kind) {
 void _scheduleMessageNotificationSfx({
   required Ref ref,
   required MessageNotificationSfxScheduler scheduler,
+  required NotificationSoundCooldownTracker cooldown,
   required MessageNotificationSfxPlayRequest request,
+  required String channelId,
+  required bool mentionsCurrentUser,
 }) {
   if (!_soundEffectAllowed(ref, request.clipKind.soundSettingsKey)) {
+    return;
+  }
+  if (request.clipKind == MessageNotificationSfxClipKind.sameChannelMessage) {
+    cooldown.reset(channelId);
+  } else if (!cooldown.queue(
+    channelId,
+    nowMs: DateTime.now().millisecondsSinceEpoch,
+    cooldownMs: mentionsCurrentUser
+        ? 0
+        : ref.read(notificationPreferencesProvider).soundCooldownMs,
+  )) {
     return;
   }
   final FluxerSfxClip clip = _clipForKind(request.clipKind);
@@ -97,8 +115,10 @@ void _scheduleMessageNotificationSfx({
     clip: clip,
     play: (FluxerSfxClip scheduledClip) {
       if (!_messageSfxForeground(ref)) {
+        cooldown.dropPending();
         return;
       }
+      cooldown.commitPending(nowMs: DateTime.now().millisecondsSinceEpoch);
       _playConfiguredSfx(ref, scheduledClip);
     },
   );
@@ -109,6 +129,7 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
   required MessageCreated evt,
   required MessageNotificationSfxDeduper deduper,
   required MessageNotificationSfxScheduler scheduler,
+  required NotificationSoundCooldownTracker cooldown,
 }) async {
   final String? uid = ref.read(currentUserIdProvider);
   if (uid == null || !_messageSfxForeground(ref)) {
@@ -133,7 +154,10 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
     _scheduleMessageNotificationSfx(
       ref: ref,
       scheduler: scheduler,
+      cooldown: cooldown,
       request: request,
+      channelId: evt.event.message.channelId,
+      mentionsCurrentUser: evt.snapshot.mentionsCurrentUser,
     );
   } on CancellationException {
     // Ignore any errors
@@ -163,9 +187,20 @@ void fluxerMessageSfxBinding(Ref ref) {
           return null;
         },
       );
+  final NotificationSoundCooldownTracker cooldown =
+      NotificationSoundCooldownTracker();
   ref.onDispose(scheduler.dispose);
   void refreshQueuedSfx() {
-    _dropDisallowedPendingSfx(ref, scheduler);
+    _dropDisallowedPendingSfx(ref, scheduler, cooldown);
+  }
+
+  void resetViewedChannelCooldown() {
+    final String? channelId = ref.read(activeChannelIdProvider);
+    if (channelId != null &&
+        _messageSfxForeground(ref) &&
+        (!isFluxerDesktopOs || isDesktopMainWindowFocused())) {
+      cooldown.reset(channelId);
+    }
   }
 
   ref
@@ -174,8 +209,23 @@ void fluxerMessageSfxBinding(Ref ref) {
     ..listen<bool>(appUiForegroundProvider, (_, bool foreground) {
       if (!foreground && !isFluxerDesktopOs) {
         scheduler.dropPending();
+        cooldown.dropPending();
+      }
+      if (foreground) {
+        resetViewedChannelCooldown();
+      }
+    })
+    ..listen<String?>(
+      activeChannelIdProvider,
+      (_, _) => resetViewedChannelCooldown(),
+    );
+  if (isFluxerDesktopOs) {
+    ref.listen<bool>(desktopWindowFocusedProvider, (_, bool focused) {
+      if (focused) {
+        resetViewedChannelCooldown();
       }
     });
+  }
   final StreamSubscription<MessageRealtimeEvent> sub = ref
       .read(messageRealtimeBusProvider)
       .stream
@@ -214,7 +264,10 @@ void fluxerMessageSfxBinding(Ref ref) {
           _scheduleMessageNotificationSfx(
             ref: ref,
             scheduler: scheduler,
+            cooldown: cooldown,
             request: request,
+            channelId: evt.event.message.channelId,
+            mentionsCurrentUser: evt.snapshot.mentionsCurrentUser,
           );
         } on CancellationException {
           await _playBestEffortMessageSfxAfterCancellation(
@@ -222,6 +275,7 @@ void fluxerMessageSfxBinding(Ref ref) {
             evt: evt,
             deduper: deduper,
             scheduler: scheduler,
+            cooldown: cooldown,
           );
         }
       });

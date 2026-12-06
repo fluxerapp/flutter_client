@@ -41,7 +41,7 @@ class _HomeDmButton extends ConsumerWidget {
       icon: PhosphorIconsFill.chatCircle,
       mentionCount: (showFriendBadge ? pendingFriendCount : 0) + dmMentionCount,
       hasUnread: hasCollapsedDmUnread,
-      opaqueHitTarget: true,
+      semanticExpanded: collapseDMs ? expanded : null,
       onContextMenu: (Offset position) =>
           showHomeButtonMenu(context, ref, position: position),
       onTap: () {

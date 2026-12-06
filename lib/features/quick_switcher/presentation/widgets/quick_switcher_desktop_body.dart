@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
@@ -12,6 +13,7 @@ import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.d
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_channel.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_navigation.dart';
+import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_result_semantics.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -40,6 +42,7 @@ class _QuickSwitcherDesktopBodyState
   final ScrollController _scrollController = ScrollController();
   final Map<int, GlobalKey> _rowKeys = <int, GlobalKey>{};
   bool _keyboardNavigating = false;
+  Timer? _resultCountAnnounceTimer;
 
   @override
   void initState() {
@@ -49,6 +52,7 @@ class _QuickSwitcherDesktopBodyState
 
   @override
   void dispose() {
+    _resultCountAnnounceTimer?.cancel();
     _controller.dispose();
     _focusNode.dispose();
     _scrollController.dispose();
@@ -81,8 +85,43 @@ class _QuickSwitcherDesktopBodyState
     }
     _keyboardNavigating = true;
     ref.read(quickSwitcherProvider.notifier).moveSelection(delta);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealSelected();
+      _announceSelected();
+    });
     return KeyEventResult.handled;
+  }
+
+  void _announceSelected() {
+    if (!mounted) {
+      return;
+    }
+    final QuickSwitcherState state = ref.read(quickSwitcherProvider);
+    if (state.selectedIndex < 0 ||
+        state.selectedIndex >= state.results.length) {
+      return;
+    }
+    final QuickSwitcherResult result = state.results[state.selectedIndex];
+    announceForScreenReader(
+      context,
+      quickSwitcherResultSemanticLabel(
+        FluxerLocalizations.of(context),
+        result,
+        unreadState: quickSwitcherUnreadStateForResult(
+          result: result,
+          unreadByChannelId: state.unreadByChannelId,
+          isActive: false,
+        ),
+      ),
+    );
+  }
+
+  void _scheduleResultCountAnnouncement() {
+    _resultCountAnnounceTimer?.cancel();
+    _resultCountAnnounceTimer = scheduleQuickSwitcherResultCountAnnouncement(
+      context,
+      () => ref.read(quickSwitcherProvider),
+    );
   }
 
   void _revealSelected() {
@@ -141,6 +180,12 @@ class _QuickSwitcherDesktopBodyState
       ),
     );
     final bool showScroller = results.isNotEmpty || hasQuery;
+    ref.listen(
+      quickSwitcherProvider.select(
+        (QuickSwitcherState s) => (s.query, s.results.length),
+      ),
+      (_, _) => _scheduleResultCountAnnouncement(),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -390,15 +435,18 @@ class _QuickSwitcherDesktopSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-      child: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: context.textStyles.smallText.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0,
-          color: context.colors.textTertiary,
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textStyles.smallText.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
+            color: context.colors.textTertiary,
+          ),
         ),
       ),
     );
@@ -429,34 +477,9 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
           result is QuickSwitcherVoiceChannelResult ||
           result is QuickSwitcherGroupDmResult);
 
-  String get _title => switch (result) {
-    QuickSwitcherUserResult(:final title) => title,
-    QuickSwitcherGroupDmResult(:final title) => title,
-    QuickSwitcherTextChannelResult(:final title) => title,
-    QuickSwitcherVoiceChannelResult(:final title) => title,
-    QuickSwitcherGuildResult(:final title) => title,
-    QuickSwitcherVirtualGuildResult(:final title) => title,
-    QuickSwitcherSettingsResult(:final title) => title,
-    QuickSwitcherLinkResult(:final title) => title,
-    QuickSwitcherAccountResult(:final title) => title,
-    QuickSwitcherHeaderResult(:final title) => title,
-  };
+  String get _title => quickSwitcherResultTitle(result);
 
-  String? get _subtitle {
-    final String? value = switch (result) {
-      QuickSwitcherUserResult(:final subtitle) => subtitle,
-      QuickSwitcherGroupDmResult(:final subtitle) => subtitle,
-      QuickSwitcherTextChannelResult(:final subtitle) => subtitle,
-      QuickSwitcherVoiceChannelResult(:final subtitle) => subtitle,
-      QuickSwitcherGuildResult(:final subtitle) => subtitle,
-      QuickSwitcherVirtualGuildResult(:final subtitle) => subtitle,
-      QuickSwitcherSettingsResult(:final subtitle) => subtitle,
-      QuickSwitcherLinkResult(:final subtitle) => subtitle,
-      QuickSwitcherAccountResult(:final subtitle) => subtitle,
-      QuickSwitcherHeaderResult() => null,
-    };
-    return value == null || value.isEmpty ? null : value;
-  }
+  String? get _subtitle => quickSwitcherResultSubtitle(result);
 
   bool get _subtitleIsMeta =>
       result is QuickSwitcherTextChannelResult ||
@@ -500,11 +523,16 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
       onHover: (_) => onPointerMove(),
       child: FluxerTappable(
         onTap: onTap,
-        semanticLabel: _title,
+        selected: isActive,
+        semanticLabel: quickSwitcherResultSemanticLabel(
+          FluxerLocalizations.of(context),
+          result,
+          unreadState: unreadState,
+        ),
         excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) {
           return Container(
-            height: _kRowHeight,
+            constraints: const BoxConstraints(minHeight: _kRowHeight),
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: isActive

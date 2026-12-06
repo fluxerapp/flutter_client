@@ -151,6 +151,7 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
           child: FluxerGestureDetector(
             onTap: _close,
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             child: const ColoredBox(color: Colors.transparent),
           ),
         ),
@@ -195,6 +196,7 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
       overlayChildBuilder:
           (BuildContext context, OverlayChildLayoutInfo info) => FluxerLayer(
             onClose: _close,
+            semanticLabel: FluxerLocalizations.of(context).channelHeaderInbox,
             trapFocus: usesDesktopPointerUi(context),
             child: _buildOverlay(context, info),
           ),
@@ -311,6 +313,7 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
                     child: FluxerTooltip(
                       message: l10n.notificationsMentionFilterTooltip,
                       position: FluxerTooltipPosition.right,
+                      excludeFromSemantics: true,
                       child: _InboxSidebarActionButton(
                         icon: PhosphorIconsBold.funnel,
                         label: l10n.notificationsMentionFilterTooltip,
@@ -329,6 +332,7 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
                     child: FluxerTooltip(
                       message: l10n.notificationsMarkAsRead,
                       position: FluxerTooltipPosition.right,
+                      excludeFromSemantics: true,
                       child: _InboxSidebarActionButton(
                         icon: PhosphorIconsBold.check,
                         label: l10n.notificationsMarkAsRead,
@@ -374,19 +378,31 @@ class _InboxSidebarTab extends StatelessWidget {
       return FluxerTooltip(
         message: tooltip,
         position: FluxerTooltipPosition.right,
-        child: _InboxTouchIconButton(
-          icon: icon,
+        excludeFromSemantics: true,
+        child: Semantics(
+          container: true,
+          button: true,
+          selected: isActive,
+          label: tooltip,
           onTap: onTap,
-          isActive: isActive,
+          excludeSemantics: true,
+          child: _InboxTouchIconButton(
+            icon: icon,
+            onTap: onTap,
+            isActive: isActive,
+          ),
         ),
       );
     }
     return FluxerTooltip(
       message: tooltip,
       position: FluxerTooltipPosition.right,
+      excludeFromSemantics: true,
       child: FluxerTappable(
         selected: isActive,
         onTap: onTap,
+        semanticLabel: tooltip,
+        excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) {
           final bool hovered = states.contains(WidgetState.hovered);
           return AnimatedContainer(
@@ -440,9 +456,12 @@ class _InboxSidebarActionButton extends StatelessWidget {
       );
     }
     return Semantics(
+      container: true,
       button: true,
       label: label,
       enabled: onPressed != null,
+      onTap: onPressed,
+      excludeSemantics: true,
       child: _InboxTouchIconButton(icon: icon, onTap: onPressed),
     );
   }

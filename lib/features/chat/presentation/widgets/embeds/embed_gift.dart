@@ -4,24 +4,30 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
+import 'package:fluxer_app/features/gifts/domain/claim_status.dart';
 import 'package:fluxer_app/features/gifts/providers/gift_embed_provider.dart';
+import 'package:fluxer_app/features/gifts/providers/viewer_provider.dart';
 import 'package:fluxer_app/features/gifts/services/gift_redeem_service.dart';
+import 'package:fluxer_app/features/gifts/utils/claim_rules.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
+import 'package:fluxer_app/features/gifts/utils/open_inventory.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/claim_account_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/export.dart';
 
-const double _kCardHeight = 72;
-const double _kTileSize = 48;
-const double _kTileRadius = 10;
+const double _kCardHeight = 60;
+const double _kTileSize = 40;
+const double _kTileRadius = 8;
 const double _kActionHeight = 34;
+const double _kIconSize = 24;
 
 class EmbedGift extends ConsumerWidget {
   const EmbedGift({required this.code, super.key});
@@ -61,42 +67,78 @@ class _GiftLoaded extends ConsumerWidget {
     final isUnclaimed = ref.watch(
       userSettingsViewModelProvider.select((s) => s.isKnownUnclaimed),
     );
+    final GiftViewer viewer = ref.watch(giftViewerProvider);
     final creator = gift.createdBy;
-    final blocked = giftClaimBlockedInApp(gift);
-    final redeemed = gift.redeemed;
+    final bool inAppBlocked = giftClaimBlockedInApp(gift);
+    final bool redeemed = gift.redeemed;
+    final GiftClaimStatus status = giftClaimStatus(l10n, gift, viewer);
+    final List<String> ruleLines = redeemed
+        ? const <String>[]
+        : giftRuleLines(
+            l10n,
+            gift.rules,
+            includeAnyone: status is GiftSentByViewer,
+            guildNames: viewer.guildNames,
+          );
 
-    final meta = redeemed
-        ? l10n.embedGiftAlreadyRedeemed
-        : blocked
-        ? l10n.giftAcceptLifetimeNotInApp
-        : isUnclaimed
-        ? l10n.embedGiftClaimAccountHelp
-        : creator != null
-        ? l10n.embedGiftFrom(giftCreatorDisplayName(creator))
-        : l10n.embedGiftClaimHelp;
+    String meta;
+    List<String> metaDetail = const <String>[];
+    if (redeemed) {
+      meta = l10n.embedGiftAlreadyRedeemed;
+    } else if (status is GiftClaimBlocked) {
+      meta = status.short;
+      metaDetail = <String>[status.reason];
+    } else if (status is GiftSentByViewer) {
+      meta = ruleLines.isEmpty ? '' : ruleLines.first;
+      metaDetail = ruleLines.length > 1 ? ruleLines : const <String>[];
+    } else if (inAppBlocked) {
+      meta = l10n.giftAcceptLifetimeNotInApp;
+    } else if (isUnclaimed) {
+      meta = l10n.embedGiftClaimAccountHelp;
+    } else if (creator != null) {
+      meta = l10n.embedGiftFrom(giftCreatorDisplayName(creator));
+      metaDetail = ruleLines.isEmpty
+          ? const <String>[]
+          : <String>[meta, ...ruleLines];
+    } else {
+      meta = l10n.embedGiftClaimHelp;
+    }
+
+    final bool blocked = status is GiftClaimBlocked;
+    final Widget? action;
+    if (redeemed || blocked) {
+      action = null;
+    } else if (status is GiftSentByViewer) {
+      action = FluxerButton.secondary(
+        size: FluxerButtonSize.compact,
+        fitContent: true,
+        onPressed: () => unawaited(openGiftInventoryAt(context, ref, code)),
+        label: l10n.giftManage,
+      );
+    } else if (inAppBlocked) {
+      action = null;
+    } else {
+      action = FluxerButton.primary(
+        size: FluxerButtonSize.compact,
+        fitContent: true,
+        onPressed: isUnclaimed
+            ? () => unawaited(ClaimAccountSheet.show(context, ref))
+            : null,
+        onPressedAsync: isUnclaimed
+            ? null
+            : () => redeemGiftCode(context: context, ref: ref, code: code),
+        label: isUnclaimed ? l10n.embedGiftClaimAccount : l10n.embedGiftClaim,
+      );
+    }
 
     return _GiftCard(
-      muted: redeemed,
+      muted: redeemed || blocked,
       icon: kPlutoniumProductIcon,
       title: giftDurationText(l10n, gift),
       meta: meta,
-      metaMaxLines: blocked && !redeemed ? 2 : 1,
-      action: redeemed || blocked
-          ? null
-          : FluxerButton.primary(
-              size: FluxerButtonSize.compact,
-              fitContent: true,
-              onPressed: isUnclaimed
-                  ? () => unawaited(ClaimAccountSheet.show(context, ref))
-                  : null,
-              onPressedAsync: isUnclaimed
-                  ? null
-                  : () =>
-                        redeemGiftCode(context: context, ref: ref, code: code),
-              label: isUnclaimed
-                  ? l10n.embedGiftClaimAccount
-                  : l10n.embedGiftClaim,
-            ),
+      metaDetail: metaDetail,
+      metaMaxLines: inAppBlocked && !redeemed && !blocked ? 2 : 1,
+      action: action,
     );
   }
 }
@@ -122,6 +164,7 @@ class _GiftCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.meta,
+    this.metaDetail = const <String>[],
     this.metaMaxLines = 1,
     this.action,
   });
@@ -130,6 +173,7 @@ class _GiftCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String meta;
+  final List<String> metaDetail;
   final int metaMaxLines;
   final Widget? action;
 
@@ -155,21 +199,30 @@ class _GiftCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            meta,
-            maxLines: metaMaxLines,
-            overflow: TextOverflow.ellipsis,
-            style: baseStyle.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              height: 18 / 13,
-              color: colors.textPrimaryMuted,
-            ),
-          ),
+          _metaText(baseStyle, colors.textPrimaryMuted),
         ],
       ),
       action: action,
     );
+  }
+
+  Widget _metaText(TextStyle baseStyle, Color color) {
+    final Widget text = Text(
+      meta,
+      maxLines: metaMaxLines,
+      overflow: TextOverflow.ellipsis,
+      semanticsLabel: metaDetail.isEmpty ? null : metaDetail.join(' '),
+      style: baseStyle.copyWith(
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        height: 18 / 13,
+        color: color,
+      ),
+    );
+    if (metaDetail.isEmpty) {
+      return text;
+    }
+    return FluxerTooltip(message: metaDetail.join('\n'), child: text);
   }
 }
 
@@ -186,7 +239,7 @@ class _GiftCardFrame extends StatelessWidget {
     final background = colors.backgroundSecondary;
     return Container(
       constraints: const BoxConstraints(maxWidth: 416, minHeight: _kCardHeight),
-      padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+      padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: colors.backgroundModifierAccent),
@@ -250,7 +303,11 @@ class _GiftTile extends StatelessWidget {
           color: colors.backgroundModifierAccent,
         ),
         child: Center(
-          child: PhosphorIcon(icon, size: 28, color: colors.textPrimaryMuted),
+          child: PhosphorIcon(
+            icon,
+            size: _kIconSize,
+            color: colors.textPrimaryMuted,
+          ),
         ),
       );
     }
@@ -283,7 +340,9 @@ class _GiftTile extends StatelessWidget {
           stops: const [0, 0.04],
         ),
       ),
-      child: Center(child: PhosphorIcon(icon, size: 28, color: onBrand)),
+      child: Center(
+        child: PhosphorIcon(icon, size: _kIconSize, color: onBrand),
+      ),
     );
     return Stack(
       clipBehavior: Clip.none,

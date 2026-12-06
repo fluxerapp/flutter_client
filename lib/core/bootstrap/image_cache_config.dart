@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ import 'package:fluxer_app/core/platform/android_proc_info.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
+import 'package:path_provider/path_provider.dart';
 
 const int kDesktopImageCacheMaxBytes = 100 << 20;
 const int kMobileImageCacheMaxBytes = 40 << 20;
@@ -60,6 +62,12 @@ void configureFluxerImageCache({int? totalMemoryBytes}) {
   CachedNetworkImageProvider.defaultCacheManager = DefaultCacheManager(
     stalePeriod: kNetworkImageDiskCacheStalePeriod,
     maxNrOfCacheObjects: kNetworkImageDiskCacheMaxObjects,
+    // path_provider's Linux temporary directory is $TMPDIR or /tmp, which is
+    // cleared at boot and shared by every user and release channel.
+    // ignore: undefined_named_parameter -- analyzer resolves the stub export, the dart:io DefaultCacheManager declares it
+    cacheDirectoryProvider: Platform.isLinux
+        ? getApplicationCacheDirectory
+        : null,
   );
   FluxerAnimatedEmojiImage.onFirstFailure = (String url, Object error) {
     talker.warning('[Emoji] animated load failed for $url: $error');

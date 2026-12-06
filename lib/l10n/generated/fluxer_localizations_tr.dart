@@ -82,28 +82,28 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String instanceUnavailableTitle(String domain) {
-    return 'Can\'t reach $domain';
+    return '$domain kurulumuna ulaşılamıyor';
   }
 
   @override
   String get instanceUnavailableBody =>
-      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+      'Fluxer yeniden bağlanmayı denemeye devam ediyor. Bu sırada başka bir kurulumdaki hesaba geçebilirsiniz.';
 
   @override
-  String get instanceMaintenanceTitle => 'Down for maintenance';
+  String get instanceMaintenanceTitle => 'Bakım nedeniyle hizmet dışı';
 
   @override
   String instanceMaintenanceBody(String domain) {
-    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+    return '$domain kurulumunda bakım yapılıyor. Kurulum tekrar erişilebilir olduğunda Fluxer kendiliğinden yeniden bağlanacaktır.';
   }
 
   @override
   String instanceMaintenanceExpectedBack(String time) {
-    return 'Expected back around $time.';
+    return 'Tahmini yeniden erişim zamanı: $time.';
   }
 
   @override
-  String get instanceMaintenanceDetails => 'View maintenance details';
+  String get instanceMaintenanceDetails => 'Bakım ayrıntılarını görüntüle';
 
   @override
   String get gatewayReconnectingToast => 'Yeniden bağlanılıyor…';
@@ -289,7 +289,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get nagbarVisionaryMfa =>
-      'Visionary hesabınızı korumak için iki faktörlü kimlik doğrulamayı etkinleştirin.';
+      'Visionary hesabınızı korumak için iki aşamalı kimlik doğrulamayı etkinleştirin.';
 
   @override
   String get nagbarEnableMfa => '2FA\'yı etkinleştir';
@@ -301,7 +301,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String nagbarGuildMfaRequirement(String communityName) {
-    return 'Moderation actions in $communityName require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.';
+    return '$communityName topluluğundaki moderasyon işlemleri iki aşamalı doğrulama gerektirir. Burada üyeleri topluluktan atmak, yasaklamak, zaman aşımı uygulamak veya mesajları silmek için 2FA\'yı etkinleştir.';
   }
 
   @override
@@ -332,18 +332,25 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get logIn => 'Giriş Yap';
 
   @override
-  String get logInWithPasskey => 'Parolana ile giriş yap';
+  String get logInWithPasskey => 'Geçiş anahtarı (passkey) ile giriş yap';
 
   @override
-  String get signInWithBrowser => 'Sign in with your browser';
+  String get signInWithBrowser => 'Tarayıcı ile giriş yap';
 
   @override
   String get signInWithBrowserPasskeyHint =>
-      'To use a passkey on this instance, sign in with your browser.';
+      'Bu kurulumda bir geçiş anahtarı kullanmak için tarayıcınla giriş yap.';
 
   @override
-  String get browserSignInFailed =>
-      'Couldn\'t sign in with your browser. Try again.';
+  String get browserSignInFailed => 'Tarayıcınla oturum açlamadı. Tekrar dene.';
+
+  @override
+  String get signInFinishInBrowser =>
+      'Finish signing in in your browser. This window closes when you\'re done.';
+
+  @override
+  String get signInBrowserOpenFailed =>
+      'Couldn\'t open your browser. Set a default browser and try again.';
 
   @override
   String loginLegalAgreement(String links) {
@@ -386,16 +393,16 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String loginHeading(String productName) {
-    return 'Sign in to $productName';
+    return '$productName hesabında oturum aç';
   }
 
   @override
   String loginNewAccountPrompt(String productName) {
-    return 'New to $productName? ';
+    return '**$productName kurulumunda yeni misiniz? ';
   }
 
   @override
-  String get loginCreateAccountLink => 'Create an account';
+  String get loginCreateAccountLink => 'Hesap oluştur';
 
   @override
   String get orDivider => 'VEYA';
@@ -446,7 +453,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get create => 'Oluştur';
 
   @override
-  String get mfaTitle => 'İki faktörlü kimlik doğrulama';
+  String get mfaTitle => 'İki aşamalı kimlik doğrulama';
 
   @override
   String get mfaChooseMethod => 'Bir doğrulama yöntemi seçin';
@@ -470,6 +477,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String get mfaPasskeyUnavailable =>
       'Bu kurulumun geçiş anahtarları bu uygulamada çalışmaz ve hesabınızda başka bir doğrulama yöntemi yok. Bunun yerine web\'de giriş yapın.';
+
+  @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'Bu uygulama Linux üzerinde geçiş anahtarı (passkey) kullanamaz ve hesabınızda başka bir doğrulama yöntemi bulunmuyor. Başka bir cihazdan hesabınıza bir kimlik doğrulayıcı uygulama ekleyin ve ardından buradaki kodu kullanarak giriş yapın.';
 
   @override
   String get mfaUseSecurityKey =>
@@ -517,6 +528,9 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get profileTabMenuSwitchAccounts => 'Hesap değiştir';
+
+  @override
+  String get profileTabMenuFriends => 'Friends';
 
   @override
   String get statusChangeSheetTitle => 'Durum ayarla';
@@ -780,7 +794,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Yeni bir şifre seçin. Yeni bir kurtarma kiti alacaksınız ve bu mevcut kitiniz çalışmayı durduracak.';
 
   @override
-  String get recoveryKitBackupCodesTitle => 'İki faktörlü yedek kodları';
+  String get recoveryKitBackupCodesTitle => 'İki aşamalı yedek kodları';
 
   @override
   String get recoveryKitBackupCodesNote =>
@@ -791,7 +805,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get recoveryKitIncludeBackupCodes =>
-      'İki faktörlü kimlik doğrulama yedek kodlarımı kaydedilen görsele ekle';
+      'İki aşamalı kimlik doğrulama yedek kodlarımı kaydedilen görsele ekle';
 
   @override
   String get recoveryKitCopy => 'Kopyala';
@@ -946,7 +960,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get passkeyNoCredentials =>
-      'Bu uygulama için kayıtlı parola anahtarı bulunamadı. Bunun yerine e-posta ve şifre ile giriş yapın.';
+      'Bu uygulama için kayıtlı geçiş anahtarı bulunamadı. Bunun yerine e-posta ve şifre ile giriş yapın.';
 
   @override
   String get passkeyNoCredentialsForAccount =>
@@ -954,19 +968,19 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get passkeyDeviceNotSupported =>
-      'Parola anahtarları bu cihazda desteklenmiyor.';
+      'Geçiş anahtarları bu cihazda desteklenmiyor.';
 
   @override
   String get passkeyDomainNotAssociated =>
-      'Bu uygulama için parola anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yapın.';
+      'Bu uygulama için geçiş anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yapın.';
 
   @override
   String get passkeyTimeout =>
-      'Parola anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar deneyin.';
+      'Geçiş anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar deneyin.';
 
   @override
   String get passkeyFailed =>
-      'Parola anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.';
+      'Geçiş anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.';
 
   @override
   String get errorUnableToCreateAccount =>
@@ -1008,7 +1022,13 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String embedInviteMembers(int count, String formattedCount) {
-    return '$formattedCount Üye';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount Üye',
+      one: '$formattedCount Üye',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1059,7 +1079,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get inviteAcceptInvitesPaused => 'Davetler duraklatıldı';
 
   @override
-  String get inviteAcceptNotFoundTitle => 'Davetiye Geçersiz';
+  String get inviteAcceptNotFoundTitle => 'Davetiye bulunamadı';
 
   @override
   String get inviteAcceptNotFoundDescription =>
@@ -1244,22 +1264,22 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get privacySettings => 'Gizlilik ayarları';
 
   @override
-  String get privacyDirectMessages => 'Doğrudan mesajlar';
+  String get privacyDirectMessages => 'Direkt mesajlar';
 
   @override
   String get privacyDirectMessagesDescription =>
-      'Bu topluluktaki diğer üyelerden doğrudan mesajlara izin ver';
+      'Bu topluluktaki diğer üyelerden direkt mesajlara izin ver';
 
   @override
-  String get privacyBotDirectMessages => 'Bot doğrudan mesajları';
+  String get privacyBotDirectMessages => 'Bot direkt mesajları';
 
   @override
   String get privacyBotDirectMessagesDescription =>
-      'Bu topluluktaki botların size doğrudan mesaj göndermesine izin ver';
+      'Bu topluluktaki botların size direkt mesaj göndermesine izin ver';
 
   @override
   String get privacyMutualDmsDisabled =>
-      'Topluluk yöneticileri, bu toplulukta yalnızca karşılıklı üyelerden doğrudan mesaj alma özelliğini devre dışı bıraktı.';
+      'Topluluk yöneticileri, bu toplulukta yalnızca karşılıklı üyelerden direkt mesaj alma özelliğini devre dışı bıraktı.';
 
   @override
   String get communityDebug => 'Topluluk hata ayıklaması';
@@ -1387,7 +1407,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get incomingVoiceCallTitle => 'Gelen sesli arama';
 
   @override
-  String get incomingVoiceCallSubtitle => 'Voice call';
+  String get incomingVoiceCallSubtitle => 'Sesli arama';
 
   @override
   String get incomingVoiceCallAccept => 'Kabul Et';
@@ -1399,10 +1419,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get incomingVoiceCallLabel => 'Gelen arama';
 
   @override
-  String get incomingVoiceCallNotificationChannel => 'Incoming calls';
+  String get incomingVoiceCallNotificationChannel => 'Gelen aramalar';
 
   @override
-  String get missedVoiceCallNotificationChannel => 'Missed calls';
+  String get missedVoiceCallNotificationChannel => 'Cevapsız aramalar';
 
   @override
   String get incomingVoiceCallIgnore => 'Yok say';
@@ -1704,6 +1724,9 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get emojiAutocompleteDefaultLabel => 'Varsayılan emoji';
+
+  @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
 
   @override
   String emojiInfoDefaultDescription(String productName) {
@@ -2392,6 +2415,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Bu kurulumun geçiş anahtarları bu uygulamada çalışmaz. Kimlik doğrulama uygulamanızı veya bir yedek kodu kullanın ya da web\'de onaylayın.';
 
   @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'Bu uygulama Linux üzerinde geçiş anahtarlarını kullanamaz. Bu işlemi bunun yerine web üzerinden veya başka bir cihazda onaylayın.';
+
+  @override
   String get securityAccountTitle => 'Hesap';
 
   @override
@@ -2403,11 +2430,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get securitySectionDescription =>
-      'Hesabını iki faktörlü kimlik doğrulama ve parolalarla koru';
+      'Hesabını iki aşamalı kimlik doğrulama ve geçiş anahtarlarıyla koru';
 
   @override
   String get securitySectionDescriptionNoPasskeys =>
-      'Hesabını iki faktörlü kimlik doğrulamayla koru';
+      'Hesabını iki aşamalı kimlik doğrulamayla koru';
 
   @override
   String get securityLoginEmailSectionTitle => 'E-posta Ayarları';
@@ -2581,7 +2608,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get save => 'Kaydet';
 
   @override
-  String get securityTfaSectionTitle => 'İki faktörlü kimlik doğrulama';
+  String get securityTfaSectionTitle => 'İki aşamalı kimlik doğrulama';
 
   @override
   String get securityTfaSectionDescription =>
@@ -2592,11 +2619,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get securityTfaAuthenticatorEnabled =>
-      'İki faktörlü kimlik doğrulama açık';
+      'İki aşamalı kimlik doğrulama açık';
 
   @override
   String get securityTfaAuthenticatorDisabled =>
-      'İki faktörlü kimlik doğrulama kodları oluşturmak için bir kimlik doğrulayıcı uygulama kullanın';
+      'İki aşamalı kimlik doğrulama kodları oluşturmak için bir kimlik doğrulayıcı uygulama kullanın';
 
   @override
   String get securityTfaBackupCodes => 'Yedek kodlar';
@@ -2613,13 +2640,13 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get securityPasskeysSectionDescription =>
-      'Parolasız oturum açma ve iki faktörlü kimlik doğrulama için parola anahtarlarını kullanın';
+      'Parolasız oturum açma ve iki aşamalı kimlik doğrulama için geçiş anahtarlarını kullanın';
 
   @override
   String get securityPasskeysRegistered => 'Kayıtlı geçiş anahtarları';
 
   @override
-  String get securityPasskeysNone => 'Hiçbir parola anahtarı kayıtlı değil';
+  String get securityPasskeysNone => 'Hiçbir geçiş anahtarı kayıtlı değil';
 
   @override
   String securityPasskeysCount(int count) {
@@ -2653,7 +2680,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String securityPasskeysDeleteDescription(String name) {
-    return 'Parola anahtarı \"$name\"yi silmek istediğinizden emin misiniz?';
+    return '\"$name\" adlı geçiş anahtarını silmek istediğinden emin misin?';
   }
 
   @override
@@ -2670,18 +2697,18 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get securityClaimDescription =>
-      'İki faktörlü kimlik doğrulama ve geçiş anahtarları gibi güvenlik özelliklerine erişmek için hesabınızı sahiplenin.';
+      'İki aşamalı kimlik doğrulama ve geçiş anahtarları gibi güvenlik özelliklerine erişmek için hesabınızı sahiplenin.';
 
   @override
   String get securityVerifyEmailRequired =>
-      'İki faktörlü kimlik doğrulamayı veya parolaları ayarlamadan önce e-posta adresinizi doğrulamanız gerekir.';
+      'İki aşamalı kimlik doğrulamayı veya geçiş anahtarı ayarlamadan önce e-posta adresinizi doğrulamanız gerekir.';
 
   @override
   String get totpEnableTitle => 'Kimlik Doğrulama Uygulaması Kurulumu';
 
   @override
   String get totpEnableDescription =>
-      'İki faktörlü kimlik doğrulama kodları oluşturmak için QR kodunu kimlik doğrulama uygulamanızla tarayın.';
+      'İki aşamalı kimlik doğrulama kodları oluşturmak için QR kodunu kimlik doğrulama uygulamanızla tarayın.';
 
   @override
   String get totpEnableCodeLabel => 'Kod';
@@ -2692,18 +2719,18 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get totpEnableSuccess =>
-      'İki faktörlü kimlik doğrulama etkinleştirildi';
+      'İki aşamalı kimlik doğrulama etkinleştirildi';
 
   @override
   String get totpDisableTitle => 'Kimlik doğrulayıcı uygulamayı kaldır';
 
   @override
   String get totpDisableDescription =>
-      'İki faktörlü kimlik doğrulamayı devre dışı bırakmak için kimlik doğrulama uygulamanızdan 6 haneli kodu girin.';
+      'İki aşamalı kimlik doğrulamayı devre dışı bırakmak için kimlik doğrulama uygulamanızdan 6 haneli kodu girin.';
 
   @override
   String get totpDisableSuccess =>
-      'İki faktörlü kimlik doğrulama devre dışı bırakıldı';
+      'İki aşamalı kimlik doğrulama devre dışı bırakıldı';
 
   @override
   String get backupCodesTitle => 'Yedek kodlar';
@@ -3324,7 +3351,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get blockedUsersDescription =>
-      'Engellenen kullanıcılar size arkadaşlık isteği gönderemez veya doğrudan mesaj atamaz.';
+      'Engellenen kullanıcılar size arkadaşlık isteği gönderemez veya direkt mesaj atamaz.';
 
   @override
   String get blockedUsersEmptyTitle => 'Engellenen kullanıcı yok';
@@ -4538,7 +4565,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String matureContentIosWebOptInInstanceBody(String webAddress) {
-    return 'Turn on age-restricted communities and channels at $webAddress in your browser or in the desktop app. They stay hidden in the iOS app until you do.';
+    return 'Tarayıcınızda $webAddress adresinden veya masaüstü uygulamasından yaş kısıtlamalı toplulukları ve kanalları açın. Bunu yapana kadar bu topluluklar ve kanallar iOS uygulamasında gizli kalır.';
   }
 
   @override
@@ -4569,37 +4596,38 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get ageRangeUnderMinimumBodyGoogle =>
-      'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.';
+      'Google Hesabının paylaştığı yaş aralığı 13\'ün altında. Fluxer yalnızca 13 yaş ve üzeri kişiler içindir.';
 
   @override
   String get ageRangeUnlockBody =>
-      'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+      'Bulunduğun yerdeki yasalar gereği uygulamaya girdiğin doğum tarihi yetişkinlere yönelik içerikler için yeterli değil ve bu içeriklerin kilidini açmak için Apple Hesabındaki yaş aralığını kullanabilirsin. Fluxer yaş aralığını yalnızca 18 veya üzerindeyse alır. 18\'in altındaki bir yaş aralığı bu cihazda kalır.';
 
   @override
   String get ageRangeUnlockBodyGoogle =>
-      'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+      'Bulunduğun yerde yasalar gereği uygulamaya girdiğin doğum tarihi yetişkinlere yönelik içerikler için yeterli değil ve bu içeriklerin kilidini açmak için Google Hesabındaki yaş aralığını kullanabilirsin. Fluxer yaş aralığını yalnızca 18 veya üzerindeyse alır. 18\'in altındaki bir yaş aralığı bu cihazda kalır.';
 
   @override
-  String get ageRangeUnlockHelpLink => 'How unlocking mature content works';
+  String get ageRangeUnlockHelpLink =>
+      'Yetişkin içeriklerinin kilidinin açılması nasıl çalışır';
 
   @override
-  String get ageRangeUnlockButton => 'Unlock mature content';
+  String get ageRangeUnlockButton => 'Yetişkin içleriklerin kilidini aç';
 
   @override
   String get ageRangeUnlockUnderAdult =>
-      'Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
+      'Apple Hesabındaki yaş aralığı 18\'in altında olduğu için yetişkin içerikleri kapalı kalır. Yaş aralığı bu cihazda kalır ve Fluxer\'a gönderilmez.';
 
   @override
   String get ageRangeUnlockUnderAdultGoogle =>
-      'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
+      'Google Hesabındaki yaş aralığı 18\'in altında olduğu için yetişkin içerikleri kapalı kalır. Yaş aralığı bu cihazda kalır ve Fluxer\'a gönderilmez.';
 
   @override
   String get ageRangeUnlockFailed =>
-      'Fluxer couldn\'t unlock mature content. Please try again later.';
+      'Fluxer yetişkin içeriklerin kilidini açamadı. Lütfen daha sonra tekrar dene.';
 
   @override
   String get ageRangeUnlockDateOfBirthRequired =>
-      'Your account needs a date of birth before Fluxer can use your age range.';
+      'Fluxer yaş aralığını kullanabilmeden önce hesabının bir doğum tarihine ihtiyacı var.';
 
   @override
   String get matureContentProceedButton => 'Devam et';
@@ -4612,11 +4640,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get sensitiveContentFriendDmLabel =>
-      'Arkadaşlardan gelen doğrudan mesajlar';
+      'Arkadaşlardan gelen direkt mesajlar';
 
   @override
   String get sensitiveContentNonFriendDmLabel =>
-      'Diğerlerinden gelen doğrudan mesajlar';
+      'Diğerlerinden gelen direkt mesajlar';
 
   @override
   String get sensitiveContentGuildLabel => 'Topluluk kanallarındaki mesajlar';
@@ -4642,11 +4670,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get sensitiveContentInstallFromPlayHint =>
-      'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.';
+      'Google Hesabıyla yetişkin içeriklerinin kilidini açmak için Fluxer\'ın Google Play kopyası gerekir.';
 
   @override
   String get sensitiveContentFinishInPlayHint =>
-      'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.';
+      'Google Play\'in yaş aralığını paylaşabilmesi için bir adıma daha ihtiyacı var. Bitirmek için Play Store\'u aç, ardından geri gel ve tekrar \"Yetişkin içeriklerin kilidini aç\" düğmesine tıkla.';
 
   @override
   String chatUploadingAttachmentsSummary(int count) {
@@ -4865,30 +4893,30 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get connectionsEmptyDescriptionAccounts =>
-      'Link your accounts or verify domain ownership to display them on your profile.';
+      'Profilinizde görüntülemek için hesaplarınızı bağlayın veya alan adı sahipliğini doğrulayın.';
 
   @override
   String connectionsAddProviderAriaLabel(String providerName) {
-    return 'Add $providerName connection';
+    return '$providerName bağlantısı ekle';
   }
 
   @override
   String connectionConnectWithProvider(String providerName) {
-    return 'Connect with $providerName';
+    return '$providerName ile bağlan';
   }
 
   @override
   String connectionProviderInstructions(String providerName) {
-    return '$providerName opens in your browser. Sign in there to connect your account.';
+    return '$providerName tarayıcınızda açılır. Hesabınızı bağlamak için orada oturum açın.';
   }
 
   @override
   String connectionProviderAuthorizeFailed(String providerName) {
-    return 'Couldn\'t start $providerName authorization.';
+    return '$providerName yetkilendirmesi başlatılamadı.';
   }
 
   @override
-  String get connectionUnavailable => 'No longer available';
+  String get connectionUnavailable => 'Artık kullanılabilir değil';
 
   @override
   String get lookAndFeelThemeSectionTitle => 'Tema';
@@ -4951,11 +4979,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get lookAndFeelUseSystemDynamicColorsLabel =>
-      'Use Material You colors';
+      'Material You renklerini kullan';
 
   @override
   String get lookAndFeelUseSystemDynamicColorsDescription =>
-      'Tint the theme with your device\'s system colors.';
+      'Temayı cihazınızın sistem renkleriyle renklendirin.';
 
   @override
   String get lookAndFeelThemeSyncFailed =>
@@ -5124,7 +5152,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String lookAndFeelPixelsAccessibleValue(int value) {
-    return '$value pixels';
+    return '$value piksel';
   }
 
   @override
@@ -5138,7 +5166,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Mesajlar arasında net görsel ayrım sağlayan geniş düzen.';
 
   @override
-  String get lookAndFeelMessageDisplayDenseName => 'Yoğun';
+  String get lookAndFeelMessageDisplayDenseName => 'Kompakt';
 
   @override
   String get lookAndFeelMessageDisplayDenseDescription =>
@@ -5212,11 +5240,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Etkinleştirildiğinde, kısayol rozetleri araç ipucu açılır pencerelerinde gizlenir.';
 
   @override
-  String get lookAndFeelGuildSidebarTitle => 'Sunucu kenar çubuğu';
+  String get lookAndFeelGuildSidebarTitle => 'Topluluk listesi';
 
   @override
   String get lookAndFeelGuildSidebarDescription =>
-      'Doğrudan mesajların sunucu kenar çubuğunda nasıl görüntüleneceğini yapılandırın.';
+      'Direkt mesajların topluluk kenar çubuğunda nasıl görüntüleneceğini yapılandırın.';
 
   @override
   String guildUnavailableOutageTooltip(int count) {
@@ -5263,7 +5291,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String lookAndFeelCollapseDMsDescription(String productName) {
-    return 'Etkinleştirildiğinde, sunucu kenar çubuğundaki okunmamış DM\'ler $productName düğmesindeki bir klasöre daraltılır. Klasörü genişletmek veya daraltmak için DM\'ler sayfasındayken $productName düğmesine tıklayın.';
+    return 'Etkinleştirildiğinde, topluluk listesindeki okunmamış DM\'ler $productName düğmesindeki bir klasöre daraltılır. Klasörü genişletmek veya daraltmak için DM\'ler sayfasındayken $productName düğmesine tıkla.';
   }
 
   @override
@@ -5528,7 +5556,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Bu işlem, düğmeler ve menü öğeleri dahil olmak üzere favorilerle ilgili tüm kullanıcı arayüzü öğelerini gizleyecektir. Mevcut favorileriniz korunacak ve Ayarlar > Gelişmiş > Görünüm\'den istediğiniz zaman yeniden etkinleştirilebilecektir.';
 
   @override
-  String get favoritesDirectMessageSubtitle => 'Doğrudan mesaj';
+  String get favoritesDirectMessageSubtitle => 'Direkt mesaj';
 
   @override
   String get messagesMediaDisplayGroupTitle => 'Görüntüleme';
@@ -5654,7 +5682,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get messagesMediaSpoilersIfModeratorDescription =>
-      '\"Mesajları Yönet\" izniniz olan kanallarda gizli içeriği her zaman göster';
+      '\"Mesajları Yönet\" iznin olan kanallarda gizli içeriği her zaman göster';
 
   @override
   String get messagesMediaSpoilersAlwaysName => 'Her zaman';
@@ -5938,6 +5966,14 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get accessibilityReducedMotionOverrideLabel => 'Hareketi azalt';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       'Animasyonları ve geçişleri devre dışı bırakın. Şu anda sistem ayarınız tarafından kontrol ediliyor.';
 
@@ -6193,7 +6229,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Hiçbir şey yapma, katılmak istemiyorum';
 
   @override
-  String get voiceJoinFailedTitle => 'Sesli sohbete katılamadık';
+  String get voiceJoinFailedTitle => 'Sesli sohbete katılınamadı';
 
   @override
   String get voiceMultiDeviceDisconnectFailed =>
@@ -6254,7 +6290,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get voiceParticipantTooltipCommunityDeafened =>
-      'Topluluk tarafından sesi kapatıldı';
+      'Topluluk tarafından sağırlaştırıldı';
 
   @override
   String get voiceParticipantTooltipDeafened => 'Sağırlaştırıldı';
@@ -6294,25 +6330,25 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get voiceControlVideo => 'Video';
 
   @override
-  String get voiceControlMoreOptions => 'More options';
+  String get voiceControlMoreOptions => 'Diğer seçenekler';
 
   @override
-  String get voiceControlInputSettings => 'Input settings';
+  String get voiceControlInputSettings => 'Giriş ayarları';
 
   @override
-  String get voiceControlOutputSettings => 'Output settings';
+  String get voiceControlOutputSettings => 'Çıkış ayarları';
 
   @override
-  String get voiceControlCameraSettings => 'Camera settings';
+  String get voiceControlCameraSettings => 'Kamera ayarları';
 
   @override
-  String get voiceControlScreenShareSettings => 'Screen share settings';
+  String get voiceControlScreenShareSettings => 'Ekran paylaşımı ayarları';
 
   @override
-  String get voiceControlStartScreenShare => 'Share your screen';
+  String get voiceControlStartScreenShare => 'Ekranını paylaş';
 
   @override
-  String get voiceControlStopScreenShare => 'Stop sharing';
+  String get voiceControlStopScreenShare => 'Ekran paylaşımını durdur';
 
   @override
   String get voiceControlFlipCamera => 'Kamerayı çevir';
@@ -6342,53 +6378,54 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get voiceCallControlsSheetLabel => 'Sesli arama kontrolleri';
 
   @override
-  String get voiceCallBarOpenCallHint => 'Opens the call';
+  String get voiceCallBarOpenCallHint => 'Aramayı açar';
 
   @override
-  String get voiceParticipantSpeaking => 'Speaking';
+  String get voiceParticipantSpeaking => 'Konuşuyor';
 
   @override
-  String get voiceParticipantOptionsAction => 'Participant options';
+  String get voiceParticipantOptionsAction => 'Katılımcı seçenekleri';
 
   @override
   String voiceParticipantOtherDevicesLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Show $count more devices',
-      one: 'Show 1 more device',
+      other: '$count diğer cihazı göster',
+      one: '1 diğer cihazı göster',
     );
     return '$_temp0';
   }
 
   @override
   String voiceParticipantOptionsFor(String name) {
-    return 'Participant options for $name';
+    return '$name için katılımcı seçenekleri';
   }
 
   @override
-  String get voiceParticipantCollapseDevices => 'Collapse devices';
+  String get voiceParticipantCollapseDevices => 'Cihazları daralt';
 
   @override
-  String get voiceFocusShowMembers => 'Show members';
+  String get voiceFocusShowMembers => 'Üyeleri göster';
 
   @override
-  String get voiceFocusHideMembers => 'Hide members';
+  String get voiceFocusHideMembers => 'Üyeleri gizle';
 
   @override
-  String get voiceFocusResizeMembersRow => 'Resize members row';
+  String get voiceFocusResizeMembersRow =>
+      'Üyeler satırını yeniden boyutlandır';
 
   @override
-  String get voicePipReturnToCallLabel => 'Return to call';
+  String get voicePipReturnToCallLabel => 'Aramaya dön';
 
   @override
   String voiceAnnounceUserJoined(String name) {
-    return '$name joined';
+    return '$name katıldı';
   }
 
   @override
   String voiceAnnounceUserLeft(String name) {
-    return '$name left';
+    return '$name ayrıldı';
   }
 
   @override
@@ -6396,8 +6433,8 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people joined',
-      one: '1 person joined',
+      other: '$count kişi katıldı',
+      one: '1 kişi katıldı',
     );
     return '$_temp0';
   }
@@ -6407,55 +6444,56 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people left',
-      one: '1 person left',
+      other: '$count kişi ayrıldı',
+      one: '1 kişi ayrıldı',
     );
     return '$_temp0';
   }
 
   @override
-  String get voiceAnnounceSomeone => 'Someone';
+  String get voiceAnnounceSomeone => 'Birisi';
 
   @override
-  String get voiceAnnounceConnected => 'Connected to voice';
+  String get voiceAnnounceConnected => 'Sese bağlanıldı';
 
   @override
-  String get voiceAnnounceReconnecting => 'Reconnecting to voice';
+  String get voiceAnnounceReconnecting => 'Sese tekrar bağlanılıyor';
 
   @override
-  String get voiceAnnounceReconnected => 'Reconnected to voice';
+  String get voiceAnnounceReconnected => 'Sese tekrar bağlanıldı';
 
   @override
-  String get voiceAnnounceDisconnected => 'Disconnected from voice';
+  String get voiceAnnounceDisconnected => 'Sesli sohbet bağlantısı kesildi';
 
   @override
-  String get voiceAnnounceMoved => 'Now in a different voice channel';
+  String get voiceAnnounceMoved => 'Şimdi başka bir ses kanalındasın';
 
   @override
-  String get voiceAnnounceServerMuted => 'A moderator muted you';
+  String get voiceAnnounceServerMuted => 'Bir moderatör seni susturdu';
 
   @override
-  String get voiceAnnounceServerUnmuted => 'A moderator unmuted you';
+  String get voiceAnnounceServerUnmuted => 'Bir moderatör susturmanı kaldırdı';
 
   @override
-  String get voiceAnnounceServerDeafened => 'A moderator deafened you';
+  String get voiceAnnounceServerDeafened => 'Bir moderatör seni sağırlaştırdı';
 
   @override
-  String get voiceAnnounceServerUndeafened => 'A moderator undeafened you';
+  String get voiceAnnounceServerUndeafened =>
+      'Bir moderatör sağırlaştırmanı kaldırdı';
 
   @override
-  String get voiceAnnounceMicMuted => 'Microphone muted';
+  String get voiceAnnounceMicMuted => 'Mikrofon susturuldu';
 
   @override
-  String get voiceAnnounceMicUnmuted => 'Microphone unmuted';
+  String get voiceAnnounceMicUnmuted => 'Mikrofon geri açıldı';
 
   @override
   String get accessibilityAnnounceCallJoinsAndLeavesLabel =>
-      'Announce call joins and leaves';
+      'Aramaya katılanları ve ayrılanları duyur';
 
   @override
   String get accessibilityAnnounceCallJoinsAndLeavesDescription =>
-      'Let screen readers say who joins or leaves the voice call you\'re in. Connection changes and moderator actions are always announced.';
+      'İçinde bulunduğun sesli görüşmeye kimlerin katıldığını veya ayrıldığını ekran okuyucuların seslendirmesine izin ver. Bağlantı değişiklikleri ve moderatör eylemleri her zaman duyurulur.';
 
   @override
   String get voiceConnectionDisconnected => 'Bağlantı kesildi';
@@ -6563,7 +6601,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get voiceParticipantMenuCommunityMute => 'Topluluk sessize alma';
 
   @override
-  String get voiceParticipantMenuCommunityDeafen => 'Topluluk sağırlaştırması';
+  String get voiceParticipantMenuCommunityDeafen => 'Topluluğu sağırlaştır';
 
   @override
   String get voiceParticipantMenuUserVolume => 'Kullanıcı sesi';
@@ -6608,10 +6646,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get voiceOutputRouteBluetoothLe => 'Bluetooth LE';
 
   @override
-  String get voiceOutputRouteHearingAid => 'Hearing aid';
+  String get voiceOutputRouteHearingAid => 'İşitme cihazı';
 
   @override
-  String get voiceOutputRouteUsb => 'USB headset';
+  String get voiceOutputRouteUsb => 'USB kulaklık';
 
   @override
   String get voiceChangeAudioOutputLabel => 'Ses çıkışını değiştir';
@@ -6680,100 +6718,101 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get voiceScreenShareExitFullscreenTooltip => 'Tam ekrandan çık';
 
   @override
-  String get voiceScreenSharePickerTitle => 'Choose something to share';
+  String get voiceScreenSharePickerTitle => 'Paylaşılacak bir şey seç';
 
   @override
-  String get voiceScreenSharePickerChangeTitle => 'Change stream source';
+  String get voiceScreenSharePickerChangeTitle => 'Yayın kaynağını değiştir';
 
   @override
-  String get voiceScreenSharePickerApplicationsTab => 'Applications';
+  String get voiceScreenSharePickerApplicationsTab => 'Uygulamalar';
 
   @override
-  String get voiceScreenSharePickerEntireScreenTab => 'Entire screen';
+  String get voiceScreenSharePickerEntireScreenTab => 'Tüm ekran';
 
   @override
-  String get voiceScreenSharePickerShareAction => 'Share screen';
+  String get voiceScreenSharePickerShareAction => 'Ekranı paylaş';
 
   @override
-  String get voiceScreenSharePickerWindowFallback => 'App window';
+  String get voiceScreenSharePickerWindowFallback => 'Uygulama penceresi';
 
   @override
-  String get voiceScreenSharePickerDisplayFallback => 'Display';
+  String get voiceScreenSharePickerDisplayFallback => 'Ekran';
 
   @override
   String get voiceScreenSharePickerNoWindowsTitle =>
-      'No application windows found';
+      'Uygulama penceresi bulunamadı';
 
   @override
   String get voiceScreenSharePickerNoWindowsBody =>
-      'Open an application window, then try again.';
+      'Bir uygulama penceresi açın ve tekrar deneyin.';
 
   @override
-  String get voiceScreenSharePickerNoDisplaysTitle => 'No displays found';
+  String get voiceScreenSharePickerNoDisplaysTitle => 'Ekran bulunamadı';
 
   @override
   String get voiceScreenSharePickerNoDisplaysBody =>
-      'Connect a display, then try again.';
+      'Bir ekran bağla ve tekrar dene.';
 
   @override
   String get voiceScreenSharePickerLoadFailed =>
-      'Failed to load shareable sources.';
+      'Paylaşılabilir kaynaklar yüklenemedi.';
 
   @override
-  String get voiceScreenSharePickerStreamSettings => 'Stream settings';
+  String get voiceScreenSharePickerStreamSettings => 'Yayın ayarları';
 
   @override
-  String get voiceScreenSharePickerSmootherVideo => 'Smoother video';
+  String get voiceScreenSharePickerSmootherVideo => 'Daha akıcı görüntü';
 
   @override
-  String get voiceScreenSharePickerClearerText => 'Clearer text';
+  String get voiceScreenSharePickerClearerText => 'Daha net metin';
 
   @override
-  String get voiceScreenShareAudioEntireSystem => 'Entire system';
+  String get voiceScreenShareAudioEntireSystem => 'Tüm sistem';
 
   @override
-  String get voiceScreenShareAudioNone => 'No audio';
+  String get voiceScreenShareAudioNone => 'Ses yok';
 
   @override
   String get voiceScreenSharePickerCheckingPermission =>
-      'Checking screen recording permission...';
+      'Ekran kaydı izni kontrol ediliyor...';
 
   @override
   String get voiceScreenSharePickerPermissionRequired =>
-      'Screen recording permission required';
+      'Ekran kaydı izni gerekli';
 
   @override
   String voiceScreenSharePickerPermissionBody(String productName) {
-    return 'Open System Settings → Privacy & Security → Screen Recording, then allow $productName.';
+    return 'Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünü açın ve $productName uygulamasına izin verin.';
   }
 
   @override
   String get voiceScreenSharePickerPermissionWaiting =>
-      'Still waiting for screen recording access';
+      'Ekran kaydı erişimi hâlâ bekleniyor';
 
   @override
   String voiceScreenSharePickerPermissionRelaunchBody(String productName) {
-    return 'Allow $productName under Screen Recording in System Settings. If it is already allowed, relaunch $productName so macOS applies it.';
+    return 'Sistem Ayarları\'nda Ekran Kaydı altında $productName uygulamasına izin verin. İzin zaten verilmişse macOS\'in değişikliği uygulaması için $productName uygulamasını yeniden başlatın.';
   }
 
   @override
-  String get voiceScreenShareHidePreviewThumbnail => 'Hide preview thumbnail';
+  String get voiceScreenShareHidePreviewThumbnail =>
+      'Önizleme küçük resmini gizle';
 
   @override
-  String get voiceScreenShareChangeStream => 'Change stream';
+  String get voiceScreenShareChangeStream => 'Yayını değiş';
 
   @override
-  String get voiceScreenShareStreamQuality => 'Stream quality';
+  String get voiceScreenShareStreamQuality => 'Yayın kalitesi';
 
   @override
-  String get voiceScreenShareResolution => 'Resolution';
+  String get voiceScreenShareResolution => 'Çözünürlük';
 
   @override
-  String get voiceScreenShareEndTooltip => 'End screen share';
+  String get voiceScreenShareEndTooltip => 'Ekran paylaşımını sonlandır';
 
   @override
   String get voiceScreenShareConfigureTooltip =>
-      'Configure or end screen share';
+      'Ekran paylaşımını yapılandır veya sonlandır';
 
   @override
   String voiceVideoZoomLevel(String scale) {
@@ -6816,7 +6855,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get dmVoiceCallBarConnecting => 'Bağlanıyor…';
 
   @override
-  String get dmVoiceCallBarDirectPrimary => 'Doğrudan görüşme';
+  String get dmVoiceCallBarDirectPrimary => 'Direkt görüşme';
 
   @override
   String get dmVoiceCallBarGroupPrimary => 'Grup görüşmesi';
@@ -6970,12 +7009,12 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String chatSendFailureDmRestricted(String settingsPath) {
-    return 'Mesajınız teslim edilemedi. Bunun nedeni genellikle alıcıyla bir topluluğu paylaşmamanız veya alıcının yalnızca arkadaşlardan gelen doğrudan mesajları kabul etmesidir. Ayrıca doğrudan mesaj gizlilik ayarlarınızı $settingsPath konumunda düzenlemeniz gerekebilir.';
+    return 'Mesajınız teslim edilemedi. Bunun nedeni genellikle alıcıyla bir topluluğu paylaşmamanız veya alıcının yalnızca arkadaşlardan gelen direkt mesajları kabul etmesidir. Ayrıca direkt mesaj gizlilik ayarlarınızı $settingsPath konumunda düzenlemeniz gerekebilir.';
   }
 
   @override
   String get chatSendFailureUnclaimedDm =>
-      'Mesajınız gönderilemedi. Doğrudan mesaj göndermek için hesabınızı sahiplenmeniz gerekiyor.';
+      'Mesajınız gönderilemedi. Direkt mesaj göndermek için hesabınızı sahiplenmeniz gerekiyor.';
 
   @override
   String get chatSendFailureUnclaimedGeneral =>
@@ -7008,7 +7047,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get privacyDashboardFriendsAndDirectMessagesSection =>
-      'Arkadaşlar ve doğrudan mesajlar';
+      'Arkadaşlar ve direkt mesajlar';
 
   @override
   String get privacyDashboardActivitySharingSection => 'Etkinlik paylaşımı';
@@ -7064,15 +7103,15 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Topluluk üyeleri';
 
   @override
-  String get privacyDashboardDirectMessagesTitle => 'Doğrudan mesajlar';
+  String get privacyDashboardDirectMessagesTitle => 'Direkt mesajlar';
 
   @override
   String get privacyDashboardDirectMessagesMembers =>
-      'Topluluk üyelerinden doğrudan mesajlara izin ver';
+      'Topluluk üyelerinden direkt mesajlara izin ver';
 
   @override
   String get privacyDashboardDirectMessagesBots =>
-      'Topluluk botlarından doğrudan mesajlara izin ver';
+      'Topluluk botlarından direkt mesajlara izin ver';
 
   @override
   String get privacyDashboardIncomingCallsTitle => 'Gelen aramalar';
@@ -7189,31 +7228,31 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get privacyDashboardDmConfirmAllowMembersTitle =>
-      'Topluluk üyelerinden doğrudan mesajlara izin verilsin mi?';
+      'Topluluk üyelerinden direkt mesajlara izin verilsin mi?';
 
   @override
   String get privacyDashboardDmConfirmBlockMembersTitle =>
-      'Topluluk üyelerinden gelen doğrudan mesajları engellemek ister misiniz?';
+      'Topluluk üyelerinden gelen direkt mesajları engellemek ister misiniz?';
 
   @override
   String get privacyDashboardDmConfirmAllowBotsTitle =>
-      'Botların size doğrudan mesaj göndermesine izin verilsin mi?';
+      'Botların size direkt mesaj göndermesine izin verilsin mi?';
 
   @override
   String get privacyDashboardDmConfirmBlockBotsTitle =>
-      'Botların size doğrudan mesaj göndermesini engellemek ister misiniz?';
+      'Botların size direkt mesaj göndermesini engellemek ister misiniz?';
 
   @override
   String get privacyDashboardDmConfirmAllowMembersDesc =>
-      'Mevcut topluluklarınızdaki üyelerden gelen doğrudan mesajlara da izin vermek ister misiniz?';
+      'Mevcut topluluklarınızdaki üyelerden gelen direkt mesajlara da izin vermek ister misiniz?';
 
   @override
   String get privacyDashboardDmConfirmBlockMembersDesc =>
-      'Mevcut topluluklarınızdaki üyelerden gelen doğrudan mesajları da engellemek ister misiniz?';
+      'Mevcut topluluklarınızdaki üyelerden gelen direkt mesajları da engellemek ister misiniz?';
 
   @override
   String get privacyDashboardDmConfirmAllowBotsDesc =>
-      'Mevcut topluluklarınızdaki botların size doğrudan mesaj göndermesine de izin vermek ister misiniz?';
+      'Mevcut topluluklarınızdaki botların size direkt mesaj göndermesine de izin vermek ister misiniz?';
 
   @override
   String get privacyDashboardDmConfirmBlockBotsDesc =>
@@ -7221,7 +7260,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get privacyDashboardDmConfirmPerCommunityHint =>
-      'Topluluk adına bu ayarı değiştirmek için topluluk adına uzun basın ve Gizlilik Ayarları\'nı seçin.';
+      'Topluluk bazında bu ayarı değiştirmek için topluluk adına uzun basın ve Gizlilik Ayarları\'nı seçin.';
 
   @override
   String get privacyDashboardDmConfirmAllowAll => 'Tüm topluluklara izin ver';
@@ -7429,15 +7468,15 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get privacyDashboardDataRequestSummaryDmsOpen =>
-      'Açık doğrudan mesajlar';
+      'Açık direkt mesajlar';
 
   @override
   String get privacyDashboardDataRequestSummaryDmsClosed =>
-      'Kapatılan doğrudan mesajlar';
+      'Kapatılan direkt mesajlar';
 
   @override
   String get privacyDashboardDataRequestSummaryDmsBoth =>
-      'Doğrudan mesajlar (açık ve kapalı)';
+      'Direkt mesajlar (açık ve kapalı)';
 
   @override
   String get privacyDashboardDataRequestSummaryGroupDms => 'Grup DM\'leri';
@@ -7510,13 +7549,13 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get privacyDashboardDataRequestFailed => 'İstek tamamlanamadı.';
 
   @override
-  String get chatMessageDeleteFailed => 'Mesaj silme başarısız';
+  String get chatMessageDeleteFailed => 'Başarısız mesajı sil';
 
   @override
   String get chatMessageAddReaction => 'Tepki ekle';
 
   @override
-  String get chatMessageOtherReaction => 'Other reaction…';
+  String get chatMessageOtherReaction => 'Diğer tepki…';
 
   @override
   String get doubleTapReactionHint => 'Bir mesaja çift dokunarak tepki ver:';
@@ -7605,13 +7644,13 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get notificationReplyFailed => 'Yanıt gönderilemedi';
 
   @override
-  String get notificationMarkReadFailed => 'Couldn\'t mark as read';
+  String get notificationMarkReadFailed => 'Okundu olarak işaretlenemedi';
 
   @override
   String get notificationChannelMessages => 'Mesajlar';
 
   @override
-  String get notificationChannelDirectMessages => 'Doğrudan mesajlar';
+  String get notificationChannelDirectMessages => 'Direkt mesajlar';
 
   @override
   String get notificationChannelForumPosts => 'Yeni forum gönderileri';
@@ -7621,7 +7660,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get notificationChannelDirectMessagesSilent =>
-      'Sessiz doğrudan mesajlar';
+      'Sessiz direkt mesajlar';
 
   @override
   String get notificationChannelDescription => 'Mesajlar ve uyarılar';
@@ -7640,13 +7679,16 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String notificationAttachmentPreview(String filename) {
-    return 'Attachment: $filename';
+    return 'Ek: $filename';
   }
 
   @override
   String notificationStickerPreview(String name) {
-    return 'Sticker: $name';
+    return 'Çıkartma: $name';
   }
+
+  @override
+  String get notificationOpenAction => 'Aç';
 
   @override
   String get chatMessageForward => 'İlet';
@@ -7658,7 +7700,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get forwardSearchHint => 'Kanal veya DM ara';
 
   @override
-  String get forwardDirectMessagesSection => 'Doğrudan mesajlar';
+  String get forwardDirectMessagesSection => 'Direkt mesajlar';
 
   @override
   String get forwardCommentHint => 'Yorum ekle (isteğe bağlı)';
@@ -7692,7 +7734,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get chatAttachmentDropSlowmodeDisabled =>
-      'Yavaş mod sırasında doğrudan yükleme devre dışı bırakıldı.';
+      'Yavaş mod sırasında direkt yükleme devre dışı bırakıldı.';
 
   @override
   String get shareMediaTitle => 'Şuraya gönder';
@@ -8065,10 +8107,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get chatMessagesLoadError => 'Mesajlar yüklenemedi.';
 
   @override
-  String get dmEmptyStateTitle => 'No messages yet';
+  String get dmEmptyStateTitle => 'Henüz mesaj yok';
 
   @override
-  String get dmEmptyStateBody => 'Send a message to start the conversation.';
+  String get dmEmptyStateBody => 'Sohbeti başlatmak için bir mesaj gönder.';
 
   @override
   String get chatMessagesFailedToLoad => 'Mesajlar yüklenemedi';
@@ -8310,7 +8352,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get composerCommandMsgDescription =>
-      'Bir kullanıcıya doğrudan mesaj gönder.';
+      'Bir kullanıcıya direkt mesaj gönder.';
 
   @override
   String get composerCommandSavedDescription =>
@@ -8704,7 +8746,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String channelSettingsSlowmodeDescription(
     String bypassSlowmodePermissionLabel,
   ) {
-    return 'Mesajlar arasında bekleme süresi. \"$bypassSlowmodePermissionLabel\" bunu geçersiz kılabilir.';
+    return 'Mesajlar arasında bekleme süresi. \"$bypassSlowmodePermissionLabel\" sahibi üyeler bunu geçersiz kılabilir.';
   }
 
   @override
@@ -10002,7 +10044,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get purgePersonalNotesFailed => 'Kişisel notlar temizlenemedi';
 
   @override
-  String get userSettingsGroupYourAccount => 'Hesabınız';
+  String get userSettingsGroupYourAccount => 'Hesabın';
 
   @override
   String get userSettingsGroupBilling => 'Faturalandırma';
@@ -10130,6 +10172,516 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get giftSettingsShareWithFriend => 'Bir arkadaşınızla paylaşın';
+
+  @override
+  String get giftLinkExpiredMessage => 'Bu hediye bağlantısının süresi doldu.';
+
+  @override
+  String get giftForSomeoneElse => 'Bu hediye başkası için.';
+
+  @override
+  String giftCommunityMembersOnly(String communityName) {
+    return 'Yalnızca $communityName üyeleri bu hediyeyi alabilir.';
+  }
+
+  @override
+  String get giftCommunityMembersOnlyUnknown =>
+      'Yalnızca bu hediyenin ait olduğu topluluğun üyeleri bunu alabilir.';
+
+  @override
+  String giftNonPremiumOnlyMessage(String productName) {
+    return 'Bu hediye henüz $productName sahibi olmayan kişiler içindir.';
+  }
+
+  @override
+  String giftForUser(String name) {
+    return '$name için';
+  }
+
+  @override
+  String giftForCommunityMembers(String communityName) {
+    return '$communityName üyeleri için';
+  }
+
+  @override
+  String get giftForAnyone => 'Bağlantıya sahip herkes';
+
+  @override
+  String giftOnlyWithoutPremium(String productName) {
+    return 'Yalnızca $productName olmayanlar';
+  }
+
+  @override
+  String get giftBusy =>
+      'Şu anda biri bu hediyeyi alıyor. Birazdan tekrar dene.';
+
+  @override
+  String get giftUpdateFailedTitle => 'Hediye güncellenemedi';
+
+  @override
+  String get giftUpdateFailedMessage => 'Birazdan tekrar dene.';
+
+  @override
+  String get giftManage => 'Hediyeyi yönet';
+
+  @override
+  String giftLinkExpiresInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bağlantının süresi $count dakika içinde doluyor',
+      one: 'Bağlantının süresi 1 dakika içinde doluyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLinkExpiresInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bağlantının süresi $count saat içinde doluyor',
+      one: 'Bağlantının süresi 1 saat içinde doluyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLinkExpiresInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bağlantının süresi $count gün içinde doluyor',
+      one: 'Bağlantının süresi 1 gün içinde doluyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftLinkExpiredShort => 'Bağlantının süresi doldu';
+
+  @override
+  String get giftNewLinkMade => 'Yeni bağlantı oluşturuldu. Eskisi çalışmıyor.';
+
+  @override
+  String giftLengthDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hafta',
+      one: '1 hafta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ay',
+      one: '1 ay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl',
+      one: '1 yıl',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftInventoryReadyTitle => 'Göndermek için hazır';
+
+  @override
+  String get giftInventoryReadyDescription =>
+      'Sen gönderene kadar kimse bunları alamaz.';
+
+  @override
+  String giftInventoryReadyCount(int count) {
+    return '$count adet hazır';
+  }
+
+  @override
+  String giftInventoryReadyMenuTitle(String length, int count) {
+    return '$length, $count adet gönderilmeye hazır';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForUser(String length, String name) {
+    return '$length for $name';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForCommunity(
+    String length,
+    String communityName,
+  ) {
+    return '$length for members of $communityName';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForAnyone(String length) {
+    return '$length, bağlantıya sahip herkes';
+  }
+
+  @override
+  String get giftInventorySendOne => 'Bir tane gönder';
+
+  @override
+  String get giftInventorySendSeveral => 'Birkaç tane gönder';
+
+  @override
+  String get giftInventoryCopyLinks => 'Bağlantıları kopyala';
+
+  @override
+  String get giftInventoryDownloadLinks => 'Bağlantıları indir';
+
+  @override
+  String get giftInventoryLinksSaved => 'Hediye bağlantıları kaydedildi';
+
+  @override
+  String get giftInventoryMoreActions => 'Diğer işlemler';
+
+  @override
+  String get giftInventoryRedeemOneForYourself => 'Kendin için bir tane kullan';
+
+  @override
+  String get giftInventoryRedeemConfirmTitle => 'Bu hediyeyi kendin için al?';
+
+  @override
+  String giftInventoryRedeemConfirmBody(String duration) {
+    return 'Hesabına $duration ekler ve sonrasında bunu kimseye gönderemezsin.';
+  }
+
+  @override
+  String get giftInventorySentTitle => 'Gönderildi';
+
+  @override
+  String get giftInventoryClaimedTitle => 'Alındı';
+
+  @override
+  String get giftInventoryClaimedDescription => 'Son 7 günde alınan hediyeler.';
+
+  @override
+  String giftInventoryClaimedBy(String name, String date) {
+    return '$date tarihinde $name tarafından alındı';
+  }
+
+  @override
+  String giftInventoryClaimedOn(String date) {
+    return '$date tarihinde alındı';
+  }
+
+  @override
+  String get giftInventoryCopyLink => 'Bağlantıyı kopyala';
+
+  @override
+  String get giftInventoryEdit => 'Düzenle';
+
+  @override
+  String get giftInventoryNewLink => 'Yeni bağlantı';
+
+  @override
+  String get giftInventoryStopLink => 'Bağlantıyı durdur';
+
+  @override
+  String get giftInventoryLinkStopped =>
+      'Bağlantı durduruldu. Hediye tekrar gönderilmeye hazır.';
+
+  @override
+  String get giftInventoryCantBeClaimed =>
+      'Şu anda alınamaz. Başkasını seçmek için düzenle.';
+
+  @override
+  String get giftInventoryLinkCopied => 'Hediye bağlantısı kopyalandı';
+
+  @override
+  String get giftSendTitle => 'Bir hediye gönder';
+
+  @override
+  String giftSendDurationTitle(String duration) {
+    return '$duration gönder';
+  }
+
+  @override
+  String get giftEditTitle => 'Hediyeyi düzenle';
+
+  @override
+  String get giftSendGiftField => 'Hediye';
+
+  @override
+  String giftSendReadyOption(String duration, int count) {
+    return '$duration,$count tane hazır';
+  }
+
+  @override
+  String get giftSendWhoCanClaim => 'Kim alabilir';
+
+  @override
+  String get giftSendSpecificPerson => 'Belirli bir kişi';
+
+  @override
+  String get giftSendCommunityMembers => 'Bir topluluğun üyeleri';
+
+  @override
+  String get giftSendPersonField => 'Kişi';
+
+  @override
+  String get giftSendChoosePerson => 'Bir kişi seç';
+
+  @override
+  String get giftSendSearchPeople => 'Kişi ara';
+
+  @override
+  String get giftSendNoPeople => 'Kişi bulunamadı';
+
+  @override
+  String get giftSendCommunityField => 'Community';
+
+  @override
+  String get giftSendChooseCommunity => 'Bir topluluk seç';
+
+  @override
+  String get giftSendAnyoneNote =>
+      'Bağlantıyı gören herkes bunu alabilir, bir komut dosyasıyla bile.';
+
+  @override
+  String get giftSendLinkExpires => 'Bağlantının çalışmayı durdurduğu zaman';
+
+  @override
+  String get giftSendKeepCurrent => 'Mevcut olanı koru';
+
+  @override
+  String get giftSendNever => 'Asla';
+
+  @override
+  String get giftSendOneHour => '1 hour';
+
+  @override
+  String get giftSendOneDay => '1 day';
+
+  @override
+  String get giftSendSevenDays => '7 days';
+
+  @override
+  String get giftSendThirtyDays => '30 days';
+
+  @override
+  String giftSendPostInChannel(String channelName) {
+    return '#$channelName kanalında paylaş';
+  }
+
+  @override
+  String get giftSendSend => 'Gönder';
+
+  @override
+  String get giftSendAsDm => 'DM olarak gönder';
+
+  @override
+  String get giftSendAnother => 'Bir tane daha gönder';
+
+  @override
+  String get giftSendBuyMore => 'Daha fazla satın al';
+
+  @override
+  String get giftSendBuyGift => 'Bir hediye al';
+
+  @override
+  String get giftSendNoGiftsReady => 'Göndermeye hazır hediyeniz yok.';
+
+  @override
+  String get giftSendSentTitle => 'Hediye gönderildi';
+
+  @override
+  String get giftSendLinkCopiedTitle => 'Hediye bağlantısı kopyalandı';
+
+  @override
+  String get giftSendLinkReadyTitle => 'Hediye bağlantısı hazır';
+
+  @override
+  String get giftSendNotDelivered =>
+      'Hediye bağlantısı hazır ancak gönderilemedi. Bağlantıyı kopyala ve kendin gönder.';
+
+  @override
+  String get giftSendCopy => 'Copy';
+
+  @override
+  String get giftSendUpdated => 'Hediye güncellendi';
+
+  @override
+  String get giftSendSave => 'Save';
+
+  @override
+  String get giftSendCancel => 'Cancel';
+
+  @override
+  String get giftSendDone => 'Tamam';
+
+  @override
+  String get giftSendHowMany => 'How many';
+
+  @override
+  String giftSendMakeLinks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bağlantı oluştur',
+      one: '1 bağlantı oluştur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftSendLinksReadyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bağlantı hazır',
+      one: '1 bağlantı hazır',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftSendFewerReady(int requested) {
+    String _temp0 = intl.Intl.pluralLogic(
+      requested,
+      locale: localeName,
+      other: '$requested hediye seçtin ancak daha azı hazırdı.',
+      one: '1 hediye seçtin ancak daha azı hazırdı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftSendDownload => 'Download';
+
+  @override
+  String get giftSendPostFailedTitle => 'Hediye paylaşılamadı';
+
+  @override
+  String get giftSendPostFailedMessage => 'Birazdan tekrar dene.';
+
+  @override
+  String get giftQuantityLabel => 'Kaç tane';
+
+  @override
+  String get giftQuantityDecrease => 'Bir hediye daha az';
+
+  @override
+  String get giftQuantityIncrease => 'Bir hediye daha fazla';
+
+  @override
+  String giftPurchaseTitle(String productName) {
+    return 'Hediye $productName';
+  }
+
+  @override
+  String get giftPurchaseLength => 'Gift length';
+
+  @override
+  String get giftPurchaseOneYear => '1 yıl';
+
+  @override
+  String get giftPurchaseSixMonths => '6 ay';
+
+  @override
+  String get giftPurchaseOneMonth => '1 month';
+
+  @override
+  String giftPurchaseSavePercent(int percent) {
+    return '%$percent tasarruf et';
+  }
+
+  @override
+  String giftPurchaseBuyGifts(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$total karşılığında $count hediye satın al',
+      one: '$total karşılığında 1 hediye satın al',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftPurchaseUnavailable => 'Hediyeler şu anda mevcut değil.';
+
+  @override
+  String get premiumSixMonthGift => '6 aylık hediye';
+
+  @override
+  String giftChatSendToPerson(int count, String length, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hediyeni $name adlı kişiye göndermek ister misin?',
+      one: '$length süreli hediyeni $name adlı kişiye göndermek ister misin?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftChatSendHere(int count, String length) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hediyeni burada paylaşmak ister misin?',
+      one: '$length süreli hediyeni burada paylaşmak ister misin?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftChatSend => 'Gönder';
+
+  @override
+  String get giftChatNotNow => 'Şimdi değil';
+
+  @override
+  String get giftCsvLength => 'Uzunluk';
+
+  @override
+  String get giftCsvLink => 'Bağlantı';
+
+  @override
+  String get giftCsvRules => 'Who can claim it';
+
+  @override
+  String get giftCsvExpires => 'Bağlantı geçerlilik sonu';
+
+  @override
+  String get giftCsvStatus => 'Durum';
+
+  @override
+  String get giftCsvNotClaimed => 'Not claimed yet';
+
+  @override
+  String get giftCsvClaimed => 'Alındı';
+
+  @override
+  String get giftCsvReady => 'Göndermeye hazır';
+
+  @override
+  String get giftCsvNever => 'Asla';
 
   @override
   String get premiumPlutoniumTagline =>
@@ -10734,7 +11286,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Sesli ve görüntülü aramalardaki onay uyarılarını yönet.';
 
   @override
-  String get audioAndVideoInputAndOutputTitle => 'Input and output';
+  String get audioAndVideoInputAndOutputTitle => 'Giriş ve çıkış';
 
   @override
   String get audioAndVideoInputDeviceLabel => 'Giriş aygıtı';
@@ -10797,65 +11349,64 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get audioAndVideoAutoGainControlDescription =>
-      'Evens out your mic volume so you are not too quiet.';
+      'Çok kısık duyulmaman için mikrofon ses düzeyini dengeler.';
 
   @override
-  String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
+  String get audioAndVideoNoiseSuppressionGateLabel => 'Gürültü geçidi';
 
   @override
   String get audioAndVideoNoiseSuppressionNoneDescription =>
-      'Keeps all background noise.';
+      'Tüm arka plan gürültüsünü korur.';
 
   @override
   String get audioAndVideoNoiseSuppressionStandardDescription =>
-      'Reduces steady sounds like fans.';
+      'Vantilatör gibi sabit sesleri azaltır.';
 
   @override
   String get audioAndVideoNoiseSuppressionGateDescription =>
-      'Mutes your mic while you\'re quiet. Doesn\'t remove noise while you talk.';
+      'Sessiz olduğunda mikrofonunun sesini kapatır. Konuşurken gürültüyü kaldırmaz.';
 
   @override
   String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
-      'Recommended. Removes noise like typing and fans while you talk.';
+      'Önerilir. Konuşurken klavye sesi ve fan uğultusu gibi gürültüleri kaldırır.';
 
   @override
   String audioAndVideoNoiseSuppressionFallback(
     String requested,
     String effective,
   ) {
-    return '$requested could not start. Using $effective instead.';
+    return '$requested başlatılamadı. Bunun yerine $effective kullanılıyor.';
   }
 
   @override
   String get audioAndVideoEchoCancellationDescription =>
-      'Stops your speakers from looping back into your mic.';
+      'Hoparlör sesinin mikrofona geri gitmesini engeller.';
 
   @override
   String get voiceAudioProcessingDirectInput =>
-      'Audio processing (direct input, raw)';
+      'Ses işleme (doğrudan ve ham giriş)';
 
   @override
-  String get voiceAudioProcessingFocusedVoice =>
-      'Audio processing (focused voice)';
+  String get voiceAudioProcessingFocusedVoice => 'Ses işleme (odaklanmış ses)';
 
   @override
   String get voiceAudioProcessingCustomEnhanced =>
-      'Audio processing (custom, enhanced)';
+      'Ses işleme (özel, gelişmiş)';
 
   @override
-  String get voiceAudioProcessingCustom => 'Audio processing (custom)';
+  String get voiceAudioProcessingCustom => 'Ses işleme (özel)';
 
   @override
   String get voiceAudioProcessingCustomNoSuppression =>
-      'Audio processing (custom, no suppression)';
+      'Ses işleme (özel, gürültü engelleme yok)';
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Görünüşe göre $processor kullanıyorsunuz. Üzerine Fluxer\'ın ses işlemesini de eklemek sesin dalgalanmasına veya bozulmasına neden olabilir. Doğrudan giriş, sesini hiç değiştirmeden aktarır.';
   }
 
   @override
-  String get audioAndVideoSwitchToDirectInput => 'Switch to direct input';
+  String get audioAndVideoSwitchToDirectInput => 'Doğrudan girişe geç';
 
   @override
   String get audioAndVideoMicTestSectionTitle => 'Mikrofon testi';
@@ -10907,26 +11458,26 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get audioAndVideoQuality1440pLabel => '1440p';
 
   @override
-  String get audioAndVideoQualitySourceLabel => 'Source';
+  String get audioAndVideoQualitySourceLabel => 'Kaynak';
 
   @override
-  String get audioAndVideoStreamingModeSectionTitle => 'Streaming mode';
+  String get audioAndVideoStreamingModeSectionTitle => 'Yayın modu';
 
   @override
-  String get audioAndVideoStreamingModeGaming => 'Gaming';
+  String get audioAndVideoStreamingModeGaming => 'Oyun';
 
   @override
-  String get audioAndVideoStreamingModeScreenShare => 'Screen share';
+  String get audioAndVideoStreamingModeScreenShare => 'Ekran paylaşımı';
 
   @override
-  String get audioAndVideoStreamingModeCustom => 'Custom';
+  String get audioAndVideoStreamingModeCustom => 'Özel';
 
   @override
   String audioAndVideoStreamingModeGamingDescription(
     int frameRate,
     String resolution,
   ) {
-    return 'Smooth $frameRate FPS at up to $resolution';
+    return '$resolution çözünürlüğe kadar akıcı $frameRate FPS';
   }
 
   @override
@@ -10934,16 +11485,16 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String resolution,
     int frameRate,
   ) {
-    return 'Sharp text at up to $resolution, $frameRate FPS';
+    return '$resolution çözünürlüğe kadar, $frameRate FPS hızında keskin metinler';
   }
 
   @override
   String get audioAndVideoStreamingModeCustomDescription =>
-      'Dial in your own numbers';
+      'Kendi değerlerini belirle';
 
   @override
   String audioAndVideoScreenSharePresetOwned(String preset) {
-    return 'Set by the $preset preset. Picking a value here switches to Custom.';
+    return '$preset ön ayarı tarafından belirlenir. Buradan bir değer seçmek Özel moduna geçiş yapar.';
   }
 
   @override
@@ -10954,41 +11505,41 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String resolution,
     int frameRate,
   ) {
-    return 'Your saved $savedResolution at $savedFrameRate FPS needs $premiumProductName, so shares use $resolution at $frameRate FPS.';
+    return 'Kaydettiğin $savedResolution çözünürlük ve $savedFrameRate FPS ayarı $premiumProductName gerektiriyor; bu yüzden paylaşımlar $resolution çözünürlük ve $frameRate FPS ile yapılıyor.';
   }
 
   @override
-  String get audioAndVideoScreenShareGroupTitle => 'Screen share';
+  String get audioAndVideoScreenShareGroupTitle => 'Ekran paylaşımı';
 
   @override
   String audioAndVideoScreenShareUpsellTitle(String premiumProductName) {
-    return 'Unlock HD screen share with $premiumProductName';
+    return '$premiumProductName ile HD ekran paylaşımının kilidini aç';
   }
 
   @override
   String get audioAndVideoScreenShareUpsellDescription =>
-      'Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.';
+      'Ekranını yüksek çözünürlükte (1080p), Quad HD (1440p) veya orijinal kaynak çözünürlüğünde, 60 FPS\'e kadar paylaşın.';
 
   @override
   String get audioAndVideoScreenShareUpsellDescriptionMobile =>
-      'Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.';
+      'Uygulamada ekranını 1080p çözünürlükte, masaüstü uygulamasında ise Quad HD (1440p) veya orijinal kaynak çözünürlüğünde 60 FPS\'e kadar paylaş.';
 
   @override
   String audioAndVideoGetPremium(String premiumProductName) {
-    return 'Get $premiumProductName';
+    return '$premiumProductName al';
   }
 
   @override
   String get audioAndVideoAdvancedVideoSettingsLabel =>
-      'Advanced video settings';
+      'Gelişmiş video ayarları';
 
   @override
   String get audioAndVideoOpenAdvancedMediaSettings =>
-      'Open advanced media settings';
+      'Gelişmiş medya ayarlarını aç';
 
   @override
   String audioAndVideoHighFrameRateRequiresPremium(String premiumProductName) {
-    return 'Frame rates above 30 FPS require $premiumProductName';
+    return 'Daha yüksek kare hızları $premiumProductName gerektirir';
   }
 
   @override
@@ -10996,22 +11547,22 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String resolution,
     int frameRate,
   ) {
-    return 'This instance currently allows screen sharing up to $resolution at $frameRate FPS.';
+    return 'Bu kurulum şu anda $resolution çözünürlükte ve $frameRate FPS\'e kadar ekran paylaşımına izin veriyor.';
   }
 
   @override
   String get audioAndVideoIosScreenShareLimit =>
-      'Screen sharing on iOS is limited to 1080p.';
+      'iOS üzerinde ekran paylaşımı 1080p ile sınırlandırılmıştır.';
 
   @override
   String get audioAndVideoScreenShareBitrateLabel => 'Bitrate';
 
   @override
   String get audioAndVideoScreenShareBitrateDescription =>
-      'With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.';
+      'Otomatik modda bitrate, çözünürlüğüne ve kare hızına göre belirlenir. Yüksek değerler hızlı sahneleri daha net gösterir ancak daha fazla yükleme hızı harcar.';
 
   @override
-  String get audioAndVideoScreenShareBitrateAutomatic => 'Automatic';
+  String get audioAndVideoScreenShareBitrateAutomatic => 'Otomatik';
 
   @override
   String audioAndVideoScreenShareBitrateMbps(String bitrate) {
@@ -11173,6 +11724,17 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Mevcut bildirim sesi ayarlarınız korunacaktır.';
 
   @override
+  String get notificationsSoundCooldownLabel => 'Ardışık mesajların sesini kıs';
+
+  @override
+  String get notificationsSoundCooldownDescription =>
+      'Yalnızca bir sohbetteki ilk mesaj ses çalar. Hemen ardından gelen mesajlar siz açana kadar ses çalmaz. Uygulama açıkken size gelen mention\'lar (bahsetmeler) her zaman ses çalar.';
+
+  @override
+  String get notificationsSoundCooldownDurationLabel =>
+      'Şu kadar süre sessiz kal:';
+
+  @override
   String get notificationsShowMoreSoundEffects =>
       'Daha fazla ses efekti göster';
 
@@ -11221,7 +11783,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get notificationsSoundMessage => 'Topluluk mesajı bildirimleri';
 
   @override
-  String get notificationsSoundDirectMessage => 'Doğrudan mesaj bildirimleri';
+  String get notificationsSoundDirectMessage => 'Direkt mesaj bildirimleri';
 
   @override
   String get notificationsSoundSameChannelMessage =>
@@ -11234,10 +11796,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get notificationsSoundUnmute => 'Mikrofon açıldı';
 
   @override
-  String get notificationsSoundDeaf => 'Sağırlaştırıldı';
+  String get notificationsSoundDeaf => 'Sesi sağırlaştır';
 
   @override
-  String get notificationsSoundUndeaf => 'Sağırlaştırma kaldırıldı';
+  String get notificationsSoundUndeaf => 'Ses sağırlaştırmasını kaldır';
 
   @override
   String get notificationsSoundUserJoin => 'Kullanıcı kanala katıldı';
@@ -11308,14 +11870,14 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get notificationsPushDeliveryGatewayLabel => 'Ağ geçidi';
 
   @override
-  String get notificationsPushDeliveryBackgroundLabel => 'Background delivery';
+  String get notificationsPushDeliveryBackgroundLabel => 'Arka plan teslimatı';
 
   @override
-  String get notificationsPushDeliveryBackgroundRestricted => 'Restricted';
+  String get notificationsPushDeliveryBackgroundRestricted => 'Kısıtlı';
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Arka plan teslimatı kısıtlandı. Bildirimlerin zamanında gelmesi için Fluxer uygulamasının arka planda çalışmasına izin ver';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Fluxer Push aktarıcısı';
@@ -11359,7 +11921,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get pushRelayConsentNoticeLink =>
-      'anlık bildirim aktarıcısı gizlilik bildirimini';
+      'Anlık bildirim aktarıcısı gizlilik bildirimini';
 
   @override
   String get pushRelayConsentNoticeSuffix =>
@@ -11373,7 +11935,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String pushRelayConsentDeclinedToast(String settingLabel) {
-    return 'Push notifications stay off for this account on this device. You can turn them on later with \"$settingLabel\" in notification settings.';
+    return 'Cihazdaki bu hesap için anlık bildirimler kapalı kalacak. Bunları daha sonra bildirim ayarlarındaki \"$settingLabel\" seçeneğiyle açabilirsin.';
   }
 
   @override
@@ -12050,7 +12612,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String advancedSettingSearchProviderUrlTranslateHint(Object query) {
-    return '\'$query\' olarak kullanılır';
+    return 'Çevrilecek metnin eklenmesi gereken yere \'$query\' ifadesini kullan.';
   }
 
   @override
@@ -12184,7 +12746,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Farklı bir ad deneyin veya sonuçları filtrelemek için @ / # / ! / * ön eklerini kullanın.';
 
   @override
-  String get quickSwitcherTitle => 'Quick switcher';
+  String get quickSwitcherTitle => 'Hızlı geçiş';
 
   @override
   String quickSwitcherFooterPrefixHint(
@@ -12193,21 +12755,21 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String voiceChannelPrefix,
     String communityPrefix,
   ) {
-    return 'Start searches with $peoplePrefix $textChannelPrefix $voiceChannelPrefix $communityPrefix to narrow down results.';
+    return 'Sonuçları daraltmak için $peoplePrefix $textChannelPrefix $voiceChannelPrefix $communityPrefix ile aramaya başla.';
   }
 
   @override
-  String get discoverySidebarApps => 'Apps';
+  String get discoverySidebarApps => 'Uygulamalar';
 
   @override
-  String get discoverySidebarThemes => 'Themes';
+  String get discoverySidebarThemes => 'Temalar';
 
   @override
-  String get discoverySidebarComingSoon => 'Coming soon';
+  String get discoverySidebarComingSoon => 'Çok yakında';
 
   @override
   String discoverySidebarComingSoonItem(String itemLabel) {
-    return '$itemLabel, coming soon';
+    return '$itemLabel, çok yakında';
   }
 
   @override
@@ -12235,7 +12797,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get quickSwitcherHomeLabel => 'Giriş';
 
   @override
-  String get quickSwitcherDirectMessagesLabel => 'Doğrudan mesajlar';
+  String get quickSwitcherDirectMessagesLabel => 'Direkt mesajlar';
 
   @override
   String get quickSwitcherFavoritesLabel => 'Favoriler';
@@ -12358,10 +12920,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get uiReset => 'Sıfırla';
 
   @override
-  String get uiUnsavedChangesCareful => 'Careful — you have unsaved changes';
+  String get uiUnsavedChangesCareful =>
+      'Dikkat — kaydedilmemiş değişikliklerin var';
 
   @override
-  String get uiSaveChanges => 'Save changes';
+  String get uiSaveChanges => 'Değişiklikleri kaydet';
 
   @override
   String get uiOpenColorPicker => 'Renk seçiciyi aç';
@@ -12487,7 +13050,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Giriş yapmak için kuruluma bağlanın';
 
   @override
-  String get guildNavbarDirectMessages => 'Doğrudan mesajlar';
+  String get guildNavbarDirectMessages => 'Direkt mesajlar';
 
   @override
   String get guildNavbarExploreDiscoverableCommunities => 'Toplulukları keşfet';
@@ -12511,12 +13074,12 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String discoveryFilteringByLanguage(String language) {
-    return 'Filtering by $language';
+    return '$language diline göre filtreleniyor';
   }
 
   @override
   String discoverySearchResultsFor(String query) {
-    return 'Search results for “$query”';
+    return '“$query” için arama sonuçları';
   }
 
   @override
@@ -12559,14 +13122,14 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get discoveryJoinCommunity => 'Topluluğa katıl';
 
   @override
-  String get discoveryOpenCommunity => 'Open community';
+  String get discoveryOpenCommunity => 'Topluluğu aç';
 
   @override
-  String get discoveryPublicCommunity => 'Public community';
+  String get discoveryPublicCommunity => 'Herkese açık topluluk';
 
   @override
   String discoveryPreviewCommunity(String communityName) {
-    return 'Preview $communityName';
+    return '$communityName önizlemesi';
   }
 
   @override
@@ -12715,10 +13278,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get friendsPageTitle => 'Arkadaşlarım';
 
   @override
-  String get friendsActiveNowTitle => 'Şu an aktif';
+  String get friendsActiveNowTitle => 'Şu an seslide';
 
   @override
-  String get friendsActiveNowEmptyTitle => 'Şimdilik sessiz...';
+  String get friendsActiveNowEmptyTitle => 'Ses kanalında kimse yok';
 
   @override
   String get friendsActiveNowEmptyBody =>
@@ -12766,7 +13329,8 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get friendsEmptyAllTitle => 'Henüz arkadaş yok';
 
   @override
-  String get friendsEmptyAllBody => 'Gideceğimiz yere daha çok arkadaş lazım.';
+  String get friendsEmptyAllBody =>
+      'Kullanıcı adını ve etiketini kullanarak bir arkadaş ekle.';
 
   @override
   String get friendsEmptyPendingTitle => 'Bekleyen istek yok';
@@ -12881,18 +13445,18 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get guildBulkDisableMobilePush => 'Mobil anlık bildirimleri kapat';
 
   @override
-  String get guildBulkAllowDirectMessages => 'Doğrudan mesajlara izin ver';
+  String get guildBulkAllowDirectMessages => 'Direkt mesajlara izin ver';
 
   @override
-  String get guildBulkBlockDirectMessages => 'Doğrudan mesajları engelle';
+  String get guildBulkBlockDirectMessages => 'Direkt mesajları engelle';
 
   @override
   String get guildBulkAllowBotDirectMessages =>
-      'Botlardan doğrudan mesajlara izin ver';
+      'Botlardan direkt mesajlara izin ver';
 
   @override
   String get guildBulkBlockBotDirectMessages =>
-      'Bot doğrudan mesajlarını engelle';
+      'Bot direkt mesajlarını engelle';
 
   @override
   String get guildNavbarGroupDm => 'Grup DM';
@@ -12904,21 +13468,21 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get guildNavbarChannelType => 'Kanal türü';
 
   @override
-  String get guildNavbarTextChannel => 'Metin kanalı';
+  String get guildNavbarTextChannel => 'Metin';
 
   @override
   String get guildNavbarTextChannelDescription =>
       'Mesaj, resim, GIF ve emoji gönderin';
 
   @override
-  String get guildNavbarVoiceChannel => 'Sesli kanal';
+  String get guildNavbarVoiceChannel => 'Ses';
 
   @override
   String get guildNavbarVoiceChannelDescription =>
       'Sesli, görüntülü ve ekran paylaşımıyla birlikte takılın';
 
   @override
-  String get guildNavbarLinkChannel => 'Bağlantı Kanalı';
+  String get guildNavbarLinkChannel => 'Bağlantı';
 
   @override
   String get guildNavbarLinkChannelDescription =>
@@ -12970,7 +13534,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get guildNavbarInvitesPausedWarning =>
-      'Invites are paused in this community by an admin. While this invite can be created, it cannot be accepted until invites are re-enabled.';
+      'Yönetici bu toplulukta davetleri durdurdu. Bağlantı oluşturulabilir fakat davetler açılana dek kullanılamaz.';
 
   @override
   String get guildNavbarSearchFriends => 'Arkadaş ara';
@@ -13360,7 +13924,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get guildSettingsRolesSearchPermissions => 'İzinleri ara';
 
   @override
-  String get guildSettingsRolesDenseLayout => 'Yoğun düzen';
+  String get guildSettingsRolesDenseLayout => 'Kompakt düzen';
 
   @override
   String get guildSettingsRolesComfyLayout => 'Rahat düzen';
@@ -13726,25 +14290,25 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Alt başlıklarda ve forum gönderilerinde mesaj gönderin.';
 
   @override
-  String get permissionCreatePosts => 'Create posts';
+  String get permissionCreatePosts => 'Gönderi oluştur';
 
   @override
   String get permissionCreatePostsDescription =>
-      'Allows members to create posts in this channel.';
+      'Üyelerin bu kanalda gönderi oluşturmasına izin verir.';
 
   @override
-  String get permissionSendMessagesInPosts => 'Send messages in posts';
+  String get permissionSendMessagesInPosts => 'Gönderilere yanıt ver';
 
   @override
   String get permissionSendMessagesInPostsDescription =>
-      'Allows members to send messages in posts.';
+      'Üyelerin gönderilere yanıt vermesine izin verir.';
 
   @override
-  String get permissionManagePosts => 'Manage posts';
+  String get permissionManagePosts => 'Gönderileri yönet';
 
   @override
   String get permissionManagePostsDescription =>
-      'Allows members to rename, close, lock, pin and delete posts, and to edit their tags.';
+      'Üyelerin gönderileri yeniden adlandırmasına, kapatmasına, kilitlemesine, sabitlemesine ve silmesine, ayrıca etiketlerini düzenlemesine izin verir.';
 
   @override
   String get threadErrorArchived => 'Bu alt başlık arşivlendi.';
@@ -13851,7 +14415,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get threadBrowserArchived => 'Kapalı';
 
   @override
-  String get threadBrowserJoined => 'Katıldıklarınız';
+  String get threadBrowserJoined => 'Katıldıkların';
 
   @override
   String get threadBrowserOtherActive => 'Diğer aktif alt başlıklar';
@@ -14707,11 +15271,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get auditLogChangeUnmutedMember => 'Üyenin susturmasını kaldırdı.';
 
   @override
-  String get auditLogChangeDeafenedMember => 'Üyeyi sağırlaştırdı.';
+  String get auditLogChangeDeafenedMember => 'Üye sağırlaştırıldı.';
 
   @override
   String get auditLogChangeUndeafenedMember =>
-      'Üyenin sağırlaştırmasını kaldırdı.';
+      'Üyenin sağırlaştırması kaldırıldı.';
 
   @override
   String auditLogChangeAddedRoles(String roles) {
@@ -15598,7 +16162,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get guildSettingsModeration2faDescription =>
-      'Yöneticilerin yasaklama, atma, zaman aşımına uğratma veya mesaj silme işlemlerini gerçekleştirebilmeleri için iki faktörlü kimlik doğrulama gerektir.';
+      'Yöneticilerin yasaklama, atma, zaman aşımına uğratma veya mesaj silme işlemlerini gerçekleştirebilmeleri için iki aşamalı kimlik doğrulama gerektir.';
 
   @override
   String get guildSettingsModeration2faSwitchLabel =>
@@ -15957,7 +16521,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get dmListMessagesTitle => 'Mesajlar';
 
   @override
-  String get dmListDirectMessagesTitle => 'Doğrudan mesajlar';
+  String get dmListDirectMessagesTitle => 'Direkt mesajlar';
 
   @override
   String get dmListFriendsButton => 'Arkadaşlar';
@@ -16037,7 +16601,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Sonraki topluluğa veya DM\'lere geç';
 
   @override
-  String get keybindActionGoToDms => 'Doğrudan mesajlara git';
+  String get keybindActionGoToDms => 'Direkt mesajlara git';
 
   @override
   String get keybindActionGoToFirstCommunity => 'İlk topluluğa git';
@@ -16209,7 +16773,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get assistantDmsDisabled =>
-      'Bu kurulumda doğrudan mesajlar devre dışı bırakıldı.';
+      'Bu kurulumda direkt mesajlar devre dışı bırakıldı.';
 
   @override
   String get assistantFailed => 'Fluxer bunu tamamlayamadı.';
@@ -16624,17 +17188,17 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new',
-      one: '1 new',
+      other: '$count yeni',
+      one: '1 yeni',
     );
     return '$_temp0';
   }
 
   @override
-  String get forumPostHasNewMessagesShort => 'New';
+  String get forumPostHasNewMessagesShort => 'Yeni';
 
   @override
-  String get forumPostHasNewMessages => 'New messages';
+  String get forumPostHasNewMessages => 'Yeni mesajlar';
 
   @override
   String get forumPostReact => 'Varsayılan tepkiyi ekle';
@@ -17009,19 +17573,18 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Beklenmedik bir hata oluştu. Tekrar deneyin.';
 
   @override
-  String get errorTwoFactorRequiredTitle =>
-      'Two-factor authentication required';
+  String get errorTwoFactorRequiredTitle => 'İki aşamalı doğrulama gerekli';
 
   @override
   String get errorTwoFactorRequiredMessage =>
       'This community requires two-factor authentication for moderation actions. Set up 2FA on your account to continue.';
 
   @override
-  String get errorTwoFactorRequiredSetUp => 'Set up 2FA';
+  String get errorTwoFactorRequiredSetUp => '2FA\'yı kur';
 
   @override
   String get memberRolesUpdateFailed =>
-      'Couldn\'t update this member\'s roles. Try again.';
+      'Bu üyenin rolleri güncellenemedi. Tekrar dene.';
 
   @override
   String get errorMessagingPausedTitle => 'Mesajlaşma duraklatıldı';
@@ -17051,11 +17614,11 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get dmErrorClaimMessage =>
-      'Doğrudan mesaj göndermeden önce hesabınızı sahiplenmeniz gerekir.';
+      'Direkt mesaj göndermeden önce hesabınızı sahiplenmeniz gerekir.';
 
   @override
   String get dmErrorVerifyEmailMessage =>
-      'Doğrudan mesaj göndermeden önce e-posta adresinizi doğrulamanız gerekiyor.';
+      'Direkt mesaj göndermeden önce e-posta adresinizi doğrulamanız gerekiyor.';
 
   @override
   String get dmErrorTooManyRecipientsTitle => 'Bu grupta çok fazla kişi var';
@@ -17155,7 +17718,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String chatMatureContentDmMessage(String settingsPath) {
-    return 'Siz veya mesajlaştığınız kişi doğrudan mesajlarda hassas medyayı engellemeyi seçmiş. Her ikiniz de bunu $settingsPath ayarlarından değiştirebilirsiniz.';
+    return 'Siz veya mesajlaştığınız kişi direkt mesajlarda hassas medyayı engellemeyi seçmiş. Her ikiniz de bunu $settingsPath ayarlarından değiştirebilirsiniz.';
   }
 
   @override
@@ -17473,7 +18036,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Bunun yerine sabit bir görsel yükleyin.';
 
   @override
-  String get passkeyDeleteFailedTitle => 'Parola anahtarı silinemedi';
+  String get passkeyDeleteFailedTitle => 'Geçiş anahtarı silinemedi';
 
   @override
   String get premiumPaymentsUnavailableTitle => 'Ödemeler kullanılamıyor';
@@ -17588,194 +18151,196 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   }
 
   @override
-  String get appLockSettingTitle => 'App lock';
+  String get appLockSettingTitle => 'Uygulama kilidi';
 
   @override
-  String get appLockConfigure => 'Configure';
+  String get appLockConfigure => 'Yapılandır';
 
   @override
   String get appLockSettingDescription =>
-      'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+      'Fluxer, seçtiğiniz süre boyunca arka planda kaldıktan sonra PIN kodunuzu sorar. Uygulama kilidi, bu cihazdaki her hesap için geçerlidir.';
 
   @override
-  String get appLockTimeoutLabel => 'Lock after';
+  String get appLockTimeoutLabel => 'Şu süre sonra kilitle';
 
   @override
-  String get appLockTimeoutImmediately => 'Immediately';
+  String get appLockTimeoutImmediately => 'Hemen';
 
   @override
-  String get appLockTimeoutThirtySeconds => '30 seconds';
+  String get appLockTimeoutThirtySeconds => '30 saniye';
 
   @override
-  String get appLockTimeoutOneMinute => '1 minute';
+  String get appLockTimeoutOneMinute => '1 dakika';
 
   @override
-  String get appLockTimeoutFiveMinutes => '5 minutes';
+  String get appLockTimeoutFiveMinutes => '5 dakika';
 
   @override
-  String get appLockTimeoutFifteenMinutes => '15 minutes';
+  String get appLockTimeoutFifteenMinutes => '15 dakika';
 
   @override
-  String get appLockTimeoutOneHour => '1 hour';
+  String get appLockTimeoutOneHour => '1 saat';
 
   @override
-  String get appLockTurnOff => 'Turn off app lock';
+  String get appLockTurnOff => 'Uygulama kilidini kapat';
 
   @override
-  String get appLockTurnOffConfirmTitle => 'Turn off app lock?';
+  String get appLockTurnOffConfirmTitle => 'Uygulama kilidini kapat?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'Fluxer will open without asking for your PIN.';
+  String get appLockTurnOffConfirmBody => 'Fluxer PIN sormadan açılacak.';
 
   @override
-  String get appLockEnterCurrentPinTitle => 'Enter your PIN';
+  String get appLockEnterCurrentPinTitle => 'PIN girin';
 
   @override
   String appLockEnterCurrentPinSubtitle(int digits) {
-    return 'Enter your current $digits-digit PIN to continue.';
+    return 'Devam etmek için mevcut $digits haneli PIN\'ini gir.';
   }
 
   @override
-  String get appLockSetPinTitle => 'Set a PIN';
+  String get appLockSetPinTitle => 'PIN belirle';
 
   @override
   String appLockCreatePinSubtitle(int digits) {
-    return 'Choose a $digits-digit PIN.';
+    return '$digits haneli bir PIN seç.';
   }
 
   @override
-  String get appLockConfirmPinSubtitle => 'Enter the PIN again to confirm';
+  String get appLockConfirmPinSubtitle =>
+      'Onaylamak için PIN kodunu tekrar gir';
 
   @override
-  String get appLockPinMismatch => 'The PINs don\'t match. Try again.';
+  String get appLockPinMismatch => 'PIN\'ler eşleşmiyor. Tekrar dene.';
 
   @override
   String get appLockTooManyAttemptsShort =>
-      'Too many attempts. Wait before trying again.';
+      'Çok fazla denediniz. Tekrar denemeden önce bir süre bekleyin.';
 
   @override
-  String get appLockUnlockTitle => 'Unlock Fluxer';
+  String get appLockUnlockTitle => 'Fluxer\'ın kilidini aç';
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
-    return 'Enter your $digits-digit PIN';
+    return '$digits haneli PIN kodunu gir';
   }
 
   @override
   String appLockCooldownMessage(String time) {
-    return 'Too many attempts. Try again in $time.';
+    return 'Çok fazla deneme yapıldı. $time sonra tekrar dene.';
   }
 
   @override
-  String get appLockWrongPin => 'Incorrect PIN';
+  String get appLockWrongPin => 'Hatalı PIN';
 
   @override
-  String get appLockForgotPin => 'Forgot PIN? Sign out';
+  String get appLockForgotPin => 'PIN kodunu mu unuttun? Çıkış yap';
 
   @override
-  String get appLockSignOutConfirmTitle => 'Sign out and turn off app lock?';
+  String get appLockSignOutConfirmTitle =>
+      'Çıkış yapılıp uygulama kilidi kapatılsın mı?';
 
   @override
   String get appLockSignOutConfirmBody =>
-      'Every account on this device will be signed out and app lock will be turned off.';
+      'Bu cihazdaki her hesaptan çıkış yapılacak ve uygulama kilidi kapatılacak.';
 
   @override
-  String get appLockBiometricReason => 'Unlock Fluxer';
+  String get appLockBiometricReason => 'Fluxer\'ın kilidini aç';
 
   @override
   String get appLockPinFieldLabel => 'PIN';
 
   @override
-  String get appLockBiometricFailed => 'That didn\'t match. Try again.';
+  String get appLockBiometricFailed => 'Eşleşmedi. Tekrar dene.';
 
   @override
   String get appLockBiometricFaceId => 'Face ID';
 
   @override
-  String get appLockBiometricFaceUnlock => 'face unlock';
+  String get appLockBiometricFaceUnlock => 'Yüz Kilidi';
 
   @override
-  String get appLockBiometricFingerprint => 'fingerprint';
+  String get appLockBiometricFingerprint => 'parmak izi';
 
   @override
   String get appLockBiometricTouchId => 'Touch ID';
 
   @override
-  String get appLockBiometricGeneric => 'biometrics';
+  String get appLockBiometricGeneric => 'biyometri';
 
   @override
   String appLockUseBiometric(String method) {
-    return 'Use $method';
+    return '$method kullan';
   }
 
   @override
   String appLockUnlockSubtitleWithBiometric(String method) {
-    return 'Use $method or enter your PIN';
+    return '$method kullan veya PIN kodunu gir';
   }
 
   @override
   String appLockBiometricSwitchLabel(String method) {
-    return 'Unlock with $method';
+    return '$method ile kilit aç';
   }
 
   @override
-  String get appLockSetPinButton => 'Set PIN';
+  String get appLockSetPinButton => 'PIN ayarla';
 
   @override
-  String get appLockChangePinButton => 'Change PIN';
+  String get appLockChangePinButton => 'PIN değiştir';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open Fluxer';
+  String get appLockRowDescription => 'Fluxer\'ı açmak için PIN iste';
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
-    return 'On. Locks after $duration in the background.';
+    return 'Açık. Arka planda $duration sonra kilitlenir.';
   }
 
   @override
   String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave Fluxer.';
+      'Açık. Fluxer\'dan ayrılır ayrılmaz uygulama kilitlenir.';
 
   @override
   String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open Fluxer';
+    return 'Fluxer\'ı açmak için PIN veya $method gerektir';
   }
 
   @override
-  String get appLockBiometricSwitchHint => 'Your PIN still works too';
+  String get appLockBiometricSwitchHint => 'PIN kodun da çalışmaya devam eder';
 
   @override
   String appLockBiometricEither(String first, String second) {
-    return '$first or $second';
+    return '$first veya $second';
   }
 
   @override
-  String get voiceDiagnosticsCopy => 'Copy voice diagnostics';
+  String get voiceDiagnosticsCopy => 'Ses tanılama verilerini kopyala';
 
   @override
   String get voiceDiagnosticsCopyDescription =>
-      'Share with the developers to help fix call issues';
+      'Arama sorunlarını çözmeye yardımcı olmak için geliştiricilerle paylaş';
 
   @override
-  String get voiceDiagnosticsCopied => 'Copied voice diagnostics to clipboard';
+  String get voiceDiagnosticsCopied =>
+      'Ses tanılama verileri panoya kopyalandı';
 
   @override
-  String get voiceDiagnosticsInCallHint => 'In a call';
+  String get voiceDiagnosticsInCallHint => 'Sesli aramada';
 
   @override
-  String get oxygenUpdateAvailable => 'Update available';
+  String get oxygenUpdateAvailable => 'Güncelleme mevcut';
 
   @override
   String get oxygenUpdating => 'Updating…';
 
   @override
   String oxygenUpdatingProgress(int percent) {
-    return 'Updating… $percent%';
+    return 'Güncelleniyor... %$percent';
   }
 
   @override
-  String get desktopDownloadsView => 'View downloads';
+  String get desktopDownloadsView => 'İndirilenleri görüntüle';
 
   @override
   String desktopDownloadsViewActive(int count) {
@@ -17786,59 +18351,59 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString downloads in progress',
-      one: '$countString download in progress',
+      other: '$countString indirme devam ediyor',
+      one: '$countString indirme devam ediyor',
     );
-    return 'View downloads. $_temp0';
+    return 'İndirilenleri görüntüle. $_temp0';
   }
 
   @override
   String get desktopDownloadsTitle => 'Downloads';
 
   @override
-  String get desktopDownloadsClear => 'Clear list';
+  String get desktopDownloadsClear => 'Listeyi temizle';
 
   @override
-  String get desktopDownloadsShowInFolder => 'Show in folder';
+  String get desktopDownloadsShowInFolder => 'Klasörde göster';
 
   @override
-  String get desktopDownloadsCancel => 'Cancel download';
+  String get desktopDownloadsCancel => 'İndirmeyi iptal et';
 
   @override
-  String get desktopDownloadsRemove => 'Remove from list';
+  String get desktopDownloadsRemove => 'Listeden kaldır';
 
   @override
-  String get desktopDownloadsCompleted => 'Completed';
+  String get desktopDownloadsCompleted => 'Tamamlandı';
 
   @override
   String get desktopDownloadsCancelled =>
-      'Cancelled. The partial file was deleted.';
+      'İptal edildi. Yarım kalan dosya silindi.';
 
   @override
-  String get desktopDownloadsFileMissing => 'The file was moved or deleted.';
+  String get desktopDownloadsFileMissing => 'Dosya taşınmış veya silinmiş.';
 
   @override
-  String get desktopDownloadsFailed => 'Failed';
+  String get desktopDownloadsFailed => 'Başarısız';
 
   @override
-  String get desktopDownloadsStarting => 'Starting';
+  String get desktopDownloadsStarting => 'Başlıyor';
 
   @override
   String desktopDownloadsProgress(String progress, String total) {
-    return '$progress of $total';
+    return '$progress / $total';
   }
 
   @override
-  String get desktopDownloadCompleteToast => 'Download complete';
+  String get desktopDownloadCompleteToast => 'İndirme tamamlandı';
 
   @override
   String desktopTrayShow(String productName) {
-    return 'Show $productName';
+    return '$productName uygulamasını göster';
   }
 
   @override
   String desktopTrayHide(String productName) {
-    return 'Hide $productName';
+    return '$productName uygulamasını gizle';
   }
 
   @override
@@ -17847,246 +18412,250 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Unread messages: $countString';
+    return 'Okunmamış mesajlar: $countString';
   }
 
   @override
-  String get desktopTrayOpenSettings => 'Open settings';
+  String get desktopTrayOpenSettings => 'Ayarları aç';
 
   @override
-  String get desktopTrayStatus => 'Status';
+  String get desktopTrayStatus => 'Durum';
 
   @override
-  String get desktopTrayAccounts => 'Accounts';
+  String get desktopTrayAccounts => 'Hesaplar';
 
   @override
-  String get desktopTrayMuteMic => 'Mute microphone';
+  String get desktopTrayMuteMic => 'Mikrofonu kapat';
 
   @override
-  String get desktopTrayUnmuteMic => 'Unmute microphone';
+  String get desktopTrayUnmuteMic => 'Mikrofonu aç';
 
   @override
-  String get desktopTrayDeafen => 'Deafen';
+  String get desktopTrayDeafen => 'Sağırlaştır';
 
   @override
-  String get desktopTrayUndeafen => 'Undeafen';
+  String get desktopTrayUndeafen => 'Sağırlaştırmayı kaldır';
 
   @override
   String desktopTrayDisconnectFrom(String channel) {
-    return 'Disconnect from $channel';
+    return '$channel kanalından ayrıl';
   }
 
   @override
-  String get desktopTrayDisconnectVoice => 'Disconnect from voice';
+  String get desktopTrayDisconnectVoice => 'Sesten ayrıl';
 
   @override
-  String get desktopTrayCheckForUpdates => 'Check for updates';
+  String get desktopTrayCheckForUpdates => 'Güncellemeleri kontrol et';
 
   @override
   String desktopTrayUpdateNow(String productName) {
-    return 'Update $productName now';
+    return '$productName uygulamasını şimdi güncelle';
   }
 
   @override
-  String get desktopTrayCopyBuildInfo => 'Copy build info';
+  String get desktopTrayCopyBuildInfo => 'Derleme bilgisini kopyala';
 
   @override
   String desktopTrayRestart(String productName) {
-    return 'Restart $productName';
+    return '$productName uygulamasını yeniden başlat';
   }
 
   @override
   String desktopTrayQuit(String productName) {
-    return 'Quit $productName';
+    return '$productName\'dan çık';
   }
 
   @override
-  String get userSettingsNavDesktop => 'Desktop';
+  String get userSettingsNavDesktop => 'Masaüstü';
 
   @override
-  String get desktopSettingsWindowSectionTitle => 'Desktop window';
+  String get desktopSettingsWindowSectionTitle => 'Masaüstü penceresi';
 
   @override
-  String get desktopSettingsShowTrayIcon => 'Show system tray icon';
+  String get desktopSettingsShowTrayIcon => 'Sistem tepsisi simgesini göster';
 
   @override
-  String get desktopSettingsShowMenuBarIcon => 'Show menu bar icon';
+  String get desktopSettingsShowMenuBarIcon => 'Menü çubuğu simgesini göster';
 
   @override
-  String get desktopSettingsMinimizeToTray => 'Minimize to tray';
+  String get desktopSettingsMinimizeToTray => 'Sistem tepsisine küçült';
 
   @override
-  String get desktopSettingsMinimizeToMenuBar => 'Minimize to menu bar';
+  String get desktopSettingsMinimizeToMenuBar => 'Menü çubuğuna küçült';
 
   @override
-  String get desktopSettingsCloseToTray => 'Close to tray';
+  String get desktopSettingsCloseToTray => 'Sistem tepsisine kapat';
 
   @override
-  String get desktopSettingsCloseToMenuBar => 'Close to menu bar';
+  String get desktopSettingsCloseToMenuBar => 'Menü çubuğuna kapat';
 
   @override
-  String get desktopSettingsLaunchAtLogin => 'Launch at login';
+  String get desktopSettingsLaunchAtLogin => 'Oturum açıldığında başlat';
 
   @override
-  String get desktopSettingsStartMinimized => 'Start minimized';
+  String get desktopSettingsStartMinimized => 'Küçültülmüş olarak başlat';
 
   @override
   String get desktopSettingsStartMinimizedTrayDescription =>
-      'When launched at login, start in the system tray instead of opening the window';
+      'Oturum açıldığında başlatıldığında pencereyi açmak yerine sistem tepsisinde başlat';
 
   @override
   String get desktopSettingsStartMinimizedMenuBarDescription =>
-      'When launched at login, start in the menu bar instead of opening the window';
+      'Oturum açıldığında başlatıldığında pencereyi açmak yerine menü çubuğunda başlat';
 
   @override
   String get desktopSettingsRememberWindowState =>
-      'Remember window size and position';
+      'Pencere boyutunu ve konumunu hatırla';
 
   @override
-  String get desktopSettingsColoredTrayIcon => 'Use colored tray icon';
+  String get desktopSettingsColoredTrayIcon =>
+      'Renkli sistem tepsisi simgesi kullan';
 
   @override
   String get desktopSettingsColoredTrayIconDescription =>
-      'Show the full-color icon instead of a monochrome one that matches your taskbar.';
+      'Görev çubuğunla eşleşen tek renkli simge yerine tam renkli simgeyi göster.';
 
   @override
   String get desktopSettingsUnreadLauncherBadge =>
-      'Badge the app icon for unread messages';
+      'Okunmamış mesajlar için uygulama simgesinde rozet göster';
 
   @override
   String get desktopSettingsUnreadLauncherBadgeDescription =>
-      'Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.';
+      'Linux görev çubukları yalnızca sayı gösterebildiğinden bahsetme içermeyen okunmamış mesajlar 1 olarak görünür. Bahsetmeler her zaman kendi sayısını gösterir.';
 
   @override
-  String get desktopSettingsDarkTaskbarBadge => 'Use dark taskbar badge';
+  String get desktopSettingsDarkTaskbarBadge =>
+      'Koyu görev çubuğu rozeti kullan';
 
   @override
   String get desktopSettingsDarkTaskbarBadgeDescription =>
-      'Draw the unread badge on the taskbar button in dark gray instead of red.';
+      'Görev çubuğu düğmesindeki okunmamış rozetini kırmızı yerine koyu gri olarak göster.';
 
   @override
-  String get desktopSettingsUseNativeTitleBar => 'Use native title bar';
+  String get desktopSettingsUseNativeTitleBar => 'Yerel başlık çubuğunu kullan';
 
   @override
   String get desktopSettingsRestartRequiredDescription =>
-      'Takes effect after you restart the app.';
+      'Uygulamayı yeniden başlattıktan sonra geçerli olur.';
 
   @override
   String get desktopSettingsTrayIconColorTitle => 'Tray icon color';
 
   @override
   String get desktopSettingsTrayIconColorColoredNotice =>
-      'Turn off the colored tray icon to choose a color here.';
+      'Buradan bir renk seçmek için renkli sistem tepsisi simgesini kapat.';
 
   @override
-  String get desktopSettingsTrayIconColorAuto => 'Match the taskbar';
+  String get desktopSettingsTrayIconColorAuto => 'Görev çubuğuyla eşleştir';
 
   @override
   String get desktopSettingsTrayIconColorAutoDescription =>
-      'Pick white or black from the color of your taskbar or panel.';
+      'Görev çubuğunun veya panelinin rengine göre beyaz ya da siyah seç.';
 
   @override
-  String get desktopSettingsTrayIconColorWhite => 'White';
+  String get desktopSettingsTrayIconColorWhite => 'Beyaz';
 
   @override
-  String get desktopSettingsTrayIconColorBlack => 'Black';
+  String get desktopSettingsTrayIconColorBlack => 'Siyah';
 
   @override
-  String get desktopBadgeUnreadMessagesNoCount => 'Unread messages';
+  String get desktopBadgeUnreadMessagesNoCount => 'Okunmamış mesajlar';
 
   @override
   String get notificationsUnreadMessageBadgeLabel =>
-      'Enable unread message badge';
+      'Okunmamış mesaj rozetini etkinleştir';
 
   @override
   String get keybindActionPushToTalk => 'Push to talk';
 
   @override
-  String get keybindActionPushToMute => 'Push to mute';
+  String get keybindActionPushToMute => 'Bas-sustur';
 
   @override
   String get keybindActionToggleVoiceActivity =>
-      'Toggle voice activity / push-to-talk';
+      'Ses etkinliği / bas-konuş arasında geçiş yap';
 
   @override
-  String get keybindRecorderSemanticLabel => 'Record keybind';
+  String get keybindRecorderSemanticLabel => 'Tuş ataması kaydet';
 
   @override
   String get keybindRecorderRecording =>
-      'Press a key combination or mouse button…';
+      'Bir tuş kombinasyonuna veya fare düğmesine bas…';
 
   @override
-  String get keybindRecorderUnassigned => 'Not assigned';
+  String get keybindRecorderUnassigned => 'Atanmamış';
 
   @override
-  String get keybindMouseButtonLeft => 'Left mouse button';
+  String get keybindMouseButtonLeft => 'Sol fare düğmesi';
 
   @override
-  String get keybindMouseButtonMiddle => 'Middle mouse button';
+  String get keybindMouseButtonMiddle => 'Orta fare düğmesi';
 
   @override
-  String get keybindMouseButtonRight => 'Right mouse button';
+  String get keybindMouseButtonRight => 'Sağ fare düğmesi';
 
   @override
-  String get keybindMouseButtonBack => 'Mouse back button';
+  String get keybindMouseButtonBack => 'Fare geri düğmesi';
 
   @override
-  String get keybindMouseButtonForward => 'Mouse forward button';
+  String get keybindMouseButtonForward => 'Fare ileri düğmesi';
 
   @override
   String keybindMouseButtonNumber(int button) {
-    return 'Mouse button $button';
+    return 'Fare düğmesi $button';
   }
 
   @override
-  String get keybindsCustomSectionTitle => 'Custom keybinds';
+  String get keybindsCustomSectionTitle => 'Özel tuş atamaları';
 
   @override
   String get keybindsCustomSectionDescription =>
-      'Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.';
+      'Kendi tuş atamalarını ekle. Özel bir tuş ataması, aynı eylem için yerleşik kısayolun yerini alır.';
 
   @override
-  String get keybindsAddKeybind => 'Add keybind';
+  String get keybindsAddKeybind => 'Tuş ataması ekle';
 
   @override
-  String get keybindsRemoveKeybind => 'Remove keybind';
+  String get keybindsRemoveKeybind => 'Tuş atamasını kaldır';
 
   @override
-  String get keybindsChooseAction => 'Choose an action';
+  String get keybindsChooseAction => 'Bir eylem seç';
 
   @override
-  String get keybindsDisableBuiltinLabel => 'Disable built-in shortcuts';
+  String get keybindsDisableBuiltinLabel =>
+      'Yerleşik kısayolları devre dışı bırak';
 
   @override
   String get keybindsDisableBuiltinDescription =>
-      'Only your custom keybinds will work.';
+      'Yalnızca senin özel tuş atamaların çalışır.';
 
   @override
-  String get keybindsSyncAcrossDevicesLabel => 'Sync keybinds across devices';
+  String get keybindsSyncAcrossDevicesLabel =>
+      'Tuş atamalarını cihazlar arasında senkronize et';
 
   @override
   String get keybindsSyncAcrossDevicesDescription =>
-      'Use the same custom keybinds and push-to-talk settings on every device signed in to this account.';
+      'Bu hesapta oturum açmış her cihazda aynı özel tuş atamalarını ve bas-konuş ayarlarını kullan.';
 
   @override
-  String get audioAndVideoInputModeTitle => 'Input mode';
+  String get audioAndVideoInputModeTitle => 'Giriş modu';
 
   @override
-  String get audioAndVideoPushToTalkLabel => 'Push-to-talk';
+  String get audioAndVideoPushToTalkLabel => 'Bas-konuş';
 
   @override
   String get audioAndVideoPushToTalkDescription =>
-      'Your microphone only transmits while you hold the push-to-talk key and the app is focused.';
+      'Mikrofonun yalnızca bas-konuş tuşunu basılı tuttuğunda ve uygulama odaktayken ses iletir.';
 
   @override
   String get audioAndVideoPushToTalkKeybindLabel => 'Push-to-talk keybind';
 
   @override
-  String get audioAndVideoReleaseDelayLabel => 'Release delay';
+  String get audioAndVideoReleaseDelayLabel => 'Bırakma gecikmesi';
 
   @override
   String get audioAndVideoReleaseDelayDescription =>
-      'How long your microphone stays on after you let go of the key.';
+      'Tuşu bıraktıktan sonra mikrofonunun ne kadar süre açık kalacağı.';
 
   @override
   String audioAndVideoReleaseDelayMilliseconds(int milliseconds) {
@@ -18095,30 +18664,31 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String audioAndVideoReleaseDelaySeconds(String seconds) {
-    return '$seconds s';
+    return '$seconds sn';
   }
 
   @override
   String get audioAndVideoAutoActivityThresholdLabel =>
-      'Auto-set activity threshold';
+      'Etkinlik eşiğini otomatik ayarla';
 
   @override
   String get audioAndVideoAutoActivityThresholdDescription =>
-      'Turn off to choose how loud you need to be before your microphone transmits.';
+      'Mikrofonunun ses iletmesi için ne kadar yüksek sesle konuşman gerektiğini kendin seçmek istiyorsan bunu kapat.';
 
   @override
-  String get audioAndVideoActivityThresholdLabel => 'Activity threshold';
+  String get audioAndVideoActivityThresholdLabel => 'Etkinlik eşiği';
 
   @override
   String get audioAndVideoActivityThresholdDescription =>
-      'Your microphone transmits when your input is above this level. Use the mic test to check your levels.';
+      'Girdin bu seviyenin üzerindeyse mikrofonun ses iletir. Seviyelerini kontrol etmek için mikrofon testini kullan.';
 
   @override
-  String get audioAndVideoShowConnectionIdsLabel => 'Show connection IDs';
+  String get audioAndVideoShowConnectionIdsLabel =>
+      'Bağlantı kimliklerini göster';
 
   @override
   String get audioAndVideoShowConnectionIdsDescription =>
-      'Show the connection ID in the voice connection panel, useful when reporting call problems.';
+      'Arama sorunlarını bildirirken faydalı olan bağlantı kimliğini ses bağlantısı panelinde göster.';
 
   @override
   String get advancedSettingDisableScreenSharePipLabel =>
@@ -18126,237 +18696,241 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get advancedSettingScreenShareAv1OptInLabel =>
-      'Allow AV1 screen sharing';
+      'AV1 ekran paylaşımına izin ver';
 
   @override
   String get advancedSettingScreenShareHevcOptInLabel =>
-      'Allow H.265 (HEVC) screen sharing';
+      'H.265 (HEVC) ekran paylaşımına izin ver';
 
   @override
   String get advancedSettingScreenShareOptInDescription =>
-      'Off by default because it may cause compatibility issues for viewers.';
+      'İzleyiciler için uyumluluk sorunlarına yol açabileceğinden varsayılan olarak kapalıdır.';
 
   @override
-  String get entranceSoundSectionTitle => 'Entrance sound';
+  String get entranceSoundSectionTitle => 'Giriş sesi';
 
   @override
   String get entranceSoundSectionDescription =>
-      'Play a short sound for everyone when you join a voice channel.';
+      'Bir ses kanalına katıldığında herkes için kısa bir ses çal.';
 
   @override
   String get entranceSoundUnavailable =>
-      'Custom entrance sounds aren\'t available on your account.';
+      'Özel giriş sesleri hesabında kullanılamıyor.';
 
   @override
-  String get entranceSoundLoadFailed => 'Couldn\'t load your entrance sounds.';
+  String get entranceSoundLoadFailed => 'Giriş seslerin yüklenemedi.';
 
   @override
   String get entranceSoundUploadFailed =>
-      'Couldn\'t upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.';
+      'Bu ses yüklenemedi. 5,2 saniyeye kadar MP3, OGG, M4A veya WAV klibi kullan.';
 
   @override
-  String get entranceSoundUpdateFailed =>
-      'Couldn\'t update your entrance sound.';
+  String get entranceSoundUpdateFailed => 'Giriş sesin güncellenemedi.';
 
   @override
-  String get entranceSoundTooLarge => 'That file is larger than 1 MB.';
+  String get entranceSoundTooLarge => 'Bu dosya 1 MB\'tan büyük.';
 
   @override
-  String get entranceSoundAppliesTo => 'Applies to';
+  String get entranceSoundAppliesTo => 'Şunlar için geçerli:';
 
   @override
-  String get entranceSoundScopeGlobal => 'All communities and DMs';
+  String get entranceSoundScopeGlobal => 'Tüm topluluklar ve DM\'ler';
 
   @override
   String get entranceSoundScopeGlobalDescription =>
-      'Used by default unless a community or DM sound overrides it.';
+      'Bir topluluk veya DM sesi bunu geçersiz kılmadığı sürece varsayılan olarak kullanılır.';
 
   @override
-  String get entranceSoundScopeGuilds => 'All communities';
+  String get entranceSoundScopeGuilds => 'Tüm topluluklar';
 
   @override
   String get entranceSoundScopeGuildsDescription =>
-      'Used in communities that do not have their own sound.';
+      'Kendi sesi olmayan topluluklarda kullanılır.';
 
   @override
-  String get entranceSoundScopeDms => 'Direct messages';
+  String get entranceSoundScopeDms => 'Direkt mesajlar';
 
   @override
   String get entranceSoundScopeDmsDescription =>
-      'Used for all direct-message calls.';
+      'Tüm direkt mesaj aramaları için kullanılır.';
 
   @override
   String get entranceSoundScopeGuildDescription =>
-      'Used only in this community.';
+      'Yalnızca bu toplulukta kullanılır.';
 
   @override
-  String get entranceSoundNone => 'No sound';
+  String get entranceSoundNone => 'Ses yok';
 
   @override
   String entranceSoundDuration(String seconds) {
-    return '$seconds s';
+    return '${seconds}sn';
   }
 
   @override
-  String get entranceSoundPreview => 'Play sound';
+  String get entranceSoundPreview => 'Sesi çal';
 
   @override
-  String get entranceSoundDelete => 'Delete from library';
+  String get entranceSoundDelete => 'Kitaplıktan sil';
 
   @override
-  String get entranceSoundUpload => 'Upload new';
+  String get entranceSoundUpload => 'Yeni yükle';
 
   @override
   String entranceSoundLibraryCount(int count, int max) {
-    return 'Library: $count of $max';
+    return 'Kitaplık: $count / $max';
   }
 
   @override
-  String get streamerModeSectionTitle => 'Streamer mode';
+  String get streamerModeSectionTitle => 'Yayıncı modu';
 
   @override
   String get streamerModeSectionDescription =>
-      'Hide personal details and quiet the app while you stream or share your screen.';
+      'Yayın yaparken veya ekranını paylaşırken kişisel bilgileri gizle ve uygulamayı sessize al.';
 
   @override
-  String get streamerModeEnableLabel => 'Enable streamer mode';
+  String get streamerModeEnableLabel => 'Yayıncı modunu etkinleştir';
 
   @override
   String get streamerModeAutoEnableLabel =>
-      'Automatically enable streamer mode';
+      'Yayıncı modunu otomatik olarak etkinleştir';
 
   @override
   String get streamerModeAutoEnableDescription =>
-      'Turns on when OBS or XSplit is running.';
+      'OBS veya XSplit çalışırken açılır.';
 
   @override
-  String get streamerModeHidePersonalLabel => 'Hide personal information';
+  String get streamerModeHidePersonalLabel => 'Kişisel bilgileri gizle';
 
   @override
   String get streamerModeHidePersonalDescription =>
-      'Hides your email, profile connections and notes.';
+      'E-postanı, profil bağlantılarını ve notlarını gizler.';
 
   @override
-  String get streamerModeHideInviteLinksLabel => 'Hide invite links';
+  String get streamerModeHideInviteLinksLabel =>
+      'Davetiye bağlantılarını gizle';
 
   @override
   String get streamerModeHideInviteLinksDescription =>
-      'Invite links are hidden but can still be copied.';
+      'Davet bağlantıları gizlenir ancak yine de kopyalanabilir.';
 
   @override
-  String get streamerModeDisableSoundsLabel => 'Disable all sound effects';
+  String get streamerModeDisableSoundsLabel =>
+      'Tüm ses efektlerini devre dışı bırak';
 
   @override
-  String get streamerModeDisableNotificationsLabel => 'Disable notifications';
+  String get streamerModeDisableNotificationsLabel =>
+      'Bildirimleri devre dışı bırak';
 
   @override
   String get streamerModeNagbarMessage =>
-      'Streamer mode is on. Personal details are hidden.';
+      'Yayıncı modu açık. Kişisel bilgiler gizlendi.';
 
   @override
-  String get streamerModeNagbarDisable => 'Turn off';
+  String get streamerModeNagbarDisable => 'Kapat';
 
   @override
-  String get languageAndTimeRegionalFormatTitle => 'Regional format';
+  String get languageAndTimeRegionalFormatTitle => 'Bölgesel biçim';
 
   @override
   String get languageAndTimeRegionalFormatDescription =>
-      'Dates, times and numbers follow this format. Prices stay in the currency of your billing country.';
+      'Tarihler, saatler ve sayılar bu biçimi izler. Fiyatlar fatura adresindeki ülkenin para biriminde kalır.';
 
   @override
-  String get languageAndTimeRegionalFormatSearch => 'Search formats…';
+  String get languageAndTimeRegionalFormatSearch => 'Biçimleri ara…';
 
   @override
-  String get languageAndTimeRegionalFormatSameAsLanguage => 'Same as language';
+  String get languageAndTimeRegionalFormatSameAsLanguage => 'Dil ile aynı';
 
   @override
-  String get languageAndTimeRegionalFormatSystem => 'System format';
+  String get languageAndTimeRegionalFormatSystem => 'Sistem biçimi';
 
   @override
-  String get languageAndTimeDateFormatTitle => 'Date format';
+  String get languageAndTimeDateFormatTitle => 'Tarih biçimi';
 
   @override
-  String get languageAndTimeDateFormatAuto => 'Auto';
+  String get languageAndTimeDateFormatAuto => 'Otomatik';
 
   @override
   String get languageAndTimeDateFormatIso => 'ISO 8601';
 
   @override
-  String get languageAndTimeDateFormatDayFirst => 'Day first';
+  String get languageAndTimeDateFormatDayFirst => 'Önce gün';
 
   @override
-  String get languageAndTimeDateFormatMonthFirst => 'Month first';
+  String get languageAndTimeDateFormatMonthFirst => 'Önce ay';
 
   @override
   String get languageAndTimeFormatSyncFailed =>
-      'Couldn\'t save your format. Try again.';
+      'Biçimin kaydedilemedi. Tekrar dene.';
 
   @override
   String get advancedSettingSequentialFileSendLabel =>
-      'Send file messages in order';
+      'Dosya mesajlarını sırayla gönder';
 
   @override
   String get advancedSettingSequentialFileSendDescription =>
-      'Wait for earlier uploads to finish so messages with files arrive in the order you sent them.';
+      'Dosyalı mesajların gönderdiğin sırayla ulaşması için önceki yüklemelerin bitmesini bekle.';
 
   @override
   String get advancedSettingKeepAttachmentsOnEmptyEditLabel =>
-      'Keep attachments when clearing an edit';
+      'Düzenlemeyi temizlerken ekleri koru';
 
   @override
   String get advancedSettingKeepAttachmentsOnEmptyEditDescription =>
-      'Saving an edit with no text keeps the attachments instead of doing nothing.';
+      'Metin içermeyen bir düzenlemeyi kaydetmek sadece ekleri korur.';
 
   @override
   String get advancedSettingDoubleClickActionsLabel =>
-      'Double-click a message to edit or reply';
+      'Düzenlemek veya yanıtlamak için bir mesaja çift tıkla';
 
   @override
   String get advancedSettingDoubleClickActionsDescription =>
-      'Double-click your own message to edit it, or someone else\'s to reply.';
+      'Kendi mesajını düzenlemek için veya başkasının mesajını yanıtlamak için çift tıkla.';
 
   @override
-  String get messagesMediaConvertEmoticonsLabel => 'Convert emoticons to emoji';
+  String get messagesMediaConvertEmoticonsLabel =>
+      'İfadeleri emojilere dönüştür';
 
   @override
   String get messagesMediaConvertEmoticonsDescription =>
-      'Turns text like :) into 🙂 when you send a message.';
+      'Mesaj gönderdiğinde :) gibi metinleri 🙂 benzeri emojilere dönüştürür.';
 
   @override
-  String get languageAndTimeSpellcheckTitle => 'Spellcheck';
+  String get languageAndTimeSpellcheckTitle => 'İmla denetimi';
 
   @override
-  String get languageAndTimeSpellcheckLabel => 'Enable spellcheck';
+  String get languageAndTimeSpellcheckLabel => 'İmla denetimini etkinleştir';
 
   @override
   String get languageAndTimeSpellcheckDescription =>
-      'Underline misspelled words while you type messages.';
+      'Mesaj yazarken yanlış yazılan sözcüklerin altını çiz.';
 
   @override
   String get securityPasskeyTwoFactorLabel =>
-      'Require a passkey as your second factor';
+      'İkinci aşama olarak bir geçiş anahtarı iste';
 
   @override
   String get securityPasskeyTwoFactorDescription =>
-      'Ask for a passkey after your password when you sign in.';
+      'Oturum açarken şifrenden sonra bir geçiş anahtarı iste.';
 
   @override
   String get securityPasskeyTwoFactorFailed =>
-      'Couldn\'t update passkey two-factor authentication.';
+      'Geçiş anahtarı iki aşamalı doğrulaması güncellenemedi.';
 
   @override
-  String get advancedSettingShowHelpButtonLabel => 'Show help center button';
+  String get advancedSettingShowHelpButtonLabel =>
+      'Yardım merkezi düğmesini göster';
 
   @override
   String get advancedSettingShowHelpButtonDescription =>
-      'Show the question mark button at the bottom of the community list.';
+      'Topluluk listesinin altındaki soru işareti düğmesini göster.';
 
   @override
-  String get advancedSettingsCategoryExperimental => 'Experimental';
+  String get advancedSettingsCategoryExperimental => 'Deneysel';
 
   @override
   String get advancedSettingHideBlockedMessagesLabel =>
-      'Hide messages from blocked users';
+      'Engellenen kullanıcıların mesajlarını gizle';
 
   @override
   String get advancedSettingHideBlockedMessagesDescription =>
@@ -18364,57 +18938,56 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get accessibilityAnimateGifPickerLabel =>
-      'Play GIFs in the GIF picker';
+      'GIF seçicide GIF\'leri oynat';
 
   @override
-  String get guildVanityUrlTitle => 'Vanity URL';
+  String get guildVanityUrlTitle => 'Özel URL';
 
   @override
   String get guildVanityUrlDescription =>
-      'Give your community a custom invite link. Leave it empty to remove it.';
+      'Topluluğuna özel bir davet bağlantısı ver. Kaldırmak için boş bırak.';
 
   @override
-  String get guildVanityUrlHint => 'your-community';
+  String get guildVanityUrlHint => 'topluluğun';
 
   @override
-  String get guildVanityUrlSave => 'Save';
+  String get guildVanityUrlSave => 'Kaydet';
 
   @override
   String guildVanityUrlUses(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uses',
-      one: '1 use',
+      other: '$count kullanım',
+      one: '1 kullanım',
     );
     return '$_temp0';
   }
 
   @override
-  String get guildVanityUrlSaved => 'Vanity URL saved.';
+  String get guildVanityUrlSaved => 'Özel URL kaydedildi.';
 
   @override
-  String get guildVanityUrlRemoved => 'Your vanity URL has been removed.';
+  String get guildVanityUrlRemoved => 'Özel URL kaldırıldı.';
 
   @override
   String get guildVanityUrlSaveFailed =>
-      'Couldn\'t save the vanity URL. It may already be taken.';
+      'Özel URL kaydedilemedi. Zaten alınmış olabilir.';
 
   @override
-  String get guildVanityUrlLoadFailed =>
-      'Failed to load vanity URL. Try again.';
+  String get guildVanityUrlLoadFailed => 'Özel URL yüklenemedi. Tekrar dene.';
 
   @override
   String get guildVanityUrlTooShort =>
-      'Vanity URL must be at least 2 characters long.';
+      'Özel URL en az 2 karakter uzunluğunda olmalı.';
 
   @override
   String get guildVanityUrlTooLong =>
-      'Vanity URL must be no more than 32 characters long.';
+      'Özel URL en fazla 32 karakter uzunluğunda olmalıdır.';
 
   @override
   String get guildVanityUrlInvalidCharacters =>
-      'Vanity URL can only contain letters, numbers and hyphens between them.';
+      'Özel URL yalnızca harf, sayı ve aralarında tire işaretleri içerebilir.';
 
   @override
   String get operatorPassWallTitle => 'Operators\' wall';
@@ -18424,106 +18997,107 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get operatorPassWallSendChangesLabel =>
-      'Send profile changes to the wall';
+      'Profil değişikliklerini duvara gönder';
 
   @override
   String get operatorPassWallReleaseListLabel =>
-      'Add my name to the yearly Operators list';
+      'Adımı yıllık Operatörler listesine ekle';
 
   @override
   String get operatorPassWallReleaseListDescription =>
-      'Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can\'t be recalled.';
+      'Yıllık listeler, bir Fluxer sürümünün notlarına ve kaynak kodundaki bir dosyaya eklenir. Önceki sürümler ve başkalarının yaptığı kopyalar geri çağrılamaz.';
 
   @override
   String get operatorPassLabsTitle => 'Fluxer Labs';
 
   @override
   String get operatorPassLabsDescription =>
-      'Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.';
+      'Geçiş kartın, kendi sunucunu kurma (self-hosting), botlar ve API hakkında konuşabileceğin Fluxer Labs içindeki #operators kanalını açar.';
 
   @override
   String get operatorPassShowOperatorsLabel => 'Show #operators';
 
   @override
   String get operatorPassShowOperatorsDescription =>
-      'Turning this off takes away your access to #operators until you turn it on again.';
+      'Bunu kapatmak, tekrar açana kadar #operators kanalına erişimini kaldırır.';
 
   @override
-  String get operatorPassGreetingLabel => 'Welcome me in #operators';
+  String get operatorPassGreetingLabel => '#operators kanalında beni karşıla';
 
   @override
   String get operatorPassGreetingDescription =>
-      'We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.';
+      'Geçiş kartın teslim edildikten veya bunu açtıktan kısa bir süre sonra #operators kanalında adınla seni karşılarız.';
 
   @override
   String get operatorPassUpdateFailed =>
-      'Couldn\'t update your Operator Pass settings.';
+      'Operatör Kartı ayarların güncellenemedi.';
 
   @override
-  String get macPermissionMicrophone => 'Microphone';
+  String get macPermissionMicrophone => 'Mikrofon';
 
   @override
-  String get macPermissionCamera => 'Camera';
+  String get macPermissionCamera => 'Kamera';
 
   @override
-  String get macPermissionScreenRecording => 'Screen Recording';
+  String get macPermissionScreenRecording => 'Ekran Kaydı';
 
   @override
-  String get macPermissionInputMonitoring => 'Input Monitoring';
+  String get macPermissionInputMonitoring => 'Giriş İzleme';
 
   @override
   String get macPermissionMicrophonePurpose => 'Lets people hear you in calls.';
 
   @override
-  String get macPermissionCameraPurpose => 'Lets people see you on video.';
+  String get macPermissionCameraPurpose =>
+      'Videoda insanların seni görmesini sağlar.';
 
   @override
   String get macPermissionScreenRecordingPurpose =>
-      'Lets you share your screen or a window.';
+      'Ekranını veya bir pencereyi paylaşmana olanak tanır.';
 
   @override
   String get macPermissionInputMonitoringPurpose =>
-      'Lets push-to-talk and keybinds work in other apps.';
+      'Bas-konuş ve tuş atamalarının diğer uygulamalarda çalışmasını sağlar.';
 
   @override
-  String get macPermissionAllow => 'Allow';
+  String get macPermissionAllow => 'İzin Ver';
 
   @override
-  String get macPermissionOpenSystemSettings => 'Open System Settings';
+  String get macPermissionOpenSystemSettings => 'Sistem Ayarlarını Aç';
 
   @override
   String macPermissionQuitPromptAdvice(String productName) {
-    return 'If macOS asks to quit and reopen $productName, choose Later.';
+    return 'macOS, $productName\'ı kapatıp yeniden açmayı isterse Sonra\'yı seç.';
   }
 
   @override
-  String get macPermissionAllowed => 'Allowed';
+  String get macPermissionAllowed => 'İzin verildi';
 
   @override
-  String get macPermissionNotAllowed => 'Not allowed';
+  String get macPermissionNotAllowed => 'İzin verilmedi';
 
   @override
-  String get macPermissionNotNow => 'Not now';
+  String get macPermissionNotNow => 'Şimdi değil';
 
   @override
-  String get macPermissionRelaunchToApply => 'Relaunch to apply';
+  String get macPermissionRelaunchToApply => 'Uygulamak için yeniden başlat';
 
   @override
   String macPermissionProgress(int current, int total) {
-    return 'Step $current of $total';
+    return 'Adım $current / $total';
   }
 
   @override
-  String get macPermissionsSettingsTitle => 'macOS permissions';
+  String get macPermissionsSettingsTitle => 'macOS izinleri';
 
   @override
   String macPermissionsSettingsDescription(String productName) {
-    return 'Review the permissions $productName uses for voice, video, screen sharing, and keybinds.';
+    return '$productName\'ın ses, video, ekran paylaşımı ve tuş atamaları için kullandığı izinleri gözden geçir.';
   }
 
   @override
   String audioAndVideoEnablePlatformPermission(String permissionName) {
-    return 'Enable $permissionName permission';
+    return '$permissionName iznini etkinleştir';
   }
 
   @override
@@ -18531,37 +19105,35 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String productName,
     String permissionName,
   ) {
-    return 'Push-to-talk only works while $productName is focused until $permissionName is enabled.';
+    return '$permissionName etkinleştirilene kadar bas-konuş yalnızca $productName odaklıyken çalışır.';
   }
 
   @override
   String get audioAndVideoPushToTalkGlobalDescription =>
-      'Your microphone only transmits while you hold the push-to-talk key.';
+      'Mikrofonun yalnızca bas-konuş tuşunu basılı tuttuğunda ses iletir.';
 
   @override
-  String get mediaPermissionBlockedMicrophoneTitle =>
-      'Microphone permission required';
+  String get mediaPermissionBlockedMicrophoneTitle => 'Mikrofon izni gerekiyor';
 
   @override
-  String get mediaPermissionBlockedCameraTitle => 'Camera permission required';
+  String get mediaPermissionBlockedCameraTitle => 'Kamera izni gerekiyor';
 
   @override
-  String get mediaPermissionBlockedScreenTitle =>
-      'Screen recording permission required';
+  String get mediaPermissionBlockedScreenTitle => 'Ekran kaydı izni gerekiyor';
 
   @override
   String mediaPermissionBlockedMicrophoneBody(String productName) {
-    return '$productName needs access to your microphone. Allow microphone access in your operating system privacy settings and restart the app.';
+    return '$productName mikrofonuna erişim gerektiriyor. İşletim sistemi gizlilik ayarlarından mikrofon erişimine izin ver ve uygulamayı yeniden başlat.';
   }
 
   @override
   String mediaPermissionBlockedCameraBody(String productName) {
-    return '$productName needs access to your camera. Allow camera access in your operating system privacy settings and restart the app.';
+    return '$productName kamerana erişim gerektiriyor. İşletim sistemi gizlilik ayarlarından kamera erişimine izin ver ve uygulamayı yeniden başlat.';
   }
 
   @override
   String mediaPermissionBlockedScreenBody(String productName) {
-    return '$productName needs screen recording access. Allow screen recording in your operating system privacy settings and restart the app.';
+    return '$productName ekran kaydı erişimi gerektiriyor. İşletim sistemi gizlilik ayarlarından ekran kaydına izin ver ve uygulamayı yeniden başlat.';
   }
 
   @override
@@ -18572,7 +19144,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String reactionTooltipReactedBy(String emojiName, String reactors) {
-    return '$emojiName reacted by $reactors';
+    return '$reactors, $emojiName tepkisini verdi';
   }
 
   @override
@@ -18580,116 +19152,117 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count others',
-      one: '1 other',
+      other: '$count diğer kişi',
+      one: '1 diğer kişi',
     );
     return '$_temp0';
   }
 
   @override
   String reactionTooltipListPair(String first, String second) {
-    return '$first and $second';
+    return '$first ve $second';
   }
 
   @override
   String reactionTooltipListMany(String items, String last) {
-    return '$items, and $last';
+    return '$items ve $last';
   }
 
   @override
-  String get reactionTooltipViewAll => 'Click to view all reactions';
+  String get reactionTooltipViewAll => 'Tüm tepkileri görmek için tıkla';
 
   @override
-  String get emojiMenuFavorite => 'Favorite emoji';
+  String get emojiMenuFavorite => 'Emojiyi favorilere ekle';
 
   @override
-  String get emojiMenuUnfavorite => 'Unfavorite emoji';
+  String get emojiMenuUnfavorite => 'Emojiyi favorilerden çıkar';
 
   @override
-  String get emojiMenuCopyUrl => 'Copy emoji URL';
+  String get emojiMenuCopyUrl => 'Emoji URL\'sini kopyala';
 
   @override
-  String get emojiMenuOpenInBrowser => 'Open emoji in browser';
+  String get emojiMenuOpenInBrowser => 'Emojiyi tarayıcıda aç';
 
   @override
-  String get emojiMenuCopyId => 'Copy emoji ID';
+  String get emojiMenuCopyId => 'Emoji kimliğini kopyala';
 
   @override
-  String get stickerMenuFavorite => 'Favorite sticker';
+  String get stickerMenuFavorite => 'Çıkartmayı favorilere ekle';
 
   @override
-  String get stickerMenuUnfavorite => 'Unfavorite sticker';
+  String get stickerMenuUnfavorite => 'Çıkartmayı favorilerden çıkar';
 
   @override
-  String get stickerMenuCopyId => 'Copy sticker ID';
+  String get stickerMenuCopyId => 'Çıkartma kimliğini kopyala';
 
   @override
-  String get stickerMenuCopyUrl => 'Copy sticker URL';
+  String get stickerMenuCopyUrl => 'Çıkartma URL\'sini kopyala';
 
   @override
-  String get stickerMenuOpenInBrowser => 'Open sticker in browser';
+  String get stickerMenuOpenInBrowser => 'Çıkartmayı tarayıcıda aç';
 
   @override
-  String get emojiMenuCloneTo => 'Clone emoji to…';
+  String get emojiMenuCloneTo => 'Emojiyi şuraya klonla…';
 
   @override
-  String get stickerMenuCloneTo => 'Clone sticker to…';
+  String get stickerMenuCloneTo => 'Çıkartmayı şuraya klonla…';
 
   @override
-  String get expressionMenuEmojiSlotsFull => 'Emoji slots full';
+  String get expressionMenuEmojiSlotsFull => 'Emoji yuvaları dolu';
 
   @override
-  String get expressionMenuStickerSlotsFull => 'Sticker slots full';
+  String get expressionMenuStickerSlotsFull => 'Çıkartma yuvaları dolu';
 
   @override
   String emojiClonedToast(String sourceName, String targetName) {
-    return 'Cloned :$sourceName: to $targetName';
+    return ':$sourceName: emojisi $targetName konumuna klonlandı';
   }
 
   @override
   String stickerClonedToast(String stickerName, String targetName) {
-    return 'Cloned sticker $stickerName to $targetName';
+    return '$stickerName çıkartması $targetName konumuna klonlandı';
   }
 
   @override
-  String get gifPickerImportFavorites => 'Import GIFs';
+  String get gifPickerImportFavorites => 'GIF\'leri içe aktar';
 
   @override
-  String get gifPickerExportFavorites => 'Export GIF URLs';
+  String get gifPickerExportFavorites => 'GIF URL\'lerini dışa aktar';
 
   @override
-  String get gifExportFailed => 'Couldn\'t export GIF URLs';
+  String get gifExportFailed => 'GIF URL\'leri dışa aktarılamadı';
 
   @override
-  String get gifImportTitle => 'Import favorite GIFs';
+  String get gifImportTitle => 'Favori GIF\'leri içe aktar';
 
   @override
-  String get gifImportUrlsLabel => 'GIF URLs';
+  String get gifImportUrlsLabel => 'GIF URL\'leri';
 
   @override
-  String get gifImportInstructions => 'Paste GIF URLs below, one per line.';
+  String get gifImportInstructions =>
+      'GIF URL\'lerini aşağıya her satıra bir tane gelecek şekilde yapıştır.';
 
   @override
-  String get gifImportLimitReached => 'You\'re at the favorite GIF limit.';
+  String get gifImportLimitReached => 'Favori GIF sınırına ulaştın.';
 
   @override
-  String get gifImportStart => 'Import';
+  String get gifImportStart => 'İçe aktar';
 
   @override
-  String get gifImportCancel => 'Cancel import';
+  String get gifImportCancel => 'İçe aktarmayı iptal et';
 
   @override
-  String get gifImportClose => 'Close';
+  String get gifImportClose => 'Kapat';
 
   @override
-  String get gifImportDone => 'Done';
+  String get gifImportDone => 'Tamamlandı';
 
   @override
-  String get gifImportMore => 'Import more';
+  String get gifImportMore => 'Daha fazla içe aktar';
 
   @override
   String get gifImportBackground =>
-      'You can close this modal. The import will continue in the background.';
+      'Bu pencereyi kapatabilirsin. İçe aktarma arka planda devam edecek.';
 
   @override
   String gifImportProgress(
@@ -18697,7 +19270,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     int totalCount,
     int importedCount,
   ) {
-    return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
+    return 'İçe aktarılıyor… $processedCount / $totalCount işlendi, $importedCount eklendi.';
   }
 
   @override
@@ -18717,68 +19290,70 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other:
-          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
+          'İçe aktarma tamamlandı. $importedCount GIF eklendi, $skippedCount tanesi atlandı (yinelenen veya sınır aşıldı).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'İçe aktarma tamamlandı. 1 GIF eklendi, $skippedCount tanesi atlandı (yinelenen veya sınır aşıldı).',
     );
     return '$_temp0';
   }
 
   @override
-  String get mediaViewerDownload => 'Download media';
+  String get mediaViewerDownload => 'Medyayı indir';
 
   @override
-  String get mediaViewerRotateClockwise => 'Rotate clockwise';
+  String get mediaViewerRotateClockwise => 'Saat yönünde döndür';
 
   @override
-  String get mediaViewerRotateCounterclockwise => 'Rotate counterclockwise';
+  String get mediaViewerRotateCounterclockwise => 'Saat yönünün tersine döndür';
 
   @override
-  String get mediaViewerResetPosition => 'Reset media position';
+  String get mediaViewerResetPosition => 'Medya konumunu sıfırla';
 
   @override
-  String get keybindActionReplyAdjacent => 'Reply to messages above or below';
+  String get keybindActionReplyAdjacent =>
+      'Yukarıdaki veya aşağıdaki mesajları yanıtla';
 
   @override
-  String get keybindActionEditAdjacent => 'Edit your messages above or below';
+  String get keybindActionEditAdjacent =>
+      'Yukarıdaki veya aşağıdaki mesajlarını düzenle';
 
   @override
-  String get keybindActionToggleEmbeds => 'Toggle embed suppression';
+  String get keybindActionToggleEmbeds => 'Önizleme gizlemeyi aç/kapat';
 
   @override
-  String get chatMediaUrlCopied => 'URL copied to clipboard';
+  String get chatMediaUrlCopied => 'URL panoya kopyalandı';
 
   @override
-  String get chatMediaMoreActions => 'More media actions';
+  String get chatMediaMoreActions => 'Daha fazla medya eylemi';
 
   @override
-  String get chatMediaReverseImageSearch => 'Reverse image search';
+  String get chatMediaReverseImageSearch => 'Görseli tersine ara';
 
   @override
-  String get chatMediaCopyAttachmentId => 'Copy attachment ID';
+  String get chatMediaCopyAttachmentId => 'Ek kimliğini kopyala';
 
   @override
-  String get chatMessageRemoveReactions => 'Remove reactions';
+  String get chatMessageRemoveReactions => 'Tepkileri kaldır';
 
   @override
-  String get searchProviderDefaultHint => 'Default';
+  String get searchProviderDefaultHint => 'Varsayılan';
 
   @override
-  String get chatMessageCopySelection => 'Copy';
+  String get chatMessageCopySelection => 'Kopyala';
 
   @override
-  String get chatMessageSearchWeb => 'Search the web';
+  String get chatMessageSearchWeb => 'Web\'de ara';
 
   @override
   String chatMediaCopy(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Copy image',
-      'gif': 'Copy GIF',
-      'gifv': 'Copy GIF',
-      'video': 'Copy video',
-      'audio': 'Copy audio',
-      'file': 'Copy link',
-      'other': 'Copy media',
+      'image': 'Görseli kopyala',
+      'gif': 'GIF\'i kopyala',
+      'gifv': 'GIF\'i kopyala',
+      'video': 'Videoyu kopyala',
+      'audio': 'Sesi kopyala',
+      'file': 'Bağlantıyı kopyala',
+      'other': 'Medyayı kopyala',
     });
     return '$_temp0';
   }
@@ -18786,13 +19361,13 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String chatMediaCopyLink(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Copy image link',
-      'gif': 'Copy GIF link',
-      'gifv': 'Copy GIF link',
-      'video': 'Copy video link',
-      'audio': 'Copy audio link',
-      'file': 'Copy file link',
-      'other': 'Copy link',
+      'image': 'Görsel bağlantısını kopyala',
+      'gif': 'GIF bağlantısını kopyala',
+      'gifv': 'GIF bağlantısını kopyala',
+      'video': 'Video bağlantısını kopyala',
+      'audio': 'Ses bağlantısını kopyala',
+      'file': 'Dosya bağlantısını kopyala',
+      'other': 'Bağlantıyı kopyala',
     });
     return '$_temp0';
   }
@@ -18800,13 +19375,13 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String chatMediaOpenLink(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Open image link',
-      'gif': 'Open GIF link',
-      'gifv': 'Open GIF link',
-      'video': 'Open video link',
-      'audio': 'Open audio link',
-      'file': 'Open file link',
-      'other': 'Open link',
+      'image': 'Görsel bağlantısını tarayıcıda aç',
+      'gif': 'GIF bağlantısını tarayıcıda aç',
+      'gifv': 'GIF bağlantısını tarayıcıda aç',
+      'video': 'Video bağlantısını tarayıcıda aç',
+      'audio': 'Ses bağlantısını tarayıcıda aç',
+      'file': 'Dosya bağlantısını tarayıcıda aç',
+      'other': 'Bağlantıyı tarayıcıda aç',
     });
     return '$_temp0';
   }
@@ -18814,72 +19389,74 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String chatMediaDownload(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Download image',
-      'gif': 'Download GIF',
-      'gifv': 'Download GIF',
-      'video': 'Download video',
-      'audio': 'Download audio',
-      'file': 'Download file',
-      'other': 'Download media',
+      'image': 'Görseli indir',
+      'gif': 'GIF\'i indir',
+      'gifv': 'GIF\'i indir',
+      'video': 'Videoyu indir',
+      'audio': 'Sesi indir',
+      'file': 'Dosyayı indir',
+      'other': 'Medyayı indir',
     });
     return '$_temp0';
   }
 
   @override
   String chatMessagePressShortcutToReact(String shortcut) {
-    return 'Press $shortcut to react';
+    return 'Tepki vermek için $shortcut tuşuna bas';
   }
 
   @override
-  String get railMenuMarkAllDmsRead => 'Mark all DMs as read';
+  String get railMenuMarkAllDmsRead => 'Tüm DM\'leri okundu olarak işaretle';
 
   @override
-  String get railMenuShowInlineDmList => 'Show inline DM list';
+  String get railMenuShowInlineDmList => 'Satır içi DM listesini göster';
 
   @override
-  String get railMenuCollapseInlineDmList => 'Collapse inline DM list';
+  String get railMenuCollapseInlineDmList => 'Satır içi DM listesini daralt';
 
   @override
   String get railMenuShowUnreadDmCountWhenCollapsed =>
-      'Show unread DM count when collapsed';
+      'Daraltıldığında okunmamış DM sayısını göster';
 
   @override
   String get railMenuShowIncomingFriendRequestCount =>
-      'Show incoming friend request count';
+      'Gelen arkadaşlık isteği sayısını göster';
 
   @override
-  String get railMenuMarkAllCommunitiesRead => 'Mark all communities as read';
+  String get railMenuMarkAllCommunitiesRead =>
+      'Tüm toplulukları okundu olarak işaretle';
 
   @override
-  String get railMenuMuteDms => 'Mute DMs';
+  String get railMenuMuteDms => 'DM\'leri sessize al';
 
   @override
-  String get railMenuUnmuteDms => 'Unmute DMs';
+  String get railMenuUnmuteDms => 'DM\'lerin sesini aç';
 
   @override
-  String get railMenuDmNotificationSettings => 'DM notification settings';
+  String get railMenuDmNotificationSettings => 'DM bildirim ayarları';
 
   @override
-  String get railMenuDmPrivacySettings => 'DM privacy settings';
+  String get railMenuDmPrivacySettings => 'DM gizlilik ayarları';
 
   @override
-  String get railMenuIncomingCallsNobody => 'Incoming calls: nobody';
+  String get railMenuIncomingCallsNobody => 'Gelen aramalar: hiç kimse';
 
   @override
-  String get railMenuIncomingCallsFriendsOnly => 'Incoming calls: friends only';
+  String get railMenuIncomingCallsFriendsOnly =>
+      'Gelen aramalar: yalnızca arkadaşlar';
 
   @override
-  String get railMenuIncomingCallsEveryone => 'Incoming calls: everyone';
+  String get railMenuIncomingCallsEveryone => 'Gelen aramalar: herkes';
 
   @override
-  String get railMenuGroupChatAddsNobody => 'Group chat adds: nobody';
+  String get railMenuGroupChatAddsNobody => 'Grup sohbetine ekleme: hiç kimse';
 
   @override
   String get railMenuGroupChatAddsFriendsOnly =>
-      'Group chat adds: friends only';
+      'Grup sohbetine ekleme: yalnızca arkadaşlar';
 
   @override
-  String get railMenuGroupChatAddsEveryone => 'Group chat adds: everyone';
+  String get railMenuGroupChatAddsEveryone => 'Grup sohbetine ekleme: herkes';
 
   @override
   String get railMenuHideHelpButton => 'Hide help center button';
@@ -18892,229 +19469,228 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get channelHeaderMembersUnavailable =>
-      'Member list unavailable at this screen width';
+      'Bu ekran genişliğinde üye listesi kullanılamıyor';
 
   @override
   String chatInlineEditEscapeHint(String action) {
-    return 'Escape to $action';
+    return '$action için Esc tuşuna bas';
   }
 
   @override
   String chatInlineEditEnterHint(String action) {
-    return 'Enter to $action';
+    return '$action için Enter tuşuna bas';
   }
 
   @override
-  String get chatInlineEditCancelAction => 'cancel';
+  String get chatInlineEditCancelAction => 'iptal';
 
   @override
-  String get chatInlineEditSaveAction => 'save';
+  String get chatInlineEditSaveAction => 'kaydet';
 
   @override
   String chatReplyJumpToMessage(String authorName) {
-    return 'Jump to the message from $authorName';
+    return '$authorName adlı kişinin mesajına git';
   }
 
   @override
-  String get composerPlusMenuOpen => 'Open menu';
+  String get composerPlusMenuOpen => 'Menüyü aç';
 
   @override
-  String get composerPlusUploadFile => 'Upload file';
+  String get composerPlusUploadFile => 'Dosya yükle';
 
   @override
-  String get composerPlusUploadAsFile => 'Upload your message as a file';
+  String get composerPlusUploadAsFile => 'Mesajını dosya olarak yükle';
 
   @override
-  String get composerPlusSendGift => 'Send gift';
+  String get composerPlusSendGift => 'Hediye gönder';
 
   @override
-  String get composerPlusSendVoiceMessage => 'Send voice message';
+  String get composerPlusSendVoiceMessage => 'Sesli mesaj gönder';
 
   @override
-  String get composerPlusCustomize => 'Customize';
+  String get composerPlusCustomize => 'Özelleştir';
 
   @override
-  String get composerPlusCannotUploadFiles =>
-      'You can\'t upload files in this channel.';
+  String get composerPlusCannotUploadFiles => 'Bu kanalda dosya yükleyemezsin.';
 
   @override
-  String get composerPendingStickerRemove => 'Remove sticker';
+  String get composerPendingStickerRemove => 'Çıkartmayı kaldır';
 
   @override
   String uploadDropTitle(String destination) {
-    return 'Upload to $destination';
+    return '$destination konumuna yükle';
   }
 
   @override
   String uploadDropDirectTitle(String destination) {
-    return 'Upload directly to $destination';
+    return 'Doğrudan $destination konumuna yükle';
   }
 
   @override
   String get uploadDropDescription =>
-      'You can add comments before uploading. Hold Shift to upload directly.';
+      'Yüklemeden önce yorum ekleyebilirsin. Doğrudan yüklemek için Shift tuşuna basılı tut.';
 
   @override
   String get uploadDropDirectDescription =>
-      'Files will be sent immediately without preview.';
+      'Dosyalar önizleme olmadan hemen gönderilir.';
 
   @override
   String get uploadDropSlowmodeDescription =>
-      'You can add comments before uploading. Direct upload is disabled during slowmode.';
+      'Yüklemeden önce yorum ekleyebilirsin. Yavaş mod sırasında doğrudan yükleme devre dışıdır.';
 
   @override
-  String get uploadDropDirectActive => 'Direct upload active';
+  String get uploadDropDirectActive => 'Doğrudan yükleme etkin';
 
   @override
-  String get uploadDropHoldHint => 'Hold for instant upload';
+  String get uploadDropHoldHint => 'Anında yüklemek için basılı tut';
 
   @override
-  String get userMenuViewProfile => 'View profile';
+  String get userMenuViewProfile => 'Profili görüntüle';
 
   @override
-  String get userMenuMention => 'Mention';
+  String get userMenuMention => 'Bahset';
 
   @override
-  String get userMenuMessage => 'Message';
+  String get userMenuMessage => 'Mesaj gönder';
 
   @override
-  String get userMenuStartVoiceCall => 'Start voice call';
+  String get userMenuStartVoiceCall => 'Sesli arama başlat';
 
   @override
-  String get userMenuAddNote => 'Add note';
+  String get userMenuAddNote => 'Not ekle';
 
   @override
-  String get userMenuChangeFriendNickname => 'Change friend nickname';
+  String get userMenuChangeFriendNickname => 'Arkadaşının takma adını değiştir';
 
   @override
-  String get userMenuInviteToCommunity => 'Invite to community';
+  String get userMenuInviteToCommunity => 'Topluluğa davet et';
 
   @override
-  String get userMenuAddFriend => 'Add friend';
+  String get userMenuAddFriend => 'Arkadaş ekle';
 
   @override
-  String get userMenuFriendRequestSent => 'Friend request sent';
+  String get userMenuFriendRequestSent => 'Arkadaşlık isteği gönderildi';
 
   @override
-  String get userMenuAcceptFriendRequest => 'Accept friend request';
+  String get userMenuAcceptFriendRequest => 'Arkadaşlık isteğini kabul et';
 
   @override
-  String get userMenuIgnoreFriendRequest => 'Ignore friend request';
+  String get userMenuIgnoreFriendRequest => 'Arkadaşlık isteğini yok say';
 
   @override
-  String get userMenuCancelFriendRequest => 'Cancel friend request';
+  String get userMenuCancelFriendRequest => 'Arkadaşlık isteğini iptal et';
 
   @override
-  String get userMenuRemoveFriend => 'Remove friend';
+  String get userMenuRemoveFriend => 'Arkadaşı çıkar';
 
   @override
   String get userMenuReportMessage => 'Report message';
 
   @override
-  String get userMenuReportProfile => 'Report profile';
+  String get userMenuReportProfile => 'Profili bildi';
 
   @override
-  String get userMenuBlock => 'Block';
+  String get userMenuBlock => 'Engelle';
 
   @override
-  String get userMenuUnblock => 'Unblock';
+  String get userMenuUnblock => 'Engeli kaldır';
 
   @override
-  String get userMenuRemoveFromThread => 'Remove from thread';
+  String get userMenuRemoveFromThread => 'Alt başlıktan çıkar';
 
   @override
-  String get userMenuDebugUser => 'Debug user';
+  String get userMenuDebugUser => 'Kullanıcıda hata ayıkla';
 
   @override
-  String get userMenuDebugMember => 'Debug member';
+  String get userMenuDebugMember => 'Üyede hata ayıkla';
 
   @override
-  String get userMenuCopyUserId => 'Copy user ID';
+  String get userMenuCopyUserId => 'Kullanıcı ID\'sini kopyala';
 
   @override
-  String get confirmShiftSkipTipLabel => 'Pro tip:';
+  String get confirmShiftSkipTipLabel => 'İpucu:';
 
   @override
   String confirmShiftSkipTipBody(String key) {
-    return 'Hold $key while choosing this action to skip this confirmation.';
+    return 'Bu onayı atlamak için eylemi seçerken $key tuşunu basılı tut.';
   }
 
   @override
   String get confirmShiftKeyLabel => 'Shift';
 
   @override
-  String get roleMenuCopyId => 'Copy role ID';
+  String get roleMenuCopyId => 'Rol ID\'sini kopyala';
 
   @override
-  String get roleMenuDuplicate => 'Duplicate role';
+  String get roleMenuDuplicate => 'Rolü kopyala';
 
   @override
   String roleDuplicateName(String name) {
-    return '$name copy';
+    return '$name kopyası';
   }
 
   @override
-  String get userProfileEditNoteLabel => 'Edit note';
+  String get userProfileEditNoteLabel => 'Notu düzenle';
 
   @override
   String get userProfileLimitedNotice =>
-      'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
+      'Bu kullanıcı profilini sınırladı. Bazı ayrıntılar arkadaşı olmayan kişilerden gizlenir.';
 
   @override
-  String get userProfileVoiceInVoice => 'In voice';
+  String get userProfileVoiceInVoice => 'Sesli kanalda';
 
   @override
-  String get userProfileVoiceStreaming => 'Streaming';
+  String get userProfileVoiceStreaming => 'Yayın yapıyor';
 
   @override
-  String get userProfileVoiceJoin => 'Join voice';
+  String get userProfileVoiceJoin => 'Sese katıl';
 
   @override
-  String get userProfileVoiceOpen => 'Open voice';
+  String get userProfileVoiceOpen => 'Sesi aç';
 
   @override
-  String get userProfileVoiceActivityCall => 'Call';
+  String get userProfileVoiceActivityCall => 'Arama';
 
   @override
   String userProfileVoiceOtherCalls(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'And $count other calls',
-      one: 'And 1 other call',
+      other: 'Ve $count diğer arama',
+      one: 'Ve 1 diğer arama',
     );
     return '$_temp0';
   }
 
   @override
-  String get userProfileCopyAvatarUrl => 'Copy avatar URL';
+  String get userProfileCopyAvatarUrl => 'Avatar URL\'sini kopyala';
 
   @override
-  String get userProfileOpenAvatar => 'Open avatar in browser';
+  String get userProfileOpenAvatar => 'Avatarı tarayıcıda aç';
 
   @override
-  String get userProfileReverseSearchAvatar => 'Reverse search avatar';
+  String get userProfileReverseSearchAvatar => 'Avatarı tersine görsel ara';
 
   @override
-  String get userProfileCopyBannerUrl => 'Copy banner URL';
+  String get userProfileCopyBannerUrl => 'Banner URL\'sini kopyala';
 
   @override
-  String get userProfileOpenBanner => 'Open banner in browser';
+  String get userProfileOpenBanner => 'Banner\'ı tarayıcıda aç';
 
   @override
-  String get userProfileReverseSearchBanner => 'Reverse search banner';
+  String get userProfileReverseSearchBanner => 'Banner\'ı tersine görsel ara';
 
   @override
-  String get userProfileTabOverview => 'Overview';
+  String get userProfileTabOverview => 'Genel Bakış';
 
   @override
   String userProfileTabMutualGroups(int count) {
-    return 'Mutual groups ($count)';
+    return 'Ortak gruplar ($count)';
   }
 
   @override
   String userProfileTabMutualPlaces(int count) {
-    return 'Mutual places ($count)';
+    return 'Ortak alanlar ($count)';
   }
 
   @override
@@ -19122,187 +19698,192 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count üye',
+      one: '1 üye',
     );
     return '$_temp0';
   }
 
   @override
-  String get userProfileVoiceNoPreview => 'No preview yet';
+  String get userProfileVoiceNoPreview => 'Henüz önizleme yok';
 
   @override
-  String get userProfileVoiceWatching => 'Watching';
+  String get userProfileVoiceWatching => 'İzleniyor';
 
   @override
-  String get userProfileVoiceCannotJoin => 'You can\'t join this voice channel';
+  String get userProfileVoiceCannotJoin => 'Bu sesli kanala katılamazsın';
 
   @override
-  String get userProfileNotePlaceholder => 'Click to add a note';
+  String get userProfileNotePlaceholder => 'Not eklemek için tıkla';
 
   @override
-  String get userProfileMutualPlacesTitle => 'Mutual places';
+  String get userProfileMutualPlacesTitle => 'Ortak alanlar';
 
   @override
-  String get userProfileMutualGroupsTitle => 'Mutual groups';
+  String get userProfileMutualGroupsTitle => 'Ortak gruplar';
 
   @override
-  String get keybindCheatsheetTitle => 'Keybinds';
+  String get keybindCheatsheetTitle => 'Tuş Atamaları';
 
   @override
-  String get keybindSectionAccounts => 'Accounts';
+  String get keybindSectionAccounts => 'Hesaplar';
 
   @override
-  String get keybindActionSwitchVoiceChannel => 'Switch voice channel';
+  String get keybindActionSwitchVoiceChannel => 'Sesli kanalı değiştir';
 
   @override
-  String get keybindActionToggleDownloads => 'Toggle the downloads panel';
+  String get keybindActionToggleDownloads => 'İndirmeler panelini aç/kapat';
 
   @override
-  String get keybindActionOpenAccountSwitcher => 'Open account switcher';
+  String get keybindActionOpenAccountSwitcher => 'Hesap değiştiriciyi aç';
 
   @override
-  String get keybindActionSwitchAccountNext => 'Switch to next account';
+  String get keybindActionSwitchAccountNext => 'Sonraki hesaba geç';
 
   @override
-  String get keybindActionSwitchAccountPrevious => 'Switch to previous account';
+  String get keybindActionSwitchAccountPrevious => 'Önceki hesaba geç';
 
   @override
-  String get keybindActionSwitchAccountRecent => 'Switch back to last account';
+  String get keybindActionSwitchAccountRecent => 'Son hesaba geri dön';
 
   @override
   String get keybindActionJumpOtherAccountMention =>
-      'Jump to newest mention on another account';
+      'Başka bir hesaptaki en yeni bahsetmeye atla';
 
   @override
-  String get keybindActionSearchOtherAccounts => 'Search other accounts';
+  String get keybindActionSearchOtherAccounts => 'Diğer hesaplarda ara';
 
   @override
   String keybindActionSwitchAccountSlot(int slot) {
-    return 'Switch to account $slot';
+    return '$slot hesabına geç';
   }
 
   @override
   String get keybindsNoOtherAccountMentions =>
-      'No new mentions on your other accounts.';
+      'Diğer hesaplarında yeni bahsetme yok.';
 
   @override
-  String get quickSwitcherSectionOtherAccounts => 'Other accounts';
+  String get quickSwitcherSectionOtherAccounts => 'Diğer hesaplar';
 
   @override
-  String get quickSwitcherSearchingAllUsers => 'Searching all users';
+  String get quickSwitcherSearchingAllUsers => 'Tüm kullanıcılar aranıyor';
 
   @override
   String quickSwitcherSearchingCommunityUsers(String communityName) {
-    return 'Searching users in $communityName';
+    return '$communityName içindeki kullanıcılar aranıyor';
   }
 
   @override
   String quickSwitcherAccountOnHost(String accountName, String host) {
-    return '$accountName on $host';
+    return '$host üzerindeki $accountName';
   }
 
   @override
-  String get quickSwitcherAccountSessionExpired => 'Session expired';
+  String get quickSwitcherAccountSessionExpired => 'Oturum süresi doldu';
 
   @override
-  String get keybindsMoreOptions => 'More keybind options';
+  String get keybindsMoreOptions => 'Daha fazla tuş ataması seçeneği';
 
   @override
-  String get keybindsCustomOptions => 'Custom keybind options';
+  String get keybindsCustomOptions => 'Özel tuş ataması seçenekleri';
 
   @override
-  String get keybindsSetCustom => 'Set custom keybind';
+  String get keybindsSetCustom => 'Özel tuş ataması ayarla';
 
   @override
   String keybindsSetCustomFor(String label) {
-    return 'Set custom keybind for \"$label\"';
+    return '\"$label\" için özel tuş ataması ayarla';
   }
 
   @override
-  String get keybindsDisableBuiltin => 'Disable built-in keybind';
+  String get keybindsDisableBuiltin =>
+      'Yerleşik tuş atamasını devre dışı bırak';
 
   @override
-  String get keybindsReEnableBuiltin => 'Re-enable built-in keybind';
+  String get keybindsReEnableBuiltin =>
+      'Yerleşik tuş atamasını yeniden etkinleştir';
 
   @override
-  String get keybindsResetToBuiltin => 'Reset to built-in';
+  String get keybindsResetToBuiltin => 'erleşik ayara sıfırla';
 
   @override
   String keybindsResetActionToBuiltin(String label) {
-    return 'Reset \"$label\" to built-in';
+    return '$label eylemini varsayılana sıfırla';
   }
 
   @override
-  String get keybindsAddAnotherCustom => 'Add another custom keybind';
+  String get keybindsAddAnotherCustom => 'Başka bir özel tuş ataması ekle';
 
   @override
-  String get keybindsGlobalKeybind => 'Global keybind';
+  String get keybindsGlobalKeybind => 'Genel tuş ataması';
 
   @override
-  String get keybindsDeleteKeybind => 'Delete keybind';
+  String get keybindsDeleteKeybind => 'Tuş atamasını sil';
 
   @override
   String get keybindsResetToDefaults => 'Reset to defaults';
 
   @override
-  String get keybindsResetAllTitle => 'Reset all keybinds?';
+  String get keybindsResetAllTitle =>
+      'Tüm tuş atamalarını varsayılana sıfırla?';
 
   @override
   String get keybindsResetAllDescription =>
-      'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
+      'Bu işlem tüm özel tuş atamalarını kaldırır ve varsayılan tüm tuş atamalarını yeniden etkinleştirir. Bu işlem geri alınamaz.';
 
   @override
   String keybindsConflictsWith(String label) {
-    return 'Conflicts with $label';
+    return '$label ile çakışıyor';
   }
 
   @override
-  String get keybindsUnassignedAction => '(unassigned)';
+  String get keybindsUnassignedAction => '(atanmamış)';
 
   @override
-  String get keybindsNoCustomYet => 'No custom keybinds yet.';
+  String get keybindsNoCustomYet => 'Henüz özel tuş ataması yok.';
 
   @override
-  String get keybindsNoCustomMatch => 'No custom keybinds match that search.';
+  String get keybindsNoCustomMatch =>
+      'Bu aramayla eşleşen özel tuş ataması yok.';
 
   @override
-  String get keybindsNoDefaultsMatch => 'No keybinds match that search.';
+  String get keybindsNoDefaultsMatch => 'Bu aramayla eşleşen tuş ataması yok.';
 
   @override
   String get keybindsChipOverridden => 'Overridden';
 
   @override
-  String get keybindsChipDisabled => 'Disabled';
+  String get keybindsChipDisabled => 'Devre dışı';
 
   @override
-  String get keybindsChipUnassigned => 'Unassigned';
+  String get keybindsChipUnassigned => 'Atanmamış';
 
   @override
   String get keybindsPausedWhileRecording =>
-      'Keybinds are paused while recording.';
+      'Kayıt sırasında tuş atamaları duraklatılır.';
 
   @override
-  String get keybindRecorderClear => 'Clear keybind';
+  String get keybindRecorderClear => 'Tuş atamasını temizle';
 
   @override
-  String get keybindsChooseActionHint => 'Choose an action.';
+  String get keybindsChooseActionHint => 'Bir eylem seç.';
 
   @override
-  String get accountSwitcherSlotHint => 'Press 1 to 9 to switch directly.';
+  String get accountSwitcherSlotHint =>
+      'Doğrudan geçiş yapmak için 1 ile 9 arasında bir tuşa bas.';
 
   @override
-  String get accountSwitcherOpenHint => 'Open this anytime with';
+  String get accountSwitcherOpenHint => 'Bunu istediğin zaman şu kısayolla aç:';
 
   @override
   String get accountSwitcherManageHint =>
-      'Choose an account to manage it, or drag accounts to reorder them.';
+      'Yönetmek için bir hesap seç veya sıralarını değiştirmek için hesapları sürükle.';
 
   @override
-  String get accountSwitcherDone => 'Done';
+  String get accountSwitcherDone => 'Tamam';
 
   @override
-  String get accountSwitcherCurrentAccount => 'Current account';
+  String get accountSwitcherCurrentAccount => 'Mevcut hesap';
 
   @override
   String accountSwitcherSlotPosition(int slot) {
@@ -19310,109 +19891,112 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   }
 
   @override
-  String get accountSwitcherMoveLeft => 'Move left';
+  String get accountSwitcherMoveLeft => 'Sola taşı';
 
   @override
-  String get accountSwitcherMoveRight => 'Move right';
+  String get accountSwitcherMoveRight => 'Sağa taşı';
 
   @override
   String accountSwitcherMoved(String displayName, int position, int count) {
-    return 'Moved $displayName to position $position of $count';
+    return '$displayName, $count hesap arasında $position. konuma taşındı';
   }
 
   @override
-  String get accountSwitcherSearch => 'Search accounts';
+  String get accountSwitcherSearch => 'Hesaplarda ara';
 
   @override
   String accountSwitcherNoMatches(String query) {
-    return 'No accounts match \"$query\".';
+    return '\"$query\" ile eşleşen hesap yok.';
   }
 
   @override
   String userAreaPushToTalkOn(String pushToTalkHint) {
-    return 'Push to talk is on. Hold $pushToTalkHint to speak.';
+    return 'Bas-konuş açık. Konuşmak için $pushToTalkHint tuşunu basılı tut.';
   }
 
   @override
   String get userAreaPushToTalkOnNoKey =>
-      'Push-to-talk is on. Hold your push-to-talk key to speak.';
+      'Bas-konuş açık. Konuşmak için bas-konuş tuşunu basılı tut.';
 
   @override
   String get voiceMutedByModerators => 'Muted by moderators';
 
   @override
-  String get voiceDeafenedByModerators => 'Deafened by moderators';
+  String get voiceDeafenedByModerators =>
+      'Moderatörler tarafından sağırlaştırıldın';
 
   @override
-  String get voiceNoSpeakPermission => 'You can\'t speak in this channel';
+  String get voiceNoSpeakPermission => 'Bu kanalda konuşma iznin yok';
 
   @override
-  String get voiceMenuInputProfile => 'Input profile';
+  String get voiceMenuInputProfile => 'Giriş profili';
 
   @override
-  String get voiceMenuInputLevel => 'Input level';
+  String get voiceMenuInputLevel => 'Giriş seviyesi';
 
   @override
-  String get voiceMenuVideoSettings => 'Video settings';
+  String get voiceMenuVideoSettings => 'Video ayarları';
 
   @override
-  String get voiceMenuPreviewCamera => 'Preview camera';
+  String get voiceMenuPreviewCamera => 'Kamerayı önizle';
 
   @override
-  String get voiceMenuShowMyScreenShare => 'Show my screen share';
+  String get voiceMenuShowMyScreenShare => 'Ekran paylaşımımı göster';
 
   @override
-  String get voiceMenuVoiceRegionFailed => 'Couldn\'t change the voice region.';
+  String get voiceMenuVoiceRegionFailed => 'Ses bölgesi değiştirilemedi.';
 
   @override
-  String get voiceMenuMoveTo => 'Move to…';
+  String get voiceMenuMoveTo => 'Şuraya taşı…';
 
   @override
-  String get voiceMenuSwitchTo => 'Switch to…';
+  String get voiceMenuSwitchTo => 'Şuraya geç…';
 
   @override
-  String get voiceMenuMuteEntranceSound => 'Mute entrance sound';
+  String get voiceMenuMuteEntranceSound => 'Giriş sesini kapat';
 
   @override
-  String get voiceMenuEntranceSoundVolume => 'Entrance sound volume';
+  String get voiceMenuEntranceSoundVolume => 'Giriş sesi düzeyi';
 
   @override
-  String get voiceMenuDisableVideoLocally => 'Disable video locally';
+  String get voiceMenuDisableVideoLocally =>
+      'Videoyu yerel olarak devre dışı bırak';
 
   @override
-  String get voiceMenuShowNonVideoParticipants => 'Show non-video participants';
+  String get voiceMenuShowNonVideoParticipants =>
+      'Kamerası kapalı katılımcıları göster';
 
   @override
   String voiceMenuDevices(int count) {
-    return 'Devices ($count)';
+    return '$count cihaz';
   }
 
   @override
-  String get voiceMenuThisDevice => 'This device';
+  String get voiceMenuThisDevice => 'Bu cihaz';
 
   @override
-  String get voiceMenuDesktopDevice => 'Desktop';
+  String get voiceMenuDesktopDevice => 'Masaüstü';
 
   @override
-  String get voiceMenuMobileDevice => 'Mobile';
+  String get voiceMenuMobileDevice => 'Mobil';
 
   @override
-  String get voiceMenuMuteDevice => 'Mute device';
+  String get voiceMenuMuteDevice => 'Cihazın sesini kapat';
 
   @override
-  String get voiceMenuDeafenDevice => 'Deafen device';
+  String get voiceMenuDeafenDevice => 'Cihazı sağırlaştır';
 
   @override
-  String get voiceMenuTurnOffDeviceCamera => 'Turn off device camera';
+  String get voiceMenuTurnOffDeviceCamera => 'Cihazın kamerasını kapat';
 
   @override
-  String get voiceMenuTurnOffDeviceStream => 'Turn off device stream';
+  String get voiceMenuTurnOffDeviceStream => 'Cihazın yayınını kapat';
 
   @override
-  String get voiceMenuDisconnectDevice => 'Disconnect device';
+  String get voiceMenuDisconnectDevice => 'Cihazın bağlantısını kes';
 
   @override
-  String get voiceMenuCopyDeviceId => 'Copy device ID';
+  String get voiceMenuCopyDeviceId => 'Cihaz ID\'sini kopyala';
 
   @override
   String voiceMenuExpandDevices(int count) {
@@ -19426,62 +20010,63 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   }
 
   @override
-  String get voiceMenuCollapseDevices => 'Collapse devices';
+  String get voiceMenuCollapseDevices => 'Cihazları daralt';
 
   @override
   String get voiceStreamDoubleClickTip =>
-      'Double-click someone to watch their stream.';
+      'Yayınını izlemek için birine çift tıkla.';
 
   @override
-  String get voicePipResize => 'Resize picture-in-picture';
+  String get voicePipResize => 'Resim içinde resmi yeniden boyutlandır';
 
   @override
   String get voicePipDisableScreenSharePopouts =>
-      'Disable screen share picture-in-picture popouts';
+      'Ekran paylaşımı resim içinde resim açılır pencerelerini devre dışı bırak';
 
   @override
   String get voicePipDisableScreenSharePopoutsTitle =>
-      'Disable screen share picture-in-picture popouts?';
+      'Ekran paylaşımı resim içinde resim açılır pencereleri devre dışı bırakılsın mı?';
 
   @override
   String voicePipDisableScreenSharePopoutsDescription(String settingsPath) {
-    return 'This will stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in $settingsPath.';
+    return 'Bu işlem, ekran paylaşımı resim içinde resim açılır pencerelerinin otomatik açılmasını durdurur. Bunları $settingsPath üzerinden yeniden açabilirsin.';
   }
 
   @override
-  String get voicePipDisableScreenSharePopoutsConfirm => 'Disable popouts';
+  String get voicePipDisableScreenSharePopoutsConfirm =>
+      'Açılır pencereleri devre dışı bırak';
 
   @override
-  String get voiceScreenShareShareAudio => 'Share audio';
+  String get voiceScreenShareShareAudio => 'Sesi paylaş';
 
   @override
   String get voiceScreenSharePreviewsEnabled =>
-      'Screen share previews are enabled.';
+      'Ekran paylaşımı önizlemeleri etkin.';
 
   @override
   String get voiceScreenSharePreviewsDisabled =>
-      'Screen share previews are disabled.';
+      'Ekran paylaşımı önizlemeleri devre dışı.';
 
   @override
-  String get voiceScreenSharePreviewsDisable => 'Disable';
+  String get voiceScreenSharePreviewsDisable => 'Devre dışı bırak';
 
   @override
-  String get voiceScreenSharePreviewsEnable => 'Enable';
+  String get voiceScreenSharePreviewsEnable => 'Etkinleştir';
 
   @override
   String get voiceScreenSharePreviewsLearnMore =>
-      'Learn about screen share previews';
+      'Ekran paylaşımı önizlemeleri hakkında bilgi al';
 
   @override
-  String get voiceScreenSharePreviewsTitle => 'Screen share previews';
+  String get voiceScreenSharePreviewsTitle => 'Ekran paylaşımı önizlemeleri';
 
   @override
   String get voiceScreenSharePreviewsToggleDescription =>
-      'Upload preview frames for screen shares.';
+      'Ekran paylaşımları için önizleme kareleri yükle.';
 
   @override
   String voiceScreenSharePreviewsInfoGuild(String productName) {
-    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so people with permission to connect to this voice channel can see a thumbnail before they watch.';
+    return 'Önizlemeler etkinleştirildiğinde $productName, bu sesli kanala bağlanma izni olan kişilerin izlemeden önce küçük resim görebilmesi için ekran paylaşımından ara sıra JPEG kareleri yükler.';
   }
 
   @override
@@ -19491,17 +20076,17 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String voiceScreenSharePreviewsInfoDm(String productName) {
-    return 'When previews are enabled, $productName uploads occasional JPEG frames from your screen share so the other person in this DM can see a thumbnail before they watch.';
+    return 'Önizlemeler etkinleştirildiğinde $productName, bu DM\'deki diğer kişinin izlemeden önce küçük resim görebilmesi için ekran paylaşımından ara sıra JPEG kareleri yükler.';
   }
 
   @override
   String voiceScreenSharePreviewsPrivacyGuild(String productName) {
-    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. People still need permission to connect, but they do not need to be actively watching your stream.';
+    return 'Önizleme görselleri teslimat amacıyla $productName tarafından geçici olarak depolanır ve uçtan uca şifrelenmez. Kişilerin bağlanmak için hâlâ izne ihtiyacı vardır ancak yayınını aktif olarak izlemeleri gerekmez.';
   }
 
   @override
   String voiceScreenSharePreviewsPrivacyGroupDm(String productName) {
-    return 'Preview images are stored by $productName temporarily for delivery and are not end-to-end encrypted. People in this group DM do not need to be actively watching your stream to see the thumbnail.';
+    return 'Önizleme görselleri teslimat amacıyla $productName tarafından geçici olarak depolanır ve uçtan uca şifrelenmez. Bu grup DM\'deki kişilerin küçük resmi görebilmesi için yayınını aktif olarak izlemesi gerekmez.';
   }
 
   @override
@@ -19511,5 +20096,1652 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get voiceScreenSharePreviewsDisableBody =>
-      'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.';
+      'Önizlemelerin devre dışı bırakılması gelecekteki önizleme yüklemelerini durdurur. Mevcut önizleme görselleri, yayın sona erene veya önizleme yenilenene kadar görünür kalabilir.';
+
+  @override
+  String get stageAudienceHeading => 'Dinleyiciler';
+
+  @override
+  String get stageNotStarted => 'Bu sahne henüz başlamadı';
+
+  @override
+  String get stageEnded => 'Bu sahne sona erdi';
+
+  @override
+  String get stageJoin => 'Sahneye katıl';
+
+  @override
+  String get stageStart => 'Sahneyi başlat';
+
+  @override
+  String get stageEnd => 'Sahneyi sonlandır';
+
+  @override
+  String get stageEndConfirmTitle => 'Sahneyi sonlandır?';
+
+  @override
+  String get stageEndConfirmBody => 'Sahnedeki herkesin bağlantısı kesilir.';
+
+  @override
+  String get stageEditTopic => 'Konuyu düzenle';
+
+  @override
+  String get stageTopicLabel => 'Sahne konusu';
+
+  @override
+  String get stageTopicPlaceholder => 'Ne hakkında konuşacaksın?';
+
+  @override
+  String get stageTopicRequired => 'Sahne için bir konu ekle.';
+
+  @override
+  String stageTopicTooLong(int max) {
+    return 'Konuyu en fazla $max karakter olarak tut.';
+  }
+
+  @override
+  String get stageNotifyEveryone => '@everyone\'a bildir (herkese)';
+
+  @override
+  String get stageNotifyEveryoneDescription =>
+      'Bu topluluktaki herkesten bahseder.';
+
+  @override
+  String get stageSaveTopic => 'Kaydet';
+
+  @override
+  String get stageRequestToSpeak => 'Konuşma isteği gönder';
+
+  @override
+  String get stageCancelRequest => 'İsteği iptal et';
+
+  @override
+  String get stageMoveToAudience => 'Move to listeners';
+
+  @override
+  String get stageInviteToSpeak => 'Konuşmaya davet et';
+
+  @override
+  String get stageCancelInvite => 'Daveti iptal et';
+
+  @override
+  String get stageDismissRequest => 'Yok say';
+
+  @override
+  String get stageInvitedStatus => 'Konuşmaya davet edildi';
+
+  @override
+  String get stageSpeakersFull => 'Sahne dolu.';
+
+  @override
+  String get stageRequestQueueFull =>
+      'Şu anda çok fazla kişi konuşma isteği gönderiyor.';
+
+  @override
+  String get stageNotLive => 'This stage isn\'t live.';
+
+  @override
+  String get stageUnavailable =>
+      'Sahneler şu anda bu toplulukta kullanılamıyor.';
+
+  @override
+  String get stageNotInStage => 'Bu üye artık sahnede değil.';
+
+  @override
+  String get stageRequestClock =>
+      'Cihazının saati çok ileri ayarlanmış. Tarih ve saatini kontrol et, ardından tekrar el kaldır.';
+
+  @override
+  String get stageJoinFull => 'Bu sahne şu anda dolu. Biraz sonra tekrar dene.';
+
+  @override
+  String get stageJoinClientUnsupported =>
+      'Bu bağlantıdan henüz bu sahneye katılınamıyor. Fluxer\'ı yeniden başlat ve tekrar dene.';
+
+  @override
+  String get channelTypeStage => 'Sahne';
+
+  @override
+  String get stageChannelLabel => 'Sahne kanalı';
+
+  @override
+  String get createChannelTypeStageDescription =>
+      'Büyük bir dinleyici kitlesi için konuşmalar ve etkinlikler düzenle';
+
+  @override
+  String get channelA11yStageKind => 'sahne kanalı';
+
+  @override
+  String get channelA11yStageLive => 'canlı';
+
+  @override
+  String duplicateChannelStageHelper(String channel) {
+    return 'Yeni sahne kanalı $channel kanalındaki izinleri, katılımcı sınırını ve bit hızını yeniden kullanacaktır.';
+  }
+
+  @override
+  String systemStageStartedWithTopic(String username, String topic) {
+    return '$username, $topic sahnesini başlattı.';
+  }
+
+  @override
+  String systemStageStarted(String username) {
+    return '$username sahneyi başlattı.';
+  }
+
+  @override
+  String systemStageEnded(String username) {
+    return '$username sahneyi sonlandırdı.';
+  }
+
+  @override
+  String systemStageEndedWithTopic(String username, String topic) {
+    return '$username, $topic sahnesini sonlandırdı.';
+  }
+
+  @override
+  String get systemStageEndedAutomatically => 'Sahne sona erdi.';
+
+  @override
+  String systemStageEndedAutomaticallyWithTopic(String topic) {
+    return '$topic sahnesi sona erdi.';
+  }
+
+  @override
+  String systemStageSpeaker(String username) {
+    return '$username artık konuşmacı.';
+  }
+
+  @override
+  String systemStageRaiseHand(String username) {
+    return '$username konuşma isteği gönderdi.';
+  }
+
+  @override
+  String systemStageTopic(String username, String topic) {
+    return '$username sahne konusunu $topic olarak değiştirdi.';
+  }
+
+  @override
+  String get permissionRequestToSpeak => 'Konuşma isteği gönder';
+
+  @override
+  String get permissionRequestToSpeakDescription =>
+      'Sahne kanallarında konuşma isteği gönder. Kimin konuşmacı olacağına sahne moderatörleri karar verir.';
+
+  @override
+  String get permissionRequestToSpeakChannelDescription =>
+      'Bu sahnede konuşma isteği gönder. Kimin konuşmacı olacağına sahne moderatörleri karar verir.';
+
+  @override
+  String get permissionCategoryStage => 'Sahne';
+
+  @override
+  String get auditLogActionStageInstanceCreate => 'Sahne başlatıldı';
+
+  @override
+  String get auditLogActionStageInstanceUpdate => 'Sahne güncellendi';
+
+  @override
+  String get auditLogActionStageInstanceDelete => 'Sahne sonlandırıldı';
+
+  @override
+  String auditLogSummaryStageInstanceCreate(String actor, String channel) {
+    return '$actor, $channel kanalında sahneyi başlattı.';
+  }
+
+  @override
+  String auditLogSummaryStageInstanceUpdate(String actor, String channel) {
+    return '$actor, $channel kanalındaki sahneyi güncelledi.';
+  }
+
+  @override
+  String auditLogSummaryStageInstanceDelete(String actor, String channel) {
+    return '$actor ended the stage in $channel.';
+  }
+
+  @override
+  String get stageJoinAsSpeaker => 'Join as speaker';
+
+  @override
+  String get stageJoinAsAudience => 'Dinleyici olarak katıl';
+
+  @override
+  String stageAudienceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString dinleyici',
+      one: '$countString dinleyici',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stageSpeakingCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString konuşmacı',
+      one: '$countString konuşmacı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stageSpeakersHeading => 'Konuşmacılar';
+
+  @override
+  String get stageNobodySpeaking => 'Şu anda kimse konuşmuyor.';
+
+  @override
+  String get stageNobodyListening => 'Henüz kimse dinlemiyor.';
+
+  @override
+  String get stageWaitingToStart => 'Sahnenin başlaması bekleniyor.';
+
+  @override
+  String get stageEndedEmpty => 'Bu sahne sona erdi.';
+
+  @override
+  String stageOneSpeaking(String name) {
+    return '$name konuşuyor';
+  }
+
+  @override
+  String stageTwoSpeaking(String first, String second) {
+    return '$first ve $second konuşuyor';
+  }
+
+  @override
+  String stageManySpeaking(String first, String second, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString kişi daha',
+      one: '$countString kişi daha',
+    );
+    return '$first, $second ve $_temp0 konuşuyor';
+  }
+
+  @override
+  String get stageSpeakOnStage => 'Sahnede konuş';
+
+  @override
+  String get stageAcceptInvite => 'Kabul et';
+
+  @override
+  String get stageDeclineInvite => 'Reddet';
+
+  @override
+  String get stageMute => 'Sahnenin sesini kapat';
+
+  @override
+  String get stageUnmute => 'Sahnenin sesini aç';
+
+  @override
+  String get stageMoreOptions => 'Daha fazla sahne seçeneği';
+
+  @override
+  String get stageRoleListening => 'Dinleniyor';
+
+  @override
+  String get stageRoleHandRaised => 'El kaldırdın';
+
+  @override
+  String get stageRoleSpeaker => 'Konuşmacısın';
+
+  @override
+  String get stageRequestsToSpeak => 'Konuşma istekleri';
+
+  @override
+  String get stageNoRequests => 'İstek yok';
+
+  @override
+  String get stageNoRequestsDescription =>
+      'Konuşma istekleri burada görünecektir.';
+
+  @override
+  String get stageAllowRequests => '@everyone için isteklere izin ver';
+
+  @override
+  String get stageShowRequests => 'Show requests';
+
+  @override
+  String get stageHideRequests => 'İstekleri gizle';
+
+  @override
+  String get stageInviteSent => 'Davet gönderildi';
+
+  @override
+  String get stageRaiseHandDisabled => 'El kaldırma kapalı';
+
+  @override
+  String get stageLeaveTheStage => 'Sahneden ayrıl';
+
+  @override
+  String get stageEndForEveryone => 'Sahneyi herkes için sonlandır';
+
+  @override
+  String get stageEndConfirmStayBody =>
+      'Konuşmacılar dinleyicilere taşınır ve kimsenin bağlantısı kesilmez.';
+
+  @override
+  String get stageEndTooTitle => 'Sahneyi de sonlandırmak istiyor musun?';
+
+  @override
+  String get stageEndTooBody => 'Sahnedeki son moderatör sensin.';
+
+  @override
+  String get stageJustDisconnect => 'Hayır, sadece bağlantıyı kes';
+
+  @override
+  String get stageDisconnectAndEnd => 'Bağlantıyı kes ve sonlandır';
+
+  @override
+  String get stageInvitedNotice => 'Konuşmaya davet edildin.';
+
+  @override
+  String stageAudienceInvitedLabel(String name) {
+    return '$name, konuşmaya davet edildi';
+  }
+
+  @override
+  String stageAudienceHandLabel(String name) {
+    return '$name el kaldırdı';
+  }
+
+  @override
+  String get stageModeratorsOnlyLine =>
+      'Bunu yalnızca sahne moderatörleri görebilir.';
+
+  @override
+  String get stageDismissMessage => 'Mesajı gizle';
+
+  @override
+  String stageCollapseSection(String section) {
+    return '$section bölümünü daralt';
+  }
+
+  @override
+  String stageExpandSection(String section) {
+    return '$section bölümünü genişlet';
+  }
+
+  @override
+  String stageInvitedNotification(String channel, String topic) {
+    return '$channel kanalında $topic hakkında konuşmaya davet edildin.';
+  }
+
+  @override
+  String stageInvitedNotificationNoTopic(String channel) {
+    return '$channel kanalında konuşmaya davet edildin.';
+  }
+
+  @override
+  String get stageMovedToAudienceToast =>
+      'Bir moderatör seni dinleyicilere taşıdı.';
+
+  @override
+  String get stageStartDescription => 'Bir konu seç ve yayına geç.';
+
+  @override
+  String get stageJoinWithoutStarting => 'Başlatmadan devam et';
+
+  @override
+  String get stageJoinWithoutStartingDescription =>
+      'ikrofon kontrolü için. Hazır olduğunda başlat.';
+
+  @override
+  String get stageJoinAndWait => 'Şimdi katılıp bekleyebilirsin.';
+
+  @override
+  String get stageChat => 'Sohbet';
+
+  @override
+  String get stageFullScreen => 'Tam ekran';
+
+  @override
+  String get stageExitFullScreen => 'Tam ekrandan çık';
+
+  @override
+  String stageSpeakerTileLabel(String name) {
+    return '$name, konuşmacı';
+  }
+
+  @override
+  String stageSpeakerTileMutedLabel(String name) {
+    return '$name, konuşmacı, sesi kapalı';
+  }
+
+  @override
+  String get stageModerator => 'Sahne moderatörü';
+
+  @override
+  String get stageLiveNow => 'Şu an canlı';
+
+  @override
+  String get stageListenIn => 'Dinle';
+
+  @override
+  String get stageLiveCardDismiss => 'Bu sahneyi gizle';
+
+  @override
+  String stageSpeakerAndOthers(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString kişi daha',
+      one: '$countString kişi daha',
+    );
+    return '$name ve $_temp0';
+  }
+
+  @override
+  String stageCurrentlySpeaking(String name) {
+    return '$name şu anda konuşuyor.';
+  }
+
+  @override
+  String stagePeopleSpeaking(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString kişi konuşuyor.',
+      one: '$countString kişi konuşuyor.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stageInvite => 'Davet et';
+
+  @override
+  String get stageInAStage => 'Bir sahnede';
+
+  @override
+  String get stageOpen => 'Sahneyi aç';
+
+  @override
+  String get stageCantJoin => 'Bu sahneye katılamazsın';
+
+  @override
+  String get stageJoinConfirmBody => 'Join this stage as a listener?';
+
+  @override
+  String stageOtherDevicesPrompt(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bu sahnede zaten $countString diğer cihazda bulunuyorsun. Ne yapmak istersin?',
+      one:
+          'Bu sahnede zaten $countString diğer cihazda bulunuyorsun. Ne yapmak istersin?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get a11yRecording => 'recording';
+
+  @override
+  String a11yMoreOptionsFor(String name) {
+    return 'More options for $name';
+  }
+
+  @override
+  String get a11yMoreOptions => 'More options';
+
+  @override
+  String get channelA11yTextKind => 'text channel';
+
+  @override
+  String get channelA11yVoiceKind => 'voice channel';
+
+  @override
+  String get channelA11yAnnouncementKind => 'announcement channel';
+
+  @override
+  String get channelA11yForumKind => 'forum';
+
+  @override
+  String get channelA11yMediaKind => 'media channel';
+
+  @override
+  String get channelA11yLinkKind => 'link';
+
+  @override
+  String get channelA11yThreadKind => 'thread';
+
+  @override
+  String get channelA11yPrivateThreadKind => 'private thread';
+
+  @override
+  String get channelA11yAgeRestricted => 'age-restricted';
+
+  @override
+  String get channelA11yPrivate => 'private';
+
+  @override
+  String get channelA11yCannotConnect => 'you can\'t connect';
+
+  @override
+  String get channelA11yEncrypted => 'end-to-end encrypted';
+
+  @override
+  String get channelA11yTyping => 'someone is typing';
+
+  @override
+  String get channelA11yConnected => 'you\'re connected';
+
+  @override
+  String channelA11yVoiceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people in voice',
+      one: '1 person in voice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelA11yVoiceCountWithLimit(int count, int limit) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$countString of $limitString people in voice';
+  }
+
+  @override
+  String get a11yPopup => 'Popup';
+
+  @override
+  String navA11yStageCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people in stage',
+      one: '1 person in stage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navA11yCameraOn => 'camera on';
+
+  @override
+  String get messageA11yEdited => 'edited';
+
+  @override
+  String get messageA11yPinned => 'pinned';
+
+  @override
+  String get messageA11ySilent => 'silent';
+
+  @override
+  String messageA11yReactions(String list) {
+    return 'reactions: $list';
+  }
+
+  @override
+  String messageA11yReactionItem(String emoji, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$emoji $countString';
+  }
+
+  @override
+  String messageA11yOpenLink(String target) {
+    return 'Open link: $target';
+  }
+
+  @override
+  String messageA11yViewProfile(String name) {
+    return 'View $name\'s profile';
+  }
+
+  @override
+  String messageA11yNewMessagesLoaded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString more messages loaded',
+      one: '1 more message loaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String messageA11yDateDivider(String date) {
+    return 'Messages from $date';
+  }
+
+  @override
+  String get settingsA11yColorHue => 'Hue';
+
+  @override
+  String settingsA11yColorHueValue(int degrees) {
+    final intl.NumberFormat degreesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String degreesString = degreesNumberFormat.format(degrees);
+
+    return '$degreesString degrees';
+  }
+
+  @override
+  String get settingsA11yColorArea => 'Saturation and brightness';
+
+  @override
+  String settingsA11yColorAreaValue(int saturation, int brightness) {
+    final intl.NumberFormat saturationNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String saturationString = saturationNumberFormat.format(saturation);
+    final intl.NumberFormat brightnessNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String brightnessString = brightnessNumberFormat.format(brightness);
+
+    return 'Saturation $saturationString%, brightness $brightnessString%';
+  }
+
+  @override
+  String get settingsA11yColorBrighter => 'Increase brightness';
+
+  @override
+  String get settingsA11yColorDarker => 'Decrease brightness';
+
+  @override
+  String get pickerA11ySkinToneDefault => 'Default skin tone';
+
+  @override
+  String get pickerA11ySkinToneLight => 'Light skin tone';
+
+  @override
+  String get pickerA11ySkinToneMediumLight => 'Medium-light skin tone';
+
+  @override
+  String get pickerA11ySkinToneMedium => 'Medium skin tone';
+
+  @override
+  String get pickerA11ySkinToneMediumDark => 'Medium-dark skin tone';
+
+  @override
+  String get pickerA11ySkinToneDark => 'Dark skin tone';
+
+  @override
+  String get pickerA11ySkinTone => 'Skin tone';
+
+  @override
+  String get pickerA11yEmojiPicker => 'Emoji picker';
+
+  @override
+  String pickerA11yReactWith(String emoji) {
+    return 'React with $emoji';
+  }
+
+  @override
+  String pickerA11yRemoveStickerNamed(String name) {
+    return 'Remove sticker $name';
+  }
+
+  @override
+  String get pickerA11yExpand => 'Expand';
+
+  @override
+  String get pickerA11yCollapse => 'Collapse';
+
+  @override
+  String pickerA11yFavoritedItem(String name) {
+    return '$name, favorite';
+  }
+
+  @override
+  String pickerA11ySavedMediaItem(String name, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'image': '$name, image',
+      'gif': '$name, GIF',
+      'video': '$name, video',
+      'audio': '$name, audio',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String pickerA11yGalleryPhoto(int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Photo, $positionString of $totalString';
+  }
+
+  @override
+  String pickerA11yGalleryVideo(int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video, $positionString of $totalString';
+  }
+
+  @override
+  String pickerA11yGalleryVideoDuration(
+    String duration,
+    int position,
+    int total,
+  ) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video, $duration, $positionString of $totalString';
+  }
+
+  @override
+  String get navA11yCommunityOptionsHint => 'Opens community options';
+
+  @override
+  String composerA11yUploading(String filename) {
+    return 'Uploading $filename';
+  }
+
+  @override
+  String composerA11yUploadComplete(String filename) {
+    return '$filename uploaded';
+  }
+
+  @override
+  String composerA11yUploadFailed(String filename) {
+    return 'Upload failed: $filename';
+  }
+
+  @override
+  String composerA11yReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get composerA11yEditingMessage => 'Editing message';
+
+  @override
+  String composerA11ySuggestionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString suggestions',
+      one: '1 suggestion',
+      zero: 'No suggestions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get composerA11yRecordVoiceMessage => 'Record voice message';
+
+  @override
+  String get composerA11yRecordVoiceMessageHint =>
+      'Starts a hands-free recording';
+
+  @override
+  String get voiceA11yAnnounceConnecting => 'Connecting to voice';
+
+  @override
+  String get voiceA11yAnnouncePoorConnection => 'Poor connection';
+
+  @override
+  String get voiceA11yAnnounceConnectionRecovered => 'Connection improved';
+
+  @override
+  String voiceA11yAnnounceCameraOn(String name) {
+    return '$name turned on their camera';
+  }
+
+  @override
+  String voiceA11yAnnounceCameraOff(String name) {
+    return '$name turned off their camera';
+  }
+
+  @override
+  String voiceA11yAnnounceScreenShareStarted(String name) {
+    return '$name started sharing their screen';
+  }
+
+  @override
+  String voiceA11yAnnounceScreenShareStopped(String name) {
+    return '$name stopped sharing their screen';
+  }
+
+  @override
+  String get voiceA11yAnnounceDeafened => 'Deafened';
+
+  @override
+  String get voiceA11yAnnounceUndeafened => 'Undeafened';
+
+  @override
+  String get stageA11yNowSpeaker => 'You\'re now a speaker';
+
+  @override
+  String get stageA11yNowAudience => 'You\'re now in the audience';
+
+  @override
+  String get stageA11yHandLowered => 'Hand lowered';
+
+  @override
+  String get stageA11yRequestDeclined => 'Your request to speak was declined';
+
+  @override
+  String get stageA11yInviteDeclined => 'Invite declined';
+
+  @override
+  String get stageA11yInviteWithdrawn => 'Your invite to speak was withdrawn';
+
+  @override
+  String stageA11yLive(String topic) {
+    return 'The stage is live: $topic';
+  }
+
+  @override
+  String stageA11yTopicChanged(String topic) {
+    return 'Stage topic changed to $topic';
+  }
+
+  @override
+  String stageA11yRaisedHand(String name) {
+    return '$name raised their hand';
+  }
+
+  @override
+  String stageA11yRaisedHands(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString people raised their hand',
+      one: '$countString person raised their hand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stageA11yInviteSentTo(String name) {
+    return 'Invite sent to $name';
+  }
+
+  @override
+  String stageA11yMovedToAudienceName(String name) {
+    return '$name moved to the audience';
+  }
+
+  @override
+  String stageA11yInviteToSpeak(String name) {
+    return 'Invite $name to speak';
+  }
+
+  @override
+  String stageA11yMoveToAudience(String name) {
+    return 'Move $name to audience';
+  }
+
+  @override
+  String stageA11yCancelInvite(String name) {
+    return 'Cancel $name\'s invite';
+  }
+
+  @override
+  String stageA11yDismissRequest(String name) {
+    return 'Dismiss $name\'s request';
+  }
+
+  @override
+  String get stageA11yYou => 'you';
+
+  @override
+  String stageA11yHeadingCount(String label, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$label, $countString';
+  }
+
+  @override
+  String stageA11yTitleLive(String title) {
+    return '$title, live';
+  }
+
+  @override
+  String stageA11yLiveStageHeading(String name) {
+    return '$name, live stage';
+  }
+
+  @override
+  String get stageA11yLoadingListeners => 'Loading listeners';
+
+  @override
+  String get stageA11yDismissInvite => 'Dismiss invite';
+
+  @override
+  String stageA11yLiveCard(String topic, String channel) {
+    return 'This stage is live, $topic, $channel';
+  }
+
+  @override
+  String get stageA11yNowLive => 'The stage is live';
+
+  @override
+  String settingsA11yPermissionStateButton(String permission, String state) {
+    return '$permission, $state';
+  }
+
+  @override
+  String get settingsA11yMoveUp => 'Move up';
+
+  @override
+  String get settingsA11yMoveDown => 'Move down';
+
+  @override
+  String get messageA11yReadSpoilers => 'Read spoilers';
+
+  @override
+  String navA11yPendingFriendRequests(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pending friend requests',
+      one: '1 pending friend request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navA11yPinned => 'pinned';
+
+  @override
+  String get navA11yBotTag => 'bot';
+
+  @override
+  String get navA11yKindUser => 'user';
+
+  @override
+  String get navA11yKindGroupDm => 'group message';
+
+  @override
+  String get navA11yKindCommunity => 'community';
+
+  @override
+  String get navA11yKindAccount => 'account';
+
+  @override
+  String navA11yQuickSwitcherResultCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsA11yLocked => 'Locked';
+
+  @override
+  String get settingsA11yShowPresets => 'Show presets';
+
+  @override
+  String get settingsA11yLevelSilent => 'Silent';
+
+  @override
+  String get settingsA11yLevelLow => 'Low';
+
+  @override
+  String get settingsA11yLevelMedium => 'Medium';
+
+  @override
+  String get settingsA11yLevelHigh => 'High';
+
+  @override
+  String get voiceA11yConnectionGood => 'good';
+
+  @override
+  String get voiceA11yConnectionFair => 'fair';
+
+  @override
+  String get voiceA11yConnectionPoor => 'poor';
+
+  @override
+  String voiceA11yConnectionQuality(String quality, int latency) {
+    final intl.NumberFormat latencyNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String latencyString = latencyNumberFormat.format(latency);
+
+    return 'Connection: $quality, $latencyString ms';
+  }
+
+  @override
+  String voiceA11yPageOf(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Page $pageString of $countString';
+  }
+
+  @override
+  String get voiceA11yStageMediaBlocked =>
+      'Not available on this stage right now';
+
+  @override
+  String get voiceControlVideoNoPermission =>
+      'You can\'t turn on your camera in this channel';
+
+  @override
+  String get voiceControlScreenShareNoPermission =>
+      'You can\'t share your screen in this channel';
+
+  @override
+  String settingsA11yKeybindRecordFor(String action) {
+    return 'Record keybind for $action';
+  }
+
+  @override
+  String settingsA11yKeybindClearFor(String action) {
+    return 'Clear keybind for $action';
+  }
+
+  @override
+  String get settingsA11yKeybindEnabled => 'Keybind enabled';
+
+  @override
+  String settingsA11yKeybindEnabledFor(String action) {
+    return '$action keybind enabled';
+  }
+
+  @override
+  String get settingsA11yExpressionName => 'Name';
+
+  @override
+  String settingsA11yRename(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String get voiceA11yPipMoveTopLeft => 'Move to top left';
+
+  @override
+  String get voiceA11yPipMoveTopRight => 'Move to top right';
+
+  @override
+  String get voiceA11yPipMoveBottomLeft => 'Move to bottom left';
+
+  @override
+  String get voiceA11yPipMoveBottomRight => 'Move to bottom right';
+
+  @override
+  String voiceA11yScreenOf(String name) {
+    return '$name\'s screen';
+  }
+
+  @override
+  String settingsA11yPercent(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString%';
+  }
+
+  @override
+  String settingsA11ySoundVolume(String sound) {
+    return '$sound volume';
+  }
+
+  @override
+  String get voiceA11yYou => 'you';
+
+  @override
+  String get voiceA11yCameraOn => 'camera on';
+
+  @override
+  String get voiceA11ySharingScreen => 'sharing screen';
+
+  @override
+  String get voiceA11yFocused => 'focused';
+
+  @override
+  String get voiceA11yMuteStream => 'Mute stream';
+
+  @override
+  String voiceA11yMuteStreamOf(String name) {
+    return 'Mute $name\'s stream';
+  }
+
+  @override
+  String get settingsWallpaperPresetSlate => 'Slate';
+
+  @override
+  String get settingsWallpaperPresetNavy => 'Navy';
+
+  @override
+  String get settingsWallpaperPresetForest => 'Forest';
+
+  @override
+  String get settingsWallpaperPresetBurgundy => 'Burgundy';
+
+  @override
+  String get settingsWallpaperPresetPlum => 'Plum';
+
+  @override
+  String get settingsWallpaperPresetTeal => 'Teal';
+
+  @override
+  String get settingsWallpaperPresetCharcoal => 'Charcoal';
+
+  @override
+  String get settingsWallpaperPresetIndigo => 'Indigo';
+
+  @override
+  String get settingsWallpaperPresetDusk => 'Dusk';
+
+  @override
+  String get settingsWallpaperPresetOcean => 'Ocean';
+
+  @override
+  String get settingsWallpaperPresetEmber => 'Ember';
+
+  @override
+  String get settingsWallpaperPresetAurora => 'Aurora';
+
+  @override
+  String get settingsWallpaperPresetMidnight => 'Midnight';
+
+  @override
+  String get settingsWallpaperPresetGrape => 'Grape';
+
+  @override
+  String get navA11yMoveUp => 'Move up';
+
+  @override
+  String get navA11yMoveDown => 'Move down';
+
+  @override
+  String get navA11yAddToFolder => 'Add to folder…';
+
+  @override
+  String get navA11yChooseFolder => 'Choose a folder';
+
+  @override
+  String get navA11yRemoveFromFolder => 'Remove from folder';
+
+  @override
+  String get navA11yFolder => 'folder';
+
+  @override
+  String get navA11yFolderContainsCurrent => 'contains the current community';
+
+  @override
+  String get navA11yInvitesPaused => 'invites paused';
+
+  @override
+  String get navA11yGuildVoiceActive => 'people in voice';
+
+  @override
+  String get navA11yGuildStreaming => 'someone is streaming';
+
+  @override
+  String get navA11yGuildVideoActive => 'video on';
+
+  @override
+  String get navA11yGuildStageLive => 'stage live';
+
+  @override
+  String get navA11yUnreadMentions => 'mentions';
+
+  @override
+  String get navA11yJumpToUnreadAbove => 'Jumps to the unread item above';
+
+  @override
+  String get navA11yJumpToUnreadBelow => 'Jumps to the unread item below';
+
+  @override
+  String get navA11yShowChat => 'Show chat';
+
+  @override
+  String get navA11yWindowMinimize => 'Minimize';
+
+  @override
+  String get navA11yWindowMaximize => 'Maximize';
+
+  @override
+  String get navA11yWindowRestore => 'Restore';
+
+  @override
+  String get navA11yFilterActive => 'filtered';
+
+  @override
+  String navA11yPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Page $pageString';
+  }
+
+  @override
+  String get navA11yMorePages => 'More pages';
+
+  @override
+  String get navA11yViewFullProfile => 'Opens full profile';
+
+  @override
+  String get navA11yProfileBanner => 'Profile banner';
+
+  @override
+  String get navA11ySignInPage => 'Sign-in page';
+
+  @override
+  String get navA11yAllPermissions => 'All permissions';
+
+  @override
+  String get uiA11yEightCharacterCodeHint => '8-character code';
+
+  @override
+  String mediaA11yHours(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaA11yMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaA11ySeconds(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaA11yPositionOfDuration(String position, String duration) {
+    return '$position of $duration';
+  }
+
+  @override
+  String get mediaA11ySeekBar => 'Playback position';
+
+  @override
+  String mediaA11yPlayVideoNamed(String name) {
+    return 'Play video: $name';
+  }
+
+  @override
+  String mediaA11yGridImage(String name, int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$name, image $positionString of $totalString';
+  }
+
+  @override
+  String mediaA11yGridVideo(String name, int position, int total) {
+    final intl.NumberFormat positionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String positionString = positionNumberFormat.format(position);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$name, video $positionString of $totalString';
+  }
+
+  @override
+  String chatA11yReactionChip(String emoji, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reactions',
+      one: '1 reaction',
+    );
+    return '$emoji, $_temp0';
+  }
+
+  @override
+  String get chatA11yShowWhoReacted => 'Show who reacted';
+
+  @override
+  String get chatA11ySpoilerRevealed => 'Spoiler revealed';
+
+  @override
+  String get chatA11ySpoilerHidden => 'Spoiler, hidden';
+
+  @override
+  String get mediaA11yEmbedImage => 'Image';
+
+  @override
+  String mediaA11yEmbedImageNamed(String title) {
+    return 'Image: $title';
+  }
+
+  @override
+  String get uiA11yShowDetails => 'Show details';
+
+  @override
+  String uiA11yEmojiNamed(String name) {
+    return '$name emoji';
+  }
+
+  @override
+  String get uiA11yRecoveryKeyHint => '32 characters in 8 groups of 4';
+
+  @override
+  String forumA11yReactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reactions',
+      one: '1 reaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forumA11yYouReacted => 'You reacted';
+
+  @override
+  String get forumA11yRemoveReaction => 'Remove the default reaction';
+
+  @override
+  String get uiColorHexHelper => 'Type a hex color or use the picker.';
+
+  @override
+  String get uiColorInvalid => 'Invalid color. Try a hex value like #FF5733.';
+
+  @override
+  String voiceA11yStreamVolumeMuted(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'Muted, $valueString%';
+  }
+
+  @override
+  String get voiceA11yPages => 'Pages';
+
+  @override
+  String voiceA11yPipWidth(int width) {
+    final intl.NumberFormat widthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String widthString = widthNumberFormat.format(width);
+
+    return '$widthString pixels wide';
+  }
+
+  @override
+  String get navA11yConnectionVerified => 'verified';
+
+  @override
+  String get navA11yConnectionUnverified => 'unverified';
+
+  @override
+  String get stageDeclineInviteToSpeak => 'Decline invite to speak';
+
+  @override
+  String stageJoinChannelLabel(String channel) {
+    return 'Join $channel';
+  }
+
+  @override
+  String get stageStartTitle => 'Ready to go live?';
+
+  @override
+  String get stageStartSubtitle =>
+      'People see the topic in the channel list and on the stage.';
+
+  @override
+  String stageInvitedDialogBody(String channel) {
+    return 'Everyone in $channel will be able to hear you.';
+  }
+
+  @override
+  String get stageMusicTurnOff => 'Turn off music';
+
+  @override
+  String get stageMusicTurnOn => 'Turn on music';
+
+  @override
+  String get stageMusicDeafened => 'Music is off while you are deafened';
+
+  @override
+  String get stageMusicMicOn => 'Music is off while your mic is on';
+
+  @override
+  String get stageMusicStreamer => 'Music is off in streamer mode';
+
+  @override
+  String get stageMusicMenu => 'Background music';
+
+  @override
+  String get stageShowMyOwnCamera => 'Show my own camera';
+
+  @override
+  String get stageNobodyOnStageLine => 'Nobody is on stage';
+
+  @override
+  String stageTwoSpeakers(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get stageLiveCardOpenStage => 'Open stage';
+
+  @override
+  String get stageLiveCardViewing => 'Viewing this stage';
+
+  @override
+  String get stageLiveCardListening => 'You are listening';
+
+  @override
+  String get stageLiveCardOnStage => 'You are on stage';
+
+  @override
+  String get stageLiveCardShowAgain => 'Show again';
+
+  @override
+  String stageLiveCardEndedAt(String time) {
+    return 'Ended at $time';
+  }
+
+  @override
+  String get stageLiveCardHidden => 'Hidden from the list';
+
+  @override
+  String get stageLiveCardNoTopic => 'No topic yet';
+
+  @override
+  String get stageLiveCardJoining => 'Joining…';
+
+  @override
+  String get stageWelcomeTitle => 'You joined as a listener';
+
+  @override
+  String get stageWelcomeBody =>
+      'You are here to listen for now. Raise your hand if you want to say something, and a moderator can bring you up.';
+
+  @override
+  String get stageWelcomeConfirm => 'Start listening';
+
+  @override
+  String get stageInStageStatus => 'In stage';
+
+  @override
+  String get stagePanelVideo => 'Video';
+
+  @override
+  String get stagePanelScreen => 'Screen';
+
+  @override
+  String get stageCameraSpeakersOnly =>
+      'Only people on stage can turn on the camera';
+
+  @override
+  String get stageScreenSpeakersOnly =>
+      'Only people on stage can share their screen';
+
+  @override
+  String get stageWaitingTitle => 'Waiting for the stage to start';
+
+  @override
+  String get stageWaitingModerator => 'Go live when you are ready.';
+
+  @override
+  String get stageWaitingListener => 'A moderator will start it soon.';
+
+  @override
+  String stageWaitingOne(String name) {
+    return '$name is waiting';
+  }
+
+  @override
+  String stageWaitingTwo(String first, String second) {
+    return '$first and $second are waiting';
+  }
+
+  @override
+  String stageWaitingMany(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString others',
+      one: '$countString other',
+    );
+    return '$name and $_temp0 are waiting';
+  }
+
+  @override
+  String get settingsAlwaysShowCallControlsLabel => 'Always show call controls';
+
+  @override
+  String get settingsAlwaysShowCallControlsDescription =>
+      'Keep the call controls and tile buttons on screen during calls instead of hiding them when idle.';
+
+  @override
+  String get navA11yTyping => 'typing';
 }

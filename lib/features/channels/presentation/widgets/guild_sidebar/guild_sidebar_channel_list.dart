@@ -99,6 +99,10 @@ class _GuildSidebarChannelListState
     extends ConsumerState<_GuildSidebarChannelList> {
   static const double _selectedRevealStep = 480;
   static const int _maxSelectedRevealSteps = 20;
+  static const double _kLiveCardScrollIndicatorGap = 8;
+
+  final ValueNotifier<bool> _liveCardShown = ValueNotifier<bool>(false);
+  final GlobalKey _holdScopeKey = GlobalKey();
 
   late final ScrollController _scrollController;
   late final GuildScrollIndicatorController _scrollIndicator;
@@ -326,6 +330,7 @@ class _GuildSidebarChannelListState
       ..dispose();
     _scrollIndicator.detach();
     _dragController.dispose();
+    _liveCardShown.dispose();
     super.dispose();
   }
 
@@ -504,6 +509,10 @@ class _GuildSidebarChannelListState
                 minimumShrinkOffset: _pendingScroll.value ?? 0,
               ),
             ),
+            VoiceStageLiveSlot(
+              guildId: widget.guildId,
+              onShownChanged: (bool shown) => _liveCardShown.value = shown,
+            ),
             if (desktopPointer)
               SliverToBoxAdapter(
                 child: SidebarNullSpaceDropTarget(
@@ -607,6 +616,13 @@ class _GuildSidebarChannelListState
                         ),
                       );
                     case GuildSidebarEntryKind.voiceParticipants:
+                      if (entry.channel!.type.isStage) {
+                        return VoiceStageSidebarGroup(
+                          key: ValueKey<String>('stage:${entry.channel!.id}'),
+                          guildId: entry.guildId!,
+                          channelId: entry.channel!.id,
+                        );
+                      }
                       return VoiceChannelParticipantsList(
                         key: ValueKey<String>('vp:${entry.channel!.id}'),
                         guildId: entry.guildId!,
@@ -650,17 +666,30 @@ class _GuildSidebarChannelListState
         );
       },
     );
-    final Widget child = ScrollConfiguration(
+    final Widget scrollArea = ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
       child: FluxerSmoothScrollbar(
         controller: _scrollController,
         topInset: kGuildSidebarScrollIndicatorTopInset,
         bottomInset: kGuildScrollIndicatorEdgeInset,
-        child: GuildScrollIndicatorLayer(
-          controller: _scrollIndicator,
-          label: FluxerLocalizations.of(context).scrollIndicatorNewMessages,
-          animated: false,
-          topInset: kGuildSidebarScrollIndicatorTopInset,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _liveCardShown,
+          builder: (BuildContext context, bool cardShown, Widget? child) =>
+              GuildScrollIndicatorLayer(
+                controller: _scrollIndicator,
+                label: FluxerLocalizations.of(
+                  context,
+                ).scrollIndicatorNewMessages,
+                animated: false,
+                topInset: cardShown
+                    ? kGuildSidebarHeaderMinHeight +
+                          VoiceStageLiveSlot.extentOf(
+                            MediaQuery.textScalerOf(context),
+                          ) +
+                          _kLiveCardScrollIndicatorGap
+                    : kGuildSidebarScrollIndicatorTopInset,
+                child: child!,
+              ),
           child: Opacity(
             opacity: _needsSelectedReveal && _indicatorOrder.isNotEmpty ? 0 : 1,
             child: SidebarDragScope(
@@ -678,6 +707,10 @@ class _GuildSidebarChannelListState
           ),
         ),
       ),
+    );
+    final Widget child = FluxerInputHoldScope(
+      scopeKey: _holdScopeKey,
+      child: KeyedSubtree(key: _holdScopeKey, child: scrollArea),
     );
     _inactiveList = child;
     return child;

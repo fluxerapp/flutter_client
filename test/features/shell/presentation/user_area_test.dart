@@ -15,9 +15,13 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_status.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -26,6 +30,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart' show VoiceState;
 import 'package:riverpod/src/framework.dart' show Override;
 
+import '../../../helpers/input_modality_override.dart';
 import '../../../helpers/test_l10n.dart';
 
 List<Override> _userAreaOverrides({
@@ -156,11 +161,87 @@ void main() {
 
     final IconTheme iconTheme = tester.widget<IconTheme>(
       find.descendant(
-        of: find.byTooltip('Unmute microphone'),
+        of: find.byWidgetPredicate(
+          (Widget widget) =>
+              (widget is Tooltip && widget.message == 'Unmute microphone') ||
+              (widget is FluxerTooltip &&
+                  widget.message == 'Unmute microphone'),
+        ),
         matching: find.byType(IconTheme),
       ),
     );
     expect(iconTheme.data.color, colorTheme.controlButtonDangerText);
+  });
+
+  testWidgets('UserArea holds an ended stage slot until the next input', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final colorTheme = buildDarkColorTheme();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          ..._userAreaOverrides(
+            voiceSession: _StageVoiceSession.new,
+            localVoice: _FakeLocalVoiceState.new,
+          ),
+          inputModalityOverride(touch: false),
+          stageSessionChannelProvider.overrideWith(
+            (Ref ref) => ref.watch(voiceSessionProvider).channelId == null
+                ? null
+                : (guildId: 'g1', channelId: 'c1'),
+          ),
+          stageHasEndedProvider('c1').overrideWithValue(true),
+          stageHidesConnectionProvider('c1').overrideWithValue(false),
+        ],
+        child: MaterialApp(
+          locale: kTestLocale,
+          localizationsDelegates: fluxerLocalizationsDelegates,
+          supportedLocales: FluxerLocalizations.supportedLocales,
+          theme: buildFluxerTheme(
+            colorTheme: colorTheme,
+            textTheme: FluxerTextTheme.fromColors(colorTheme),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          home: const Scaffold(
+            body: Align(
+              alignment: Alignment.bottomLeft,
+              child: SizedBox(width: 342, child: UserArea()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final double panelHeight = tester
+        .getSize(find.byType(VoiceConnectionStatus))
+        .height;
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(UserArea)),
+    );
+    (container.read(voiceSessionProvider.notifier) as _StageVoiceSession)
+        .drop();
+    await tester.pump();
+    expect(find.byType(VoiceConnectionStatus), findsNothing);
+    final Finder ended = find.text('This stage has ended');
+    expect(ended, findsOneWidget);
+    expect(
+      tester
+          .getSize(
+            find.ancestor(of: ended, matching: find.byType(Container)).first,
+          )
+          .height,
+      panelHeight,
+    );
+    await tester.tapAt(const Offset(640, 10));
+    await tester.pump();
+    await tester.pump();
+    expect(ended, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 1));
   });
 
   testWidgets('UserArea uses panel control background and divider', (
@@ -409,6 +490,18 @@ class _SpyVoiceSession extends VoiceSession {
   Future<void> toggleSelfMute() async {
     muteToggleCount++;
   }
+}
+
+class _StageVoiceSession extends VoiceSession {
+  @override
+  VoiceSessionState build() => const VoiceSessionState(
+    isConnected: true,
+    guildId: 'g1',
+    channelId: 'c1',
+    activeConnectionId: 'conn-1',
+  );
+
+  void drop() => state = const VoiceSessionState();
 }
 
 class _IdleVoiceSession extends VoiceSession {

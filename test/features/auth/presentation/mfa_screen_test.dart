@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -267,6 +269,42 @@ void main() {
 
       expect(find.text(testL10n.mfaPasskeyUnavailable), findsOneWidget);
       expect(find.text(testL10n.mfaMethodWebauthn), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'tells a passkey-only account on Linux that this app cannot use passkeys',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      const passkeyOnly = MfaChallenge(
+        ticket: 'mfa-ticket',
+        totp: false,
+        webauthn: true,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authInstanceSupportsPasskeysProvider.overrideWithValue(false),
+            webViewAvailableProvider.overrideWith((Ref ref) => true),
+          ],
+          child: _app(
+            MfaScreen(
+              challenge: passkeyOnly,
+              onBack: () {},
+              onAuthorized: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(testL10n.mfaPasskeyUnavailableOnLinux),
+        findsOneWidget,
+        reason: 'the iOS text points to a browser sign-in Linux lacks',
+      );
+      debugDefaultTargetPlatformOverride = null;
     },
   );
 }

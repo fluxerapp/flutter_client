@@ -57,6 +57,22 @@ class ApplePushService implements PushService {
     }
   }
 
+  static Future<void> syncNotificationSoundCooldown(int cooldownMs) async {
+    if (!_shouldUseNativeChannel()) {
+      return;
+    }
+    try {
+      await _channel.invokeMethod<void>(
+        'setNotificationSoundCooldown',
+        <String, Object>{'cooldownMs': cooldownMs},
+      );
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
   static Future<void> syncGroupDmNames(
     String userId,
     Map<String, String> names,

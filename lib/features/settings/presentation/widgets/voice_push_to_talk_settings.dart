@@ -87,6 +87,7 @@ class VoicePushToTalkSettings extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: KeybindRecorder(
+                  semanticLabel: l10n.audioAndVideoPushToTalkKeybindLabel,
                   combo:
                       primary?.combo ??
                       const StoredKeybindCombo(enabled: true, global: true),

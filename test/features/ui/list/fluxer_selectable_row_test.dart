@@ -163,4 +163,65 @@ void main() {
 
     expect(doubleTaps, 1);
   });
+
+  testWidgets('does not hold single taps back for double taps', (tester) async {
+    int taps = 0;
+    int doubleTaps = 0;
+    await tester.pumpWidget(
+      _app(
+        FluxerSelectableRow(
+          isSelected: false,
+          selectedColor: Colors.blue,
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => taps++,
+          onDoubleTap: () => doubleTaps++,
+          child: const Text('Lounge'),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Lounge'));
+    await tester.pump();
+    expect(taps, 1);
+    expect(doubleTaps, 0);
+
+    await tester.pump(kDoubleTapMinTime);
+    await tester.tap(find.text('Lounge'));
+    await tester.pump();
+    expect(taps, 1);
+    expect(doubleTaps, 1);
+  });
+
+  testWidgets('paints the mouse hover once while pressed', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        FluxerSelectableRow(
+          isSelected: false,
+          selectedColor: Colors.blue,
+          borderRadius: BorderRadius.circular(8),
+          desktopSidebar: true,
+          onTap: () {},
+          child: const Text('general'),
+        ),
+      ),
+    );
+
+    final TestGesture mouse = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    await mouse.addPointer(location: tester.getCenter(find.text('general')));
+    addTearDown(mouse.removePointer);
+    await tester.pump();
+    expect(fillOf(tester), _colorTheme.surfaceInteractiveHoverBg);
+
+    await mouse.down(tester.getCenter(find.text('general')));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(fillOf(tester), _colorTheme.surfaceInteractiveHoverBg);
+    final InkWell ink = tester.widget<InkWell>(find.byType(InkWell));
+    expect(ink.hoverColor, Colors.transparent);
+
+    await mouse.up();
+    await tester.pump();
+    expect(fillOf(tester), _colorTheme.surfaceInteractiveHoverBg);
+  });
 }

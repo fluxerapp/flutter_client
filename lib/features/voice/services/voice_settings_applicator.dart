@@ -82,14 +82,10 @@ class VoiceSettingsApplicator {
 
   RoomOptions buildRoomOptions(
     VoiceSettingsState settings, {
-    int? channelBitrate,
+    required int channelBitrate,
   }) {
     final ResolvedVoiceProcessing processing = resolveProcessing(settings);
     final String? audioDeviceId = _resolveDeviceId(settings.inputDeviceId);
-    final AudioPublishOptions? audioPublish = buildMicrophonePublishOptions(
-      channelBitrate: channelBitrate,
-      processingMode: settings.voiceProcessingMode,
-    );
     return RoomOptions(
       dynacast: true,
       defaultAudioCaptureOptions: AudioCaptureOptions(
@@ -99,7 +95,9 @@ class VoiceSettingsApplicator {
         autoGainControl: processing.autoGainControl,
         voiceIsolation: false,
       ),
-      defaultAudioPublishOptions: audioPublish ?? const AudioPublishOptions(),
+      defaultAudioPublishOptions: buildMicrophonePublishOptions(
+        channelBitrate: channelBitrate,
+      ),
       defaultCameraCaptureOptions: buildCameraCaptureOptions(settings),
       defaultScreenShareCaptureOptions: buildScreenShareCaptureOptions(
         settings,
@@ -152,8 +150,7 @@ class VoiceSettingsApplicator {
 
   Future<void> applyMicrophonePublishSettings({
     required Room room,
-    required VoiceSettingsState settings,
-    int? channelBitrate,
+    required int channelBitrate,
   }) async {
     final LocalParticipant? participant = room.localParticipant;
     if (participant == null) {
@@ -164,29 +161,21 @@ class VoiceSettingsApplicator {
     if (sender == null) {
       return;
     }
-    final AudioPublishOptions? publishOptions = buildMicrophonePublishOptions(
-      channelBitrate: channelBitrate,
-      processingMode: settings.voiceProcessingMode,
-    );
-    final int? maxBitrate = publishOptions?.encoding?.maxBitrate;
-    if (maxBitrate == null) {
-      return;
-    }
     final RTCRtpParameters parameters = sender.parameters;
     final List<RTCRtpEncoding> encodings = List<RTCRtpEncoding>.from(
       parameters.encodings ?? const <RTCRtpEncoding>[],
     );
     if (encodings.isEmpty) {
-      encodings.add(RTCRtpEncoding(maxBitrate: maxBitrate));
+      encodings.add(RTCRtpEncoding(maxBitrate: channelBitrate));
     } else {
       final bool alreadyApplied = encodings.every(
-        (RTCRtpEncoding encoding) => encoding.maxBitrate == maxBitrate,
+        (RTCRtpEncoding encoding) => encoding.maxBitrate == channelBitrate,
       );
       if (alreadyApplied) {
         return;
       }
       for (final RTCRtpEncoding encoding in encodings) {
-        encoding.maxBitrate = maxBitrate;
+        encoding.maxBitrate = channelBitrate;
       }
     }
     parameters.encodings = encodings;
@@ -201,7 +190,7 @@ class VoiceSettingsApplicator {
     required Room room,
     required VoiceSettingsState settings,
     required bool enabled,
-    int? channelBitrate,
+    required int channelBitrate,
   }) async {
     final LocalParticipant? participant = room.localParticipant;
     if (participant == null) {
@@ -211,10 +200,7 @@ class VoiceSettingsApplicator {
       settings,
     );
     final AudioPublishOptions? publishOptions = enabled
-        ? buildMicrophonePublishOptions(
-            channelBitrate: channelBitrate,
-            processingMode: settings.voiceProcessingMode,
-          )
+        ? buildMicrophonePublishOptions(channelBitrate: channelBitrate)
         : null;
     await _withAudioPublishOptions(
       room: room,
@@ -233,7 +219,6 @@ class VoiceSettingsApplicator {
     );
     await applyMicrophonePublishSettings(
       room: room,
-      settings: settings,
       channelBitrate: channelBitrate,
     );
   }
@@ -530,7 +515,7 @@ class VoiceSettingsApplicator {
   Future<void> refreshMicrophoneAfterRouteChange({
     required Room room,
     required VoiceSettingsState settings,
-    int? channelBitrate,
+    required int channelBitrate,
   }) async {
     final LocalParticipant? participant = room.localParticipant;
     if (participant == null) {
@@ -546,7 +531,6 @@ class VoiceSettingsApplicator {
       );
       await applyMicrophonePublishSettings(
         room: room,
-        settings: settings,
         channelBitrate: channelBitrate,
       );
       return;
@@ -563,7 +547,7 @@ class VoiceSettingsApplicator {
     required Room room,
     required VoiceSettingsState settings,
     required bool microphoneEnabled,
-    int? channelBitrate,
+    required int channelBitrate,
   }) async {
     final LocalParticipant? participant = room.localParticipant;
     if (participant == null) {

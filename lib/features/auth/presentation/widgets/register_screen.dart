@@ -14,6 +14,7 @@ import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/auth_form_error_text.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_runtime_config_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_snapshot_provider.dart';
@@ -407,8 +408,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
+  void _announceFieldErrors(
+    Map<String, String>? previous,
+    Map<String, String> next,
+  ) {
+    if (next.isEmpty || mapEquals(previous, next)) {
+      return;
+    }
+    const List<String> order = <String>[
+      'email',
+      'global_name',
+      'username',
+      'password',
+      'date_of_birth',
+    ];
+    final String message =
+        order.map((String key) => next[key]).whereType<String>().firstOrNull ??
+        next.values.first;
+    announceForScreenReader(context, message);
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      loginViewModelProvider.select((state) => state.fieldErrors),
+      _announceFieldErrors,
+    );
     final vm = ref.watch(loginViewModelProvider);
     final colors = context.colors;
     final textStyles = context.textStyles;
@@ -463,10 +488,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.registerTitle,
-              style: textStyles.heading.copyWith(color: colors.textPrimary),
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.registerTitle,
+                style: textStyles.heading.copyWith(color: colors.textPrimary),
+                textAlign: TextAlign.center,
+              ),
             ),
             SizedBox(height: layout.s6),
             if (isRegistrationClosed) ...[
@@ -602,9 +630,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Semantics(
                   button: true,
                   label: l10n.registerDateOfBirth,
-                  value: _formattedDateOfBirth.isNotEmpty
-                      ? _formattedDateOfBirth
-                      : l10n.registerDateOfBirthNotSet,
+                  value: <String?>[
+                    if (_formattedDateOfBirth.isNotEmpty)
+                      _formattedDateOfBirth
+                    else
+                      l10n.registerDateOfBirthNotSet,
+                    vm.fieldErrors['date_of_birth'],
+                  ].whereType<String>().join(', '),
                   excludeSemantics: true,
                   onTap: _pickDateOfBirth,
                   child: FluxerGestureDetector(
@@ -653,6 +685,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         flex: 4,
                         child: FluxerSelect<int>(
                           hint: l10n.registerMonth,
+                          semanticLabel:
+                              '${l10n.registerDateOfBirth}, ${l10n.registerMonth}',
                           value: _birthMonth,
                           onChanged: _onMonthChanged,
                           items: List.generate(
@@ -668,6 +702,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         flex: 3,
                         child: FluxerSelect<int>(
                           hint: l10n.registerDay,
+                          semanticLabel:
+                              '${l10n.registerDateOfBirth}, ${l10n.registerDay}',
                           value: _birthDay,
                           onChanged: (v) {
                             setState(() => _birthDay = v);
@@ -686,6 +722,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         flex: 3,
                         child: FluxerSelect<int>(
                           hint: l10n.registerYear,
+                          semanticLabel:
+                              '${l10n.registerDateOfBirth}, ${l10n.registerYear}',
                           value: _birthYear,
                           onChanged: _onYearChanged,
                           items: List.generate(150, (i) {
@@ -711,11 +749,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               if (vm.fieldErrors['date_of_birth'] != null) ...[
                 SizedBox(height: layout.s1),
-                Text(
+                AuthFormErrorText(
                   vm.fieldErrors['date_of_birth']!,
-                  style: textStyles.bodySmall.copyWith(
-                    color: colors.textDanger,
-                  ),
+                  liveRegion: false,
                 ),
               ],
               SizedBox(height: layout.s5),

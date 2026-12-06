@@ -50,6 +50,8 @@ import 'package:fluxer_app/features/settings/providers/preferences/time_format_p
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/dialogs/listener.dart';
+import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -614,11 +616,12 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
       ..watch(pushNotificationsCoordinatorProvider)
       ..watch(appIconBadgeCoordinatorProvider)
       ..watch(voiceActivityGateControllerProvider)
+      ..watch(stageSessionEffectsProvider)
       ..watch(userRegionalFormattingLocaleProvider);
     if (defaultTargetPlatform == TargetPlatform.iOS &&
         ref.watch(premiumStorePurchasesEnabledProvider)) {
       ref.listen(premiumStoreProvider, (_, _) {});
     }
-    return widget.child;
+    return VoiceStageDialogListener(child: widget.child);
   }
 }

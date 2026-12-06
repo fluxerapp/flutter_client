@@ -171,6 +171,7 @@ class _ForumFilterRow extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         FluxerPopout(
+          semanticLabel: l10n.forumViewOptions,
           anchorBuilder: (BuildContext context, VoidCallback toggle) {
             return FluxerButton.secondary(
               onPressed: toggle,

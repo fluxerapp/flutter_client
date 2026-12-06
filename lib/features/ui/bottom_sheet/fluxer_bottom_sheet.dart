@@ -321,6 +321,7 @@ class FluxerBottomSheet {
           canDismissNotifier: canDismissNotifier,
           onBack: onBack,
           maxHeight: maxHeight,
+          semanticLabel: title,
           buildHeader: (BuildContext headerContext) => _buildDesktopHeader(
             headerContext,
             title: title,
@@ -480,6 +481,7 @@ class FluxerBottomSheet {
           barrierColor: barrierColor,
           canDismissNotifier: canDismissNotifier,
           onBack: onBack,
+          semanticLabel: title,
           buildHeader: (_) => null,
           buildBody: (BuildContext sheetContext) =>
               _FluxerDesktopScrollableBody(
@@ -1504,6 +1506,7 @@ class _FluxerBottomSheetDragAreaState extends State<FluxerBottomSheetDragArea> {
   Widget build(BuildContext context) {
     return FluxerGestureDetector(
       behavior: widget.behavior,
+      excludeFromSemantics: true,
       onVerticalDragStart: _canDrag ? _handleVerticalDragStart : null,
       onVerticalDragUpdate: _canDrag ? _handleVerticalDragUpdate : null,
       onVerticalDragEnd: _canDrag ? _handleVerticalDragEnd : null,
@@ -1520,8 +1523,9 @@ class FluxerBottomSheetDragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FluxerBottomSheetDragArea(
-      onDismiss: onDismiss,
+    final VoidCallback? dismiss = onDismiss;
+    final Widget area = FluxerBottomSheetDragArea(
+      onDismiss: dismiss,
       child: const SizedBox(
         height: kFluxerSheetHandleHeight,
         child: Align(
@@ -1532,6 +1536,17 @@ class FluxerBottomSheetDragHandle extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (dismiss == null) {
+      return ExcludeSemantics(child: area);
+    }
+    return Semantics(
+      button: true,
+      label: FluxerLocalizations.of(context).uiClose,
+      onTap: dismiss,
+      onDismiss: dismiss,
+      excludeSemantics: true,
+      child: area,
     );
   }
 }
@@ -1669,27 +1684,30 @@ class FluxerBottomSheetHeader extends StatelessWidget {
                       : CrossAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      style: inMenu
-                          ? fluxerDesktopMenuLabelStyle(context).copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            )
-                          : inModal
-                          ? context.textStyles.channelName.copyWith(
-                              color: colors.textPrimary,
-                              fontSize: 18,
-                              height: 1.3,
-                            )
-                          : context.textStyles.channelName.copyWith(
-                              color: colors.textPrimary,
-                            ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: alignStart
-                          ? TextAlign.start
-                          : TextAlign.center,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: inMenu
+                            ? fluxerDesktopMenuLabelStyle(context).copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              )
+                            : inModal
+                            ? context.textStyles.channelName.copyWith(
+                                color: colors.textPrimary,
+                                fontSize: 18,
+                                height: 1.3,
+                              )
+                            : context.textStyles.channelName.copyWith(
+                                color: colors.textPrimary,
+                              ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: alignStart
+                            ? TextAlign.start
+                            : TextAlign.center,
+                      ),
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
@@ -1794,10 +1812,13 @@ class FluxerBottomSheetSection extends StatelessWidget {
           if (title != null) ...[
             Padding(
               padding: EdgeInsets.only(bottom: layout.s2),
-              child: Text(
-                title!,
-                style: context.textStyles.label.copyWith(
-                  color: colors.textSecondary,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title!,
+                  style: context.textStyles.label.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ),
@@ -1954,6 +1975,7 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
   final Color? labelColor;
   final bool dense;
   final Widget? labelBadge;
+  final String? semanticValue;
   final FluxerSelectCallback? onSelect;
 
   const FluxerBottomSheetMenuItem({
@@ -1973,7 +1995,10 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
     this.labelColor,
     this.dense = false,
     this.labelBadge,
+    this.semanticValue,
   });
+
+  String get _spokenLabel => hint != null ? '$label. $hint' : label;
 
   @override
   Widget build(BuildContext context) {
@@ -1990,7 +2015,8 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
       onTap: _activate,
       selected: isSelected,
       toggled: toggled,
-      semanticLabel: hint != null ? '$label. $hint' : label,
+      semanticLabel: _spokenLabel,
+      semanticValue: semanticValue,
       excludeChildSemantics: true,
       builder: (context, states) {
         final isPressed = states.contains(WidgetState.pressed);
@@ -2135,6 +2161,7 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
     return FluxerDesktopMenuRow(
       label: label,
       hint: hint,
+      semanticValue: semanticValue,
       onTap: onTap,
       onSelect: onSelect,
       isDanger: isDanger,

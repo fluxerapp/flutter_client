@@ -1,0 +1,19 @@
+# Ubuntu 22.04 packages the AppImage expects from the host: the libraries bundle_libs.sh leaves
+# out (HOSTRE) plus the GStreamer plugins WebKit plays media with. CI installs exactly these
+# with --no-install-recommends into a stock ubuntu:22.04 and runs the AppImage there.
+libgtk-3-0
+libsecret-1-0
+libpulse0
+libasound2
+libwayland-server0
+libgstreamer1.0-0
+libgstreamer-plugins-base1.0-0
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+libegl1
+libgl1
+libgles2
+libgbm1
+libegl-mesa0
+libglx-mesa0
+libgl1-mesa-dri

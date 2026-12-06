@@ -1,4 +1,4 @@
-name: Canary Release (iOS + Android + macOS + Windows)
+name: Canary Release (iOS + Android + macOS + Windows + Linux)
 
 on:
   workflow_dispatch:
@@ -58,10 +58,17 @@ jobs:
       build_number: ${{ needs.allocate-android-build-number.outputs.build_number }}
     secrets: inherit
 
-  ios-testflight:
-    name: iOS TestFlight build
-    uses: ./.github/workflows/ios-canary-testflight.yml
-    secrets: inherit
+  linux-oxygen:
+    name: Linux Oxygen build (Velopack)
+    needs: allocate-android-build-number
+    uses: ./.github/workflows/linux-canary.yml
+    with:
+      build_number: ${{ needs.allocate-android-build-number.outputs.build_number }}
+
+  # ios-testflight:
+  #   name: iOS TestFlight build
+  #   uses: ./.github/workflows/ios-canary-testflight.yml
+  #   secrets: inherit
 
   # macos-testflight:
   #   name: macOS TestFlight build

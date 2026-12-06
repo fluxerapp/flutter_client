@@ -1,0 +1,1 @@
+enum StageMenuPlacement { header, bar }

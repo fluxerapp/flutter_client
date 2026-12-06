@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
@@ -60,11 +61,18 @@ class MfaScreen extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(child: Text(l10n.mfaTitle, style: textStyles.heading)),
+        Center(
+          child: Semantics(
+            header: true,
+            child: Text(l10n.mfaTitle, style: textStyles.heading),
+          ),
+        ),
         SizedBox(height: layout.s4),
         if (passkeyOnlyUnavailable) ...[
           Text(
-            l10n.mfaPasskeyUnavailable,
+            passkeysUnavailableOnPlatform && !offerBrowserSignIn
+                ? l10n.mfaPasskeyUnavailableOnLinux
+                : l10n.mfaPasskeyUnavailable,
             style: textStyles.bodySmall.copyWith(
               color: context.colors.textPrimaryMuted,
             ),

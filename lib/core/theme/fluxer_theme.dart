@@ -57,6 +57,8 @@ ThemeData buildFluxerTheme({
     scaffoldBackgroundColor: colorTheme.backgroundPrimary,
     canvasColor: colorTheme.backgroundSecondary,
     cardColor: colorTheme.embedBackground,
+    hoverColor: colorTheme.backgroundModifierHover,
+    focusColor: Colors.transparent,
     dividerColor: colorTheme.borderColor,
     extensions: [
       colorTheme,
@@ -267,7 +269,7 @@ ThemeData buildFluxerTheme({
 
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: colorTheme.textPrimary,
-      selectionColor: colorTheme.brandPrimary.withValues(alpha: 0.3),
+      selectionColor: colorTheme.textSelection,
       selectionHandleColor: colorTheme.brandPrimary,
     ),
 

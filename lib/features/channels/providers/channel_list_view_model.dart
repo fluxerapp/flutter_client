@@ -65,7 +65,7 @@ class ChannelListState {
     if (channelType == ChannelType.unknown) {
       return false;
     }
-    if (channelType == ChannelType.guildVoice) {
+    if (channelType?.isVoiceLike ?? false) {
       return defaultHiddenChannelMembersOpen.contains(channelId);
     }
     return true;
@@ -75,7 +75,7 @@ class ChannelListState {
     required String channelId,
     required ChannelType? channelType,
   }) {
-    if (channelType == ChannelType.guildVoice) {
+    if (channelType?.isVoiceLike ?? false) {
       return defaultHiddenChannelMembersOpen.contains(channelId);
     }
     return isMemberListVisible;
@@ -255,7 +255,7 @@ class ChannelListViewModel extends _$ChannelListViewModel {
     required String channelId,
     required ChannelType? channelType,
   }) {
-    if (channelType == ChannelType.guildVoice) {
+    if (channelType?.isVoiceLike ?? false) {
       final Set<String> next = Set<String>.from(
         state.defaultHiddenChannelMembersOpen,
       );

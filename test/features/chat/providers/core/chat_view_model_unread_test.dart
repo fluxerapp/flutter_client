@@ -3379,7 +3379,7 @@ void main() {
     expect(adapter.ackedMessageIds, <String>[state.messages.last.id]);
   });
 
-  test('at-tail ack with an orphaned pointer acks the loaded tail', () async {
+  test('at-tail ack with an orphaned pointer acks the pointer id', () async {
     final db = openTestDatabase();
     final String visibleTailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
     final String orphanedPointer = _snowflakeForUtc(
@@ -3425,6 +3425,57 @@ void main() {
     expect(state.hasMoreNewerMessages, isFalse);
     expect(state.messages.last.id, visibleTailId);
 
+    _updateViewport(container, nearLoadedTail: true);
+    await _flushAsync();
+
+    final readState = await db.readStateDao.getReadState('channel-1');
+    expect(readState?.lastMessageId, orphanedPointer);
+    expect(adapter.ackedMessageIds, <String>[orphanedPointer]);
+  });
+
+  test('a failed pointer probe acks only the loaded tail', () async {
+    final db = openTestDatabase();
+    final String visibleTailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+    final String orphanedPointer = _snowflakeForUtc(
+      DateTime.utc(2026, 5, 6, 14),
+    );
+    final String priorAck = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+    await db.channelDao.upsertChannel(
+      ChannelsCompanion.insert(
+        id: 'channel-1',
+        guildId: 'guild-1',
+        name: 'general',
+        lastMessageId: Value(orphanedPointer),
+      ),
+    );
+    await db.readStateDao.upsertReadState(
+      ReadStatesCompanion(
+        channelId: const Value('channel-1'),
+        lastMessageId: Value(priorAck),
+        mentionCount: const Value(0),
+      ),
+    );
+    final adapter = _ChatAdapter(
+      initialMessages: <Map<String, Object?>>[
+        _messageJson(
+          id: visibleTailId,
+          channelId: 'channel-1',
+          authorId: 'other',
+        ),
+      ],
+    );
+    final container = _container(db, adapter);
+    addTearDown(container.dispose);
+
+    final notifier = container.read(chatViewModelProvider.notifier);
+    await notifier.switchChannel('channel-1');
+    _setViewportActive(container, channelId: 'channel-1');
+    await _flushAsync();
+    expect(await notifier.jumpToLatestMessages(), isTrue);
+    await _flushAsync();
+    expect(container.read(chatViewModelProvider).hasMoreNewerMessages, isFalse);
+
+    adapter.failMessageFetch = true;
     _updateViewport(container, nearLoadedTail: true);
     await _flushAsync();
 
@@ -3738,7 +3789,7 @@ void main() {
   });
 
   test(
-    'opening a DM acks the loaded tail when a newer message was deleted',
+    'opening a DM clears unread after its newest message was deleted',
     () async {
       final db = openTestDatabase();
       final priorId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
@@ -3779,16 +3830,14 @@ void main() {
       await _flushAsync();
 
       final readState = await db.readStateDao.getReadState('dm-1');
-      final dm = await db.dmChannelDao.getDmChannelById('dm-1');
-      expect(adapter.ackedMessageIds, <String>[priorId]);
-      expect(readState?.lastMessageId, priorId);
+      expect(adapter.ackedMessageIds, <String>[deletedId]);
+      expect(readState?.lastMessageId, deletedId);
       expect(readState?.mentionCount, 0);
-      expect(dm?.unreadCount, 1);
     },
   );
 
   test(
-    'opening a guild channel acks the loaded tail when a newer message was deleted',
+    'opening a guild channel clears unread after its newest message was deleted',
     () async {
       final db = openTestDatabase();
       final priorId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
@@ -3828,8 +3877,8 @@ void main() {
       final readState = await db.readStateDao.getReadState('channel-1');
       final channel = await db.channelDao.getChannelById('channel-1');
       expect(channel?.lastMessageId, deletedId);
-      expect(readState?.lastMessageId, priorId);
-      expect(adapter.ackedMessageIds, isEmpty);
+      expect(readState?.lastMessageId, deletedId);
+      expect(adapter.ackedMessageIds, <String>[deletedId]);
       expect(
         container.read(chatViewModelProvider).hasMoreNewerMessages,
         isFalse,
@@ -3848,12 +3897,12 @@ void main() {
           mentionCount: 0,
           isGuildChannel: true,
         ),
-        isTrue,
+        isFalse,
       );
     },
   );
 
-  test('opening an empty channel does not ack a deleted pointer', () async {
+  test('opening an empty channel acks its deleted pointer', () async {
     final db = openTestDatabase();
     final ackId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
     final deletedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
@@ -3883,8 +3932,8 @@ void main() {
     await _flushAsync();
 
     final readState = await db.readStateDao.getReadState('channel-1');
-    expect(readState?.lastMessageId, ackId);
-    expect(adapter.ackedMessageIds, isEmpty);
+    expect(readState?.lastMessageId, deletedId);
+    expect(adapter.ackedMessageIds, <String>[deletedId]);
     expect(
       hasUnreadByReadState(
         channelLastMessageId: deletedId,
@@ -3893,11 +3942,11 @@ void main() {
         mentionCount: 0,
         isGuildChannel: true,
       ),
-      isTrue,
+      isFalse,
     );
   });
 
-  test('opening an empty DM does not ack a deleted pointer', () async {
+  test('opening an empty DM acks its deleted pointer', () async {
     final db = openTestDatabase();
     final deletedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
     await db.dmChannelDao.upsertDmChannels([
@@ -3927,11 +3976,58 @@ void main() {
     await _flushAsync();
 
     final readState = await db.readStateDao.getReadState('dm-1');
-    final dm = await db.dmChannelDao.getDmChannelById('dm-1');
     expect(container.read(chatViewModelProvider).messages, isEmpty);
+    expect(adapter.ackedMessageIds, <String>[deletedId]);
+    expect(readState?.lastMessageId, deletedId);
+  });
+
+  test('an empty channel keeps a pointer the server still has', () async {
+    final db = openTestDatabase();
+    final ackId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+    final deletedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+    final racedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 13));
+    await db.channelDao.upsertChannel(
+      ChannelsCompanion.insert(
+        id: 'channel-1',
+        guildId: 'guild-1',
+        name: 'general',
+        lastMessageId: Value(deletedId),
+      ),
+    );
+    await db.readStateDao.upsertReadState(
+      ReadStatesCompanion(
+        channelId: const Value('channel-1'),
+        lastMessageId: Value(ackId),
+        mentionCount: const Value(0),
+      ),
+    );
+    final adapter = _ChatAdapter(initialMessages: <Map<String, Object?>>[]);
+    final container = _container(db, adapter);
+    addTearDown(container.dispose);
+
+    final notifier = container.read(chatViewModelProvider.notifier);
+    await notifier.switchChannel('channel-1');
+    _setViewportActive(container, channelId: 'channel-1');
+    await _flushAsync();
+    expect(container.read(chatViewModelProvider).messages, isEmpty);
+
+    await db.channelDao.upsertChannel(
+      ChannelsCompanion.insert(
+        id: 'channel-1',
+        guildId: 'guild-1',
+        name: 'general',
+        lastMessageId: Value(racedId),
+      ),
+    );
+    adapter.initialMessages.add(
+      _messageJson(id: racedId, channelId: 'channel-1', authorId: 'other'),
+    );
+    _updateViewport(container, nearLoadedTail: true);
+    await _flushAsync();
+
+    final readState = await db.readStateDao.getReadState('channel-1');
+    expect(readState?.lastMessageId, ackId);
     expect(adapter.ackedMessageIds, isEmpty);
-    expect(readState?.lastMessageId, null);
-    expect(dm?.unreadCount, 1);
   });
 
   test(
@@ -3975,7 +4071,7 @@ void main() {
     },
   );
 
-  test('reopening an emptied DM does not ack the deleted pointer', () async {
+  test('reopening an emptied DM acks the deleted pointer', () async {
     final db = openTestDatabase();
     final dmId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 10));
     final deletedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
@@ -4070,10 +4166,9 @@ void main() {
     final readState = await db.readStateDao.getReadState(dmId);
     final dm = await db.dmChannelDao.getDmChannelById(dmId);
     expect(container.read(chatViewModelProvider).messages, isEmpty);
-    expect(adapter.ackedMessageIds, isEmpty);
-    expect(readState?.lastMessageId, dmId);
+    expect(adapter.ackedMessageIds, <String>[deletedId]);
+    expect(readState?.lastMessageId, deletedId);
     expect(dm?.lastMessageId, deletedId);
-    expect(dm?.unreadCount, greaterThanOrEqualTo(0));
   });
 
   test('auto ack retries HTTP failure after applying local ack', () async {

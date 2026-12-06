@@ -250,23 +250,44 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final bool useLogoZoomTransition =
         usePageZoomTransition && _splashLingered();
     StartupFirstFrameGate.release();
-    ref
-        .read(splashRevealZoomProvider.notifier)
-        .setZoom(value: usePageZoomTransition);
-    final Color brand = context.colors.brandPrimary;
-    SplashRevealOverlay.show(
-      context: context,
-      coverColor: context.colors.backgroundPrimary,
-      logoBrandColor: brand,
-      logoBrandSymbolColor: ColorUtils.bestContrastColor(brand.toARGB32()),
-      logoCenterGlobal:
-          _logoCenterGlobal() ?? MediaQuery.sizeOf(context).center(Offset.zero),
-      useLogoZoomTransition: useLogoZoomTransition,
-      animationsEnabled: !MediaQuery.disableAnimationsOf(context),
-      onComplete: _revealComplete?.complete,
-    );
-    _allowSplashExit();
-    setState(() {});
+    try {
+      ref
+          .read(splashRevealZoomProvider.notifier)
+          .setZoom(value: usePageZoomTransition);
+      final Color brand = context.colors.brandPrimary;
+      SplashRevealOverlay.show(
+        context: context,
+        coverColor: context.colors.backgroundPrimary,
+        logoBrandColor: brand,
+        logoBrandSymbolColor: ColorUtils.bestContrastColor(brand.toARGB32()),
+        logoCenterGlobal:
+            _logoCenterGlobal() ??
+            MediaQuery.sizeOf(context).center(Offset.zero),
+        useLogoZoomTransition: useLogoZoomTransition,
+        animationsEnabled: !MediaQuery.disableAnimationsOf(context),
+        onComplete: _revealComplete?.complete,
+      );
+    } on Object catch (error, stack) {
+      _revealComplete?.complete();
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'splash exit reveal',
+        ),
+      );
+    } finally {
+      _allowSplashExit();
+      setState(() {});
+    }
+  }
+
+  void _restoreIfExitStalled() {
+    if (!_exitRevealStarted || !mounted) {
+      return;
+    }
+    _prepareForRelaunch();
+    _ensureSplashTimers();
   }
 
   bool _splashLingered() {
@@ -435,6 +456,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         ),
         (bool? previous, bool switching) {
           if (switching) {
+            _restoreIfExitStalled();
             _enteredForAccountSwitch = true;
             return;
           }
@@ -444,6 +466,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       ..listen<bool>(gatewayReadyProvider, (bool? previous, bool _) {
         _cancelSplashIfReady();
         _scheduleExitReveal();
+      })
+      ..listen<bool>(shellDataReadyProvider, (bool? previous, bool ready) {
+        if (!ready) {
+          _restoreIfExitStalled();
+        }
       })
       ..listen<StartupGatewayFallback>(startupGatewayFallbackProvider, (
         StartupGatewayFallback? previous,
@@ -497,6 +524,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         }
         if (next is AsyncLoading<void> && previous is AsyncData<void>) {
           _prepareForRelaunch();
+        } else if (next.isLoading) {
+          _restoreIfExitStalled();
         }
         if (next is AsyncData<void>) {
           _clearServiceUnavailableUi();

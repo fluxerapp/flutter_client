@@ -122,10 +122,14 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
   }
 
   Widget _volumeSlider({
+    required String label,
     required double value,
     required ValueChanged<double> onValueChange,
   }) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return FluxerSlider(
+      semanticLabel: label,
+      semanticValue: (double value) => l10n.settingsA11yPercent(value.round()),
       defaultValue: value,
       factoryDefaultValue: kDefaultVoiceVolumePercent.toDouble(),
       minValue: kMinVoiceVolumePercent.toDouble(),
@@ -229,6 +233,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                 title: l10n.audioAndVideoInputVolumeLabel,
                 children: [
                   _volumeSlider(
+                    label: l10n.audioAndVideoInputVolumeLabel,
                     value: settings.inputVolume.toDouble(),
                     onValueChange: (double value) => unawaited(
                       settingsNotifier.setInputVolume(value.round()),
@@ -240,6 +245,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                 title: l10n.audioAndVideoOutputVolumeLabel,
                 children: [
                   _volumeSlider(
+                    label: l10n.audioAndVideoOutputVolumeLabel,
                     value: settings.outputVolume.toDouble(),
                     onValueChange: (double value) => unawaited(
                       settingsNotifier.setOutputVolume(value.round()),
@@ -278,6 +284,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
             ],
           ),
           FluxerSettingsSection(
+            sectionId: 'in-call-behavior',
             title: l10n.audioAndVideoInCallBehaviorSectionTitle,
             description: l10n.audioAndVideoInCallBehaviorSectionDescription,
             children: [

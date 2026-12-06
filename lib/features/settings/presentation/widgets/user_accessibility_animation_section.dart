@@ -132,7 +132,6 @@ class UserAccessibilityAnimationSection extends ConsumerWidget {
           description: stickerDescription,
           children: [
             Semantics(
-              label: l10n.accessibilityStickerAnimationPreferenceLabel,
               container: true,
               child: FluxerRadioGroup<StickerAnimationOptions>(
                 value: model.effectiveAnimateStickers,

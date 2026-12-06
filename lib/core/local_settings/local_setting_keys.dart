@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 
@@ -68,6 +69,16 @@ abstract final class LocalSettingKeys {
     'notification_prefs_unread_badge',
     defaultValue: true,
   );
+  static const DeviceFlag notificationSoundCooldownEnabled = DeviceFlag(
+    'notification_prefs_sound_cooldown_enabled',
+    defaultValue: true,
+  );
+  static const DeviceSettingKey<int> notificationSoundCooldownMinutes =
+      DeviceSettingKey<int>(
+        'notification_prefs_sound_cooldown_minutes',
+        defaultValue: kDefaultNotificationSoundCooldownMinutes,
+        codec: IntSettingCodec(),
+      );
 
   static const DeviceFlag macPermissionIntroCompleted = DeviceFlag(
     'mac_permission_intro_completed',
@@ -224,6 +235,54 @@ abstract final class LocalSettingKeys {
   static const AccountFlag recoveryKitPromptShown = AccountFlag(
     'recovery_kit_prompt_shown',
   );
+  static const AccountSettingKey<LocalSettingJson> giftLastPurchaseChoice =
+      AccountSettingKey<LocalSettingJson>(
+        'gift_last_purchase_choice',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> giftChatSendIntent =
+      AccountSettingKey<LocalSettingJson>(
+        'gift_chat_send_intent',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> giftChatSendOffers =
+      AccountSettingKey<LocalSettingJson>(
+        'gift_chat_send_offers',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<List<String>> stageLiveCardDismissed =
+      AccountSettingKey<List<String>>(
+        'stage_live_card_dismissed',
+        defaultValue: <String>[],
+        codec: StringListSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> stageLastTopics =
+      AccountSettingKey<LocalSettingJson>(
+        'stage_last_topics',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> stageNotifyEveryone =
+      AccountSettingKey<LocalSettingJson>(
+        'stage_notify_everyone',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+  static const AccountSettingKey<bool> stageWelcomeSeen =
+      AccountSettingKey<bool>(
+        'stage_welcome_seen',
+        defaultValue: false,
+        codec: BoolSettingCodec(),
+      );
+  static const AccountSettingKey<double?> stageChatPanelWidth =
+      AccountSettingKey<double?>(
+        'stage_chat_panel_width',
+        defaultValue: null,
+        codec: NullableDoubleSettingCodec(),
+      );
 
   static const DeviceSettingKey<List<String>> dismissedScheduledMaintenance =
       DeviceSettingKey<List<String>>(

@@ -6,9 +6,11 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
 import 'package:fluxer_app/features/accessibility/presentation/allow_image_frame_animation.dart';
+import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_status_badge.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const _kFallbackColors = [
@@ -24,6 +26,7 @@ class FluxerAvatar extends StatelessWidget {
     this.imageUrl,
     this.fallbackText,
     this.size = 32,
+    this.semanticLabel,
     super.key,
   }) : status = null,
        showStatus = false,
@@ -47,6 +50,7 @@ class FluxerAvatar extends StatelessWidget {
     this.isMobileStatus = false,
     this.avatarColor,
     this.fadeInDuration = Duration.zero,
+    this.semanticLabel,
     super.key,
   }) : icon = null,
        iconColor = null,
@@ -57,6 +61,7 @@ class FluxerAvatar extends StatelessWidget {
     this.size = 40,
     this.iconColor,
     this.iconBackgroundColor,
+    this.semanticLabel,
     super.key,
   }) : imageUrl = null,
        fallbackText = null,
@@ -73,6 +78,7 @@ class FluxerAvatar extends StatelessWidget {
     double size = 40,
     bool showStatus = true,
     bool isTyping = false,
+    String? semanticLabel,
   }) {
     final String? url = FluxerMediaUrl.userAvatar(
       userId: user.id,
@@ -88,6 +94,7 @@ class FluxerAvatar extends StatelessWidget {
       isMobileStatus: user.mobile,
       avatarColor: user.avatarColor,
       userId: user.id,
+      semanticLabel: semanticLabel,
     );
   }
 
@@ -99,10 +106,12 @@ class FluxerAvatar extends StatelessWidget {
     bool showStatus = true,
     bool isTyping = false,
     int? avatarColor,
+    String? semanticLabel,
     Key? key,
   }) {
     return _FluxerUserPresenceAvatar(
       key: key,
+      semanticLabel: semanticLabel,
       userId: userId,
       imageUrl: imageUrl,
       fallbackText: fallbackText,
@@ -126,6 +135,7 @@ class FluxerAvatar extends StatelessWidget {
   final Color? iconColor;
   final Color? iconBackgroundColor;
   final Duration fadeInDuration;
+  final String? semanticLabel;
 
   bool get _isUserAvatar => userId != null;
 
@@ -146,6 +156,22 @@ class FluxerAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String? label = semanticLabel;
+    if (label == null) {
+      return ExcludeSemantics(child: _buildAvatar(context));
+    }
+    final String? shownStatus = _isUserAvatar && showStatus ? status : null;
+    return Semantics(
+      image: true,
+      label: shownStatus == null
+          ? label
+          : '$label, ${presenceStatusLabel(shownStatus, FluxerLocalizations.of(context))}',
+      excludeSemantics: true,
+      child: _buildAvatar(context),
+    );
+  }
+
+  Widget _buildAvatar(BuildContext context) {
     final iconData = icon;
     final String? resolvedUrl = _resolvedImageUrl;
 
@@ -236,6 +262,7 @@ class _FluxerUserPresenceAvatar extends ConsumerWidget {
     this.showStatus = true,
     this.isTyping = false,
     this.avatarColor,
+    this.semanticLabel,
     super.key,
   });
 
@@ -246,6 +273,7 @@ class _FluxerUserPresenceAvatar extends ConsumerWidget {
   final bool showStatus;
   final bool isTyping;
   final int? avatarColor;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -263,6 +291,7 @@ class _FluxerUserPresenceAvatar extends ConsumerWidget {
       isMobileStatus: presenceUser?.mobile ?? false,
       avatarColor: avatarColor,
       userId: userId,
+      semanticLabel: semanticLabel,
     );
   }
 }

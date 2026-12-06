@@ -165,6 +165,7 @@ class VoiceSettingsState {
     this.screenShareAv1OptIn = false,
     this.screenShareHevcOptIn = false,
     this.disableScreenSharePip = false,
+    this.alwaysShowCallControls = false,
     this.shareScreenAudio = true,
   });
 
@@ -205,6 +206,7 @@ class VoiceSettingsState {
   final bool screenShareAv1OptIn;
   final bool screenShareHevcOptIn;
   final bool disableScreenSharePip;
+  final bool alwaysShowCallControls;
   final bool shareScreenAudio;
 
   bool get shouldMirrorOwnCamera =>
@@ -250,6 +252,7 @@ class VoiceSettingsState {
     bool? screenShareAv1OptIn,
     bool? screenShareHevcOptIn,
     bool? disableScreenSharePip,
+    bool? alwaysShowCallControls,
     bool? shareScreenAudio,
   }) {
     return VoiceSettingsState(
@@ -308,6 +311,8 @@ class VoiceSettingsState {
       screenShareHevcOptIn: screenShareHevcOptIn ?? this.screenShareHevcOptIn,
       disableScreenSharePip:
           disableScreenSharePip ?? this.disableScreenSharePip,
+      alwaysShowCallControls:
+          alwaysShowCallControls ?? this.alwaysShowCallControls,
       shareScreenAudio: shareScreenAudio ?? this.shareScreenAudio,
     );
   }
@@ -350,6 +355,7 @@ class VoiceSettingsState {
       'screenShareAv1OptIn': screenShareAv1OptIn,
       'screenShareHevcOptIn': screenShareHevcOptIn,
       'disableScreenSharePip': disableScreenSharePip,
+      'alwaysShowCallControls': alwaysShowCallControls,
       'shareScreenAudio': shareScreenAudio,
     };
   }
@@ -431,6 +437,7 @@ class VoiceSettingsState {
       screenShareAv1OptIn: json['screenShareAv1OptIn'] as bool? ?? false,
       screenShareHevcOptIn: json['screenShareHevcOptIn'] as bool? ?? false,
       disableScreenSharePip: json['disableScreenSharePip'] as bool? ?? false,
+      alwaysShowCallControls: json['alwaysShowCallControls'] as bool? ?? false,
       shareScreenAudio: json['shareScreenAudio'] as bool? ?? true,
     );
   }

@@ -133,7 +133,7 @@ class AssistantCommandDispatcher {
     final db.Channel? row = await database.channelDao.getChannelById(
       command.channelId,
     );
-    if (row == null || !isGuildVoiceChannelType(row.type)) {
+    if (row == null || !isGuildVoiceLikeChannelType(row.type)) {
       return _resultForGate(AssistantCommandGate.notFound);
     }
     final String? guildId = command.guildId;

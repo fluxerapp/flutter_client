@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
@@ -50,16 +52,22 @@ class EmbedLinkText extends ConsumerWidget {
         ref.watch(
           appearancePreferencesProvider.select((s) => s.alwaysUnderlineLinks),
         );
-    return FluxerGestureDetector(
-      onTap: () => _launch(context),
-      child: EmbedInlineText(
-        text: text,
-        style: underline
-            ? style.copyWith(
-                decoration: TextDecoration.underline,
-                decorationColor: style.color,
-              )
-            : style,
+    return Semantics(
+      link: true,
+      linkUrl: Uri.tryParse(url),
+      onTap: () => unawaited(_launch(context)),
+      child: FluxerGestureDetector(
+        excludeFromSemantics: true,
+        onTap: () => _launch(context),
+        child: EmbedInlineText(
+          text: text,
+          style: underline
+              ? style.copyWith(
+                  decoration: TextDecoration.underline,
+                  decorationColor: style.color,
+                )
+              : style,
+        ),
       ),
     );
   }

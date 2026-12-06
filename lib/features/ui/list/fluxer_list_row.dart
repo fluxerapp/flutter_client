@@ -15,6 +15,7 @@ class FluxerListRow extends StatelessWidget {
     this.dimmed = false,
     this.onTap,
     this.onLongPress,
+    this.semanticLabel,
     super.key,
   });
 
@@ -29,6 +30,7 @@ class FluxerListRow extends StatelessWidget {
   final bool dimmed;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -108,8 +110,15 @@ class FluxerListRow extends StatelessWidget {
 
     final Widget content = onTap != null || onLongPress != null
         ? Semantics(
-            button: true,
-            label: hasSubtitle ? '$title, $subtitle' : title,
+            container: true,
+            button: onTap != null,
+            label:
+                semanticLabel ??
+                (subtitle != null && subtitle!.trim().isNotEmpty
+                    ? '$title, $subtitle'
+                    : title),
+            onTap: onTap,
+            onLongPress: onLongPress,
             child: ExcludeSemantics(child: row),
           )
         : row;

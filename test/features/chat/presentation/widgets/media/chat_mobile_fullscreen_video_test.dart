@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -9,12 +10,17 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/chat_video_source.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
+import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_mobile_fullscreen_video.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_youtube_webview.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismissible.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/external_links/external_link_warning_sheet.dart';
+
+import '../../../../../helpers/pump_fluxer_app.dart';
 
 Widget _wrap(Widget child) {
   final colorTheme = buildDarkColorTheme();
@@ -43,6 +49,24 @@ const ChatVideoSource _source = ChatVideoSource(
 );
 
 const String _chatBeneath = 'chat beneath';
+
+const Embed _youtubeEmbed = Embed(
+  type: EmbedType.video,
+  url: 'https://www.youtube.com/watch?v=abc',
+  providerUrl: 'https://www.youtube.com',
+  video: EmbedMedia(
+    url: 'https://www.youtube.com/embed/abc',
+    proxyUrl: 'https://proxy.example.com/video',
+    width: 1280,
+    height: 720,
+  ),
+  thumbnail: EmbedMedia(
+    url: 'https://img.example.com/thumb.jpg',
+    proxyUrl: 'https://proxy.example.com/thumb.jpg',
+    width: 640,
+    height: 360,
+  ),
+);
 
 Future<void> _openSettledFullscreenVideo(WidgetTester tester) async {
   tester.view.physicalSize = const Size(400, 800);
@@ -261,5 +285,96 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Copy link'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a YouTube embed goes to the browser link sheet instead of the web view when the sandbox is unavailable',
+    (tester) async {
+      await tester.pumpWidget(
+        pumpFluxerApp(
+          overrides: [
+            webViewAvailableProvider.overrideWith((Ref ref) => false),
+          ],
+          child: Builder(
+            builder: (BuildContext context) {
+              return Center(
+                child: TextButton(
+                  onPressed: () {
+                    unawaited(
+                      showChatMobileFullscreenVideo(
+                        context,
+                        launchContext: const ChatFullscreenVideoLaunchContext(
+                          source: _source,
+                          youtubeEmbed: _youtubeEmbed,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text(_chatBeneath),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.text(_chatBeneath));
+      await pumpFluxerFrames(tester);
+
+      expect(find.byType(ChatYouTubeWebView), findsNothing);
+      expect(find.byType(ExternalLinkWarningSheet), findsOneWidget);
+      expect(find.textContaining('www.youtube.com'), findsWidgets);
+    },
+  );
+
+  group('showChatMobileFullscreenVideo', () {
+    testWidgets(
+      'a YouTube embed opens the browser on Windows without the WebView2 Runtime',
+      (tester) async {
+        await tester.pumpWidget(
+          pumpFluxerApp(
+            overrides: [
+              webView2RuntimeVersionProvider.overrideWith((Ref ref) => null),
+            ],
+            child: Builder(
+              builder: (BuildContext context) {
+                return Center(
+                  child: TextButton(
+                    onPressed: () {
+                      unawaited(
+                        showChatMobileFullscreenVideo(
+                          context,
+                          launchContext: const ChatFullscreenVideoLaunchContext(
+                            source: _source,
+                            youtubeEmbed: _youtubeEmbed,
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text(_chatBeneath),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+
+        await tester.tap(find.text(_chatBeneath));
+        await pumpFluxerFrames(tester);
+
+        expect(
+          find.byType(ChatYouTubeWebView),
+          findsNothing,
+          reason: 'The InAppWebView player stays empty without WebView2',
+        );
+        expect(
+          find.textContaining('www.youtube.com'),
+          findsWidgets,
+          reason: 'The external link prompt offers the video in the browser',
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
   });
 }

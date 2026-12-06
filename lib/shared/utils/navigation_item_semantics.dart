@@ -3,22 +3,23 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 String navigationItemSemanticLabel({
   required FluxerLocalizations l10n,
   required String name,
-  bool isSelected = false,
+  List<String?> details = const <String?>[],
   bool hasUnread = false,
   int mentionCount = 0,
   bool isMuted = false,
 }) {
-  final StringBuffer label = StringBuffer(name);
-  if (isSelected) {
-    label.write(', ${l10n.guildNavbarGuildSelected}');
-  }
+  final List<String> parts = <String>[
+    name,
+    for (final String? detail in details)
+      if (detail != null && detail.isNotEmpty) detail,
+  ];
   if (mentionCount > 0) {
-    label.write(', ${l10n.guildNavbarGuildMentions(mentionCount)}');
+    parts.add(l10n.guildNavbarGuildMentions(mentionCount));
   } else if (hasUnread) {
-    label.write(', ${l10n.guildNavbarGuildUnread}');
+    parts.add(l10n.guildNavbarGuildUnread);
   }
   if (isMuted) {
-    label.write(', ${l10n.navigationItemMuted}');
+    parts.add(l10n.navigationItemMuted);
   }
-  return label.toString();
+  return parts.join(', ');
 }

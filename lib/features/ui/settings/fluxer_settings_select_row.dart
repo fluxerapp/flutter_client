@@ -53,12 +53,14 @@ class FluxerSettingsSelectRow<T> extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: textStyles.bodySmall.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                    height: desktop ? 20 / 14 : 1.4,
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    style: textStyles.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                      height: desktop ? 20 / 14 : 1.4,
+                    ),
                   ),
                 ),
                 if (description != null) ...[

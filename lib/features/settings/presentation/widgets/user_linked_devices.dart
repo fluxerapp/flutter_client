@@ -663,7 +663,7 @@ class _AuthSessionCard extends StatelessWidget {
 const double _kDeviceActionSize = 28;
 const double _kDeviceActionIconSize = 14;
 
-class _DeviceActionButton extends StatefulWidget {
+class _DeviceActionButton extends StatelessWidget {
   _DeviceActionButton({
     required this.tooltip,
     required this.icon,
@@ -677,90 +677,50 @@ class _DeviceActionButton extends StatefulWidget {
   final bool danger;
 
   @override
-  State<_DeviceActionButton> createState() => _DeviceActionButtonState();
-}
-
-class _DeviceActionButtonState extends State<_DeviceActionButton> {
-  final ValueNotifier<({bool hovered, bool pressed})> _interaction =
-      ValueNotifier((hovered: false, pressed: false));
-
-  @override
-  void dispose() {
-    _interaction.dispose();
-    super.dispose();
-  }
-
-  void _update({bool? hovered, bool? pressed}) {
-    final current = _interaction.value;
-    final next = (
-      hovered: hovered ?? current.hovered,
-      pressed: pressed ?? current.pressed,
-    );
-    if (next != current) {
-      _interaction.value = next;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final BorderRadius radius = context.layout.radiusSm;
 
     return FluxerTooltip(
-      message: widget.tooltip,
-      child: Semantics(
-        button: true,
-        label: widget.tooltip,
-        excludeSemantics: true,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => _update(hovered: true),
-          onExit: (_) => _update(hovered: false, pressed: false),
-          child: Listener(
-            onPointerDown: (_) => _update(pressed: true),
-            onPointerUp: (_) => _update(pressed: false),
-            onPointerCancel: (_) => _update(pressed: false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onTap,
-              child: ValueListenableBuilder<({bool hovered, bool pressed})>(
-                valueListenable: _interaction,
-                builder: (context, interaction, _) {
-                  final hovered = interaction.hovered;
-                  final pressed = interaction.pressed;
-                  final Color background = pressed
-                      ? colors.backgroundModifierSelected
-                      : hovered
-                      ? colors.backgroundModifierHover
-                      : Colors.transparent;
-                  final Color iconColor = pressed && widget.danger
-                      ? colors.buttonDangerFill
-                      : (hovered || pressed)
-                      ? colors.textPrimary
-                      : colors.textTertiary;
-                  return Container(
-                    width: _kDeviceActionSize,
-                    height: _kDeviceActionSize,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: background,
-                      borderRadius: radius,
-                      border: FluxerButtonVariant.secondary.border(
-                        colors,
-                        hovered: hovered,
-                      ),
-                    ),
-                    child: PhosphorIcon(
-                      widget.icon,
-                      size: _kDeviceActionIconSize,
-                      color: iconColor,
-                    ),
-                  );
-                },
+      message: tooltip,
+      excludeFromSemantics: true,
+      child: FluxerTappable(
+        onTap: onTap,
+        semanticLabel: tooltip,
+        excludeChildSemantics: true,
+        focusRingRadius: radius,
+        builder: (BuildContext context, Set<WidgetState> states) {
+          final bool hovered = states.contains(WidgetState.hovered);
+          final bool pressed = states.contains(WidgetState.pressed);
+          final Color background = pressed
+              ? colors.backgroundModifierSelected
+              : hovered
+              ? colors.backgroundModifierHover
+              : Colors.transparent;
+          final Color iconColor = pressed && danger
+              ? colors.buttonDangerFill
+              : (hovered || pressed)
+              ? colors.textPrimary
+              : colors.textTertiary;
+          return Container(
+            width: _kDeviceActionSize,
+            height: _kDeviceActionSize,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: radius,
+              border: FluxerButtonVariant.secondary.border(
+                colors,
+                hovered: hovered,
               ),
             ),
-          ),
-        ),
+            child: PhosphorIcon(
+              icon,
+              size: _kDeviceActionIconSize,
+              color: iconColor,
+            ),
+          );
+        },
       ),
     );
   }

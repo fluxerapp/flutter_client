@@ -1,0 +1,41 @@
+Ubuntu 22.04 libraries (Linux build)
+
+The Linux AppImage carries the unmodified libraries from Ubuntu 22.04 (jammy) listed below, which desktops do not reliably provide. The Flatpak carries only those its GNOME runtime (org.gnome.Platform) lacks. The runtime provides the rest. Each is a separate shared library, in usr/bin/lib in the AppImage and in /app/oxygen/lib in the Flatpak. Their source code is published by Ubuntu at https://launchpad.net/ubuntu/+source/<source package>/<version>.
+
+In each build, licenses/ubuntu/packages.txt (usr/bin/licenses/ubuntu/packages.txt in the AppImage, /app/oxygen/licenses/ubuntu/packages.txt in the Flatpak) lists exactly the files that build carries, with their package, source package and exact version, and licenses/ubuntu/<package>/copyright next to it is that package's full Debian copyright file. licenses/common-licenses holds the license texts those files refer to. To get the complete corresponding source code of the LGPL and GPL libraries on physical media, email legal@fluxer.com.
+
+Source package (upstream version): license
+gst-plugins-bad1.0 (1.20.3), opusparse plugin only: LGPL-2-or-later
+gst-plugins-base1.0 (1.20.1), libgstgl only: LGPL-2-or-later
+libsoup3 (3.0.7): LGPL-2-or-later
+libdbusmenu (16.04.1): LGPL-2.1 or LGPL-3
+libayatana-appindicator (0.5.90): LGPL-2.1 or LGPL-3, some files GPL-3
+ayatana-ido (0.9.1): LGPL-2.1 or LGPL-3, some files GPL-3
+libayatana-indicator (0.9.1): GPL-3
+fribidi (1.0.8): LGPL-2.1-or-later
+libgudev (237): LGPL-2-or-later
+libseccomp (2.5.3): LGPL-2.1
+libtasn1-6 (4.18.0): LGPL-2.1-or-later
+keyutils (1.6.1): LGPL-2-or-later
+libidn2 (2.3.2): LGPL-3-or-later or GPL-2-or-later
+libunistring (1.0): LGPL-3-or-later or GPL-2-or-later
+uchardet (0.0.7): MPL-1.1, GPL-2-or-later or LGPL-2.1-or-later
+gcc-12 (12.3.0), libatomic only: GPL-3-or-later with the GCC Runtime Library Exception
+openssl (3.0.2): Apache-2.0
+icu (70.1): Unicode License (ICU)
+krb5 (1.19.2): MIT
+e2fsprogs (1.46.5), libcom_err only: MIT-style
+libass (0.15.2): ISC
+brotli (1.0.9): MIT
+expat (2.4.7): MIT
+harfbuzz (2.7.4), libharfbuzz-icu only: MIT
+lcms2 (2.12): MIT
+libpsl (0.21.0): MIT
+nghttp2 (1.43.0): MIT
+libxml2 (2.9.13): MIT
+libjpeg-turbo (2.1.2): IJG, BSD-3-Clause and Zlib
+libpng1.6 (1.6.37): libpng License
+libwebp (1.2.2): BSD-3-Clause
+opus (1.3.1): BSD-3-Clause
+sqlite3 (3.37.2): public domain
+xz-utils (5.2.5), liblzma only: public domain

@@ -1,0 +1,11 @@
+WPE WebKit 2.54.3 (Linux build)
+Source: https://wpewebkit.org/releases/wpewebkit-2.54.3.tar.xz
+SHA-256: 787afd32ae23eac061621465390f44a462e874a9ebaba0b65521d7237fa8a5e4
+
+Copyright (C) Apple Inc., Igalia S.L. and the other WebKit contributors.
+
+WebCore and JavaScriptCore are licensed under the GNU Library General Public License version 2 or later and the GNU Lesser General Public License version 2.1 or later. Most other WebKit code is licensed under the BSD 2-Clause License. Third-party code inside WebKit (ANGLE, Skia, simdutf, fast_float, mimalloc and others) keeps its own license.
+
+The Linux AppImage carries a modified build: relocatable.patch lets the installed WebKit tree be moved, and changes WebKitWebContext.cpp, BubblewrapLauncher.cpp, ProcessExecutablePath.h and ProcessExecutablePathGLib.cpp. libWPEWebKit-2.0.so.1 is a separate shared library in usr/bin/lib and can be replaced with a compatible build.
+
+Inside the AppImage, usr/bin/licenses/wpewebkit holds the patch, the build recipe (build.sh: tarball, compiler and CMake options) and every upstream license file. usr/bin/licenses/common-licenses holds the full texts of the GNU LGPL version 2, version 2.1 and version 3 and the GNU GPL version 3. The patch and recipe are also in tool/linux_appimage/wpe at https://github.com/fluxerapp/flutter_client. To get the complete corresponding source code on physical media, email legal@fluxer.com.

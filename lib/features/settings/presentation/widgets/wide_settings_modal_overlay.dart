@@ -29,6 +29,7 @@ class WideSettingsModalOverlay extends StatelessWidget {
           FluxerGestureDetector(
             onTap: () => Navigator.of(context).maybePop(),
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             child: ColoredBox(
               color: Colors.black.withValues(alpha: desktop ? 0.85 : 0.35),
             ),

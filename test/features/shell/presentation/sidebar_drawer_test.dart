@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/shell/providers/drawer/drawer_providers.dart
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
 import 'package:fluxer_app/features/shell/providers/layout/shell_popup_overlay_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_entered_from_parent_provider.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/defer_horizontal_drag_while_coasting.dart';
 import 'package:fluxer_app/shared/gestures/horizontal_reveal_physics.dart';
@@ -292,6 +293,7 @@ void main() {
       return UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
+          localizationsDelegates: FluxerLocalizations.localizationsDelegates,
           routerConfig: router,
           builder: (BuildContext context, Widget? child) {
             final Widget media = MediaQuery(
@@ -1767,6 +1769,7 @@ Widget _buildDrawerApp({
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
+      localizationsDelegates: FluxerLocalizations.localizationsDelegates,
       theme: buildFluxerTheme(
         colorTheme: colorTheme,
         textTheme: FluxerTextTheme.fromColors(colorTheme),

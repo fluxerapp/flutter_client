@@ -710,8 +710,14 @@ class _HeaderFilterCell extends StatelessWidget {
         Builder(
           builder: (BuildContext buttonContext) {
             return Semantics(
+              container: true,
               label: semanticsLabel,
+              value: isActive
+                  ? FluxerLocalizations.of(context).navA11yFilterActive
+                  : null,
               button: true,
+              onTap: () => onOpen(contextMenuPositionAtPointer(buttonContext)),
+              excludeSemantics: true,
               child: IconButton(
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.all(2),
@@ -1476,23 +1482,32 @@ class _PageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: isActive
-          ? context.colors.brandPrimary
-          : context.colors.backgroundTertiary,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: Center(
-            child: Text(
-              '$page',
-              style: context.textStyles.bodySmall.copyWith(
-                fontWeight: FontWeight.w500,
-                color: isActive ? Colors.white : context.colors.textPrimary,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isActive,
+      enabled: enabled,
+      label: FluxerLocalizations.of(context).navA11yPage(page),
+      onTap: enabled ? onTap : null,
+      excludeSemantics: true,
+      child: Material(
+        color: isActive
+            ? context.colors.brandPrimary
+            : context.colors.backgroundTertiary,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Center(
+              child: Text(
+                '$page',
+                style: context.textStyles.bodySmall.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: isActive ? Colors.white : context.colors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -1510,20 +1525,28 @@ class _EllipsisButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: context.colors.backgroundTertiary,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: Center(
-            child: Text(
-              '…',
-              style: context.textStyles.bodySmall.copyWith(
-                color: context.colors.textPrimaryMuted,
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: enabled,
+      label: FluxerLocalizations.of(context).navA11yMorePages,
+      onTap: enabled ? onTap : null,
+      excludeSemantics: true,
+      child: Material(
+        color: context.colors.backgroundTertiary,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Center(
+              child: Text(
+                '…',
+                style: context.textStyles.bodySmall.copyWith(
+                  color: context.colors.textPrimaryMuted,
+                ),
               ),
             ),
           ),

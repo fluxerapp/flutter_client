@@ -202,6 +202,9 @@ class _CustomKeybindRow extends ConsumerWidget {
     final layout = context.layout;
     final colors = context.colors;
     final KeybindAction? action = entry.resolvedAction;
+    final String? actionName = action == null
+        ? null
+        : keybindActionLabel(l10n, action);
     final TextStyle hintStyle = context.textStyles.smallText.copyWith(
       color: colors.textTertiary,
     );
@@ -243,6 +246,9 @@ class _CustomKeybindRow extends ConsumerWidget {
                   ),
                 ),
                 KeybindRecorder(
+                  semanticLabel: actionName == null
+                      ? null
+                      : l10n.settingsA11yKeybindRecordFor(actionName),
                   combo: entry.combo,
                   onChanged: (StoredKeybindCombo combo) => unawaited(
                     notifier.updateCustomKeybind(entry.copyWith(combo: combo)),
@@ -253,7 +259,9 @@ class _CustomKeybindRow extends ConsumerWidget {
                     size: FluxerButtonSize.compact,
                     isSquare: true,
                     icon: PhosphorIconsBold.x,
-                    semanticLabel: l10n.keybindRecorderClear,
+                    semanticLabel: actionName == null
+                        ? l10n.keybindRecorderClear
+                        : l10n.settingsA11yKeybindClearFor(actionName),
                     onPressed: () => unawaited(
                       notifier.updateCustomKeybind(
                         entry.copyWith(combo: entry.combo.cleared()),
@@ -261,6 +269,9 @@ class _CustomKeybindRow extends ConsumerWidget {
                     ),
                   ),
                 FluxerToggleSwitch(
+                  semanticLabel: actionName == null
+                      ? l10n.settingsA11yKeybindEnabled
+                      : l10n.settingsA11yKeybindEnabledFor(actionName),
                   value: entry.enabled,
                   onChanged: (bool value) => unawaited(
                     notifier.updateCustomKeybind(
@@ -269,7 +280,9 @@ class _CustomKeybindRow extends ConsumerWidget {
                   ),
                 ),
                 KeybindOptionsButton(
-                  semanticLabel: l10n.keybindsCustomOptions,
+                  semanticLabel: actionName == null
+                      ? l10n.keybindsCustomOptions
+                      : l10n.a11yMoreOptionsFor(actionName),
                   onOpen: (Offset position) => showCustomKeybindRowMenu(
                     context,
                     ref,

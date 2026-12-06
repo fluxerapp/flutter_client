@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
-class UserProfileHoverActions extends StatelessWidget {
+class UserProfileHoverActions extends ConsumerWidget {
   const UserProfileHoverActions({
     required this.visible,
     required this.userId,
@@ -26,13 +28,15 @@ class UserProfileHoverActions extends StatelessWidget {
   static const Duration _kFade = Duration(milliseconds: 300);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool screenReaderActive = ref.watch(screenReaderActiveProvider);
     final String? trimmedNote = note?.trim();
     final bool hasNote = trimmedNote != null && trimmedNote.isNotEmpty;
     return ValueListenableBuilder<bool>(
       valueListenable: visible,
-      builder: (BuildContext context, bool shown, Widget? child) {
+      builder: (BuildContext context, bool hovered, Widget? child) {
+        final bool shown = hovered || screenReaderActive;
         return IgnorePointer(
           ignoring: !shown,
           child: AnimatedOpacity(
@@ -57,17 +61,20 @@ class UserProfileHoverActions extends StatelessWidget {
                   )
                 : null,
             maxWidth: FluxerTooltipMaxWidth.none,
+            excludeFromSemantics: true,
             child: _ActionIcon(
               icon: PhosphorIconsRegular.listPlus,
               semanticLabel: hasNote
                   ? l10n.userProfileEditNoteLabel
                   : l10n.userMenuAddNote,
+              semanticValue: hasNote ? trimmedNote : null,
               onTap: onNoteTap,
             ),
           ),
           FluxerTooltip(
             message: l10n.userProfileCopyUserId,
             maxWidth: FluxerTooltipMaxWidth.none,
+            excludeFromSemantics: true,
             child: _ActionIcon(
               icon: PhosphorIconsBold.snowflake,
               semanticLabel: l10n.userProfileCopyUserId,
@@ -85,10 +92,12 @@ class _ActionIcon extends StatelessWidget {
     required this.icon,
     required this.semanticLabel,
     required this.onTap,
+    this.semanticValue,
   });
 
   final IconData icon;
   final String semanticLabel;
+  final String? semanticValue;
   final VoidCallback onTap;
 
   @override
@@ -96,6 +105,7 @@ class _ActionIcon extends StatelessWidget {
     return FluxerTappable(
       onTap: onTap,
       semanticLabel: semanticLabel,
+      semanticValue: semanticValue,
       excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) => Padding(
         padding: const EdgeInsets.only(

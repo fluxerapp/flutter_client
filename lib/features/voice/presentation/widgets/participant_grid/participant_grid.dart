@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as database;
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
@@ -37,12 +39,14 @@ class VoiceParticipantGrid extends ConsumerStatefulWidget {
     required this.channelId,
     this.guildId,
     this.compact = false,
+    this.embedded = false,
     super.key,
   });
 
   final String? guildId;
   final String channelId;
   final bool compact;
+  final bool embedded;
 
   @override
   ConsumerState<VoiceParticipantGrid> createState() =>
@@ -119,7 +123,12 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
     final bool missingSelf = !joined.any(
       (VoiceChannelParticipantData p) => p.userId == currentUserId,
     );
-    final String? connectingUserId = inThisCall && missingSelf
+    final bool isStage =
+        guildId != null &&
+        ref
+            .read(stageChannelIndexProvider(readAccountUserId(ref)))
+            .isStage(channelId);
+    final String? connectingUserId = inThisCall && missingSelf && !isStage
         ? currentUserId
         : null;
     return (
@@ -153,6 +162,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       _featuredTileId = ref.watch(voicePipFeaturedTileIdProvider);
     }
     return VoiceGridCallData(
+      embedded: widget.embedded,
       guildId: widget.guildId,
       channelId: widget.channelId,
       media: ref.watch(
@@ -204,13 +214,28 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       localConnectionId: call.localConnectionId,
     );
     if (participants.isEmpty) {
-      return Center(
-        child: Text(
-          FluxerLocalizations.of(context).voiceChannelStatusConnecting,
-          textAlign: TextAlign.center,
-          style: context.textStyles.bodyMedium.copyWith(
-            color: context.colors.textSecondary,
-          ),
+      final bool stageListener =
+          call.isConnected &&
+          widget.guildId != null &&
+          ref
+              .read(stageChannelIndexProvider(readAccountUserId(ref)))
+              .isStage(widget.channelId);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: handheld
+            ? ref.read(voiceCallOverlayProvider.notifier).toggle
+            : null,
+        child: Center(
+          child: stageListener
+              ? const SizedBox.shrink()
+              : Text(
+                  FluxerLocalizations.of(context).voiceChannelStatusConnecting,
+                  textAlign: TextAlign.center,
+                  style: context.textStyles.bodyMedium.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
         ),
       );
     }
@@ -221,11 +246,11 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         media: call.media,
         currentUserId: call.currentUserId,
         localConnectionId: call.localConnectionId,
-        onlyShowVideos: displayPreferences.onlyShowVideos,
+        onlyShowVideos: widget.embedded || displayPreferences.onlyShowVideos,
         showOwnCamera: displayPreferences.showOwnCamera,
         showOwnScreenShare: displayPreferences.showOwnScreenShare,
         expandedUserIds: layout.expandedUserIds,
-        forceShowUserId: connectingUserId,
+        forceShowUserId: widget.embedded ? null : connectingUserId,
       ),
       call: call,
       builder: (BuildContext _, List<VoiceGridTile> tiles) {
@@ -275,6 +300,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         call: call,
         cardBuilder: cardBuilder,
         onBackgroundTap: actions.toggleOverlay,
+        embedded: widget.embedded,
       );
     }
     return VoiceDesktopLayout(

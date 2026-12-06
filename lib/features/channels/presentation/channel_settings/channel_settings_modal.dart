@@ -208,11 +208,14 @@ class _ChannelSettingsDesktopLayout extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.fromSTEB(40, 12, 12, 0),
                   child: Row(
                     children: <Widget>[
-                      Text(
-                        visibleTabs.isEmpty
-                            ? channel.name
-                            : channelSettingsTabTitle(l10n, activeTab),
-                        style: context.textStyles.heading,
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          visibleTabs.isEmpty
+                              ? channel.name
+                              : channelSettingsTabTitle(l10n, activeTab),
+                          style: context.textStyles.heading,
+                        ),
                       ),
                       const Spacer(),
                       Semantics(

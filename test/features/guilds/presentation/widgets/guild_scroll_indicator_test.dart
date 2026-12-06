@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_scroll_indicator.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 Widget _buildScrollable({
@@ -14,6 +15,7 @@ Widget _buildScrollable({
   double height = 120,
 }) {
   return MaterialApp(
+    localizationsDelegates: FluxerLocalizations.localizationsDelegates,
     home: Center(
       child: SizedBox(
         width: 240,
@@ -72,6 +74,7 @@ Widget _buildLazyList({
   required int count,
 }) {
   return MaterialApp(
+    localizationsDelegates: FluxerLocalizations.localizationsDelegates,
     theme: ThemeData(
       extensions: const <ThemeExtension<dynamic>>[FluxerMotionTheme.standard()],
     ),
@@ -120,6 +123,7 @@ Future<void> _pumpKeptAliveRowsAtBottom({
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: FluxerLocalizations.localizationsDelegates,
       theme: ThemeData(
         extensions: const <ThemeExtension<dynamic>>[
           FluxerMotionTheme.standard(),
@@ -342,6 +346,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: FluxerLocalizations.localizationsDelegates,
             home: Center(
               child: SizedBox(
                 width: 240,
@@ -649,6 +654,7 @@ void main() {
     }) {
       final colorTheme = buildDarkColorTheme();
       return MaterialApp(
+        localizationsDelegates: FluxerLocalizations.localizationsDelegates,
         theme: buildFluxerTheme(
           colorTheme: colorTheme,
           textTheme: FluxerTextTheme.fromColors(colorTheme),

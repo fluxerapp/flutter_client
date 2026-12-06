@@ -307,8 +307,7 @@ class _ActiveDownloadsBadge extends StatelessWidget {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     return Container(
-      height: _kSize,
-      constraints: const BoxConstraints(minWidth: _kSize),
+      constraints: const BoxConstraints(minWidth: _kSize, minHeight: _kSize),
       padding: const EdgeInsets.symmetric(horizontal: 3),
       decoration: BoxDecoration(
         color: colors.brandPrimary,
@@ -318,7 +317,9 @@ class _ActiveDownloadsBadge extends StatelessWidget {
         widthFactor: 1,
         child: Text(
           NumberFormat.decimalPattern(l10n.localeName).format(count),
-          textScaler: TextScaler.noScaling,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: 1.4),
           style: context.textStyles.timestamp.copyWith(
             color: colors.textOnBrandPrimary,
             fontSize: 10,

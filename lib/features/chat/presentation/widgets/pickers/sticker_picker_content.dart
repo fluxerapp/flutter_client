@@ -684,40 +684,53 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
           )
         : null;
 
-    return FluxerGestureDetector(
-      onTap: () => unawaited(
-        ref
-            .read(collapsedStickerPickerCategoriesProvider.notifier)
-            .toggle(category),
-      ),
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        height: _kCategoryHeaderHeight,
-        child: Row(
-          children: [
-            if (leadingIcon != null) ...[leadingIcon, const SizedBox(width: 8)],
-            Text(
-              label,
-              style: context.textStyles.categoryName.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colors.textPrimaryMuted,
+    void toggle() => unawaited(
+      ref
+          .read(collapsedStickerPickerCategoriesProvider.notifier)
+          .toggle(category),
+    );
+
+    return Semantics(
+      button: true,
+      header: true,
+      expanded: !isCollapsed,
+      label: label,
+      onTap: toggle,
+      excludeSemantics: true,
+      child: FluxerGestureDetector(
+        onTap: toggle,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: _kCategoryHeaderHeight,
+          child: Row(
+            children: [
+              if (leadingIcon != null) ...[
+                leadingIcon,
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: context.textStyles.categoryName.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colors.textPrimaryMuted,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            AnimatedRotation(
-              turns: !isCollapsed
-                  ? 0
-                  : Directionality.of(context) == TextDirection.rtl
-                  ? 0.25
-                  : -0.25,
-              duration: context.motion.panel,
-              child: PhosphorIcon(
-                PhosphorIconsBold.caretDown,
-                size: 12,
-                color: colors.textPrimaryMuted,
+              const SizedBox(width: 8),
+              AnimatedRotation(
+                turns: !isCollapsed
+                    ? 0
+                    : Directionality.of(context) == TextDirection.rtl
+                    ? 0.25
+                    : -0.25,
+                duration: context.motion.panel,
+                child: PhosphorIcon(
+                  PhosphorIconsBold.caretDown,
+                  size: 12,
+                  color: colors.textPrimaryMuted,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -763,25 +776,54 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       child: SizedBox(width: _imageSize, height: _imageSize, child: child),
     );
 
-    return FluxerGestureDetector(
-      onTap: () => unawaited(_selectSticker(sticker)),
-      onLongPress: () => _showStickerActions(sticker),
-      onSecondaryTapUp: widget.isMobile
-          ? null
-          : (TapUpDetails details) => unawaited(
-              showStickerContextMenu(
-                context,
-                position: details.globalPosition,
-                sticker: sticker,
-              ),
-            ),
-      child: widget.isMobile
-          ? content
-          : MouseRegion(
-              onEnter: (_) => _setHoveredSticker(sticker),
-              onExit: (_) => _setHoveredSticker(null),
-              child: content,
-            ),
+    void select() => unawaited(_selectSticker(sticker));
+    void showMenuAt(Offset position) => unawaited(
+      showStickerContextMenu(context, position: position, sticker: sticker),
+    );
+    final String description = sticker.description.trim();
+
+    return Builder(
+      builder: (BuildContext cellContext) {
+        void openMenu() {
+          if (widget.isMobile) {
+            _showStickerActions(sticker);
+            return;
+          }
+          final RenderObject? box = cellContext.findRenderObject();
+          if (box is! RenderBox || !box.hasSize) {
+            return;
+          }
+          showMenuAt(box.localToGlobal(box.size.center(Offset.zero)));
+        }
+
+        return Semantics(
+          button: true,
+          label: sticker.name,
+          hint: description.isEmpty ? null : description,
+          onTap: select,
+          onLongPress: openMenu,
+          customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+            CustomSemanticsAction(
+              label: FluxerLocalizations.of(cellContext).a11yMoreOptions,
+            ): openMenu,
+          },
+          excludeSemantics: true,
+          child: FluxerGestureDetector(
+            onTap: select,
+            onLongPress: () => _showStickerActions(sticker),
+            onSecondaryTapUp: widget.isMobile
+                ? null
+                : (TapUpDetails details) => showMenuAt(details.globalPosition),
+            child: widget.isMobile
+                ? content
+                : MouseRegion(
+                    onEnter: (_) => _setHoveredSticker(sticker),
+                    onExit: (_) => _setHoveredSticker(null),
+                    child: content,
+                  ),
+          ),
+        );
+      },
     );
   }
 
@@ -803,11 +845,13 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         if (data.favoriteStickers.isNotEmpty)
           ExpressionCategoryRailIconButton(
             icon: PhosphorIconsFill.star,
+            semanticLabel: FluxerLocalizations.of(context).favoritesTitle,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
           ExpressionCategoryRailIconButton(
             icon: PhosphorIconsFill.clock,
+            semanticLabel: FluxerLocalizations.of(context).emojiFrequentlyUsed,
             onTap: () => _scrollToCategory('frequently-used'),
           ),
         ...data.stickersByGuild.keys.map(
@@ -1022,13 +1066,18 @@ class _StickerActionsSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            ':${sticker.name}:',
-            textAlign: TextAlign.center,
-            style: context.textStyles.heading.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: context.colors.textPrimary,
+          Semantics(
+            header: true,
+            label: sticker.name,
+            excludeSemantics: true,
+            child: Text(
+              ':${sticker.name}:',
+              textAlign: TextAlign.center,
+              style: context.textStyles.heading.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: context.colors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 16),

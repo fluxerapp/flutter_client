@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -16,15 +17,19 @@ import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/login_error.dart';
 import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/sign_in_browser_dialog.dart';
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_runtime_config_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_snapshot_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
 import 'package:fluxer_app/features/auth/providers/registration_draft_provider.dart';
+import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/pump_fluxer_app.dart';
+import '../../../helpers/test_l10n.dart';
 import '../../../helpers/well_known_fixture.dart';
 
 const InstanceConfigSnapshot _originalInstance = InstanceConfigSnapshot(
@@ -118,11 +123,83 @@ class _PendingApprovalAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-class _CancellingSsoAuthService extends SsoAuthService {
+class _CancellingSsoAuthService implements SsoAuthService {
   @override
-  Future<Uri> authenticate({required String authorizationUrl}) {
+  Future<Uri> authenticate({
+    required String authorizationUrl,
+    bool Function(Uri link)? accepts,
+  }) {
     throw const SsoAuthCancelledException();
   }
+}
+
+class _ThrowingSsoAuthService implements SsoAuthService {
+  _ThrowingSsoAuthService(this._error);
+
+  final Object _error;
+
+  @override
+  Future<Uri> authenticate({
+    required String authorizationUrl,
+    bool Function(Uri link)? accepts,
+  }) => Future<Uri>.error(_error);
+}
+
+class _SsoCallbackRepository implements AuthRepository {
+  final List<({String code, String state})> completed =
+      <({String code, String state})>[];
+
+  @override
+  Future<SsoStartResponse> startSso({String? redirectTo, String? redirectUri}) {
+    return Future<SsoStartResponse>.value(
+      const SsoStartResponse(
+        authorizationUrl: 'https://sso.example/authorize?state=s-1',
+        state: 's-1',
+        redirectUri: 'fluxer://auth/sso/callback',
+        clientBinding: '',
+      ),
+    );
+  }
+
+  @override
+  Future<LoginResult> completeSso({
+    required String code,
+    required String state,
+  }) {
+    completed.add((code: code, state: state));
+    return Future<LoginResult>.error(const AuthFailure('Completed'));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<({ProviderContainer container, _SsoCallbackRepository repository})>
+_pumpBrowserSso(WidgetTester tester, Stream<Uri> links) async {
+  await tester.pumpWidget(
+    pumpFluxerApp(
+      child: Navigator(
+        key: rootNavigatorKey,
+        onGenerateRoute: (_) =>
+            MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+      ),
+    ),
+  );
+  final _SsoCallbackRepository repository = _SsoCallbackRepository();
+  final ProviderContainer container = ProviderContainer(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(repository),
+      ssoAuthServiceProvider.overrideWithValue(
+        SsoAuthService(
+          webViewAvailable: () async => false,
+          links: links,
+          launchBrowser: (Uri url) async => true,
+        ),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  return (container: container, repository: repository);
 }
 
 ProviderContainer _containerFor(AuthFailure failure) {
@@ -413,6 +490,123 @@ void main() {
     final LoginViewState state = container.read(loginViewModelProvider);
     expect(state.isLoggingIn, isFalse);
     expect(state.errorType, LoginError.passkeyFailed);
+  });
+
+  group('LoginViewModel SSO', () {
+    test(
+      'an Error from the sign-in window resets SSO with the SSO error',
+      () async {
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+            ssoAuthServiceProvider.overrideWithValue(
+              _ThrowingSsoAuthService(StateError('Webview is not available')),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container.read(loginViewModelProvider.notifier).startSsoLogin();
+
+        final LoginViewState state = container.read(loginViewModelProvider);
+        expect(
+          state.isStartingSso,
+          isFalse,
+          reason: 'flutter_web_auth_2 throws StateError without WebView2',
+        );
+        expect(
+          state.errorType,
+          LoginError.ssoFailed,
+          reason: 'The user sees why the sign-in stopped',
+        );
+      },
+    );
+
+    test('a browser that cannot open shows the could-not-open error', () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+          ssoAuthServiceProvider.overrideWithValue(
+            _ThrowingSsoAuthService(const SignInBrowserLaunchException()),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(loginViewModelProvider.notifier).startSsoLogin();
+
+      final LoginViewState state = container.read(loginViewModelProvider);
+      expect(
+        state.isStartingSso,
+        isFalse,
+        reason: 'The login form unlocks after the failure',
+      );
+      expect(
+        state.ssoError,
+        testL10n.signInBrowserOpenFailed,
+        reason: 'A browser that never opened is not a cancel',
+      );
+    });
+
+    testWidgets(
+      'ignores another fluxer link and completes with the SSO callback',
+      (tester) async {
+        final StreamController<Uri> links = StreamController<Uri>.broadcast();
+        addTearDown(links.close);
+        final setup = await _pumpBrowserSso(tester, links.stream);
+
+        final Future<void> login = setup.container
+            .read(loginViewModelProvider.notifier)
+            .startSsoLogin();
+        await pumpFluxerFrames(tester);
+        links.add(Uri.parse('fluxer://invite/abc'));
+        await pumpFluxerFrames(tester);
+
+        expect(
+          setup.container.read(loginViewModelProvider).isStartingSso,
+          isTrue,
+          reason: 'An invite link is not the SSO callback',
+        );
+        links.add(Uri.parse('fluxer://auth/sso/callback?code=c-1&state=s-1'));
+        await pumpFluxerFrames(tester);
+        await login;
+        expect(setup.repository.completed, <({String code, String state})>[
+          (code: 'c-1', state: 's-1'),
+        ], reason: 'Only the callback completes the sign-in');
+        await releaseTestWidgetTree(tester);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
+
+    testWidgets(
+      'ignores an SSO callback whose state differs from the authorization',
+      (tester) async {
+        final StreamController<Uri> links = StreamController<Uri>.broadcast();
+        addTearDown(links.close);
+        final setup = await _pumpBrowserSso(tester, links.stream);
+
+        final Future<void> login = setup.container
+            .read(loginViewModelProvider.notifier)
+            .startSsoLogin();
+        await pumpFluxerFrames(tester);
+        links.add(Uri.parse('fluxer://auth/sso/callback?code=c-2&state=s-2'));
+        await pumpFluxerFrames(tester);
+
+        expect(
+          setup.container.read(loginViewModelProvider).isStartingSso,
+          isTrue,
+          reason: 'A callback for another sign-in attempt is not ours',
+        );
+        links.add(Uri.parse('fluxer://auth/sso/callback?code=c-1&state=s-1'));
+        await pumpFluxerFrames(tester);
+        await login;
+        expect(setup.repository.completed, <({String code, String state})>[
+          (code: 'c-1', state: 's-1'),
+        ], reason: 'Only the callback with our state completes the sign-in');
+        await releaseTestWidgetTree(tester);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
   });
 
   test('username sign-in sends a bare username as the login', () async {

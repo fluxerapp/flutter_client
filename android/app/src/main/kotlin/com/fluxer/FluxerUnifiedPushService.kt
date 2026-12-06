@@ -248,7 +248,7 @@ class FluxerUnifiedPushService : UnifiedPushService() {
             val loader = FlutterInjector.instance().flutterLoader()
             loader.startInitialization(context)
             loader.ensureInitializationComplete(context, null)
-            val engine = FlutterEngine(context)
+            val engine = BackgroundFlutterEngine(context)
             try {
                 GeneratedPluginRegistrant.registerWith(engine)
                 FluxerUnifiedPushBackgroundBridge.registerWith(engine)

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/members/presentation/menus/manage_roles_item.dart';
 import 'package:fluxer_app/features/members/utils/guild_member_menu_state.dart';
@@ -22,6 +24,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/camera_preview/mo
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/connection_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/entrance_sound_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/move_to_items.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stream_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
@@ -36,6 +39,7 @@ import 'package:fluxer_app/features/voice/utils/participant/move.dart';
 import 'package:fluxer_app/features/voice/utils/participant/participant_menu_capabilities.dart';
 import 'package:fluxer_app/features/voice/utils/participant/participant_moderation.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/watch_participant_stream.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -411,6 +415,26 @@ List<Widget> buildVoiceParticipantMenuItems(
       ),
   ];
 
+  final String stageChannelId = voice.channelId ?? target.channelId;
+  final bool isStageTarget =
+      guildId != null &&
+      ref
+          .read(stageChannelIndexProvider(readAccountUserId(ref)))
+          .isStage(stageChannelId);
+  final List<Widget> stage = isStageTarget
+      ? buildVoiceStageMenuItems(
+          l10n,
+          ref,
+          hostRef: hostRef,
+          close: close,
+          guildId: guildId,
+          channelId: stageChannelId,
+          userId: userId,
+          role: resolveStageRole(voice),
+          isSelf: isSelf,
+          name: menuContext.userState.displayName,
+        )
+      : const <Widget>[];
   final List<Widget> moderation = <Widget>[
     if (capabilities.showCommunityMute && guildId != null)
       FluxerMenuCheckboxItem(
@@ -501,6 +525,7 @@ List<Widget> buildVoiceParticipantMenuItems(
   ];
 
   return fluxerMenuGroups(<List<Widget>>[
+    stage,
     buildUserIdentityItems(scope),
     if (!isSelf) volume,
     participant,

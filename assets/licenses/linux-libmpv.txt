@@ -1,0 +1,25 @@
+libmpv 0.42.0 with FFmpeg 7.1.6 (Linux build)
+
+The Linux AppImage plays media through a libmpv built for it (tool/linux_appimage/libmpv/build.sh at https://github.com/fluxerapp/flutter_client):
+
+mpv 0.42.0: Copyright (C) the mpv developers. GNU Lesser General Public License version 2.1 or later (built with -Dgpl=false).
+Source: https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz
+SHA-256: bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd
+
+FFmpeg 7.1.6: Copyright (C) the FFmpeg developers. GNU Lesser General Public License version 3 or later (built with --enable-version3, without --enable-gpl and --enable-nonfree).
+Source: https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz
+SHA-256: d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f
+
+libplacebo v7.387.0: Copyright (C) the libplacebo developers. GNU Lesser General Public License version 2.1 or later. Linked statically into libmpv.
+Source: https://code.videolan.org/videolan/libplacebo, tag v7.387.0 (commit 275f7dea27924cdd34ab2e6c20e448b6bc4fab65)
+
+dav1d 1.5.5: Copyright (C) VideoLAN and dav1d authors. BSD 2-Clause License. Linked statically into FFmpeg.
+Source: https://code.videolan.org/videolan/dav1d, tag 1.5.5 (commit 6c7bee685677fd997a431302be4fea8ea4017606)
+
+libxml2 2.12.9: Copyright (C) Daniel Veillard and the libxml2 contributors. MIT License. Linked statically into FFmpeg.
+Source: https://download.gnome.org/sources/libxml2/2.12/libxml2-2.12.9.tar.xz
+SHA-256: 59912db536ab56a3996489ea0299768c7bcffe57169f0235e7f962a91f483590
+
+libmpv.so.2 and the FFmpeg libraries (libavcodec, libavfilter, libavformat, libavutil, libswresample, libswscale) are separate shared libraries in usr/bin/lib and can be replaced with compatible builds.
+
+Inside the AppImage, usr/bin/licenses/libmpv holds the build recipe, the mpv and FFmpeg configure lines, the tarball checksums and every upstream license file. usr/bin/licenses/common-licenses holds the full texts of the GNU LGPL version 2.1 and version 3 and the GNU GPL version 3. To get the complete corresponding source code on physical media, email legal@fluxer.com.

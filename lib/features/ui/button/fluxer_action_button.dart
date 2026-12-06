@@ -47,7 +47,9 @@ class FluxerActionButton extends StatelessWidget {
       opacity: isDisabled ? 0.5 : 1,
       child: FluxerTappable(
         onTap: isDisabled ? null : onTap,
+        enabled: !isDisabled,
         semanticLabel: label,
+        excludeChildSemantics: true,
         builder: (context, states) => Container(
           decoration: BoxDecoration(
             color: background,

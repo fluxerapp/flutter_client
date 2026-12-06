@@ -228,38 +228,44 @@ class ChannelHeader extends ConsumerWidget {
       ref,
       isThread: isThread,
     );
+    final bool desktopPointer = usesDesktopPointerUi(context);
     final Widget bar = Padding(
       padding: EdgeInsets.symmetric(horizontal: context.layout.s4),
-      child: Row(
-        children: [
-          if (showBackButton)
-            ChatBackButton(
-              unreadCount: backButtonUnreadCount,
-              badgeCutoutColor: highContrast
-                  ? Colors.transparent
-                  : context.colors.backgroundSecondaryLighter,
-              onPressed: () => invokeShellBack(context, ref),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) => Row(
+          children: [
+            if (showBackButton)
+              ChatBackButton(
+                unreadCount: backButtonUnreadCount,
+                badgeCutoutColor: highContrast
+                    ? Colors.transparent
+                    : context.colors.backgroundSecondaryLighter,
+                onPressed: () => invokeShellBack(context, ref),
+              ),
+            Expanded(
+              child: ChannelHeaderLeftSection(
+                channelId: channelId,
+                channel: channel,
+                dm: dm,
+                isPersonalNotes: isPersonalNotes,
+                highContrast: highContrast,
+              ),
             ),
-          Expanded(
-            child: ChannelHeaderLeftSection(
+            if (desktopPointer) const SizedBox(width: 16),
+            ChannelHeaderToolbar(
               channelId: channelId,
               channel: channel,
               dm: dm,
               isPersonalNotes: isPersonalNotes,
+              isMemberListVisible: isMemberListVisible,
+              showMessageActions: showMessageActions,
               highContrast: highContrast,
+              headerWidth: desktopPointer && constraints.hasBoundedWidth
+                  ? constraints.maxWidth
+                  : null,
             ),
-          ),
-          if (usesDesktopPointerUi(context)) const SizedBox(width: 16),
-          ChannelHeaderToolbar(
-            channelId: channelId,
-            channel: channel,
-            dm: dm,
-            isPersonalNotes: isPersonalNotes,
-            isMemberListVisible: isMemberListVisible,
-            showMessageActions: showMessageActions,
-            highContrast: highContrast,
-          ),
-        ],
+          ],
+        ),
       ),
     );
     final bool allowWindowDrag =
@@ -345,11 +351,20 @@ class ChannelHeader extends ConsumerWidget {
                       )
                     : Semantics(
                         key: const ValueKey<String>('channel-title'),
+                        container: true,
                         button: true,
-                        label: FluxerLocalizations.of(
+                        header: true,
+                        hint: FluxerLocalizations.of(
                           context,
                         ).channelHeaderOpenDetails,
+                        onTap: () => _openDetails(
+                          context,
+                          ref,
+                          channel: channel,
+                          dm: dm,
+                        ),
                         child: InkWell(
+                          excludeFromSemantics: true,
                           onTap: () => _openDetails(
                             context,
                             ref,
@@ -534,8 +549,7 @@ class ChannelHeader extends ConsumerWidget {
                       channel != null &&
                       showsThreadHeaderActions(channel))
                     ThreadHeaderMobileButton(channel: channel),
-                  if (channel != null &&
-                      channel.type == ChannelType.guildVoice) ...[
+                  if (channel != null && channel.type.isVoiceLike) ...[
                     ChatButton(
                       channelId: channel.id,
                       channelName: channel.name.isNotEmpty
@@ -582,7 +596,7 @@ class ChannelHeader extends ConsumerWidget {
       final Map<String, VoiceState> voiceStates = ref.watch(
         voiceStatesMapProvider(readAccountUserId(ref)),
       );
-      final bool isVoiceChannel = channel.type == ChannelType.guildVoice;
+      final bool isVoiceChannel = channel.type.isVoiceLike;
       final Guild? guild = ref
           .watch(guildListViewModelProvider)
           .guilds
@@ -733,7 +747,7 @@ class ChannelHeader extends ConsumerWidget {
     if (forceVoiceCallStyle) {
       return true;
     }
-    if (channel?.type != ChannelType.guildVoice) {
+    if (!(channel?.type.isVoiceLike ?? false)) {
       return false;
     }
     final VoiceSessionState voice = ref.watch(voiceSessionProvider);

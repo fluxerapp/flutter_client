@@ -18,8 +18,8 @@ class InlineEditFooterLink extends StatelessWidget {
     return FluxerTappable(
       onTap: onPressed,
       enabled: enabled,
-      link: true,
       semanticLabel: label,
+      excludeChildSemantics: true,
       hitTestBehavior: HitTestBehavior.deferToChild,
       builder: (BuildContext context, Set<WidgetState> states) {
         final Color color = enabled

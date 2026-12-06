@@ -12,6 +12,8 @@ class FluxerNagbar extends StatelessWidget {
     required this.child,
     this.onDismiss,
     this.dismissible = false,
+    this.dismissLabel,
+    this.liveRegion = true,
     super.key,
   });
 
@@ -21,6 +23,8 @@ class FluxerNagbar extends StatelessWidget {
   final Widget child;
   final VoidCallback? onDismiss;
   final bool dismissible;
+  final String? dismissLabel;
+  final bool liveRegion;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,7 @@ class FluxerNagbar extends StatelessWidget {
     final double fontSize = isMobile ? 12 : 14;
     return Semantics(
       container: true,
-      liveRegion: true,
+      liveRegion: liveRegion,
       child: ColoredBox(
         color: backgroundColor,
         child: Padding(
@@ -68,9 +72,9 @@ class FluxerNagbar extends StatelessWidget {
                     focused: false,
                     child: Semantics(
                       button: true,
-                      label: MaterialLocalizations.of(
-                        context,
-                      ).closeButtonTooltip,
+                      label:
+                          dismissLabel ??
+                          MaterialLocalizations.of(context).closeButtonTooltip,
                       onTap: onDismiss,
                       excludeSemantics: true,
                       child: MouseRegion(

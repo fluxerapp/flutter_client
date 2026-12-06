@@ -82,7 +82,6 @@ class UserNotificationsTtsSection extends ConsumerWidget {
           description: l10n.notificationsTtsAutoNarrationDescription,
           children: [
             Semantics(
-              label: l10n.notificationsTtsModeAriaLabel,
               container: true,
               child: FluxerRadioGroup<TtsNotificationMode>(
                 value: notificationPrefs.ttsNotificationMode,

@@ -22,8 +22,10 @@ class AccountSwitcherAddTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String label = FluxerLocalizations.of(context).accountAdd;
     return Semantics(
+      container: true,
       button: true,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: AccountSwitcherPressable(
         width: tileSize,

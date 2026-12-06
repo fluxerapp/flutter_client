@@ -19,7 +19,16 @@ import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
 
-enum PremiumCheckoutPlan { monthly, yearly, gift1Month, gift1Year }
+enum PremiumCheckoutPlan {
+  monthly,
+  yearly,
+  gift1Month,
+  gift6Month,
+  gift1Year;
+
+  bool get isGift =>
+      this == gift1Month || this == gift6Month || this == gift1Year;
+}
 
 Future<void> startPremiumCheckout({
   required BuildContext context,
@@ -27,6 +36,7 @@ Future<void> startPremiumCheckout({
   required PremiumCheckoutPlan plan,
   required PriceIdsResponse priceIds,
   String? countryCode,
+  int quantity = 1,
 }) async {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
 
@@ -35,6 +45,10 @@ Future<void> startPremiumCheckout({
     PremiumCheckoutPlan.yearly => (priceId: priceIds.yearly, isGift: false),
     PremiumCheckoutPlan.gift1Month => (
       priceId: priceIds.gift1Month,
+      isGift: true,
+    ),
+    PremiumCheckoutPlan.gift6Month => (
+      priceId: priceIds.gift6Month,
       isGift: true,
     ),
     PremiumCheckoutPlan.gift1Year => (
@@ -99,6 +113,8 @@ Future<void> startPremiumCheckout({
       countryCode: countryCode,
       paymentMethod: paymentMethod,
       distribution: AppBuildConfig.distribution,
+      quantity: selected.isGift && quantity > 1 ? quantity : null,
+      giftLinks: selected.isGift ? true : null,
     );
     final UrlResponse response = selected.isGift
         ? await client.billing.createGiftCheckoutSession(body: body)

@@ -2,7 +2,7 @@ name: fluxer_app
 description: "Official Fluxer Mobile client built on the Flutter framework"
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 2026.11.400+3095
+version: 2026.12.100+3123
 
 environment:
   sdk: ^3.12.0
@@ -142,6 +142,7 @@ dependencies:
   wakelock_plus: ^1.8.0
   web_socket_channel: ^3.0.3
   window_manager: ^0.5.2
+  flutter_local_notifications_linux: any
 dependency_overrides:
   # mockito >=5.6.5 requires analyzer ^13, incompatible with the overrides below.
   analyzer: ^14.4.0
@@ -170,7 +171,7 @@ dependency_overrides:
     git:
       url: https://github.com/fluxerapp/flutter_inappwebview
       path: flutter_inappwebview_linux
-      ref: e6d683f726ada4d281c3498e48243bfcb32618ed
+      ref: 2a43c5f7eae60e8da83a8a2c86fb9c7e80286fe4
   flutter_inappwebview_macos:
     git:
       url: https://github.com/fluxerapp/flutter_inappwebview

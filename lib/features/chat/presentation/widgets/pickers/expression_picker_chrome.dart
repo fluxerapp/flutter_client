@@ -117,15 +117,18 @@ class ExpressionSectionHeader extends StatelessWidget {
         ),
         child: Align(
           alignment: AlignmentDirectional.topStart,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textStyles.categoryName.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              height: 1.15,
-              color: context.colors.textTertiary,
+          child: Semantics(
+            header: true,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.categoryName.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.15,
+                color: context.colors.textTertiary,
+              ),
             ),
           ),
         ),

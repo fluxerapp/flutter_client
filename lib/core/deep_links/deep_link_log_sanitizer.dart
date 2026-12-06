@@ -2,6 +2,7 @@ const Set<String> _sensitiveDeepLinkQueryKeys = <String>{
   'token',
   'code',
   'state',
+  'grant',
   'key',
   'password',
   'secret',

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -96,6 +97,10 @@ class _SpoilerOverlayState extends State<SpoilerOverlay>
     });
     widget.spoilerSyncController?.reveal(widget.syncKeys);
     _controller.forward();
+    announceForScreenReader(
+      context,
+      FluxerLocalizations.of(context).chatA11ySpoilerRevealed,
+    );
   }
 
   @override
@@ -113,34 +118,36 @@ class _SpoilerOverlayState extends State<SpoilerOverlay>
           child: IgnorePointer(ignoring: !_revealed, child: widget.child),
         ),
         Positioned.fill(
-          child: IgnorePointer(
-            ignoring: _revealed,
-            child: FadeTransition(
-              opacity: ReverseAnimation(_controller),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: context.colors.spoilerBackground,
-                  borderRadius: widget.borderRadius,
-                ),
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: context.colors.backgroundSecondary.withValues(
-                        alpha: 0.3,
+          child: ExcludeSemantics(
+            child: IgnorePointer(
+              ignoring: _revealed,
+              child: FadeTransition(
+                opacity: ReverseAnimation(_controller),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: context.colors.spoilerBackground,
+                    borderRadius: widget.borderRadius,
+                  ),
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: context.colors.backgroundSecondary.withValues(
+                          alpha: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(4),
                       ),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      child: Text(
-                        l10n.chatMediaSpoilerOverlayLabel,
-                        style: context.textStyles.bodySmall.copyWith(
-                          color: context.colors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.42,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          l10n.chatMediaSpoilerOverlayLabel,
+                          style: context.textStyles.bodySmall.copyWith(
+                            color: context.colors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.42,
+                          ),
                         ),
                       ),
                     ),
@@ -154,10 +161,16 @@ class _SpoilerOverlayState extends State<SpoilerOverlay>
     );
     if (!_revealed) {
       body = Semantics(
+        container: true,
         button: true,
         label: l10n.chatMediaSpoilerRevealLabel,
         onTap: _reveal,
-        child: FluxerGestureDetector(onTap: _reveal, child: body),
+        excludeSemantics: true,
+        child: FluxerGestureDetector(
+          excludeFromSemantics: true,
+          onTap: _reveal,
+          child: body,
+        ),
       );
     }
     return ClipRRect(borderRadius: widget.borderRadius, child: body);

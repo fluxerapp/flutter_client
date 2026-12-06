@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 
@@ -216,5 +217,16 @@ void main() {
         );
       }
     });
+  });
+
+  test('passkeysSupportedFor reports passkeys unsupported on Linux', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    expect(
+      passkeysSupportedFor('https://api.fluxer.app/v1'),
+      isFalse,
+      reason: 'the passkeys plugin has no Linux implementation',
+    );
   });
 }

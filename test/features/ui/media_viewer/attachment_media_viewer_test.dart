@@ -14,12 +14,15 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/media_load_error_placeholder.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/info_bar.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_carousel.dart';
 import 'package:fluxer_app/features/ui/media_viewer/touch_media_viewer_page.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
+import '../../../helpers/tooltip_finders.dart';
 
 class _TouchPrimaryModality extends InputModalityNotifier {
   @override
@@ -166,7 +169,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Media options'), findsOneWidget);
+      expect(findTooltipMessage('Media options'), findsOneWidget);
     });
 
     testWidgets('hides mobile options button when no URL is available', (
@@ -186,7 +189,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Media options'), findsNothing);
+      expect(findTooltipMessage('Media options'), findsNothing);
     });
 
     testWidgets('shows a load-failed placeholder when the image URL is empty', (
@@ -229,13 +232,14 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Media options'), findsOneWidget);
-      expect(find.byTooltip('Open in browser'), findsOneWidget);
-      expect(find.byTooltip('Close media viewer'), findsOneWidget);
+      expect(findTooltipMessage('Open in browser'), findsOneWidget);
+      expect(findTooltipMessage('Close media viewer'), findsOneWidget);
+      expect(findTooltipMessage('Zoom in'), findsOneWidget);
+      expect(findTooltipMessage('Media options'), findsNothing);
       expect(find.byType(TouchMediaViewerPage), findsNothing);
     });
 
-    testWidgets('shows attachment description in the desktop info pill', (
+    testWidgets('shows file details and zoom level in the desktop info bar', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1400, 900);
@@ -249,7 +253,9 @@ void main() {
               AttachmentMediaViewerItem(
                 url: _testAttachmentImageUrl,
                 filename: _testAttachmentImageFilename,
-                description: 'A waving cat',
+                width: 1920,
+                height: 1080,
+                size: 1536,
               ),
             ],
             initialIndex: 0,
@@ -258,7 +264,15 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('A waving cat'), findsOneWidget);
+      expect(find.text(_testAttachmentImageFilename), findsOneWidget);
+      expect(find.text('1920×1080'), findsOneWidget);
+      expect(find.text('1.5 KB'), findsOneWidget);
+      expect(find.text('100%'), findsOneWidget);
+
+      await tester.tap(findTooltipMessage('Zoom in'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('125%'), findsOneWidget);
     });
 
     testWidgets('shows attachment description on mobile layouts', (
@@ -311,7 +325,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('Add to favorites'), findsOneWidget);
+      expect(findTooltipMessage('Add to favorites'), findsOneWidget);
       await releaseTestWidgetTree(tester);
     });
 
@@ -392,7 +406,9 @@ void main() {
         await tester.pump();
 
         expect(find.byType(TouchMediaViewerPage), findsOneWidget);
-        expect(find.byTooltip('Open in browser'), findsOneWidget);
+        expect(findTooltipMessage('Close media viewer'), findsOneWidget);
+        expect(findTooltipMessage('Media options'), findsOneWidget);
+        expect(findTooltipMessage('Open in browser'), findsNothing);
       },
     );
 
@@ -572,6 +588,191 @@ void main() {
 
       expect(_disableAnimations(tester, BoxFit.contain), [false]);
       expect(_disableAnimations(tester, BoxFit.cover), [true, true]);
+    });
+  });
+
+  group('touch HUD placement', () {
+    Future<void> pumpTouch(
+      WidgetTester tester,
+      Size size,
+      List<AttachmentMediaViewerItem> items,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _touchApp(AttachmentMediaViewerShell(items: items, initialIndex: 0)),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('keeps the top bar pinned while paging between items', (
+      tester,
+    ) async {
+      await pumpTouch(tester, const Size(400, 800), const [
+        AttachmentMediaViewerItem(
+          url: 'https://cdn.example.com/attachments/1/portrait.jpg',
+          filename: 'portrait.jpg',
+          width: 3000,
+          height: 4000,
+          description: 'A long description that wraps over multiple lines',
+        ),
+        _landscapePhoto,
+      ]);
+      final Rect close = tester.getRect(
+        findTooltipMessage('Close media viewer'),
+      );
+      final Rect options = tester.getRect(findTooltipMessage('Media options'));
+      expect(close, const Rect.fromLTWH(12, 12, 38, 38));
+      expect(options, const Rect.fromLTWH(350, 12, 38, 38));
+
+      await tester.fling(
+        find.byType(TouchMediaViewerPage).first,
+        const Offset(-300, 0),
+        1500,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getRect(findTooltipMessage('Close media viewer')), close);
+      expect(tester.getRect(findTooltipMessage('Media options')), options);
+    });
+
+    testWidgets('keeps close leading and options trailing on wide layouts', (
+      tester,
+    ) async {
+      await pumpTouch(tester, const Size(1400, 900), const [_landscapePhoto]);
+
+      expect(
+        tester.getRect(findTooltipMessage('Close media viewer')),
+        const Rect.fromLTWH(12, 12, 38, 38),
+      );
+      expect(
+        tester.getRect(findTooltipMessage('Media options')),
+        const Rect.fromLTWH(1350, 12, 38, 38),
+      );
+    });
+
+    testWidgets('fits media below the top bar', (tester) async {
+      await pumpTouch(tester, const Size(400, 800), const [_portraitPhoto]);
+
+      final Rect page = tester.getRect(find.byType(TouchMediaViewerPage));
+      final ConstrainedBox fit = tester.widget<ConstrainedBox>(
+        find
+            .descendant(
+              of: find.byType(TouchMediaViewerPage),
+              matching: find.byType(ConstrainedBox),
+            )
+            .first,
+      );
+      expect(page, const Rect.fromLTWH(0, 0, 400, 800));
+      expect(fit.constraints.maxWidth, 360);
+      expect(fit.constraints.maxHeight, 800 - 66 * 2);
+    });
+  });
+
+  group('desktop HUD', () {
+    Future<void> pumpDesktop(
+      WidgetTester tester,
+      List<AttachmentMediaViewerItem> items,
+    ) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _mouseApp(AttachmentMediaViewerShell(items: items, initialIndex: 0)),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('anchors the action bar, info bar, carousel and nav', (
+      tester,
+    ) async {
+      await pumpDesktop(tester, const [_landscapePhoto, _portraitPhoto]);
+
+      final Rect close = tester.getRect(
+        findTooltipMessage('Close media viewer'),
+      );
+      expect(close.left, 11);
+      expect(close.bottom, 900 - 13);
+      final Rect previous = tester.getRect(
+        findTooltipMessage('Previous attachment'),
+      );
+      expect(previous, const Rect.fromLTWH(6, 426, 48, 48));
+      final Rect next = tester.getRect(findTooltipMessage('Next attachment'));
+      expect(next, const Rect.fromLTWH(1400 - 6 - 48, 426, 48, 48));
+      expect(find.byType(MediaViewerThumbnailCarousel), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(MediaViewerThumbnailCarousel)).dy,
+        10,
+      );
+      expect(tester.getBottomRight(find.byType(MediaViewerInfoBar)).dx, 1389);
+    });
+
+    double hudOpacity(WidgetTester tester, String tooltip) {
+      return tester
+          .widget<AnimatedOpacity>(
+            find
+                .ancestor(
+                  of: findTooltipMessage(tooltip),
+                  matching: find.byType(AnimatedOpacity),
+                )
+                .first,
+          )
+          .opacity;
+    }
+
+    testWidgets('hides the HUD while zoomed and the pointer is elsewhere', (
+      tester,
+    ) async {
+      await pumpDesktop(tester, const [
+        AttachmentMediaViewerItem(url: '', filename: 'image.png'),
+      ]);
+      expect(hudOpacity(tester, 'Zoom in'), 1);
+
+      await tester.tapAt(const Offset(700, 450));
+      await tester.pumpAndSettle();
+
+      expect(hudOpacity(tester, 'Zoom in'), 0);
+      expect(find.text('250%'), findsOneWidget);
+
+      await tester.tapAt(const Offset(700, 450));
+      await tester.pumpAndSettle();
+
+      expect(hudOpacity(tester, 'Zoom in'), 1);
+      expect(find.text('100%'), findsOneWidget);
+    });
+
+    testWidgets('clicking outside the media closes the viewer', (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _mouseApp(
+          Builder(
+            builder: (BuildContext context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => unawaited(
+                    showAttachmentMediaViewer(
+                      context,
+                      items: const [_landscapePhoto],
+                    ),
+                  ),
+                  child: const Text('Open viewer'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open viewer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AttachmentMediaViewerShell), findsOneWidget);
+
+      await tester.tapAt(const Offset(700, 60));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AttachmentMediaViewerShell), findsNothing);
     });
   });
 

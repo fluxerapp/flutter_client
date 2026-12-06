@@ -49,7 +49,9 @@ class MemberRoleBadge extends ConsumerWidget {
               if (canRemove)
                 Tooltip(
                   message: removeLabel,
+                  excludeFromSemantics: true,
                   child: Semantics(
+                    container: true,
                     button: true,
                     label: removeLabel,
                     child: InkWell(

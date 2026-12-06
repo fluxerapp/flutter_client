@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/widgets/adjustable_semantics.dart';
 import 'package:fluxer_app/shared/widgets/volume_popout_control.dart';
 
 class SharedVideoControls extends StatelessWidget {
@@ -17,6 +18,9 @@ class SharedVideoControls extends StatelessWidget {
     required this.onCyclePlaybackRate,
     required this.onToggleFullscreen,
     required this.onSeekFromGlobalDx,
+    this.position = Duration.zero,
+    this.duration = Duration.zero,
+    this.onSeekTo,
     super.key,
   });
 
@@ -32,6 +36,9 @@ class SharedVideoControls extends StatelessWidget {
   final Future<void> Function() onToggleFullscreen;
   final Future<void> Function(double globalDx, BuildContext context)
   onSeekFromGlobalDx;
+  final Duration position;
+  final Duration duration;
+  final ValueChanged<Duration>? onSeekTo;
 
   @override
   Widget build(BuildContext context) {
@@ -45,46 +52,55 @@ class SharedVideoControls extends StatelessWidget {
           Positioned.fill(
             child: FluxerGestureDetector(
               behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
               onTap: onShowControls,
             ),
           ),
           AnimatedOpacity(
             opacity: showControls ? 1 : 0,
+            alwaysIncludeSemantics: true,
             duration: const Duration(milliseconds: 140),
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Builder(
-                    builder: (BuildContext sliderContext) {
-                      return FluxerGestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (TapDownDetails details) =>
-                            onSeekFromGlobalDx(
-                              details.globalPosition.dx,
-                              sliderContext,
-                            ),
-                        onHorizontalDragUpdate: (DragUpdateDetails details) =>
-                            onSeekFromGlobalDx(
-                              details.globalPosition.dx,
-                              sliderContext,
-                            ),
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 4,
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.24,
-                            ),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              context.colors.brandPrimary,
+                  AdjustableSemantics.time(
+                    label: l10n.mediaA11ySeekBar,
+                    position: position,
+                    duration: duration,
+                    onSeek: duration > Duration.zero ? onSeekTo : null,
+                    child: Builder(
+                      builder: (BuildContext sliderContext) {
+                        return FluxerGestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTapDown: (TapDownDetails details) =>
+                              onSeekFromGlobalDx(
+                                details.globalPosition.dx,
+                                sliderContext,
+                              ),
+                          onHorizontalDragUpdate: (DragUpdateDetails details) =>
+                              onSeekFromGlobalDx(
+                                details.globalPosition.dx,
+                                sliderContext,
+                              ),
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 4,
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.24,
+                              ),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                context.colors.brandPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                   Container(
                     color: Colors.black.withValues(alpha: 0.8),

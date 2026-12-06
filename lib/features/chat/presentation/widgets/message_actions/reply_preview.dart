@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/mobile_composer_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/mention_pill.dart';
@@ -230,14 +231,16 @@ class InlineReplyPreview extends ConsumerWidget {
                     color: context.colors.textPrimaryMuted,
                   )
                 else
-                  authorTapTarget(
-                    FluxerAvatar.user(
-                      fallbackText: replyAuthorDisplay.displayName,
-                      userId: replyMsg.authorId,
-                      imageUrl: replyAuthorDisplay.avatarUrl,
-                      avatarColor: replyAuthorDisplay.avatarColor,
-                      size: 16,
-                      showStatus: false,
+                  ExcludeSemantics(
+                    child: authorTapTarget(
+                      FluxerAvatar.user(
+                        fallbackText: replyAuthorDisplay.displayName,
+                        userId: replyMsg.authorId,
+                        imageUrl: replyAuthorDisplay.avatarUrl,
+                        avatarColor: replyAuthorDisplay.avatarColor,
+                        size: 16,
+                        showStatus: false,
+                      ),
                     ),
                   ),
                 const SizedBox(width: 4),
@@ -557,25 +560,30 @@ class ReplyInputBar extends ConsumerWidget {
     final Color mentionColor = shouldMention
         ? activeMentionColor
         : inactiveMentionColor;
+    void toggleMention() => unawaited(
+      _toggleMention(
+        context: context,
+        ref: ref,
+        shouldMention: shouldMention,
+        authorNickname: replyAuthorDisplay.displayName,
+        onToggleMention: onToggleMention,
+      ),
+    );
     final Widget? mentionToggle = canMention
         ? Tooltip(
             message: shouldMention
                 ? l10n.chatReplyMentionDisableTooltip
                 : l10n.chatReplyMentionEnableTooltip,
+            excludeFromSemantics: true,
             child: Semantics(
+              container: true,
               button: true,
-              checked: shouldMention,
+              toggled: shouldMention,
               label: l10n.chatReplyMentionAccessibilityLabel,
+              onTap: toggleMention,
+              excludeSemantics: true,
               child: InkWell(
-                onTap: () => unawaited(
-                  _toggleMention(
-                    context: context,
-                    ref: ref,
-                    shouldMention: shouldMention,
-                    authorNickname: replyAuthorDisplay.displayName,
-                    onToggleMention: onToggleMention,
-                  ),
-                ),
+                onTap: toggleMention,
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
@@ -606,13 +614,41 @@ class ReplyInputBar extends ConsumerWidget {
             ),
           )
         : null;
+    return _ComposerModeAnnouncement(
+      messageId: replyTo.id,
+      message: l10n.composerA11yReplyingTo(replyAuthorDisplay.displayName),
+      child: _buildBar(
+        context: context,
+        ref: ref,
+        l10n: l10n,
+        title: title,
+        mentionToggle: mentionToggle,
+        replyingToParts: replyingToParts,
+        authorName: replyAuthorDisplay.displayName,
+        canMention: canMention,
+        shouldMention: shouldMention,
+      ),
+    );
+  }
+
+  Widget _buildBar({
+    required BuildContext context,
+    required WidgetRef ref,
+    required FluxerLocalizations l10n,
+    required Widget title,
+    required Widget? mentionToggle,
+    required List<String> replyingToParts,
+    required String authorName,
+    required bool canMention,
+    required bool shouldMention,
+  }) {
     if (wideComposerAction && usesDesktopPointerUi(context)) {
       return _buildDesktopBar(
         context: context,
         ref: ref,
         l10n: l10n,
         replyingToParts: replyingToParts,
-        authorName: replyAuthorDisplay.displayName,
+        authorName: authorName,
         canMention: canMention,
         shouldMention: shouldMention,
       );
@@ -745,7 +781,7 @@ class ReplyInputBar extends ConsumerWidget {
   }
 }
 
-class EditingInputBar extends StatelessWidget {
+class EditingInputBar extends ConsumerWidget {
   final VoidCallback onCancel;
   final bool wideComposerAction;
 
@@ -756,8 +792,13 @@ class EditingInputBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String? editingMessageId = ref.watch(
+      chatViewModelProvider.select(
+        (ChatViewState state) => state.editingMessage?.id,
+      ),
+    );
     final Widget icon = PhosphorIcon(
       PhosphorIconsFill.pencilSimple,
       size: wideComposerAction ? 16 : 14,
@@ -770,6 +811,19 @@ class EditingInputBar extends StatelessWidget {
       ),
       overflow: TextOverflow.ellipsis,
     );
+    return _ComposerModeAnnouncement(
+      messageId: editingMessageId,
+      message: l10n.composerA11yEditingMessage,
+      child: _buildBar(l10n: l10n, icon: icon, title: title, context: context),
+    );
+  }
+
+  Widget _buildBar({
+    required BuildContext context,
+    required FluxerLocalizations l10n,
+    required Widget icon,
+    required Widget title,
+  }) {
     if (!wideComposerAction) {
       return MobileComposerHeader(
         leading: icon,
@@ -799,4 +853,54 @@ class EditingInputBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ComposerModeAnnouncement extends ConsumerStatefulWidget {
+  const _ComposerModeAnnouncement({
+    required this.messageId,
+    required this.message,
+    required this.child,
+  });
+
+  final String? messageId;
+  final String message;
+  final Widget child;
+
+  @override
+  ConsumerState<_ComposerModeAnnouncement> createState() =>
+      _ComposerModeAnnouncementState();
+}
+
+class _ComposerModeAnnouncementState
+    extends ConsumerState<_ComposerModeAnnouncement> {
+  @override
+  void initState() {
+    super.initState();
+    _scheduleAnnouncement();
+  }
+
+  @override
+  void didUpdateWidget(_ComposerModeAnnouncement oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.messageId != widget.messageId) {
+      _scheduleAnnouncement();
+    }
+  }
+
+  void _scheduleAnnouncement() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final String? messageId = widget.messageId;
+      if (!mounted ||
+          messageId == null ||
+          !ref
+              .read(chatViewModelProvider.notifier)
+              .takeUserComposerModeChange(messageId)) {
+        return;
+      }
+      announceForScreenReader(context, widget.message);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

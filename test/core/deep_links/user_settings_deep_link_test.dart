@@ -46,6 +46,15 @@ void main() {
       expect(target?.fieldId, 'theme');
     });
 
+    test('maps voice video in-call behavior section with field id', () {
+      final UserSettingsDeepLinkTarget? target = parseUserSettingsDeepLink(
+        uri('/settings/user?tab=voice_video&section=in-call-behavior'),
+      );
+      expect(target?.section, UserSettingsSection.audioAndVideo);
+      expect(target?.tab, 'voice_video');
+      expect(target?.fieldId, 'in-call-behavior');
+    });
+
     test('maps account security password section to security login', () {
       final UserSettingsDeepLinkTarget? target = parseUserSettingsDeepLink(
         uri('/settings/user?tab=account_security&section=password'),

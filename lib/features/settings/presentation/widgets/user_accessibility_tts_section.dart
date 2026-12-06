@@ -379,41 +379,50 @@ class _TtsRateComboboxState extends State<_TtsRateCombobox> {
                           FluxerClipboardScopeState clipboardScope,
                           FocusNode focusNode,
                         ) {
-                          return TextField(
-                            controller: _controller,
-                            focusNode: focusNode,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            textInputAction: TextInputAction.done,
-                            style: textStyles.bodySmall.copyWith(
-                              color: colors.textPrimary,
-                            ),
-                            cursorColor: colors.textPrimary,
-                            contextMenuBuilder: clipboardScope.buildContextMenu,
-                            inputFormatters: <TextInputFormatter>[
-                              FilteringTextInputFormatter.allow(
-                                RegExp('[0-9.xX]'),
+                          return MergeSemantics(
+                            child: Semantics(
+                              label: FluxerLocalizations.of(
+                                context,
+                              ).accessibilityTtsSpeechPlaybackSpeedLabel,
+                              child: TextField(
+                                controller: _controller,
+                                focusNode: focusNode,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                textInputAction: TextInputAction.done,
+                                style: textStyles.bodySmall.copyWith(
+                                  color: colors.textPrimary,
+                                ),
+                                cursorColor: colors.textPrimary,
+                                contextMenuBuilder:
+                                    clipboardScope.buildContextMenu,
+                                inputFormatters: <TextInputFormatter>[
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp('[0-9.xX]'),
+                                  ),
+                                ],
+                                decoration: const InputDecoration(
+                                  isDense: true,
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  focusedErrorBorder: InputBorder.none,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                                onTapOutside: (_) => _focusNode.unfocus(),
+                                onSubmitted: (_) {
+                                  _commitInput();
+                                  _focusNode.unfocus();
+                                },
                               ),
-                            ],
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              filled: false,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                              errorBorder: InputBorder.none,
-                              focusedErrorBorder: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(
-                                vertical: 10,
-                              ),
                             ),
-                            onTapOutside: (_) => _focusNode.unfocus(),
-                            onSubmitted: (_) {
-                              _commitInput();
-                              _focusNode.unfocus();
-                            },
                           );
                         },
                   ),
@@ -424,8 +433,9 @@ class _TtsRateComboboxState extends State<_TtsRateCombobox> {
                 onTap: _openPresets,
                 semanticLabel: FluxerLocalizations.of(
                   context,
-                ).accessibilityTtsSpeechPlaybackSpeedLabel,
+                ).settingsA11yShowPresets,
                 expanded: _menuOpen,
+                excludeChildSemantics: true,
                 builder: (BuildContext context, Set<WidgetState> states) {
                   return Icon(
                     PhosphorIconsBold.caretDown,

@@ -388,6 +388,9 @@ class _ConnectionAddBodyState extends ConsumerState<_ConnectionAddBody> {
           children: [
             FluxerTappable(
               onTap: _returnToInitiateStep,
+              semanticLabel: l10n.back,
+              excludeChildSemantics: true,
+              minSize: const Size(44, 44),
               builder: (context, _) => Container(
                 padding: EdgeInsets.all(layout.s2),
                 child: PhosphorIcon(

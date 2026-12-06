@@ -26,57 +26,59 @@ class _CategoryHeader extends ConsumerWidget {
     if (usesDesktopPointerUi(context)) {
       return _buildDesktop(context, ref);
     }
+    void openMenuAtCenter() => unawaited(
+      _showCategoryActions(context, ref, contextMenuPositionAtCenter(context)),
+    );
     return Semantics(
+      container: true,
+      header: true,
       button: true,
       expanded: !isCollapsed,
       label: category.name,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            splashFactory: NoSplash.splashFactory,
-            highlightColor: Colors.transparent,
-            mouseCursor: SystemMouseCursors.click,
-            hoverColor: context.colors.backgroundModifierHover,
-            onTap: () => _toggleCollapsed(ref),
-            onSecondaryTapUp: (details) => unawaited(
-              _showCategoryActions(context, ref, details.globalPosition),
+      onTap: () => _toggleCollapsed(ref),
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(
+          label: FluxerLocalizations.of(context).a11yMoreOptions,
+        ): openMenuAtCenter,
+      },
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
+          mouseCursor: SystemMouseCursors.click,
+          hoverColor: context.colors.backgroundModifierHover,
+          onTap: () => _toggleCollapsed(ref),
+          onSecondaryTapUp: (details) => unawaited(
+            _showCategoryActions(context, ref, details.globalPosition),
+          ),
+          onLongPress: isTouchPrimaryInput(ref) ? openMenuAtCenter : null,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 12,
+              end: 8,
+              top: 16,
+              bottom: 4,
             ),
-            onLongPress: isTouchPrimaryInput(ref)
-                ? () => unawaited(
-                    _showCategoryActions(
-                      context,
-                      ref,
-                      contextMenuPositionAtCenter(context),
-                    ),
-                  )
-                : null,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: 12,
-                end: 8,
-                top: 16,
-                bottom: 4,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      category.name,
-                      style: context.textStyles.categoryName,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    category.name,
+                    style: context.textStyles.categoryName,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(width: 4),
-                  PhosphorIcon(
-                    isCollapsed
-                        ? PhosphorIconsBold.caretRight
-                        : PhosphorIconsBold.caretDown,
-                    size: 12,
-                    color: context.colors.textPrimaryMuted,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 4),
+                PhosphorIcon(
+                  isCollapsed
+                      ? PhosphorIconsBold.caretRight
+                      : PhosphorIconsBold.caretDown,
+                  size: 12,
+                  color: context.colors.textPrimaryMuted,
+                ),
+              ],
             ),
           ),
         ),
@@ -145,91 +147,103 @@ class _CategoryHeader extends ConsumerWidget {
     required bool isOver,
     required bool isDragging,
   }) {
-    return Semantics(
-      button: true,
-      expanded: !isCollapsed,
-      label: category.name,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 8, end: 8, top: 4),
-        child: FluxerSelectableRow(
-          isSelected: false,
-          isActive: isOver,
-          selectedColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          pressedColor: isOver
-              ? context.colors.surfaceInteractiveHoverBg
-              : Colors.transparent,
-          borderRadius: context.layout.radiusMd,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          onTap: () => _toggleCollapsed(ref),
-          onContextMenuRequested: (details) =>
-              _showCategoryActions(context, ref, details.globalPosition),
-          childBuilder: (BuildContext context, Set<WidgetState> states) {
-            final bool hovered = states.contains(WidgetState.hovered);
-            final bool showCreate =
-                canManageChannels &&
-                !isDragging &&
-                (hovered || states.contains(WidgetState.focused));
-            return Row(
-              children: <Widget>[
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Text(
-                      category.name,
-                      style: context.textStyles.categoryName.copyWith(
-                        color: _desktopSidebarRowTextColor(
-                          context,
-                          hovered: hovered,
-                          category: true,
-                        ),
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 8, end: 8, top: 4),
+      child: FluxerSelectableRow(
+        semanticLabel: category.name,
+        expanded: !isCollapsed,
+        header: true,
+        customSemanticsActions: canManageChannels
+            ? <CustomSemanticsAction, VoidCallback>{
+                CustomSemanticsAction(
+                  label: l10n.guildNavbarCreateChannel,
+                ): () =>
+                    unawaited(_createChannelInCategory(context, ref)),
+                CustomSemanticsAction(
+                  label: l10n.channelSettingsEditCategory,
+                ): () => unawaited(
+                  ChannelSettingsFlow.show(context, channelId: category.id),
+                ),
+              }
+            : null,
+        isSelected: false,
+        isActive: isOver,
+        selectedColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        pressedColor: isOver
+            ? context.colors.surfaceInteractiveHoverBg
+            : Colors.transparent,
+        borderRadius: context.layout.radiusMd,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        onTap: () => _toggleCollapsed(ref),
+        onContextMenuRequested: (details) =>
+            _showCategoryActions(context, ref, details.globalPosition),
+        childBuilder: (BuildContext context, Set<WidgetState> states) {
+          final bool hovered = states.contains(WidgetState.hovered);
+          final bool showCreate =
+              canManageChannels &&
+              !isDragging &&
+              (hovered || states.contains(WidgetState.focused));
+          return Row(
+            children: <Widget>[
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Text(
+                    category.name,
+                    style: context.textStyles.categoryName.copyWith(
+                      color: _desktopSidebarRowTextColor(
+                        context,
+                        hovered: hovered,
+                        category: true,
                       ),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (showCreate) ...<Widget>[
-                  const SizedBox(width: 4),
-                  FluxerButton.desktop(
-                    icon: PhosphorIconsBold.plus,
-                    semanticLabel: FluxerLocalizations.of(
-                      context,
-                    ).guildNavbarCreateChannel,
-                    showTooltip: true,
-                    extent: 16,
-                    color: idle,
-                    hoverBackground: Colors.transparent,
-                    onPressed: () =>
-                        unawaited(_createChannelInCategory(context, ref)),
-                  ),
-                  const SizedBox(width: 4),
-                  _SidebarRowAction(
-                    icon: PhosphorIconsFill.gear,
-                    label: FluxerLocalizations.of(
-                      context,
-                    ).channelSettingsEditCategory,
-                    selected: false,
-                    onPressed: () => unawaited(
-                      ChannelSettingsFlow.show(context, channelId: category.id),
-                    ),
-                  ),
-                ],
+              ),
+              if (showCreate) ...<Widget>[
                 const SizedBox(width: 4),
-                ExcludeSemantics(
-                  child: RotatedBox(
-                    quarterTurns: isCollapsed ? 3 : 0,
-                    child: PhosphorIcon(
-                      PhosphorIconsBold.caretDown,
-                      size: 12,
-                      color: idle,
-                    ),
+                FluxerButton.desktop(
+                  icon: PhosphorIconsBold.plus,
+                  semanticLabel: FluxerLocalizations.of(
+                    context,
+                  ).guildNavbarCreateChannel,
+                  showTooltip: true,
+                  extent: 16,
+                  color: idle,
+                  hoverBackground: Colors.transparent,
+                  onPressed: () =>
+                      unawaited(_createChannelInCategory(context, ref)),
+                ),
+                const SizedBox(width: 4),
+                _SidebarRowAction(
+                  icon: PhosphorIconsFill.gear,
+                  label: FluxerLocalizations.of(
+                    context,
+                  ).channelSettingsEditCategory,
+                  selected: false,
+                  onPressed: () => unawaited(
+                    ChannelSettingsFlow.show(context, channelId: category.id),
                   ),
                 ),
               ],
-            );
-          },
-        ),
+              const SizedBox(width: 4),
+              ExcludeSemantics(
+                child: RotatedBox(
+                  quarterTurns: isCollapsed ? 3 : 0,
+                  child: PhosphorIcon(
+                    PhosphorIconsBold.caretDown,
+                    size: 12,
+                    color: idle,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

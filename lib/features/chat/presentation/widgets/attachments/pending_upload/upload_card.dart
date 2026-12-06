@@ -123,60 +123,73 @@ class PendingUploadCard extends ConsumerWidget {
             child: previewable
                 ? FluxerTappable(
                     onTap: () => _open(context),
-                    semanticLabel: attachment.filename,
+                    semanticLabel: <String>[
+                      attachment.filename,
+                      ?byteSize,
+                    ].join(', '),
+                    excludeChildSemantics: true,
                     builder: (_, _) => media,
                   )
                 : media,
           ),
-          Container(
-            margin: const EdgeInsets.only(top: _kFilenameGap),
-            padding: const EdgeInsets.symmetric(horizontal: _kFilenameInset),
-            constraints: const BoxConstraints(minHeight: _kFilenameMinHeight),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: <Widget>[
-                Text(
-                  attachment.filename,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.smallText.copyWith(
-                    fontSize: _kFilenameFontSize,
-                    fontWeight: FontWeight.w500,
-                    height: 1.2,
-                    color: colors.textPrimary,
-                  ),
+          MergeSemantics(
+            child: ExcludeSemantics(
+              excluding: previewable,
+              child: Container(
+                margin: const EdgeInsets.only(top: _kFilenameGap),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: _kFilenameInset,
                 ),
-                Row(
+                constraints: const BoxConstraints(
+                  minHeight: _kFilenameMinHeight,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
                   children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        byteSize ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.textStyles.smallText.copyWith(
-                          fontSize: _kDetailsFontSize,
-                          fontWeight: FontWeight.w400,
-                          color: colors.textTertiary,
-                        ),
+                    Text(
+                      attachment.filename,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.smallText.copyWith(
+                        fontSize: _kFilenameFontSize,
+                        fontWeight: FontWeight.w500,
+                        height: 1.2,
+                        color: colors.textPrimary,
                       ),
                     ),
-                    if (extension != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
-                        child: Text(
-                          extension,
-                          style: context.textStyles.smallText.copyWith(
-                            fontSize: _kDetailsFontSize,
-                            fontWeight: FontWeight.w600,
-                            color: colors.brandPrimaryLight,
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            byteSize ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.smallText.copyWith(
+                              fontSize: _kDetailsFontSize,
+                              fontWeight: FontWeight.w400,
+                              color: colors.textTertiary,
+                            ),
                           ),
                         ),
-                      ),
+                        if (extension != null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 4),
+                            child: Text(
+                              extension,
+                              style: context.textStyles.smallText.copyWith(
+                                fontSize: _kDetailsFontSize,
+                                fontWeight: FontWeight.w600,
+                                color: colors.brandPrimaryLight,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -198,6 +211,7 @@ class PendingUploadCard extends ConsumerWidget {
                   : _kToolbarShift,
               child: PendingUploadToolbar(
                 isSpoiler: isSpoiler,
+                filename: attachment.filename,
                 onToggleSpoiler: () => togglePendingAttachmentSpoiler(
                   ref,
                   channelId: channelId,

@@ -10,14 +10,19 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/voice_pip_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/voice_pip_layer.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/pip_card.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/pip/phone_call_layout.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_snap.dart';
+import 'package:fluxer_app/features/voice/utils/pip/stage_pip_tile.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -250,6 +255,59 @@ void main() {
       expect(find.byKey(kVoiceInAppPipKey), findsNothing);
     });
 
+    testWidgets('the stage card fades into the stage as it lands', (
+      tester,
+    ) async {
+      addTearDown(takeVoicePipSkipPhoneEnter);
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final _MutableRoute route = _MutableRoute(_offCallRoute);
+      await tester.pumpWidget(
+        _heroHarness(
+          route: route,
+          featured: voiceStagePipTileId('v1'),
+          overrides: <Override>[
+            stageInstanceProvider('v1').overrideWithValue(null),
+            stageSpeakersProvider(
+              'g1',
+              'v1',
+            ).overrideWithValue(const <StageSpeaker>[]),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      double flightOpacity() => tester
+          .widget<Opacity>(
+            find
+                .descendant(
+                  of: find.byKey(kVoicePipFlightKey),
+                  matching: find.byType(Opacity),
+                )
+                .first,
+          )
+          .opacity;
+
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(kVoicePipFlightKey), findsOneWidget);
+      expect(find.byType(VoiceStagePipCard), findsOneWidget);
+      expect(flightOpacity(), 1);
+
+      await tester.pump(const Duration(milliseconds: 280));
+      expect(flightOpacity(), lessThan(0.5));
+
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoicePipFlightKey), findsNothing);
+    });
+
     testWidgets('hero flight shrinks from the voice card back to the pip', (
       tester,
     ) async {
@@ -309,6 +367,60 @@ void main() {
         expect(restored.height, closeTo(lastFlight.height, 2));
       }
     });
+
+    Future<_MutableRoute> settleOnCall(WidgetTester tester) async {
+      addTearDown(takeVoicePipSkipPhoneEnter);
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final _MutableRoute route = _MutableRoute(_offCallRoute);
+      await tester.pumpWidget(_heroHarness(route: route));
+      await tester.pump();
+      await tester.pump();
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoiceInAppPipKey), findsNothing);
+      return route;
+    }
+
+    testWidgets('returning mid collapse flies back instead of sticking', (
+      tester,
+    ) async {
+      final _MutableRoute route = await settleOnCall(tester);
+      final Rect slotRect = tester.getRect(find.byKey(kVoicePipExpandSlotKey));
+
+      route.goTo(_offCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(find.byKey(kVoicePipFlightKey), findsOneWidget);
+
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoiceInAppPipKey), findsNothing);
+      expect(find.byKey(kVoicePipFlightKey), findsNothing);
+      expect(tester.getRect(find.byKey(kVoicePipExpandSlotKey)), slotRect);
+    });
+
+    testWidgets('returning before the collapse starts drops it', (
+      tester,
+    ) async {
+      final _MutableRoute route = await settleOnCall(tester);
+
+      route.goTo(_offCallRoute);
+      await tester.pump();
+      route.goTo(_onCallRoute);
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kVoiceInAppPipKey), findsNothing);
+      expect(find.byKey(kVoicePipFlightKey), findsNothing);
+    });
   });
 }
 
@@ -356,12 +468,19 @@ Future<void> _pumpCollapsedPip(
   await tester.pump();
 }
 
-Widget _heroHarness({required _MutableRoute route}) {
+Widget _heroHarness({
+  required _MutableRoute route,
+  List<Override> overrides = const <Override>[],
+  String featured = 'conn|camera',
+}) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
     overrides: <Override>[
+      ...overrides,
       voiceSessionProvider.overrideWith(_ConnectedGuildVoice.new),
-      voicePipFeaturedTileIdProvider.overrideWith(_FixedFeatured.new),
+      voicePipFeaturedTileIdProvider.overrideWith(
+        () => _FixedFeatured(featured),
+      ),
       voicePipCallViewObscuredProvider.overrideWithValue(false),
       routeStateProvider.overrideWith(() => route),
     ],
@@ -415,6 +534,10 @@ class _ConnectedGuildVoice extends VoiceSession {
 }
 
 class _FixedFeatured extends VoicePipFeatured {
+  _FixedFeatured([this.tileId = 'conn|camera']);
+
+  final String tileId;
+
   @override
-  String? build() => 'conn|camera';
+  String? build() => tileId;
 }

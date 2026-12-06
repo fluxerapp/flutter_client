@@ -7,23 +7,33 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_header.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/chat_route_sync_guard.dart';
+import 'package:fluxer_app/features/shell/navigation/invoke_shell_back.dart';
+import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/voice/local_camera_orientation_sync.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_expandable_sheet.dart';
+import 'package:fluxer_app/features/voice/domain/stage_panel_kind.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/focused_stream_volume.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_chat_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_join_empty_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
+import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_chat_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/channel_chat_jump.dart';
@@ -53,7 +63,6 @@ const double _kDesktopChatPanelWidth = 360;
 const Key kDesktopVoiceChatToggleKey = Key('desktop-voice-chat-toggle');
 
 class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
-  bool _isChatPanelOpen = false;
   bool _jumpSheetOpen = false;
   String? _openedUnconsumedJumpTarget;
   String? _chatJumpTarget;
@@ -81,7 +90,6 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     if (oldWidget.channelId != widget.channelId) {
       _openedUnconsumedJumpTarget = null;
       _chatJumpTarget = null;
-      _isChatPanelOpen = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _switchOverviewChannelIfNeeded();
       });
@@ -111,19 +119,20 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     );
   }
 
+  bool get _isChatPanelOpen =>
+      ref.watch(voiceChatPanelOpenProvider(widget.channelId));
+
   void _toggleDesktopChat() {
-    setState(() {
-      if (_isChatPanelOpen) {
-        _closeDesktopChat();
-      } else {
-        _isChatPanelOpen = true;
-      }
-    });
+    if (ref.read(voiceChatPanelOpenProvider(widget.channelId))) {
+      _closeDesktopChat();
+      return;
+    }
+    ref.read(voiceChatPanelProvider.notifier).open(widget.channelId);
   }
 
   void _closeDesktopChat() {
-    _isChatPanelOpen = false;
     _chatJumpTarget = null;
+    ref.read(voiceChatPanelProvider.notifier).close(widget.channelId);
   }
 
   void _openChatForJumpIfNeeded({
@@ -131,6 +140,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     required bool textChatSupported,
     required bool useDesktopChat,
     String? channelName,
+    bool isStage = false,
   }) {
     if (jumpTarget == null) {
       _openedUnconsumedJumpTarget = null;
@@ -162,9 +172,13 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
         );
         return;
       }
-      if (!_isChatPanelOpen) {
-        setState(() => _isChatPanelOpen = true);
+      if (isStage) {
+        ref
+            .read(stagePanelsProvider.notifier)
+            .open(widget.channelId, StagePanelKind.chat);
+        return;
       }
+      ref.read(voiceChatPanelProvider.notifier).open(widget.channelId);
     });
   }
 
@@ -177,6 +191,12 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
           widget.channelId,
         );
     final String name = channel?.name ?? '';
+    final bool isStage = channel?.type.isStage ?? false;
+    if (isStage) {
+      ref.watch(
+        stageWatchSubscriptionProvider(widget.guildId, widget.channelId),
+      );
+    }
     final bool inThisChannel = ref.watch(
       voiceSessionProvider.select(
         (VoiceSessionState s) => s.isInVoice && s.channelId == widget.channelId,
@@ -194,9 +214,21 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     _openChatForJumpIfNeeded(
       jumpTarget: jumpTarget,
       textChatSupported: textChatSupported,
-      useDesktopChat: !usePhoneVoiceOverlay,
+      useDesktopChat:
+          !usePhoneVoiceOverlay && !(isStage && isMobileLayout(context)),
       channelName: name,
+      isStage: isStage,
     );
+    if (isStage && channel != null) {
+      return ChatSurfaceTheme(
+        builder: (BuildContext context) => _buildStage(
+          channel: channel,
+          connected: inThisChannel,
+          phone: usePhoneVoiceOverlay,
+          jumpTarget: jumpTarget,
+        ),
+      );
+    }
     return ChatSurfaceTheme(
       builder: (BuildContext context) {
         final Widget content = inThisChannel
@@ -258,7 +290,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
             channelId: widget.channelId,
             channelName: channelName,
             targetMessageId: jumpTarget ?? _chatJumpTarget,
-            onClose: () => setState(_closeDesktopChat),
+            onClose: _closeDesktopChat,
           ),
       ],
     );
@@ -283,13 +315,11 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
             streamKey: focusedStreamKey,
           ),
         if (showChatToggle && !fullScreen)
-          VoiceDesktopCornerButton(
+          _DesktopChatCornerButton(
             key: kDesktopVoiceChatToggleKey,
-            icon: PhosphorIconsFill.chatTeardrop,
-            tooltip: l10n.voiceControlChat,
-            toggled: _isChatPanelOpen,
+            channelId: widget.channelId,
+            isOpen: _isChatPanelOpen,
             onPressed: _toggleDesktopChat,
-            badge: VoiceChatUnreadBadge(channelId: widget.channelId),
           ),
         VoiceDesktopCornerButton(
           icon: fullScreen
@@ -322,6 +352,88 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     );
   }
 
+  Widget _buildStage({
+    required Channel channel,
+    required bool connected,
+    required bool phone,
+    required String? jumpTarget,
+  }) {
+    final bool mobile = phone || isMobileLayout(context);
+    final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
+    final Widget surface = VoiceStageSurface(
+      guildId: widget.guildId,
+      channel: channel,
+      connected: connected,
+      mobile: mobile,
+      onBack:
+          mobile && showsChannelHeaderBackButton(context, ref, isThread: false)
+          ? () => invokeShellBack(context, ref)
+          : null,
+      onOpenChat: mobile
+          ? () => unawaited(
+              showVoiceChannelChatSheet(
+                context,
+                channelId: widget.channelId,
+                channelName: channel.name,
+              ),
+            )
+          : null,
+      cornerControls: <Widget>[
+        if (!mobile && connected)
+          VoiceDesktopCornerButton(
+            icon: fullScreen
+                ? PhosphorIconsBold.cornersIn
+                : PhosphorIconsBold.cornersOut,
+            tooltip: fullScreen
+                ? FluxerLocalizations.of(context).stageExitFullScreen
+                : FluxerLocalizations.of(context).stageFullScreen,
+            toggled: fullScreen,
+            onPressed: () => unawaited(_fullscreen.toggle()),
+          ),
+      ],
+      chatTargetMessageId: jumpTarget,
+      showControlStrip: !phone,
+    );
+    final bool streamExpanded =
+        phone &&
+        connected &&
+        resolveVoiceScreenShareExpanded(
+          watchedTileIds: ref.watch(voiceScreenShareWatchTileProvider),
+          landscape: MediaQuery.orientationOf(context) == Orientation.landscape,
+          prefs: ref.watch(voiceScreenShareFullscreenProvider),
+        );
+    final Widget content = !connected
+        ? surface
+        : phone
+        ? LocalCameraOrientationSync(
+            child: VoiceCallMobilePageLayout(
+              channelId: widget.channelId,
+              persistentControls: !streamExpanded,
+              child: streamExpanded
+                  ? RepaintBoundary(
+                      child: VoiceParticipantGrid(
+                        key: const ValueKey<String>('stage-fullscreen-grid'),
+                        guildId: widget.guildId,
+                        channelId: widget.channelId,
+                        embedded: true,
+                      ),
+                    )
+                  : surface,
+            ),
+          )
+        : LocalCameraOrientationSync(child: surface);
+    if (!fullScreen) {
+      return content;
+    }
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            unawaited(_fullscreen.exit()),
+      },
+      child: Focus(autofocus: true, child: content),
+    );
+  }
+
   Widget _buildEmpty({required Channel? channel}) {
     return VoiceChannelJoinEmptyState(
       guildId: widget.guildId,
@@ -339,23 +451,56 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
       child: ColoredBox(
         color: context.colors.chatBackground,
         child: usePhoneVoiceOverlay
-            ? VoiceCallMobilePageLayout(
-                channelId: widget.channelId,
-                child: RepaintBoundary(
-                  child: VoiceParticipantGrid(
-                    key: const ValueKey<String>('voice-participant-grid'),
-                    guildId: widget.guildId,
-                    channelId: widget.channelId,
-                  ),
-                ),
-              )
+            ? _buildPhone()
             : _buildDesktopStage(context, showChatToggle: showChatToggle),
+      ),
+    );
+  }
+
+  Widget _buildPhone() {
+    return VoiceCallMobilePageLayout(
+      channelId: widget.channelId,
+      child: RepaintBoundary(
+        child: VoiceParticipantGrid(
+          key: const ValueKey<String>('voice-participant-grid'),
+          guildId: widget.guildId,
+          channelId: widget.channelId,
+        ),
       ),
     );
   }
 }
 
-class _DesktopVoiceChatToggle extends StatelessWidget {
+class _DesktopChatCornerButton extends ConsumerWidget {
+  const _DesktopChatCornerButton({
+    required this.channelId,
+    required this.isOpen,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String channelId;
+  final bool isOpen;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return VoiceDesktopCornerButton(
+      icon: PhosphorIconsFill.chatTeardrop,
+      tooltip: l10n.voiceControlChat,
+      semanticLabel: voiceChatAccessibilityLabel(
+        l10n: l10n,
+        unread: ref.watch(channelUnreadOrLastKnownProvider(channelId)),
+      ),
+      toggled: isOpen,
+      onPressed: onPressed,
+      badge: VoiceChatUnreadBadge(channelId: channelId),
+    );
+  }
+}
+
+class _DesktopVoiceChatToggle extends ConsumerWidget {
   const _DesktopVoiceChatToggle({
     required this.channelId,
     required this.isOpen,
@@ -368,14 +513,20 @@ class _DesktopVoiceChatToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Semantics(
       button: true,
-      label: l10n.voiceControlChat,
+      label: voiceChatAccessibilityLabel(
+        l10n: l10n,
+        unread: ref.watch(channelUnreadOrLastKnownProvider(channelId)),
+      ),
       toggled: isOpen,
+      onTap: onTap,
+      excludeSemantics: true,
       child: Tooltip(
         message: l10n.voiceControlChat,
+        excludeFromSemantics: true,
         child: Material(
           color: isOpen
               ? context.colors.brandPrimary

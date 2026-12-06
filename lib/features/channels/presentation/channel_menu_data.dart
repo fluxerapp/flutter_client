@@ -138,7 +138,7 @@ ChannelMenuState resolveChannelMenuState({
   bool? forumNewPostsUnread,
 }) {
   final bool isTextChannel = isAnnouncementConvertibleChannel(channel.type);
-  final bool isVoiceChannel = channel.type == ChannelType.guildVoice;
+  final bool isVoiceChannel = channel.type.isVoiceLike;
   final bool isLinkChannel = channel.type == ChannelType.guildLink;
   final bool isThreadOnlyChannel = channel.isThreadOnly;
   final bool isGuildChannel =

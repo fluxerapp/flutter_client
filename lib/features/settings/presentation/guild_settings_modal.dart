@@ -331,9 +331,12 @@ class _GuildSettingsModalState extends ConsumerState<GuildSettingsModal> {
                       padding: const EdgeInsets.only(top: 12),
                       child: Row(
                         children: <Widget>[
-                          Text(
-                            guildSettingsTabTitle(l10n, activeTab),
-                            style: context.textStyles.heading,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              guildSettingsTabTitle(l10n, activeTab),
+                              style: context.textStyles.heading,
+                            ),
                           ),
                           const Spacer(),
                           _buildCloseButton(context),

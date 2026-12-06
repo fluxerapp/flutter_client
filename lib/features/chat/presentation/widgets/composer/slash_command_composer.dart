@@ -220,16 +220,20 @@ class _SlashCommandComposerState extends State<SlashCommandComposer>
             onKeyEvent: (KeyEvent e) => _onSlotKey(i, e),
           ),
         if (widget.session.absentOptional.isNotEmpty)
-          GestureDetector(
-            onTap: widget.session.focusOptionalHint,
-            child: Text(
-              FluxerLocalizations.of(context).composerCommandOptionalMore(
-                widget.session.absentOptional.length,
-              ),
-              style: widget.style.copyWith(
-                fontSize: (widget.style.fontSize ?? 16) * 0.8125,
-                fontWeight: FontWeight.w500,
-                color: context.colors.textPrimaryMuted.withValues(alpha: 0.7),
+          Semantics(
+            container: true,
+            button: true,
+            child: GestureDetector(
+              onTap: widget.session.focusOptionalHint,
+              child: Text(
+                FluxerLocalizations.of(context).composerCommandOptionalMore(
+                  widget.session.absentOptional.length,
+                ),
+                style: widget.style.copyWith(
+                  fontSize: (widget.style.fontSize ?? 16) * 0.8125,
+                  fontWeight: FontWeight.w500,
+                  color: context.colors.textPrimaryMuted.withValues(alpha: 0.7),
+                ),
               ),
             ),
           ),

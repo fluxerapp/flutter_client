@@ -12,11 +12,12 @@ enum VoiceConnectionConfirmResult { switchToThisDevice, justJoin }
 Future<VoiceConnectionConfirmResult?> showVoiceConnectionConfirmModal(
   BuildContext context, {
   required int otherDeviceCount,
+  bool stage = false,
 }) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-  final String description = l10n.voiceConnectionConfirmDescription(
-    otherDeviceCount,
-  );
+  final String description = stage
+      ? l10n.stageOtherDevicesPrompt(otherDeviceCount)
+      : l10n.voiceConnectionConfirmDescription(otherDeviceCount);
 
   List<Widget> buildActions(
     void Function([VoiceConnectionConfirmResult? result]) pop,

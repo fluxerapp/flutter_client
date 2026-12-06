@@ -16,6 +16,7 @@ class VoiceGridCallData {
     required this.screenShareExpanded,
     required this.featuredTileId,
     required this.pipPhase,
+    this.embedded = false,
   });
 
   final String? guildId;
@@ -29,6 +30,7 @@ class VoiceGridCallData {
   final bool screenShareExpanded;
   final String? featuredTileId;
   final VoicePipOverlayPhase pipPhase;
+  final bool embedded;
 
   bool isWatching(VoiceGridTile tile) => watchedTileIds.contains(tile.tileId);
 

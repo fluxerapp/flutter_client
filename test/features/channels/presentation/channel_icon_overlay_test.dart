@@ -56,7 +56,7 @@ void main() {
     );
 
     test(
-      'returns none for voice channel with @everyone deny CONNECT when user has role grant',
+      'returns lock for voice channel with @everyone deny CONNECT even with a role grant',
       () {
         final String everyoneDenyConnect =
             '''
@@ -75,7 +75,7 @@ void main() {
           channel: channel,
           canConnectPermissionBits: allowedBits,
         );
-        expect(overlay, equals(ChannelIconAccessOverlay.none));
+        expect(overlay, equals(ChannelIconAccessOverlay.lock));
       },
     );
 
@@ -143,7 +143,7 @@ void main() {
     });
 
     test(
-      'returns none for everyone-private voice when connect bits are unknown',
+      'returns lock for everyone-private voice when connect bits are unknown',
       () {
         final String everyoneDenyConnect =
             '''
@@ -158,7 +158,7 @@ void main() {
             permissionOverwritesJson: everyoneDenyConnect,
           ),
         );
-        expect(overlay, equals(ChannelIconAccessOverlay.none));
+        expect(overlay, equals(ChannelIconAccessOverlay.lock));
       },
     );
   });

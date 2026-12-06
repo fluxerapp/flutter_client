@@ -19,6 +19,7 @@ class UserProfileBioCard extends ConsumerWidget {
     required this.bio,
     required this.userId,
     this.compact = false,
+    this.sectionGap,
     this.connections = const <ConnectionResponse>[],
     this.accountMemberSince,
     this.guildMemberSince,
@@ -39,6 +40,7 @@ class UserProfileBioCard extends ConsumerWidget {
   final String? guildId;
   final int? timezoneOffset;
   final bool compact;
+  final double? sectionGap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,7 +53,7 @@ class UserProfileBioCard extends ConsumerWidget {
     final memberSince =
         accountMemberSince ??
         (userId.isEmpty ? null : dateTimeFromUserSnowflakeOrNull(userId));
-    final double sectionGap = compact ? layout.s2 : layout.s4;
+    final double gap = sectionGap ?? (compact ? layout.s2 : layout.s4);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -85,14 +87,14 @@ class UserProfileBioCard extends ConsumerWidget {
                   height: compact ? 1.5 : 1.35,
                 ),
               ),
-              SizedBox(height: sectionGap),
+              SizedBox(height: gap),
             ],
             if (timezoneOffset != null) ...[
               UserProfileTimezoneSection(
                 timezoneOffset: timezoneOffset!,
                 compact: compact,
               ),
-              SizedBox(height: sectionGap),
+              SizedBox(height: gap),
             ],
             if (memberSince != null) ...[
               Text(
@@ -166,7 +168,7 @@ class UserProfileBioCard extends ConsumerWidget {
               ),
             ],
             if (connections.isNotEmpty) ...[
-              SizedBox(height: sectionGap),
+              SizedBox(height: gap),
               UserProfileConnectionsSection(
                 connections: connections,
                 embedded: true,

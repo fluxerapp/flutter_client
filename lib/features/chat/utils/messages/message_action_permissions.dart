@@ -13,6 +13,11 @@ const Map<int, bool> kMessageTypeDeletable = <int, bool>{
   messageTypeUserJoin: true,
   messageTypeChannelFollowAdd: true,
   messageTypeReply: true,
+  messageTypeStageStart: true,
+  messageTypeStageEnd: true,
+  messageTypeStageSpeaker: true,
+  messageTypeStageRaiseHand: true,
+  messageTypeStageTopic: true,
   messageTypeClientSystem: false,
 };
 

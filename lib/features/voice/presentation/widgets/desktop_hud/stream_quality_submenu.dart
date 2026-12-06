@@ -1,8 +1,9 @@
 import 'package:fluxer_app/features/ui/ui.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceStreamQualitySubmenu extends StatelessWidget {
+  static const double kMenuWidth = 280;
+
   const VoiceStreamQualitySubmenu({
     required this.label,
     required this.builder,
@@ -16,7 +17,7 @@ class VoiceStreamQualitySubmenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return FluxerDesktopSubmenuRow(
       label: label,
-      width: kVoiceHudMenuWidth,
+      width: kMenuWidth,
       builder: builder,
     );
   }

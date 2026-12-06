@@ -44,43 +44,53 @@ class PermissionOverwriteToggle extends ConsumerWidget {
     final Widget buttons = PermissionStateButtons(
       currentState: state,
       disabled: isDisabled,
+      permissionName: title,
+      disabledReason: disabledReason,
       onStateChange: onChanged,
     );
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: isDense ? 4 : 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: context.textStyles.bodyMedium.copyWith(
-                    color: isDisabled
-                        ? context.colors.textTertiary
-                        : context.colors.textPrimary,
-                  ),
-                ),
-                if (showDescription) ...<Widget>[
-                  const SizedBox(height: 4),
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: isDense ? 4 : 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
                   Text(
-                    description!,
-                    style: context.textStyles.bodySmall.copyWith(
-                      color: context.colors.textSecondary,
+                    title,
+                    style: context.textStyles.bodyMedium.copyWith(
+                      color: isDisabled
+                          ? context.colors.textTertiary
+                          : context.colors.textPrimary,
                     ),
                   ),
+                  if (showDescription) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      description!,
+                      style: context.textStyles.bodySmall.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          if (disabledReason != null)
-            FluxerTooltip(message: disabledReason, child: buttons)
-          else
-            buttons,
-        ],
+            const SizedBox(width: 12),
+            if (disabledReason != null)
+              FluxerTooltip(
+                message: disabledReason,
+                excludeFromSemantics: true,
+                child: buttons,
+              )
+            else
+              buttons,
+          ],
+        ),
       ),
     );
   }
@@ -136,7 +146,10 @@ class PermissionOverwriteCategory extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Divider(color: context.colors.borderColor, height: 1),
           ),
-        Text(spec.title, style: context.textStyles.categoryName),
+        Semantics(
+          header: true,
+          child: Text(spec.title, style: context.textStyles.categoryName),
+        ),
         SizedBox(height: isDense ? 4 : 8),
         if (isGrid)
           LayoutBuilder(

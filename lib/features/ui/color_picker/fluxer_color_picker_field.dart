@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -237,7 +238,7 @@ class _FluxerColorPickerFieldState extends State<FluxerColorPickerField> {
           helperText:
               widget.description ??
               (!widget.hideHelperText && !_showError
-                  ? 'Type a hex color or use the picker.'
+                  ? FluxerLocalizations.of(context).uiColorHexHelper
                   : null),
           trailing: isMobileLayout(context)
               ? _buildMobileSwatch(swatchColor, iconColor)
@@ -246,9 +247,14 @@ class _FluxerColorPickerFieldState extends State<FluxerColorPickerField> {
         if (_showError)
           Padding(
             padding: EdgeInsets.only(top: layout.s1_5),
-            child: Text(
-              'Invalid color. Try a hex value like #FF5733.',
-              style: textStyles.timestamp.copyWith(color: colors.statusDanger),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                FluxerLocalizations.of(context).uiColorInvalid,
+                style: textStyles.timestamp.copyWith(
+                  color: colors.statusDanger,
+                ),
+              ),
             ),
           ),
       ],
@@ -289,6 +295,7 @@ class _FluxerColorPickerFieldState extends State<FluxerColorPickerField> {
   Widget _buildDesktopSwatch(Color displayColor, Color iconColor) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return FluxerPopout(
+      semanticLabel: widget.label ?? l10n.uiColorPickerTitle,
       anchorBuilder: (context, toggle) => FluxerTappable(
         enabled: !widget.disabled,
         onTap: () {
@@ -296,6 +303,8 @@ class _FluxerColorPickerFieldState extends State<FluxerColorPickerField> {
           toggle();
         },
         semanticLabel: l10n.uiOpenColorPicker,
+        semanticValue: _intToHex(_effectiveValue),
+        excludeChildSemantics: true,
         builder: (context, states) =>
             _buildSwatchContent(displayColor, iconColor),
       ),
@@ -315,6 +324,8 @@ class _FluxerColorPickerFieldState extends State<FluxerColorPickerField> {
         unawaited(_showMobileColorPicker());
       },
       semanticLabel: l10n.uiOpenColorPicker,
+      semanticValue: _intToHex(_effectiveValue),
+      excludeChildSemantics: true,
       builder: (context, states) =>
           _buildSwatchContent(displayColor, iconColor),
     );
@@ -402,7 +413,7 @@ class _ColorPickerContentState extends State<_ColorPickerContent> {
             SizedBox(height: layout.s3),
             FluxerButton.secondary(
               onPressed: widget.hasCustomColor ? widget.onReset : null,
-              label: 'Reset',
+              label: FluxerLocalizations.of(context).uiReset,
               size: FluxerButtonSize.small,
             ),
           ],
@@ -439,36 +450,81 @@ class _ColorArea extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final size = Size(width, _kColorAreaHeight);
-        return FluxerGestureDetector(
-          onPanStart: (details) =>
-              _handleInteraction(details.localPosition, size),
-          onPanUpdate: (details) =>
-              _handleInteraction(details.localPosition, size),
-          onTapDown: (details) =>
-              _handleInteraction(details.localPosition, size),
-          child: SizedBox(
-            width: width,
-            height: _kColorAreaHeight,
-            child: ClipRRect(
-              borderRadius: layout.radiusSm,
-              child: CustomPaint(
-                painter: _ColorAreaPainter(hue: hue),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      left: saturation * width - _kThumbSize / 2,
-                      top: (1.0 - value) * _kColorAreaHeight - _kThumbSize / 2,
-                      child: _Thumb(
-                        color: HSVColor.fromAHSV(
-                          1,
-                          hue,
-                          saturation,
-                          value,
-                        ).toColor(),
+        final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+        final double nextSaturation = (saturation + 0.05).clamp(0.0, 1.0);
+        final double previousSaturation = (saturation - 0.05).clamp(0.0, 1.0);
+        final double brighter = (value + 0.05).clamp(0.0, 1.0);
+        final double darker = (value - 0.05).clamp(0.0, 1.0);
+        final bool canIncrease = nextSaturation != saturation;
+        final bool canDecrease = previousSaturation != saturation;
+        return Semantics(
+          slider: true,
+          label: l10n.settingsA11yColorArea,
+          value: l10n.settingsA11yColorAreaValue(
+            (saturation * 100).round(),
+            (value * 100).round(),
+          ),
+          increasedValue: canIncrease
+              ? l10n.settingsA11yColorAreaValue(
+                  (nextSaturation * 100).round(),
+                  (value * 100).round(),
+                )
+              : null,
+          decreasedValue: canDecrease
+              ? l10n.settingsA11yColorAreaValue(
+                  (previousSaturation * 100).round(),
+                  (value * 100).round(),
+                )
+              : null,
+          onIncrease: canIncrease
+              ? () => onChanged(nextSaturation, value)
+              : null,
+          onDecrease: canDecrease
+              ? () => onChanged(previousSaturation, value)
+              : null,
+          customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+            if (brighter != value)
+              CustomSemanticsAction(
+                label: l10n.settingsA11yColorBrighter,
+              ): () =>
+                  onChanged(saturation, brighter),
+            if (darker != value)
+              CustomSemanticsAction(label: l10n.settingsA11yColorDarker): () =>
+                  onChanged(saturation, darker),
+          },
+          child: FluxerGestureDetector(
+            excludeFromSemantics: true,
+            onPanStart: (details) =>
+                _handleInteraction(details.localPosition, size),
+            onPanUpdate: (details) =>
+                _handleInteraction(details.localPosition, size),
+            onTapDown: (details) =>
+                _handleInteraction(details.localPosition, size),
+            child: SizedBox(
+              width: width,
+              height: _kColorAreaHeight,
+              child: ClipRRect(
+                borderRadius: layout.radiusSm,
+                child: CustomPaint(
+                  painter: _ColorAreaPainter(hue: hue),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: saturation * width - _kThumbSize / 2,
+                        top:
+                            (1.0 - value) * _kColorAreaHeight - _kThumbSize / 2,
+                        child: _Thumb(
+                          color: HSVColor.fromAHSV(
+                            1,
+                            hue,
+                            saturation,
+                            value,
+                          ).toColor(),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -524,31 +580,48 @@ class _HueSlider extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        return FluxerGestureDetector(
-          onPanStart: (details) =>
-              _handleInteraction(details.localPosition, width),
-          onPanUpdate: (details) =>
-              _handleInteraction(details.localPosition, width),
-          onTapDown: (details) =>
-              _handleInteraction(details.localPosition, width),
-          child: SizedBox(
-            width: width,
-            height: _kHueTrackHeight,
-            child: ClipRRect(
-              borderRadius: layout.radiusSm,
-              child: CustomPaint(
-                painter: const _HueSliderPainter(),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      left: (hue / 360) * width - _kThumbSize / 2,
-                      top: (_kHueTrackHeight - _kThumbSize) / 2,
-                      child: _Thumb(
-                        color: HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
+        final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+        final double nextHue = (hue + 10).clamp(0.0, 360.0);
+        final double previousHue = (hue - 10).clamp(0.0, 360.0);
+        return Semantics(
+          slider: true,
+          label: l10n.settingsA11yColorHue,
+          value: l10n.settingsA11yColorHueValue(hue.round()),
+          increasedValue: nextHue != hue
+              ? l10n.settingsA11yColorHueValue(nextHue.round())
+              : null,
+          decreasedValue: previousHue != hue
+              ? l10n.settingsA11yColorHueValue(previousHue.round())
+              : null,
+          onIncrease: nextHue != hue ? () => onChanged(nextHue) : null,
+          onDecrease: previousHue != hue ? () => onChanged(previousHue) : null,
+          child: FluxerGestureDetector(
+            excludeFromSemantics: true,
+            onPanStart: (details) =>
+                _handleInteraction(details.localPosition, width),
+            onPanUpdate: (details) =>
+                _handleInteraction(details.localPosition, width),
+            onTapDown: (details) =>
+                _handleInteraction(details.localPosition, width),
+            child: SizedBox(
+              width: width,
+              height: _kHueTrackHeight,
+              child: ClipRRect(
+                borderRadius: layout.radiusSm,
+                child: CustomPaint(
+                  painter: const _HueSliderPainter(),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: (hue / 360) * width - _kThumbSize / 2,
+                        top: (_kHueTrackHeight - _kThumbSize) / 2,
+                        child: _Thumb(
+                          color: HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

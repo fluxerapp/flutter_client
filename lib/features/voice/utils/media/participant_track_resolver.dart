@@ -135,6 +135,16 @@ class VoiceLiveKitMediaRoom implements VoiceMediaRoom {
       _userKeyIndex
         ..putIfAbsent(identity, () => i)
         ..putIfAbsent(sid, () => i);
+      if (identity.startsWith(_mirrorPrefix)) {
+        final List<String> parts = identity
+            .substring(_mirrorPrefix.length)
+            .split(':');
+        _userKeyIndex.putIfAbsent(parts.first, () => i);
+        if (parts.length > 1 && parts[1].isNotEmpty) {
+          _suffixKeyIndex.putIfAbsent(parts[1], () => i);
+        }
+        continue;
+      }
       final bool hasUserPrefix = identity.startsWith('user_');
       for (int j = 0; j < identity.length; j++) {
         if (identity.codeUnitAt(j) != _underscore) {
@@ -171,6 +181,7 @@ class VoiceLiveKitMediaRoom implements VoiceMediaRoom {
 }
 
 const int _underscore = 0x5F;
+const String _mirrorPrefix = 'm:';
 const int _userPrefixLength = 5;
 
 int? _earlier(int? a, int? b) {

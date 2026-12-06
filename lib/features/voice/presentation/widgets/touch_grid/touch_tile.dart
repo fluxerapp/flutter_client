@@ -42,7 +42,10 @@ class VoiceTouchTile extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: borderRadius,
         child: FluxerGestureDetector(
-          onTap: () => actions.tap(data.tile, data.slot),
+          excludeFromSemantics: true,
+          onTap: data.embedded && !data.isFullscreen
+              ? actions.toggleOverlay
+              : () => actions.tap(data.tile, data.slot),
           onSecondaryTapUp: (TapUpDetails details) =>
               openMenu(details.globalPosition),
           onLongPressStart: isTouchPrimaryInput(ref)
@@ -61,7 +64,9 @@ class VoiceTouchTile extends ConsumerWidget {
               ?overlay,
               if (data.canWatch && !data.slot.isFilmstrip)
                 VoiceTouchTileWatchOverlay(
-                  onWatch: () => actions.watch(data.tile, data.slot),
+                  onWatch: data.embedded
+                      ? () => actions.watchInline(data.tile)
+                      : () => actions.watch(data.tile, data.slot),
                 ),
               VoiceTouchTileHud(data: data, actions: actions),
             ],

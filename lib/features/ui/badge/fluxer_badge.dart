@@ -4,21 +4,30 @@ import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class FluxerBadge extends StatelessWidget {
-  const FluxerBadge.count({required this.count, this.cutoutColor, super.key})
-    : text = null,
-      size = height,
-      isDot = false;
+  const FluxerBadge.count({
+    required this.count,
+    this.cutoutColor,
+    this.semanticLabel,
+    super.key,
+  }) : text = null,
+       size = height,
+       isDot = false;
 
   const FluxerBadge.dot({this.size = 8, super.key})
     : count = null,
       text = null,
       cutoutColor = null,
+      semanticLabel = null,
       isDot = true;
 
-  const FluxerBadge.label({required this.text, this.cutoutColor, super.key})
-    : count = null,
-      size = height,
-      isDot = false;
+  const FluxerBadge.label({
+    required this.text,
+    this.cutoutColor,
+    this.semanticLabel,
+    super.key,
+  }) : count = null,
+       size = height,
+       isDot = false;
 
   static const double height = 20;
   static const double radius = 6;
@@ -44,6 +53,7 @@ class FluxerBadge extends StatelessWidget {
   final bool isDot;
 
   final Color? cutoutColor;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +89,9 @@ class FluxerBadge extends StatelessWidget {
           text ?? formatBadgeCount(count ?? 0),
           maxLines: 1,
           softWrap: false,
-          textScaler: TextScaler.noScaling,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(minScaleFactor: 1, maxScaleFactor: 1.4),
           style: context.textStyles.smallText.copyWith(
             color: Colors.white,
             fontSize: 11,
@@ -107,7 +119,11 @@ class FluxerBadge extends StatelessWidget {
         child: pill,
       );
     }
-    return ExcludeSemantics(child: pillWidget);
+    final String? label = semanticLabel;
+    if (label == null) {
+      return ExcludeSemantics(child: pillWidget);
+    }
+    return Semantics(label: label, excludeSemantics: true, child: pillWidget);
   }
 }
 

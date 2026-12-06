@@ -42,4 +42,39 @@ void main() {
       );
     });
   });
+
+  group('resolveSelfCanStream', () {
+    bool resolve({
+      bool isStage = false,
+      int? bits,
+      bool stageSpeaker = true,
+      bool stageVideoAllowed = true,
+    }) => resolveSelfCanStream(
+      isStage: isStage,
+      permissionBits: bits,
+      stageSpeaker: stageSpeaker,
+      stageVideoAllowed: stageVideoAllowed,
+    );
+
+    test('voice channels need the stream bit', () {
+      expect(resolve(bits: Permission.connect.value), isFalse);
+      expect(resolve(bits: Permission.stream.value), isTrue);
+    });
+
+    test('voice channels allow streaming while bits are loading', () {
+      expect(resolve(), isTrue);
+    });
+
+    test('stages need a speaker with the stream bit under the video limit', () {
+      final int bits = Permission.stream.value;
+      expect(resolve(isStage: true, bits: bits), isTrue);
+      expect(resolve(isStage: true, bits: bits, stageSpeaker: false), isFalse);
+      expect(
+        resolve(isStage: true, bits: bits, stageVideoAllowed: false),
+        isFalse,
+      );
+      expect(resolve(isStage: true, bits: Permission.speak.value), isFalse);
+      expect(resolve(isStage: true), isFalse);
+    });
+  });
 }

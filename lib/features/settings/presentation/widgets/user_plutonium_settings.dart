@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/premium/current_user_entitlements_provider.dart'
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/gifts/presentation/sheets/purchase/sheet.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_pricing_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_purchase_disclaimer.dart';
@@ -118,16 +119,6 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
     final String yearlyPrice = formatPremiumPriceLabel(
       amountMinor: priceIds.yearlyAmountMinor,
       currency: subscriptionCurrency,
-      locale: locale,
-    );
-    final String giftMonthlyPrice = formatPremiumPriceLabel(
-      amountMinor: priceIds.gift1MonthAmountMinor,
-      currency: giftCurrency,
-      locale: locale,
-    );
-    final String giftYearlyPrice = formatPremiumPriceLabel(
-      amountMinor: priceIds.gift1YearAmountMinor,
-      currency: giftCurrency,
       locale: locale,
     );
     final PriceDistributionResponse? distribution = priceIds.distribution;
@@ -262,8 +253,7 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
                           ? _giftPricingCards(
                               l10n: l10n,
                               priceIds: priceIds,
-                              giftMonthlyPrice: giftMonthlyPrice,
-                              giftYearlyPrice: giftYearlyPrice,
+                              giftCurrency: giftCurrency,
                               purchaseDisabled: purchaseDisabled,
                             )
                           : _subscriptionPricingCards(
@@ -323,8 +313,7 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
                       children: _giftPricingCards(
                         l10n: l10n,
                         priceIds: priceIds,
-                        giftMonthlyPrice: giftMonthlyPrice,
-                        giftYearlyPrice: giftYearlyPrice,
+                        giftCurrency: giftCurrency,
                         purchaseDisabled: purchaseDisabled,
                       ),
                     ),
@@ -501,35 +490,62 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
   List<Widget> _giftPricingCards({
     required FluxerLocalizations l10n,
     required PriceIdsResponse priceIds,
-    required String giftMonthlyPrice,
-    required String giftYearlyPrice,
+    required String giftCurrency,
     required bool purchaseDisabled,
   }) {
+    final String locale = l10n.localeName;
+    Widget card({
+      required PremiumCheckoutPlan plan,
+      required String title,
+      required int? amountMinor,
+      required int months,
+      bool isPopular = false,
+    }) {
+      final int? savings = premiumSavingsPercent(
+        monthlyMinor: priceIds.gift1MonthAmountMinor,
+        totalMinor: amountMinor,
+        months: months,
+      );
+      return PremiumPricingCard(
+        title: title,
+        price: formatPremiumPriceLabel(
+          amountMinor: amountMinor,
+          currency: giftCurrency,
+          locale: locale,
+        ),
+        period: l10n.premiumOneTimePurchase,
+        badge: savings == null ? null : l10n.giftPurchaseSavePercent(savings),
+        isPopular: isPopular,
+        buttonLabel: l10n.premiumBuyGift,
+        disabled: purchaseDisabled,
+        onSelect: () =>
+            unawaited(showGiftPurchaseSheet(context, initialPlan: plan)),
+      );
+    }
+
     return [
-      PremiumPricingCard(
-        title: l10n.premiumOneYearGift,
-        price: giftYearlyPrice,
-        period: l10n.premiumOneTimePurchase,
-        badge: l10n.premiumSave17,
-        isPopular: true,
-        buttonLabel: l10n.premiumBuyGift,
-        isLoading: _loadingPlan == PremiumCheckoutPlan.gift1Year,
-        disabled: purchaseDisabled,
-        onSelect: () => unawaited(
-          _checkout(context, PremiumCheckoutPlan.gift1Year, priceIds),
+      if (priceIds.gift1Year != null)
+        card(
+          plan: PremiumCheckoutPlan.gift1Year,
+          title: l10n.premiumOneYearGift,
+          amountMinor: priceIds.gift1YearAmountMinor,
+          months: 12,
+          isPopular: true,
         ),
-      ),
-      PremiumPricingCard(
-        title: l10n.premiumOneMonthGift,
-        price: giftMonthlyPrice,
-        period: l10n.premiumOneTimePurchase,
-        buttonLabel: l10n.premiumBuyGift,
-        isLoading: _loadingPlan == PremiumCheckoutPlan.gift1Month,
-        disabled: purchaseDisabled,
-        onSelect: () => unawaited(
-          _checkout(context, PremiumCheckoutPlan.gift1Month, priceIds),
+      if (priceIds.gift6Month != null)
+        card(
+          plan: PremiumCheckoutPlan.gift6Month,
+          title: l10n.premiumSixMonthGift,
+          amountMinor: priceIds.gift6MonthAmountMinor,
+          months: 6,
         ),
-      ),
+      if (priceIds.gift1Month != null)
+        card(
+          plan: PremiumCheckoutPlan.gift1Month,
+          title: l10n.premiumOneMonthGift,
+          amountMinor: priceIds.gift1MonthAmountMinor,
+          months: 1,
+        ),
     ];
   }
 }
@@ -556,10 +572,9 @@ class _PremiumPricingGrid extends StatelessWidget {
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: layout.s6,
           children: [
-            Expanded(child: children[0]),
-            SizedBox(width: layout.s6),
-            Expanded(child: children[1]),
+            for (final Widget child in children) Expanded(child: child),
           ],
         );
       },
@@ -671,22 +686,29 @@ class _ModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = context.layout;
-    return Material(
-      color: selected ? colors.brandPrimary : colors.backgroundSecondary,
-      borderRadius: layout.radiusFull,
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: selected ? colors.brandPrimary : colors.backgroundSecondary,
         borderRadius: layout.radiusFull,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: layout.s4,
-            vertical: layout.s2,
-          ),
-          child: Text(
-            label,
-            style: context.textStyles.bodySmall.copyWith(
-              fontWeight: FontWeight.w600,
-              color: selected ? colors.textOnBrandPrimary : colors.textPrimary,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: layout.radiusFull,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: layout.s4,
+              vertical: layout.s2,
+            ),
+            child: Text(
+              label,
+              style: context.textStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: selected
+                    ? colors.textOnBrandPrimary
+                    : colors.textPrimary,
+              ),
             ),
           ),
         ),

@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/instance_legal_links.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
 import 'package:fluxer_app/features/auth/domain/login_error.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/instance_selector_sheet.dart';
@@ -173,6 +176,30 @@ class _LoginFormState extends ConsumerState<LoginForm>
     }
   }
 
+  void _handleFieldErrors(
+    Map<String, String>? previous,
+    Map<String, String> next,
+  ) {
+    if (next.isEmpty || mapEquals(previous, next)) {
+      return;
+    }
+    final String? emailError = next['email'] ?? next['login'];
+    final String? passwordError = next['password'];
+    final FocusNode? errorField = emailError != null
+        ? _emailFocusNode
+        : passwordError != null
+        ? _passwordFocusNode
+        : null;
+    if (errorField != null && ref.read(screenReaderActiveProvider)) {
+      errorField.requestFocus();
+      return;
+    }
+    announceForScreenReader(
+      context,
+      emailError ?? passwordError ?? next.values.first,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = FluxerLocalizations.of(context);
@@ -210,6 +237,10 @@ class _LoginFormState extends ConsumerState<LoginForm>
     );
 
     ref
+      ..listen(
+        loginViewModelProvider.select((state) => state.fieldErrors),
+        _handleFieldErrors,
+      )
       ..listen(loginViewModelProvider.select((state) => state.email), (
         _,
         next,
@@ -232,9 +263,12 @@ class _LoginFormState extends ConsumerState<LoginForm>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Text(
-                widget.heading ?? strings.loginHeading(productName),
-                style: context.textStyles.heading,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  widget.heading ?? strings.loginHeading(productName),
+                  style: context.textStyles.heading,
+                ),
               ),
             ),
             if (vm.expiredAccountName case final String accountName) ...[

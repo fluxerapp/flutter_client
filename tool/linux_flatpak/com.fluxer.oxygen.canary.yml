@@ -1,0 +1,46 @@
+id: com.fluxer.oxygen.canary
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+branch: stable
+command: fluxer_oxygen
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=all
+  - --filesystem=xdg-download
+  - --filesystem=xdg-run/pipewire-0:ro
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=com.canonical.Unity
+  - --talk-name=org.ayatana.indicator.application
+  - --talk-name=com.canonical.indicator.application
+  - --talk-name=org.gnome.Mutter.IdleMonitor
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+  # WebKit passes the environment to flatpak-spawn, which rejects the emoji of flatpak's default PS1
+  # under LANG=C. flatpak sets that default after --unset-env, but not over --env.
+  - '--env=PS1=[$FLATPAK_ID \W]\$ '
+build-options:
+  strip: false
+  no-debuginfo: true
+modules:
+  - name: fluxer-oxygen
+    buildsystem: simple
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/oxygen ${FLATPAK_DEST}/bin
+      - cp -a bundle/. ${FLATPAK_DEST}/oxygen/
+      - ln -s ../oxygen/fluxer_oxygen ${FLATPAK_DEST}/bin/fluxer_oxygen
+      - install -Dm644 bundle/data/${FLATPAK_ID}.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 bundle/data/app_icon.png ${FLATPAK_DEST}/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
+    sources:
+      - type: dir
+        path: bundle
+        dest: bundle
+      - type: file
+        path: com.fluxer.oxygen.canary.metainfo.xml

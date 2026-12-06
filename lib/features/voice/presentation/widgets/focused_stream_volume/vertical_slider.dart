@@ -54,16 +54,24 @@ class VoiceVerticalVolumeSlider extends StatelessWidget {
     final double fraction = maxValue <= 0
         ? 0
         : (value / maxValue).clamp(0.0, 1.0);
+    final double step = maxValue / 20;
+    final double increased = (value + step).clamp(0, maxValue);
+    final double decreased = (value - step).clamp(0, maxValue);
     return Semantics(
       slider: true,
       label: semanticLabel,
       value: '${value.round()}%',
+      increasedValue: '${increased.round()}%',
+      decreasedValue: '${decreased.round()}%',
+      onIncrease: value < maxValue ? () => onChanged(increased) : null,
+      onDecrease: value > 0 ? () => onChanged(decreased) : null,
       child: Focus(
         onKeyEvent: _onKey,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             onTapDown: (TapDownDetails d) =>
                 onChanged(_valueAt(d.localPosition.dy)),
             onVerticalDragStart: (DragStartDetails d) {

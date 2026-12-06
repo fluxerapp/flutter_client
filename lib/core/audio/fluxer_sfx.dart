@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:audio_session/audio_session.dart' as audio_session;
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/audio/app_audio_session_restore.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
@@ -54,17 +54,15 @@ AudioContext audioContextForSfxClip(
   return kNotificationSfxContext;
 }
 
-bool shouldRestorePreferredAudioAfterOneShot(AudioContext context) {
-  return context == kIncomingRingLoopContext;
-}
-
 bool usesRingerRespectingAudioContext(AudioContext context) {
   return context == kNotificationSfxContext ||
       context == kIncomingRingLoopContext;
 }
 
+bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+
 Future<void> prepareRingerRespectingAudioSession() async {
-  if (!(Platform.isAndroid || Platform.isIOS)) {
+  if (!_isIOS) {
     return;
   }
   if (voiceCallOwnsAudioSession()) {
@@ -74,25 +72,40 @@ Future<void> prepareRingerRespectingAudioSession() async {
     final audio_session.AudioSession session =
         await audio_session.AudioSession.instance;
     await session.configure(kRingerRespectingSfxAudioSessionConfig);
-    if (Platform.isIOS) {
-      await session.setActive(true);
-    }
+    await session.setActive(true);
   } on Object {
     return;
   }
 }
 
 class FluxerSFX {
-  FluxerSFX({AudioPlayer? loopPlayer, AudioPlayer? oneShotPlayer})
-    : _loopPlayer = loopPlayer ?? AudioPlayer(),
-      _oneShotPlayer = oneShotPlayer ?? AudioPlayer();
+  FluxerSFX({
+    AudioPlayer? loopPlayer,
+    AudioPlayer? oneShotPlayer,
+    Future<void> Function()? restoreAfterNotification,
+    void Function()? onSfxCategoryApplied,
+  }) : _loopPlayer = loopPlayer ?? AudioPlayer(),
+       _oneShotPlayer = oneShotPlayer ?? AudioPlayer(),
+       _restoreAfterNotification =
+           restoreAfterNotification ??
+           AppMediaAudioSession.instance.restoreAfterSfx,
+       _onSfxCategoryApplied =
+           onSfxCategoryApplied ??
+           AppMediaAudioSession.instance.markSfxCategoryApplied {
+    _loopPlayer.positionUpdater = null;
+    _oneShotPlayer.positionUpdater = null;
+  }
 
   final AudioPlayer _loopPlayer;
   final AudioPlayer _oneShotPlayer;
+  final Future<void> Function() _restoreAfterNotification;
+  final void Function() _onSfxCategoryApplied;
   FluxerSfxClip? _activeLoopClip;
   bool _loopPlaybackActive = false;
   AudioContext? _lastOneShotContext;
   AudioContext? _lastLoopContext;
+  FluxerSfxClip? _loadedOneShotClip;
+  double? _oneShotVolume;
   int _oneShotGeneration = 0;
 
   Future<void> playOneShot(
@@ -106,16 +119,17 @@ class FluxerSFX {
         ignoreRingerPolicy: ignoreRingerPolicy,
         isIncomingRingLoop: false,
       );
-      await _applyOneShotAudioContext(context);
-      await _oneShotPlayer.setReleaseMode(ReleaseMode.release);
-      await _oneShotPlayer.stop();
-      await _oneShotPlayer.setVolume(_clampVolume(volume));
       final int generation = ++_oneShotGeneration;
-      await _oneShotPlayer.play(AssetSource(_relativeAssetPath(clip.assetKey)));
-      if (shouldRestorePreferredAudioAfterOneShot(context)) {
-        unawaited(_restorePreferredAudioAfterOneShot(generation));
-      } else if (context == kNotificationSfxContext) {
-        unawaited(_restoreAudioSessionAfterNotification(generation));
+      final bool restoreAfter = await _applyOneShotAudioContext(context);
+      await _loadOneShot(clip);
+      final double clampedVolume = _clampVolume(volume);
+      if (_oneShotVolume != clampedVolume) {
+        await _oneShotPlayer.setVolume(clampedVolume);
+        _oneShotVolume = clampedVolume;
+      }
+      await _oneShotPlayer.resume();
+      if (restoreAfter) {
+        unawaited(_restoreAfterNotificationCompletes(generation));
       }
     } on Object {
       return;
@@ -174,23 +188,43 @@ class FluxerSFX {
   Future<void> dispose() async {
     _lastOneShotContext = null;
     _lastLoopContext = null;
+    _loadedOneShotClip = null;
     await _loopPlayer.dispose();
     await _oneShotPlayer.dispose();
   }
 
-  Future<void> _applyOneShotAudioContext(AudioContext context) async {
-    final bool mustReapply =
-        usesRingerRespectingAudioContext(context) ||
-        _lastOneShotContext != context;
-    if (!mustReapply) {
+  Future<void> _loadOneShot(FluxerSfxClip clip) async {
+    if (_loadedOneShotClip == clip) {
+      await _oneShotPlayer.stop();
       return;
     }
-    if (usesRingerRespectingAudioContext(context)) {
-      await prepareRingerRespectingAudioSession();
+    _loadedOneShotClip = null;
+    await _oneShotPlayer.setReleaseMode(ReleaseMode.stop);
+    await _oneShotPlayer.setSource(
+      AssetSource(_relativeAssetPath(clip.assetKey)),
+    );
+    _loadedOneShotClip = clip;
+  }
+
+  Future<bool> _applyOneShotAudioContext(AudioContext context) async {
+    if (_isIOS && usesRingerRespectingAudioContext(context)) {
+      if (ChatAttachmentAudioSession.instance.isPlaying) {
+        return false;
+      }
+      if (!await applyAudioPlayerContext(_oneShotPlayer, context)) {
+        return false;
+      }
+      _lastOneShotContext = context;
+      _onSfxCategoryApplied();
+      return true;
+    }
+    if (_lastOneShotContext == context) {
+      return false;
     }
     if (await applyAudioPlayerContext(_oneShotPlayer, context)) {
       _lastOneShotContext = context;
     }
+    return false;
   }
 
   Future<void> _applyLoopAudioContext(AudioContext context) async {
@@ -208,33 +242,17 @@ class FluxerSFX {
     }
   }
 
-  Future<void> _restorePreferredAudioAfterOneShot(int generation) async {
-    if (!await _waitForOneShotCompletion(generation)) {
-      return;
-    }
-    await restorePreferredAppAudioSession();
-    _lastOneShotContext = null;
-    await applyAudioPlayerContext(_oneShotPlayer, kAppMediaAudioContext);
-  }
-
-  Future<void> _restoreAudioSessionAfterNotification(int generation) async {
-    if (!await _waitForOneShotCompletion(generation)) {
-      return;
-    }
-    await ChatAttachmentAudioSession.instance.reactivateAudioSessionIfActive();
-    await AppMediaAudioSession.instance.restoreAfterSfx();
-  }
-
-  Future<bool> _waitForOneShotCompletion(int generation) async {
+  Future<void> _restoreAfterNotificationCompletes(int generation) async {
     try {
       await _oneShotPlayer.onPlayerComplete.first;
     } on Object {
-      return false;
+      return;
     }
     if (generation != _oneShotGeneration || _loopPlaybackActive) {
-      return false;
+      return;
     }
-    return true;
+    _lastOneShotContext = null;
+    await _restoreAfterNotification();
   }
 
   Future<void> _restoreAppMediaAudio() async {

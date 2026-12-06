@@ -109,11 +109,24 @@ class _FluxerDesktopMenuSliderState extends State<FluxerDesktopMenuSlider>
     handleMenuHover(hovered: hovered);
   }
 
+  double _semanticTarget(int direction) =>
+      (_value +
+              direction *
+                  fluxerSliderCoarseStep(
+                    minValue: widget.minValue,
+                    maxValue: widget.maxValue,
+                    step: widget.step,
+                  ))
+          .clamp(widget.minValue, widget.maxValue);
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final String formatted =
-        (widget.formatValue ?? fluxerDesktopMenuSliderPercent)(_value);
+    final String Function(double value) format =
+        widget.formatValue ?? fluxerDesktopMenuSliderPercent;
+    final String formatted = format(_value);
+    final bool canIncrease = widget.enabled && _value < widget.maxValue;
+    final bool canDecrease = widget.enabled && _value > widget.minValue;
     final bool highlighted = widget.enabled && (_hovered || _focused);
     final Color foreground = widget.enabled
         ? colors.textPrimary
@@ -124,6 +137,14 @@ class _FluxerDesktopMenuSliderState extends State<FluxerDesktopMenuSlider>
       label: widget.label,
       value: formatted,
       enabled: widget.enabled,
+      increasedValue: canIncrease ? format(_semanticTarget(1)) : null,
+      decreasedValue: canDecrease ? format(_semanticTarget(-1)) : null,
+      onIncrease: canIncrease
+          ? () => _setValue(_semanticTarget(1), commit: true)
+          : null,
+      onDecrease: canDecrease
+          ? () => _setValue(_semanticTarget(-1), commit: true)
+          : null,
       child: MouseRegion(
         onEnter: (_) => _handleHover(true),
         onExit: (_) => _handleHover(false),
@@ -190,6 +211,8 @@ class _FluxerDesktopMenuSliderState extends State<FluxerDesktopMenuSlider>
                           minValue: widget.minValue,
                           maxValue: widget.maxValue,
                           step: widget.step,
+                          semanticLabel: widget.label,
+                          focusable: false,
                           mini: true,
                           asValueChanges: _setValue,
                           onValueChange: (double value) =>

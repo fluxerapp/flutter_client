@@ -11,6 +11,8 @@ import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/sidebar_drawer.dart';
 import 'package:fluxer_app/features/shell/presentation/swipe_constants.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_route_semantics.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/horizontal_reveal_physics.dart';
 import 'package:fluxer_app/shared/gestures/nested_horizontal_scrollable.dart';
@@ -273,6 +275,7 @@ class _ChannelDetailsDrawerOverlayState
   Widget _buildSlidingPanel({
     required BuildContext context,
     required Widget panelChild,
+    required String routeLabel,
   }) {
     return AnimatedBuilder(
       animation: _translateController,
@@ -314,7 +317,14 @@ class _ChannelDetailsDrawerOverlayState
                     : translate - width,
                 0,
               ),
-              child: SizedBox(width: width, child: slider),
+              child: BlockSemantics(
+                blocking: progress > 0,
+                child: FluxerRouteSemantics(
+                  label: routeLabel,
+                  onDismiss: _dismissDrawer,
+                  child: SizedBox(width: width, child: slider),
+                ),
+              ),
             ),
           ],
         );
@@ -391,7 +401,13 @@ class _ChannelDetailsDrawerOverlayState
         child: IgnorePointer(
           ignoring: deferPanelToChatGestures,
           child: SizedBox.expand(
-            child: _buildSlidingPanel(context: context, panelChild: panelChild),
+            child: _buildSlidingPanel(
+              context: context,
+              panelChild: panelChild,
+              routeLabel:
+                  panel?.channel?.name ??
+                  FluxerLocalizations.of(context).channelDetailsFallbackTitle,
+            ),
           ),
         ),
       ),

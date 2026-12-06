@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -18,23 +21,25 @@ class VoiceCallOverlayState {
     this.isVisible = true,
     this.isSheetExpanded = false,
     this.isExiting = false,
+    this.isExitHeld = false,
     this.isMenuPinned = false,
     this.isKeyboardPinned = false,
-    this.isScreenReaderPinned = false,
+    this.isControlsAlwaysPinned = false,
   });
 
   final bool isVisible;
   final bool isSheetExpanded;
   final bool isExiting;
+  final bool isExitHeld;
   final bool isMenuPinned;
   final bool isKeyboardPinned;
-  final bool isScreenReaderPinned;
+  final bool isControlsAlwaysPinned;
 
   bool get isPinned =>
       isSheetExpanded ||
       isMenuPinned ||
       isKeyboardPinned ||
-      isScreenReaderPinned;
+      isControlsAlwaysPinned;
 
   bool get showsOverlay => isVisible || isPinned;
 
@@ -42,17 +47,20 @@ class VoiceCallOverlayState {
     bool? isVisible,
     bool? isSheetExpanded,
     bool? isExiting,
+    bool? isExitHeld,
     bool? isMenuPinned,
     bool? isKeyboardPinned,
-    bool? isScreenReaderPinned,
+    bool? isControlsAlwaysPinned,
   }) {
     return VoiceCallOverlayState(
       isVisible: isVisible ?? this.isVisible,
       isSheetExpanded: isSheetExpanded ?? this.isSheetExpanded,
       isExiting: isExiting ?? this.isExiting,
+      isExitHeld: isExitHeld ?? this.isExitHeld,
       isMenuPinned: isMenuPinned ?? this.isMenuPinned,
       isKeyboardPinned: isKeyboardPinned ?? this.isKeyboardPinned,
-      isScreenReaderPinned: isScreenReaderPinned ?? this.isScreenReaderPinned,
+      isControlsAlwaysPinned:
+          isControlsAlwaysPinned ?? this.isControlsAlwaysPinned,
     );
   }
 }
@@ -84,25 +92,37 @@ class VoiceCallOverlay extends _$VoiceCallOverlay {
         setKeyboardPinned(value: next);
       })
       ..listen<bool>(screenReaderActiveProvider, (bool? previous, bool next) {
-        _setScreenReaderPinned(value: next);
-      });
-    return VoiceCallOverlayState(
-      isScreenReaderPinned: ref.read(screenReaderActiveProvider),
-    );
+        _setControlsAlwaysPinned(value: _controlsAlwaysShown);
+      })
+      ..listen<bool>(
+        voiceSettingsProvider.select(
+          (VoiceSettingsState s) => s.alwaysShowCallControls,
+        ),
+        (bool? previous, bool next) {
+          _setControlsAlwaysPinned(value: _controlsAlwaysShown);
+        },
+      );
+    return VoiceCallOverlayState(isControlsAlwaysPinned: _controlsAlwaysShown);
   }
 
-  bool get _screenReaderActive => ref.read(screenReaderActiveProvider);
+  bool get _controlsAlwaysShown =>
+      ref.read(screenReaderActiveProvider) ||
+      ref.read(
+        voiceSettingsProvider.select(
+          (VoiceSettingsState s) => s.alwaysShowCallControls,
+        ),
+      );
 
-  void _setScreenReaderPinned({required bool value}) {
-    if (state.isExiting || state.isScreenReaderPinned == value) {
+  void _setControlsAlwaysPinned({required bool value}) {
+    if (state.isExiting || state.isControlsAlwaysPinned == value) {
       return;
     }
     if (value) {
       _cancelAutoHide();
-      state = state.copyWith(isScreenReaderPinned: true, isVisible: true);
+      state = state.copyWith(isControlsAlwaysPinned: true, isVisible: true);
       return;
     }
-    state = state.copyWith(isScreenReaderPinned: false);
+    state = state.copyWith(isControlsAlwaysPinned: false);
     if (state.isVisible && !state.isPinned) {
       scheduleAutoHide();
     }
@@ -150,8 +170,15 @@ class VoiceCallOverlay extends _$VoiceCallOverlay {
     if (updateState && state.isExiting) {
       state = state.copyWith(
         isExiting: false,
-        isScreenReaderPinned: _screenReaderActive,
+        isExitHeld: true,
+        isControlsAlwaysPinned: _controlsAlwaysShown,
       );
+    }
+  }
+
+  void releasePhoneExit() {
+    if (state.isExitHeld) {
+      state = state.copyWith(isExitHeld: false);
     }
   }
 
@@ -163,7 +190,7 @@ class VoiceCallOverlay extends _$VoiceCallOverlay {
     _pinReleaseTimer?.cancel();
     state = VoiceCallOverlayState(
       isVisible: false,
-      isScreenReaderPinned: _screenReaderActive,
+      isControlsAlwaysPinned: _controlsAlwaysShown,
     );
   }
 
@@ -288,7 +315,7 @@ class VoiceCallOverlay extends _$VoiceCallOverlay {
     _cancelAutoHide();
     _pinReleaseTimer?.cancel();
     _completePhoneExit();
-    state = VoiceCallOverlayState(isScreenReaderPinned: _screenReaderActive);
+    state = VoiceCallOverlayState(isControlsAlwaysPinned: _controlsAlwaysShown);
   }
 
   void _cancelAutoHide() {

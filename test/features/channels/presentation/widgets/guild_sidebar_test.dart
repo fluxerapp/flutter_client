@@ -1150,7 +1150,7 @@ void main() {
   });
 
   group('GuildSidebar voice channel access icons', () {
-    testWidgets('shows no-connect icon when connect permission is denied', (
+    testWidgets('shows the locked icon when connect permission is denied', (
       tester,
     ) async {
       _setMobileSurface(tester);
@@ -1174,7 +1174,7 @@ void main() {
         find.descendant(of: voiceRow, matching: find.byType(SvgPicture)),
       );
       final String asset = (svg.bytesLoader as SvgAssetLoader).assetName;
-      expect(asset, contains('voice_no_connect'));
+      expect(asset, contains('voice_locked'));
       await releaseTestWidgetTree(tester);
     });
 
@@ -1203,7 +1203,7 @@ void main() {
       );
       final String asset = (svg.bytesLoader as SvgAssetLoader).assetName;
       expect(asset, contains('voice.svg'));
-      expect(asset, isNot(contains('voice_no_connect')));
+      expect(asset, isNot(contains('voice_locked')));
       await releaseTestWidgetTree(tester);
     });
 
@@ -1235,7 +1235,7 @@ void main() {
       );
       final String asset = (svg.bytesLoader as SvgAssetLoader).assetName;
       expect(asset, contains('voice.svg'));
-      expect(asset, isNot(contains('voice_no_connect')));
+      expect(asset, isNot(contains('voice_locked')));
       await releaseTestWidgetTree(tester);
     });
   });

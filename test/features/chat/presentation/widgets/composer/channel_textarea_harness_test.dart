@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsFlag;
+
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
+import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
@@ -61,7 +64,6 @@ class _ComposerInputFieldHarnessState
       enterSends: false,
       showComposerCounter: widget.showCounter,
       sendableWireLength: () => _controller!.text.trim().length,
-      hintSemanticsLabel: 'Message',
       onSendPressed: () {},
       onComposerFieldTap: () {},
       onPasteExceedsLimit: (_) {},
@@ -132,6 +134,34 @@ void main() {
       find.byKey(const ValueKey<String>('channel-composer-field')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('screen readers see exactly one composer text field', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await _pumpComposerInputField(tester);
+
+    SemanticsData fieldData() {
+      final SemanticsFinder fields = find.semantics.byFlag(
+        SemanticsFlag.isTextField,
+      );
+      expect(fields, findsOne);
+      return fields.evaluate().single.getSemanticsData();
+    }
+
+    final SemanticsData empty = fieldData();
+    expect('${empty.label} ${empty.hint}', contains('Message'));
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('channel-composer-field')),
+      'hello there',
+    );
+    await tester.pumpAndSettle();
+
+    final SemanticsData typed = fieldData();
+    expect(typed.value, 'hello there');
+    semantics.dispose();
   });
 
   testWidgets('the character counter follows the text as it is typed', (

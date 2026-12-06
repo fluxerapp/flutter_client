@@ -141,6 +141,7 @@ class _DiscoveryCategoryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       selected: isSelected,
       label: label,

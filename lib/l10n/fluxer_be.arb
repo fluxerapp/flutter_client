@@ -1,9 +1,5 @@
 {
     "@@locale": "be",
-    "reconnectingTitle": "Ой, у нас збой!",
-    "@reconnectingTitle": {
-        "description": "Title on the reconnecting / instance error screen."
-    },
     "chatJumpToPresent": "Перайсці да апошніх паведамленняў",
     "@chatJumpToPresent": {
         "description": "Bottom bar action that returns the message list to the newest messages."
@@ -1404,7 +1400,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 дзень {productName}} one{{count} дзень {productName}} few{{count} дні {productName}} many{{count} дзён {productName}} other{{count} дня {productName}}}",
+    "embedGiftDurationDays": "{count, plural, one{{count} дзень {productName}} few{{count} дні {productName}} many{{count} дзён {productName}} other{{count} дня {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1417,7 +1413,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 тыдзень {productName}} one{{count} тыдзень {productName}} few{{count} тыдні {productName}} many{{count} тыдняў {productName}} other{{count} тыдня {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, one{{count} тыдзень {productName}} few{{count} тыдні {productName}} many{{count} тыдняў {productName}} other{{count} тыдня {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1430,7 +1426,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 месяц {productName}} one{{count} месяц {productName}} few{{count} месяцы {productName}} many{{count} месяцаў {productName}} other{{count} месяца {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, one{{count} месяц {productName}} few{{count} месяцы {productName}} many{{count} месяцаў {productName}} other{{count} месяца {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1443,7 +1439,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 год {productName}} one{{count} год {productName}} few{{count} гады {productName}} many{{count} гадоў {productName}} other{{count} года {productName}}}",
+    "embedGiftDurationYears": "{count, plural, one{{count} год {productName}} few{{count} гады {productName}} many{{count} гадоў {productName}} other{{count} года {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -1818,7 +1814,7 @@
     "@dmInviteSendFailed": {
         "description": "Toast shown when sending a community invite from the DM menu fails."
     },
-    "dmGroupMemberCount": "{count, plural, =1{1 удзельнік} one{{count} удзельнік} few{{count} удзельнікі} many{{count} удзельнікаў} other{{count} удзельніка}}",
+    "dmGroupMemberCount": "{count, plural, one{{count} удзельнік} few{{count} удзельнікі} many{{count} удзельнікаў} other{{count} удзельніка}}",
     "@dmGroupMemberCount": {
         "description": "Member count label for group DMs.",
         "placeholders": {
@@ -2320,7 +2316,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 уласнае эмоджы} one{{count} уласнае эмоджы} few{{count} уласныя эмоджы} many{{count} уласных эмоджы} other{{count} уласнага эмоджы}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, one{{count} уласнае эмоджы} few{{count} уласныя эмоджы} many{{count} уласных эмоджы} other{{count} уласнага эмоджы}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2329,7 +2325,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 суполкі} one{{count} суполкі} few{{count} суполак} many{{count} суполак} other{{count} суполкі}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, one{{count} суполкі} few{{count} суполак} many{{count} суполак} other{{count} суполкі}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2378,7 +2374,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 стыкер} one{{count} стыкер} few{{count} стыкеры} many{{count} стыкераў} other{{count} стыкера}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, one{{count} стыкер} few{{count} стыкеры} many{{count} стыкераў} other{{count} стыкера}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {
@@ -3318,7 +3314,7 @@
     "@securityPasskeysNone": {
         "description": "Shown when no passkeys are registered."
     },
-    "securityPasskeysCount": "{count} {count, plural, =1{ключ доступу зарэгістраваны} one{ключ доступу зарэгістраваны} few{ключы доступу зарэгістраваны} many{ключоў доступу зарэгістравана} other{ключа доступу зарэгістравана}} (максімум 10)",
+    "securityPasskeysCount": "{count} {count, plural, one{ключ доступу зарэгістраваны} few{ключы доступу зарэгістраваны} many{ключоў доступу зарэгістравана} other{ключа доступу зарэгістравана}} (максімум 10)",
     "@securityPasskeysCount": {
         "description": "Shows passkey count.",
         "placeholders": {
@@ -3584,7 +3580,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 год таму} one{{count} год таму} few{{count} гады таму} many{{count} гадоў таму} other{{count} года таму}}",
+    "relativeTimeYears": "{count, plural, one{{count} год таму} few{{count} гады таму} many{{count} гадоў таму} other{{count} года таму}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -3593,7 +3589,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 месяц таму} one{{count} месяц таму} few{{count} месяцы таму} many{{count} месяцаў таму} other{{count} месяца таму}}",
+    "relativeTimeMonths": "{count, plural, one{{count} месяц таму} few{{count} месяцы таму} many{{count} месяцаў таму} other{{count} месяца таму}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -3602,7 +3598,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 дзень таму} one{{count} дзень таму} few{{count} дні таму} many{{count} дзён таму} other{{count} дня таму}}",
+    "relativeTimeDays": "{count, plural, one{{count} дзень таму} few{{count} дні таму} many{{count} дзён таму} other{{count} дня таму}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -3611,7 +3607,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 гадзіну таму} one{{count} гадзіну таму} few{{count} гадзіны таму} many{{count} гадзін таму} other{{count} гадзіны таму}}",
+    "relativeTimeHours": "{count, plural, one{{count} гадзіну таму} few{{count} гадзіны таму} many{{count} гадзін таму} other{{count} гадзіны таму}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -3620,7 +3616,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 хвіліну таму} one{{count} хвіліну таму} few{{count} хвіліны таму} many{{count} хвілін таму} other{{count} хвіліны таму}}",
+    "relativeTimeMinutes": "{count, plural, one{{count} хвіліну таму} few{{count} хвіліны таму} many{{count} хвілін таму} other{{count} хвіліны таму}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3629,7 +3625,7 @@
             }
         }
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 тыдзень таму} one{{count} тыдзень таму} few{{count} тыдні таму} many{{count} тыдняў таму} other{{count} тыдня таму}}",
+    "relativeTimeWeeks": "{count, plural, one{{count} тыдзень таму} few{{count} тыдні таму} many{{count} тыдняў таму} other{{count} тыдня таму}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -3638,7 +3634,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{праз 1 хвіліну} one{праз {count} хвіліну} few{праз {count} хвіліны} many{праз {count} хвілін} other{праз {count} хвіліны}}",
+    "relativeTimeInMinutes": "{count, plural, one{праз {count} хвіліну} few{праз {count} хвіліны} many{праз {count} хвілін} other{праз {count} хвіліны}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -3647,7 +3643,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{праз 1 гадзіну} one{праз {count} гадзіну} few{праз {count} гадзіны} many{праз {count} гадзін} other{праз {count} гадзіны}}",
+    "relativeTimeInHours": "{count, plural, one{праз {count} гадзіну} few{праз {count} гадзіны} many{праз {count} гадзін} other{праз {count} гадзіны}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -3656,7 +3652,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{праз 1 дзень} one{праз {count} дзень} few{праз {count} дні} many{праз {count} дзён} other{праз {count} дня}}",
+    "relativeTimeInDays": "{count, plural, one{праз {count} дзень} few{праз {count} дні} many{праз {count} дзён} other{праз {count} дня}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -3665,7 +3661,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{праз 1 тыдзень} one{праз {count} тыдзень} few{праз {count} тыдні} many{праз {count} тыдняў} other{праз {count} тыдня}}",
+    "relativeTimeInWeeks": "{count, plural, one{праз {count} тыдзень} few{праз {count} тыдні} many{праз {count} тыдняў} other{праз {count} тыдня}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -3674,7 +3670,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{праз 1 месяц} one{праз {count} месяц} few{праз {count} месяцы} many{праз {count} месяцаў} other{праз {count} месяца}}",
+    "relativeTimeInMonths": "{count, plural, one{праз {count} месяц} few{праз {count} месяцы} many{праз {count} месяцаў} other{праз {count} месяца}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -3683,7 +3679,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{праз 1 год} one{праз {count} год} few{праз {count} гады} many{праз {count} гадоў} other{праз {count} года}}",
+    "relativeTimeInYears": "{count, plural, one{праз {count} год} few{праз {count} гады} many{праз {count} гадоў} other{праз {count} года}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -4517,7 +4513,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 гадзіна} one{{hours} гадзіна} few{{hours} гадзіны} many{{hours} гадзін} other{{hours} гадзіны}} {minutes, plural, =1{1 хвіліна} one{{minutes} хвіліна} few{{minutes} хвіліны} many{{minutes} хвілін} other{{minutes} хвіліны}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, one{{hours} гадзіна} few{{hours} гадзіны} many{{hours} гадзін} other{{hours} гадзіны}} {minutes, plural, one{{minutes} хвіліна} few{{minutes} хвіліны} many{{minutes} хвілін} other{{minutes} хвіліны}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4529,7 +4525,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 гадзіна} one{{hours} гадзіна} few{{hours} гадзіны} many{{hours} гадзін} other{{hours} гадзіны}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, one{{hours} гадзіна} few{{hours} гадзіны} many{{hours} гадзін} other{{hours} гадзіны}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4538,7 +4534,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 хвіліна} one{{minutes} хвіліна} few{{minutes} хвіліны} many{{minutes} хвілін} other{{minutes} хвіліны}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, one{{minutes} хвіліна} few{{minutes} хвіліны} many{{minutes} хвілін} other{{minutes} хвіліны}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -5089,7 +5085,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 хв} one{{count} хв} few{{count} хв} many{{count} хв} other{{count} хв}}",
+    "relativeTimeShortMinutes": "{count, plural, one{{count} хв} few{{count} хв} many{{count} хв} other{{count} хв}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -5098,7 +5094,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 гадз} one{{count} гадз} few{{count} гадз} many{{count} гадз} other{{count} гадз}}",
+    "relativeTimeShortHours": "{count, plural, one{{count} гадз} few{{count} гадз} many{{count} гадз} other{{count} гадз}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -5107,7 +5103,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 дн} one{{count} дн} few{{count} дн} many{{count} дн} other{{count} дн}}",
+    "relativeTimeShortDays": "{count, plural, one{{count} дн} few{{count} дн} many{{count} дн} other{{count} дн}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -5116,7 +5112,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 мес} one{{count} мес} few{{count} мес} many{{count} мес} other{{count} мес}}",
+    "relativeTimeShortMonths": "{count, plural, one{{count} мес} few{{count} мес} many{{count} мес} other{{count} мес}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -5125,7 +5121,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 г} one{{count} г} few{{count} г} many{{count} г} other{{count} г}}",
+    "relativeTimeShortYears": "{count, plural, one{{count} г} few{{count} г} many{{count} г} other{{count} г}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -5174,7 +5170,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Выйсці на 1 прыладзе} one{Выйсці на {count} прыладзе} few{Выйсці на {count} прыладах} many{Выйсці на {count} прыладах} other{Выйсці на {count} прылады}}",
+    "linkedDevicesSignOutN": "{count, plural, one{Выйсці на {count} прыладзе} few{Выйсці на {count} прыладах} many{Выйсці на {count} прыладах} other{Выйсці на {count} прылады}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -5183,7 +5179,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Выйсці на 1 прыладзе} one{Выйсці на {count} прыладзе} few{Выйсці на {count} прыладах} many{Выйсці на {count} прыладах} other{Выйсці на {count} прылады}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, one{Выйсці на {count} прыладзе} few{Выйсці на {count} прыладах} many{Выйсці на {count} прыладах} other{Выйсці на {count} прылады}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -5196,7 +5192,7 @@
     "@linkedDevicesSignOutAllSheetTitle": {
         "description": "Title of the confirmation bottom sheet when revoking all other devices."
     },
-    "linkedDevicesSignOutSheetDescription": "{count, plural, =1{Выбраная прылада выйдзе з вашага ўліковага запісу. На ёй трэба будзе ўвайсці зноў.} one{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} few{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} many{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} other{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.}}",
+    "linkedDevicesSignOutSheetDescription": "{count, plural, one{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} few{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} many{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} other{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.}}",
     "@linkedDevicesSignOutSheetDescription": {
         "description": "Body of the confirmation bottom sheet for selected devices.",
         "placeholders": {
@@ -5225,7 +5221,7 @@
     "@linkedDevicesLoadErrorDescription": {
         "description": "Body shown when loading the sessions list fails."
     },
-    "linkedDevicesRevokeSuccess": "{count, plural, =1{Прылада адключана} one{Прылады адключаны} few{Прылады адключаны} many{Прылады адключаны} other{Прылады адключаны}}",
+    "linkedDevicesRevokeSuccess": "{count, plural, one{Прылады адключаны} few{Прылады адключаны} many{Прылады адключаны} other{Прылады адключаны}}",
     "@linkedDevicesRevokeSuccess": {
         "description": "Toast shown after successfully signing devices out.",
         "placeholders": {
@@ -5878,7 +5874,7 @@
     "@sensitiveContentFinishInPlayHint": {
         "description": "Hint under the \"Unlock mature content\" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton."
     },
-    "chatUploadingAttachmentsSummary": "Загрузка: {count, plural, =1{1 файл} one{{count} файл} few{{count} файлы} many{{count} файлаў} other{{count} файла}}",
+    "chatUploadingAttachmentsSummary": "Загрузка: {count, plural, one{{count} файл} few{{count} файлы} many{{count} файлаў} other{{count} файла}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -6503,7 +6499,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for the community list settings."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 суполка часова недаступная праз няспраўнасць патокавага кандэнсатара.} one{{count} суполка часова недаступная праз няспраўнасць патокавага кандэнсатара.} few{{count} суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.} many{{count} суполак часова недаступныя праз няспраўнасць патокавага кандэнсатара.} other{{count} суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, one{{count} суполка часова недаступная праз няспраўнасць патокавага кандэнсатара.} few{{count} суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.} many{{count} суполак часова недаступныя праз няспраўнасць патокавага кандэнсатара.} other{{count} суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -7722,7 +7718,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Вы ўжо падключыліся да гэтага галасавога канала з 1 іншай прылады. Што вы хочаце зрабіць?} one{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?} few{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} many{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} other{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, one{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?} few{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} many{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} other{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -7828,7 +7824,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 удзельнік} one{{count} удзельнік} few{{count} удзельнікі} many{{count} удзельнікаў} other{{count} удзельніка}}",
+    "voiceChannelParticipantCount": "{count, plural, one{{count} удзельнік} few{{count} удзельнікі} many{{count} удзельнікаў} other{{count} удзельніка}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -7909,7 +7905,7 @@
     "@voiceParticipantOptionsAction": {
         "description": "Screen reader action on a voice participant tile that opens the participant menu."
     },
-    "voiceParticipantOtherDevicesLabel": "{count, plural, =1{Паказаць яшчэ 1 прыладу} one{Паказаць яшчэ {count} прыладу} few{Паказаць яшчэ {count} прылады} many{Паказаць яшчэ {count} прылад} other{Паказаць яшчэ {count} прылады}}",
+    "voiceParticipantOtherDevicesLabel": "{count, plural, one{Паказаць яшчэ {count} прыладу} few{Паказаць яшчэ {count} прылады} many{Паказаць яшчэ {count} прылад} other{Паказаць яшчэ {count} прылады}}",
     "@voiceParticipantOtherDevicesLabel": {
         "description": "Screen reader label for the chip on a participant tile that reveals that participant's other connected devices.",
         "placeholders": {
@@ -7940,7 +7936,7 @@
             }
         }
     },
-    "voiceAnnounceUsersJoined": "{count, plural, =1{Далучыўся 1 чалавек} one{Далучыўся {count} чалавек} few{Далучыліся {count} чалавекі} many{Далучыліся {count} чалавек} other{Далучыліся {count} чалавека}}",
+    "voiceAnnounceUsersJoined": "{count, plural, one{Далучыўся {count} чалавек} few{Далучыліся {count} чалавекі} many{Далучыліся {count} чалавек} other{Далучыліся {count} чалавека}}",
     "@voiceAnnounceUsersJoined": {
         "description": "Screen reader announcement when several people join the voice call at once.",
         "placeholders": {
@@ -7949,7 +7945,7 @@
             }
         }
     },
-    "voiceAnnounceUsersLeft": "{count, plural, =1{Выйшаў 1 чалавек} one{Выйшаў {count} чалавек} few{Выйшлі {count} чалавекі} many{Выйшлі {count} чалавек} other{Выйшлі {count} чалавека}}",
+    "voiceAnnounceUsersLeft": "{count, plural, one{Выйшаў {count} чалавек} few{Выйшлі {count} чалавекі} many{Выйшлі {count} чалавек} other{Выйшлі {count} чалавека}}",
     "@voiceAnnounceUsersLeft": {
         "description": "Screen reader announcement when several people leave the voice call at once.",
         "placeholders": {
@@ -9828,7 +9824,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 заблакіраванае паведамленне} one{{count} заблакіраванае паведамленне} few{{count} заблакіраваныя паведамленні} many{{count} заблакіраваных паведамленняў} other{{count} заблакіраванага паведамлення}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, one{{count} заблакіраванае паведамленне} few{{count} заблакіраваныя паведамленні} many{{count} заблакіраваных паведамленняў} other{{count} заблакіраванага паведамлення}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -9837,7 +9833,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 паведамленне магчымага спамера} one{{count} паведамленне магчымага спамера} few{{count} паведамленні магчымых спамераў} many{{count} паведамленняў магчымых спамераў} other{{count} паведамлення магчымых спамераў}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, one{{count} паведамленне магчымага спамера} few{{count} паведамленні магчымых спамераў} many{{count} паведамленняў магчымых спамераў} other{{count} паведамлення магчымых спамераў}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -10793,7 +10789,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Без абмежаванняў} =1 {1 удзельнік} one {{count} удзельнік} few {{count} удзельнікі} many {{count} удзельнікаў} other {{count} удзельніка}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Без абмежаванняў} one {{count} удзельнік} few {{count} удзельнікі} many {{count} удзельнікаў} other {{count} удзельніка}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -10810,7 +10806,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 падключэнне} one {{count} падключэнне} few {{count} падключэнні} many {{count} падключэнняў} other {{count} падключэння}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, one {{count} падключэнне} few {{count} падключэнні} many {{count} падключэнняў} other {{count} падключэння}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -11658,7 +11654,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 вынік} one{{count} вынік} few{{count} вынікі} many{{count} вынікаў} other{{count} выніку}}",
+    "channelDetailsSearchResultCount": "{count, plural, one{{count} вынік} few{{count} вынікі} many{{count} вынікаў} other{{count} выніку}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -12848,14 +12844,6 @@
     "@audioAndVideoNoiseSuppressionSectionTitle": {
         "description": "Subsection title for noise suppression tier selection."
     },
-    "audioAndVideoNoiseSuppressionEnhancedLabel": "Палепшанае",
-    "@audioAndVideoNoiseSuppressionEnhancedLabel": {
-        "description": "Enhanced noise suppression option using AI filtering."
-    },
-    "audioAndVideoNoiseSuppressionStandardLabel": "Стандартнае",
-    "@audioAndVideoNoiseSuppressionStandardLabel": {
-        "description": "Standard browser or platform noise suppression option."
-    },
     "audioAndVideoNoiseSuppressionNoneLabel": "Няма",
     "@audioAndVideoNoiseSuppressionNoneLabel": {
         "description": "No noise suppression option."
@@ -12867,10 +12855,6 @@
     "audioAndVideoAutomaticGainControlLabel": "Аўтаматычнае рэгуляванне ўзмацнення",
     "@audioAndVideoAutomaticGainControlLabel": {
         "description": "Toggle label for automatic gain control."
-    },
-    "audioAndVideoAutomaticGainControlDescription": "Выраўноўвае гучнасць мікрафона. Не працуе, калі ўключана палепшанае шумапрыглушэнне.",
-    "@audioAndVideoAutomaticGainControlDescription": {
-        "description": "Description for automatic gain control toggle."
     },
     "audioAndVideoMicTestSectionTitle": "Праверка мікрафона",
     "@audioAndVideoMicTestSectionTitle": {
@@ -12927,10 +12911,6 @@
     "audioAndVideoFrameRate60Label": "60 кадр/с",
     "@audioAndVideoFrameRate60Label": {
         "description": "Screen share frame rate option for 60 FPS."
-    },
-    "audioAndVideoInstanceVideoQualityLimit": "Зараз гэты экзэмпляр дазваляе дэманстрацыю экрана ў якасці да 720p з 30 FPS.",
-    "@audioAndVideoInstanceVideoQualityLimit": {
-        "description": "Note shown when instance limits block higher screen share quality."
     },
     "audioAndVideoSkipHideOwnCameraConfirmLabel": "Не пытаць, калі я хаваю сваю камеру",
     "@audioAndVideoSkipHideOwnCameraConfirmLabel": {
@@ -13842,7 +13822,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 ліцэнзія} one{{count} ліцэнзія} few{{count} ліцэнзіі} many{{count} ліцэнзій} other{{count} ліцэнзіі}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, one{{count} ліцэнзія} few{{count} ліцэнзіі} many{{count} ліцэнзій} other{{count} ліцэнзіі}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14451,7 +14431,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 згадванне} one{{count} згадванне} few{{count} згадванні} many{{count} згадванняў} other{{count} згадвання}}",
+    "guildNavbarGuildMentions": "{count, plural, one{{count} згадванне} few{{count} згадванні} many{{count} згадванняў} other{{count} згадвання}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15871,7 +15851,7 @@
     "@threadStarterMessagePlaceholder": {
         "description": "Placeholder of the first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Стварыць яшчэ адну галіну можна будзе праз 1 секунду.} one{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунду.} few{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунды.} many{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунд.} other{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунды.}}",
+    "threadCreateCooldown": "{seconds, plural, one{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунду.} few{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунды.} many{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунд.} other{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунды.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -15949,7 +15929,7 @@
     "@threadBrowserSearchIndexing": {
         "description": "Shown in the thread browser while the search index is being built."
     },
-    "threadMessageCount": "{count, plural, =1{1 паведамленне} one{{count} паведамленне} few{{count} паведамленні} many{{count} паведамленняў} other{{count} паведамлення}}",
+    "threadMessageCount": "{count, plural, one{{count} паведамленне} few{{count} паведамленні} many{{count} паведамленняў} other{{count} паведамлення}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -15966,7 +15946,7 @@
     "@threadMembers": {
         "description": "Title of the thread member list."
     },
-    "threadMembersCount": "{count, plural, =1{1 удзельнік} one{{count} удзельнік} few{{count} удзельнікі} many{{count} удзельнікаў} other{{count} удзельніка}}",
+    "threadMembersCount": "{count, plural, one{{count} удзельнік} few{{count} удзельнікі} many{{count} удзельнікаў} other{{count} удзельніка}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -17327,7 +17307,7 @@
             }
         }
     },
-    "auditLogOptionDeletedMessages": "{count, plural, =1{Выдалена {count} паведамленне.} one{Выдалена {count} паведамленне.} few{Выдалена {count} паведамленні.} many{Выдалена {count} паведамленняў.} other{Выдалена {count} паведамлення.}}",
+    "auditLogOptionDeletedMessages": "{count, plural, one{Выдалена {count} паведамленне.} few{Выдалена {count} паведамленні.} many{Выдалена {count} паведамленняў.} other{Выдалена {count} паведамлення.}}",
     "@auditLogOptionDeletedMessages": {
         "description": "Audit log option detail sentence.",
         "placeholders": {
@@ -17336,7 +17316,7 @@
             }
         }
     },
-    "auditLogOptionRemovedMembers": "{count, plural, =1{Выдалены {count} удзельнік.} one{Выдалены {count} удзельнік.} few{Выдалены {count} удзельнікі.} many{Выдалена {count} удзельнікаў.} other{Выдалена {count} удзельніка.}}",
+    "auditLogOptionRemovedMembers": "{count, plural, one{Выдалены {count} удзельнік.} few{Выдалены {count} удзельнікі.} many{Выдалена {count} удзельнікаў.} other{Выдалена {count} удзельніка.}}",
     "@auditLogOptionRemovedMembers": {
         "description": "Audit log option detail sentence.",
         "placeholders": {
@@ -18685,7 +18665,7 @@
     "channelSettingsAnnouncementChannel": "Канал аб’яў",
     "channelSettingsAnnouncementChannelDescription": "Дазваляе іншым суполкам падпісвацца на гэты канал і атрымліваць копіі таго, што вы публікуеце.",
     "channelSettingsStopAnnouncementTitle": "Адключыць канал аб’яў?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{На гэты канал падпісаны 1 канал. Калі пераўтварыць яго ў тэкставы канал, гэта падпіска будзе скасавана.} one{На гэты канал падпісаны {count} канал. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.} few{На гэты канал падпісаны {count} каналы. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.} many{На гэты канал падпісана {count} каналаў. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.} other{На гэты канал падпісана {count} канала. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, one{На гэты канал падпісаны {count} канал. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.} few{На гэты канал падпісаны {count} каналы. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.} many{На гэты канал падпісана {count} каналаў. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.} other{На гэты канал падпісана {count} канала. Калі пераўтварыць яго ў тэкставы канал, гэтыя падпіскі будуць скасаваны.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -18827,7 +18807,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 хвіліна} one{{count} хвіліна} few{{count} хвіліны} many{{count} хвілін} other{{count} хвіліны}}",
+    "durationMinutes": "{count, plural, one{{count} хвіліна} few{{count} хвіліны} many{{count} хвілін} other{{count} хвіліны}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -18835,7 +18815,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 секунда} one{{count} секунда} few{{count} секунды} many{{count} секунд} other{{count} секунды}}",
+    "durationSeconds": "{count, plural, one{{count} секунда} few{{count} секунды} many{{count} секунд} other{{count} секунды}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18979,7 +18959,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Выберыце не больш за 1 тэг.} one{Выберыце не больш за {count} тэг.} few{Выберыце не больш за {count} тэгі.} many{Выберыце не больш за {count} тэгаў.} other{Выберыце не больш за {count} тэга.}}",
+    "forumTagsLimitHint": "{count, plural, one{Выберыце не больш за {count} тэг.} few{Выберыце не больш за {count} тэгі.} many{Выберыце не больш за {count} тэгаў.} other{Выберыце не больш за {count} тэга.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -19229,7 +19209,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Апублікаваць зноў можна будзе праз 1 секунду.} one{Апублікаваць зноў можна будзе праз {seconds} секунду.} few{Апублікаваць зноў можна будзе праз {seconds} секунды.} many{Апублікаваць зноў можна будзе праз {seconds} секунд.} other{Апублікаваць зноў можна будзе праз {seconds} секунды.}}",
+    "forumPostCooldown": "{seconds, plural, one{Апублікаваць зноў можна будзе праз {seconds} секунду.} few{Апублікаваць зноў можна будзе праз {seconds} секунды.} many{Апублікаваць зноў можна будзе праз {seconds} секунд.} other{Апублікаваць зноў можна будзе праз {seconds} секунды.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -20695,7 +20675,7 @@
     "@dmEmptyStateBody": {
         "description": "Body shown under the title in an empty one-to-one direct message."
     },
-    "forumPostNewMessagesShort": "{count, plural, =1{1 новае} one{{count} новае} few{{count} новыя} many{{count} новых} other{{count} новага}}",
+    "forumPostNewMessagesShort": "{count, plural, one{{count} новае} few{{count} новыя} many{{count} новых} other{{count} новага}}",
     "@forumPostNewMessagesShort": {
         "description": "Short label in the footer of a forum post card, meaning a number of new messages. Keep it as short as possible, it shares one line with the message count and the time.",
         "placeholders": {

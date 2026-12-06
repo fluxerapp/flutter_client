@@ -59,4 +59,68 @@ void main() {
     expect(tapped, <String>['vid-1']);
     expect(find.byIcon(PhosphorIconsBold.check), findsOneWidget);
   });
+
+  testWidgets('gallery cells announce type, length, position and check', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final ScrollController scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+
+    final colorTheme = buildDarkColorTheme();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: kTestLocale,
+        localizationsDelegates: fluxerLocalizationsDelegates,
+        supportedLocales: FluxerLocalizations.supportedLocales,
+        theme: buildFluxerTheme(
+          colorTheme: colorTheme,
+          textTheme: FluxerTextTheme.fromColors(colorTheme),
+          layoutTheme: FluxerLayoutTheme.scaled(),
+        ),
+        home: Scaffold(
+          body: AttachmentGalleryGrid(
+            items: const <AttachmentGalleryItem>[
+              AttachmentGalleryItem(id: 'photo-1', isVideo: false),
+              AttachmentGalleryItem(
+                id: 'vid-1',
+                isVideo: true,
+                duration: Duration(seconds: 12),
+              ),
+            ],
+            selectedAssetIds: const <String>{'photo-1'},
+            thumbnailLoader: (String id) async => Uint8List(0),
+            onCameraPressed: () {},
+            onAssetPressed: (_) {},
+            scrollController: scrollController,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Photo, 1 of 2')),
+      isSemantics(
+        label: 'Photo, 1 of 2',
+        isButton: true,
+        hasCheckedState: true,
+        isChecked: true,
+        isSelected: false,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Video, 0:12, 2 of 2')),
+      isSemantics(
+        label: 'Video, 0:12, 2 of 2',
+        isButton: true,
+        hasCheckedState: true,
+        isChecked: false,
+        isSelected: false,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
 }

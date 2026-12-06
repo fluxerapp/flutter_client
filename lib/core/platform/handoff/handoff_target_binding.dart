@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/platform/handoff/handoff_target.dart';
@@ -12,14 +11,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'handoff_target_binding.g.dart';
 
-typedef HandoffLocation = ({String path, String instanceWebAppBase});
+typedef _HandoffLocation = ({String path, String instanceWebAppBase});
 
-@Riverpod(keepAlive: true)
-HandoffLocation? handoffLocation(Ref ref) {
-  if (!ref.watch(authStateProvider)) {
+_HandoffLocation? _currentLocation(Ref ref) {
+  if (!ref.read(authStateProvider)) {
     return null;
   }
-  final RouteState route = ref.watch(routeStateProvider);
+  final RouteState route = ref.read(routeStateProvider);
   final String? path = handoffPathFor(
     location: route.location,
     shellLocation: route.activeBranchLocation,
@@ -29,17 +27,17 @@ HandoffLocation? handoffLocation(Ref ref) {
   }
   return (
     path: path,
-    instanceWebAppBase: ref.watch(instanceWebAppBaseUrlProvider),
+    instanceWebAppBase: ref.read(instanceWebAppBaseUrlProvider),
   );
 }
 
 @Riverpod(keepAlive: true)
 void handoffTargetBinding(Ref ref) {
-  if (!Platform.isAndroid) {
+  if (!isHandoffSupported) {
     return;
   }
 
-  Future<void> publish(HandoffLocation? location) async {
+  Future<void> publish(_HandoffLocation? location) async {
     try {
       if (location == null) {
         await clearHandoffTarget();
@@ -54,10 +52,38 @@ void handoffTargetBinding(Ref ref) {
     }
   }
 
-  ref.listen<HandoffLocation?>(handoffLocationProvider, (
-    HandoffLocation? previous,
-    HandoffLocation? next,
-  ) {
+  var hasPublished = false;
+  _HandoffLocation? published;
+  var refreshScheduled = false;
+
+  void refresh() {
+    refreshScheduled = false;
+    if (!ref.mounted) {
+      return;
+    }
+    final _HandoffLocation? next = _currentLocation(ref);
+    if (hasPublished && next == published) {
+      return;
+    }
+    hasPublished = true;
+    published = next;
     unawaited(publish(next));
-  }, fireImmediately: true);
+  }
+
+  void scheduleRefresh() {
+    if (refreshScheduled) {
+      return;
+    }
+    refreshScheduled = true;
+    scheduleMicrotask(refresh);
+  }
+
+  ref
+    ..listen<bool>(authStateProvider, (_, _) => scheduleRefresh())
+    ..listen(wellKnownProvider, (_, _) => scheduleRefresh())
+    ..listen<RouteState>(
+      routeStateProvider,
+      (_, _) => scheduleRefresh(),
+      fireImmediately: true,
+    );
 }

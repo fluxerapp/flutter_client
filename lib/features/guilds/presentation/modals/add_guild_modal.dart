@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/guilds/data/discord_template_fetcher.dart';
 import 'package:fluxer_app/features/guilds/domain/add_guild_entry_view.dart';
 import 'package:fluxer_app/features/guilds/presentation/modals/add_guild_create_view.dart';
@@ -270,6 +271,22 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
       _templateUrlErrorText = null;
       _importCreateErrorText = null;
     });
+    _announceStep();
+  }
+
+  void _announceStep() {
+    if (widget.presentation == _AddGuildPresentation.fullscreen) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      announceForScreenReader(
+        context,
+        _title(FluxerLocalizations.of(context), _view),
+      );
+    });
   }
 
   void _pop() {
@@ -284,6 +301,7 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
       _templateUrlErrorText = null;
       _importCreateErrorText = null;
     });
+    _announceStep();
   }
 
   void _onDidRemovePage(Page<Object?> page) {
@@ -755,6 +773,7 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
           Positioned.fill(
             child: FluxerGestureDetector(
               onTap: _close,
+              excludeFromSemantics: true,
               child: ColoredBox(
                 color: Colors.black.withValues(alpha: 0.35),
                 child: BackdropFilter(

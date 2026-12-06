@@ -16,7 +16,7 @@ List<ChannelSettingsTab> visibleChannelSettingsTabs({
     Permission.manageChannels,
   );
   final bool canUpdateRtcRegion =
-      channel.type == ChannelType.guildVoice &&
+      channel.type.isVoiceLike &&
       hasPermission(permissions, Permission.updateRtcRegion);
   final bool canManageRoles = hasPermission(
     permissions,

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'fluxer_localizations_ar.dart';
@@ -116,8 +116,7 @@ abstract class FluxerLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -125,9 +124,7 @@ abstract class FluxerLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -644,6 +641,18 @@ abstract class FluxerLocalizations {
   /// **'Couldn\'t sign in with your browser. Try again.'**
   String get browserSignInFailed;
 
+  /// Shown on Linux, and on Windows without the WebView2 Runtime, while the sign-in page is open in the system browser, until the browser sends the user back to the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in in your browser. This window closes when you\'re done.'**
+  String get signInFinishInBrowser;
+
+  /// Error on the sign-in screen when the app cannot open the system browser for signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open your browser. Set a default browser and try again.'**
+  String get signInBrowserOpenFailed;
+
   /// Sentence under the sign-in button. Keep the <terms> and <privacy> tags around the words that open each document, and inflect those words to fit the sentence. 'both' shows both links, 'terms' only the terms of service, 'other' only the privacy policy.
   ///
   /// In en, this message translates to:
@@ -842,6 +851,12 @@ abstract class FluxerLocalizations {
   /// **'Passkeys from this instance don\'t work in this app, and your account has no other verification method. Sign in with your browser instead.'**
   String get mfaPasskeyUnavailable;
 
+  /// Shown on the sign-in verification screen on Linux when a passkey is the account's only verification method.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.'**
+  String get mfaPasskeyUnavailableOnLinux;
+
   /// Link to switch to WebAuthn from code entry.
   ///
   /// In en, this message translates to:
@@ -919,6 +934,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Switch accounts'**
   String get profileTabMenuSwitchAccounts;
+
+  /// Menu item on the profile tab that opens the friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get profileTabMenuFriends;
 
   /// Title for the status change bottom sheet.
   ///
@@ -2942,6 +2963,12 @@ abstract class FluxerLocalizations {
   /// **'Default emoji'**
   String get emojiAutocompleteDefaultLabel;
 
+  /// Muted second line of the tooltip shown when hovering an emoji in a message, hinting that clicking it opens the emoji info card.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to learn more'**
+  String get messageEmojiTooltipHint;
+
   /// Emoji info sheet description for built-in unicode emoji.
   ///
   /// In en, this message translates to:
@@ -4045,6 +4072,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Passkeys from this instance don\'t work in this app. Use your authenticator app or a backup code, or confirm on the web.'**
   String get sudoPasskeyUnavailable;
+
+  /// Shown in the identity check sheet on Linux when a passkey is the only way to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.'**
+  String get sudoPasskeyUnavailableOnLinux;
 
   /// Top-level Account section heading in Security & Login settings.
   ///
@@ -9587,6 +9620,18 @@ abstract class FluxerLocalizations {
   /// **'Reduce motion'**
   String get accessibilityReducedMotionOverrideLabel;
 
+  /// Toggle label for keeping hover effects active while the desktop window is not focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay fully interactive when unfocused'**
+  String get accessibilityStayInteractiveWhenUnfocusedLabel;
+
+  /// Toggle description for keeping hover effects active while the desktop window is not focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep hover effects and message action buttons working while the window is unfocused.'**
+  String get accessibilityStayInteractiveWhenUnfocusedDescription;
+
   /// Reduce motion description while synced with system.
   ///
   /// In en, this message translates to:
@@ -12306,6 +12351,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Sticker: {name}'**
   String notificationStickerPreview(String name);
+
+  /// Label of the default action of a Linux desktop message notification, which opens the message's conversation. Some notification servers show it in an action menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpenAction;
 
   /// Action label for forwarding a message.
   ///
@@ -16533,6 +16584,729 @@ abstract class FluxerLocalizations {
   /// **'Share with a friend'**
   String get giftSettingsShareWithFriend;
 
+  /// Shown on a gift and as a claim error when the sender set the gift link to stop working after a time.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift link has expired.'**
+  String get giftLinkExpiredMessage;
+
+  /// Shown on a gift and as a claim error when the sender chose one specific person who can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift is for someone else.'**
+  String get giftForSomeoneElse;
+
+  /// Shown on a gift and as a claim error when only members of one community can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members of {communityName} can claim this gift.'**
+  String giftCommunityMembersOnly(String communityName);
+
+  /// Claim error when only members of one community can claim a gift and the community name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members of the community this gift is for can claim it.'**
+  String get giftCommunityMembersOnlyUnknown;
+
+  /// Shown on a gift and as a claim error when people who already have the paid plan cannot claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift is for people who don\'t have {productName} yet.'**
+  String giftNonPremiumOnlyMessage(String productName);
+
+  /// Line on a gift that says which one person can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String giftForUser(String name);
+
+  /// Line on a gift that says only members of one community can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'For members of {communityName}'**
+  String giftForCommunityMembers(String communityName);
+
+  /// Line or option that says anyone who has the gift link can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link'**
+  String get giftForAnyone;
+
+  /// Gift claim rule label. When on, people who already have the paid plan cannot claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people without {productName}'**
+  String giftOnlyWithoutPremium(String productName);
+
+  /// Error when the sender changes a gift while another person is claiming it.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is claiming this gift right now. Try again in a moment.'**
+  String get giftBusy;
+
+  /// Title of the error shown when changing a gift link or who can claim a gift fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update gift'**
+  String get giftUpdateFailedTitle;
+
+  /// Body of the error shown when changing a gift fails for an unknown reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a moment.'**
+  String get giftUpdateFailedMessage;
+
+  /// Button on a gift the viewer sent. Opens the gift list in settings at that gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage gift'**
+  String get giftManage;
+
+  /// Line in the gift list saying when a gift link stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Link stops working in 1 minute} other{Link stops working in {count} minutes}}'**
+  String giftLinkExpiresInMinutes(int count);
+
+  /// Line in the gift list saying when a gift link stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Link stops working in 1 hour} other{Link stops working in {count} hours}}'**
+  String giftLinkExpiresInHours(int count);
+
+  /// Line in the gift list saying when a gift link stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Link stops working in 1 day} other{Link stops working in {count} days}}'**
+  String giftLinkExpiresInDays(int count);
+
+  /// Line in the gift list when the gift link has stopped working. The gift can still be sent again.
+  ///
+  /// In en, this message translates to:
+  /// **'Link expired'**
+  String get giftLinkExpiredShort;
+
+  /// Toast after making a new gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'New link made. The old link no longer works.'**
+  String get giftNewLinkMade;
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String giftLengthDays(int count);
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String giftLengthWeeks(int count);
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String giftLengthMonths(int count);
+
+  /// Short gift length in the gift list, where every gift is Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String giftLengthYears(int count);
+
+  /// Heading of the gift list section with bought gifts that have not been sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send'**
+  String get giftInventoryReadyTitle;
+
+  /// Description of the gift list section with bought gifts that have not been sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can claim these until you send them.'**
+  String get giftInventoryReadyDescription;
+
+  /// Line on a gift length in the gift list. count is how many gifts of that length wait to be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ready'**
+  String giftInventoryReadyCount(int count);
+
+  /// Title of the action sheet for gifts that wait to be sent. length is the gift length, like 1 month.
+  ///
+  /// In en, this message translates to:
+  /// **'{length}, {count} ready'**
+  String giftInventoryReadyMenuTitle(String length, int count);
+
+  /// Title of the action sheet for a sent gift that one person can claim.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} for {name}'**
+  String giftInventorySentMenuTitleForUser(String length, String name);
+
+  /// Title of the action sheet for a sent gift that only members of one community can claim.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} for members of {communityName}'**
+  String giftInventorySentMenuTitleForCommunity(
+    String length,
+    String communityName,
+  );
+
+  /// Title of the action sheet for a sent gift that anyone with the link can claim.
+  ///
+  /// In en, this message translates to:
+  /// **'{length}, anyone with the link'**
+  String giftInventorySentMenuTitleForAnyone(String length);
+
+  /// Button on a gift length in the gift list. Opens the send dialog with the oldest unsent gift of that length.
+  ///
+  /// In en, this message translates to:
+  /// **'Send one'**
+  String get giftInventorySendOne;
+
+  /// Button on a gift length in the gift list. Opens the send dialog to make links for several gifts at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Send several'**
+  String get giftInventorySendSeveral;
+
+  /// Button that copies the links of several gifts, one link per line.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy links'**
+  String get giftInventoryCopyLinks;
+
+  /// Button that saves several gift links as a spreadsheet file.
+  ///
+  /// In en, this message translates to:
+  /// **'Download links'**
+  String get giftInventoryDownloadLinks;
+
+  /// Toast after saving gift links as a spreadsheet file.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift links saved'**
+  String get giftInventoryLinksSaved;
+
+  /// Accessible label of the button that opens more actions for a gift in the gift list.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get giftInventoryMoreActions;
+
+  /// Menu action on a gift length in the gift list. Redeems one unsent gift on your own account.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem one for yourself'**
+  String get giftInventoryRedeemOneForYourself;
+
+  /// Title of the confirmation before the buyer redeems one of their own gifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem this gift for yourself?'**
+  String get giftInventoryRedeemConfirmTitle;
+
+  /// Body of the confirmation before the buyer redeems one of their own gifts. duration is like 1 month of Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'It adds {duration} to your account, and you can\'t send it to anyone afterwards.'**
+  String giftInventoryRedeemConfirmBody(String duration);
+
+  /// Heading of the gift list section with gifts that have a working link and were not claimed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get giftInventorySentTitle;
+
+  /// Heading of the gift list section with gifts claimed in the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get giftInventoryClaimedTitle;
+
+  /// Description of the gift list section with recently claimed gifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts claimed in the last 7 days.'**
+  String get giftInventoryClaimedDescription;
+
+  /// Line on a claimed gift in the gift list.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed by {name} on {date}'**
+  String giftInventoryClaimedBy(String name, String date);
+
+  /// Line on a claimed gift when the person who claimed it is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed on {date}'**
+  String giftInventoryClaimedOn(String date);
+
+  /// Button on a sent gift in the gift list. Copies the gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get giftInventoryCopyLink;
+
+  /// Menu action on a sent gift. Opens the dialog to change who can claim it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get giftInventoryEdit;
+
+  /// Menu action on a sent gift. Makes a new link and the old link stops working at once.
+  ///
+  /// In en, this message translates to:
+  /// **'New link'**
+  String get giftInventoryNewLink;
+
+  /// Menu action on a sent gift. The link stops working and the gift goes back to ready to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop link'**
+  String get giftInventoryStopLink;
+
+  /// Toast after stopping a gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link stopped. The gift is ready to send again.'**
+  String get giftInventoryLinkStopped;
+
+  /// Line on a sent gift when the only person who can claim it deleted their account.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be claimed right now. Edit it to choose someone else.'**
+  String get giftInventoryCantBeClaimed;
+
+  /// Toast after copying a gift link.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link copied'**
+  String get giftInventoryLinkCopied;
+
+  /// Title of the dialog that sends a gift to a person, a community or anyone with the link.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a gift'**
+  String get giftSendTitle;
+
+  /// Title of the send dialog when only one gift length is ready. duration is like 1 month of Plutonium.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {duration}'**
+  String giftSendDurationTitle(String duration);
+
+  /// Title of the dialog that changes who can claim a gift that was already sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit gift'**
+  String get giftEditTitle;
+
+  /// Label of the field in the send dialog that picks which gift length to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get giftSendGiftField;
+
+  /// Option in the send dialog for one gift length.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration}, {count} ready'**
+  String giftSendReadyOption(String duration, int count);
+
+  /// Label of the field in the send dialog that picks who can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can claim it'**
+  String get giftSendWhoCanClaim;
+
+  /// Option in the send dialog. Only one chosen person can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'A specific person'**
+  String get giftSendSpecificPerson;
+
+  /// Option in the send dialog. Only members of one chosen community can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of a community'**
+  String get giftSendCommunityMembers;
+
+  /// Label of the field in the send dialog that picks the one person who can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get giftSendPersonField;
+
+  /// Placeholder of the person picker in the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get giftSendChoosePerson;
+
+  /// Search field hint in the person picker of the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get giftSendSearchPeople;
+
+  /// Shown in the person picker of the gift send dialog when nobody matches.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found'**
+  String get giftSendNoPeople;
+
+  /// Label of the field in the send dialog that picks the community whose members can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get giftSendCommunityField;
+
+  /// Placeholder of the community picker in the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a community'**
+  String get giftSendChooseCommunity;
+
+  /// Note in the gift send dialog when anyone with the link can claim the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who sees the link can claim it, even with a script.'**
+  String get giftSendAnyoneNote;
+
+  /// Label of the field that picks when the gift link stops working. The gift itself never expires.
+  ///
+  /// In en, this message translates to:
+  /// **'Link stops working'**
+  String get giftSendLinkExpires;
+
+  /// Option in the gift link expiry field when editing a gift. Keeps the link and its current expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current'**
+  String get giftSendKeepCurrent;
+
+  /// Option in the gift link expiry field. The link keeps working until the gift is claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get giftSendNever;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get giftSendOneHour;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get giftSendOneDay;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get giftSendSevenDays;
+
+  /// Option in the gift link expiry field.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get giftSendThirtyDays;
+
+  /// Button that posts the gift in the channel the dialog was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Post in #{channelName}'**
+  String giftSendPostInChannel(String channelName);
+
+  /// Button that sends the gift in the direct message the dialog was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get giftSendSend;
+
+  /// Button that sends the gift to the chosen person in a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as DM'**
+  String get giftSendAsDm;
+
+  /// Button after a gift was sent. Keeps the same settings and clears the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another'**
+  String get giftSendAnother;
+
+  /// Button in the gift send dialog that opens the gift purchase dialog with the last choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy more'**
+  String get giftSendBuyMore;
+
+  /// Button in the gift send dialog when no gifts are ready to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy a gift'**
+  String get giftSendBuyGift;
+
+  /// Shown in the gift send dialog when the buyer has no unsent gifts left.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no gifts ready to send.'**
+  String get giftSendNoGiftsReady;
+
+  /// Title of the gift send dialog after the gift was posted in a channel or direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift sent'**
+  String get giftSendSentTitle;
+
+  /// Title of the gift send dialog after the gift link was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link copied'**
+  String get giftSendLinkCopiedTitle;
+
+  /// Title of the gift send dialog when the link was made but posting or copying it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift link ready'**
+  String get giftSendLinkReadyTitle;
+
+  /// Shown when the gift link was made but posting or copying it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gift link is ready, but it couldn\'t be sent. Copy it and send it yourself.'**
+  String get giftSendNotDelivered;
+
+  /// Button next to a gift link that copies it.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get giftSendCopy;
+
+  /// Toast after saving changes to who can claim a gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift updated'**
+  String get giftSendUpdated;
+
+  /// Button that saves changes to a sent gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get giftSendSave;
+
+  /// Button that closes the gift send dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get giftSendCancel;
+
+  /// Button that closes the gift send dialog after sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get giftSendDone;
+
+  /// Label of the field that sets how many gifts of one length to send at once.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get giftSendHowMany;
+
+  /// Button that makes one link for each of the chosen number of gifts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Make 1 link} other{Make {count} links}}'**
+  String giftSendMakeLinks(int count);
+
+  /// Title after several gift links were made at once.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 link ready} other{{count} links ready}}'**
+  String giftSendLinksReadyTitle(int count);
+
+  /// Shown under new gift links when fewer gifts were ready than the number chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{requested, plural, =1{You chose 1 gift, but fewer were ready.} other{You chose {requested} gifts, but fewer were ready.}}'**
+  String giftSendFewerReady(int requested);
+
+  /// Button that saves new gift links as a spreadsheet file.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get giftSendDownload;
+
+  /// Title of the error shown when posting a gift link fails. The gift link still works.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t post the gift'**
+  String get giftSendPostFailedTitle;
+
+  /// Body of the error shown when posting a gift link fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a moment.'**
+  String get giftSendPostFailedMessage;
+
+  /// Label of the control that sets how many gifts to buy or send at once.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get giftQuantityLabel;
+
+  /// Accessible label of the button that lowers the number of gifts by one.
+  ///
+  /// In en, this message translates to:
+  /// **'One gift fewer'**
+  String get giftQuantityDecrease;
+
+  /// Accessible label of the button that raises the number of gifts by one.
+  ///
+  /// In en, this message translates to:
+  /// **'One gift more'**
+  String get giftQuantityIncrease;
+
+  /// Title of the gift purchase dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift {productName}'**
+  String giftPurchaseTitle(String productName);
+
+  /// Label of the gift length select in the gift purchase dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift length'**
+  String get giftPurchaseLength;
+
+  /// Gift purchase option for a one-year gift.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get giftPurchaseOneYear;
+
+  /// Gift purchase option for a six-month gift.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get giftPurchaseSixMonths;
+
+  /// Gift purchase option for a one-month gift.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get giftPurchaseOneMonth;
+
+  /// Savings badge on a gift length compared with buying single months.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String giftPurchaseSavePercent(int percent);
+
+  /// Checkout button when more than one gift is chosen. total is the formatted price of all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Buy 1 gift for {total}} other{Buy {count} gifts for {total}}}'**
+  String giftPurchaseBuyGifts(int count, String total);
+
+  /// Message in the gift purchase dialog when gifts cannot be bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts aren\'t available right now.'**
+  String get giftPurchaseUnavailable;
+
+  /// Title of the six-month gift card in the Plutonium settings.
+  ///
+  /// In en, this message translates to:
+  /// **'6 month gift'**
+  String get premiumSixMonthGift;
+
+  /// Question above the message box after buying a gift from a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send your {length} gift to {name}?} other{Send your {count} gifts to {name}?}}'**
+  String giftChatSendToPerson(int count, String length, String name);
+
+  /// Question above the message box after buying a gift from a group or community channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send your {length} gift here?} other{Send your {count} gifts here?}}'**
+  String giftChatSendHere(int count, String length);
+
+  /// Button above the message box that sends the gift just bought into the conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get giftChatSend;
+
+  /// Button above the message box that hides the send gift question. The gift stays ready to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get giftChatNotNow;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get giftCsvLength;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get giftCsvLink;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can claim it'**
+  String get giftCsvRules;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Link stops working'**
+  String get giftCsvExpires;
+
+  /// Column heading in the downloaded spreadsheet of gift links.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get giftCsvStatus;
+
+  /// Status in the spreadsheet of gift links. The link works and nobody has claimed it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not claimed yet'**
+  String get giftCsvNotClaimed;
+
+  /// Status in the spreadsheet of gift links. Someone claimed the gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get giftCsvClaimed;
+
+  /// Status in the spreadsheet of gift links. The gift has no working link.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send'**
+  String get giftCsvReady;
+
+  /// Value in the link expiry column when the link never stops working.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get giftCsvNever;
+
   /// No description provided for @premiumPlutoniumTagline.
   ///
   /// In en, this message translates to:
@@ -18224,6 +18998,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your existing notification sound settings will be preserved.'**
   String get notificationsDisableAllSoundsDescription;
+
+  /// Toggle label for the per-channel notification sound cooldown. Only the first message in a channel plays a sound; later messages within the cooldown stay silent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet follow-up messages'**
+  String get notificationsSoundCooldownLabel;
+
+  /// Description for the per-channel notification sound cooldown toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first message in a conversation plays a sound. Messages that follow soon after arrive silently until you open it. While the app is open, messages that mention you always play a sound.'**
+  String get notificationsSoundCooldownDescription;
+
+  /// Label for choosing how long follow-up messages in the same conversation stay silent after a notification sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay quiet for'**
+  String get notificationsSoundCooldownDurationLabel;
 
   /// Button label to reveal additional sound effect toggles.
   ///
@@ -32013,6 +32805,2248 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Disabling previews stops future preview uploads. Existing preview images may remain visible until the stream ends or the preview refreshes.'**
   String get voiceScreenSharePreviewsDisableBody;
+
+  /// Heading for the list of people listening in a stage channel, and the button that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get stageAudienceHeading;
+
+  /// Shown on a stage channel that is not live yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage hasn\'t started yet'**
+  String get stageNotStarted;
+
+  /// Shown on a stage channel right after its stage ended.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage has ended'**
+  String get stageEnded;
+
+  /// Button that joins a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get stageJoin;
+
+  /// Button and dialog title for starting a stage. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Go live'**
+  String get stageStart;
+
+  /// Button that ends a live stage.
+  ///
+  /// In en, this message translates to:
+  /// **'End stage'**
+  String get stageEnd;
+
+  /// Title of the confirmation shown before ending a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'End the stage?'**
+  String get stageEndConfirmTitle;
+
+  /// Body of the confirmation shown before ending a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the stage is disconnected.'**
+  String get stageEndConfirmBody;
+
+  /// Button and dialog title for changing the topic of a live stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the topic'**
+  String get stageEditTopic;
+
+  /// Label of the stage topic field.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get stageTopicLabel;
+
+  /// Placeholder of the stage topic field.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me anything about the next update'**
+  String get stageTopicPlaceholder;
+
+  /// Error shown when the stage topic is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'The topic cannot be empty.'**
+  String get stageTopicRequired;
+
+  /// Error shown when the stage topic is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the topic to {max} characters or fewer.'**
+  String stageTopicTooLong(int max);
+
+  /// Toggle that mentions everyone when a stage starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention everyone in this community'**
+  String get stageNotifyEveryone;
+
+  /// Description of the notify everyone toggle when starting a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'They get a notification when you go live.'**
+  String get stageNotifyEveryoneDescription;
+
+  /// Button that saves a changed stage topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get stageSaveTopic;
+
+  /// Button that asks the stage moderators to become a speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise hand'**
+  String get stageRequestToSpeak;
+
+  /// Button that withdraws a request to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower hand'**
+  String get stageCancelRequest;
+
+  /// Action that moves a stage speaker back into the audience.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to listeners'**
+  String get stageMoveToAudience;
+
+  /// Action that invites an audience member to become a stage speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to go on stage'**
+  String get stageInviteToSpeak;
+
+  /// Action that withdraws an invite to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invite'**
+  String get stageCancelInvite;
+
+  /// Action that dismisses a request to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get stageDismissRequest;
+
+  /// Status of an audience member who was invited to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited to speak'**
+  String get stageInvitedStatus;
+
+  /// Error shown when a stage has too many speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage is full.'**
+  String get stageSpeakersFull;
+
+  /// Error shown when the stage request-to-speak queue is full.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many people are asking to speak right now.'**
+  String get stageRequestQueueFull;
+
+  /// Error shown when a stage action needs a live stage.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage isn\'t live.'**
+  String get stageNotLive;
+
+  /// Error shown when stage channels are turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages aren\'t available in this community right now.'**
+  String get stageUnavailable;
+
+  /// Error shown when a stage action targets someone who left.
+  ///
+  /// In en, this message translates to:
+  /// **'This member isn\'t in the stage anymore.'**
+  String get stageNotInStage;
+
+  /// Error shown when raising a hand fails because the device clock is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device\'s clock is set too far ahead. Check its date and time, then raise your hand again.'**
+  String get stageRequestClock;
+
+  /// Error shown when a stage channel is full.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage is full right now. Try again in a little while.'**
+  String get stageJoinFull;
+
+  /// Error shown when the gateway does not support stage channels yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage can\'t be joined from this connection yet. Restart Fluxer and try again.'**
+  String get stageJoinClientUnsupported;
+
+  /// Channel type label for a stage channel. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get channelTypeStage;
+
+  /// Generic label for a stage channel type.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage channel'**
+  String get stageChannelLabel;
+
+  /// One-line description of the stage channel type when creating a channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Host talks and events for a large audience'**
+  String get createChannelTypeStageDescription;
+
+  /// Lowercase channel type label used in channel list accessibility text.
+  ///
+  /// In en, this message translates to:
+  /// **'stage channel'**
+  String get channelA11yStageKind;
+
+  /// Lowercase state used in channel list accessibility text for a stage that is live.
+  ///
+  /// In en, this message translates to:
+  /// **'live'**
+  String get channelA11yStageLive;
+
+  /// Helper text when duplicating a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'The new stage channel will reuse the permissions, participant limit, and bitrate from {channel}.'**
+  String duplicateChannelStageHelper(String channel);
+
+  /// System message when a stage starts.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} started the stage {topic}.'**
+  String systemStageStartedWithTopic(String username, String topic);
+
+  /// System message when a stage starts without a topic.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} started the stage.'**
+  String systemStageStarted(String username);
+
+  /// System message when someone ends a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} ended the stage.'**
+  String systemStageEnded(String username);
+
+  /// System message when someone ends a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} ended the stage {topic}.'**
+  String systemStageEndedWithTopic(String username, String topic);
+
+  /// System message when a stage ends on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage ended.'**
+  String get systemStageEndedAutomatically;
+
+  /// System message when a stage ends on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage {topic} ended.'**
+  String systemStageEndedAutomaticallyWithTopic(String topic);
+
+  /// System message when someone becomes a stage speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is now on stage.'**
+  String systemStageSpeaker(String username);
+
+  /// System message when someone first asks to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} raised a hand.'**
+  String systemStageRaiseHand(String username);
+
+  /// System message when a stage topic changes.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} changed the stage topic to {topic}.'**
+  String systemStageTopic(String username, String topic);
+
+  /// Permission name. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to speak'**
+  String get permissionRequestToSpeak;
+
+  /// Permission description at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to speak in stage channels. Stage moderators decide who becomes a speaker.'**
+  String get permissionRequestToSpeakDescription;
+
+  /// Permission description at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to speak in this stage. Stage moderators decide who becomes a speaker.'**
+  String get permissionRequestToSpeakChannelDescription;
+
+  /// Permission editor section for stage channel permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get permissionCategoryStage;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage started'**
+  String get auditLogActionStageInstanceCreate;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage updated'**
+  String get auditLogActionStageInstanceUpdate;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage ended'**
+  String get auditLogActionStageInstanceDelete;
+
+  /// Activity log entry summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} started the stage in {channel}.'**
+  String auditLogSummaryStageInstanceCreate(String actor, String channel);
+
+  /// Activity log entry summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated the stage in {channel}.'**
+  String auditLogSummaryStageInstanceUpdate(String actor, String channel);
+
+  /// Activity log entry summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} ended the stage in {channel}.'**
+  String auditLogSummaryStageInstanceDelete(String actor, String channel);
+
+  /// Primary action before joining a live stage channel, for people who can manage speakers. Joins and goes straight on stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join as speaker'**
+  String get stageJoinAsSpeaker;
+
+  /// Secondary action before joining a live stage channel, for people who can manage speakers. Joins as a listener.
+  ///
+  /// In en, this message translates to:
+  /// **'Join as audience'**
+  String get stageJoinAsAudience;
+
+  /// Number of people in the audience of a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {Nobody is listening yet} one {{count} listening} other {{count} listening}}'**
+  String stageAudienceCount(int count);
+
+  /// Number of speakers in a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} on stage} other {{count} on stage}}'**
+  String stageSpeakingCount(int count);
+
+  /// Heading of the speakers section in a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'On stage'**
+  String get stageSpeakersHeading;
+
+  /// Shown when a live stage has no speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is on stage.'**
+  String get stageNobodySpeaking;
+
+  /// Shown when a stage audience is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is listening yet'**
+  String get stageNobodyListening;
+
+  /// Shown in the speakers section of a stage that has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the stage to start.'**
+  String get stageWaitingToStart;
+
+  /// Shown in the speakers section of a stage that ended.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage has ended.'**
+  String get stageEndedEmpty;
+
+  /// Footer under the start option when one person is speaking in a stage that is not live.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is speaking'**
+  String stageOneSpeaking(String name);
+
+  /// Footer under the start option when two people are speaking in a stage that is not live.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are speaking'**
+  String stageTwoSpeaking(String first, String second);
+
+  /// Footer under the start option when more than two people are speaking in a stage that is not live.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, one {{count} other} other {{count} others}} are speaking'**
+  String stageManySpeaking(String first, String second, int count);
+
+  /// Action for stage moderators to become a speaker themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on stage'**
+  String get stageSpeakOnStage;
+
+  /// Accepts an invite to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on stage'**
+  String get stageAcceptInvite;
+
+  /// Declines an invite to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep listening'**
+  String get stageDeclineInvite;
+
+  /// Mutes the stage audio for a listener.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute stage'**
+  String get stageMute;
+
+  /// Unmutes the stage audio for a listener.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute stage'**
+  String get stageUnmute;
+
+  /// Label of the stage header menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'More stage options'**
+  String get stageMoreOptions;
+
+  /// Your role in a stage when you are in the audience.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get stageRoleListening;
+
+  /// Your role in a stage when you asked to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand raised'**
+  String get stageRoleHandRaised;
+
+  /// Your role in a stage when you are a speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get stageRoleSpeaker;
+
+  /// Title of the list of people who asked to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised hands'**
+  String get stageRequestsToSpeak;
+
+  /// Shown when nobody asked to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get stageNoRequests;
+
+  /// Explains the empty requests list in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'When a listener raises a hand, they show up here.'**
+  String get stageNoRequestsDescription;
+
+  /// Switch that lets everyone raise their hand in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Let anyone raise a hand'**
+  String get stageAllowRequests;
+
+  /// Opens the requests to speak panel in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show requests'**
+  String get stageShowRequests;
+
+  /// Closes the requests to speak panel in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide requests'**
+  String get stageHideRequests;
+
+  /// Shown after inviting someone to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent'**
+  String get stageInviteSent;
+
+  /// Shown when you are not allowed to ask to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Raising your hand is turned off'**
+  String get stageRaiseHandDisabled;
+
+  /// Moves you from speaker to the audience in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the stage'**
+  String get stageLeaveTheStage;
+
+  /// Ends the stage for everyone in it.
+  ///
+  /// In en, this message translates to:
+  /// **'End stage for everyone'**
+  String get stageEndForEveryone;
+
+  /// Body of the end stage confirmation when nobody is disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on stage goes back to listening and nobody is disconnected.'**
+  String get stageEndConfirmStayBody;
+
+  /// Title of the dialog shown when the last stage moderator disconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to also end the stage?'**
+  String get stageEndTooTitle;
+
+  /// Body of the dialog shown when the last stage moderator disconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the last moderator on stage.'**
+  String get stageEndTooBody;
+
+  /// Disconnects without ending the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'No, just disconnect'**
+  String get stageJustDisconnect;
+
+  /// Disconnects and ends the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect and end'**
+  String get stageDisconnectAndEnd;
+
+  /// Shown in the banner when you are invited to speak in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator wants you on stage'**
+  String get stageInvitedNotice;
+
+  /// Screen reader label of an audience member who was invited to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, asked to go on stage'**
+  String stageAudienceInvitedLabel(String name);
+
+  /// Screen reader label of an audience member who asked to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, hand raised'**
+  String stageAudienceHandLabel(String name);
+
+  /// Note under a chat line that only stage moderators see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only stage moderators can see this.'**
+  String get stageModeratorsOnlyLine;
+
+  /// Hides a chat line that only stage moderators see.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss message'**
+  String get stageDismissMessage;
+
+  /// Collapses a section of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse {section}'**
+  String stageCollapseSection(String section);
+
+  /// Expands a section of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand {section}'**
+  String stageExpandSection(String section);
+
+  /// Notification when you are invited to speak in a stage with a topic.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator wants you on stage in {channel} to talk about {topic}.'**
+  String stageInvitedNotification(String channel, String topic);
+
+  /// Notification when you are invited to speak in a stage without a topic.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator wants you on stage in {channel}.'**
+  String stageInvitedNotificationNoTopic(String channel);
+
+  /// Toast shown when a moderator moves you to the audience of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator moved you back to listening.'**
+  String get stageMovedToAudienceToast;
+
+  /// Describes the start stage option.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can listen once it is live.'**
+  String get stageStartDescription;
+
+  /// Joins a stage without starting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic check first'**
+  String get stageJoinWithoutStarting;
+
+  /// Describes joining a stage without starting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Join without going live.'**
+  String get stageJoinWithoutStartingDescription;
+
+  /// Shown to listeners on a stage that has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join now and wait.'**
+  String get stageJoinAndWait;
+
+  /// Opens the text chat of a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get stageChat;
+
+  /// Shows the stage in full screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get stageFullScreen;
+
+  /// Leaves full screen for the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get stageExitFullScreen;
+
+  /// Screen reader label of a stage speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, on stage'**
+  String stageSpeakerTileLabel(String name);
+
+  /// Screen reader label of a muted stage speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, on stage, muted'**
+  String stageSpeakerTileMutedLabel(String name);
+
+  /// Tooltip on the badge of a stage moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage moderator'**
+  String get stageModerator;
+
+  /// Label of the card for a live stage in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage is live'**
+  String get stageLiveNow;
+
+  /// Joins a live stage from the channel list card.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen in'**
+  String get stageListenIn;
+
+  /// Hides the live stage card in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this stage'**
+  String get stageLiveCardDismiss;
+
+  /// Speakers of a live stage when there is more than one.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, one {{count} other} other {{count} others}}'**
+  String stageSpeakerAndOthers(String name, int count);
+
+  /// Shown before joining a stage with one speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on stage.'**
+  String stageCurrentlySpeaking(String name);
+
+  /// Shown before joining a stage with several speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} person is on stage.} other {{count} people are on stage.}}'**
+  String stagePeopleSpeaking(int count);
+
+  /// Opens the invite dialog from a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get stageInvite;
+
+  /// Voice activity label when someone is in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'In a stage'**
+  String get stageInAStage;
+
+  /// Opens the stage you are already in.
+  ///
+  /// In en, this message translates to:
+  /// **'Open stage'**
+  String get stageOpen;
+
+  /// Tooltip when you cannot join a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this stage'**
+  String get stageCantJoin;
+
+  /// Body of the confirmation before joining a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join this stage as a listener?'**
+  String get stageJoinConfirmBody;
+
+  /// Asked when you join a stage you are already in on other devices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {You\'re already in this stage on {count} other device. What would you like to do?} other {You\'re already in this stage on {count} other devices. What would you like to do?}}'**
+  String stageOtherDevicesPrompt(int count);
+
+  /// Spoken after a button's name while it is recording, e.g. 'Voice message, recording'.
+  ///
+  /// In en, this message translates to:
+  /// **'recording'**
+  String get a11yRecording;
+
+  /// Accessible label for a menu button that acts on a named item.
+  ///
+  /// In en, this message translates to:
+  /// **'More options for {name}'**
+  String a11yMoreOptionsFor(String name);
+
+  /// Screen reader action that opens an item's context menu.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get a11yMoreOptions;
+
+  /// Spoken channel kind after a channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'text channel'**
+  String get channelA11yTextKind;
+
+  /// Spoken channel kind after a channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'voice channel'**
+  String get channelA11yVoiceKind;
+
+  /// Spoken channel kind after a channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'announcement channel'**
+  String get channelA11yAnnouncementKind;
+
+  /// Spoken channel kind after a channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'forum'**
+  String get channelA11yForumKind;
+
+  /// Spoken channel kind after a channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'media channel'**
+  String get channelA11yMediaKind;
+
+  /// Spoken channel kind after a channel name, for channels that open a website.
+  ///
+  /// In en, this message translates to:
+  /// **'link'**
+  String get channelA11yLinkKind;
+
+  /// Spoken channel kind after a thread name.
+  ///
+  /// In en, this message translates to:
+  /// **'thread'**
+  String get channelA11yThreadKind;
+
+  /// Spoken channel kind after a private thread name.
+  ///
+  /// In en, this message translates to:
+  /// **'private thread'**
+  String get channelA11yPrivateThreadKind;
+
+  /// Spoken after a channel name when the channel is marked age-restricted.
+  ///
+  /// In en, this message translates to:
+  /// **'age-restricted'**
+  String get channelA11yAgeRestricted;
+
+  /// Spoken after a channel name when only some members can see it.
+  ///
+  /// In en, this message translates to:
+  /// **'private'**
+  String get channelA11yPrivate;
+
+  /// Spoken after a voice channel name when you lack permission to connect.
+  ///
+  /// In en, this message translates to:
+  /// **'you can\'t connect'**
+  String get channelA11yCannotConnect;
+
+  /// Spoken after a voice channel name when calls are end-to-end encrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'end-to-end encrypted'**
+  String get channelA11yEncrypted;
+
+  /// Spoken after a channel or conversation name while someone is typing in it.
+  ///
+  /// In en, this message translates to:
+  /// **'someone is typing'**
+  String get channelA11yTyping;
+
+  /// Spoken after a voice channel name while you are in it.
+  ///
+  /// In en, this message translates to:
+  /// **'you\'re connected'**
+  String get channelA11yConnected;
+
+  /// Spoken after a voice channel name with how many people are in it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in voice} other{{count} people in voice}}'**
+  String channelA11yVoiceCount(int count);
+
+  /// Spoken after a voice channel name with how many people are in it and the channel limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} people in voice'**
+  String channelA11yVoiceCountWithLimit(int count, int limit);
+
+  /// Fallback screen reader name for a floating panel that has no title.
+  ///
+  /// In en, this message translates to:
+  /// **'Popup'**
+  String get a11yPopup;
+
+  /// Spoken after a stage channel name, or on the collapsed stage participants row, with how many people are in the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in stage} other{{count} people in stage}}'**
+  String navA11yStageCount(int count);
+
+  /// Spoken in a voice participant row when the person has their camera on.
+  ///
+  /// In en, this message translates to:
+  /// **'camera on'**
+  String get navA11yCameraOn;
+
+  /// Spoken in a chat message's screen reader description when the message was edited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get messageA11yEdited;
+
+  /// Spoken in a chat message's screen reader description when the message is pinned.
+  ///
+  /// In en, this message translates to:
+  /// **'pinned'**
+  String get messageA11yPinned;
+
+  /// Spoken in a chat message's screen reader description when it was sent without notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'silent'**
+  String get messageA11ySilent;
+
+  /// Spoken at the end of a chat message's screen reader description, listing each reaction emoji and its count, e.g. 'reactions: 👍 3, party 1'.
+  ///
+  /// In en, this message translates to:
+  /// **'reactions: {list}'**
+  String messageA11yReactions(String list);
+
+  /// One reaction in a chat message's screen reader description: the emoji and how many people reacted.
+  ///
+  /// In en, this message translates to:
+  /// **'{emoji} {count}'**
+  String messageA11yReactionItem(String emoji, int count);
+
+  /// Screen reader action on a chat message that opens one of its links.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link: {target}'**
+  String messageA11yOpenLink(String target);
+
+  /// Screen reader action on a chat message that opens the author's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s profile'**
+  String messageA11yViewProfile(String name);
+
+  /// Announced to screen readers when older or newer messages load into the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more message loaded} other{{count} more messages loaded}}'**
+  String messageA11yNewMessagesLoaded(int count);
+
+  /// Screen reader heading for a date separator in the chat, e.g. 'Messages from March 3'.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from {date}'**
+  String messageA11yDateDivider(String date);
+
+  /// Screen reader label for the hue slider in the color picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get settingsA11yColorHue;
+
+  /// Screen reader value of the hue slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees} degrees'**
+  String settingsA11yColorHueValue(int degrees);
+
+  /// Screen reader label for the two-dimensional color area. Adjusting changes saturation; custom actions change brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation and brightness'**
+  String get settingsA11yColorArea;
+
+  /// Screen reader value of the color area.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation {saturation}%, brightness {brightness}%'**
+  String settingsA11yColorAreaValue(int saturation, int brightness);
+
+  /// Screen reader action on the color area.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase brightness'**
+  String get settingsA11yColorBrighter;
+
+  /// Screen reader action on the color area.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease brightness'**
+  String get settingsA11yColorDarker;
+
+  /// Screen reader name of the default (yellow) emoji skin tone option.
+  ///
+  /// In en, this message translates to:
+  /// **'Default skin tone'**
+  String get pickerA11ySkinToneDefault;
+
+  /// Screen reader name of the light emoji skin tone option.
+  ///
+  /// In en, this message translates to:
+  /// **'Light skin tone'**
+  String get pickerA11ySkinToneLight;
+
+  /// Screen reader name of the medium-light emoji skin tone option.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium-light skin tone'**
+  String get pickerA11ySkinToneMediumLight;
+
+  /// Screen reader name of the medium emoji skin tone option.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium skin tone'**
+  String get pickerA11ySkinToneMedium;
+
+  /// Screen reader name of the medium-dark emoji skin tone option.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium-dark skin tone'**
+  String get pickerA11ySkinToneMediumDark;
+
+  /// Screen reader name of the dark emoji skin tone option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark skin tone'**
+  String get pickerA11ySkinToneDark;
+
+  /// Screen reader name of the emoji picker button that opens the skin tone choices, and of the popup listing them.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin tone'**
+  String get pickerA11ySkinTone;
+
+  /// Screen reader name of the desktop emoji, GIF and sticker picker popup.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji picker'**
+  String get pickerA11yEmojiPicker;
+
+  /// Screen reader name of a quick reaction button. emoji is the emoji character or custom emoji name.
+  ///
+  /// In en, this message translates to:
+  /// **'React with {emoji}'**
+  String pickerA11yReactWith(String emoji);
+
+  /// Screen reader name of the button that removes the sticker staged in the composer. name is the sticker name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sticker {name}'**
+  String pickerA11yRemoveStickerNamed(String name);
+
+  /// Screen reader action that expands the emoji and media panel to full height.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get pickerA11yExpand;
+
+  /// Screen reader action that shrinks the expanded emoji and media panel back to its docked height.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get pickerA11yCollapse;
+
+  /// Screen reader name of a GIF in the picker that is in the user's favorites. name is the GIF title.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, favorite'**
+  String pickerA11yFavoritedItem(String name);
+
+  /// Screen reader name of a saved media tile in the picker. name is the saved media name; type is its kind.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, image{{name}, image} gif{{name}, GIF} video{{name}, video} audio{{name}, audio} other{{name}}}'**
+  String pickerA11ySavedMediaItem(String name, String type);
+
+  /// Screen reader name of a photo in the attachment gallery grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo, {position} of {total}'**
+  String pickerA11yGalleryPhoto(int position, int total);
+
+  /// Screen reader name of a video without a known length in the attachment gallery grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Video, {position} of {total}'**
+  String pickerA11yGalleryVideo(int position, int total);
+
+  /// Screen reader name of a video in the attachment gallery grid. duration is its length like 1:05.
+  ///
+  /// In en, this message translates to:
+  /// **'Video, {duration}, {position} of {total}'**
+  String pickerA11yGalleryVideoDuration(
+    String duration,
+    int position,
+    int total,
+  );
+
+  /// Screen reader hint on the community name header at the top of the channel list, which opens the community menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens community options'**
+  String get navA11yCommunityOptionsHint;
+
+  /// Screen reader label of the upload progress bar shown on a message while its attachment uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {filename}'**
+  String composerA11yUploading(String filename);
+
+  /// Screen reader announcement when an attachment finishes uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'{filename} uploaded'**
+  String composerA11yUploadComplete(String filename);
+
+  /// Screen reader announcement when an attachment upload or the message send fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed: {filename}'**
+  String composerA11yUploadFailed(String filename);
+
+  /// Screen reader announcement when reply mode starts in the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String composerA11yReplyingTo(String name);
+
+  /// Screen reader announcement when the composer enters message edit mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing message'**
+  String get composerA11yEditingMessage;
+
+  /// Screen reader announcement of how many autocomplete suggestions the composer shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No suggestions} =1{1 suggestion} other{{count} suggestions}}'**
+  String composerA11ySuggestionCount(int count);
+
+  /// Screen reader label of the composer voice message record button.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice message'**
+  String get composerA11yRecordVoiceMessage;
+
+  /// Screen reader hint on the voice message record button; activating it starts a locked recording since press and hold is not possible with a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts a hands-free recording'**
+  String get composerA11yRecordVoiceMessageHint;
+
+  /// Screen reader announcement when a voice connection starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to voice'**
+  String get voiceA11yAnnounceConnecting;
+
+  /// Screen reader announcement when the voice connection quality becomes poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor connection'**
+  String get voiceA11yAnnouncePoorConnection;
+
+  /// Screen reader announcement when a poor voice connection recovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection improved'**
+  String get voiceA11yAnnounceConnectionRecovered;
+
+  /// Screen reader announcement when another participant turns on their camera.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turned on their camera'**
+  String voiceA11yAnnounceCameraOn(String name);
+
+  /// Screen reader announcement when another participant turns off their camera.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turned off their camera'**
+  String voiceA11yAnnounceCameraOff(String name);
+
+  /// Screen reader announcement when another participant starts a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} started sharing their screen'**
+  String voiceA11yAnnounceScreenShareStarted(String name);
+
+  /// Screen reader announcement when another participant stops a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} stopped sharing their screen'**
+  String voiceA11yAnnounceScreenShareStopped(String name);
+
+  /// Screen reader announcement after the user deafens themselves with a shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened'**
+  String get voiceA11yAnnounceDeafened;
+
+  /// Screen reader announcement after the user undeafens themselves with a shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Undeafened'**
+  String get voiceA11yAnnounceUndeafened;
+
+  /// Screen reader announcement when the user becomes a speaker on a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now a speaker'**
+  String get stageA11yNowSpeaker;
+
+  /// Screen reader announcement when the user moves from the stage to the audience.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now in the audience'**
+  String get stageA11yNowAudience;
+
+  /// Screen reader announcement after the user lowers their raised hand on a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand lowered'**
+  String get stageA11yHandLowered;
+
+  /// Screen reader announcement when a moderator dismisses the user's raised hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to speak was declined'**
+  String get stageA11yRequestDeclined;
+
+  /// Screen reader announcement after the user declines an invite to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite declined'**
+  String get stageA11yInviteDeclined;
+
+  /// Screen reader announcement when a moderator cancels the user's invite to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite to speak was withdrawn'**
+  String get stageA11yInviteWithdrawn;
+
+  /// Screen reader announcement when the stage the user is in goes live.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage is live: {topic}'**
+  String stageA11yLive(String topic);
+
+  /// Screen reader announcement when the topic of the user's stage changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage topic changed to {topic}'**
+  String stageA11yTopicChanged(String topic);
+
+  /// Screen reader announcement for stage moderators when a listener asks to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} raised their hand'**
+  String stageA11yRaisedHand(String name);
+
+  /// Screen reader announcement for stage moderators when several listeners ask to speak at once.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} person raised their hand} other {{count} people raised their hand}}'**
+  String stageA11yRaisedHands(int count);
+
+  /// Screen reader announcement after a moderator invites someone to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent to {name}'**
+  String stageA11yInviteSentTo(String name);
+
+  /// Screen reader announcement after a moderator moves someone to the audience or dismisses their request.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved to the audience'**
+  String stageA11yMovedToAudienceName(String name);
+
+  /// Screen reader action and button label that invites a stage listener to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite {name} to speak'**
+  String stageA11yInviteToSpeak(String name);
+
+  /// Screen reader action that moves a stage speaker to the audience.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} to audience'**
+  String stageA11yMoveToAudience(String name);
+
+  /// Screen reader action that cancels an invite to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {name}\'s invite'**
+  String stageA11yCancelInvite(String name);
+
+  /// Screen reader label for the button that dismisses a request to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss {name}\'s request'**
+  String stageA11yDismissRequest(String name);
+
+  /// Spoken after the user's own name on stage tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get stageA11yYou;
+
+  /// Screen reader label for a stage section heading with its count, for example Speakers, 3.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {count}'**
+  String stageA11yHeadingCount(String label, int count);
+
+  /// Screen reader label for the stage header title while the stage is live.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, live'**
+  String stageA11yTitleLive(String title);
+
+  /// Screen reader label for the stage join screen heading while the stage is live.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, live stage'**
+  String stageA11yLiveStageHeading(String name);
+
+  /// Screen reader text for audience slots that are still loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading listeners'**
+  String get stageA11yLoadingListeners;
+
+  /// Screen reader label for the button that hides the invite to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss invite'**
+  String get stageA11yDismissInvite;
+
+  /// Screen reader label for the live stage card in the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage is live, {topic}, {channel}'**
+  String stageA11yLiveCard(String topic, String channel);
+
+  /// Screen reader announcement on the stage join screen when the stage goes live.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage is live'**
+  String get stageA11yNowLive;
+
+  /// Screen reader label of a Deny/Inherit/Allow button in a permission row, e.g. 'Manage Channels, Deny'.
+  ///
+  /// In en, this message translates to:
+  /// **'{permission}, {state}'**
+  String settingsA11yPermissionStateButton(String permission, String state);
+
+  /// Screen reader action that moves a channel or category one place up in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get settingsA11yMoveUp;
+
+  /// Screen reader action that moves a channel or category one place down in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get settingsA11yMoveDown;
+
+  /// Screen reader action on a chat message that reads its hidden spoiler text aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read spoilers'**
+  String get messageA11yReadSpoilers;
+
+  /// Spoken on the Friends and Add friends buttons with the number of pending friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pending friend request} other{{count} pending friend requests}}'**
+  String navA11yPendingFriendRequests(int count);
+
+  /// Spoken in a direct message row when the conversation is pinned to the top.
+  ///
+  /// In en, this message translates to:
+  /// **'pinned'**
+  String get navA11yPinned;
+
+  /// Spoken after a name when the account is a bot (the visible tag reads BOT).
+  ///
+  /// In en, this message translates to:
+  /// **'bot'**
+  String get navA11yBotTag;
+
+  /// Spoken after a person's name in quick switcher results to say the result is a person.
+  ///
+  /// In en, this message translates to:
+  /// **'user'**
+  String get navA11yKindUser;
+
+  /// Spoken after a group direct message name in quick switcher results.
+  ///
+  /// In en, this message translates to:
+  /// **'group message'**
+  String get navA11yKindGroupDm;
+
+  /// Spoken after a community name in quick switcher results.
+  ///
+  /// In en, this message translates to:
+  /// **'community'**
+  String get navA11yKindCommunity;
+
+  /// Spoken after an account name in quick switcher results (switch to another signed-in account).
+  ///
+  /// In en, this message translates to:
+  /// **'account'**
+  String get navA11yKindAccount;
+
+  /// Announced to screen readers after typing in the quick switcher, with how many results there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String navA11yQuickSwitcherResultCount(int count);
+
+  /// Spoken state of a role in the role list that you cannot edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get settingsA11yLocked;
+
+  /// Screen reader label of the caret button next to the speech rate field that opens preset speeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Show presets'**
+  String get settingsA11yShowPresets;
+
+  /// Spoken input level of a microphone level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get settingsA11yLevelSilent;
+
+  /// Spoken input level of a microphone level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get settingsA11yLevelLow;
+
+  /// Spoken input level of a microphone level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get settingsA11yLevelMedium;
+
+  /// Spoken input level of a microphone level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get settingsA11yLevelHigh;
+
+  /// Spoken voice connection quality.
+  ///
+  /// In en, this message translates to:
+  /// **'good'**
+  String get voiceA11yConnectionGood;
+
+  /// Spoken voice connection quality.
+  ///
+  /// In en, this message translates to:
+  /// **'fair'**
+  String get voiceA11yConnectionFair;
+
+  /// Spoken voice connection quality.
+  ///
+  /// In en, this message translates to:
+  /// **'poor'**
+  String get voiceA11yConnectionPoor;
+
+  /// Screen reader label of the voice connection signal icon, e.g. "Connection: poor, 240 ms".
+  ///
+  /// In en, this message translates to:
+  /// **'Connection: {quality}, {latency} ms'**
+  String voiceA11yConnectionQuality(String quality, int latency);
+
+  /// Screen reader label of the page indicator under the call grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String voiceA11yPageOf(int page, int count);
+
+  /// Spoken reason when camera or screen share is disabled by stage rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this stage right now'**
+  String get voiceA11yStageMediaBlocked;
+
+  /// Tooltip and spoken reason when the camera button is disabled because the user lacks the Video permission in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t turn on your camera in this channel'**
+  String get voiceControlVideoNoPermission;
+
+  /// Tooltip and spoken reason when the screen share button is disabled because the user lacks the Video permission in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t share your screen in this channel'**
+  String get voiceControlScreenShareNoPermission;
+
+  /// Screen reader label of the keybind recorder on a custom keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'Record keybind for {action}'**
+  String settingsA11yKeybindRecordFor(String action);
+
+  /// Screen reader label of the clear button on a custom keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear keybind for {action}'**
+  String settingsA11yKeybindClearFor(String action);
+
+  /// Screen reader label of the enable switch on a custom keybind row without an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Keybind enabled'**
+  String get settingsA11yKeybindEnabled;
+
+  /// Screen reader label of the enable switch on a custom keybind row.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} keybind enabled'**
+  String settingsA11yKeybindEnabledFor(String action);
+
+  /// Screen reader label of the inline name field when renaming an emoji or sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settingsA11yExpressionName;
+
+  /// Screen reader label of the inline rename button on an emoji or sticker card.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String settingsA11yRename(String name);
+
+  /// Screen reader action that moves the picture-in-picture call window to the top left corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top left'**
+  String get voiceA11yPipMoveTopLeft;
+
+  /// Screen reader action that moves the picture-in-picture call window to the top right corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top right'**
+  String get voiceA11yPipMoveTopRight;
+
+  /// Screen reader action that moves the picture-in-picture call window to the bottom left corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to bottom left'**
+  String get voiceA11yPipMoveBottomLeft;
+
+  /// Screen reader action that moves the picture-in-picture call window to the bottom right corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to bottom right'**
+  String get voiceA11yPipMoveBottomRight;
+
+  /// Screen reader name of someone's screen share, e.g. on a call tile or the picture-in-picture window.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s screen'**
+  String voiceA11yScreenOf(String name);
+
+  /// Screen reader value of a percentage slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String settingsA11yPercent(int value);
+
+  /// Screen reader label of the volume slider for one notification sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{sound} volume'**
+  String settingsA11ySoundVolume(String sound);
+
+  /// Spoken after your own name on a call tile, e.g. "Alex, you".
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get voiceA11yYou;
+
+  /// Spoken state on a call tile when the person has their camera on.
+  ///
+  /// In en, this message translates to:
+  /// **'camera on'**
+  String get voiceA11yCameraOn;
+
+  /// Spoken state on a call tile when the person is sharing their screen.
+  ///
+  /// In en, this message translates to:
+  /// **'sharing screen'**
+  String get voiceA11ySharingScreen;
+
+  /// Spoken state on a call tile that is pinned or shown large.
+  ///
+  /// In en, this message translates to:
+  /// **'focused'**
+  String get voiceA11yFocused;
+
+  /// Screen reader name and tooltip of the stream volume button on a focused screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute stream'**
+  String get voiceA11yMuteStream;
+
+  /// Screen reader name and tooltip of the stream volume button on a focused screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute {name}\'s stream'**
+  String voiceA11yMuteStreamOf(String name);
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get settingsWallpaperPresetSlate;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get settingsWallpaperPresetNavy;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get settingsWallpaperPresetForest;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Burgundy'**
+  String get settingsWallpaperPresetBurgundy;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get settingsWallpaperPresetPlum;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get settingsWallpaperPresetTeal;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Charcoal'**
+  String get settingsWallpaperPresetCharcoal;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get settingsWallpaperPresetIndigo;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get settingsWallpaperPresetDusk;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get settingsWallpaperPresetOcean;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get settingsWallpaperPresetEmber;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get settingsWallpaperPresetAurora;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get settingsWallpaperPresetMidnight;
+
+  /// Name of a chat wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Grape'**
+  String get settingsWallpaperPresetGrape;
+
+  /// Screen reader action on a community or folder in the community rail that moves it one place up.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get navA11yMoveUp;
+
+  /// Screen reader action on a community or folder in the community rail that moves it one place down.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get navA11yMoveDown;
+
+  /// Screen reader action on a community in the community rail that opens a list of folders to move it into.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to folder…'**
+  String get navA11yAddToFolder;
+
+  /// Title of the sheet that lists folders when adding a community to a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get navA11yChooseFolder;
+
+  /// Screen reader action on a community inside a rail folder that moves it out of the folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from folder'**
+  String get navA11yRemoveFromFolder;
+
+  /// Spoken after a community folder name in the community rail.
+  ///
+  /// In en, this message translates to:
+  /// **'folder'**
+  String get navA11yFolder;
+
+  /// Spoken on a community folder in the rail when the community you are viewing is inside it.
+  ///
+  /// In en, this message translates to:
+  /// **'contains the current community'**
+  String get navA11yFolderContainsCurrent;
+
+  /// Spoken on a community in the rail when invites to it are paused.
+  ///
+  /// In en, this message translates to:
+  /// **'invites paused'**
+  String get navA11yInvitesPaused;
+
+  /// Spoken on a community in the rail when someone is in one of its voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'people in voice'**
+  String get navA11yGuildVoiceActive;
+
+  /// Spoken on a community in the rail when someone is sharing their screen in one of its voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'someone is streaming'**
+  String get navA11yGuildStreaming;
+
+  /// Spoken on a community in the rail when someone has their camera on in one of its voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'video on'**
+  String get navA11yGuildVideoActive;
+
+  /// Spoken on a community in the rail when one of its stage channels is live.
+  ///
+  /// In en, this message translates to:
+  /// **'stage live'**
+  String get navA11yGuildStageLive;
+
+  /// Value spoken on the floating 'New' pill in the channel list or community rail when the unread items it jumps to contain mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'mentions'**
+  String get navA11yUnreadMentions;
+
+  /// Screen reader hint on the floating 'New' pill at the top of the channel list or community rail.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumps to the unread item above'**
+  String get navA11yJumpToUnreadAbove;
+
+  /// Screen reader hint on the floating 'New' pill at the bottom of the channel list or community rail.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumps to the unread item below'**
+  String get navA11yJumpToUnreadBelow;
+
+  /// Screen reader label of the dimmed chat area beside the open channel list on wide phones; activating it closes the channel list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chat'**
+  String get navA11yShowChat;
+
+  /// Screen reader label of the minimize window button in the desktop title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get navA11yWindowMinimize;
+
+  /// Screen reader label of the maximize window button in the desktop title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize'**
+  String get navA11yWindowMaximize;
+
+  /// Screen reader label of the restore window button in the desktop title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get navA11yWindowRestore;
+
+  /// Screen reader value of a column filter button in the members table when the filter is active.
+  ///
+  /// In en, this message translates to:
+  /// **'filtered'**
+  String get navA11yFilterActive;
+
+  /// Screen reader label of a page number button in the members table pagination.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String navA11yPage(int page);
+
+  /// Screen reader label of the ellipsis button in the members table pagination.
+  ///
+  /// In en, this message translates to:
+  /// **'More pages'**
+  String get navA11yMorePages;
+
+  /// Screen reader hint on the avatar in a profile popout; activating it opens the full profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens full profile'**
+  String get navA11yViewFullProfile;
+
+  /// Screen reader label of the banner image at the top of a profile, which has image options.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile banner'**
+  String get navA11yProfileBanner;
+
+  /// Screen reader label of the embedded web page used for single sign-on.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in page'**
+  String get navA11ySignInPage;
+
+  /// Spoken name of the Deny/Inherit/Allow buttons that set every permission at once in a channel permission editor, e.g. "All permissions, Deny".
+  ///
+  /// In en, this message translates to:
+  /// **'All permissions'**
+  String get navA11yAllPermissions;
+
+  /// Screen reader hint on verification code fields whose placeholder is XXXX-XXXX.
+  ///
+  /// In en, this message translates to:
+  /// **'8-character code'**
+  String get uiA11yEightCharacterCodeHint;
+
+  /// Spoken part of a playback time for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String mediaA11yHours(int count);
+
+  /// Spoken part of a playback time for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String mediaA11yMinutes(int count);
+
+  /// Spoken part of a playback time for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
+  String mediaA11ySeconds(int count);
+
+  /// Spoken value of a media seek bar, e.g. '5 seconds of 2 minutes'.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {duration}'**
+  String mediaA11yPositionOfDuration(String position, String duration);
+
+  /// Screen reader name of an audio/video seek bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback position'**
+  String get mediaA11ySeekBar;
+
+  /// Screen reader label of an inline video poster; name is the alt text or filename.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video: {name}'**
+  String mediaA11yPlayVideoNamed(String name);
+
+  /// Screen reader label of an image tile in a message's media grid; name is alt text or filename.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, image {position} of {total}'**
+  String mediaA11yGridImage(String name, int position, int total);
+
+  /// Screen reader label of a video tile in a message's media grid; name is alt text or filename.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, video {position} of {total}'**
+  String mediaA11yGridVideo(String name, int position, int total);
+
+  /// Screen reader label of a reaction chip under a message.
+  ///
+  /// In en, this message translates to:
+  /// **'{emoji}, {count, plural, =1{1 reaction} other{{count} reactions}}'**
+  String chatA11yReactionChip(String emoji, int count);
+
+  /// Screen reader custom action on a reaction chip that opens the list of people who reacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Show who reacted'**
+  String get chatA11yShowWhoReacted;
+
+  /// Screen reader announcement after a spoiler is revealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler revealed'**
+  String get chatA11ySpoilerRevealed;
+
+  /// Screen reader value of hidden spoiler content (media or text) before it is revealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler, hidden'**
+  String get chatA11ySpoilerHidden;
+
+  /// Screen reader label of an image in a link embed without a title.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get mediaA11yEmbedImage;
+
+  /// Screen reader label of an image in a link embed; title is the embed title.
+  ///
+  /// In en, this message translates to:
+  /// **'Image: {title}'**
+  String mediaA11yEmbedImageNamed(String title);
+
+  /// Screen reader custom action that opens or closes a hover card.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details'**
+  String get uiA11yShowDetails;
+
+  /// Screen reader label of an emoji shown inline in a text field.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} emoji'**
+  String uiA11yEmojiNamed(String name);
+
+  /// Screen reader hint on the recovery key field whose placeholder is XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX.
+  ///
+  /// In en, this message translates to:
+  /// **'32 characters in 8 groups of 4'**
+  String get uiA11yRecoveryKeyHint;
+
+  /// Screen reader part of a forum post card label: how many people added the forum's default reaction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reaction} other{{count} reactions}}'**
+  String forumA11yReactionCount(int count);
+
+  /// Screen reader part of a forum post card label when the current user added the forum's default reaction.
+  ///
+  /// In en, this message translates to:
+  /// **'You reacted'**
+  String get forumA11yYouReacted;
+
+  /// Screen reader custom action on a forum post card that removes the current user's default reaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the default reaction'**
+  String get forumA11yRemoveReaction;
+
+  /// Helper text under a hex color input field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a hex color or use the picker.'**
+  String get uiColorHexHelper;
+
+  /// Error shown and announced when a typed hex color is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid color. Try a hex value like #FF5733.'**
+  String get uiColorInvalid;
+
+  /// Screen reader value of the focused stream volume button while the stream is muted, with the saved volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted, {value}%'**
+  String voiceA11yStreamVolumeMuted(int value);
+
+  /// Screen reader name of the page indicator dots in the mobile voice call grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get voiceA11yPages;
+
+  /// Screen reader value of the picture-in-picture resize grip, giving the window width.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} pixels wide'**
+  String voiceA11yPipWidth(int width);
+
+  /// Screen reader state word appended to a profile connection's name when the connection is verified.
+  ///
+  /// In en, this message translates to:
+  /// **'verified'**
+  String get navA11yConnectionVerified;
+
+  /// Screen reader state word appended to a profile connection's name when the connection is not verified.
+  ///
+  /// In en, this message translates to:
+  /// **'unverified'**
+  String get navA11yConnectionUnverified;
+
+  /// Label for the hand button that declines an invite to speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline invite to speak'**
+  String get stageDeclineInviteToSpeak;
+
+  /// Accessible label for the button that joins a stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {channel}'**
+  String stageJoinChannelLabel(String channel);
+
+  /// Title of the dialog that starts a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to go live?'**
+  String get stageStartTitle;
+
+  /// Subtitle of the dialog that starts a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'People see the topic in the channel list and on the stage.'**
+  String get stageStartSubtitle;
+
+  /// Body of the dialog shown when a moderator invites you on stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in {channel} will be able to hear you.'**
+  String stageInvitedDialogBody(String channel);
+
+  /// Button that turns off the stage waiting music.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off music'**
+  String get stageMusicTurnOff;
+
+  /// Button that turns on the stage waiting music.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on music'**
+  String get stageMusicTurnOn;
+
+  /// Tooltip shown when the stage waiting music is blocked because you are deafened.
+  ///
+  /// In en, this message translates to:
+  /// **'Music is off while you are deafened'**
+  String get stageMusicDeafened;
+
+  /// Tooltip shown when the stage waiting music is blocked because your mic is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Music is off while your mic is on'**
+  String get stageMusicMicOn;
+
+  /// Tooltip shown when the stage waiting music is blocked by streamer mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Music is off in streamer mode'**
+  String get stageMusicStreamer;
+
+  /// Stage menu checkbox that turns the waiting music on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Background music'**
+  String get stageMusicMenu;
+
+  /// Stage menu checkbox that shows your own camera tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my own camera'**
+  String get stageShowMyOwnCamera;
+
+  /// Short line shown in the channel list when nobody is on stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is on stage'**
+  String get stageNobodyOnStageLine;
+
+  /// Names of the two people on stage.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String stageTwoSpeakers(String first, String second);
+
+  /// Live stage card button that opens the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open stage'**
+  String get stageLiveCardOpenStage;
+
+  /// Disabled live stage card button shown while you are viewing that stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing this stage'**
+  String get stageLiveCardViewing;
+
+  /// Disabled live stage card button shown while you listen to that stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are listening'**
+  String get stageLiveCardListening;
+
+  /// Disabled live stage card button shown while you are on that stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on stage'**
+  String get stageLiveCardOnStage;
+
+  /// Live stage card button that shows a hidden stage again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show again'**
+  String get stageLiveCardShowAgain;
+
+  /// Live stage card line showing when the stage ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended at {time}'**
+  String stageLiveCardEndedAt(String time);
+
+  /// Live stage card status after you hide the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the list'**
+  String get stageLiveCardHidden;
+
+  /// Live stage card text shown when the stage has no topic.
+  ///
+  /// In en, this message translates to:
+  /// **'No topic yet'**
+  String get stageLiveCardNoTopic;
+
+  /// Live stage card button shown while joining the stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining…'**
+  String get stageLiveCardJoining;
+
+  /// Title of the dialog shown the first time you join a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined as a listener'**
+  String get stageWelcomeTitle;
+
+  /// Body of the dialog shown the first time you join a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here to listen for now. Raise your hand if you want to say something, and a moderator can bring you up.'**
+  String get stageWelcomeBody;
+
+  /// Button that closes the stage welcome dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Start listening'**
+  String get stageWelcomeConfirm;
+
+  /// Voice connection status while you are in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'In stage'**
+  String get stageInStageStatus;
+
+  /// Label of the camera button in the voice panel while in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get stagePanelVideo;
+
+  /// Label of the screen share button in the voice panel while in a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen'**
+  String get stagePanelScreen;
+
+  /// Tooltip on the camera button while you are listening to a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people on stage can turn on the camera'**
+  String get stageCameraSpeakersOnly;
+
+  /// Tooltip on the screen share button while you are listening to a stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people on stage can share their screen'**
+  String get stageScreenSpeakersOnly;
+
+  /// Title shown while a stage has not started yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the stage to start'**
+  String get stageWaitingTitle;
+
+  /// Subtitle shown to moderators while a stage has not started yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Go live when you are ready.'**
+  String get stageWaitingModerator;
+
+  /// Subtitle shown to listeners while a stage has not started yet.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator will start it soon.'**
+  String get stageWaitingListener;
+
+  /// Line shown while one person waits for a stage to start.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is waiting'**
+  String stageWaitingOne(String name);
+
+  /// Line shown while two people wait for a stage to start.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are waiting'**
+  String stageWaitingTwo(String first, String second);
+
+  /// Line shown while three or more people wait for a stage to start.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, one {{count} other} other {{count} others}} are waiting'**
+  String stageWaitingMany(String name, int count);
+
+  /// Accessibility setting: keeps call controls visible instead of hiding them after a few seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Always show call controls'**
+  String get settingsAlwaysShowCallControlsLabel;
+
+  /// Description of the Always show call controls accessibility setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the call controls and tile buttons on screen during calls instead of hiding them when idle.'**
+  String get settingsAlwaysShowCallControlsDescription;
+
+  /// Spoken after a person's or conversation's name while they are typing, e.g. 'Alice, typing'.
+  ///
+  /// In en, this message translates to:
+  /// **'typing'**
+  String get navA11yTyping;
 }
 
 class _FluxerLocalizationsDelegate

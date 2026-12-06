@@ -12,8 +12,11 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area_popout.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_area_controls/user_area_controls.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
+import 'package:fluxer_app/features/ui/input_hold/fluxer_cleared_on_input.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_status.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -22,104 +25,174 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_app/shared/widgets/custom_status_display.dart';
 
-class UserArea extends ConsumerWidget {
+class UserArea extends ConsumerStatefulWidget {
   final VoidCallback? onSettingsTap;
 
   const UserArea({this.onSettingsTap, super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bool showDesktopVoiceConnectionSection = ref.watch(
+  ConsumerState<UserArea> createState() => _UserAreaState();
+}
+
+class _UserAreaState extends ConsumerState<UserArea> {
+  final GlobalKey _voiceKey = GlobalKey();
+  double? _voiceHeight;
+  String? _lastStage;
+  bool _endedStageSlot = false;
+
+  double? _currentVoiceHeight() {
+    final RenderObject? box = _voiceKey.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize ? box.size.height : null;
+  }
+
+  void _measureVoice() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final double? height = _currentVoiceHeight();
+      if (mounted && height != null) {
+        _voiceHeight = height;
+      }
+    });
+  }
+
+  Widget? _voicePanel({required bool connected}) {
+    if (connected) {
+      _measureVoice();
+      return KeyedSubtree(key: _voiceKey, child: const VoiceConnectionStatus());
+    }
+    if (!_endedStageSlot) {
+      return null;
+    }
+    return _StageEndedSlot(height: _voiceHeight ?? 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final VoidCallback? onSettingsTap = widget.onSettingsTap;
+    final ({bool shown, String? channelId}) session = ref.watch(
       voiceSessionProvider.select(
-        (VoiceSessionState state) => state.showDesktopVoiceConnectionSection,
+        (VoiceSessionState state) => (
+          shown: state.showDesktopVoiceConnectionSection,
+          channelId: state.channelId,
+        ),
       ),
     );
+    final String? channelId = session.channelId;
+    final bool draftHidden =
+        channelId != null && ref.watch(stageHidesConnectionProvider(channelId));
+    final bool stageSession = ref.watch(stageSessionChannelProvider) != null;
+    final bool wide = isWideLayout(context);
+    final bool hasVoiceConnection = wide && session.shown && !draftHidden;
+    if (hasVoiceConnection) {
+      _lastStage = stageSession ? channelId : null;
+      _endedStageSlot = false;
+    } else if (_lastStage case final String ended) {
+      _lastStage = null;
+      _voiceHeight = _currentVoiceHeight() ?? _voiceHeight;
+      if (wide &&
+          _voiceHeight != null &&
+          ref.read(stageHasEndedProvider(ended))) {
+        _endedStageSlot = true;
+      }
+    }
+    final Widget? voicePanel = _voicePanel(connected: hasVoiceConnection);
     final layout = context.layout;
     final colors = context.colors;
-    final bool showVoiceSection =
-        isWideLayout(context) && showDesktopVoiceConnectionSection;
     if (usesDesktopPointerUi(context)) {
-      return _DesktopUserArea(
-        showVoiceSection: showVoiceSection,
-        controls: UserAreaControls(onSettingsTap: onSettingsTap),
+      return FluxerClearedOnInput(
+        active: _endedStageSlot,
+        onCleared: () => setState(() => _endedStageSlot = false),
+        child: _DesktopUserArea(
+          voicePanel: voicePanel,
+          controls: UserAreaControls(onSettingsTap: onSettingsTap),
+        ),
       );
     }
     final user = ref.watch(userSettingsViewModelProvider);
     final double verticalPadding =
         (layout.userAreaHeight - kUserAreaContentHeight) / 2;
 
-    return ColoredBox(
-      color: colors.panelControlBg,
-      child: SafeArea(
-        top: false,
-        left: false,
-        right: false,
-        bottom: isWideLayout(context),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (showVoiceSection) ...<Widget>[
-              const UserAreaDivider(),
-              const VoiceConnectionStatus(),
-              const UserAreaDivider(),
-            ] else
-              const UserAreaDivider(),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                layout.s4,
-                verticalPadding,
-                layout.s4,
-                verticalPadding,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: layout.radiusMd,
-                      child: InkWell(
+    return FluxerClearedOnInput(
+      active: _endedStageSlot,
+      onCleared: () => setState(() => _endedStageSlot = false),
+      child: ColoredBox(
+        color: colors.panelControlBg,
+        child: SafeArea(
+          top: false,
+          left: false,
+          right: false,
+          bottom: isWideLayout(context),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (voicePanel != null) ...<Widget>[
+                const UserAreaDivider(),
+                voicePanel,
+                const UserAreaDivider(),
+              ] else
+                const UserAreaDivider(),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  layout.s4,
+                  verticalPadding,
+                  layout.s4,
+                  verticalPadding,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
                         borderRadius: layout.radiusMd,
-                        hoverColor: colors.textPrimary.withValues(alpha: 0.03),
-                        onTap: () =>
-                            unawaited(UserAreaPopout.show(context, ref)),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: layout.s2),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: kUserAreaContentHeight,
+                        child: InkWell(
+                          borderRadius: layout.radiusMd,
+                          hoverColor: colors.textPrimary.withValues(
+                            alpha: 0.03,
+                          ),
+                          onTap: () =>
+                              unawaited(UserAreaPopout.show(context, ref)),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: layout.s2,
                             ),
-                            child: Row(
-                              children: <Widget>[
-                                FluxerAvatar.userPresence(
-                                  fallbackText: user.displayName,
-                                  userId: user.userId,
-                                  imageUrl: user.avatarUrl,
-                                  avatarColor: user.avatarColor,
-                                  size: 36,
-                                ),
-                                SizedBox(width: layout.s2),
-                                Expanded(
-                                  child: Text(
-                                    user.displayName,
-                                    style: context.textStyles.label.copyWith(
-                                      height: 18 / 14,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: kUserAreaContentHeight,
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  FluxerAvatar.userPresence(
+                                    fallbackText: user.displayName,
+                                    userId: user.userId,
+                                    imageUrl: user.avatarUrl,
+                                    avatarColor: user.avatarColor,
+                                    size: 36,
+                                    semanticLabel: user.displayName,
                                   ),
-                                ),
-                              ],
+                                  SizedBox(width: layout.s2),
+                                  Expanded(
+                                    child: ExcludeSemantics(
+                                      child: Text(
+                                        user.displayName,
+                                        style: context.textStyles.label
+                                            .copyWith(height: 18 / 14),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: layout.s3),
-                  UserAreaControls(onSettingsTap: onSettingsTap),
-                ],
+                    SizedBox(width: layout.s3),
+                    UserAreaControls(onSettingsTap: onSettingsTap),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -127,12 +200,9 @@ class UserArea extends ConsumerWidget {
 }
 
 class _DesktopUserArea extends StatelessWidget {
-  const _DesktopUserArea({
-    required this.showVoiceSection,
-    required this.controls,
-  });
+  const _DesktopUserArea({required this.voicePanel, required this.controls});
 
-  final bool showVoiceSection;
+  final Widget? voicePanel;
   final Widget controls;
 
   @override
@@ -167,8 +237,8 @@ class _DesktopUserArea extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  if (showVoiceSection) ...<Widget>[
-                    const VoiceConnectionStatus(),
+                  if (voicePanel case final Widget panel) ...<Widget>[
+                    panel,
                     Container(
                       height: 1,
                       color: colors.floatingSurfaceRingColorStrong,
@@ -321,7 +391,9 @@ class _DesktopUserIdentityButtonState
                 top: -layout.s1,
                 right: -layout.s1,
                 bottom: -layout.s1,
-                child: DecoratedBox(
+                child: AnimatedContainer(
+                  duration: context.motion.panel,
+                  curve: Curves.ease,
                   decoration: BoxDecoration(
                     color: rolled
                         ? fluxerCssColorMix(
@@ -416,6 +488,33 @@ class _UserAreaHoverRoll extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StageEndedSlot extends StatelessWidget {
+  const _StageEndedSlot({required this.height});
+
+  final double height;
+
+  static const double _kFontSize = 14;
+  static const double _kLineHeight = 18;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      padding: EdgeInsets.symmetric(horizontal: context.layout.s3),
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        FluxerLocalizations.of(context).stageEnded,
+        style: context.textStyles.bodyMedium.copyWith(
+          color: context.colors.textSecondary,
+          fontSize: _kFontSize,
+          fontWeight: FontWeight.w600,
+          height: _kLineHeight / _kFontSize,
         ),
       ),
     );

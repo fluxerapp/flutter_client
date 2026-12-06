@@ -7,6 +7,7 @@ import 'package:fluxer_app/app.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_entrypoint.dart';
+import 'package:fluxer_app/core/bootstrap/app_exit_flush.dart';
 import 'package:fluxer_app/core/bootstrap/flutter_error_ui.dart';
 import 'package:fluxer_app/core/bootstrap/image_cache_config.dart';
 import 'package:fluxer_app/core/bootstrap/startup_first_frame_gate.dart';
@@ -15,6 +16,7 @@ import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/push_provider_assert.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
+import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_window.dart';
@@ -65,7 +67,6 @@ void _configureImagePicker() {
 const Duration _kCachedLaunchFirstFrameLimit = Duration(milliseconds: 1500);
 const Duration _kWarmProcessFirstFrameLimit = Duration(milliseconds: 300);
 const Duration _kWarmProcessMinAge = Duration(seconds: 10);
-const Duration _kExitDatabaseCloseTimeout = Duration(seconds: 2);
 
 Duration _cachedLaunchFirstFrameLimit(Duration? processAge) {
   if (processAge != null && processAge > _kWarmProcessMinAge) {
@@ -118,26 +119,10 @@ void _registerAppLifecycleHandlers(
       }
     },
     onExitRequested: () async {
-      await store.flush();
-      await _closeDatabaseForExit(container);
+      await flushAppForExit(container);
       return AppExitResponse.exit;
     },
   );
-}
-
-Future<void> _closeDatabaseForExit(ProviderContainer container) async {
-  try {
-    await container
-        .read(fluxerDatabaseProvider)
-        .close()
-        .timeout(_kExitDatabaseCloseTimeout);
-  } on Object catch (error, stack) {
-    FluxerObservability.instance.reportUncaughtError(
-      error,
-      stack,
-      library: 'app.exit.database_close',
-    );
-  }
 }
 
 void _runFluxerApp(ProviderContainer container) {
@@ -254,6 +239,18 @@ Future<void> _bootstrapFluxer(List<String> args) async {
     await _bootstrapStep('app.bootstrap.tray', () async {
       await DesktopTray.start(container);
     });
+    if (Platform.isLinux) {
+      ProcessSignal.sigterm.watch().listen((_) => DesktopTray.quit(container));
+    }
+  }
+
+  if (Platform.isLinux) {
+    unawaited(
+      _bootstrapStep(
+        'app.bootstrap.desktop_integration',
+        integrateLinuxDesktopForCurrentUser,
+      ),
+    );
   }
 
   if (PushProviderGuard.isUnifiedPush) {

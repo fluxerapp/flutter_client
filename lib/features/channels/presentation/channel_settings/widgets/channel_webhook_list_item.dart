@@ -295,6 +295,8 @@ class _ChannelWebhookListItemState
         children: <Widget>[
           FluxerTappable(
             onTap: () => setState(() => _isExpanded = !_isExpanded),
+            expanded: _isExpanded,
+            container: true,
             builder: (BuildContext context, _) {
               return Padding(
                 padding: EdgeInsets.all(context.layout.s3),

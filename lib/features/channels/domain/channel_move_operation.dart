@@ -223,7 +223,7 @@ ChannelMoveComputation? computeChannelMove({
         siblingIndices.add((index: index, channel: channel));
       }
     }
-    if (draggedChannel.type == ChannelType.guildVoice) {
+    if (draggedChannel.type.isVoiceLike) {
       final int lastTextSibling = siblingIndices
           .where(
             (({int index, Channel channel}) entry) =>
@@ -247,7 +247,7 @@ ChannelMoveComputation? computeChannelMove({
       final int firstVoiceSibling = siblingIndices
           .where(
             (({int index, Channel channel}) entry) =>
-                entry.channel.type == ChannelType.guildVoice,
+                entry.channel.type.isVoiceLike,
           )
           .fold<int>(
             baseList.length,

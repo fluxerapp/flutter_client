@@ -83,6 +83,8 @@ class MessageActionBarButton extends StatelessWidget {
     this.active = false,
     this.danger = false,
     this.disabled = false,
+    this.expanded,
+    this.toggled,
     super.key,
   });
 
@@ -93,6 +95,8 @@ class MessageActionBarButton extends StatelessWidget {
   final bool active;
   final bool danger;
   final bool disabled;
+  final bool? expanded;
+  final bool? toggled;
 
   void _activate() {
     final FluxerSelectCallback? onSelect = this.onSelect;
@@ -106,12 +110,16 @@ class MessageActionBarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final bool hasStateFlag = expanded != null || toggled != null;
     return FluxerTooltip(
       message: label,
+      excludeFromSemantics: true,
       child: FluxerTappable(
         enabled: !disabled && (onTap != null || onSelect != null),
         onTap: _activate,
-        selected: active,
+        selected: active && !hasStateFlag,
+        expanded: expanded,
+        toggled: toggled,
         semanticLabel: label,
         excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) {

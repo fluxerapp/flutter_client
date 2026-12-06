@@ -7,6 +7,9 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/voice_call_system_ui_sync.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_bar.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_panel_settings.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
@@ -32,11 +35,15 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
   const VoiceCallMobilePageLayout({
     required this.channelId,
     required this.child,
+    this.topBanner,
+    this.persistentControls = false,
     super.key,
   });
 
   final String? channelId;
   final Widget child;
+  final Widget? topBanner;
+  final bool persistentControls;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,11 +67,13 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
     if (!isInVoice) {
       return VoiceCallSystemUiSync(child: child);
     }
-    final bool showsOverlay = ref.watch(
-      voiceCallOverlayProvider.select(
-        (VoiceCallOverlayState state) => state.showsOverlay,
-      ),
-    );
+    final bool showsOverlay =
+        persistentControls ||
+        ref.watch(
+          voiceCallOverlayProvider.select(
+            (VoiceCallOverlayState state) => state.showsOverlay,
+          ),
+        );
     final MediaQueryData mediaQuery = MediaQuery.of(context);
     final bool landscape = mediaQuery.orientation == Orientation.landscape;
     final Set<String> watchedScreenShares = ref.watch(
@@ -100,54 +109,63 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
                     child: child,
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: 88,
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 240),
-                      opacity: showsOverlay ? 1 : 0,
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: <Color>[
-                              Color(0x99000000),
-                              Color(0x00000000),
-                            ],
+                if (!persistentControls)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 88,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 240),
+                        opacity: showsOverlay ? 1 : 0,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[
+                                Color(0x99000000),
+                                Color(0x00000000),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 140,
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 240),
-                      opacity: showsOverlay ? 1 : 0,
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: <Color>[
-                              Color(0x99000000),
-                              Color(0x00000000),
-                            ],
+                if (!persistentControls)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 140,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 240),
+                        opacity: showsOverlay ? 1 : 0,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: <Color>[
+                                Color(0x99000000),
+                                Color(0x00000000),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                if (topBanner != null)
+                  Positioned(
+                    top: context.layout.headerHeight + context.layout.s4,
+                    left: 0,
+                    right: 0,
+                    child: topBanner!,
+                  ),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -512,19 +530,29 @@ class _VoiceChannelControlExpandableSheetState
       }
     });
     final double maxBarWidth = widget.parentWidth - 16;
+    final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: _canScreenShare,
+      stage: stage != null,
+      stageSpeaker:
+          stage != null &&
+          ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)) ==
+              StageRole.speaker,
     );
+    final bool useNarrowControls =
+        widget.parentWidth < _kNarrowVoiceControlBarWidth;
     final double collapsedWidth = voiceChannelControlMorphingCollapsedWidth(
       buttonCount: buttonCount,
+      buttonSize: voiceChannelControlCircleSize(
+        buttonCount: buttonCount,
+        narrow: useNarrowControls,
+      ),
     ).clamp(0, maxBarWidth);
     final double collapsedBarInnerWidth =
         collapsedWidth - (kVoiceControlMorphingBarBorderWidth * 2);
     final double expandedBarInnerWidth =
         maxBarWidth - (kVoiceControlMorphingBarBorderWidth * 2);
     final double homeIndicatorInset = MediaQuery.viewPaddingOf(context).bottom;
-    final bool useNarrowControls =
-        widget.parentWidth < _kNarrowVoiceControlBarWidth;
     final Widget sheet = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

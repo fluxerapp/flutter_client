@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -32,6 +34,19 @@ class _RecordingGatewayConnection extends GatewayConnection {
   Future<void> suspend() async {
     suspendCalls++;
   }
+}
+
+class _ConnectionSource extends Notifier<GatewayConnection> {
+  _ConnectionSource(this._initial);
+
+  final GatewayConnection _initial;
+
+  @override
+  GatewayConnection build() => _initial;
+
+  GatewayConnection get connection => state;
+
+  set connection(GatewayConnection next) => state = next;
 }
 
 ProviderContainer _container(
@@ -214,4 +229,41 @@ void main() {
     expect(connection.connectCalls, 0);
     expect(connection.suspendCalls, 1);
   });
+
+  test(
+    'a replaced connection keeps the shown shell instead of the splash',
+    () async {
+      final first = _RecordingGatewayConnection();
+      final source = NotifierProvider<_ConnectionSource, GatewayConnection>(
+        () => _ConnectionSource(first),
+      );
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          gatewayConnectionProvider.overrideWith(
+            (Ref ref) => ref.watch(source),
+          ),
+          blockedUserIdsProvider.overrideWithValue(const <String>{}),
+          gatewayConnectivityCheckProvider.overrideWithValue(() async => true),
+          appUiForegroundProvider.overrideWith(AppUiForeground.new),
+        ],
+      );
+      addTearDown(container.dispose);
+      container
+        ..listen<GatewayConnection>(gatewayConnectionProvider, (_, _) {})
+        ..read(appUiForegroundProvider.notifier).setResumed(true)
+        ..read(gatewayConnectBindingProvider)
+        ..read(gatewayReadyProvider.notifier).setReady();
+
+      container.read(source.notifier).connection =
+          _RecordingGatewayConnection();
+      await container.pump();
+
+      expect(container.read(gatewayReadyProvider), isFalse);
+      expect(
+        container.read(startupGatewayFallbackProvider),
+        StartupGatewayFallback.cacheFirst,
+      );
+      expect(container.read(shellDataReadyProvider), isTrue);
+    },
+  );
 }

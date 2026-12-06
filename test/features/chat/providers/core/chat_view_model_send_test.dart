@@ -310,7 +310,7 @@ void main() {
     'own send covers the optimistic row with pending auto-ack in the same state',
     () async {
       final String serverMessageId = _snowflakeForUtc(
-        DateTime.utc(2026, 12, 1, 12),
+        DateTime.now().toUtc().add(const Duration(hours: 1)),
       );
       final _SendAdapter adapter = _SendAdapter(
         serverMessageId: serverMessageId,
@@ -480,6 +480,28 @@ void main() {
       expect(state.editingMessage, isNull);
       expect(state.replyingTo?.id, 'm-reply');
       expect(state.messageText, isEmpty);
+    },
+  );
+
+  test(
+    'only user-started replies and edits are marked for announcement',
+    () async {
+      final (container, _, _) = await setUpChannel();
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+
+      expect(notifier.takeUserComposerModeChange('m-edit'), isFalse);
+      notifier.startEdit(_msg(id: 'm-edit', authorId: 'me', content: 'Test'));
+      expect(notifier.takeUserComposerModeChange('m-edit'), isTrue);
+      expect(notifier.takeUserComposerModeChange('m-edit'), isFalse);
+
+      notifier.startReply(
+        _msg(id: 'm-reply', authorId: 'other', content: 'hi'),
+      );
+      await _flushAsync();
+      expect(notifier.takeUserComposerModeChange('m-reply'), isTrue);
+      expect(notifier.takeUserComposerModeChange('m-reply'), isFalse);
     },
   );
 

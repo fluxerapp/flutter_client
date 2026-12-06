@@ -180,7 +180,7 @@ void main() {
     controller.insertEmoji('cool', '<:cool:123>');
     await tester.pump();
 
-    expect(_emojiChip(':cool:'), findsOneWidget);
+    expect(_emojiChip('cool emoji'), findsOneWidget);
     expect(controller.toWireText().trim(), '<:cool:123>');
   });
 
@@ -225,7 +225,7 @@ void main() {
     await controller.applyWireText('hi <:cool:123> there');
     await tester.pump();
 
-    expect(_emojiChip(':cool:'), findsOneWidget);
+    expect(_emojiChip('cool emoji'), findsOneWidget);
     expect(controller.toWireText(), 'hi <:cool:123> there');
   });
 
@@ -245,7 +245,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('@Alice'), findsOneWidget);
-    expect(_emojiChip(':cool:'), findsOneWidget);
+    expect(_emojiChip('cool emoji'), findsOneWidget);
     expect(controller.toWireText().trim(), '<@123> <:cool:9>');
   });
 
@@ -257,7 +257,7 @@ void main() {
     await controller.applyWireText('12:30:45 <:smile:9>');
     await tester.pump();
 
-    expect(_emojiChip(':smile:'), findsOneWidget);
+    expect(_emojiChip('smile emoji'), findsOneWidget);
     expect(find.text(':30:'), findsNothing);
     expect(controller.text.startsWith('12:30:45 '), isTrue);
     expect(controller.toWireText(), '12:30:45 <:smile:9>');

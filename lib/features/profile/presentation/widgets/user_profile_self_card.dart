@@ -1,17 +1,23 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/add_account_screen.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sheet.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
+import 'package:fluxer_app/features/friends/domain/friend.dart';
+import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
+import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.dart';
@@ -29,7 +35,8 @@ const double _kTitleMaxWidthRatio = 0.6;
 const double _kStackAvatarSize = 24;
 const double _kStackAvatarRing = 2;
 const double _kStackAvatarOverlap = 10;
-const int _kMaxStackedAvatars = 3;
+const int _kMaxStackedAccounts = 3;
+const int _kMaxStackedFriends = 5;
 
 class UserProfileSelfCard extends ConsumerStatefulWidget {
   const UserProfileSelfCard({super.key});
@@ -55,6 +62,23 @@ class _UserProfileSelfCardState extends ConsumerState<UserProfileSelfCard> {
     );
   }
 
+  void _openFriends() {
+    if (isMobileLayout(context)) {
+      unawaited(
+        QuickSwitcherBottomSheet.show(
+          context,
+          ref,
+          initialTab: QuickSwitcherSheetTab.friends,
+        ),
+      );
+      return;
+    }
+    if (ModalRoute.of(context) is PopupRoute<Object?>) {
+      Navigator.of(context).pop();
+    }
+    navigateToDmFriendsContent(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -66,6 +90,9 @@ class _UserProfileSelfCardState extends ConsumerState<UserProfileSelfCard> {
         .where((StoredAccount account) => account.userId != currentUserId)
         .toList();
     final bool canSwitch = others.isNotEmpty;
+    final List<Friend> friends = _stackedFriends(
+      ref.watch(friendsListProvider).value ?? const <Friend>[],
+    );
     final UserSettingsResponse? settings = ref.watch(
       userSettingsStatusProvider,
     );
@@ -116,6 +143,37 @@ class _UserProfileSelfCardState extends ConsumerState<UserProfileSelfCard> {
                 ),
         ),
         _SelfCardRow(
+          semanticLabel: l10n.profileTabMenuFriends,
+          onTap: _openFriends,
+          icon: _RowIcon(
+            background: colors.backgroundTertiary,
+            child: PhosphorIcon(
+              PhosphorIconsBold.usersThree,
+              size: _kRowGlyphSize,
+              color: colors.textPrimary,
+            ),
+          ),
+          title: l10n.profileTabMenuFriends,
+          value: friends.isEmpty
+              ? null
+              : ExcludeSemantics(
+                  child: _StackedAvatars(
+                    avatars: <_StackedAvatarData>[
+                      for (final Friend friend in friends)
+                        (
+                          userId: friend.id,
+                          imageUrl: FluxerMediaUrl.userAvatar(
+                            userId: friend.id,
+                            hash: friend.avatar,
+                          ),
+                          fallbackText: friend.displayName,
+                          avatarColor: friend.avatarColor,
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+        _SelfCardRow(
           semanticLabel: canSwitch
               ? l10n.profileTabMenuSwitchAccounts
               : l10n.accountAdd,
@@ -134,7 +192,21 @@ class _UserProfileSelfCardState extends ConsumerState<UserProfileSelfCard> {
               ? l10n.profileTabMenuSwitchAccounts
               : l10n.accountAdd,
           value: canSwitch
-              ? ExcludeSemantics(child: _StackedAccountAvatars(others))
+              ? ExcludeSemantics(
+                  child: _StackedAvatars(
+                    avatars: <_StackedAvatarData>[
+                      for (final StoredAccount account in others.take(
+                        _kMaxStackedAccounts,
+                      ))
+                        (
+                          userId: account.userId,
+                          imageUrl: account.avatarUrl(),
+                          fallbackText: account.displayName,
+                          avatarColor: null,
+                        ),
+                    ],
+                  ),
+                )
               : null,
         ),
       ],
@@ -247,26 +319,40 @@ class _SelfCardRow extends StatelessWidget {
   }
 }
 
-class _StackedAccountAvatars extends StatelessWidget {
-  const _StackedAccountAvatars(this.accounts);
+typedef _StackedAvatarData = ({
+  String userId,
+  String? imageUrl,
+  String fallbackText,
+  int? avatarColor,
+});
 
-  final List<StoredAccount> accounts;
+List<Friend> _stackedFriends(List<Friend> all) {
+  final List<Friend> accepted = all
+      .where((Friend friend) => friend.friendStatus == FriendStatus.accepted)
+      .toList();
+  return <Friend>[
+    ...accepted.where((Friend friend) => friend.status != 'offline'),
+    ...accepted.where((Friend friend) => friend.status == 'offline'),
+  ].take(_kMaxStackedFriends).toList();
+}
+
+class _StackedAvatars extends StatelessWidget {
+  const _StackedAvatars({required this.avatars});
+
+  final List<_StackedAvatarData> avatars;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final List<StoredAccount> shown = accounts
-        .take(_kMaxStackedAvatars)
-        .toList();
     const double step = _kStackAvatarSize - _kStackAvatarOverlap;
 
     return SizedBox(
-      width: _stackedAvatarsWidth(shown.length),
+      width: _kStackAvatarSize + step * (avatars.length - 1),
       height: _kStackAvatarSize,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          for (int i = shown.length - 1; i >= 0; i--)
+          for (int i = avatars.length - 1; i >= 0; i--)
             PositionedDirectional(
               start: step * i,
               top: 0,
@@ -278,9 +364,10 @@ class _StackedAccountAvatars extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(_kStackAvatarRing),
                   child: FluxerAvatar.user(
-                    userId: shown[i].userId,
-                    imageUrl: shown[i].avatarUrl(),
-                    fallbackText: shown[i].displayName,
+                    userId: avatars[i].userId,
+                    imageUrl: avatars[i].imageUrl,
+                    fallbackText: avatars[i].fallbackText,
+                    avatarColor: avatars[i].avatarColor,
                     showStatus: false,
                     size: _kStackAvatarSize - 2 * _kStackAvatarRing,
                   ),
@@ -292,8 +379,3 @@ class _StackedAccountAvatars extends StatelessWidget {
     );
   }
 }
-
-double _stackedAvatarsWidth(int count) =>
-    _kStackAvatarSize +
-    (_kStackAvatarSize - _kStackAvatarOverlap) *
-        (math.min(count, _kMaxStackedAvatars) - 1);

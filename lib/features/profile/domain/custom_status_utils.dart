@@ -67,6 +67,19 @@ bool hasVisibleCustomStatus(String? stored) {
   return parseStoredCustomStatus(stored) != null;
 }
 
+String? customStatusSemanticText(String? stored) {
+  final CustomStatusResponse? status = parseStoredCustomStatus(stored);
+  if (status == null) {
+    return null;
+  }
+  final String text = <String?>[status.emojiName, status.text]
+      .whereType<String>()
+      .map((String part) => part.trim())
+      .where((String part) => part.isNotEmpty)
+      .join(' ');
+  return text.isEmpty ? null : text;
+}
+
 CustomStatusResponse customStatusResponseFromPayload(
   CustomStatusPayload payload,
 ) {

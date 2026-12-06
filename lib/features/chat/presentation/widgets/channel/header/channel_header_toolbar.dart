@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/desktop/updater/oxygen_update_provider.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -11,12 +13,15 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/sheets/channel_follow_sheet.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
+import 'package:fluxer_app/features/chat/domain/channel_header_overflow_layout.dart';
+import 'package:fluxer_app/features/chat/domain/channel_header_overflow_slot.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_icon_button.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_field.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_notification_settings_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_pins_overlay_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/member_list_availability.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/overflow_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/oxygen_update_header_button.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/search_toggle.dart';
 import 'package:fluxer_app/features/chat/utils/channel_header_utils.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -33,7 +38,10 @@ import 'package:fluxer_app/features/mature_content/providers/mature_content_agre
 import 'package:fluxer_app/features/notifications/presentation/inbox_popout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/threads/presentation/thread_browser_sheet.dart';
 import 'package:fluxer_app/features/threads/presentation/thread_header_buttons.dart';
+import 'package:fluxer_app/features/threads/presentation/thread_menu_sheet.dart';
+import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/threads/utils/thread_title.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
@@ -51,6 +59,7 @@ class ChannelHeaderToolbar extends ConsumerWidget {
     required this.isMemberListVisible,
     required this.showMessageActions,
     required this.highContrast,
+    this.headerWidth,
     super.key,
   });
 
@@ -61,6 +70,7 @@ class ChannelHeaderToolbar extends ConsumerWidget {
   final bool isMemberListVisible;
   final bool showMessageActions;
   final bool highContrast;
+  final double? headerWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,6 +86,8 @@ class ChannelHeaderToolbar extends ConsumerWidget {
     }
 
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final Channel? channel = this.channel;
+    final DmConversation? dm = this.dm;
     final String? targetId = channel?.id ?? dm?.id;
     final bool hasUnreadPins =
         targetId != null &&
@@ -84,57 +96,136 @@ class ChannelHeaderToolbar extends ConsumerWidget {
     final bool matureGateUp =
         targetId != null && watchMatureContentGateUp(ref, targetId);
     final bool showPins =
-        !matureGateUp && shouldShowPinsForContext(channel: channel, dm: dm);
+        !matureGateUp &&
+        targetId != null &&
+        shouldShowPinsForContext(channel: channel, dm: dm);
     final bool showSearch =
-        !matureGateUp && shouldShowSearchForContext(channel: channel, dm: dm);
+        !matureGateUp &&
+        targetId != null &&
+        shouldShowSearchForContext(channel: channel, dm: dm);
     final bool showMembers = shouldShowMemberListToggle(
       channel: channel,
       dm: dm,
     );
     final bool memberListAvailable = ChannelMemberListAvailability.of(context);
+    final bool threadActions =
+        !matureGateUp && channel != null && showsThreadHeaderActions(channel);
+    final bool isThread = channel?.isThread ?? false;
+    final bool showThreads =
+        threadActions && (!isThread || channel.parentId != null);
+    final bool isThreadMember =
+        threadActions &&
+        isThread &&
+        ref.watch(threadMembershipProvider(channel.id)).value != null;
+    final bool showGuildNotifications =
+        channel != null && !isPersonalNotes && !isThread;
+    final bool showNotifications = showGuildNotifications || isThreadMember;
+    final bool showThreadMore = threadActions && isThread;
+    final bool showFollow = ref.watch(
+      guildPermissionsProvider(watchAccountUserId(ref)).select(
+        (Map<String, int> permissions) =>
+            canOfferAnnouncementFollow(channel, permissions),
+      ),
+    );
+    final bool showAddFriends =
+        dm != null &&
+        dm.isGroup &&
+        !isPersonalNotes &&
+        _shouldShowAddFriends(ref, dm);
+    final bool showCreateGroup =
+        dm != null &&
+        !dm.isGroup &&
+        !isPersonalNotes &&
+        !dm.isBot &&
+        !dm.isSystem;
+    final bool showFavorite = _shouldShowFavorite(ref);
+    final bool isFavorite =
+        showFavorite &&
+        targetId != null &&
+        ref.watch(favoriteChannelProvider(targetId)).asData?.value != null;
+    final bool showUpdater =
+        isWideLayout(context) &&
+        ref.watch(oxygenUpdateProvider) != OxygenUpdateStatus.none;
+    final List<Widget> callButtons = _buildCallButtons(context, ref);
+    final ChannelHeaderOverflowLayout overflow = ChannelHeaderOverflowLayout(
+      slots: <ChannelHeaderOverflowSlot>[
+        if (showThreads) ChannelHeaderOverflowSlot.threads,
+        if (showPins) ChannelHeaderOverflowSlot.pins,
+        if (showNotifications) ChannelHeaderOverflowSlot.notifications,
+        if (showMembers) ChannelHeaderOverflowSlot.members,
+        if (showFavorite) ChannelHeaderOverflowSlot.favorites,
+      ],
+      fixedCount:
+          callButtons.length +
+          (showCreateGroup ? 1 : 0) +
+          (showAddFriends ? 1 : 0) +
+          (showUpdater ? 1 : 0) +
+          (showFollow ? 1 : 0) +
+          (showThreadMore ? 1 : 0),
+      headerWidth: usesDesktopPointerUi(context) ? headerWidth : null,
+    );
+    final String membersLabel = !memberListAvailable
+        ? l10n.channelHeaderMembersUnavailable
+        : isMemberListVisible
+        ? l10n.channelHeaderHideMembers
+        : l10n.channelHeaderShowMembers;
+    void toggleMembers() => ref
+        .read(channelListViewModelProvider.notifier)
+        .toggleMemberList(channelId: channelId, channelType: channel?.type);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: usesDesktopPointerUi(context) ? 8 : 0,
       children: [
-        if (channel != null && !isPersonalNotes && !channel!.isThread)
-          buildChannelNotificationButton(channel: channel!),
-        if (channel != null && showsThreadHeaderActions(channel))
-          ThreadHeaderToolbarButtons(channel: channel!),
-        ..._buildCallButtons(context, ref),
-        if (ref.watch(
-          guildPermissionsProvider(watchAccountUserId(ref)).select(
-            (Map<String, int> permissions) =>
-                canOfferAnnouncementFollow(channel, permissions),
+        if (overflow.isShown(ChannelHeaderOverflowSlot.notifications))
+          if (showGuildNotifications)
+            buildChannelNotificationButton(channel: channel)
+          else
+            ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.bell,
+              label: l10n.threadNotificationSettings,
+              onPressed: () => unawaited(
+                showThreadNotificationSheet(context, ref, channel!),
+              ),
+            ),
+        if (overflow.isShown(ChannelHeaderOverflowSlot.threads))
+          Builder(
+            builder: (BuildContext anchorContext) => ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.chatsCircle,
+              label: l10n.threadBrowserTitle,
+              onPressed: () =>
+                  _openThreads(context, ref, channel!, anchorContext),
+            ),
           ),
-        ))
+        if (showThreadMore)
+          ChannelHeaderIconButton(
+            icon: PhosphorIconsFill.dotsThreeCircle,
+            label: l10n.threadMoreOptions,
+            onPressed: () =>
+                unawaited(showThreadMenuSheet(context, ref, channel)),
+          ),
+        ...callButtons,
+        if (showFollow)
           ChannelHeaderIconButton(
             icon: PhosphorIconsFill.megaphone,
             label: l10n.channelHeaderFollow,
             onPressed: () =>
                 unawaited(ChannelFollowSheet.show(context, channel: channel!)),
           ),
-        if (showPins && targetId != null)
+        if (overflow.isShown(ChannelHeaderOverflowSlot.pins))
           buildChannelPinsButton(
-            channelId: targetId,
+            channelId: targetId!,
             guildId: channel?.guildId,
             hasUnreadPins: hasUnreadPins,
           ),
-        if (dm != null &&
-            dm!.isGroup &&
-            !isPersonalNotes &&
-            _shouldShowAddFriends(ref, dm!))
+        if (showAddFriends)
           ChannelHeaderIconButton(
             icon: PhosphorIconsFill.userPlus,
             label: l10n.groupDmWelcomeAddFriends,
             onPressed: () =>
-                unawaited(AddFriendsToGroupFlow.show(context, ref, dm: dm!)),
+                unawaited(AddFriendsToGroupFlow.show(context, ref, dm: dm)),
           ),
-        if (dm != null &&
-            !dm!.isGroup &&
-            !isPersonalNotes &&
-            !dm!.isBot &&
-            !dm!.isSystem)
+        if (showCreateGroup)
           ChannelHeaderIconButton(
             icon: PhosphorIconsFill.userPlus,
             label: l10n.createGroupDm,
@@ -142,38 +233,31 @@ class ChannelHeaderToolbar extends ConsumerWidget {
               CreateDmFlow.show(
                 context,
                 options: CreateDmOptions(
-                  initialSelectedUserIds: dm!.remoteRecipientIds,
-                  duplicateExcludeChannelId: dm!.id,
+                  initialSelectedUserIds: dm.remoteRecipientIds,
+                  duplicateExcludeChannelId: dm.id,
                 ),
               ),
             ),
           ),
-        if (_shouldShowFavorite(ref))
+        if (overflow.isShown(ChannelHeaderOverflowSlot.favorites))
           _FavoriteStarButton(channel: channel, dm: dm),
-        if (showMembers)
+        if (overflow.isShown(ChannelHeaderOverflowSlot.members))
           ChannelHeaderIconButton(
             icon: PhosphorIconsFill.users,
-            label: !memberListAvailable
-                ? l10n.channelHeaderMembersUnavailable
-                : isMemberListVisible
-                ? l10n.channelHeaderHideMembers
-                : l10n.channelHeaderShowMembers,
+            label: membersLabel,
             enabled: memberListAvailable,
             isActive: isMemberListVisible && memberListAvailable,
             keybindAction: KeybindAction.chatToggleMemberList,
-            onPressed: () => ref
-                .read(channelListViewModelProvider.notifier)
-                .toggleMemberList(
-                  channelId: channelId,
-                  channelType: channel?.type,
-                ),
+            onPressed: toggleMembers,
           ),
-        if (showSearch && targetId != null)
-          ChannelHeaderSearchField(
+        if (showSearch)
+          ChannelHeaderSearchToggle(
             channelId: targetId,
             guildId: channel?.guildId,
             dm: dm,
             highContrast: highContrast,
+            size: overflow.searchSize,
+            headerWidth: headerWidth,
           ),
         OxygenUpdateHeaderButton(highContrast: highContrast),
         if (isWideLayout(context))
@@ -187,6 +271,7 @@ class ChannelHeaderToolbar extends ConsumerWidget {
                   icon: PhosphorIconsFill.tray,
                   label: l10n.channelHeaderInbox,
                   isActive: isOpen,
+                  expanded: isOpen,
                   keybindAction: KeybindAction.chatToggleInbox,
                   onPressed: toggle,
                 ),
@@ -198,7 +283,56 @@ class ChannelHeaderToolbar extends ConsumerWidget {
             onPressed: () =>
                 ref.read(fluxerRouterProvider).go(RoutePaths.notificationsPath),
           ),
+        if (overflow.showsMoreButton)
+          ChannelHeaderOverflowButton(
+            hiddenSlots: overflow.hiddenSlots,
+            channel: channel,
+            pinsChannelId: showPins ? targetId : null,
+            membersLabel: membersLabel,
+            membersEnabled: memberListAvailable,
+            favoriteLabel: isFavorite
+                ? l10n.favoritesRemoveFromFavorites
+                : l10n.favoritesAddToFavorites,
+            onThreads: (BuildContext anchorContext) {
+              if (channel != null) {
+                _openThreads(context, ref, channel, anchorContext);
+              }
+            },
+            onMembers: toggleMembers,
+            onFavorite: () => unawaited(
+              _toggleFavorite(
+                context,
+                ref,
+                channel: channel,
+                dm: dm,
+                isFavorite: isFavorite,
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  void _openThreads(
+    BuildContext context,
+    WidgetRef ref,
+    Channel channel,
+    BuildContext anchorContext,
+  ) {
+    unawaited(
+      channel.isThread
+          ? showThreadBrowserForChannel(
+              context,
+              ref,
+              channel.parentId ?? '',
+              anchorContext: anchorContext,
+            )
+          : showThreadBrowserSheet(
+              context,
+              ref,
+              channel,
+              anchorContext: anchorContext,
+            ),
     );
   }
 
@@ -269,6 +403,7 @@ class _FavoriteStarButton extends ConsumerWidget {
         ref.watch(favoriteChannelProvider(targetId)).asData?.value != null;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return FluxerGestureDetector(
+      excludeFromSemantics: true,
       onLongPress: () => _showHideFavorites(context, ref),
       onSecondaryTapUp: usesDesktopPointerUi(context)
           ? (TapUpDetails details) =>
@@ -280,60 +415,23 @@ class _FavoriteStarButton extends ConsumerWidget {
             ? l10n.favoritesRemoveFromFavorites
             : l10n.favoritesAddToFavorites,
         isActive: isFavorite,
-        onPressed: () => _toggleFavorite(context, ref, isFavorite: isFavorite),
+        onPressed: () => unawaited(
+          _toggleFavorite(
+            context,
+            ref,
+            channel: channel,
+            dm: dm,
+            isFavorite: isFavorite,
+          ),
+        ),
+        customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+          CustomSemanticsAction(label: l10n.favoritesHideConfirmTitle): () =>
+              usesDesktopPointerUi(context)
+              ? unawaited(confirmHideFavorites(context, ref))
+              : _showHideFavorites(context, ref),
+        },
       ),
     );
-  }
-
-  Future<void> _toggleFavorite(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool isFavorite,
-  }) async {
-    final String? targetId = channel?.id ?? dm?.id;
-    if (targetId == null) {
-      return;
-    }
-    final repository = ref.read(favoriteChannelsRepositoryProvider);
-    if (isFavorite) {
-      await repository.removeChannel(targetId);
-    } else {
-      await repository.addChannel(
-        channelId: targetId,
-        guildId: resolveFavoriteGuildId(
-          channelGuildId: channel?.guildId,
-          isDm: dm != null,
-        ),
-        nickname:
-            (channel == null
-                ? null
-                : readThreadTitleText(
-                    ref,
-                    channel!,
-                    FluxerLocalizations.of(context),
-                  )) ??
-            (dm == null
-                ? null
-                : dmConversationDisplayName(
-                    FluxerLocalizations.of(context),
-                    dm!,
-                  )),
-      );
-    }
-    if (!context.mounted) {
-      return;
-    }
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    ref
-        .read(toastProvider.notifier)
-        .show(
-          FluxerToast(
-            message: isFavorite
-                ? l10n.favoritesRemovedToast
-                : l10n.favoritesAddedToast,
-            variant: FluxerToastVariant.success,
-          ),
-        );
   }
 
   Future<void> _showFavoriteMenu(
@@ -392,4 +490,54 @@ class _FavoriteStarButton extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _toggleFavorite(
+  BuildContext context,
+  WidgetRef ref, {
+  required Channel? channel,
+  required DmConversation? dm,
+  required bool isFavorite,
+}) async {
+  final String? targetId = channel?.id ?? dm?.id;
+  if (targetId == null) {
+    return;
+  }
+  final repository = ref.read(favoriteChannelsRepositoryProvider);
+  if (isFavorite) {
+    await repository.removeChannel(targetId);
+  } else {
+    await repository.addChannel(
+      channelId: targetId,
+      guildId: resolveFavoriteGuildId(
+        channelGuildId: channel?.guildId,
+        isDm: dm != null,
+      ),
+      nickname:
+          (channel == null
+              ? null
+              : readThreadTitleText(
+                  ref,
+                  channel,
+                  FluxerLocalizations.of(context),
+                )) ??
+          (dm == null
+              ? null
+              : dmConversationDisplayName(FluxerLocalizations.of(context), dm)),
+    );
+  }
+  if (!context.mounted) {
+    return;
+  }
+  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  ref
+      .read(toastProvider.notifier)
+      .show(
+        FluxerToast(
+          message: isFavorite
+              ? l10n.favoritesRemovedToast
+              : l10n.favoritesAddedToast,
+          variant: FluxerToastVariant.success,
+        ),
+      );
 }

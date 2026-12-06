@@ -4,7 +4,9 @@ enum ReadStateIncomingMessageKind {
   ackCurrentUserMessage,
   ackAutomaticMessage,
   ackBlockedMessage,
+  ackQuietMessage,
   ignoreBlockedMessage,
+  ignoreQuietMessage,
   coveredByAck,
   recordUnread,
 }
@@ -20,6 +22,7 @@ class ReadStateIncomingMessageInput {
     required this.messageId,
     required this.ackMessageId,
     required this.previousLastMessageId,
+    this.quiet = false,
   });
 
   final bool isCurrentUserAuthor;
@@ -31,6 +34,7 @@ class ReadStateIncomingMessageInput {
   final String messageId;
   final String? ackMessageId;
   final String? previousLastMessageId;
+  final bool quiet;
 }
 
 class ReadStateIncomingMessageDecision {
@@ -57,6 +61,13 @@ bool _incomingCoveredByAck(ReadStateIncomingMessageInput c) {
 ReadStateIncomingMessageDecision resolveReadStateIncomingMessageDecision(
   ReadStateIncomingMessageInput input,
 ) {
+  if (input.quiet) {
+    return ReadStateIncomingMessageDecision(
+      kind: input.readStateKnown && !input.hadUnreadOrMentions
+          ? ReadStateIncomingMessageKind.ackQuietMessage
+          : ReadStateIncomingMessageKind.ignoreQuietMessage,
+    );
+  }
   if (input.isCurrentUserAuthor) {
     return const ReadStateIncomingMessageDecision(
       kind: ReadStateIncomingMessageKind.ackCurrentUserMessage,

@@ -569,6 +569,13 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     ),
   ),
   _UserSettingsSearchOption(
+    id: 'accessibility:always-show-call-controls',
+    section: UserSettingsSection.accessibility,
+    fieldId: 'screen-reader',
+    label: _l((l10n) => l10n.settingsAlwaysShowCallControlsLabel),
+    description: _l((l10n) => l10n.settingsAlwaysShowCallControlsDescription),
+  ),
+  _UserSettingsSearchOption(
     id: 'accessibility:focus-ring',
     section: UserSettingsSection.accessibility,
     fieldId: 'keyboard',

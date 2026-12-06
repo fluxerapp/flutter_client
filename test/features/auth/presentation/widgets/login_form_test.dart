@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -18,6 +19,7 @@ import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/test_l10n.dart';
+import '../../../../helpers/well_known_fixture.dart';
 
 Widget _app(Widget child) {
   final colorTheme = buildDarkColorTheme();
@@ -275,6 +277,37 @@ void main() {
 
     expect(find.text(testL10n.logIn), findsOneWidget);
     expect(find.text(testL10n.logInWithPasskey), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('offers no passkey sign-in on Linux', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(database),
+          authInstanceSnapshotProvider.overrideWith(
+            (ref) => selfHostedInstanceSnapshot(),
+          ),
+          webViewAvailableProvider.overrideWith((Ref ref) => true),
+        ],
+        child: _app(const LoginForm()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(testL10n.logInWithPasskey),
+      findsNothing,
+      reason: 'the passkeys plugin has no Linux implementation',
+    );
+    expect(
+      find.text(testL10n.signInWithBrowser),
+      findsNothing,
+      reason: 'the Linux sign-in web view cannot use passkeys either',
+    );
     debugDefaultTargetPlatformOverride = null;
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -110,5 +111,24 @@ class PushNotificationSoundSettingsMirror {
     _userId = userId;
     _settings = next;
     unawaited(_write(userId, next));
+  }
+}
+
+const String _kCooldownMsKey = 'push_notification_sound_cooldown_ms';
+
+Future<int> readPushNotificationSoundCooldownMs() async {
+  try {
+    final int? stored = await SharedPreferencesAsync().getInt(_kCooldownMsKey);
+    return stored ?? kDefaultNotificationSoundCooldownMs;
+  } on Object {
+    return kDefaultNotificationSoundCooldownMs;
+  }
+}
+
+Future<void> writePushNotificationSoundCooldownMs(int cooldownMs) async {
+  try {
+    await SharedPreferencesAsync().setInt(_kCooldownMsKey, cooldownMs);
+  } on Object {
+    return;
   }
 }

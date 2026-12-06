@@ -38,7 +38,10 @@ class GuildRolePermissionCategory extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Divider(color: context.colors.borderColor, height: 1),
           ),
-        Text(spec.title, style: context.textStyles.categoryName),
+        Semantics(
+          header: true,
+          child: Text(spec.title, style: context.textStyles.categoryName),
+        ),
         const SizedBox(height: 8),
         if (isGrid)
           _buildGrid(context, isComfy)
@@ -94,7 +97,16 @@ class GuildRolePermissionCategory extends ConsumerWidget {
       onChanged: (_) => onPermissionToggle(entry.flag),
     );
     if (disabledReason != null) {
-      return FluxerTooltip(message: disabledReason, child: switchItem);
+      return MergeSemantics(
+        child: Semantics(
+          hint: disabledReason,
+          child: FluxerTooltip(
+            message: disabledReason,
+            excludeFromSemantics: true,
+            child: switchItem,
+          ),
+        ),
+      );
     }
     return switchItem;
   }

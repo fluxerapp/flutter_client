@@ -20,7 +20,7 @@ class _IdleVoiceSession extends VoiceSession {
 }
 
 void main() {
-  testWidgets('reverses the join slide when playPhoneExit runs', (
+  testWidgets('reverses the join slide and stays hidden until released', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -67,6 +67,18 @@ void main() {
     expect(fade.opacity.value, lessThan(1));
 
     await tester.pump(kVoiceCallPhoneTransitionDuration);
+    await exit;
+    await tester.pump();
+    fade = tester.widget(
+      find.descendant(
+        of: find.byType(VoiceCallPhoneSurface),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(fade.opacity.value, 0);
+
+    container.read(voiceCallOverlayProvider.notifier).releasePhoneExit();
+    await tester.pump();
     fade = tester.widget(
       find.descendant(
         of: find.byType(VoiceCallPhoneSurface),
@@ -74,7 +86,6 @@ void main() {
       ),
     );
     expect(fade.opacity.value, 1);
-    await exit;
   });
 
   testWidgets('skips the join slide when pip expand is armed', (

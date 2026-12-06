@@ -160,6 +160,7 @@ void main() {
             onPressed: () {},
             icon: PhosphorIconsBold.plus,
             isSquare: true,
+            semanticLabel: 'Add',
           ),
         ),
       );

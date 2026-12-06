@@ -101,10 +101,13 @@ class _EmailEntryView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.forgotPasswordTitle,
-              style: textStyles.heading.copyWith(color: colors.textPrimary),
-              textAlign: TextAlign.center,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.forgotPasswordTitle,
+                style: textStyles.heading.copyWith(color: colors.textPrimary),
+                textAlign: TextAlign.center,
+              ),
             ),
             SizedBox(height: layout.s2),
             Text(
@@ -196,10 +199,13 @@ class _EmailSentView extends StatelessWidget {
           color: colors.brandPrimary,
         ),
         SizedBox(height: layout.s4),
-        Text(
-          l10n.forgotPasswordSentTitle,
-          style: textStyles.heading.copyWith(color: colors.textPrimary),
-          textAlign: TextAlign.center,
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.forgotPasswordSentTitle,
+            style: textStyles.heading.copyWith(color: colors.textPrimary),
+            textAlign: TextAlign.center,
+          ),
         ),
         SizedBox(height: layout.s2),
         Text(

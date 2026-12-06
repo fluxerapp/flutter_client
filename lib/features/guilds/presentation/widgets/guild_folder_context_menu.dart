@@ -215,6 +215,9 @@ class GuildFolderPeekMenuConfig implements SidebarPeekContent {
   final Map<FolderPeekTarget, GlobalKey> itemKeys =
       <FolderPeekTarget, GlobalKey>{};
 
+  @override
+  String get semanticLabel => folderName;
+
   List<FolderMenuGroup> groupsFor(BuildContext context) {
     return buildFolderMenuGroups(
       l10n: FluxerLocalizations.of(context),

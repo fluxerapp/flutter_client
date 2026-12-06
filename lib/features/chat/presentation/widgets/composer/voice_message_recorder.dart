@@ -64,6 +64,20 @@ class _VoiceMessageRecorderState extends State<VoiceMessageRecorder> {
     );
   }
 
+  void _startLockedFromSemantics() {
+    if (widget.disabled ||
+        widget.controller.isSending ||
+        widget.controller.isActive) {
+      return;
+    }
+    unawaited(
+      widget.controller.startLocked(
+        context: context,
+        channelId: widget.channelId,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -71,10 +85,16 @@ class _VoiceMessageRecorderState extends State<VoiceMessageRecorder> {
       listenable: widget.controller,
       builder: (BuildContext context, Widget? _) {
         final bool recording = widget.controller.isActive;
+        final bool canStart =
+            !widget.disabled && !recording && !widget.controller.isSending;
         return Semantics(
-          label: l10n.voiceMessageTitle,
-          hint: widget.holdToRecord ? l10n.voiceMessageHoldHint : null,
+          container: true,
+          label: l10n.composerA11yRecordVoiceMessage,
+          value: recording ? l10n.a11yRecording : null,
+          hint: canStart ? l10n.composerA11yRecordVoiceMessageHint : null,
           button: true,
+          enabled: canStart,
+          onTap: canStart ? _startLockedFromSemantics : null,
           child: Listener(
             behavior: HitTestBehavior.opaque,
             onPointerDown: widget.disabled ? null : _handlePointerDown,

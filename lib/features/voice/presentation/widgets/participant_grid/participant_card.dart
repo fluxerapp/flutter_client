@@ -21,12 +21,14 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_subscription.dart';
 import 'package:fluxer_app/features/voice/utils/media/watched_video_tile.dart';
+import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/features/voice/utils/participant/participant_semantics_label.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_fullscreen.dart';
@@ -61,18 +63,37 @@ class VoiceParticipantCard extends ConsumerWidget {
             speakers.isParticipantSpeaking(data.participant),
       ),
     );
+    final bool pinned = ref.watch(
+      voiceCallLayoutProvider.select(
+        (VoiceCallLayoutState layout) => layout.pinnedTileId == tile.tileId,
+      ),
+    );
     final Widget card = Semantics(
+      container: true,
       button: true,
       label: voiceParticipantSemanticsLabel(
         l10n: l10n,
         display: data.display,
         voice: data.voice,
         speaking: speaking,
+        isSelf: tile.data.userId == call.currentUserId,
+        isScreenShare: data.isScreenShare,
+        focused: pinned || slot.isFocusMain,
       ),
-      onTap: () => actions.tap(tile, slot),
+      onTap: () => _tapFromSemantics(context, data),
       customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
         CustomSemanticsAction(label: l10n.voiceParticipantOptionsAction): () =>
             _openMenuFromSemantics(context),
+        if (data.canWatch)
+          CustomSemanticsAction(label: l10n.voiceWatchStream): () =>
+              actions.watch(tile, slot),
+        if (data.canStopWatching)
+          CustomSemanticsAction(label: l10n.voiceStopWatching): () =>
+              actions.stopWatching(tile),
+        if (!slot.isDesktop && data.isFullscreen)
+          CustomSemanticsAction(
+            label: l10n.voiceScreenShareExitFullscreenTooltip,
+          ): actions.exitFullscreen,
       },
       child: _buildTile(context, ref, data),
     );
@@ -135,10 +156,11 @@ class VoiceParticipantCard extends ConsumerWidget {
       isOwnScreenShare: isOwnScreenShare,
       isWatching: isWatching,
       isFullscreen: isFullscreen,
+      embedded: call.embedded,
       omitVideoTrack:
           !call.isConnected ||
           pausedForFullscreen ||
-          (featured && voicePipHostsFeatured(call.pipPhase)),
+          (!call.embedded && featured && voicePipHostsFeatured(call.pipPhase)),
     );
   }
 
@@ -245,13 +267,20 @@ class VoiceParticipantCard extends ConsumerWidget {
     return slot.isDesktop ? voiceDesktopTilePlaceholderColor(accent) : accent;
   }
 
-  void _openMenuFromSemantics(BuildContext context) {
-    final RenderObject? box = context.findRenderObject();
-    actions.openMenu(
+  void _tapFromSemantics(BuildContext context, VoiceParticipantCardData data) {
+    if (actions.tapOnlyTogglesOverlay(
       tile,
-      box is RenderBox && box.hasSize
-          ? box.localToGlobal(box.size.center(Offset.zero))
-          : Offset.zero,
-    );
+      slot,
+      embedded: data.embedded,
+      isFullscreen: data.isFullscreen,
+    )) {
+      _openMenuFromSemantics(context);
+      return;
+    }
+    actions.tap(tile, slot);
+  }
+
+  void _openMenuFromSemantics(BuildContext context) {
+    actions.openMenu(tile, voiceMenuAnchor(context));
   }
 }

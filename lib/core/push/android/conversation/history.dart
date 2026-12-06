@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -16,6 +17,7 @@ class PushConversationLine {
     required this.body,
     required this.timestampMs,
     this.authorId,
+    this.avatarUrl,
     this.avatarPath,
     this.imagePath,
   });
@@ -26,6 +28,7 @@ class PushConversationLine {
   final String body;
   final int timestampMs;
   final String? authorId;
+  final String? avatarUrl;
   final String? avatarPath;
   final String? imagePath;
 
@@ -40,6 +43,7 @@ class PushConversationLine {
       body: body,
       timestampMs: timestampMs,
       authorId: authorId,
+      avatarUrl: avatarUrl,
       avatarPath: avatarPath,
       imagePath: imagePath,
     );
@@ -52,6 +56,7 @@ class PushConversationLine {
     'body': body,
     'timestampMs': timestampMs,
     if (authorId != null) 'authorId': authorId,
+    if (avatarUrl != null) 'avatarUrl': avatarUrl,
     if (avatarPath != null) 'avatarPath': avatarPath,
     if (imagePath != null) 'imagePath': imagePath,
   };
@@ -79,6 +84,7 @@ class PushConversationLine {
       body: body,
       timestampMs: timestamp.toInt(),
       authorId: _nonEmpty(raw['authorId']?.toString()),
+      avatarUrl: _nonEmpty(raw['avatarUrl']?.toString()),
       avatarPath: _nonEmpty(raw['avatarPath']?.toString()),
       imagePath: _nonEmpty(raw['imagePath']?.toString()),
     );
@@ -87,10 +93,15 @@ class PushConversationLine {
 
 @immutable
 class PushConversationState {
-  const PushConversationState({required this.lines, required this.payload});
+  const PushConversationState({
+    required this.lines,
+    required this.payload,
+    this.lastSoundAtMs,
+  });
 
   final List<PushConversationLine> lines;
   final Map<String, String> payload;
+  final int? lastSoundAtMs;
 }
 
 final class AndroidPushConversationHistoryStore {
@@ -98,12 +109,15 @@ final class AndroidPushConversationHistoryStore {
 
   static const String _historyFileName = 'push_conversation_history.json';
 
-  static Future<PushConversationState> appendLine({
+  static Future<({PushConversationState state, bool alert})> appendLine({
     required String conversationTag,
     required PushConversationLine line,
     required Map<String, String> payload,
+    int soundCooldownMs = 0,
+    int? nowMs,
   }) {
     return _serial(() async {
+      final int now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
       final Map<String, String> enriched = enrichPushPayload(payload);
       final Map<String, PushConversationState> store = await _readStore();
       final PushConversationState existing =
@@ -134,13 +148,19 @@ final class AndroidPushConversationHistoryStore {
       while (lines.length > kPushConversationHistoryMaxLines) {
         lines.removeAt(0);
       }
+      final bool alert = !isNotificationSoundCoolingDown(
+        lastSoundAtMs: existing.lastSoundAtMs,
+        nowMs: now,
+        cooldownMs: soundCooldownMs,
+      );
       final PushConversationState next = PushConversationState(
         lines: lines,
         payload: Map<String, String>.from(enriched),
+        lastSoundAtMs: alert ? now : existing.lastSoundAtMs,
       );
       store[conversationTag] = next;
       await _writeStore(store);
-      return next;
+      return (state: next, alert: alert);
     });
   }
 
@@ -167,6 +187,9 @@ final class AndroidPushConversationHistoryStore {
         store.remove(conversationTag);
         await _writeStore(store);
         return null;
+      }
+      if (remaining.length == existing.lines.length) {
+        return existing;
       }
       final PushConversationState next = PushConversationState(
         lines: remaining,
@@ -205,6 +228,7 @@ final class AndroidPushConversationHistoryStore {
       final PushConversationState next = PushConversationState(
         lines: remaining,
         payload: existing.payload,
+        lastSoundAtMs: existing.lastSoundAtMs,
       );
       store[conversationTag] = next;
       await _writeStore(store);
@@ -310,7 +334,12 @@ final class AndroidPushConversationHistoryStore {
         }
       }
     }
-    return PushConversationState(lines: lines, payload: payload);
+    final Object? lastSoundAtRaw = raw['lastSoundAtMs'];
+    return PushConversationState(
+      lines: lines,
+      payload: payload,
+      lastSoundAtMs: lastSoundAtRaw is num ? lastSoundAtRaw.toInt() : null,
+    );
   }
 
   static List<PushConversationLine> _decodeLines(List<Object?> raw) {
@@ -336,6 +365,8 @@ final class AndroidPushConversationHistoryStore {
             .map((PushConversationLine line) => line.toJson())
             .toList(growable: false),
         'payload': entry.value.payload,
+        if (entry.value.lastSoundAtMs != null)
+          'lastSoundAtMs': entry.value.lastSoundAtMs,
       };
     }
     final File staging = File(
@@ -363,7 +394,7 @@ PushConversationLine _inheritSenderAvatar(
   required List<PushConversationLine> existing,
 }) {
   final String? avatarPath =
-      line.avatarPath ?? _avatarPathForSender(line.senderKey, existing);
+      line.avatarPath ?? _avatarPathForSender(line, existing);
   if (avatarPath == line.avatarPath) {
     return line;
   }
@@ -376,9 +407,7 @@ PushConversationLine _mergeConversationLineMedia(
   required List<PushConversationLine> existing,
 }) {
   final String? avatarPath =
-      line.avatarPath ??
-      previous.avatarPath ??
-      _avatarPathForSender(line.senderKey, existing);
+      line.avatarPath ?? _avatarPathForSender(line, existing);
   final String? imagePath = line.imagePath ?? previous.imagePath;
   if (avatarPath == line.avatarPath && imagePath == line.imagePath) {
     return line;
@@ -387,13 +416,20 @@ PushConversationLine _mergeConversationLineMedia(
 }
 
 String? _avatarPathForSender(
-  String senderKey,
+  PushConversationLine line,
   List<PushConversationLine> lines,
 ) {
-  for (final PushConversationLine line in lines.reversed) {
-    if (line.senderKey == senderKey && line.avatarPath != null) {
-      return line.avatarPath;
+  for (final PushConversationLine candidate in lines.reversed) {
+    if (candidate.senderKey == line.senderKey &&
+        candidate.avatarPath != null &&
+        _sameAvatarSource(line, candidate)) {
+      return candidate.avatarPath;
     }
   }
   return null;
+}
+
+bool _sameAvatarSource(PushConversationLine line, PushConversationLine other) {
+  final String? url = line.avatarUrl;
+  return url == null || url == other.avatarUrl;
 }

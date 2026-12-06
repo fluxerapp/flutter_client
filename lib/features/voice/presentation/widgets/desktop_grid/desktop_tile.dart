@@ -6,7 +6,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desk
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_nameplate.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_watch_overlay.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_control_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_visibility.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -176,8 +176,8 @@ class _VoiceDesktopTileState extends State<VoiceDesktopTile> {
               decoration: BoxDecoration(
                 borderRadius: borderRadius,
                 border: Border.all(
-                  color: kVoiceHudFocusBorder,
-                  width: kVoiceHudFocusBorderWidth,
+                  color: VoiceHudControlButton.kFocusBorder,
+                  width: VoiceHudControlButton.kFocusBorderWidth,
                 ),
               ),
             ),

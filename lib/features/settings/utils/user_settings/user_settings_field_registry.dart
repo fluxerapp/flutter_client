@@ -58,7 +58,7 @@ Set<String> knownUserSettingsFieldIdsForTab(String tab) {
     case 'chat_settings':
       return {'display', 'gestures', 'input', 'media'};
     case 'voice_video':
-      return {'audio', 'video'};
+      return {'audio', 'video', 'in-call-behavior'};
     case 'notifications':
       return {
         'notifications',
@@ -183,6 +183,8 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.audioAndVideoAudioSectionTitle;
     case 'video':
       return l10n.audioAndVideoVideoSectionTitle;
+    case 'in-call-behavior':
+      return l10n.audioAndVideoInCallBehaviorSectionTitle;
     case 'visual':
       return l10n.accessibilityVisualGroupTitle;
     case 'screen-reader':

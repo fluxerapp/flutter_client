@@ -152,7 +152,6 @@ class ThreadSidebarTile extends ConsumerWidget {
                 semanticLabel: navigationItemSemanticLabel(
                   l10n: FluxerLocalizations.of(context),
                   name: title,
-                  isSelected: isSelected,
                   hasUnread: showUnreadIndicator,
                   mentionCount: showMentionBadge ? mentionCount : 0,
                   isMuted: muted,

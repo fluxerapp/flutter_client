@@ -11,32 +11,69 @@ bool giftClaimBlockedInApp(GiftCodeResponse gift) {
       !gift.redeemed;
 }
 
-String giftDurationText(FluxerLocalizations l10n, GiftCodeResponse gift) {
-  if (gift.durationQuantity == 0) {
+String giftDurationLabel(
+  FluxerLocalizations l10n,
+  GiftCodeDurationTypeSchema type,
+  int quantity,
+) {
+  if (quantity == 0) {
     return l10n.embedGiftVisionaryLifetime(kPremiumProductName);
   }
-  return switch (gift.durationType) {
+  return switch (type) {
     GiftCodeDurationTypeSchema.days => l10n.embedGiftDurationDays(
-      gift.durationQuantity,
+      quantity,
       kPremiumProductName,
     ),
     GiftCodeDurationTypeSchema.weeks => l10n.embedGiftDurationWeeks(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
-    GiftCodeDurationTypeSchema.months => l10n.embedGiftDurationMonths(
-      gift.durationQuantity,
+      quantity,
       kPremiumProductName,
     ),
     GiftCodeDurationTypeSchema.years => l10n.embedGiftDurationYears(
-      gift.durationQuantity,
+      quantity,
       kPremiumProductName,
     ),
-    GiftCodeDurationTypeSchema.$unknown => l10n.embedGiftDurationMonths(
-      gift.durationQuantity,
-      kPremiumProductName,
-    ),
+    GiftCodeDurationTypeSchema.months || GiftCodeDurationTypeSchema.$unknown =>
+      l10n.embedGiftDurationMonths(quantity, kPremiumProductName),
   };
+}
+
+String giftLengthLabel(
+  FluxerLocalizations l10n,
+  GiftCodeDurationTypeSchema type,
+  int quantity,
+) {
+  if (quantity == 0) {
+    return l10n.embedGiftVisionaryLifetime(kPremiumProductName);
+  }
+  return switch (type) {
+    GiftCodeDurationTypeSchema.days => l10n.giftLengthDays(quantity),
+    GiftCodeDurationTypeSchema.weeks => l10n.giftLengthWeeks(quantity),
+    GiftCodeDurationTypeSchema.years => l10n.giftLengthYears(quantity),
+    GiftCodeDurationTypeSchema.months ||
+    GiftCodeDurationTypeSchema.$unknown => l10n.giftLengthMonths(quantity),
+  };
+}
+
+String giftDurationText(FluxerLocalizations l10n, GiftCodeResponse gift) {
+  return giftDurationLabel(l10n, gift.durationType, gift.durationQuantity);
+}
+
+String giftMetadataDurationText(
+  FluxerLocalizations l10n,
+  GiftCodeMetadataResponse gift,
+) {
+  return giftDurationLabel(l10n, gift.durationType, gift.durationQuantity);
+}
+
+String giftMetadataLengthText(
+  FluxerLocalizations l10n,
+  GiftCodeMetadataResponse gift,
+) {
+  return giftLengthLabel(l10n, gift.durationType, gift.durationQuantity);
+}
+
+String giftDurationKey(GiftCodeMetadataResponse gift) {
+  return '${gift.durationType.json}:${gift.durationQuantity}';
 }
 
 String giftCreatorDisplayName(UserPartialResponse creator) {

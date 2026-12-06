@@ -262,7 +262,14 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
 
   Widget _row(Channel thread, {bool joined = false}) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String title = watchThreadTitleText(ref, thread, l10n);
     return FluxerListRow(
+      semanticLabel: <String>[
+        title,
+        if (thread.type == ChannelType.privateThread) l10n.threadPrivate,
+        l10n.threadMessageCount(thread.messageCount ?? 0),
+        if (joined) l10n.threadBrowserJoined,
+      ].join(', '),
       leading: PhosphorIcon(
         thread.type == ChannelType.privateThread
             ? PhosphorIconsFill.lockSimple
@@ -270,7 +277,7 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
         size: 20,
         color: context.colors.textPrimaryMuted,
       ),
-      title: watchThreadTitleText(ref, thread, l10n),
+      title: title,
       subtitle: l10n.threadMessageCount(thread.messageCount ?? 0),
       trailing: joined
           ? PhosphorIcon(

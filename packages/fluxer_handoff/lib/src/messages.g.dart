@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,8 +46,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -96,26 +97,20 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 class HandoffTarget {
-  HandoffTarget({
-    required this.path,
-    required this.instanceWebAppBase,
-  });
+  HandoffTarget({required this.path, required this.instanceWebAppBase});
 
   String path;
 
   String instanceWebAppBase;
 
   List<Object?> _toList() {
-    return <Object?>[
-      path,
-      instanceWebAppBase,
-    ];
+    return <Object?>[path, instanceWebAppBase];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static HandoffTarget decode(Object result) {
     result as List<Object?>;
@@ -134,7 +129,8 @@ class HandoffTarget {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(path, other.path) && _deepEquals(instanceWebAppBase, other.instanceWebAppBase);
+    return _deepEquals(path, other.path) &&
+        _deepEquals(instanceWebAppBase, other.instanceWebAppBase);
   }
 
   @override
@@ -147,7 +143,6 @@ class HandoffTarget {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -155,7 +150,7 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is HandoffTarget) {
+    } else if (value is HandoffTarget) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
     } else {
@@ -178,9 +173,13 @@ class HandoffHostApi {
   /// Constructor for [HandoffHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  HandoffHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  HandoffHostApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -188,20 +187,22 @@ class HandoffHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<void> setHandoffTarget(HandoffTarget? target) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.fluxer_handoff.HandoffHostApi.setHandoffTarget$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_handoff.HandoffHostApi.setHandoffTarget$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[target]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[target],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }

@@ -193,7 +193,7 @@ Future<AssistantEntityDonation> buildAssistantEntityDonation(Ref ref) async {
     final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
     final List<db.Channel> rows = await database.channelDao.getAllChannels();
     for (final db.Channel row in rows) {
-      if (!isGuildVoiceChannelType(row.type)) {
+      if (!isGuildVoiceLikeChannelType(row.type)) {
         continue;
       }
       channels.add(
@@ -227,7 +227,12 @@ final StreamProvider<String> _assistantVoiceChannelTokenProvider =
               channels.name,
               channels.guildId,
             ])
-            ..where(channels.type.equals(ChannelType.guildVoice.wireValue));
+            ..where(
+              channels.type.isIn(<int>[
+                ChannelType.guildVoice.wireValue,
+                ChannelType.guildStageVoice.wireValue,
+              ]),
+            );
       return query
           .watch()
           .map((List<TypedResult> rows) {

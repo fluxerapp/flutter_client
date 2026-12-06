@@ -268,11 +268,13 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       return VoiceJoinResult.failed;
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(modalContext);
+    final bool stage = channel?.type.isStage ?? false;
+    final String connectLabel = l10n.voiceChannelJoinConnect;
     final bool? confirmed = await showFluxerSettingsConfirmSheet(
       modalContext,
-      title: l10n.voiceChannelJoin,
-      description: l10n.voiceChannelJoinConnect,
-      confirmLabel: l10n.voiceChannelJoinConnect,
+      title: stage ? l10n.stageJoin : l10n.voiceChannelJoin,
+      description: stage ? l10n.stageJoinConfirmBody : connectLabel,
+      confirmLabel: stage ? l10n.stageJoin : connectLabel,
     );
     if (confirmed != true) {
       return VoiceJoinResult.cancelled;
@@ -381,6 +383,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     choice = await showVoiceConnectionConfirmModal(
       modalContext,
       otherDeviceCount: others.length,
+      stage: channel?.type.isStage ?? false,
     );
   }
   if (choice == null) {

@@ -612,7 +612,18 @@ class _UserProfileState extends ConsumerState<UserProfile> {
                           child: IgnorePointer(
                             ignoring:
                                 state.isPerGuildProfile && !hasPerGuildProfiles,
-                            child: _buildBioSection(state, vm, layout, l10n),
+                            child: Semantics(
+                              container: true,
+                              enabled:
+                                  !(state.isPerGuildProfile &&
+                                      !hasPerGuildProfiles),
+                              hint:
+                                  state.isPerGuildProfile &&
+                                      !hasPerGuildProfiles
+                                  ? l10n.perGuildPremiumUpsellText
+                                  : null,
+                              child: _buildBioSection(state, vm, layout, l10n),
+                            ),
                           ),
                         ),
                         SizedBox(height: layout.s8),
@@ -620,6 +631,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
                           onTap: () =>
                               FocusManager.instance.primaryFocus?.unfocus(),
                           behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
                           child: ProfilePreviewCard(state: state),
                         ),
                         if (!state.isPerGuildProfile) ...[
@@ -628,6 +640,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
                             onTap: () =>
                                 FocusManager.instance.primaryFocus?.unfocus(),
                             behavior: HitTestBehavior.opaque,
+                            excludeFromSemantics: true,
                             child: ProfileBadgeSettingsSection(state: state),
                           ),
                         ],

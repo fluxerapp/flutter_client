@@ -233,6 +233,8 @@ class UserLookAndFeel extends ConsumerWidget {
                 step: 1,
                 markerLabelWidth: 36,
                 semanticLabel: l10n.lookAndFeelAppZoomTitle,
+                semanticValue: (double value) =>
+                    l10n.settingsA11yPercent(value.round()),
                 onMarkerRender: (double value) {
                   final bool isDefault =
                       value.round() == kDefaultLayoutZoomLevel * 100;

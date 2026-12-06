@@ -6,12 +6,16 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_join_bottom_sheet.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_e2ee_status_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provider.dart';
@@ -19,6 +23,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_status.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/models/channel_response.dart';
+import 'package:fluxer_dart/models/channel_type.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../../helpers/test_l10n.dart';
@@ -27,8 +33,10 @@ const String _guildId = 'guild-1';
 const String _channelId = 'voice-1';
 const String _channelName = 'General';
 
-List<Override> _sheetOverrides() {
+List<Override> _sheetOverrides({StagePermissions? stagePermissions}) {
   return <Override>[
+    if (stagePermissions != null)
+      stagePermissionsProvider(_channelId).overrideWithValue(stagePermissions),
     voiceSessionProvider.overrideWith(_IdleVoiceSession.new),
     voiceJoinEligibilityProvider(
       _channelId,
@@ -44,10 +52,13 @@ List<Override> _sheetOverrides() {
   ];
 }
 
-Widget _buildTestApp({required Widget child}) {
+Widget _buildTestApp({
+  required Widget child,
+  StagePermissions? stagePermissions,
+}) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
-    overrides: _sheetOverrides(),
+    overrides: _sheetOverrides(stagePermissions: stagePermissions),
     child: MaterialApp(
       locale: kTestLocale,
       localizationsDelegates: fluxerLocalizationsDelegates,
@@ -63,11 +74,15 @@ Widget _buildTestApp({required Widget child}) {
 }
 
 Future<(ProviderContainer, Completer<VoiceChannelJoinSheetResult?>)>
-_pumpSheetHost(WidgetTester tester) async {
+_pumpSheetHost(
+  WidgetTester tester, {
+  StagePermissions? stagePermissions,
+}) async {
   final Completer<VoiceChannelJoinSheetResult?> result =
       Completer<VoiceChannelJoinSheetResult?>();
   await tester.pumpWidget(
     _buildTestApp(
+      stagePermissions: stagePermissions,
       child: Builder(
         builder: (BuildContext context) {
           return ElevatedButton(
@@ -90,6 +105,18 @@ _pumpSheetHost(WidgetTester tester) async {
   final ProviderContainer container = ProviderScope.containerOf(
     tester.element(find.byType(ElevatedButton)),
   )..read(localVoiceStateProvider);
+  if (stagePermissions != null) {
+    container
+        .read(stageChannelIndexProvider(readAccountUserId(container)))
+        .replaceGuild(_guildId, <ChannelResponse>[
+          ChannelResponse.fromJson(<String, Object?>{
+            'id': _channelId,
+            'guild_id': _guildId,
+            'name': _channelName,
+            'type': ChannelType.guildStageVoice.json,
+          }),
+        ]);
+  }
   await tester.pump();
   return (container, result);
 }
@@ -109,8 +136,59 @@ Future<VoiceChannelJoinSheetResult?> _openAndConnect(
   return await result.future;
 }
 
+StagePermissions _stagePermissions({required bool manageSpeakers}) =>
+    StagePermissions(
+      canModerate: manageSpeakers,
+      canManageSpeakers: manageSpeakers,
+      canRequestToSpeak: true,
+      canMoveMembers: manageSpeakers,
+      canMentionEveryone: false,
+      canConnect: true,
+      canStream: true,
+    );
+
 void main() {
   group('VoiceChannelJoinBottomSheet', () {
+    testWidgets('people who manage speakers choose how to join a stage', (
+      WidgetTester tester,
+    ) async {
+      final (
+        _,
+        Completer<VoiceChannelJoinSheetResult?> result,
+      ) = await _pumpSheetHost(
+        tester,
+        stagePermissions: _stagePermissions(manageSpeakers: true),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text(testL10n.stageJoinAsSpeaker), findsOneWidget);
+      expect(find.text(testL10n.stageJoinAsAudience), findsOneWidget);
+      expect(find.text(testL10n.stageJoin), findsNothing);
+      await tester.tap(find.text(testL10n.stageJoinAsSpeaker));
+      await tester.pumpAndSettle();
+      final VoiceChannelJoinSheetResult? joined = await result.future;
+      expect((joined! as VoiceChannelJoinConnectResult).asSpeaker, isTrue);
+    });
+
+    testWidgets('listeners join a stage with a single button', (
+      WidgetTester tester,
+    ) async {
+      final (
+        _,
+        Completer<VoiceChannelJoinSheetResult?> result,
+      ) = await _pumpSheetHost(
+        tester,
+        stagePermissions: _stagePermissions(manageSpeakers: false),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text(testL10n.stageJoinAsSpeaker), findsNothing);
+      await tester.tap(find.text(testL10n.stageJoin));
+      await tester.pumpAndSettle();
+      final VoiceChannelJoinSheetResult? joined = await result.future;
+      expect((joined! as VoiceChannelJoinConnectResult).asSpeaker, isFalse);
+    });
+
     testWidgets('shows persisted mute and deafen and connects with them', (
       WidgetTester tester,
     ) async {

@@ -53,6 +53,19 @@ DesktopWindowState? readDesktopWindowState(LocalSettingsStore store) =>
       store.read(LocalSettingKeys.desktopWindowState),
     );
 
+DesktopWindowStateTracker? _tracker;
+
+void trackDesktopWindowState(Rect bounds, LocalSettingsStore store) {
+  windowManager.addListener(
+    _tracker = DesktopWindowStateTracker(bounds, store),
+  );
+}
+
+/// Saves a move or resize that is still waiting out its debounce.
+Future<void> flushDesktopWindowState() async {
+  await _tracker?.flush();
+}
+
 class DesktopWindowStateTracker with WindowListener {
   DesktopWindowStateTracker(this._normalBounds, this._store);
 
@@ -78,6 +91,15 @@ class DesktopWindowStateTracker with WindowListener {
   void _scheduleSave() {
     _debounce?.cancel();
     _debounce = Timer(_kSaveDebounce, () => unawaited(_save()));
+  }
+
+  Future<void> flush() async {
+    final Timer? debounce = _debounce;
+    if (debounce == null || !debounce.isActive) {
+      return;
+    }
+    debounce.cancel();
+    await _save();
   }
 
   Future<void> _save() async {

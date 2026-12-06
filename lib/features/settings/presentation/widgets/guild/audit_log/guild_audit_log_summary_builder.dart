@@ -203,6 +203,12 @@ class GuildAuditLogSummaryBuilder {
         hasChannel
             ? l10n.auditLogSummaryMessageUnpinInChannel(actor, channel)
             : l10n.auditLogSummaryMessageUnpin(actor),
+      AuditLogActionType.stageInstanceCreate =>
+        l10n.auditLogSummaryStageInstanceCreate(actor, channel),
+      AuditLogActionType.stageInstanceUpdate =>
+        l10n.auditLogSummaryStageInstanceUpdate(actor, channel),
+      AuditLogActionType.stageInstanceDelete =>
+        l10n.auditLogSummaryStageInstanceDelete(actor, channel),
       AuditLogActionType.threadCreate => l10n.auditLogSummaryThreadCreate(
         actor,
         target,

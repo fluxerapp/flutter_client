@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/icons/fluxer_connection_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -27,15 +29,41 @@ Widget _connectionStatusIcon(ConnectionResponse connection) {
   return SvgPicture.asset(assetPath, width: 16, height: 16);
 }
 
+String _connectionSemanticLabel(
+  FluxerLocalizations l10n,
+  WidgetRef ref,
+  ConnectionResponse connection,
+) {
+  final String? providerName = switch (connection.type) {
+    ConnectionType.bluesky => l10n.connectionsAddBluesky,
+    ConnectionType.domain => l10n.connectionsAddDomain,
+    _ => ref.watch(
+      instanceRuntimeConfigProvider.select(
+        (config) => config
+            .connectionProviderFor(connection.type, connection.providerId)
+            ?.name,
+      ),
+    ),
+  };
+  return <String?>[
+    connection.name,
+    providerName,
+    if (connection.verified)
+      l10n.navA11yConnectionVerified
+    else
+      l10n.navA11yConnectionUnverified,
+  ].whereType<String>().where((String part) => part.isNotEmpty).join(', ');
+}
+
 const double _kCompactTileSize = 24;
 
-class UserProfileConnectionCompactTile extends StatelessWidget {
+class UserProfileConnectionCompactTile extends ConsumerWidget {
   const UserProfileConnectionCompactTile({required this.connection, super.key});
 
   final ConnectionResponse connection;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final String? url = _connectionUrl(connection);
     return FluxerTooltip(
       richMessage: Row(
@@ -46,9 +74,15 @@ class UserProfileConnectionCompactTile extends StatelessWidget {
           _connectionStatusIcon(connection),
         ],
       ),
+      excludeFromSemantics: true,
       child: FluxerTappable(
         onTap: url == null ? null : () => handleExternalLinkTap(context, url),
-        semanticLabel: connection.name,
+        link: url != null,
+        semanticLabel: _connectionSemanticLabel(
+          FluxerLocalizations.of(context),
+          ref,
+          connection,
+        ),
         excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) => Container(
           width: _kCompactTileSize,
@@ -69,7 +103,7 @@ class UserProfileConnectionCompactTile extends StatelessWidget {
   }
 }
 
-class UserProfileConnectionItem extends StatelessWidget {
+class UserProfileConnectionItem extends ConsumerWidget {
   const UserProfileConnectionItem({
     required this.connection,
     this.outlined = false,
@@ -80,7 +114,7 @@ class UserProfileConnectionItem extends StatelessWidget {
   final bool outlined;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final layout = context.layout;
     final textStyles = context.textStyles;
@@ -88,6 +122,9 @@ class UserProfileConnectionItem extends StatelessWidget {
     final String? url = _connectionUrl(connection);
     return FluxerTappable(
       onTap: url == null ? null : () => handleExternalLinkTap(context, url),
+      link: url != null,
+      semanticLabel: _connectionSemanticLabel(l10n, ref, connection),
+      excludeChildSemantics: true,
       builder: (context, _) => Container(
         decoration: outlined
             ? BoxDecoration(

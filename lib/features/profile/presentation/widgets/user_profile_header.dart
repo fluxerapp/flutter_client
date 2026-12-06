@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_cu
 import 'package:fluxer_app/features/profile/utils/profile_badge_media.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
@@ -71,6 +72,10 @@ class UserProfileHeader extends ConsumerWidget {
             if (onDisplayNameTap != null)
               FluxerTappable(
                 onTap: onDisplayNameTap,
+                header: true,
+                semanticLabel: displayName,
+                semanticHint: FluxerLocalizations.of(context).a11yMoreOptions,
+                excludeChildSemantics: true,
                 builder: (BuildContext context, Set<WidgetState> states) {
                   return Row(
                     mainAxisSize: MainAxisSize.min,
@@ -87,7 +92,10 @@ class UserProfileHeader extends ConsumerWidget {
                 },
               )
             else
-              Text(displayName, style: displayNameStyle),
+              Semantics(
+                header: true,
+                child: Text(displayName, style: displayNameStyle),
+              ),
             if (showUserTag) FluxerUserTag(isSystem: isSystem),
           ],
         ),

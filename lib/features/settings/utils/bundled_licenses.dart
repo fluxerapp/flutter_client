@@ -7,6 +7,7 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
   final bool apple =
       platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
   final bool ios = platform == TargetPlatform.iOS;
+  final bool linux = platform == TargetPlatform.linux;
   return <BundledLicense>[
     (packages: <String>['IBM Plex'], asset: 'assets/licenses/ibm-plex.txt'),
     (packages: <String>['Twemoji'], asset: 'assets/licenses/twemoji.txt'),
@@ -15,6 +16,10 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
       asset: 'assets/licenses/hero-patterns.txt',
     ),
     (packages: <String>['oneko.js'], asset: 'assets/licenses/oneko.txt'),
+    (
+      packages: <String>['Elevator Music 2'],
+      asset: 'assets/licenses/elevator-music-2.txt',
+    ),
     (
       packages: <String>['serde', 'serde_json', 'itoa', 'memchr', 'zmij'],
       asset: 'assets/licenses/serde.txt',
@@ -29,6 +34,30 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
         asset: 'assets/licenses/swift-collections.txt',
       ),
     ],
+    if (linux) ...<BundledLicense>[
+      (
+        packages: <String>['WPE WebKit'],
+        asset: 'assets/licenses/linux-wpewebkit.txt',
+      ),
+      (
+        packages: <String>['libmpv', 'FFmpeg', 'libplacebo', 'dav1d'],
+        asset: 'assets/licenses/linux-libmpv.txt',
+      ),
+      (
+        packages: <String>['GStreamer', 'Ubuntu libraries'],
+        asset: 'assets/licenses/linux-ubuntu.txt',
+      ),
+    ],
+    if (platform == TargetPlatform.windows)
+      (
+        packages: <String>['libmpv', 'FFmpeg', 'ANGLE'],
+        asset: 'assets/licenses/windows-libmpv.txt',
+      ),
+    if (platform == TargetPlatform.android)
+      (
+        packages: <String>['libmpv', 'FFmpeg'],
+        asset: 'assets/licenses/android-libmpv.txt',
+      ),
     if (ios) ...<BundledLicense>[
       (
         packages: <String>['CryptoSwift'],

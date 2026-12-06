@@ -13,12 +13,24 @@ class PermissionStateButtons extends StatelessWidget {
     required this.currentState,
     required this.onStateChange,
     this.disabled = false,
+    this.permissionName,
+    this.disabledReason,
     super.key,
   });
 
   final ChannelPermissionState currentState;
   final ValueChanged<ChannelPermissionState> onStateChange;
   final bool disabled;
+  final String? permissionName;
+  final String? disabledReason;
+
+  String _label(FluxerLocalizations l10n, String state) {
+    final String? name = permissionName;
+    if (name == null || name.isEmpty) {
+      return state;
+    }
+    return l10n.settingsA11yPermissionStateButton(name, state);
+  }
 
   Color _mixedStatusColor({
     required Color statusColor,
@@ -51,7 +63,8 @@ class PermissionStateButtons extends StatelessWidget {
             inactiveForegroundColor: context.colors.textPrimary,
             hoverBackgroundColor: context.colors.surfaceInteractiveHoverBg,
             icon: PhosphorIconsBold.x,
-            semanticLabel: l10n.permissionOverwriteDeny,
+            semanticLabel: _label(l10n, l10n.permissionOverwriteDeny),
+            semanticHint: disabledReason,
             disabled: disabled,
             onPressed: () => onStateChange(ChannelPermissionState.deny),
             borderRadius: const BorderRadiusDirectional.horizontal(
@@ -70,7 +83,8 @@ class PermissionStateButtons extends StatelessWidget {
             inactiveForegroundColor: context.colors.textPrimary,
             hoverBackgroundColor: context.colors.surfaceInteractiveHoverBg,
             icon: PhosphorIconsBold.minus,
-            semanticLabel: l10n.permissionOverwriteInherit,
+            semanticLabel: _label(l10n, l10n.permissionOverwriteInherit),
+            semanticHint: disabledReason,
             disabled: disabled,
             onPressed: () => onStateChange(ChannelPermissionState.inherit),
           ),
@@ -89,7 +103,8 @@ class PermissionStateButtons extends StatelessWidget {
             inactiveForegroundColor: context.colors.textPrimary,
             hoverBackgroundColor: context.colors.surfaceInteractiveHoverBg,
             icon: PhosphorIconsBold.check,
-            semanticLabel: l10n.permissionOverwriteAllow,
+            semanticLabel: _label(l10n, l10n.permissionOverwriteAllow),
+            semanticHint: disabledReason,
             disabled: disabled,
             onPressed: () => onStateChange(ChannelPermissionState.allow),
             borderRadius: const BorderRadiusDirectional.horizontal(
@@ -113,6 +128,7 @@ class _StateButton extends StatelessWidget {
     required this.semanticLabel,
     required this.disabled,
     required this.onPressed,
+    this.semanticHint,
     this.borderRadius,
   });
 
@@ -123,6 +139,7 @@ class _StateButton extends StatelessWidget {
   final Color hoverBackgroundColor;
   final IconData icon;
   final String semanticLabel;
+  final String? semanticHint;
   final bool disabled;
   final VoidCallback onPressed;
   final BorderRadiusGeometry? borderRadius;
@@ -138,7 +155,12 @@ class _StateButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: !disabled,
+      selected: isActive,
+      inMutuallyExclusiveGroup: true,
       label: semanticLabel,
+      hint: semanticHint,
+      onTap: disabled ? null : onPressed,
+      excludeSemantics: true,
       child: Material(
         color: background,
         borderRadius: borderRadius,

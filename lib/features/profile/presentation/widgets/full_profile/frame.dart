@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_banner.dart';
-import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_banner_menu_region.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class UserProfileModalFrame extends StatelessWidget {
@@ -75,17 +74,10 @@ class UserProfileModalFrame extends StatelessWidget {
                   children: <Widget>[
                     AspectRatio(
                       aspectRatio: _kBannerAspect,
-                      child: FluxerGestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        cursor: MouseCursor.defer,
-                        onSecondaryTapUp: onBannerSecondaryTap == null
-                            ? null
-                            : (TapUpDetails details) =>
-                                  onBannerSecondaryTap!(details.globalPosition),
-                        child: UserProfileBanner(
-                          bannerUrl: bannerUrl,
-                          bannerColor: accentColor,
-                        ),
+                      child: UserProfileBannerMenuRegion(
+                        bannerUrl: bannerUrl,
+                        bannerColor: accentColor,
+                        onSecondaryTap: onBannerSecondaryTap,
                       ),
                     ),
                     Padding(

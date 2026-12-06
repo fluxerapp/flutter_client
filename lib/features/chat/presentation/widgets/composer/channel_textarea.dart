@@ -88,6 +88,10 @@ import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
+import 'package:fluxer_app/features/gifts/domain/chat_send_offer.dart';
+import 'package:fluxer_app/features/gifts/presentation/widgets/chat_send_bar.dart';
+import 'package:fluxer_app/features/gifts/providers/chat_send_provider.dart';
+import 'package:fluxer_app/features/gifts/utils/open_chat_gift.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/channel_member_count_cache_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
@@ -101,7 +105,6 @@ import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart'
 import 'package:fluxer_app/features/input/providers/message_keyboard_navigation_provider.dart';
 import 'package:fluxer_app/features/input/providers/physical_keyboard_provider.dart';
 import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
-import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/open_user_billing_settings.dart';
@@ -332,6 +335,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     FluxerButtonSize touchSize = FluxerButtonSize.small,
     bool leadingTouchGap = false,
     bool active = false,
+    bool? expanded,
   }) {
     final Widget button = isTouchPrimaryInput(ref)
         ? FluxerButton.circleAlt(
@@ -346,6 +350,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
             tooltip: tooltip,
             keybindAction: keybindAction,
             active: active,
+            expanded: expanded,
             onPressed: onPressed,
           );
     final Widget wrapped = _composerOpacity(
@@ -534,7 +539,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       chatViewModelProvider.select((ChatViewState state) => state.channelId),
     );
     final String? routeChannelId = ref.read(activeChannelIdProvider);
-    if (resolveGuildChannel(ref, vmChannelId)?.type == ChannelType.guildVoice) {
+    if (resolveGuildChannel(ref, vmChannelId)?.type.isVoiceLike ?? false) {
       return vmChannelId;
     }
     if (routeChannelId != null &&
@@ -1028,7 +1033,6 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         enterSends: _enterSends,
         showComposerCounter: _showComposerCounter,
         sendableWireLength: () => _composerContentLength(_sendableWireText()),
-        hintSemanticsLabel: _resolveHintText(),
         onSendPressed: () => unawaited(_onSendPressed()),
         onComposerFieldTap: () => _keyboardSession.onComposerFieldTap(context),
         onPasteExceedsLimit: (String pastedText) =>
@@ -1273,12 +1277,21 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       ),
     );
     final bool hasPendingSticker = _watchHasPendingSticker(channelId);
+    final bool hasGiftOffer =
+        perms.isComposerEnabled &&
+        ref.watch(
+          giftChatSendProvider.select(
+            (Map<String, GiftChatSendOffer> offers) =>
+                offers.containsKey(channelId),
+          ),
+        );
     final bool hasWideActionStack =
         !mobileComposer &&
         (replyTo != null ||
             editingMessage != null ||
             hasAttachments ||
             hasPendingSticker ||
+            hasGiftOffer ||
             _slashSession.focusedSlot != null);
     final bool slashParamBarVisible = _slashSession.focusedSlot != null;
     Widget buildComposerInput({double mobileMaxHeight = double.infinity}) =>
@@ -1295,10 +1308,12 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                       replyTo != null ||
                       editingMessage != null ||
                       hasAttachments ||
-                      hasPendingSticker)
+                      hasPendingSticker ||
+                      hasGiftOffer)
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
+                    if (hasGiftOffer) GiftChatSendBar(channelId: channelId),
                     if (slashParamBarVisible)
                       SlashCommandParamBar(
                         session: _slashSession,
@@ -1441,6 +1456,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          GiftChatSendBar(channelId: channelId),
           if (_slashSession.focusedSlot != null)
             SlashCommandParamBar(
               session: _slashSession,
@@ -1911,6 +1927,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         tooltip: tooltip,
         keybindAction: keybindAction,
         active: !touchActions && _openPickerTab == tab,
+        expanded: touchActions ? null : _openPickerTab == tab,
         leadingTouchGap: _touchGapBeforeWideExpressionButton(
           composerButtonTabs,
           tab,
@@ -2808,12 +2825,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
               )
             : null,
         onSendGift: canSendGift
-            ? () => unawaited(
-                openUserBillingSettings(
-                  context,
-                  UserSettingsSection.fluxerPlutonium,
-                ),
-              )
+            ? () => unawaited(openChatGift(context, ref, channelId))
             : null,
         onSendVoiceMessage: perms.isVoiceEnabled
             ? () => unawaited(

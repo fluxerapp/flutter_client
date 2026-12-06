@@ -330,17 +330,18 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   }
 
-  testWidgets('message emoji long-press does not refocus the composer', (
+  testWidgets('message emoji info does not refocus the composer', (
     tester,
   ) async {
     await tester.pumpWidget(
       composerHost(
-        onOpen: (context) => handleFluxerMarkdownEmojiLongPress(
-          context,
-          emojiId: null,
-          name: EmojiRegistry.allEmojis.first.surrogates,
-          animated: false,
-          isCustom: false,
+        onOpen: (context) => unawaited(
+          showMessageEmojiInfo(
+            context,
+            emoji: EmojiInfoData(
+              name: EmojiRegistry.allEmojis.first.surrogates,
+            ),
+          ),
         ),
       ),
     );

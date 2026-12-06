@@ -11,6 +11,8 @@ import 'package:pigeon/pigeon.dart';
       package: 'com.fluxer.handoff',
       errorClassName: 'FluxerHandoffError',
     ),
+    swiftOut: 'darwin/fluxer_handoff/Sources/fluxer_handoff/Messages.g.swift',
+    swiftOptions: SwiftOptions(errorClassName: 'FluxerHandoffError'),
   ),
 )
 class HandoffTarget {

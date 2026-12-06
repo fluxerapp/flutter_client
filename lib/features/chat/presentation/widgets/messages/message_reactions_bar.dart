@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/reaction_chip_colors.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -19,6 +20,7 @@ import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
+import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 
 const _kReactionEmojiSize = 19.0;
 const _kAddReactionIconSize = 19.0;
@@ -139,29 +141,55 @@ class _ReactionChip extends StatelessWidget {
     final String emojiName = reaction.emoji;
     final Message? message = this.message;
     final bool desktopInteractive = desktop && message != null;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool hasCustomMenu = desktopInteractive && reaction.isCustom;
+    void openCustomMenu(Offset position) => unawaited(
+      showEmojiContextMenu(
+        context,
+        position: position,
+        emoji: EmojiInfoData(
+          id: reaction.emojiId,
+          name: reaction.emoji,
+          animated: reaction.animated,
+        ),
+      ),
+    );
     final Widget chip = Semantics(
+      container: true,
       button: true,
       toggled: hasReacted,
-      label: '$emojiName, ${reaction.count}',
+      label: l10n.chatA11yReactionChip(
+        reaction.isCustom ? l10n.uiA11yEmojiNamed(emojiName) : emojiName,
+        reaction.count,
+      ),
+      onTap: onTap,
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        if (message != null)
+          CustomSemanticsAction(label: l10n.chatA11yShowWhoReacted): () =>
+              unawaited(
+                showMessageReactionsSheet(
+                  context,
+                  message: message,
+                  initialReaction: reaction,
+                ),
+              ),
+        if (hasCustomMenu)
+          CustomSemanticsAction(label: l10n.a11yMoreOptions): () {
+            final RenderObject? box = context.findRenderObject();
+            if (box is RenderBox && box.hasSize) {
+              openCustomMenu(box.localToGlobal(box.size.center(Offset.zero)));
+            }
+          },
+      },
+      excludeSemantics: true,
       child: FluxerGestureDetector(
         onTap: onTap,
         onLongPress: desktopInteractive ? null : onLongPress,
-        onSecondaryTapUp: desktopInteractive && reaction.isCustom
-            ? (TapUpDetails details) => unawaited(
-                showEmojiContextMenu(
-                  context,
-                  position: details.globalPosition,
-                  emoji: EmojiInfoData.fromMarkdownLongPress(
-                    emojiId: reaction.emojiId,
-                    name: reaction.emoji,
-                    animated: reaction.animated,
-                  ),
-                ),
-              )
+        onSecondaryTapUp: hasCustomMenu
+            ? (TapUpDetails details) => openCustomMenu(details.globalPosition)
             : null,
         child: ExcludeSemantics(
           child: _ReactionChipSurface(
-            desktop: desktop,
             hasReacted: hasReacted,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -210,13 +238,8 @@ class _ReactionChip extends StatelessWidget {
 }
 
 class _ReactionChipSurface extends StatefulWidget {
-  const _ReactionChipSurface({
-    required this.desktop,
-    required this.hasReacted,
-    required this.child,
-  });
+  const _ReactionChipSurface({required this.hasReacted, required this.child});
 
-  final bool desktop;
   final bool hasReacted;
   final Widget child;
 
@@ -224,10 +247,12 @@ class _ReactionChipSurface extends StatefulWidget {
   State<_ReactionChipSurface> createState() => _ReactionChipSurfaceState();
 }
 
-class _ReactionChipSurfaceState extends State<_ReactionChipSurface> {
+class _ReactionChipSurfaceState extends State<_ReactionChipSurface>
+    with WindowHoverGate<_ReactionChipSurface> {
   bool _hovered = false;
 
   void _setHovered(bool value) {
+    syncHoverGate(hovered: value);
     if (_hovered != value) {
       setState(() => _hovered = value);
     }
@@ -235,14 +260,15 @@ class _ReactionChipSurfaceState extends State<_ReactionChipSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final bool desktop = widget.desktop;
     final bool hasReacted = widget.hasReacted;
-    final bool hovered = _hovered && desktop;
+    final bool hovered = _hovered && hoverAllowed;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: desktop ? (_) => _setHovered(true) : null,
-      onExit: desktop ? (_) => _setHovered(false) : null,
-      child: Container(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: AnimatedContainer(
+        duration: context.motion.fast,
+        curve: Curves.ease,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         decoration: BoxDecoration(
           color: hovered
@@ -388,6 +414,7 @@ class _InlineAddReactionButtonState extends State<_InlineAddReactionButton> {
     return Semantics(
       label: FluxerLocalizations.of(context).chatMessageAddReaction,
       button: true,
+      expanded: widget.isMobile ? null : _isPickerOpen,
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),

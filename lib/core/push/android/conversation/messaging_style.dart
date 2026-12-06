@@ -106,13 +106,17 @@ List<Message> pushConversationMessages(
   List<PushConversationLine> lines, {
   Map<String, String> imageUris = const <String, String>{},
 }) {
+  final Map<String, String?> senderAvatars = <String, String?>{
+    for (final PushConversationLine line in lines)
+      line.senderKey: line.avatarPath,
+  };
   return lines
       .map((PushConversationLine line) {
         final String? imageUri = imageUris[line.imagePath];
         return Message(
           line.body,
           DateTime.fromMillisecondsSinceEpoch(line.timestampMs),
-          _personForLine(line),
+          _personForLine(line, avatarPath: senderAvatars[line.senderKey]),
           dataMimeType: imageUri == null ? null : 'image/jpeg',
           dataUri: imageUri,
         );
@@ -120,10 +124,13 @@ List<Message> pushConversationMessages(
       .toList(growable: false);
 }
 
-Person _personForLine(PushConversationLine line) {
-  final AndroidIcon<String>? icon = line.avatarPath == null
+Person _personForLine(
+  PushConversationLine line, {
+  required String? avatarPath,
+}) {
+  final AndroidIcon<String>? icon = avatarPath == null
       ? null
-      : BitmapFilePathAndroidIcon(line.avatarPath!);
+      : BitmapFilePathAndroidIcon(avatarPath);
   return Person(name: line.senderName, key: line.senderKey, icon: icon);
 }
 

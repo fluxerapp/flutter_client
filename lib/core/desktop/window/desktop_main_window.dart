@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/bootstrap/app_exit_flush.dart';
 import 'package:window_manager/window_manager.dart';
 
 final DesktopMainWindow desktopMainWindow = DesktopMainWindow._();
@@ -214,7 +216,8 @@ void popUpDesktopMainWindowMenu() {
   unawaited(windowManager.popUpWindowMenu().catchError((Object _) {}));
 }
 
-Future<void> quitDesktopApp() async {
+Future<void> quitDesktopApp(ProviderContainer container) async {
+  await flushAppForExit(container);
   try {
     await windowManager.setPreventClose(false);
     await windowManager.destroy();

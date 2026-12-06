@@ -14,6 +14,7 @@ String stripConcealedSpoilerText(String text) {
 class ConcealedSpoilerTextSpan extends TextSpan {
   const ConcealedSpoilerTextSpan({
     required String super.text,
+    super.semanticsLabel,
     super.style,
     super.recognizer,
     super.mouseCursor,
@@ -26,11 +27,7 @@ class ConcealedSpoilerTextSpan extends TextSpan {
     bool includePlaceholders = true,
   }) {
     if (includeSemanticsLabels) {
-      super.computeToPlainText(
-        buffer,
-        includeSemanticsLabels: includeSemanticsLabels,
-        includePlaceholders: includePlaceholders,
-      );
+      buffer.write(text);
       return;
     }
     buffer.write(_kConcealedCharacter * text!.length);

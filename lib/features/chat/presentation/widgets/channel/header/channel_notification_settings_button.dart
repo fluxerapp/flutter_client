@@ -80,7 +80,7 @@ class _ChannelNotificationSettingsButtonState
       _close();
       return;
     }
-    _overlayController.show();
+    setState(_overlayController.show);
     _animationController.forward();
   }
 
@@ -88,18 +88,14 @@ class _ChannelNotificationSettingsButtonState
     unawaited(
       _animationController.reverse().then((_) {
         if (mounted && _overlayController.isShowing) {
-          _overlayController.hide();
+          setState(_overlayController.hide);
         }
       }),
     );
   }
 
-  bool _shouldUseSheet(BuildContext context) {
-    return isMobileLayout(context) ||
-        (isWideLayout(context) &&
-            isTouchPrimaryInput(ref) &&
-            MediaQuery.sizeOf(context).width < 720);
-  }
+  bool _shouldUseSheet(BuildContext context) =>
+      channelNotificationSettingsUsesSheet(context, ref);
 
   Future<void> _showSheetMenu() async {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -124,6 +120,7 @@ class _ChannelNotificationSettingsButtonState
         Positioned.fill(
           child: FluxerGestureDetector(
             onTap: _close,
+            excludeFromSemantics: true,
             behavior: HitTestBehavior.opaque,
             child: const ColoredBox(color: Colors.transparent),
           ),
@@ -190,6 +187,7 @@ class _ChannelNotificationSettingsButtonState
       overlayChildBuilder: (BuildContext context) => FluxerLayer(
         onClose: _close,
         trapFocus: usesDesktopPointerUi(context),
+        semanticLabel: FluxerLocalizations.of(context).notificationSettings,
         child: _buildOverlay(context),
       ),
       child: CompositedTransformTarget(
@@ -198,6 +196,13 @@ class _ChannelNotificationSettingsButtonState
       ),
     );
   }
+}
+
+bool channelNotificationSettingsUsesSheet(BuildContext context, WidgetRef ref) {
+  return isMobileLayout(context) ||
+      (isWideLayout(context) &&
+          isTouchPrimaryInput(ref) &&
+          MediaQuery.sizeOf(context).width < 720);
 }
 
 ChannelNotificationSettingsButton buildChannelNotificationButton({
@@ -225,6 +230,9 @@ ChannelNotificationSettingsButton buildChannelNotificationButton({
                     ? l10n.channelHeaderNotificationSettingsMuted
                     : l10n.notificationSettings,
                 isActive: isMuted || isOpen,
+                expanded: channelNotificationSettingsUsesSheet(context, ref)
+                    ? null
+                    : isOpen,
                 onPressed: toggle,
               );
             },

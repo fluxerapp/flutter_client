@@ -50,6 +50,11 @@ String quickReactionShortcode(QuickReactionItem item) => switch (item) {
   CustomQuickReaction(:final emoji) => ':${emoji.name}:',
 };
 
+String quickReactionSemanticName(QuickReactionItem item) => switch (item) {
+  UnicodeQuickReaction(:final emoji) => emoji,
+  CustomQuickReaction(:final emoji) => emoji.name,
+};
+
 const List<QuickReactionItem> kQuickReactionDefaults = [
   UnicodeQuickReaction('\u{1F44D}'),
   UnicodeQuickReaction('\u{1F44C}'),
@@ -76,6 +81,7 @@ class QuickReactionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layout = context.layout;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: layout.s1_5,
@@ -91,6 +97,9 @@ class QuickReactionRow extends StatelessWidget {
               child: _QuickReactionButton(
                 onTap: () => onReaction(items[i]),
                 label: quickReactionShortcode(items[i]),
+                semanticLabel: l10n.pickerA11yReactWith(
+                  quickReactionSemanticName(items[i]),
+                ),
                 shortcut:
                     menuShortcuts && i < kQuickReactionMenuShortcuts.length
                     ? kQuickReactionMenuShortcuts[i]
@@ -102,6 +111,7 @@ class QuickReactionRow extends StatelessWidget {
             Expanded(
               child: _QuickReactionButton(
                 onTap: onAddMore!,
+                semanticLabel: l10n.chatMessageAddReaction,
                 child: PhosphorIcon(
                   PhosphorIconsBold.plus,
                   size: 24,
@@ -141,12 +151,14 @@ class QuickReactionGlyph extends StatelessWidget {
 class _QuickReactionButton extends ConsumerStatefulWidget {
   final Widget child;
   final VoidCallback onTap;
+  final String semanticLabel;
   final String? label;
   final String? shortcut;
 
   const _QuickReactionButton({
     required this.child,
     required this.onTap,
+    required this.semanticLabel,
     this.label,
     this.shortcut,
   });
@@ -241,6 +253,7 @@ class _QuickReactionButtonState extends ConsumerState<_QuickReactionButton>
       cursor: SystemMouseCursors.click,
       child: FluxerGestureDetector(
         onTap: _activate,
+        excludeFromSemantics: true,
         child: AspectRatio(
           aspectRatio: 1,
           child: inMenu
@@ -285,6 +298,13 @@ class _QuickReactionButtonState extends ConsumerState<_QuickReactionButton>
         ),
       ),
     );
+    button = Semantics(
+      button: true,
+      label: widget.semanticLabel,
+      onTap: _activate,
+      excludeSemantics: true,
+      child: button,
+    );
     if (shortcut != null) {
       button = Focus(
         focusNode: _focusNode,
@@ -295,6 +315,7 @@ class _QuickReactionButtonState extends ConsumerState<_QuickReactionButton>
       final String? label = widget.label;
       if (label != null) {
         button = FluxerTooltip(
+          excludeFromSemantics: true,
           richMessage: _QuickReactionTooltip(
             shortcode: label,
             hint: FluxerLocalizations.of(

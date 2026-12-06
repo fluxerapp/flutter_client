@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -8,6 +10,7 @@ import 'package:fluxer_app/core/api/api_exception.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/desktop/permissions/mac_permission_gate.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
@@ -20,6 +23,7 @@ import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/system_permissions/media_permission_error.dart';
@@ -42,6 +46,8 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_callkit_engine_gate_provider.dart';
@@ -84,6 +90,7 @@ import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart'
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
@@ -96,6 +103,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'voice_session_provider.g.dart';
 
 const Duration _kVoiceJoinWatchdogDuration = Duration(seconds: 15);
+const int _kQueuedJoinMaxRetryMs = 30000;
+const int _kQueuedJoinMinJitterMs = 250;
+const int _kQueuedJoinMaxRetries = 30;
 const Duration _kDeferredServerDisconnectDuration = Duration(seconds: 5);
 const List<Duration> _kMicPublishRetryDelays = <Duration>[
   Duration(seconds: 2),
@@ -183,6 +193,10 @@ class VoiceSession extends _$VoiceSession {
   bool _isRecoveringAudioRoute = false;
   int? _lastChannelBitrate;
   VoiceChannelPermissions? _channelPermissions;
+  String? _voiceServerRoom;
+  Timer? _queuedJoinRetryTimer;
+  int _queuedJoinAttemptGeneration = -1;
+  int _queuedJoinRetries = 0;
   VoiceJoinTiming? _joinTiming;
   Future<void>? _liveKitTeardownTail;
   bool _preJoinPermissionsInFlight = false;
@@ -318,6 +332,8 @@ class VoiceSession extends _$VoiceSession {
   void _cancelConnectWatchdog() {
     _connectWatchdogTimer?.cancel();
     _connectWatchdogTimer = null;
+    _queuedJoinRetryTimer?.cancel();
+    _queuedJoinRetryTimer = null;
   }
 
   void _cancelLiveKitConnectWatchdog() {
@@ -1051,6 +1067,8 @@ class VoiceSession extends _$VoiceSession {
       incomingToken: event.token,
       incomingChannelId: event.channelId,
       e2eeKey: event.e2eeKey,
+      currentRoom: _voiceServerRoom,
+      incomingRoom: event.room,
     )) {
       if (existingRoom == null) {
         talker.warning(
@@ -1100,6 +1118,8 @@ class VoiceSession extends _$VoiceSession {
       incomingToken: event.token,
       incomingChannelId: event.channelId,
       e2eeKey: event.e2eeKey,
+      currentRoom: _voiceServerRoom,
+      incomingRoom: event.room,
     )) {
       talker.info(
         '[Voice] Ignoring VOICE_SERVER_UPDATE: already connected to '
@@ -1592,10 +1612,25 @@ class VoiceSession extends _$VoiceSession {
       micShouldPublish: audio.micShouldPublish,
       effectiveDeaf: audio.effectiveDeaf,
     );
-    if (audioKey == _lastSelfAudioKey) {
+    final bool isStage = ref
+        .read(stageChannelIndexProvider(readAccountUserId(ref)))
+        .isStage(voiceState.channelId);
+    if (isStage && state.isConnected) {
+      _runVoiceAsync(
+        () => _enforceStreamPermission(reason: 'stage_voice_state'),
+        label: 'enforce stage stream permission',
+      );
+    }
+    final bool canPublish = _canPublishAudioInChannel();
+    final bool stagePublishChanged =
+        isStage && canPublish != _lastCanPublishAudio;
+    if (audioKey == _lastSelfAudioKey && !stagePublishChanged) {
       return;
     }
     _lastSelfAudioKey = audioKey;
+    if (isStage) {
+      _lastCanPublishAudio = canPublish;
+    }
     if (state.isConnected || state.isConnecting) {
       _runVoiceAsync(
         () => _reconcileRemoteAudioSubscriptions(
@@ -1650,6 +1685,67 @@ class VoiceSession extends _$VoiceSession {
       ref
           .read(entranceSoundPlayerProvider)
           .play(url: event.url, volume: volume),
+    );
+  }
+
+  void handleVoiceJoinQueued(VoiceJoinQueuedEvent event) {
+    if (state.isConnected || !state.isConnecting) {
+      return;
+    }
+    if (_expectedChannelId != event.channelId ||
+        _normalizeVoiceGuildId(event.guildId) != _expectedGuildId) {
+      return;
+    }
+    final int generation = _connectGeneration;
+    _queuedJoinRetries = _queuedJoinAttemptGeneration == generation
+        ? _queuedJoinRetries + 1
+        : 1;
+    _queuedJoinAttemptGeneration = generation;
+    _cancelConnectWatchdog();
+    if (_queuedJoinRetries > _kQueuedJoinMaxRetries) {
+      talker.warning(
+        '[Voice] Join stayed queued too long, giving up '
+        '(channelId=${event.channelId}, retries=$_queuedJoinRetries).',
+      );
+      handleGatewayError(
+        const GatewayErrorEvent(code: 'STAGE_FULL', message: ''),
+      );
+      return;
+    }
+    final int baseDelay = event.retryAfterMs.clamp(0, _kQueuedJoinMaxRetryMs);
+    final int jitter = Random().nextInt(
+      max(_kQueuedJoinMinJitterMs, baseDelay ~/ 2),
+    );
+    talker.info(
+      '[Voice] Join queued, retrying in ${baseDelay + jitter}ms '
+      '(channelId=${event.channelId}).',
+    );
+    final String channelId = event.channelId;
+    _queuedJoinRetryTimer = Timer(
+      Duration(milliseconds: baseDelay + jitter),
+      () {
+        if (!ref.mounted ||
+            _connectGeneration != generation ||
+            state.isConnected ||
+            !state.isConnecting ||
+            _expectedChannelId != channelId) {
+          return;
+        }
+        _armConnectWatchdog(generation);
+        ref
+            .read(gatewayConnectionProvider)
+            .updateVoiceState(
+              GatewayVoiceStateUpdate(
+                guildId: _expectedGuildId,
+                channelId: channelId,
+                selfMute: _pendingSelfMute,
+                selfDeaf: _pendingSelfDeaf,
+                selfVideo: false,
+                selfStream: false,
+                isMobile: isFluxerNativeMobileOs,
+              ),
+            );
+      },
     );
   }
 
@@ -1802,6 +1898,7 @@ class VoiceSession extends _$VoiceSession {
     }
     final String? resolvedGuildId =
         _normalizeVoiceGuildId(event.guildId) ?? _expectedGuildId;
+    _voiceServerRoom = event.room;
     state = state.copyWith(
       isConnecting: true,
       isReconnecting: false,
@@ -2043,6 +2140,7 @@ class VoiceSession extends _$VoiceSession {
       committed = true;
       final String? resolvedGuildId =
           _normalizeVoiceGuildId(event.guildId) ?? state.guildId;
+      _voiceServerRoom = event.room;
       state = state.copyWith(
         voiceServerEndpoint: event.endpoint,
         activeConnectionId: event.connectionId,
@@ -2142,7 +2240,7 @@ class VoiceSession extends _$VoiceSession {
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator(
       channelId: resolvedChannelId,
     );
-    final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
+    final int channelBitrate = await _bitrateForChannel(resolvedChannelId);
     final EffectiveAudioState audio = _effectiveAudioStateForSelfConnection();
     if (audio.micShouldPublish) {
       await applicator.setMicrophoneEnabled(
@@ -2237,7 +2335,7 @@ class VoiceSession extends _$VoiceSession {
       channelId: resolvedChannelId,
       guildId: guildId,
     );
-    final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
+    final int channelBitrate = await _bitrateForChannel(resolvedChannelId);
     final RoomOptions baseRoomOptions = applicator.buildRoomOptions(
       voiceSettings,
       channelBitrate: channelBitrate,
@@ -2316,7 +2414,7 @@ class VoiceSession extends _$VoiceSession {
   }
 
   Future<void> _enableCameraAfterConnect({required int attempt}) async {
-    if (_togglingVideo || !_hasTransport()) {
+    if (_togglingVideo || !_hasTransport() || !_canStreamInChannel()) {
       return;
     }
     final SystemPermissionOutcome cameraOutcome = await requestSystemPermission(
@@ -2354,6 +2452,16 @@ class VoiceSession extends _$VoiceSession {
     } finally {
       _togglingVideo = false;
     }
+  }
+
+  void playSelfJoinChime() {
+    unawaited(
+      playFluxerSoundEffect(
+        prefs: ref.read(soundPreferencesProvider),
+        sfx: ref.read(fluxerSfxProvider),
+        clip: FluxerSfxClip.userJoin,
+      ),
+    );
   }
 
   Future<void> leaveVoice({bool endCall = true}) async {
@@ -2468,13 +2576,15 @@ class VoiceSession extends _$VoiceSession {
     _cancelRegionHotSwapTimeout();
     _cancelDeferredServerDisconnect();
     _startWithVideoAfterConnect = false;
-    unawaited(
-      playFluxerSoundEffect(
-        prefs: ref.read(soundPreferencesProvider),
-        sfx: ref.read(fluxerSfxProvider),
-        clip: FluxerSfxClip.voiceDisconnect,
-      ),
-    );
+    if (!ref.read(stageStartDraftStateProvider).silencesVoice) {
+      unawaited(
+        playFluxerSoundEffect(
+          prefs: ref.read(soundPreferencesProvider),
+          sfx: ref.read(fluxerSfxProvider),
+          clip: FluxerSfxClip.voiceDisconnect,
+        ),
+      );
+    }
     ref.read(voiceScreenShareWatchTileProvider.notifier).setActiveTileId(null);
     ref.read(voiceScreenShareFullscreenProvider.notifier).reset();
     ref.read(activeScreenShareSourceProvider.notifier).set(null);
@@ -2955,6 +3065,12 @@ class VoiceSession extends _$VoiceSession {
     if (!_hasTransport()) {
       return;
     }
+    if (nextVideo && !_canStreamInChannel()) {
+      talker.warning(
+        '[Voice] toggleSelfVideo blocked: no stream permission in channel.',
+      );
+      return;
+    }
     if (nextVideo) {
       final bool camOk = await _ensureSystemPermissionForVoice(
         SystemPermissionKind.camera,
@@ -2987,6 +3103,19 @@ class VoiceSession extends _$VoiceSession {
       );
     } finally {
       _togglingVideo = false;
+    }
+  }
+
+  Future<void> stopSelfMedia({
+    required String screenShareNotificationText,
+  }) async {
+    if (_selfConnectionVoiceState()?.selfVideo ?? false) {
+      await toggleSelfVideo();
+    }
+    if (_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      await toggleSelfStream(
+        screenShareNotificationText: screenShareNotificationText,
+      );
     }
   }
 
@@ -3062,6 +3191,12 @@ class VoiceSession extends _$VoiceSession {
     final bool nextSelfStream = !_hasPublishedLocalScreenShareVideo(
       requireTrack: false,
     );
+    if (nextSelfStream && !_canStreamInChannel()) {
+      talker.warning(
+        '[Voice] toggleSelfStream blocked: no stream permission in channel.',
+      );
+      return;
+    }
     final Room? room = s.liveKitRoom;
     final LocalParticipant? lp = room?.localParticipant;
     if (mesh == null && (room == null || lp == null)) {
@@ -3304,6 +3439,13 @@ class VoiceSession extends _$VoiceSession {
     if (!Platform.isAndroid) {
       return;
     }
+    await _disableLocalScreenShare(room: room, participant: participant);
+  }
+
+  Future<void> _disableLocalScreenShare({
+    required Room? room,
+    required LocalParticipant? participant,
+  }) async {
     try {
       final VoiceMeshTransport? mesh = state.mesh;
       if (mesh != null) {
@@ -3317,7 +3459,7 @@ class VoiceSession extends _$VoiceSession {
         );
       }
     } on Object catch (e) {
-      talker.warning('[Voice] Cancelling timed-out screen share failed: $e');
+      talker.warning('[Voice] Disabling local screen share failed: $e');
     }
   }
 
@@ -3829,6 +3971,9 @@ class VoiceSession extends _$VoiceSession {
     );
     _refreshChannelPermissionsSnapshot();
     SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(stageStartDraftStateProvider).silencesVoice) {
+        return;
+      }
       unawaited(
         playFluxerSoundEffect(
           prefs: ref.read(soundPreferencesProvider),
@@ -4033,16 +4178,7 @@ class VoiceSession extends _$VoiceSession {
 
     _isRecoveringAudioRoute = true;
     try {
-      if (shouldReapplyMobileVoiceOutputOnDeviceChange(
-        isIos: isIos,
-        isAndroid: isAndroid,
-        outputChanged: outputChanged || outputRoutesChanged,
-      )) {
-        await _runAudioRouteRecoveryStep(
-          'applySpeakerOutput',
-          () => applicator.applySpeakerOutput(settings: settings),
-        );
-      } else if (shouldReapplyDesktopAudioOutputOnDeviceChange(
+      if (shouldReapplyDesktopAudioOutputOnDeviceChange(
         isDesktop: isDesktop,
         outputChanged: outputChanged,
         configuredOutputDeviceId: settings.outputDeviceId,
@@ -4109,20 +4245,27 @@ class VoiceSession extends _$VoiceSession {
     return audio.micShouldPublish && _canPublishAudioInChannel();
   }
 
-  Future<int?> _currentChannelBitrate() {
+  Future<int> _currentChannelBitrate() {
     return _bitrateForChannel(state.channelId ?? _expectedChannelId);
   }
 
-  Future<int?> _bitrateForChannel(String? channelId) async {
-    if (channelId == null || channelId.isEmpty) {
-      return null;
-    }
-    final row = await ref
-        .read(fluxerDatabaseProvider)
-        .channelDao
-        .getChannelById(channelId);
-    _lastChannelBitrate = row?.bitrate;
-    return row?.bitrate;
+  Future<int> _bitrateForChannel(String? channelId) async {
+    final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
+    final db.Channel? row = channelId == null || channelId.isEmpty
+        ? null
+        : await database.channelDao.getChannelById(channelId);
+    final String? guildId = row?.guildId;
+    final db.Server? server = guildId == null || guildId.isEmpty
+        ? null
+        : await database.guildDao.getServerById(guildId);
+    final int bitrate = resolveVoiceChannelAudioBitrateBps(
+      row?.bitrate,
+      server == null
+          ? null
+          : (jsonDecode(server.featuresJson) as List<dynamic>).cast<String>(),
+    );
+    _lastChannelBitrate = bitrate;
+    return bitrate;
   }
 
   Future<void> handleChannelUpdated(String channelId) async {
@@ -4130,7 +4273,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     final int? previous = _lastChannelBitrate;
-    final int? next = await _bitrateForChannel(channelId);
+    final int next = await _bitrateForChannel(channelId);
     if (!ref.mounted ||
         previous == next ||
         !state.isConnected ||
@@ -4176,16 +4319,13 @@ class VoiceSession extends _$VoiceSession {
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
-      final int? channelBitrate = await _currentChannelBitrate();
+      final int channelBitrate = await _currentChannelBitrate();
       mesh.setMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
       await mesh.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
-        maxBitrate: buildMicrophonePublishOptions(
-          channelBitrate: channelBitrate,
-          processingMode: settings.voiceProcessingMode,
-        )?.encoding?.maxBitrate,
+        maxBitrate: channelBitrate,
       );
       return;
     }
@@ -4738,6 +4878,10 @@ class VoiceSession extends _$VoiceSession {
     _scheduleMicPublishFailureRetry();
   }
 
+  bool _isInStageChannel() => ref
+      .read(stageChannelIndexProvider(readAccountUserId(ref)))
+      .isStage(state.channelId);
+
   bool _canPublishAudioInChannel() {
     final String? channelId = state.channelId;
     final String? guildId = state.guildId;
@@ -4747,13 +4891,102 @@ class VoiceSession extends _$VoiceSession {
     if (guildId == null) {
       return true;
     }
-    final int? bits = ref
-        .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
-        .getChannelBits(channelId);
+    if (ref
+        .read(stageChannelIndexProvider(readAccountUserId(ref)))
+        .isStage(channelId)) {
+      return isStageSpeakerState(_selfConnectionVoiceState());
+    }
+    final int? bits = _channelPermissionBits(channelId);
     if (bits == null) {
       return true;
     }
     return hasPermission(bits, Permission.speak);
+  }
+
+  int? _channelPermissionBits(String channelId) => ref
+      .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
+      .getChannelBits(channelId);
+
+  bool _canStreamInChannel() {
+    final String? channelId = state.channelId;
+    final String? guildId = state.guildId;
+    if (channelId == null || guildId == null) {
+      return true;
+    }
+    final bool isStage = _isInStageChannel();
+    return resolveSelfCanStream(
+      isStage: isStage,
+      permissionBits: _channelPermissionBits(channelId),
+      stageSpeaker: isStage && isStageSpeakerState(_selfConnectionVoiceState()),
+      stageVideoAllowed:
+          !isStage || ref.read(stageVideoAllowedProvider(guildId, channelId)),
+    );
+  }
+
+  bool _hasLocalScreenShareCapture() {
+    final VoiceMeshTransport? mesh = state.mesh;
+    if (mesh != null) {
+      return mesh.hasScreenShare;
+    }
+    return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
+          TrackSource.screenShareVideo,
+        ) !=
+        null;
+  }
+
+  bool _hasLocalCameraCapture() {
+    final VoiceMeshTransport? mesh = state.mesh;
+    if (mesh != null) {
+      return mesh.local.hasCamera;
+    }
+    return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
+          TrackSource.camera,
+        ) !=
+        null;
+  }
+
+  Future<void> _enforceStreamPermission({required String reason}) async {
+    final String? channelId = state.channelId;
+    if (!state.isConnected ||
+        channelId == null ||
+        _channelPermissionBits(channelId) == null ||
+        _canStreamInChannel()) {
+      return;
+    }
+    if (!_togglingScreenShare && _hasLocalScreenShareCapture()) {
+      talker.info(
+        '[Voice] Stopping screen share without permission ($reason).',
+      );
+      _togglingScreenShare = true;
+      try {
+        await _disableLocalScreenShare(
+          room: state.liveKitRoom,
+          participant: state.liveKitRoom?.localParticipant,
+        );
+        await disableAndroidScreenShareBackground();
+        ref.read(activeScreenShareSourceProvider.notifier).set(null);
+      } finally {
+        _togglingScreenShare = false;
+      }
+      await _reconcileSelfStreamState(reason: 'stream_permission_lost');
+    }
+    if (!_togglingVideo && _hasLocalCameraCapture()) {
+      talker.info('[Voice] Stopping camera without permission ($reason).');
+      _togglingVideo = true;
+      try {
+        await _setSessionCameraEnabled(enabled: false);
+        final VoiceState? vs = _selfConnectionVoiceState();
+        await _applySelfVoiceState(
+          selfMute: vs?.selfMute ?? false,
+          selfDeaf: vs?.selfDeaf ?? false,
+          selfVideo: false,
+        );
+      } on Object catch (e) {
+        talker.warning('[Voice] Stopping camera without permission failed: $e');
+      } finally {
+        _togglingVideo = false;
+      }
+    }
   }
 
   Future<void> _onChannelPermissionsChanged() async {
@@ -4761,6 +4994,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _refreshChannelPermissionsSnapshot();
+    await _enforceStreamPermission(reason: 'permission_cache_changed');
     final bool canPublish = _canPublishAudioInChannel();
     if (canPublish == _lastCanPublishAudio) {
       return;
@@ -4878,6 +5112,9 @@ class VoiceSession extends _$VoiceSession {
         if (selfIdentity != null && evt.participant.identity == selfIdentity) {
           return;
         }
+        if (_isInStageChannel()) {
+          return;
+        }
         final bool isUserParticipant = evt.participant.identity.startsWith(
           'user_',
         );
@@ -4897,6 +5134,9 @@ class VoiceSession extends _$VoiceSession {
           return;
         }
         if (selfIdentity != null && evt.participant.identity == selfIdentity) {
+          return;
+        }
+        if (_isInStageChannel()) {
           return;
         }
         final bool isUserParticipant = evt.participant.identity.startsWith(

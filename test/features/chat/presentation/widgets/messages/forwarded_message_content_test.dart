@@ -25,6 +25,7 @@ import 'package:riverpod/src/framework.dart' show Override;
 import '../../../../../helpers/core_test_provider_overrides.dart';
 import '../../../../../helpers/open_test_database.dart';
 import '../../../../../helpers/test_l10n.dart';
+import '../../../../../helpers/tooltip_finders.dart';
 import '../../../../../helpers/wide_layout_test_sizes.dart';
 
 const String _channelId = 'channel-1';
@@ -61,7 +62,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(AttachmentMediaViewerShell), findsOneWidget);
-      expect(find.byTooltip(_forwardTooltip(tester)), findsOneWidget);
+      expect(findTooltipMessage(_forwardTooltip(tester)), findsOneWidget);
     },
   );
 
@@ -116,7 +117,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(AttachmentMediaViewerShell), findsOneWidget);
-      expect(find.byTooltip(_forwardTooltip(tester)), findsOneWidget);
+      expect(findTooltipMessage(_forwardTooltip(tester)), findsOneWidget);
     },
   );
 

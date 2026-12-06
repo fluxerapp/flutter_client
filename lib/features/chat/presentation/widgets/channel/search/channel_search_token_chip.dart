@@ -96,6 +96,7 @@ class ChannelSearchTokenChip extends ConsumerWidget {
     );
     final VoidCallback? remove = onRemove;
     return Semantics(
+      container: true,
       label: '${token.kind.key}: $value',
       child: Container(
         constraints: const BoxConstraints(maxWidth: 220, minHeight: 26),
@@ -110,7 +111,7 @@ class ChannelSearchTokenChip extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Flexible(child: label),
+            Flexible(child: ExcludeSemantics(child: label)),
             if (remove != null)
               Semantics(
                 button: true,

@@ -27,6 +27,8 @@ GiftCodeResponse _giftMarkedRedeemed(GiftCodeResponse gift) {
     durationQuantity: gift.durationQuantity,
     redeemed: true,
     createdBy: gift.createdBy,
+    rules: gift.rules,
+    expired: gift.expired,
   );
 }
 
@@ -74,6 +76,15 @@ class GiftEmbed extends _$GiftEmbed {
       return refreshed.gift;
     }
     throw StateError('Gift is not redeemable');
+  }
+
+  Future<void> refetch() async {
+    final AsyncValue<GiftEmbedState> next = await AsyncValue.guard(
+      () => _fetch(extractGiftCode(code)),
+    );
+    if (ref.mounted && next.hasValue) {
+      state = next;
+    }
   }
 
   void markNotFound() {

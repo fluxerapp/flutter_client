@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/ui/select/fluxer_select.dart';
 import 'package:fluxer_app/features/ui/slider/fluxer_slider.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/switch_group/fluxer_switch_group.dart';
+import 'package:fluxer_app/features/voice/domain/stage_limits.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
@@ -29,6 +30,7 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
     required this.onVoiceConnectionLimitChanged,
     required this.onRtcRegionChanged,
     required this.onRtcP2pChanged,
+    this.stage = false,
     super.key,
   });
 
@@ -48,6 +50,7 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
   final ValueChanged<int> onVoiceConnectionLimitChanged;
   final ValueChanged<String?> onRtcRegionChanged;
   final ValueChanged<bool> onRtcP2pChanged;
+  final bool stage;
 
   static const List<double> _participantLimitMarkers = <double>[
     0,
@@ -55,6 +58,14 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
     50,
     75,
     99,
+  ];
+
+  static const List<double> _stageParticipantLimitMarkers = <double>[
+    0,
+    2500,
+    5000,
+    7500,
+    10000,
   ];
 
   static const List<double> _connectionLimitMarkers = <double>[
@@ -68,6 +79,12 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<int> bitrateOptions = stage
+        ? <int>[
+            for (final int kbps in kBitrateOptionsKbps)
+              if (kbps <= StageLimits.maxBitrate ~/ 1000) kbps,
+          ]
+        : kBitrateOptionsKbps;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -78,9 +95,9 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
             child: FluxerSlider(
               defaultValue: bitrateKbps.toDouble(),
               factoryDefaultValue: 64,
-              minValue: kBitrateOptionsKbps.first.toDouble(),
-              maxValue: kBitrateOptionsKbps.last.toDouble(),
-              markers: kBitrateOptionsKbps
+              minValue: bitrateOptions.first.toDouble(),
+              maxValue: bitrateOptions.last.toDouble(),
+              markers: bitrateOptions
                   .map((int kbps) => kbps.toDouble())
                   .toList(),
               stickToMarkers: true,
@@ -101,9 +118,13 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
             child: FluxerSlider(
               defaultValue: userLimit.toDouble(),
               factoryDefaultValue: 0,
-              maxValue: kVoiceUserLimitMax.toDouble(),
-              markers: _participantLimitMarkers,
-              step: 1,
+              maxValue: stage
+                  ? StageLimits.maxUserLimit.toDouble()
+                  : kVoiceUserLimitMax.toDouble(),
+              markers: stage
+                  ? _stageParticipantLimitMarkers
+                  : _participantLimitMarkers,
+              step: stage ? 50 : 1,
               semanticLabel: l10n.channelSettingsParticipantLimit,
               onMarkerRender: (double value) =>
                   _participantLimitMarker(context, value),
@@ -114,27 +135,30 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
                   onUserLimitChanged(value.round()),
             ),
           ),
-          SizedBox(height: context.layout.s4),
-          ChannelSettingsControlRow(
-            label: l10n.channelSettingsConnectionLimit,
-            description: l10n.channelSettingsConnectionLimitDescription,
-            child: FluxerSlider(
-              defaultValue: voiceConnectionLimit.toDouble(),
-              factoryDefaultValue: kDefaultVoiceConnectionLimit.toDouble(),
-              minValue: kVoiceConnectionLimitMin.toDouble(),
-              maxValue: kVoiceConnectionLimitMax.toDouble(),
-              markers: _connectionLimitMarkers,
-              step: 1,
-              semanticLabel: l10n.channelSettingsConnectionLimit,
-              onMarkerRender: (double value) =>
-                  _connectionLimitMarker(context, value),
-              onValueRender: (double value) =>
-                  Text(l10n.channelSettingsConnectionLimitValue(value.round())),
-              onValueChange: (double value) =>
-                  onVoiceConnectionLimitChanged(value.round()),
+          if (!stage) ...<Widget>[
+            SizedBox(height: context.layout.s4),
+            ChannelSettingsControlRow(
+              label: l10n.channelSettingsConnectionLimit,
+              description: l10n.channelSettingsConnectionLimitDescription,
+              child: FluxerSlider(
+                defaultValue: voiceConnectionLimit.toDouble(),
+                factoryDefaultValue: kDefaultVoiceConnectionLimit.toDouble(),
+                minValue: kVoiceConnectionLimitMin.toDouble(),
+                maxValue: kVoiceConnectionLimitMax.toDouble(),
+                markers: _connectionLimitMarkers,
+                step: 1,
+                semanticLabel: l10n.channelSettingsConnectionLimit,
+                onMarkerRender: (double value) =>
+                    _connectionLimitMarker(context, value),
+                onValueRender: (double value) => Text(
+                  l10n.channelSettingsConnectionLimitValue(value.round()),
+                ),
+                onValueChange: (double value) =>
+                    onVoiceConnectionLimitChanged(value.round()),
+              ),
             ),
-          ),
-          if (showRtcP2p) ...<Widget>[
+          ],
+          if (showRtcP2p && !stage) ...<Widget>[
             SizedBox(height: context.layout.s4),
             FluxerSettingsSwitchItem(
               label: l10n.channelSettingsRtcP2pLabel,
@@ -188,7 +212,9 @@ class ChannelOverviewVoiceSection extends StatelessWidget {
         FluxerSelectItem<String?>(
           value: region.id,
           label: region.name,
-          leading: UnicodeEmojiWidget(emoji: region.emoji, size: 18),
+          leading: ExcludeSemantics(
+            child: UnicodeEmojiWidget(emoji: region.emoji, size: 18),
+          ),
           searchText: '${region.name} ${region.id}',
         ),
     ];

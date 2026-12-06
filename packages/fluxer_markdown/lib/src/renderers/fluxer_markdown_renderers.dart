@@ -36,6 +36,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 enum _BlockSpacingKind {
   paragraph(0, FluxerMarkupSpacing.blockGap),
+  subtext(0, 0),
   list(FluxerMarkupSpacing.listBlockMargin, 0),
   blank(0, 0),
   padded(0, 0);
@@ -44,9 +45,14 @@ enum _BlockSpacingKind {
 
   final double marginTop;
   final double marginBottom;
+
+  bool get isText => this == paragraph || this == subtext;
 }
 
 double _collapsedBlockGap(_BlockSpacingKind previous, _BlockSpacingKind next) {
+  if (previous.isText && next.isText) {
+    return 0;
+  }
   return previous.marginBottom > next.marginTop
       ? previous.marginBottom
       : next.marginTop;
@@ -66,6 +72,7 @@ _BlockSpacingKind _spacingKindFor(md.Node node) {
     'pre' ||
     'table' ||
     'alert' => _BlockSpacingKind.padded,
+    'subtext' => _BlockSpacingKind.subtext,
     _ => _BlockSpacingKind.paragraph,
   };
 }
@@ -422,7 +429,8 @@ class _MarkdownBlockRenderer {
       }
       final _BlockSlot slot = slots[i];
       if (slot.kind == _BlockSpacingKind.blank) {
-        final double gapAfter = i < slots.length - 1
+        final bool hasNext = i < slots.length - 1;
+        final double gapAfter = hasNext
             ? _collapsedBlockGap(slot.kind, slots[i + 1].kind)
             : 0;
         children.add(
@@ -430,6 +438,11 @@ class _MarkdownBlockRenderer {
             slot.blankLineCount,
             gapBefore: gapBefore,
             gapAfter: gapAfter,
+            betweenText:
+                i > 0 &&
+                hasNext &&
+                slots[i - 1].kind.isText &&
+                slots[i + 1].kind.isText,
           ),
         );
       } else {
@@ -721,11 +734,12 @@ class _MarkdownBlockRenderer {
     int count, {
     required double gapBefore,
     required double gapAfter,
+    required bool betweenText,
   }) {
     final double lines =
         count * _textLineHeight(baseStyle, MediaQuery.textScalerOf(context));
-    final double height =
-        lines + FluxerMarkupSpacing.blockGap - gapBefore - gapAfter;
+    final double blockGap = betweenText ? 0 : FluxerMarkupSpacing.blockGap;
+    final double height = lines + blockGap - gapBefore - gapAfter;
     return SizedBox(height: height > 0 ? height : 0);
   }
 
@@ -753,7 +767,9 @@ class _MarkdownBlockRenderer {
   Widget _buildSubtext(md.Element node) {
     final TextStyle subtextStyle = baseStyle.copyWith(
       fontSize: (baseStyle.fontSize ?? 16) * 0.8125,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      color:
+          config.subtextTextColor ??
+          Theme.of(context).colorScheme.onSurfaceVariant,
       height: 1.375,
     );
     return _buildParagraph(node.children ?? const [], style: subtextStyle);
@@ -761,6 +777,7 @@ class _MarkdownBlockRenderer {
 
   Widget _buildBlockSpoilerElement(md.Element node, {TextScaler? textScaler}) {
     return _FluxerSpoilerSpan(
+      hiddenSemanticsLabel: config.spoilerHiddenSemanticsLabel,
       initiallyRevealed: config.spoilersInitiallyRevealed,
       textColor: baseStyle.color,
       spoilerSyncController: config.spoilerSyncController,
@@ -1211,7 +1228,7 @@ class _MarkdownInlineRenderer {
   final _SpoilerIndexCounter spoilerIndexCounter;
   final int? maxLines;
   final TextOverflow? overflow;
-  int _linkDepth = 0;
+  String? _linkHref;
 
   List<InlineSpan> build(List<md.Node> nodes, {TextStyle? style}) {
     final effectiveStyle = style ?? baseStyle;
@@ -1293,14 +1310,14 @@ class _MarkdownInlineRenderer {
         final TextStyle codeStyle = codeTextStyleFrom(
           effectiveStyle,
           codeTextStyle: config.codeTextStyle,
-          color: _linkDepth > 0
+          color: _linkHref != null
               ? effectiveStyle.color
               : config.inlineCodeTextColor,
           backgroundColor: config.inlineCodeBackgroundColor,
         );
         return TextSpan(
           text: node.textContent,
-          style: _linkDepth > 0
+          style: _linkHref != null
               ? codeStyle.copyWith(
                   decoration: effectiveStyle.decoration,
                   decorationColor: effectiveStyle.decorationColor,
@@ -1391,19 +1408,26 @@ class _MarkdownInlineRenderer {
       // Unicode emoji render as images at every size, jumbo only scales them: https://feedback.fluxer.com/p/2041
       case FluxerMarkdownElementTags.emojiUnicode:
       case FluxerMarkdownElementTags.emojiCustom:
+        final String? linkHref = _linkHref;
+        final Widget emoji = FluxerEmojiWidget(
+          element: node,
+          baseStyle: effectiveStyle,
+          unicodeEmojiUrlBuilder: config.unicodeEmojiUrlBuilder,
+          customEmojiUrlBuilder: config.customEmojiUrlBuilder,
+          animateCustomEmoji: config.animateCustomEmoji,
+          emojiInteractionBuilder: linkHref == null
+              ? config.emojiInteractionBuilder
+              : null,
+          inlinePreview: features.isRestrictedInlinePreview,
+          jumbo: jumbo,
+          fitToLineHeight: features.isRestrictedInlinePreview,
+        );
         return WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: MediaQuery.withNoTextScaling(
-            child: FluxerEmojiWidget(
-              element: node,
-              baseStyle: effectiveStyle,
-              unicodeEmojiUrlBuilder: config.unicodeEmojiUrlBuilder,
-              customEmojiUrlBuilder: config.customEmojiUrlBuilder,
-              animateCustomEmoji: config.animateCustomEmoji,
-              onEmojiLongPress: config.onEmojiLongPress,
-              jumbo: jumbo,
-              fitToLineHeight: features.isRestrictedInlinePreview,
-            ),
+            child: linkHref == null
+                ? emoji
+                : _buildLinkedWidget(linkHref, emoji),
           ),
         );
       default:
@@ -1412,6 +1436,22 @@ class _MarkdownInlineRenderer {
           children: build(node.children ?? const [], style: effectiveStyle),
         );
     }
+  }
+
+  Widget _buildLinkedWidget(String href, Widget child) {
+    final FluxerLinkTapHandler? onMiddleClick = config.onMiddleClickLink;
+    final BuildContext linkContext = context;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => unawaited(_handleLinkTap(href)),
+        onTertiaryTapUp: onMiddleClick == null
+            ? null
+            : (_) => unawaited(onMiddleClick(linkContext, href)),
+        child: child,
+      ),
+    );
   }
 
   InlineSpan _buildLink(md.Element element, TextStyle style) {
@@ -1438,19 +1478,22 @@ class _MarkdownInlineRenderer {
       }
     }
     final linkColor = config.linkColor ?? Theme.of(context).colorScheme.primary;
+    final bool hovered =
+        FluxerMarkdownLinkRegistry.maybeOf(context)?.hoveredHref == href;
     final linkStyle = style.copyWith(
       color: linkColor,
-      decoration: config.alwaysUnderlineLinks
+      decoration: config.alwaysUnderlineLinks || hovered
           ? _mergeTextDecoration(style.decoration, TextDecoration.underline)
           : style.decoration ?? TextDecoration.none,
       decorationColor: linkColor,
     );
-    _linkDepth++;
+    final String? outerLinkHref = _linkHref;
+    _linkHref = href;
     final List<InlineSpan> labelSpans;
     try {
       labelSpans = build(element.children ?? [md.Text(text)], style: linkStyle);
     } finally {
-      _linkDepth--;
+      _linkHref = outerLinkHref;
     }
     final children = _attachLinkRecognizers(
       labelSpans,
@@ -1491,17 +1534,25 @@ class _MarkdownInlineRenderer {
           ? config.onMaskedLinkHover
           : null;
       final BuildContext hoverContext = context;
-      final PointerEnterEventListener? onEnter = hover == null
-          ? null
-          : (PointerEnterEvent event) =>
-                hover(hoverContext, href, event, entered: true);
-      final PointerExitEventListener? onExit = hover == null
-          ? null
-          : (PointerExitEvent event) =>
-                hover(hoverContext, href, event, entered: false);
-
       final FluxerMarkdownLinkRegistry? registry =
           FluxerMarkdownLinkRegistry.maybeOf(context);
+      final void Function(String href, {required bool entered})? linkHover =
+          registry?.onLinkHover;
+      final PointerEnterEventListener? onEnter =
+          hover == null && linkHover == null
+          ? null
+          : (PointerEnterEvent event) {
+              linkHover?.call(href, entered: true);
+              hover?.call(hoverContext, href, event, entered: true);
+            };
+      final PointerExitEventListener? onExit =
+          hover == null && linkHover == null
+          ? null
+          : (PointerExitEvent event) {
+              linkHover?.call(href, entered: false);
+              hover?.call(hoverContext, href, event, entered: false);
+            };
+
       if (registry != null) {
         return TextSpan(
           text: span.text,
@@ -1660,6 +1711,7 @@ class _MarkdownInlineRenderer {
         baseline: TextBaseline.alphabetic,
         child: MediaQuery.withNoTextScaling(
           child: _FluxerSpoilerSpan(
+            hiddenSemanticsLabel: config.spoilerHiddenSemanticsLabel,
             initiallyRevealed: config.spoilersInitiallyRevealed,
             textColor: effectiveStyle.color,
             spoilerSyncController: config.spoilerSyncController,
@@ -1720,6 +1772,9 @@ class _MarkdownInlineRenderer {
       mouseCursor: SystemMouseCursors.click,
       children: _concealSpoilerInlineSpans(
         spoilerChildren,
+        hiddenSemanticsLabel: _SpoilerSemanticsLabel(
+          config.spoilerHiddenSemanticsLabel,
+        ),
         hiddenStyle: hiddenStyle,
         hiddenBackground: hiddenBackground,
         baseStyle: effectiveStyle,
@@ -2031,6 +2086,8 @@ class _FluxerSpoilerRevealHostState extends State<_FluxerSpoilerRevealHost>
   @override
   Widget build(BuildContext context) {
     _beginRecognizerRebuild();
+    final FluxerMarkdownLinkRegistry? outerRegistry =
+        FluxerMarkdownLinkRegistry.maybeOf(context);
     return _FluxerSpoilerRevealScope(
       isRevealed: _isRevealed,
       reveal: _reveal,
@@ -2038,6 +2095,8 @@ class _FluxerSpoilerRevealHostState extends State<_FluxerSpoilerRevealHost>
       obtainRecognizer: _obtainRecognizer,
       child: FluxerMarkdownLinkRegistry(
         obtainRecognizer: _obtainLinkRecognizer,
+        hoveredHref: outerRegistry?.hoveredHref,
+        onLinkHover: outerRegistry?.onLinkHover,
         child: Builder(builder: widget.builder),
       ),
     );
@@ -2100,8 +2159,28 @@ TextStyle _concealedSpoilerTextStyle(TextStyle? style, Color hiddenBackground) {
   );
 }
 
+class _SpoilerSemanticsLabel {
+  _SpoilerSemanticsLabel(this._label);
+
+  final String? _label;
+  bool _taken = false;
+
+  String? take() {
+    final String? label = _label;
+    if (label == null) {
+      return null;
+    }
+    if (_taken) {
+      return '';
+    }
+    _taken = true;
+    return label;
+  }
+}
+
 List<InlineSpan> _concealSpoilerInlineSpans(
   List<InlineSpan> spans, {
+  required _SpoilerSemanticsLabel hiddenSemanticsLabel,
   required TextStyle hiddenStyle,
   required Color hiddenBackground,
   required TextStyle baseStyle,
@@ -2113,6 +2192,7 @@ List<InlineSpan> _concealSpoilerInlineSpans(
       .map(
         (InlineSpan span) => _concealSpoilerInlineSpan(
           span,
+          hiddenSemanticsLabel: hiddenSemanticsLabel,
           hiddenStyle: hiddenStyle,
           hiddenBackground: hiddenBackground,
           baseStyle: baseStyle,
@@ -2125,6 +2205,7 @@ List<InlineSpan> _concealSpoilerInlineSpans(
 
 InlineSpan _concealSpoilerInlineSpan(
   InlineSpan span, {
+  required _SpoilerSemanticsLabel hiddenSemanticsLabel,
   required TextStyle hiddenStyle,
   required Color hiddenBackground,
   required TextStyle baseStyle,
@@ -2139,6 +2220,7 @@ InlineSpan _concealSpoilerInlineSpan(
         style: _concealedSpoilerTextStyle(span.style, hiddenBackground),
         children: _concealSpoilerInlineSpans(
           children,
+          hiddenSemanticsLabel: hiddenSemanticsLabel,
           hiddenStyle: hiddenStyle,
           hiddenBackground: hiddenBackground,
           baseStyle: baseStyle,
@@ -2157,6 +2239,7 @@ InlineSpan _concealSpoilerInlineSpan(
     }
     return ConcealedSpoilerTextSpan(
       text: text,
+      semanticsLabel: hiddenSemanticsLabel.take(),
       style: _concealedSpoilerTextStyle(span.style, hiddenBackground),
       mouseCursor: onTap == null ? null : SystemMouseCursors.click,
       recognizer: onTap == null ? null : obtainTapRecognizer(onTap),
@@ -2246,6 +2329,7 @@ InlineSpan _applySpoilerRevealOpacityToSpan(
 class _FluxerSpoilerSpan extends StatefulWidget {
   const _FluxerSpoilerSpan({
     required this.child,
+    required this.hiddenSemanticsLabel,
     required this.initiallyRevealed,
     required this.syncKeys,
     this.textColor,
@@ -2253,6 +2337,7 @@ class _FluxerSpoilerSpan extends StatefulWidget {
   });
 
   final Widget child;
+  final String? hiddenSemanticsLabel;
   final bool initiallyRevealed;
   final Color? textColor;
   final FluxerSpoilerSyncController? spoilerSyncController;
@@ -2358,10 +2443,18 @@ class _FluxerSpoilerSpanState extends State<_FluxerSpoilerSpan>
     if (_isRevealed) {
       return body;
     }
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.hiddenSemanticsLabel,
       onTap: _reveal,
-      behavior: HitTestBehavior.opaque,
-      child: body,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _reveal,
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        child: body,
+      ),
     );
   }
 }
@@ -2736,7 +2829,8 @@ class FluxerEmojiWidget extends StatelessWidget {
     required this.unicodeEmojiUrlBuilder,
     required this.customEmojiUrlBuilder,
     this.animateCustomEmoji = true,
-    this.onEmojiLongPress,
+    this.emojiInteractionBuilder,
+    this.inlinePreview = false,
     this.jumbo = false,
     this.fitToLineHeight = false,
     super.key,
@@ -2749,7 +2843,8 @@ class FluxerEmojiWidget extends StatelessWidget {
   final bool animateCustomEmoji;
   final FluxerUnicodeEmojiUrlBuilder unicodeEmojiUrlBuilder;
   final FluxerCustomEmojiUrlBuilder customEmojiUrlBuilder;
-  final FluxerEmojiLongPressHandler? onEmojiLongPress;
+  final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
+  final bool inlinePreview;
 
   double get size => fluxerMarkdownEmojiSize(
     fontSize: baseStyle.fontSize,
@@ -2767,39 +2862,29 @@ class FluxerEmojiWidget extends StatelessWidget {
     } else {
       emoji = _buildUnicode(size);
     }
-    return _wrapLongPress(context, emoji);
+    return _wrapInteraction(context, emoji);
   }
 
-  Widget _wrapLongPress(BuildContext context, Widget emoji) {
-    final handler = onEmojiLongPress;
-    if (handler == null) {
+  Widget _wrapInteraction(BuildContext context, Widget emoji) {
+    final FluxerEmojiInteractionBuilder? builder = emojiInteractionBuilder;
+    if (builder == null) {
       return emoji;
     }
-
-    final isCustom = element.tag == FluxerMarkdownElementTags.emojiCustom;
-    final String name;
-    final String? emojiId;
-    final bool animated;
-    if (isCustom) {
-      name = element.textContent;
-      emojiId = element.attributes['id'];
-      animated = animateCustomEmoji && element.attributes['animated'] == 'true';
-    } else {
-      name = element.attributes['surrogate'] ?? element.textContent;
-      emojiId = null;
-      animated = false;
-    }
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onLongPress: () => handler(
-        context,
-        emojiId: emojiId,
-        name: name,
-        animated: animated,
-        isCustom: isCustom,
-      ),
-      child: emoji,
+    return builder(
+      context,
+      element.tag == FluxerMarkdownElementTags.emojiCustom
+          ? FluxerMarkdownEmoji(
+              id: element.attributes['id'],
+              name: element.textContent,
+              animated:
+                  animateCustomEmoji &&
+                  element.attributes['animated'] == 'true',
+            )
+          : FluxerMarkdownEmoji(
+              name: element.attributes['surrogate'] ?? element.textContent,
+            ),
+      emoji,
+      inlinePreview: inlinePreview,
     );
   }
 

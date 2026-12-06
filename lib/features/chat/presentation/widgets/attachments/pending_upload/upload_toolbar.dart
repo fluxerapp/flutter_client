@@ -10,6 +10,7 @@ class PendingUploadToolbar extends StatelessWidget {
     required this.onToggleSpoiler,
     required this.onEdit,
     required this.onRemove,
+    this.filename,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class PendingUploadToolbar extends StatelessWidget {
   final VoidCallback onToggleSpoiler;
   final VoidCallback onEdit;
   final VoidCallback onRemove;
+  final String? filename;
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +44,13 @@ class PendingUploadToolbar extends StatelessWidget {
       required String label,
       required VoidCallback onPressed,
       bool danger = false,
+      bool? toggled,
+      String? semanticValue,
     }) {
-      return FluxerButton.desktop(
+      final Widget button = FluxerButton.desktop(
         icon: icon,
         semanticLabel: label,
+        semanticToggled: toggled,
         showTooltip: true,
         extent: _kItemExtent,
         iconSize: _kIconSize,
@@ -57,6 +62,10 @@ class PendingUploadToolbar extends StatelessWidget {
             : colors.surfaceInteractiveHoverBg,
         onPressed: onPressed,
       );
+      if (semanticValue == null || semanticValue.isEmpty) {
+        return button;
+      }
+      return Semantics(value: semanticValue, child: button);
     }
 
     return Container(
@@ -77,6 +86,7 @@ class PendingUploadToolbar extends StatelessWidget {
                 : PhosphorIconsRegular.eye,
             label: l10n.chatAttachmentSpoilerLabel,
             onPressed: onToggleSpoiler,
+            toggled: isSpoiler,
           ),
           item(
             icon: PhosphorIconsRegular.pencilSimple,
@@ -88,6 +98,7 @@ class PendingUploadToolbar extends StatelessWidget {
             label: l10n.chatAttachmentRemove,
             onPressed: onRemove,
             danger: true,
+            semanticValue: filename,
           ),
         ],
       ),

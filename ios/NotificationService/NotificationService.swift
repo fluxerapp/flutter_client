@@ -177,10 +177,19 @@ private extension NotificationService {
         to content: UNMutableNotificationContent,
         userInfo: [AnyHashable: Any]
     ) {
-        content.sound = PushNotificationPayload.resolveNotificationSound(
+        let sound = PushNotificationPayload.resolveNotificationSound(
             from: userInfo,
             soundSettings: PushNotificationPayload.storedNotificationSoundSettings()
         )
+        guard let sound,
+            let channelId = PushNotificationPayload.resolveChannelId(from: userInfo)
+        else {
+            content.sound = sound
+            return
+        }
+        content.sound = PushNotificationPayload.claimNotificationSound(channelId: channelId)
+            ? sound
+            : nil
     }
 
     static func communicationContent(

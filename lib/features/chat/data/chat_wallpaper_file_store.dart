@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/utils/move_file.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as path_lib;
@@ -125,7 +124,7 @@ class ChatWallpaperFileStore {
 
   Future<String?> pathForUser(String userId) async {
     try {
-      final Directory dir = isFluxerDesktopClassOs
+      final Directory dir = _usesApplicationSupport
           ? await getApplicationSupportDirectory()
           : await getApplicationDocumentsDirectory();
       return _wallpaperPath(dir, userId);
@@ -143,17 +142,20 @@ class ChatWallpaperFileStore {
       if (File(path).existsSync()) {
         return path;
       }
-      return await _moveLegacyDesktopWallpaper(userId, path);
+      return await _moveLegacyDocumentsWallpaper(userId, path);
     } on Object {
       return null;
     }
   }
 
-  Future<String?> _moveLegacyDesktopWallpaper(
+  Future<String?> _moveLegacyDocumentsWallpaper(
     String userId,
     String path,
   ) async {
-    if (!isFluxerDesktopClassOs) {
+    // Linux never stored wallpapers in Documents, and resolving it needs
+    // xdg-user-dir.
+    if (!_usesApplicationSupport ||
+        defaultTargetPlatform == TargetPlatform.linux) {
       return null;
     }
     final Directory documents = await getApplicationDocumentsDirectory();
@@ -203,6 +205,10 @@ class ChatWallpaperFileStore {
     }
   }
 }
+
+// Android's documents directory is already private app storage.
+bool get _usesApplicationSupport =>
+    defaultTargetPlatform != TargetPlatform.android;
 
 String _wallpaperPath(Directory root, String userId) {
   return path_lib.join(root.path, 'chat_wallpaper', '$userId.jpg');

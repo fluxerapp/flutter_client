@@ -1,4 +1,10 @@
+import 'dart:ui';
+
+import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_config.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/hangout_layout.dart';
+
+const double voiceFocusFilmstripGap = 10;
+const double voiceFocusEmbeddedInset = 8;
 
 int voiceFocusMiniGridColumnCount(double containerWidth) {
   if (containerWidth >= 1040) {
@@ -33,3 +39,11 @@ double voiceFocusFilmstripCrossAxis({
   }
   return compact ? 76 : 104;
 }
+
+bool voiceFocusEmbeddedLandscape(Size size) =>
+    size.width > size.height * voiceGridTileAspectRatio;
+
+double voiceFocusDockedFilmstripExtent() =>
+    voiceFocusFilmstripCrossAxis(compact: true, landscape: false) +
+    voiceFocusFilmstripGap +
+    voiceFocusEmbeddedInset;

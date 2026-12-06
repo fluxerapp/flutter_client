@@ -44,6 +44,7 @@ class FluxerSelect<T> extends StatefulWidget {
     required ValueChanged<T> onChanged,
     this.value,
     this.label,
+    this.semanticLabel,
     this.sheetTitle,
     this.hint,
     this.description,
@@ -65,6 +66,7 @@ class FluxerSelect<T> extends StatefulWidget {
   final ValueChanged<Object?> _onChanged;
   final T? value;
   final String? label;
+  final String? semanticLabel;
   final String? sheetTitle;
   final String? hint;
   final String? description;
@@ -120,7 +122,8 @@ class _FluxerSelectState<T> extends State<FluxerSelect<T>> {
       orElse: () => null,
     );
 
-    final String triggerLabel = label ?? hint ?? l10n.uiSelectPlaceholder;
+    final String triggerLabel =
+        label ?? widget.semanticLabel ?? hint ?? l10n.uiSelectPlaceholder;
 
     if (usesDesktopPointerUi(context)) {
       return _buildDesktop(context, selectedItem, triggerLabel);
@@ -133,13 +136,15 @@ class _FluxerSelectState<T> extends State<FluxerSelect<T>> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null)
-          Padding(
-            padding: EdgeInsets.only(bottom: layout.s1_5),
-            child: Text(
-              label!,
-              style: textStyles.label.copyWith(
-                color: colors.textSecondary,
-                fontWeight: FontWeight.bold,
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: layout.s1_5),
+              child: Text(
+                label!,
+                style: textStyles.label.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -326,13 +331,15 @@ class _FluxerSelectState<T> extends State<FluxerSelect<T>> {
       spacing: 4,
       children: [
         if (label != null)
-          Text(
-            label!,
-            style: textStyles.label.copyWith(
-              color: colors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              height: 20 / 14,
+          ExcludeSemantics(
+            child: Text(
+              label!,
+              style: textStyles.label.copyWith(
+                color: colors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                height: 20 / 14,
+              ),
             ),
           ),
         trigger,

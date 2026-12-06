@@ -1,0 +1,51 @@
+import 'dart:math';
+
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
+import 'package:fluxer_app/features/voice/domain/stage_live_counts.dart';
+import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/utils/stage/video_limit.dart';
+import 'package:fluxer_dart/gateway.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'stage_live_counts_provider.g.dart';
+
+@riverpod
+int stageSpeakerCount(Ref ref, String guildId, String channelId) {
+  final List<VoiceState> states = ref.watch(
+    voiceStatesInChannelProvider(guildId, channelId),
+  );
+  return <String>{for (final VoiceState state in states) state.userId}.length;
+}
+
+@riverpod
+int stageListenerCount(Ref ref, String channelId) {
+  final StageAudienceList? view = ref.watch(
+    stageAudienceViewProvider(channelId),
+  );
+  final int passive = ref.watch(stageCountsProvider(channelId)).listenerCount;
+  if (view == null) {
+    return passive;
+  }
+  return view.loaded ? view.count : max(passive, view.count);
+}
+
+@riverpod
+StageLiveCounts stageLiveCounts(Ref ref, String guildId, String channelId) => (
+  speakers: ref.watch(stageSpeakerCountProvider(guildId, channelId)),
+  listeners: ref.watch(stageListenerCountProvider(channelId)),
+);
+
+@riverpod
+bool stageVideoAllowed(Ref ref, String guildId, String channelId) {
+  final StageLiveCounts counts = ref.watch(
+    stageLiveCountsProvider(guildId, channelId),
+  );
+  return resolveStageVideoAllowed(
+    videoEnabled: ref.watch(stageCountsProvider(channelId)).videoEnabled,
+    speakers: counts.speakers,
+    listeners: counts.listeners,
+    maxVideoUsers: ref.watch(stageMaxVideoUsersProvider(guildId)),
+  );
+}

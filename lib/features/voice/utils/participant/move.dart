@@ -64,8 +64,7 @@ Future<List<Channel>> loadVoiceMoveTargets(
           .getChannels(guildId))
       .map(Channel.fromRow)
       .where((Channel channel) {
-        if (channel.type != ChannelType.guildVoice ||
-            channel.id == currentChannelId) {
+        if (!channel.type.isVoiceLike || channel.id == currentChannelId) {
           return false;
         }
         final int? bits = permissions.getChannelBits(channel.id);

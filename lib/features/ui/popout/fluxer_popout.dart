@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -25,6 +26,7 @@ class FluxerPopout extends StatefulWidget {
     this.gap,
     this.fadeOnDesktop = true,
     this.backgroundColor,
+    this.semanticLabel,
     super.key,
   });
 
@@ -34,6 +36,7 @@ class FluxerPopout extends StatefulWidget {
   final double? gap;
   final bool fadeOnDesktop;
   final Color? backgroundColor;
+  final String? semanticLabel;
 
   @override
   State<FluxerPopout> createState() => _FluxerPopoutState();
@@ -90,7 +93,7 @@ class _FluxerPopoutState extends State<FluxerPopout>
       _close();
     } else {
       _syncMotion();
-      _overlayController.show();
+      setState(_overlayController.show);
       if (_skipsFade) {
         _animationController.value = 1;
       } else {
@@ -105,14 +108,14 @@ class _FluxerPopoutState extends State<FluxerPopout>
     if (_skipsFade) {
       _animationController.value = 0;
       if (_overlayController.isShowing) {
-        _overlayController.hide();
+        setState(_overlayController.hide);
       }
       return;
     }
     unawaited(
       _animationController.reverse().then((_) {
         if (mounted && _overlayController.isShowing) {
-          _overlayController.hide();
+          setState(_overlayController.hide);
         }
       }),
     );
@@ -155,11 +158,14 @@ class _FluxerPopoutState extends State<FluxerPopout>
     return FluxerLayer(
       onClose: _close,
       trapFocus: _desktop,
+      semanticLabel:
+          widget.semanticLabel ?? FluxerLocalizations.of(context).a11yPopup,
       child: Stack(
         children: [
           Positioned.fill(
             child: FluxerGestureDetector(
               onTap: _close,
+              excludeFromSemantics: true,
               behavior: HitTestBehavior.opaque,
               child: const ColoredBox(color: Colors.transparent),
             ),
@@ -196,7 +202,10 @@ class _FluxerPopoutState extends State<FluxerPopout>
     return OverlayPortal.overlayChildLayoutBuilder(
       controller: _overlayController,
       overlayChildBuilder: _buildOverlay,
-      child: widget.anchorBuilder(context, _toggle),
+      child: Semantics(
+        expanded: _overlayController.isShowing,
+        child: widget.anchorBuilder(context, _toggle),
+      ),
     );
   }
 }

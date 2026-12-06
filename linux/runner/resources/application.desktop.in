@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=@APPLICATION_NAME@
+GenericName=Chat
+Comment=Chat with friends and communities on Fluxer
+Exec=fluxer_oxygen %u
+Icon=@APPLICATION_ID@
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/fluxer;
+StartupWMClass=@APPLICATION_ID@
+StartupNotify=true

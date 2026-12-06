@@ -2,23 +2,30 @@ package com.fluxer
 
 import android.app.HandoffActivityData
 import android.app.HandoffActivityDataRequestInfo
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import com.fluxer.handoff.FluxerHandoff
 import com.hiennv.flutter_callkit_incoming.CallkitEventCallback
 import com.hiennv.flutter_callkit_incoming.FlutterCallkitIncomingPlugin
 import com.ryanheise.audioservice.AudioServiceFragmentActivity
+import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs
 import io.flutter.embedding.android.FlutterFragment
-import io.flutter.embedding.android.RenderMode
 import io.flutter.embedding.android.TransparencyMode
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 
-class MainActivity : AudioServiceFragmentActivity() {
+class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
     private val imeEditingShortcutBridge = ImeEditingShortcutBridge()
     private val appLockBridge = AppLockBridge(this)
 
@@ -30,6 +37,8 @@ class MainActivity : AudioServiceFragmentActivity() {
     }
 
     private var restoredFromSavedState = false
+    private var engineRanBeforeActivity = false
+    private var launchCover: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         FluxerHandoff.adoptLaunchIntent(intent)
@@ -37,7 +46,10 @@ class MainActivity : AudioServiceFragmentActivity() {
             return
         }
         restoredFromSavedState = savedInstanceState != null
+        engineRanBeforeActivity =
+            FlutterEngineCache.getInstance().contains(AudioServicePlugin.getFlutterEngineId())
         super.onCreate(savedInstanceState)
+        showLaunchCover()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen.setOnExitAnimationListener { view ->
                 view.animate()
@@ -94,9 +106,45 @@ class MainActivity : AudioServiceFragmentActivity() {
             .handleDeeplinking(shouldHandleDeeplinking())
             .shouldAttachEngineToActivity(shouldAttachEngineToActivity())
             .destroyEngineWithFragment(shouldDestroyEngineWithHost())
-            .shouldDelayFirstAndroidViewDraw(renderMode == RenderMode.surface)
+            .shouldDelayFirstAndroidViewDraw(false)
             .shouldAutomaticallyHandleOnBackPressed(true)
             .build()
+    }
+
+    @Throws(PackageManager.NameNotFoundException::class)
+    override fun getMetaData(): Bundle? =
+        packageManager
+            .getActivityInfo(
+                ComponentName(this, MainActivity::class.java),
+                PackageManager.GET_META_DATA,
+            ).metaData
+
+    override fun onFlutterUiDisplayed() {
+        val cover = launchCover ?: return
+        launchCover = null
+        cover.animate()
+            .alpha(0f)
+            .setDuration(LAUNCH_COVER_FADE_MS)
+            .withEndAction { (cover.parent as? ViewGroup)?.removeView(cover) }
+            .start()
+    }
+
+    override fun onFlutterUiNoLongerDisplayed() {}
+
+    private fun showLaunchCover() {
+        val cover =
+            View(this).apply {
+                background = ContextCompat.getDrawable(context, R.drawable.launch_background)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        addContentView(
+            cover,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        launchCover = cover
     }
 
     @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
@@ -113,7 +161,8 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val engineReused = MainEngineKeepAlive.isTracking(flutterEngine)
+        val engineReused =
+            engineRanBeforeActivity || MainEngineKeepAlive.isTracking(flutterEngine)
         MainEngineKeepAlive.attach(this, flutterEngine)
         BrowserLaunchBridge(applicationContext).register(flutterEngine)
         PhysicalKeyboardBridge(applicationContext).register(flutterEngine)
@@ -168,6 +217,7 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     private companion object {
         const val OAUTH_PATH_PREFIX = "/oauth2/"
+        const val LAUNCH_COVER_FADE_MS = 150L
 
         val OFFICIAL_APP_LINK_HOSTS = setOf(
             "web.fluxer.app",

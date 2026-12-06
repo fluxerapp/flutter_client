@@ -33,6 +33,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_ring.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -65,6 +66,13 @@ class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
       ..listen<SoundPreferencesState>(soundPreferencesProvider, (_, _) {
         _syncSoundSettings();
       })
+      ..listen<int>(
+        notificationPreferencesProvider.select(
+          (NotificationPreferencesState state) => state.soundCooldownMs,
+        ),
+        (_, int next) => unawaited(_writeSoundCooldown(next)),
+        fireImmediately: true,
+      )
       ..listen<Locale>(effectiveAppLocaleProvider, (_, Locale next) {
         if (defaultTargetPlatform == TargetPlatform.android) {
           unawaited(writePushNotificationLocale(next.toLanguageTag()));
@@ -141,6 +149,18 @@ class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
       conversations: dmState.conversations,
       l10n: ref.read(appLocalizationsProvider),
     );
+  }
+
+  static Future<void> _writeSoundCooldown(int cooldownMs) {
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => ApplePushService.syncNotificationSoundCooldown(
+        cooldownMs,
+      ),
+      TargetPlatform.android => writePushNotificationSoundCooldownMs(
+        cooldownMs,
+      ),
+      _ => Future<void>.value(),
+    };
   }
 
   static Future<void> _writeSoundSettings(

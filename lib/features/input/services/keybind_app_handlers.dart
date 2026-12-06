@@ -123,7 +123,7 @@ void registerAppKeybindHandlers({
         return false;
       }
       final Channel? channel = ref.read(channelByIdProvider(channelId)).value;
-      if (channel == null || channel.type != ChannelType.guildVoice) {
+      if (channel == null || !channel.type.isVoiceLike) {
         return false;
       }
       await ref

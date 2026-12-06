@@ -5,6 +5,7 @@ const int _kChannelLimit = 10;
 const int _kEmojiLimit = 10;
 const int _kAutocompleteTypingDebounceMs = 300;
 const Duration _kAutocompleteFadeDuration = FluxerMotionTheme.fastDuration;
+const Duration _kAutocompleteAnnounceDelay = Duration(milliseconds: 700);
 
 String _composerMentionAutocompleteRightLabel(
   Member member,
@@ -63,6 +64,8 @@ class ComposerAutocompleteFieldState
   String? _panelHeading;
   bool _gifEmpty = false;
   String? _revealedQueryKey;
+  Timer? _countAnnouncement;
+  int? _announcedCount;
 
   final OverlayPortalController _overlayController = OverlayPortalController();
   final ScrollController _scrollController = ScrollController();
@@ -134,6 +137,7 @@ class ComposerAutocompleteFieldState
   @override
   void dispose() {
     _debounce?.cancel();
+    _countAnnouncement?.cancel();
     _stopMentionAutocompleteWatches();
     widget.controller.removeListener(_onTextChanged);
     widget.focusNode.removeListener(_onFocusChanged);
@@ -1566,6 +1570,31 @@ class ComposerAutocompleteFieldState
     if (revealSelection) {
       _scheduleScrollSelectionIntoView();
     }
+    _scheduleCountAnnouncement(open: open);
+  }
+
+  void _scheduleCountAnnouncement({required bool open}) {
+    _countAnnouncement?.cancel();
+    if (!open || !SemanticsBinding.instance.semanticsEnabled) {
+      _announcedCount = null;
+      return;
+    }
+    final int count = _rows
+        .where((_ComposerRow row) => !row.isDivider && !row.isSectionHeading)
+        .length;
+    if (count == _announcedCount) {
+      return;
+    }
+    _countAnnouncement = Timer(_kAutocompleteAnnounceDelay, () {
+      if (!mounted || !widget.focusNode.hasFocus) {
+        return;
+      }
+      _announcedCount = count;
+      announceForScreenReader(
+        context,
+        FluxerLocalizations.of(context).composerA11ySuggestionCount(count),
+      );
+    });
   }
 
   String? _autocompleteQueryKey() {
@@ -2069,6 +2098,7 @@ class ComposerAutocompleteFieldState
         Positioned.fill(
           child: FluxerGestureDetector(
             onTap: _closeMenu,
+            excludeFromSemantics: true,
             behavior: HitTestBehavior.opaque,
             child: const ColoredBox(color: Colors.transparent),
           ),
