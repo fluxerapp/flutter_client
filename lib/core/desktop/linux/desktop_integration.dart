@@ -144,6 +144,7 @@ Future<List<String>> integrateLinuxDesktop({
       changed.add(userEntry.path);
       await _updateDesktopDatabase(environment, userEntry.parent.path);
     }
+    await _setDefaultUrlHandler(configHome, desktopFileName, changed);
     return changed;
   }
 
@@ -191,6 +192,15 @@ Future<List<String>> integrateLinuxDesktop({
     await _updateDesktopDatabase(environment, userEntry.parent.path);
   }
 
+  await _setDefaultUrlHandler(configHome, desktopFileName, changed);
+  return changed;
+}
+
+Future<void> _setDefaultUrlHandler(
+  String configHome,
+  String desktopFileName,
+  List<String> changed,
+) async {
   final File mimeapps = File(p.join(configHome, 'mimeapps.list'));
   final String? mimeappsContent = mimeappsWithDefaultHandler(
     mimeapps.existsSync() ? await mimeapps.readAsString() : null,
@@ -206,7 +216,6 @@ Future<List<String>> integrateLinuxDesktop({
     );
     changed.add(mimeapps.path);
   }
-  return changed;
 }
 
 @visibleForTesting
