@@ -241,6 +241,18 @@ jobs:
           bash tool/linux_appimage/bundle_checks.sh "$APP_DIR" "$RUNNER_TEMP/bundle_checks.txt" \
             "$RUNNER_TEMP/bundled_libs.txt"
 
+      - name: Archive bundle for the Flatpak
+        run: tar -C "$APP_DIR" -czf oxygen-linux-bundle.tar.gz .
+
+      - name: Hand over bundle to the Flatpak job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-linux-bundle
+          path: oxygen-linux-bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
       - name: Download previous release for delta packages
         run: |
           mkdir -p Releases
@@ -482,3 +494,90 @@ jobs:
           else
             echo "::notice::bwrap cannot create namespaces in this container; the sandboxed web view was not run."
           fi
+
+  flatpak:
+    name: Build canary Flatpak repository
+    needs: build-and-pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50@sha256:78d76be2bc92dec9f793c5183e3a0fe0b6b04c2827d8ed2c5425d9643b5eab98
+      options: --privileged
+    steps:
+      - name: Checkout Flatpak recipe
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout: tool/linux_flatpak
+
+      - name: Download bundle
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-linux-bundle
+          path: bundle-archive
+
+      - name: Build Flatpak repository
+        env:
+          PACK_VERSION: ${{ needs.build-and-pack.outputs.version }}
+        run: |
+          REPO_ARCHIVE="flatpak/Fluxer-Oxygen-Canary-$PACK_VERSION-flatpak-x86_64.ostree.tar.zst"
+          bash tool/linux_flatpak/build.sh bundle-archive/oxygen-linux-bundle.tar.gz \
+            "$PACK_VERSION" "$REPO_ARCHIVE"
+          echo "REPO_ARCHIVE=$REPO_ARCHIVE" >> "$GITHUB_ENV"
+
+      - name: Check libraries inside the sandbox
+        run: |
+          bash tool/linux_flatpak/install_from_repo.sh "$REPO_ARCHIVE"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/run"
+          mkdir -m 700 "$XDG_RUNTIME_DIR"
+          dbus-run-session -- flatpak run --command=bash "$OXYGEN_PACK_ID" -s < tool/linux_flatpak/check_libraries.sh
+
+      - name: Upload Flatpak repository artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: oxygen-canary-linux-flatpak
+          path: flatpak
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  flatpak-runtime-check:
+    name: Run the Flatpak on a clean Ubuntu 24.04
+    needs: flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+      options: --privileged
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Checkout Flatpak recipe
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout: tool/linux_flatpak
+
+      - name: Download Flatpak repository
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-canary-linux-flatpak
+          path: flatpak
+
+      - name: Download runtime checks
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: oxygen-linux-runtime-checks
+          path: checks
+
+      - name: Install the Flatpak with Ubuntu's flatpak
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates flatpak zstd weston dbus procps
+          flatpak --version
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          bash tool/linux_flatpak/install_from_repo.sh "$(find flatpak -type f -name '*.ostree.tar.zst' | head -1)"
+
+      - name: Smoke test the Flatpak
+        run: |
+          printf '#!/bin/sh\nexec flatpak run %s "$@"\n' "$OXYGEN_PACK_ID" > "$RUNNER_TEMP/run-flatpak"
+          chmod +x "$RUNNER_TEMP/run-flatpak"
+          bash checks/smoke_test.sh "$RUNNER_TEMP/run-flatpak" "$RUNNER_TEMP/smoke-flatpak" 'missingExecutable|probeFailed'

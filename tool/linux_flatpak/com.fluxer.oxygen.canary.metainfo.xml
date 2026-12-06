@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+    <id>com.fluxer.oxygen.canary</id>
+    <launchable type="desktop-id">com.fluxer.oxygen.canary.desktop</launchable>
+    <name>Fluxer Oxygen Canary</name>
+    <developer id="com.fluxer">
+        <name>Fluxer Platform AB</name>
+    </developer>
+    <summary>Canary build of Fluxer Oxygen</summary>
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>AGPL-3.0-or-later</project_license>
+    <icon type="stock">com.fluxer.oxygen.canary</icon>
+    <description>
+        <p>Fluxer Oxygen Canary is the pre-release native desktop build of Fluxer, a free and open-source instant messaging and voice-over-IP application.</p>
+        <p>Features include:</p>
+        <ul>
+            <li>Text messaging with rich formatting and media support</li>
+            <li>Voice and video calls</li>
+            <li>Communities with channels</li>
+            <li>Direct messages and group chats</li>
+            <li>Custom emoji and reactions</li>
+        </ul>
+    </description>
+    <categories>
+        <category>Network</category>
+        <category>InstantMessaging</category>
+        <category>Chat</category>
+    </categories>
+    <keywords>
+        <keyword>chat</keyword>
+        <keyword>im</keyword>
+        <keyword>messaging</keyword>
+        <keyword>messenger</keyword>
+        <keyword>voip</keyword>
+    </keywords>
+    <branding>
+        <color type="primary">#FFA600</color>
+    </branding>
+    <url type="bugtracker">https://feedback.fluxer.com</url>
+    <url type="homepage">https://canary.fluxer.com</url>
+    <url type="donation">https://fluxer.com/donate</url>
+    <provides>
+        <binary>fluxer_oxygen</binary>
+    </provides>
+    <content_rating type="oars-1.1">
+        <content_attribute id="social-chat">intense</content_attribute>
+        <content_attribute id="social-info">intense</content_attribute>
+        <content_attribute id="social-audio">intense</content_attribute>
+        <content_attribute id="social-contacts">intense</content_attribute>
+        <content_attribute id="money-purchasing">intense</content_attribute>
+    </content_rating>
+    <requires>
+        <internet>always</internet>
+    </requires>
+    <supports>
+        <control>keyboard</control>
+        <control>pointing</control>
+    </supports>
+    <releases>
+        <release version="@VERSION@" date="@DATE@"/>
+    </releases>
+</component>
