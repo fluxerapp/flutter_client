@@ -871,8 +871,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: flutter_inappwebview_linux
-      ref: "2a43c5f7eae60e8da83a8a2c86fb9c7e80286fe4"
-      resolved-ref: "2a43c5f7eae60e8da83a8a2c86fb9c7e80286fe4"
+      ref: a4c482ef44e12eaa744b72a5fc8da00359482372
+      resolved-ref: a4c482ef44e12eaa744b72a5fc8da00359482372
       url: "https://github.com/fluxerapp/flutter_inappwebview"
     source: git
     version: "0.1.0-beta.1"
