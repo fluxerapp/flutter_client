@@ -531,6 +531,9 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Trocar de contas';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Definir status';
 
   @override

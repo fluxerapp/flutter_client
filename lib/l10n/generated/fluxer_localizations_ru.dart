@@ -537,6 +537,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Сменить аккаунт';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Установить статус';
 
   @override

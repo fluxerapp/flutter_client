@@ -533,6 +533,9 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Fiókváltás';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Állapot beállítása';
 
   @override

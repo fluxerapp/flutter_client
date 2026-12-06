@@ -530,6 +530,9 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Hesap değiştir';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Durum ayarla';
 
   @override

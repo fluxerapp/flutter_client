@@ -528,6 +528,9 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'สลับบัญชี';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'ตั้งสถานะ';
 
   @override

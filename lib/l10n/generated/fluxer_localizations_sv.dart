@@ -529,6 +529,9 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Byt konto';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Ange status';
 
   @override

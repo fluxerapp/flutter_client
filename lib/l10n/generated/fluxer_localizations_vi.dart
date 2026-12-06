@@ -529,6 +529,9 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Chuyển tài khoản';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Đặt trạng thái';
 
   @override

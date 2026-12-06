@@ -507,6 +507,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => '切换账号';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => '设置状态';
 
   @override

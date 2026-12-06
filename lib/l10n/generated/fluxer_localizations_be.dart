@@ -537,6 +537,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Пераключыць уліковы запіс';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Задаць статус';
 
   @override

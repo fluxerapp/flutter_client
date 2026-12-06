@@ -529,6 +529,9 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Skift konto';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Angiv status';
 
   @override

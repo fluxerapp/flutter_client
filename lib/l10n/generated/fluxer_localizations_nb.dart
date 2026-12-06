@@ -528,6 +528,9 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Bytt konto';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Angi status';
 
   @override

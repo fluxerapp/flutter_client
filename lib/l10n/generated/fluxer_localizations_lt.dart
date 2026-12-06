@@ -536,6 +536,9 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Keisti paskyras';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Nustatyti būseną';
 
   @override

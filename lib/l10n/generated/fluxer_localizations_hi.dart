@@ -529,6 +529,9 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'अकाउंट बदलें';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'स्टेटस सेट करें';
 
   @override

@@ -534,6 +534,9 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Comută între conturi';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Setează starea';
 
   @override

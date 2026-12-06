@@ -529,6 +529,9 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Ganti akun';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Atur status';
 
   @override

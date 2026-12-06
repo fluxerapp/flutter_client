@@ -532,6 +532,9 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Přepnout účty';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Nastavit stav';
 
   @override

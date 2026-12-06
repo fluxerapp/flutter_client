@@ -512,6 +512,9 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => '계정 전환';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => '상태 설정';
 
   @override

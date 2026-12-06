@@ -531,6 +531,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Смяна на акаунт';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Задаване на статус';
 
   @override

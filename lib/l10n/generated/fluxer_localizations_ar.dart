@@ -536,6 +536,9 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'تبديل الحسابات';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'تعيين الحالة';
 
   @override

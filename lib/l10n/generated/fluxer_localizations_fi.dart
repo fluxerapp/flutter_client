@@ -529,6 +529,9 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Vaihda tiliä';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Aseta tila';
 
   @override

@@ -938,6 +938,12 @@ abstract class FluxerLocalizations {
   /// **'Switch accounts'**
   String get profileTabMenuSwitchAccounts;
 
+  /// Menu item on the profile tab that opens the friends list.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get profileTabMenuFriends;
+
   /// Title for the status change bottom sheet.
   ///
   /// In en, this message translates to:

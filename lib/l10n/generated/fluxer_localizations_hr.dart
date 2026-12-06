@@ -531,6 +531,9 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Promijeni račun';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Postavi status';
 
   @override

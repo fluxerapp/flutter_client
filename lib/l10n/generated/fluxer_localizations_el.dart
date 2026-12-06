@@ -532,6 +532,9 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Εναλλαγή λογαριασμών';
 
   @override
+  String get profileTabMenuFriends => 'Friends';
+
+  @override
   String get statusChangeSheetTitle => 'Ορισμός κατάστασης';
 
   @override
