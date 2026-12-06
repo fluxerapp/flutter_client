@@ -128,7 +128,9 @@ class VoiceStagePipCard extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: context.layout.s1_5,
               children: <Widget>[
-                Flexible(child: FittedBox(child: visual)),
+                Flexible(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: visual),
+                ),
                 if (showTopic)
                   Row(
                     mainAxisSize: MainAxisSize.min,

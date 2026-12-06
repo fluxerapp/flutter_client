@@ -332,6 +332,9 @@ class _GuildTooltipContent extends ConsumerStatefulWidget {
 }
 
 class _GuildTooltipContentState extends ConsumerState<_GuildTooltipContent> {
+  static const double _kTooltipWidth = 260;
+  static const double _kTooltipViewportInset = 64;
+
   @override
   void initState() {
     super.initState();
@@ -367,10 +370,16 @@ class _GuildTooltipContentState extends ConsumerState<_GuildTooltipContent> {
     final voiceRows =
         ref.watch(guildVoiceParticipantsProvider(guild.id)).value ??
         const <VoiceParticipantRow>[];
+    final List<StageGuildLine> stageLines = ref.watch(
+      guildStageLinesProvider(guild.id),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 220),
+      child: SizedBox(
+        width: min(
+          _kTooltipWidth,
+          MediaQuery.sizeOf(context).width - _kTooltipViewportInset,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,6 +470,10 @@ class _GuildTooltipContentState extends ConsumerState<_GuildTooltipContent> {
             ],
             const SizedBox(height: 8),
             _GuildTooltipStats(guild: guild),
+            for (final StageGuildLine line in stageLines) ...<Widget>[
+              const SizedBox(height: 6),
+              GuildNavbarTooltipStageLine(line: line),
+            ],
             for (final row in voiceRows) ...[
               const SizedBox(height: 6),
               Row(
@@ -474,9 +487,7 @@ class _GuildTooltipContentState extends ConsumerState<_GuildTooltipContent> {
                     )
                   else
                     ChannelIcon(
-                      type: row.isStage
-                          ? ChannelType.guildStageVoice
-                          : ChannelType.guildVoice,
+                      type: ChannelType.guildVoice,
                       color: mutedColor,
                       size: 28,
                     ),
@@ -509,9 +520,24 @@ class _GuildTooltipStats extends ConsumerWidget {
         return (online: current.onlineCount, members: current.memberCount);
       }),
     );
+    final int liveOnline = ref.watch(
+      channelMemberCountCacheProvider.select((
+        Map<String, ChannelMemberCounts> cache,
+      ) {
+        final String prefix = '${guild.id}|';
+        int best = 0;
+        for (final MapEntry<String, ChannelMemberCounts> entry
+            in cache.entries) {
+          if (entry.key.startsWith(prefix) && entry.value.onlineCount > best) {
+            best = entry.value.onlineCount;
+          }
+        }
+        return best;
+      }),
+    );
     final String onlineCount = NumberFormat.decimalPattern(
       l10n.localeName,
-    ).format(counts.online);
+    ).format(max(counts.online, liveOnline));
     final TextStyle textStyle = context.textStyles.bodySmall.copyWith(
       color: context.colors.textPrimaryMuted,
       fontSize: 13,

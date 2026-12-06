@@ -3,11 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_layout_metrics.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/audience_cell.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/enter_fade.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/skeleton_cell.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/audience_ranges.dart';
@@ -24,7 +22,6 @@ class VoiceStageAudienceGrid extends ConsumerStatefulWidget {
     required this.top,
     required this.slots,
     required this.viewportHeight,
-    required this.speakerIds,
     required this.selfId,
     super.key,
   });
@@ -36,7 +33,6 @@ class VoiceStageAudienceGrid extends ConsumerStatefulWidget {
   final double top;
   final int slots;
   final double viewportHeight;
-  final Set<String> speakerIds;
   final String? selfId;
 
   @override
@@ -61,7 +57,6 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
   (int, int) _range = (0, -1);
   (int, int)? _sentRange;
   Timer? _rangeTimer;
-  bool _scrolled = false;
 
   @override
   void initState() {
@@ -111,7 +106,7 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
 
   void _onScroll() {
     if (_updateRange()) {
-      setState(() => _scrolled = true);
+      setState(() {});
     }
   }
 
@@ -147,21 +142,14 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
   @override
   Widget build(BuildContext context) {
     final StageAudienceList? list = ref.watch(
-      stageAudienceListProvider(widget.channelId),
+      stageAudienceViewProvider(widget.channelId),
     );
-    final bool animateEnter = !_scrolled;
-    _scrolled = false;
-    final Duration move = context.motion.normal;
-    final Curve curve = context.motion.emphasizedCurve;
     final Set<String> placed = <String>{};
     bool skeletons = false;
     Rect? loadingRect;
     final List<Widget> children = <Widget>[];
     for (int index = _range.$1; index <= _range.$2; index++) {
       final StageAudienceRow? row = list?.rowAt(index);
-      if (row != null && widget.speakerIds.contains(row.userId)) {
-        continue;
-      }
       final StageAudienceRow? shown =
           row != null && placed.add(row.connectionId) ? row : null;
       skeletons |= shown == null;
@@ -174,25 +162,20 @@ class _VoiceStageAudienceGridState extends ConsumerState<VoiceStageAudienceGrid>
         loadingRect ??= rect;
       }
       children.add(
-        AnimatedPositioned.fromRect(
+        Positioned.fromRect(
           key: ValueKey<String>(
             shown == null
                 ? 'skeleton-$index'
                 : 'audience-${shown.connectionId}',
           ),
-          duration: move,
-          curve: curve,
           rect: rect,
           child: shown == null
               ? VoiceStageSkeletonCell(opacity: _skeletonOpacity)
-              : VoiceStageEnterFade(
-                  animate: animateEnter,
-                  child: VoiceStageAudienceCell(
-                    guildId: widget.guildId,
-                    channelId: widget.channelId,
-                    row: shown,
-                    isSelf: shown.userId == widget.selfId,
-                  ),
+              : VoiceStageAudienceCell(
+                  guildId: widget.guildId,
+                  channelId: widget.channelId,
+                  row: shown,
+                  isSelf: shown.userId == widget.selfId,
                 ),
         ),
       );

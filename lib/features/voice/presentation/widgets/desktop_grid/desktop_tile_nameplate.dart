@@ -1,8 +1,9 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_pressable.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/tile_scope.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -56,10 +57,12 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
     final Color statusColor = context.colors.textPrimaryMuted;
     final Color dangerColor = context.colors.statusDanger;
     final String? connectionId = voice.connectionId;
+    final VoiceStageTileScope? stage = VoiceStageTileScope.maybeOf(context);
+    final bool stream = stage?.stream ?? false;
     return ExcludeSemantics(
       child: DecoratedBox(
         decoration: voiceTileHudChipDecoration(
-          color: kVoiceHudSurface,
+          color: VoiceDesktopStage.kSurface,
           radius: compact ? _kCompactRadius : _kRadius,
         ),
         child: Padding(
@@ -74,9 +77,23 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: _kGap,
               children: <Widget>[
-                if (onOpenMenu != null && tileWidth > _kMenuMinTileWidth)
+                if (stage == null &&
+                    onOpenMenu != null &&
+                    tileWidth > _kMenuMinTileWidth)
                   _menuButton(l10n, compact: compact),
-                if (muted)
+                if (stage?.moderator ?? false)
+                  _statusIcon(
+                    icon: PhosphorIconsFill.shieldStar,
+                    tooltip: l10n.stageModerator,
+                    color: context.colors.brandPrimaryLight,
+                  ),
+                if (stream)
+                  const PhosphorIcon(
+                    PhosphorIconsFill.monitor,
+                    size: _kIconSize,
+                    color: Colors.white,
+                  ),
+                if (muted && !stream)
                   _statusIcon(
                     icon: PhosphorIconsFill.microphoneSlash,
                     tooltip: serverMuted
@@ -84,7 +101,7 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
                         : l10n.voiceParticipantTooltipMuted,
                     color: serverMuted ? dangerColor : statusColor,
                   ),
-                if (deafened)
+                if (deafened && !stream)
                   _statusIcon(
                     icon: PhosphorIconsFill.speakerSlash,
                     tooltip: voice.deaf
@@ -92,15 +109,16 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
                         : l10n.voiceParticipantTooltipDeafened,
                     color: voice.deaf ? dangerColor : statusColor,
                   ),
-                _statusIcon(
-                  icon: voice.isMobile
-                      ? PhosphorIconsRegular.deviceMobile
-                      : PhosphorIconsRegular.desktop,
-                  tooltip: voice.isMobile
-                      ? l10n.voiceParticipantTooltipMobileDevice
-                      : l10n.voiceParticipantTooltipDesktopDevice,
-                  color: Colors.white,
-                ),
+                if (!stream)
+                  _statusIcon(
+                    icon: voice.isMobile
+                        ? PhosphorIconsRegular.deviceMobile
+                        : PhosphorIconsRegular.desktop,
+                    tooltip: voice.isMobile
+                        ? l10n.voiceParticipantTooltipMobileDevice
+                        : l10n.voiceParticipantTooltipDesktopDevice,
+                    color: Colors.white,
+                  ),
                 if (tileWidth > _kNameMinTileWidth)
                   Flexible(
                     flex: 2,
@@ -175,7 +193,9 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: highlighted ? kVoiceHudSurfaceHover : kVoiceHudSurface,
+            color: highlighted
+                ? VoiceDesktopStage.kSurfaceHover
+                : VoiceDesktopStage.kSurface,
             borderRadius: BorderRadius.circular(_kMenuButtonRadius),
           ),
           alignment: Alignment.center,

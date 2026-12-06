@@ -16,5 +16,4 @@ enum NagbarType {
   desktopDownload,
   softwareEncoder,
   streamerMode,
-  stageSpeakerInvite,
 }

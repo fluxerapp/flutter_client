@@ -271,6 +271,18 @@ abstract final class LocalSettingKeys {
         defaultValue: <String, Object?>{},
         codec: JsonSettingCodec(),
       );
+  static const AccountSettingKey<bool> stageWelcomeSeen =
+      AccountSettingKey<bool>(
+        'stage_welcome_seen',
+        defaultValue: false,
+        codec: BoolSettingCodec(),
+      );
+  static const AccountSettingKey<double?> stageChatPanelWidth =
+      AccountSettingKey<double?>(
+        'stage_chat_panel_width',
+        defaultValue: null,
+        codec: NullableDoubleSettingCodec(),
+      );
 
   static const DeviceSettingKey<List<String>> dismissedScheduledMaintenance =
       DeviceSettingKey<List<String>>(

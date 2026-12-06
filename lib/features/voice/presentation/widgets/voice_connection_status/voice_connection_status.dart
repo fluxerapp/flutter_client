@@ -20,13 +20,16 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/accept_invite_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/last_moderator_confirm.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/music/toggle.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_audio_processing_modal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_avatar_stack.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_details_popout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_local_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_signal_strength_icon.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_noise_filter_provider.dart';
@@ -160,6 +163,8 @@ class _FailedVoiceConnectionStatus extends ConsumerWidget {
 class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
   const _ResolvedVoiceConnectionStatus({required this.voice});
 
+  static const double _kSignalSlotSize = 24;
+
   final VoiceConnectionStatusInputs voice;
 
   bool get _isGuildVoice => voice.guildId != null && voice.guildId!.isNotEmpty;
@@ -246,12 +251,7 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
     final String statusText;
     final Color statusColor;
     if (voice.isConnected && stageRole != null) {
-      statusText = switch (stageRole) {
-        StageRole.speaker => l10n.stageRoleSpeaker,
-        StageRole.requesting => l10n.stageRoleHandRaised,
-        StageRole.invited => l10n.stageInvitedStatus,
-        StageRole.audience => l10n.stageRoleListening,
-      };
+      statusText = l10n.stageInStageStatus;
       statusColor = colors.statusOnline;
     } else if (voice.isConnected) {
       statusText = l10n.voiceInChat;
@@ -293,10 +293,11 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              if (voice.isConnected) ...<Widget>[
-                const _VoiceLatencyIcon(),
-                SizedBox(width: layout.s2),
-              ],
+              if (voice.isConnected)
+                const _VoiceLatencyIcon()
+              else
+                const SizedBox.square(dimension: _kSignalSlotSize),
+              SizedBox(width: layout.s2),
               Expanded(
                 child: FluxerPopout(
                   semanticLabel: statusText,
@@ -377,28 +378,38 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                   },
                 ),
               ),
-              Visibility(
-                visible: stageRole == null || stageRole == StageRole.speaker,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: UserPanelControlButton(
-                  icon: const PhosphorIcon(PhosphorIconsFill.waveform),
-                  isSelected: voiceProcessingActive(
-                    mode: settings.voiceProcessingMode,
-                    backend: effectiveBackend,
+              if (voice.isConnected && stageRole == StageRole.invited)
+                VoiceStageAcceptInviteButton(
+                  guildId: voice.guildId!,
+                  channelId: stageChannelId!,
+                )
+              else
+                Visibility(
+                  visible: stageRole == null || stageRole == StageRole.speaker,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: UserPanelControlButton(
+                    icon: const PhosphorIcon(PhosphorIconsFill.waveform),
+                    isSelected: voiceProcessingActive(
+                      mode: settings.voiceProcessingMode,
+                      backend: effectiveBackend,
+                    ),
+                    tooltip: voiceAudioProcessingTooltip(
+                      l10n,
+                      mode: settings.voiceProcessingMode,
+                      backend: effectiveBackend,
+                    ),
+                    onPressed: () {
+                      unawaited(showVoiceAudioProcessingModal(context));
+                    },
                   ),
-                  tooltip: voiceAudioProcessingTooltip(
-                    l10n,
-                    mode: settings.voiceProcessingMode,
-                    backend: effectiveBackend,
-                  ),
-                  onPressed: () {
-                    unawaited(showVoiceAudioProcessingModal(context));
-                  },
                 ),
-              ),
               SizedBox(width: layout.s2),
+              if (stageRole != null) ...<Widget>[
+                const VoiceStageMusicToggle(),
+                SizedBox(width: layout.s2),
+              ],
               UserPanelControlButton(
                 icon: const PhosphorIcon(PhosphorIconsFill.phoneX),
                 tooltip: l10n.voiceControlDisconnect,
@@ -505,7 +516,24 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
               desktop: desktop,
             ),
           ],
-          if (stageRole == null) const VoiceConnectionLocalControls(),
+          VoiceConnectionLocalControls(
+            stage: stageRole == null
+                ? null
+                : (
+                    speaker: stageRole == StageRole.speaker,
+                    canStream:
+                        stageRole == StageRole.speaker &&
+                        ref
+                            .watch(stagePermissionsProvider(stageChannelId!))
+                            .canStream &&
+                        ref.watch(
+                          stageVideoAllowedProvider(
+                            voice.guildId!,
+                            stageChannelId,
+                          ),
+                        ),
+                  ),
+          ),
         ],
       ),
     );

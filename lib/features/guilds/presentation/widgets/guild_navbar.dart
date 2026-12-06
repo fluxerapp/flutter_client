@@ -73,6 +73,8 @@ import 'package:fluxer_app/features/guilds/presentation/'
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/guild_scroll_indicator.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/navbar_tooltip_stage_line.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/rail_menus/add_community.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/rail_menus/favorites.dart';
@@ -81,6 +83,7 @@ import 'package:fluxer_app/features/guilds/presentation/'
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/rail_menus/home.dart';
 import 'package:fluxer_app/features/guilds/providers/add_guild_enabled_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/channel_member_count_cache_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
@@ -120,6 +123,7 @@ import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip_keybind_hint.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/domain/stage_guild_line.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';

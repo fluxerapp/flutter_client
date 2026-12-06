@@ -15,6 +15,7 @@ class VoiceHudPressable extends StatefulWidget {
     this.onSecondaryPressed,
     this.semanticLabel,
     this.semanticHint,
+    this.semanticEnabled,
     this.toggled,
     super.key,
   });
@@ -25,6 +26,7 @@ class VoiceHudPressable extends StatefulWidget {
   final ValueChanged<BuildContext>? onSecondaryPressed;
   final String? semanticLabel;
   final String? semanticHint;
+  final bool? semanticEnabled;
   final bool? toggled;
 
   @override
@@ -64,7 +66,7 @@ class _VoiceHudPressableState extends State<VoiceHudPressable> {
       label: widget.semanticLabel ?? widget.tooltip,
       hint: widget.semanticHint,
       toggled: widget.toggled,
-      enabled: enabled,
+      enabled: widget.semanticEnabled ?? enabled,
       focusable: enabled,
       onTap: enabled ? _activate : null,
       customSemanticsActions: hasSecondary
@@ -76,6 +78,7 @@ class _VoiceHudPressableState extends State<VoiceHudPressable> {
           : null,
       child: Tooltip(
         message: widget.tooltip,
+        preferBelow: false,
         excludeFromSemantics: true,
         child: FocusableActionDetector(
           enabled: enabled,

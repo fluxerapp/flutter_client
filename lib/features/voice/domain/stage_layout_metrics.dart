@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 class StageLayoutMetrics {
   const StageLayoutMetrics({
     required this.mobile,
+    required this.compact,
     required this.padding,
     required this.inner,
     required this.gap,
@@ -14,11 +15,12 @@ class StageLayoutMetrics {
     required this.speakerWidth,
     required this.speakerHeight,
     required this.audienceColumns,
-    required this.audienceWidth,
+    required this.audienceTileWidth,
     required this.audienceHeight,
   });
 
   final bool mobile;
+  final bool compact;
   final double padding;
   final double inner;
   final double gap;
@@ -29,6 +31,6 @@ class StageLayoutMetrics {
   final double speakerWidth;
   final double speakerHeight;
   final int audienceColumns;
-  final double audienceWidth;
+  final double audienceTileWidth;
   final double audienceHeight;
 }

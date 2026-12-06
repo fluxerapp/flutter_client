@@ -19,15 +19,6 @@ class VoiceStagePipSlot extends ConsumerWidget {
     if (featured == null || voiceStagePipChannelId(featured) == null) {
       return child;
     }
-    return KeyedSubtree(
-      key: kVoicePipExpandSlotKey,
-      child: Visibility(
-        visible: !voicePipHidesFeaturedTile(phase),
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: child,
-      ),
-    );
+    return KeyedSubtree(key: kVoicePipExpandSlotKey, child: child);
   }
 }

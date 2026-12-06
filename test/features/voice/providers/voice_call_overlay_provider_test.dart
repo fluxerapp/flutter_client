@@ -191,6 +191,27 @@ void main() {
       expect(container.read(voiceCallOverlayProvider).showsOverlay, isTrue);
     });
 
+    test('a finished phone exit holds the surface until released', () async {
+      final ProviderContainer container = _overlayContainer();
+      final VoiceCallOverlay overlay = container.read(
+        voiceCallOverlayProvider.notifier,
+      )..registerPhoneExitHost();
+      final Future<void> exit = overlay.playPhoneExit();
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isFalse);
+      overlay.completePhoneExit();
+      await exit;
+      expect(container.read(voiceCallOverlayProvider).isExiting, isFalse);
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isTrue);
+      overlay.releasePhoneExit();
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isFalse);
+
+      final Future<void> again = overlay.playPhoneExit();
+      overlay.completePhoneExit();
+      await again;
+      overlay.reset();
+      expect(container.read(voiceCallOverlayProvider).isExitHeld, isFalse);
+    });
+
     test('auto-hide resumes when the screen reader turns off', () {
       fakeAsync((FakeAsync async) {
         final ProviderContainer container = _overlayContainer();

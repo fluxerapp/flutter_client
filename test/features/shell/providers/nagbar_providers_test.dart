@@ -17,7 +17,6 @@ import 'package:fluxer_app/features/shell/providers/nagbar/push_notification_per
 import 'package:fluxer_app/features/shell/providers/service_status/scheduled_maintenance_dismissal_provider.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/service_status_maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_invite_dismissal_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -292,7 +291,6 @@ ProviderContainer _container({
       MapScheduledMaintenanceDismissalStorage();
   return ProviderContainer(
     overrides: <Override>[
-      stageSpeakerInviteProvider.overrideWithValue(null),
       fluxerClientProvider.overrideWithValue(_UnavailableFluxerClient()),
       userSettingsViewModelProvider.overrideWith(
         () => _FixedUserSettings(settings ?? _defaultSettings()),

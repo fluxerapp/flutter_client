@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_bar.dart';
-import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
+import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -14,52 +16,64 @@ import '../../../helpers/pump_fluxer_app.dart';
 void main() {
   test('stage controls follow the role', () {
     expect(
-      voiceChannelControlButtonCount(
-        canScreenShare: true,
-        stageAction: StageListenerAction.raiseHand,
-      ),
-      3,
-    );
-    expect(
-      voiceChannelControlButtonCount(
-        canScreenShare: true,
-        stageAction: StageListenerAction.raiseHand,
-        canSpeakOnStage: true,
-      ),
+      voiceChannelControlButtonCount(canScreenShare: true, stage: true),
       4,
     );
     expect(
       voiceChannelControlButtonCount(
         canScreenShare: true,
-        stageAction: StageListenerAction.none,
+        stage: true,
+        stageSpeaker: true,
       ),
-      2,
+      6,
     );
     expect(
-      voiceChannelControlButtonCount(canScreenShare: true, stageSpeaker: true),
+      voiceChannelControlButtonCount(
+        canScreenShare: false,
+        stage: true,
+        stageSpeaker: true,
+      ),
       5,
     );
-    expect(
-      voiceChannelControlButtonCount(
-        canScreenShare: true,
-        stageSpeaker: true,
-        stageMediaBlocked: true,
-      ),
-      3,
-    );
-    expect(
-      voiceChannelControlButtonCount(
-        canScreenShare: true,
-        stageSpeaker: true,
-        stageMediaBlocked: true,
-        videoOn: true,
-      ),
-      4,
-    );
     expect(voiceChannelControlButtonCount(canScreenShare: true), 5);
+    expect(voiceChannelControlButtonCount(canScreenShare: false), 4);
   });
 
-  testWidgets('touch controls show the hand and stage mute for listeners', (
+  test('more than five buttons use the compact circle', () {
+    expect(
+      voiceChannelControlCircleSize(buttonCount: 5),
+      kVoiceControlCircleSize,
+    );
+    expect(
+      voiceChannelControlCircleSize(buttonCount: 6),
+      kVoiceControlCompactCircleSize,
+    );
+    expect(
+      voiceChannelControlCircleSize(buttonCount: 4, narrow: true),
+      kVoiceControlCompactCircleSize,
+    );
+  });
+
+  test('six compact buttons fit a 375 wide phone', () {
+    final double width = voiceChannelControlMorphingCollapsedWidth(
+      buttonCount: 6,
+      buttonSize: voiceChannelControlCircleSize(buttonCount: 6),
+    );
+    expect(width, lessThanOrEqualTo(375 - 16));
+  });
+
+  test('expanded gap never goes negative', () {
+    final ({double sideInset, double spacing}) layout =
+        voiceChannelControlMorphingRowLayout(
+          rowWidth: 200,
+          buttonCount: 7,
+          expansion: 1,
+        );
+    expect(layout.spacing, greaterThanOrEqualTo(0));
+    expect(layout.sideInset, greaterThanOrEqualTo(0));
+  });
+
+  testWidgets('touch controls show the hand and deafen for listeners', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -71,11 +85,31 @@ void main() {
             guildId: 'g1',
             channelId: 'c1',
           )),
-          stageSessionListenerActionProvider.overrideWithValue(
-            StageListenerAction.raiseHand,
+          stageSelfRoleProvider(
+            'g1',
+            'c1',
+          ).overrideWithValue(StageRole.audience),
+          stageShownInstanceProvider('c1').overrideWithValue(
+            const StageInstance(
+              id: 's1',
+              guildId: 'g1',
+              channelId: 'c1',
+              topic: 'Topic',
+            ),
+          ),
+          stageLiveProvider('c1').overrideWithValue(true),
+          stagePermissionsProvider('c1').overrideWithValue(
+            const StagePermissions(
+              canModerate: false,
+              canManageSpeakers: false,
+              canRequestToSpeak: true,
+              canMoveMembers: false,
+              canMentionEveryone: false,
+              canConnect: true,
+              canStream: true,
+            ),
           ),
           stageSessionMediaBlockedProvider.overrideWithValue(true),
-          stageSessionCanSpeakOnStageProvider.overrideWithValue(false),
         ],
         child: const Scaffold(
           body: Center(
@@ -89,9 +123,61 @@ void main() {
     );
     await pumpFluxerFramesQuick(tester);
     expect(tester.takeException(), isNull);
-    expect(find.bySemanticsLabel('Request to speak'), findsOneWidget);
-    expect(find.bySemanticsLabel('Mute stage'), findsOneWidget);
+    expect(find.bySemanticsLabel('Raise hand'), findsOneWidget);
+    expect(find.bySemanticsLabel('Deafen'), findsOneWidget);
     expect(find.bySemanticsLabel('Mute'), findsNothing);
     expect(find.bySemanticsLabel('Video'), findsNothing);
+  });
+  testWidgets('touch raise hand reports disabled when the stage is not live', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: <Override>[
+          inputModalityOverride(touch: true),
+          fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+          stageSessionChannelProvider.overrideWithValue((
+            guildId: 'g1',
+            channelId: 'c1',
+          )),
+          stageSelfRoleProvider(
+            'g1',
+            'c1',
+          ).overrideWithValue(StageRole.audience),
+          stageShownInstanceProvider('c1').overrideWithValue(null),
+          stageLiveProvider('c1').overrideWithValue(false),
+          stagePermissionsProvider('c1').overrideWithValue(
+            const StagePermissions(
+              canModerate: false,
+              canManageSpeakers: false,
+              canRequestToSpeak: true,
+              canMoveMembers: false,
+              canMentionEveryone: false,
+              canConnect: true,
+              canStream: true,
+            ),
+          ),
+          stageSessionMediaBlockedProvider.overrideWithValue(true),
+        ],
+        child: const Scaffold(
+          body: Center(
+            child: VoiceChannelControlBarContent(
+              isConnected: true,
+              canScreenShare: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFluxerFramesQuick(tester);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Raise hand')),
+      isSemantics(
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hint: 'Not available on this stage right now',
+      ),
+    );
   });
 }

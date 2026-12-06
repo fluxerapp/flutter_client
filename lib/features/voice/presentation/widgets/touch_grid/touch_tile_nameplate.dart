@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/tile_scope.dart';
 import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -22,6 +23,8 @@ class VoiceTouchTileNameplate extends StatelessWidget {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool serverMuted = voice.mute || voice.suppress;
     final Color dangerColor = context.colors.statusDanger;
+    final VoiceStageTileScope? stage = VoiceStageTileScope.maybeOf(context);
+    final bool stream = stage?.stream ?? false;
     return ExcludeSemantics(
       child: Align(
         alignment: AlignmentDirectional.bottomStart,
@@ -39,7 +42,19 @@ class VoiceTouchTileNameplate extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: context.layout.s1,
               children: <Widget>[
-                if (isVoiceStateMuted(voice))
+                if (stage?.moderator ?? false)
+                  _statusIcon(
+                    icon: PhosphorIconsFill.shieldStar,
+                    tooltip: l10n.stageModerator,
+                    color: context.colors.brandPrimaryLight,
+                  ),
+                if (stream)
+                  const PhosphorIcon(
+                    PhosphorIconsFill.monitor,
+                    size: _kIconSize,
+                    color: Colors.white,
+                  ),
+                if (isVoiceStateMuted(voice) && !stream)
                   _statusIcon(
                     icon: PhosphorIconsFill.microphoneSlash,
                     tooltip: serverMuted
@@ -47,7 +62,7 @@ class VoiceTouchTileNameplate extends StatelessWidget {
                         : l10n.voiceParticipantTooltipMuted,
                     color: serverMuted ? dangerColor : Colors.white,
                   ),
-                if (voice.selfDeaf || voice.deaf)
+                if ((voice.selfDeaf || voice.deaf) && !stream)
                   _statusIcon(
                     icon: PhosphorIconsFill.speakerSlash,
                     tooltip: voice.deaf
@@ -55,15 +70,16 @@ class VoiceTouchTileNameplate extends StatelessWidget {
                         : l10n.voiceParticipantTooltipDeafened,
                     color: voice.deaf ? dangerColor : Colors.white,
                   ),
-                _statusIcon(
-                  icon: voice.isMobile
-                      ? PhosphorIconsFill.deviceMobile
-                      : PhosphorIconsFill.desktop,
-                  tooltip: voice.isMobile
-                      ? l10n.voiceParticipantTooltipMobileDevice
-                      : l10n.voiceParticipantTooltipDesktopDevice,
-                  color: Colors.white,
-                ),
+                if (!stream)
+                  _statusIcon(
+                    icon: voice.isMobile
+                        ? PhosphorIconsFill.deviceMobile
+                        : PhosphorIconsFill.desktop,
+                    tooltip: voice.isMobile
+                        ? l10n.voiceParticipantTooltipMobileDevice
+                        : l10n.voiceParticipantTooltipDesktopDevice,
+                    color: Colors.white,
+                  ),
                 Flexible(child: _buildName(context, l10n)),
               ],
             ),

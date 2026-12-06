@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/domain/stage_live_counts.dart';
@@ -11,7 +13,7 @@ class VoiceStageHeaderCounts extends ConsumerWidget {
     required this.guildId,
     required this.channelId,
     this.fontSize = _kFontSize,
-    this.divider = true,
+    this.divider = false,
     this.gap,
     super.key,
   });
@@ -25,7 +27,8 @@ class VoiceStageHeaderCounts extends ConsumerWidget {
   static const double _kFontSize = 13;
   static const double _kLineHeight = 20;
   static const double _kIconSize = 16;
-  static const double _kDividerHeight = 24;
+  static const double _kIconGap = 6;
+  static const double _kDividerHeight = 20;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,29 +36,31 @@ class VoiceStageHeaderCounts extends ConsumerWidget {
     final StageLiveCounts counts = ref.watch(
       stageLiveCountsProvider(guildId, channelId),
     );
+    final Color color = context.colors.textSecondary;
     final TextStyle style = context.textStyles.bodyMedium.copyWith(
-      color: context.colors.textTertiary,
+      color: color,
       fontSize: fontSize,
+      fontWeight: FontWeight.w400,
       height: _kLineHeight / fontSize,
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
-    Widget item(IconData icon, String label) => Flexible(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: context.layout.s1_5,
-        children: <Widget>[
-          Icon(icon, size: _kIconSize, color: context.colors.textTertiary),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
-            ),
+    Widget item(IconData icon, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: _kIconGap,
+      children: <Widget>[
+        Icon(icon, size: _kIconSize, color: color),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: style,
           ),
-        ],
-      ),
+        ),
+      ],
     );
+    final bool listening = counts.listeners > 0;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: gap ?? context.layout.s3,
@@ -69,13 +74,23 @@ class VoiceStageHeaderCounts extends ConsumerWidget {
               child: ColoredBox(color: context.colors.backgroundModifierAccent),
             ),
           ),
-        item(
-          PhosphorIconsFill.microphone,
-          l10n.stageSpeakingCount(counts.speakers),
+        Flexible(
+          child: item(
+            PhosphorIconsFill.microphone,
+            l10n.stageSpeakingCount(counts.speakers),
+          ),
         ),
-        item(
-          PhosphorIconsFill.users,
-          l10n.stageAudienceCount(counts.listeners),
+        Flexible(
+          child: ExcludeSemantics(
+            excluding: !listening,
+            child: Visibility.maintain(
+              visible: listening,
+              child: item(
+                PhosphorIconsFill.headphones,
+                l10n.stageAudienceCount(max(1, counts.listeners)),
+              ),
+            ),
+          ),
         ),
       ],
     );

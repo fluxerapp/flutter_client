@@ -441,8 +441,13 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
     required Widget video,
     required double t,
     bool dragging = false,
+    bool fadeOut = false,
   }) {
     final double decoration = voicePipDecorationOpacity(t);
+    final Widget faded = Opacity(
+      opacity: fadeOut ? decoration : 1,
+      child: video,
+    );
     final double radius = voicePipMorphRadius(t);
     final double lift = dragging ? 1 : decoration;
     if (_desktop) {
@@ -470,7 +475,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(kVoicePipDesktopRadius),
-              child: video,
+              child: faded,
             ),
           ),
         ),
@@ -502,7 +507,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
-            child: video,
+            child: faded,
           ),
         ),
       ),
@@ -574,7 +579,11 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
         rect: liveRect,
         child: KeyedSubtree(
           key: kVoicePipFlightKey,
-          child: _flightVideo(video: video, t: t),
+          child: _flightVideo(
+            video: video,
+            t: t,
+            fadeOut: voiceStagePipChannelId(tileId) != null,
+          ),
         ),
       );
     }

@@ -31,6 +31,10 @@ class VoiceChannelParticipantsList extends ConsumerWidget {
   final String guildId;
   final String channelId;
 
+  static const double _kInset = 8;
+  static const double _kTopPad = 2;
+  static const double _kBottomPad = 3;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String key = voiceChannelParticipantsFamilyKey(guildId, channelId);
@@ -42,14 +46,12 @@ class VoiceChannelParticipantsList extends ConsumerWidget {
     }
     final bool desktop = usesDesktopPointerUi(context);
     return Padding(
-      padding: desktop
-          ? const EdgeInsetsDirectional.only(
-              start: 26,
-              end: 8,
-              top: 2,
-              bottom: 3,
-            )
-          : const EdgeInsetsDirectional.only(start: 26, top: 2, bottom: 3),
+      padding: EdgeInsetsDirectional.only(
+        start: _kInset,
+        end: desktop ? _kInset : 0,
+        top: _kTopPad,
+        bottom: _kBottomPad,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

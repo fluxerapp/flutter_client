@@ -52,6 +52,13 @@ class VoiceParticipantRow extends ConsumerStatefulWidget {
 }
 
 class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
+  static const EdgeInsetsGeometry _kPadding = EdgeInsetsDirectional.fromSTEB(
+    34,
+    3,
+    8,
+    3,
+  );
+
   bool _profileOpen = false;
 
   Future<void> _openProfile() async {
@@ -182,9 +189,8 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
             unawaited(widget.onMenu(details.globalPosition)),
         onLongPress: () =>
             unawaited(widget.onMenu(contextMenuPositionAtCenter(context))),
-        child: AnimatedContainer(
-          duration: context.motion.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Container(
+          padding: _kPadding,
           decoration: BoxDecoration(
             color: highlighted
                 ? colors.backgroundModifierHover
@@ -244,7 +250,7 @@ class _VoiceParticipantRowState extends ConsumerState<VoiceParticipantRow> {
       hoverColor: colors.backgroundModifierHover,
       pressedColor: colors.backgroundModifierHover,
       borderRadius: context.layout.radiusMd,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: _kPadding,
       semanticLabel: semanticLabel,
       customSemanticsActions: semanticsActions,
       onTap: () => unawaited(_openProfile()),

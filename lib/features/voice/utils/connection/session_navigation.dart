@@ -111,12 +111,19 @@ Future<void> endPhoneVoiceCall({
       isFavoritesChannelRoute(location) ||
       (guildCall && !shellShowsConcurrentChannelList(context));
 
-  await container.read(voiceCallOverlayProvider.notifier).playPhoneExit();
-  if (returnsToList) {
-    await _leaveVoiceToChannelList(container);
-    return;
+  final VoiceCallOverlay overlay = container.read(
+    voiceCallOverlayProvider.notifier,
+  );
+  await overlay.playPhoneExit();
+  try {
+    if (returnsToList) {
+      await _leaveVoiceToChannelList(container);
+      return;
+    }
+    await container.read(voiceSessionProvider.notifier).leaveVoice();
+  } finally {
+    overlay.releasePhoneExit();
   }
-  await container.read(voiceSessionProvider.notifier).leaveVoice();
   if (!guildCall) {
     final GoRouter router = container.read(fluxerRouterProvider);
     final String? channelId = voiceBeforeLeave.channelId;

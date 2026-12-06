@@ -74,6 +74,7 @@ import 'package:fluxer_app/features/chat/utils/messages/message_action_permissio
 import 'package:fluxer_app/features/chat/utils/messages/message_content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_timestamp_format.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
+import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
@@ -951,7 +952,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       msg,
     );
     final bool shouldHighlightMention =
-        msg.isMentioned && !widget.hideMentionHighlight;
+        msg.isMentioned &&
+        !widget.hideMentionHighlight &&
+        !isStageSystemMessageType(msg.type);
     final bool showJumpHighlight =
         widget.isJumpHighlighted && !widget.inboxPreviewMode;
     final bool isKeyboardFocused =

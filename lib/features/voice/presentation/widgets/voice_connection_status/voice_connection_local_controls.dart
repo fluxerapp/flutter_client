@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
+import 'package:fluxer_app/features/voice/domain/stage_media_access.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/active_share_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
@@ -25,7 +26,9 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 class VoiceConnectionLocalControls extends ConsumerWidget {
-  const VoiceConnectionLocalControls({super.key});
+  const VoiceConnectionLocalControls({this.stage, super.key});
+
+  final StageMediaAccess? stage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,8 +47,15 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
     final bool hasCamera = ref
         .watch(videoCameraCapabilityProvider)
         .maybeWhen(data: (bool value) => value, orElse: () => false);
-    final bool canVideo = hasCamera && _canUseVideo(ref, voice.channelId);
+    final StageMediaAccess? stage = this.stage;
+    final bool audienceLocked = stage != null && !stage.speaker;
+    final bool canStream = stage == null
+        ? _canUseVideo(ref, voice.channelId)
+        : stage.speaker && stage.canStream;
+    final bool canVideo = hasCamera && canStream;
     final bool canToggleCamera = isConnected && canVideo;
+    final bool canToggleScreen = isConnected && (stage == null || canStream);
+    final bool cameraSpeakersOnly = audienceLocked && isConnected;
     final bool desktop = usesDesktopPointerUi(context);
 
     void openCameraMenu(Offset position) => unawaited(
@@ -72,7 +82,14 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
             ),
             isActive: isCameraOn,
             enabled: canToggleCamera,
-            tooltip: l10n.voiceControlVideo,
+            ariaDisabled: cameraSpeakersOnly,
+            label: stage == null ? null : l10n.stagePanelVideo,
+            tooltip: cameraSpeakersOnly
+                ? l10n.stageCameraSpeakersOnly
+                : l10n.voiceControlVideo,
+            semanticLabel: cameraSpeakersOnly
+                ? l10n.stageCameraSpeakersOnly
+                : null,
             onPressed: canToggleCamera
                 ? () {
                     unawaited(
@@ -99,14 +116,20 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
             builder: (BuildContext anchor) => UserPanelMediaButton(
               icon: const PhosphorIcon(PhosphorIconsFill.monitorPlay),
               isActive: isScreenSharing,
-              enabled: isConnected,
-              tooltip: isScreenSharing
+              enabled: canToggleScreen,
+              ariaDisabled: cameraSpeakersOnly,
+              label: stage == null ? null : l10n.stagePanelScreen,
+              tooltip: cameraSpeakersOnly
+                  ? l10n.stageScreenSpeakersOnly
+                  : isScreenSharing
                   ? (desktop
                         ? l10n.voiceScreenShareConfigureTooltip
                         : l10n.voiceScreenShareEndTooltip)
                   : l10n.voiceControlStartScreenShare,
-              semanticLabel: l10n.voiceControlScreenShare,
-              onPressed: isConnected
+              semanticLabel: cameraSpeakersOnly
+                  ? l10n.stageScreenSpeakersOnly
+                  : l10n.voiceControlScreenShare,
+              onPressed: canToggleScreen
                   ? () => _onScreenSharePressed(
                       anchor,
                       ref,
@@ -114,7 +137,7 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
                       desktop: desktop,
                     )
                   : null,
-              onContextMenu: desktop && isConnected
+              onContextMenu: desktop && canToggleScreen
                   ? (TapDownDetails _) => _showScreenShareMenu(
                       anchor,
                       ref,

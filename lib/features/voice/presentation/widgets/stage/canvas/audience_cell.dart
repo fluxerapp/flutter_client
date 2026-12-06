@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/audience_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/status_disc.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/features/voice/utils/stage/semantics.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -30,10 +31,12 @@ class VoiceStageAudienceCell extends ConsumerWidget {
   final StageAudienceRow row;
   final bool isSelf;
 
-  static const double _kAvatarSize = 56;
+  static const double _kAvatarSize = 64;
   static const double _kBadgeSize = 20;
   static const double _kBadgeIconSize = 12;
-  static const double _kBadgeOffset = -2;
+  static const double _kBadgeOffset = _kAvatarSize * 0.14645 - _kBadgeSize / 2;
+  static const double _kBadgeCutout = 3;
+  static const double _kInvitedMix = 0.76;
   static const double _kNameSize = 14;
   static const double _kNameInset = 8;
 
@@ -51,7 +54,6 @@ class VoiceStageAudienceCell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool light = Theme.of(context).brightness == Brightness.light;
     final String name = row.displayName;
     final bool hand =
         row.role == StageRole.requesting || row.role == StageRole.invited;
@@ -121,37 +123,26 @@ class VoiceStageAudienceCell extends ConsumerWidget {
                       ),
                       if (hand)
                         PositionedDirectional(
-                          top: _kBadgeOffset,
+                          bottom: _kBadgeOffset,
                           end: _kBadgeOffset,
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween<double>(begin: 0.6, end: 1),
-                            duration: context.motion.normal,
-                            builder:
-                                (
-                                  BuildContext context,
-                                  double scale,
-                                  Widget? child,
-                                ) => Opacity(
-                                  opacity: (scale - 0.6) / 0.4,
-                                  child: Transform.scale(
-                                    scale: scale,
-                                    child: child,
-                                  ),
-                                ),
-                            child: VoiceStageStatusDisc(
-                              icon: PhosphorIconsFill.handPalm,
-                              size: _kBadgeSize,
-                              iconSize: _kBadgeIconSize,
-                              color: invited
-                                  ? context.colors.statusOnline
-                                  : context.colors.textOnBrandPrimary,
-                              background: invited
-                                  ? (light
-                                        ? context.colors.backgroundSecondary
-                                        : context.colors.backgroundTertiary)
-                                  : context.colors.brandPrimary,
-                              ring: context.colors.backgroundPrimary,
-                            ),
+                          child: VoiceStageStatusDisc(
+                            icon: invited
+                                ? PhosphorIconsFill.microphone
+                                : PhosphorIconsFill.handPalm,
+                            size: _kBadgeSize,
+                            iconSize: _kBadgeIconSize,
+                            color: invited
+                                ? Colors.white
+                                : context.colors.textOnBrandPrimary,
+                            background: invited
+                                ? fluxerCssColorMix(
+                                    context.colors.statusOnline,
+                                    const Color(0xFF000000),
+                                    _kInvitedMix,
+                                  )
+                                : context.colors.brandPrimary,
+                            ring: VoiceStageSurface.kCanvas,
+                            ringWidth: _kBadgeCutout,
                           ),
                         ),
                     ],

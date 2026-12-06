@@ -19,7 +19,7 @@ class VoiceStageHeaderButton extends StatelessWidget {
   final String label;
   final bool mobile;
   final VoidCallback? onPressed;
-  final ValueChanged<Offset>? onPressedAt;
+  final ValueChanged<Rect>? onPressedAt;
   final bool selected;
   final bool? expanded;
   final String? semanticLabel;
@@ -42,14 +42,13 @@ class VoiceStageHeaderButton extends StatelessWidget {
       child: Builder(
         builder: (BuildContext anchorContext) => FluxerTappable(
           onTap: () {
-            final ValueChanged<Offset>? at = onPressedAt;
+            final ValueChanged<Rect>? at = onPressedAt;
             if (at != null) {
-              final RenderBox? box =
-                  anchorContext.findRenderObject() as RenderBox?;
+              final RenderObject? box = anchorContext.findRenderObject();
               at(
-                box == null
-                    ? Offset.zero
-                    : box.localToGlobal(box.size.bottomRight(Offset.zero)),
+                box is RenderBox && box.hasSize
+                    ? box.localToGlobal(Offset.zero) & box.size
+                    : Rect.zero,
               );
               return;
             }

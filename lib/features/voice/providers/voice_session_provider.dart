@@ -46,6 +46,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_callkit_engine_gate_provider.dart';
@@ -2452,6 +2453,16 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  void playSelfJoinChime() {
+    unawaited(
+      playFluxerSoundEffect(
+        prefs: ref.read(soundPreferencesProvider),
+        sfx: ref.read(fluxerSfxProvider),
+        clip: FluxerSfxClip.userJoin,
+      ),
+    );
+  }
+
   Future<void> leaveVoice({bool endCall = true}) async {
     if (endCall) {
       _endCallRequested = true;
@@ -2564,13 +2575,15 @@ class VoiceSession extends _$VoiceSession {
     _cancelRegionHotSwapTimeout();
     _cancelDeferredServerDisconnect();
     _startWithVideoAfterConnect = false;
-    unawaited(
-      playFluxerSoundEffect(
-        prefs: ref.read(soundPreferencesProvider),
-        sfx: ref.read(fluxerSfxProvider),
-        clip: FluxerSfxClip.voiceDisconnect,
-      ),
-    );
+    if (!ref.read(stageStartDraftStateProvider).silencesVoice) {
+      unawaited(
+        playFluxerSoundEffect(
+          prefs: ref.read(soundPreferencesProvider),
+          sfx: ref.read(fluxerSfxProvider),
+          clip: FluxerSfxClip.voiceDisconnect,
+        ),
+      );
+    }
     ref.read(voiceScreenShareWatchTileProvider.notifier).setActiveTileId(null);
     ref.read(voiceScreenShareFullscreenProvider.notifier).reset();
     ref.read(activeScreenShareSourceProvider.notifier).set(null);
@@ -3938,6 +3951,9 @@ class VoiceSession extends _$VoiceSession {
     );
     _refreshChannelPermissionsSnapshot();
     SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(stageStartDraftStateProvider).silencesVoice) {
+        return;
+      }
       unawaited(
         playFluxerSoundEffect(
           prefs: ref.read(soundPreferencesProvider),

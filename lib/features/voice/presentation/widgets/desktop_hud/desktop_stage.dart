@@ -2,13 +2,50 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_control_bar.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage_insets.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_visibility.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceDesktopStage extends ConsumerWidget {
+  static const Color kSurface = Color(0xFF000000);
+  static const Color kSurfaceHover = Color(0xFF111111);
+  static const double kCornerGap = 8;
+  static const double kCornerMinInset = 16;
+  static const double kCornerMaxInset = 32;
+  static const double kCornerInsetFraction = 0.02;
+  static const double kEdgeGradientExtension = 40;
+  static const LinearGradient kHeaderGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: <Color>[
+      Color(0xD6000000),
+      Color(0x94000000),
+      Color(0x3D000000),
+      Color(0x00000000),
+    ],
+    stops: <double>[0, 0.38, 0.7, 1],
+  );
+  static const LinearGradient kFooterGradient = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: <Color>[
+      Color(0xD6000000),
+      Color(0x94000000),
+      Color(0x3D000000),
+      Color(0x00000000),
+    ],
+    stops: <double>[0, 0.38, 0.7, 1],
+  );
+  static const double _kFooterTopPadding = 8;
+  static const double _kFooterBottomPadding = 12;
+  static const double _kFooterHorizontalPadding = 24;
+  static const double _kFooterHeight =
+      _kFooterTopPadding +
+      VoiceDesktopControlBar.kHeight +
+      _kFooterBottomPadding;
+
   const VoiceDesktopStage({
     required this.child,
     this.header,
@@ -46,7 +83,7 @@ class VoiceDesktopStage extends ConsumerWidget {
         onPointerDown: (PointerDownEvent event) =>
             overlay.notePointerActivity(kind: event.kind),
         child: ColoredBox(
-          color: kVoiceHudSurface,
+          color: kSurface,
           child: _withBanner(
             banner: banner,
             pinnedTop: pinnedTop,
@@ -60,7 +97,7 @@ class VoiceDesktopStage extends ConsumerWidget {
                   children: <Widget>[
                     VoiceDesktopStageInsets(
                       header: headerHeight,
-                      footer: kVoiceHudFooterHeight,
+                      footer: _kFooterHeight,
                       child: child,
                     ),
                     if (header != null && !pinnedTop)
@@ -83,7 +120,7 @@ class VoiceDesktopStage extends ConsumerWidget {
                         child: VoiceHudVisibility(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
-                            spacing: kVoiceHudCornerGap,
+                            spacing: kCornerGap,
                             children: cornerControls,
                           ),
                         ),
@@ -115,22 +152,24 @@ class VoiceDesktopStage extends ConsumerWidget {
   }
 
   ({double end, double bottom}) _cornerInsets({required double stageWidth}) {
-    final double end = (stageWidth * kVoiceHudCornerInsetFraction).clamp(
-      kVoiceHudCornerMinInset,
-      kVoiceHudCornerMaxInset,
+    final double end = (stageWidth * kCornerInsetFraction).clamp(
+      kCornerMinInset,
+      kCornerMaxInset,
     );
     final double cornerWidth =
-        (cornerControls.length * kVoiceHudCornerButtonSize) +
-        ((cornerControls.length - 1) * kVoiceHudCornerGap);
-    final double freeBesideBar = (stageWidth - kVoiceHudBarMaxWidth) / 2;
-    final bool overlapsBar =
-        freeBesideBar < cornerWidth + end + kVoiceHudCornerGap;
+        (cornerControls.length * VoiceDesktopCornerButton.kSize) +
+        ((cornerControls.length - 1) * kCornerGap);
+    final double freeBesideBar =
+        (stageWidth - VoiceDesktopControlBar.kMaxWidth) / 2;
+    final bool overlapsBar = freeBesideBar < cornerWidth + end + kCornerGap;
     return (
       end: end,
       bottom: overlapsBar
-          ? kVoiceHudFooterHeight
-          : kVoiceHudFooterBottomPadding +
-                (kVoiceHudBarHeight - kVoiceHudCornerButtonSize) / 2,
+          ? _kFooterHeight
+          : _kFooterBottomPadding +
+                (VoiceDesktopControlBar.kHeight -
+                        VoiceDesktopCornerButton.kSize) /
+                    2,
     );
   }
 }
@@ -147,19 +186,21 @@ class _VoiceDesktopFooter extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          top: -kVoiceHudEdgeGradientExtension,
+          top: -VoiceDesktopStage.kEdgeGradientExtension,
           child: IgnorePointer(
             child: DecoratedBox(
-              decoration: BoxDecoration(gradient: kVoiceHudFooterGradient),
+              decoration: BoxDecoration(
+                gradient: VoiceDesktopStage.kFooterGradient,
+              ),
             ),
           ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(
-            kVoiceHudFooterHorizontalPadding,
-            kVoiceHudFooterTopPadding,
-            kVoiceHudFooterHorizontalPadding,
-            kVoiceHudFooterBottomPadding,
+            VoiceDesktopStage._kFooterHorizontalPadding,
+            VoiceDesktopStage._kFooterTopPadding,
+            VoiceDesktopStage._kFooterHorizontalPadding,
+            VoiceDesktopStage._kFooterBottomPadding,
           ),
           child: Center(
             child: FittedBox(

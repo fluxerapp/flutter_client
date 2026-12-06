@@ -378,12 +378,19 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
               ),
             )
           : null,
-      windowActions: mobile || !connected
-          ? null
-          : (
-              fullScreen: fullScreen,
-              toggleFullScreen: () => unawaited(_fullscreen.toggle()),
-            ),
+      cornerControls: <Widget>[
+        if (!mobile && connected)
+          VoiceDesktopCornerButton(
+            icon: fullScreen
+                ? PhosphorIconsBold.cornersIn
+                : PhosphorIconsBold.cornersOut,
+            tooltip: fullScreen
+                ? FluxerLocalizations.of(context).stageExitFullScreen
+                : FluxerLocalizations.of(context).stageFullScreen,
+            toggled: fullScreen,
+            onPressed: () => unawaited(_fullscreen.toggle()),
+          ),
+      ],
       chatTargetMessageId: jumpTarget,
       showControlStrip: !phone,
     );

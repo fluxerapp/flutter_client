@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/panel_heade
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_channel_chat_surface.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class VoiceStageChatPanel extends ConsumerWidget {
   const VoiceStageChatPanel({
@@ -21,7 +22,11 @@ class VoiceStageChatPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        VoiceStagePanelHeader(title: channel.name, onClose: close),
+        VoiceStagePanelHeader(
+          title: channel.name,
+          icon: PhosphorIconsFill.chatCircle,
+          onClose: close,
+        ),
         Expanded(
           child: VoiceChannelChatSurface(
             channelId: channel.id,

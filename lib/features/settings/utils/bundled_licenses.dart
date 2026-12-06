@@ -16,6 +16,10 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
     ),
     (packages: <String>['oneko.js'], asset: 'assets/licenses/oneko.txt'),
     (
+      packages: <String>['Elevator Music 2'],
+      asset: 'assets/licenses/elevator-music-2.txt',
+    ),
+    (
       packages: <String>['serde', 'serde_json', 'itoa', 'memchr', 'zmij'],
       asset: 'assets/licenses/serde.txt',
     ),

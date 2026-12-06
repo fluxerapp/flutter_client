@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/status_disc.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
 import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
 import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
@@ -37,17 +38,15 @@ class VoiceStageCompactSpeakerTile extends ConsumerWidget {
   static const double _kRingInset = 4;
   static const double _kRingWidth = 2;
   static const double _kDiscSize = 22;
-  static const double _kDiscOffset = -2;
+  static const double _kDiscOffset = _kAvatarSize * 0.14645 - _kDiscSize / 2;
+  static const double _kCutout = 3;
+  static const Duration _kRingFade = Duration(milliseconds: 120);
   static const double _kNameSize = 14;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool light = Theme.of(context).brightness == Brightness.light;
-    final Color surface = light
-        ? context.colors.backgroundSecondary
-        : context.colors.backgroundTertiary;
-    final Color canvas = context.colors.backgroundPrimary;
+    final Color surface = context.colors.backgroundTertiary;
     final bool speaking = ref.watch(
       voiceActiveSpeakersProvider.select(
         (VoiceActiveSpeakersState s) =>
@@ -138,7 +137,10 @@ class VoiceStageCompactSpeakerTile extends ConsumerWidget {
                         child: IgnorePointer(
                           child: AnimatedOpacity(
                             opacity: speaking ? 1 : 0,
-                            duration: context.motion.fast,
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : _kRingFade,
+                            curve: Curves.easeOut,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
@@ -160,7 +162,8 @@ class VoiceStageCompactSpeakerTile extends ConsumerWidget {
                             size: _kDiscSize,
                             color: context.colors.textSecondary,
                             background: surface,
-                            ring: canvas,
+                            ring: VoiceStageSurface.kCanvas,
+                            ringWidth: _kCutout,
                           ),
                         ),
                       if (muted)
@@ -174,7 +177,8 @@ class VoiceStageCompactSpeakerTile extends ConsumerWidget {
                                 ? context.colors.statusDanger
                                 : context.colors.textSecondary,
                             background: surface,
-                            ring: canvas,
+                            ring: VoiceStageSurface.kCanvas,
+                            ringWidth: _kCutout,
                           ),
                         ),
                     ],

@@ -1,8 +1,8 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/prejoin/state_disc.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/speaker_backdrop.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/tile_disc.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
@@ -40,7 +40,7 @@ class VoiceStagePreviewTiles extends StatelessWidget {
     if (shown.isEmpty) {
       return SizedBox(
         height: height,
-        child: Center(child: VoiceStageStateDisc(channel: channel)),
+        child: Center(child: _StageDisc(channel: channel)),
       );
     }
     final int count = shown.length;
@@ -101,6 +101,36 @@ class VoiceStagePreviewTiles extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _StageDisc extends StatelessWidget {
+  const _StageDisc({required this.channel});
+
+  final Channel channel;
+
+  static const double _kSize = 64;
+  static const double _kIconSize = 32;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: _kSize,
+        height: _kSize,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: context.colors.backgroundTertiary,
+          shape: BoxShape.circle,
+        ),
+        child: ChannelIcon(
+          type: channel.type,
+          channel: channel,
+          size: _kIconSize,
+          color: context.colors.textSecondary,
+        ),
       ),
     );
   }

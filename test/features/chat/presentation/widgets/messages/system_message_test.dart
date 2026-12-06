@@ -239,6 +239,20 @@ void main() {
       });
     }
 
+    testWidgets('stage system messages show the clock time only', (
+      tester,
+    ) async {
+      await _pumpSystemMessage(
+        tester,
+        message: _systemMessage(messageTypeStageSpeaker),
+      );
+
+      final String rendered = renderedTextContents(tester).join(' ');
+      expect(rendered, contains('00:00'));
+      expect(rendered, isNot(contains('2026')));
+      expect(rendered, isNot(contains('01/01')));
+    });
+
     testWidgets('renders localized recipient add text', (tester) async {
       await _pumpSystemMessage(
         tester,

@@ -8,21 +8,24 @@ class StageChannelsState {
     this.supported = false,
     this.instances = const <String, StageInstance>{},
     this.counts = const <String, StageCounts>{},
-    this.ended = const <String>{},
+    this.ended = const <String, DateTime>{},
+    this.closing = const <String, StageInstance>{},
     this.maxVideoUsers = const <String, int>{},
   });
 
   final bool supported;
   final Map<String, StageInstance> instances;
   final Map<String, StageCounts> counts;
-  final Set<String> ended;
+  final Map<String, DateTime> ended;
+  final Map<String, StageInstance> closing;
   final Map<String, int> maxVideoUsers;
 
   StageChannelsState copyWith({
     bool? supported,
     Map<String, StageInstance>? instances,
     Map<String, StageCounts>? counts,
-    Set<String>? ended,
+    Map<String, DateTime>? ended,
+    Map<String, StageInstance>? closing,
     Map<String, int>? maxVideoUsers,
   }) {
     return StageChannelsState(
@@ -30,6 +33,7 @@ class StageChannelsState {
       instances: instances ?? this.instances,
       counts: counts ?? this.counts,
       ended: ended ?? this.ended,
+      closing: closing ?? this.closing,
       maxVideoUsers: maxVideoUsers ?? this.maxVideoUsers,
     );
   }

@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/api/api_exception.dart';
+import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
@@ -16,10 +19,12 @@ import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
+import 'package:fluxer_app/features/voice/providers/stage_optimistic_roles_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/permissions.dart';
-import 'package:fluxer_app/features/voice/utils/stage/role.dart';
+import 'package:fluxer_dart/export.dart' show StageInstanceResponse;
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/models/guild_response.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -27,6 +32,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'stage_channels_provider.g.dart';
 
 const Duration _kStageEndedNoticeDuration = Duration(minutes: 5);
+const Duration _kStageClosingHold = Duration(milliseconds: 400);
 
 StageInstance _toInstance(GatewayStageInstance wire, {String? guildId}) {
   return StageInstance(
@@ -50,10 +56,14 @@ StageCounts _toCounts(GatewayStageCounts wire) {
 class StageChannels extends _$StageChannels {
   final Map<String, Set<String>> _guildChannels = <String, Set<String>>{};
   final Map<String, Timer> _endedTimers = <String, Timer>{};
+  final Map<String, Timer> _closingTimers = <String, Timer>{};
+  final Set<String> _endingInPlace = <String>{};
 
   @override
   StageChannelsState build(String accountUserId) {
-    ref.onDispose(_cancelEndedTimers);
+    ref
+      ..onDispose(_cancelEndedTimers)
+      ..onDispose(_cancelClosingTimers);
     return const StageChannelsState();
   }
 
@@ -62,6 +72,7 @@ class StageChannels extends _$StageChannels {
     required List<GuildCreateData> guilds,
   }) {
     _cancelEndedTimers();
+    _cancelClosingTimers();
     _guildChannels.clear();
     final Map<String, StageInstance> instances = <String, StageInstance>{};
     final Map<String, StageCounts> counts = <String, StageCounts>{};
@@ -128,10 +139,12 @@ class StageChannels extends _$StageChannels {
   void handleChannelDelete(String channelId) {
     if (!state.instances.containsKey(channelId) &&
         !state.counts.containsKey(channelId) &&
-        !state.ended.contains(channelId)) {
+        !state.ended.containsKey(channelId) &&
+        !state.closing.containsKey(channelId)) {
       return;
     }
     _forgetEndedTimer(channelId);
+    _closingTimers.remove(channelId)?.cancel();
     for (final Set<String> channels in _guildChannels.values) {
       channels.remove(channelId);
     }
@@ -139,7 +152,8 @@ class StageChannels extends _$StageChannels {
       instances: Map<String, StageInstance>.of(state.instances)
         ..remove(channelId),
       counts: Map<String, StageCounts>.of(state.counts)..remove(channelId),
-      ended: Set<String>.of(state.ended)..remove(channelId),
+      ended: Map<String, DateTime>.of(state.ended)..remove(channelId),
+      closing: Map<String, StageInstance>.of(state.closing)..remove(channelId),
     );
   }
 
@@ -152,8 +166,9 @@ class StageChannels extends _$StageChannels {
         ...state.instances,
         instance.channelId: instance,
       },
-      ended: Set<String>.of(state.ended)..remove(instance.channelId),
+      ended: Map<String, DateTime>.of(state.ended)..remove(instance.channelId),
     );
+    ref.read(stageStartDraftStateProvider.notifier).reveal(instance.channelId);
   }
 
   void deleteInstance({required String id, required String channelId}) {
@@ -164,18 +179,69 @@ class StageChannels extends _$StageChannels {
     _forgetEndedTimer(channelId);
     _endedTimers[channelId] = Timer(_kStageEndedNoticeDuration, () {
       _endedTimers.remove(channelId);
-      if (!ref.mounted || !state.ended.contains(channelId)) {
+      if (!ref.mounted || !state.ended.containsKey(channelId)) {
         return;
       }
       state = state.copyWith(
-        ended: Set<String>.of(state.ended)..remove(channelId),
+        ended: Map<String, DateTime>.of(state.ended)..remove(channelId),
       );
     });
+    final bool hold = current != null && !_endingInPlace.contains(channelId);
+    if (hold) {
+      _closingTimers.remove(channelId)?.cancel();
+      _closingTimers[channelId] = Timer(_kStageClosingHold, () {
+        _closingTimers.remove(channelId);
+        if (!ref.mounted || !state.closing.containsKey(channelId)) {
+          return;
+        }
+        state = state.copyWith(
+          closing: Map<String, StageInstance>.of(state.closing)
+            ..remove(channelId),
+        );
+      });
+    }
     state = state.copyWith(
       instances: Map<String, StageInstance>.of(state.instances)
         ..remove(channelId),
-      ended: <String>{...state.ended, channelId},
+      ended: <String, DateTime>{...state.ended, channelId: DateTime.now()},
+      closing: hold
+          ? <String, StageInstance>{...state.closing, channelId: current}
+          : null,
     );
+  }
+
+  Future<void> refreshInstance(String channelId) async {
+    try {
+      final StageInstanceResponse response = await ref
+          .read(fluxerClientProvider)
+          .channels
+          .getStageInstance(channelId: channelId);
+      if (!ref.mounted || state.instances.containsKey(channelId)) {
+        return;
+      }
+      upsertInstance(
+        GatewayStageInstance(
+          id: response.id,
+          guildId: response.guildId,
+          channelId: response.channelId,
+          topic: response.topic,
+          privacyLevel:
+              response.privacyLevel.json ?? StageLimits.guildOnlyPrivacyLevel,
+        ),
+      );
+    } on Object catch (error) {
+      if (ApiException.from(error).code != 'UNKNOWN_STAGE_INSTANCE') {
+        talker.warning('[Stage] refresh instance failed: $error');
+      }
+    }
+  }
+
+  void setEndingInPlace(String channelId, {required bool ending}) {
+    if (ending) {
+      _endingInPlace.add(channelId);
+    } else {
+      _endingInPlace.remove(channelId);
+    }
   }
 
   void applyCounts(String guildId, GatewayStageCounts wire) {
@@ -213,6 +279,7 @@ class StageChannels extends _$StageChannels {
 
   void reset() {
     _cancelEndedTimers();
+    _cancelClosingTimers();
     _guildChannels.clear();
     state = const StageChannelsState();
   }
@@ -263,6 +330,13 @@ class StageChannels extends _$StageChannels {
     _endedTimers.remove(channelId)?.cancel();
   }
 
+  void _cancelClosingTimers() {
+    for (final Timer timer in _closingTimers.values) {
+      timer.cancel();
+    }
+    _closingTimers.clear();
+  }
+
   void _cancelEndedTimers() {
     for (final Timer timer in _endedTimers.values) {
       timer.cancel();
@@ -286,6 +360,13 @@ StageInstance? stageInstance(Ref ref, String channelId) => ref.watch(
 );
 
 @riverpod
+StageInstance? stageShownInstance(Ref ref, String channelId) => ref.watch(
+  stageChannelsProvider(watchAccountUserId(ref)).select(
+    (StageChannelsState s) => s.instances[channelId] ?? s.closing[channelId],
+  ),
+);
+
+@riverpod
 bool stageLive(Ref ref, String channelId) => ref.watch(
   stageChannelsProvider(
     watchAccountUserId(ref),
@@ -303,7 +384,15 @@ StageCounts stageCounts(Ref ref, String channelId) => ref.watch(
 bool stageHasEnded(Ref ref, String channelId) => ref.watch(
   stageChannelsProvider(watchAccountUserId(ref)).select(
     (StageChannelsState s) =>
-        s.ended.contains(channelId) && !s.instances.containsKey(channelId),
+        s.ended.containsKey(channelId) && !s.instances.containsKey(channelId),
+  ),
+);
+
+@riverpod
+DateTime? stageEndedAt(Ref ref, String channelId) => ref.watch(
+  stageChannelsProvider(watchAccountUserId(ref)).select(
+    (StageChannelsState s) =>
+        s.instances.containsKey(channelId) ? null : s.ended[channelId],
   ),
 );
 
@@ -358,7 +447,10 @@ VoiceState? stageSelfState(Ref ref, String guildId, String channelId) {
 
 @riverpod
 StageRole stageSelfRole(Ref ref, String guildId, String channelId) =>
-    resolveStageRole(ref.watch(stageSelfStateProvider(guildId, channelId)));
+    watchStageRoleOf(
+      ref,
+      ref.watch(stageSelfStateProvider(guildId, channelId)),
+    );
 
 @riverpod
 StageSessionChannel? stageSessionChannel(Ref ref) {

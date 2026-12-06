@@ -11,7 +11,6 @@ import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/vertical_slider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -186,7 +185,7 @@ class _VoiceFocusedStreamVolumeControlState
       followerAnchor: Alignment.bottomCenter,
       offset: const Offset(0, -_kPopoutGap),
       popoutBuilder: (BuildContext _, VoidCallback _) => Container(
-        width: kVoiceHudCornerButtonSize,
+        width: VoiceDesktopCornerButton.kSize,
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: fluxerFormSurfaceBackground(context),

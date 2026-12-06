@@ -21,6 +21,7 @@ class VoiceCallOverlayState {
     this.isVisible = true,
     this.isSheetExpanded = false,
     this.isExiting = false,
+    this.isExitHeld = false,
     this.isMenuPinned = false,
     this.isKeyboardPinned = false,
     this.isControlsAlwaysPinned = false,
@@ -29,6 +30,7 @@ class VoiceCallOverlayState {
   final bool isVisible;
   final bool isSheetExpanded;
   final bool isExiting;
+  final bool isExitHeld;
   final bool isMenuPinned;
   final bool isKeyboardPinned;
   final bool isControlsAlwaysPinned;
@@ -45,6 +47,7 @@ class VoiceCallOverlayState {
     bool? isVisible,
     bool? isSheetExpanded,
     bool? isExiting,
+    bool? isExitHeld,
     bool? isMenuPinned,
     bool? isKeyboardPinned,
     bool? isControlsAlwaysPinned,
@@ -53,6 +56,7 @@ class VoiceCallOverlayState {
       isVisible: isVisible ?? this.isVisible,
       isSheetExpanded: isSheetExpanded ?? this.isSheetExpanded,
       isExiting: isExiting ?? this.isExiting,
+      isExitHeld: isExitHeld ?? this.isExitHeld,
       isMenuPinned: isMenuPinned ?? this.isMenuPinned,
       isKeyboardPinned: isKeyboardPinned ?? this.isKeyboardPinned,
       isControlsAlwaysPinned:
@@ -166,8 +170,15 @@ class VoiceCallOverlay extends _$VoiceCallOverlay {
     if (updateState && state.isExiting) {
       state = state.copyWith(
         isExiting: false,
+        isExitHeld: true,
         isControlsAlwaysPinned: _controlsAlwaysShown,
       );
+    }
+  }
+
+  void releasePhoneExit() {
+    if (state.isExitHeld) {
+      state = state.copyWith(isExitHeld: false);
     }
   }
 

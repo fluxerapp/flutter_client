@@ -10,8 +10,13 @@ import 'package:fluxer_app/features/settings/presentation/widgets/section_menu/s
 import 'package:fluxer_app/features/shell/domain/user_area_menu.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
+import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
+import 'package:fluxer_app/features/voice/domain/stage_start_draft.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/audio.dart';
+import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/self_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -100,10 +105,30 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
     return null;
   }
 
+  VoiceSelfAudioState? _drafting(WidgetRef ref) {
+    final String? channelId = ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.channelId),
+    );
+    final StageStartDraft draft = ref.watch(stageStartDraftStateProvider);
+    if (!draft.hidesConnection(channelId)) {
+      return null;
+    }
+    return VoiceSelfAudioState(
+      selfMute: draft.heldSelfMute,
+      selfDeaf: ref.watch(
+        localVoiceStateProvider.select((LocalVoiceStateData s) => s.selfDeaf),
+      ),
+      guildMute: false,
+      guildDeaf: false,
+      permissionMuted: false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final VoiceSelfAudioState audio = watchVoiceSelfAudioState(ref);
+    final VoiceSelfAudioState audio =
+        _drafting(ref) ?? watchVoiceSelfAudioState(ref);
     final bool pushToTalk = ref.watch(voicePushToTalkActiveProvider);
     final CustomKeybindEntry? pushToTalkEntry = ref.watch(
       keybindPreferencesProvider.select(

@@ -145,13 +145,19 @@ class SystemMessage extends ConsumerWidget {
           : null,
       currentUserId: currentUserId,
     );
-    final String timestampText = formatMessageTimestamp(
-      message.timestamp.toLocal(),
-      FluxerLocalizations.of(context),
-      Localizations.localeOf(context).toString(),
-      use12Hour: ref.watch(use12HourTimeFormatProvider),
-      now: ref.watch(localDayProvider),
-    );
+    final String timestampText = isStageSystemMessageType(message.type)
+        ? formatUserTime(
+            message.timestamp.toLocal(),
+            Localizations.localeOf(context).toString(),
+            use12Hour: ref.watch(use12HourTimeFormatProvider),
+          )
+        : formatMessageTimestamp(
+            message.timestamp.toLocal(),
+            FluxerLocalizations.of(context),
+            Localizations.localeOf(context).toString(),
+            use12Hour: ref.watch(use12HourTimeFormatProvider),
+            now: ref.watch(localDayProvider),
+          );
     final TextStyle timestampStyle = context.textStyles.timestamp.copyWith(
       color: context.colors.textTertiaryMuted,
       fontSize: kSystemMessageTimestampFontSize,

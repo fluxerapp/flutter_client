@@ -24,6 +24,7 @@ class VoiceStageCornerButton extends StatelessWidget {
     final bool light = Theme.of(context).brightness == Brightness.light;
     return FluxerTooltip(
       message: label,
+      position: FluxerTooltipPosition.below,
       excludeFromSemantics: true,
       child: FluxerTappable(
         onTap: onPressed,

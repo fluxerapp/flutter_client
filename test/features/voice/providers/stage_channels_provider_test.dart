@@ -57,6 +57,28 @@ void main() {
     );
   });
 
+  test('deleting the channel drops the closing stage straight away', () {
+    final ProviderContainer container = makeContainer();
+    container.read(stageChannelsProvider(readAccountUserId(container)).notifier)
+      ..upsertInstance(instance)
+      ..deleteInstance(id: 's1', channelId: 'c1');
+    expect(
+      container
+          .read(stageChannelsProvider(readAccountUserId(container)))
+          .closing
+          .containsKey('c1'),
+      isTrue,
+    );
+    container
+        .read(stageChannelsProvider(readAccountUserId(container)).notifier)
+        .handleChannelDelete('c1');
+    final StageChannelsState state = container.read(
+      stageChannelsProvider(readAccountUserId(container)),
+    );
+    expect(state.closing, isEmpty);
+    expect(state.ended, isEmpty);
+  });
+
   test('drops a guild stage data when the guild goes away', () {
     final ProviderContainer container = makeContainer();
     container.read(stageChannelsProvider(readAccountUserId(container)).notifier)

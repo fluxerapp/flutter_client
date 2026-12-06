@@ -23,7 +23,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('Requests to speak'), findsWidgets);
+    expect(find.text('Raised hands'), findsWidgets);
     expect(find.text('listener 0'), findsOneWidget);
     expect(find.text('listener 2'), findsNothing);
   });

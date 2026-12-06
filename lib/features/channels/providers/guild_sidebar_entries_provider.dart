@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -338,9 +339,14 @@ List<GuildSidebarEntry> guildSidebarEntries(Ref ref) {
   final String? selectedId = selectionChangesMembership
       ? ref.watch(activeChannelIdProvider)
       : null;
-  final String? connectedChannelId = ref.watch(
+  final String? sessionChannelId = ref.watch(
     voiceSessionProvider.select((VoiceSessionState s) => s.channelId),
   );
+  final String? connectedChannelId =
+      sessionChannelId != null &&
+          ref.watch(stageHidesConnectionProvider(sessionChannelId))
+      ? null
+      : sessionChannelId;
   final bool showFadedUnread = ref.watch(
     appearancePreferencesProvider.select(
       (AppearancePreferencesState s) => s.showFadedUnreadOnMutedChannels,

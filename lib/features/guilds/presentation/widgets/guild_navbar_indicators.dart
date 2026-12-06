@@ -65,6 +65,8 @@ class _VoiceActivityBadge extends StatelessWidget {
 
   const _VoiceActivityBadge({required this.type});
 
+  static const double _kOutset = 2;
+
   @override
   Widget build(BuildContext context) {
     final Color glyphColor = context.colors.textOnBrandPrimary;
@@ -98,18 +100,22 @@ class _VoiceActivityBadge extends StatelessWidget {
         return const SizedBox.shrink();
     }
     final double size = usesDesktopPointerUi(context) ? 26 : 24;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: context.colors.statusOnline,
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: context.colors.serverSidebarBackground,
-          width: 3,
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    return Transform.translate(
+      offset: Offset(rtl ? -_kOutset : _kOutset, -_kOutset),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: context.colors.statusOnline,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: context.colors.serverSidebarBackground,
+            width: 3,
+          ),
         ),
+        child: Center(child: glyph),
       ),
-      child: Center(child: glyph),
     );
   }
 }

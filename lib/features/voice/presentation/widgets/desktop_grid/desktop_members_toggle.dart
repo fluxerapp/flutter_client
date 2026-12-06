@@ -1,7 +1,7 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_pressable.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/focus_desktop_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -39,7 +39,9 @@ class VoiceDesktopMembersToggle extends StatelessWidget {
           height: voiceFocusMembersToggleHeightPx,
           padding: const EdgeInsets.symmetric(horizontal: _kPadding),
           decoration: voiceTileHudChipDecoration(
-            color: highlighted ? kVoiceHudSurfaceHover : kVoiceHudSurface,
+            color: highlighted
+                ? VoiceDesktopStage.kSurfaceHover
+                : VoiceDesktopStage.kSurface,
             radius: voiceFocusMembersToggleHeightPx / 2,
           ),
           child: Row(

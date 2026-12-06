@@ -19,8 +19,6 @@ import 'package:fluxer_app/features/shell/providers/service_status/scheduled_mai
 import 'package:fluxer_app/features/shell/providers/service_status/service_status_maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/shell/utils/nagbar_selection.dart';
-import 'package:fluxer_app/features/voice/providers/stage_invite_dismissal_provider.dart';
-import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -227,9 +225,6 @@ Future<NagbarConditions> nagbarConditions(Ref ref) async {
         (StreamerModeState state) => state.shouldShowNagbar,
       ),
     ),
-    canShowStageSpeakerInvite:
-        !ref.watch(inputModalityProvider) &&
-        ref.watch(stageSpeakerInviteProvider) != null,
   );
 }
 
@@ -339,12 +334,6 @@ Future<List<NagbarState>> visibleNagbars(Ref ref) async {
       type: NagbarType.streamerMode,
       priority: -2.5,
       visible: conditions.canShowStreamerMode,
-      dismissible: true,
-    ),
-    NagbarState(
-      type: NagbarType.stageSpeakerInvite,
-      priority: -4.5,
-      visible: conditions.canShowStageSpeakerInvite,
       dismissible: true,
     ),
   ];

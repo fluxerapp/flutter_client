@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/speaker_backdrop.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/stage/tile_disc.dart';
 import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
 import 'package:fluxer_app/features/voice/utils/stage/semantics.dart';
@@ -35,15 +34,19 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
   final bool moderator;
   final bool isSelf;
 
-  static const double _kRadius = 12;
   static const double _kInset = 8;
-  static const double _kNameInset = 12;
-  static const double _kNameReserve = 56;
-  static const double _kAvatarGap = 16;
-  static const double _kNameSize = 14;
+  static const double _kAvatarLift = 8;
+  static const double _kNameHeight = 24;
+  static const double _kNameSize = 13;
+  static const double _kNameIconSize = 14;
+  static const double _kNameAlpha = 0.7;
   static const double _kRingWidth = 2;
+  static const Duration _kRingFade = Duration(milliseconds: 120);
 
   static double avatarSizeFor(double tileHeight) {
+    if (tileHeight >= 320) {
+      return 128;
+    }
     if (tileHeight >= 160) {
       return 96;
     }
@@ -95,7 +98,7 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
         isSelf: isSelf,
       ),
       contextMenuSemanticLabel: l10n.a11yMoreOptionsFor(speaker.displayName),
-      focusRingRadius: BorderRadius.circular(_kRadius),
+      focusRingRadius: context.layout.radiusXl,
       onTap: () => unawaited(
         FluxerUserProfileSheet.show(
           context,
@@ -106,13 +109,13 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
       onSecondaryTapUp: (TapUpDetails details) =>
           unawaited(menu(details.globalPosition)),
       builder: (BuildContext context, Set<WidgetState> states) => ClipRRect(
-        borderRadius: BorderRadius.circular(_kRadius),
+        borderRadius: context.layout.radiusXl,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
             VoiceStageSpeakerBackdrop(avatarColor: speaker.tileColor),
             Padding(
-              padding: const EdgeInsets.only(bottom: _kAvatarGap),
+              padding: const EdgeInsets.only(bottom: _kAvatarLift * 2),
               child: Center(
                 child: FluxerAvatar.user(
                   userId: speaker.userId,
@@ -125,48 +128,24 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
               ),
             ),
             PositionedDirectional(
-              start: _kNameInset,
-              end: _kNameReserve - _kNameInset,
-              bottom: _kNameInset,
-              child: Text(
-                speaker.displayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.textStyles.bodyMedium.copyWith(
-                  color: context.colors.textPrimary,
-                  fontSize: _kNameSize,
-                  fontWeight: FontWeight.w500,
-                  height: 18 / _kNameSize,
-                ),
+              start: _kInset,
+              end: _kInset,
+              bottom: _kInset,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _namePill(context, l10n, muted: muted),
               ),
             ),
-            if (moderator)
-              PositionedDirectional(
-                top: _kInset,
-                end: _kInset,
-                child: FluxerTooltip(
-                  message: l10n.stageModerator,
-                  child: const VoiceStageTileDisc(
-                    icon: PhosphorIconsFill.shieldStar,
-                  ),
-                ),
-              ),
-            if (muted)
-              PositionedDirectional(
-                bottom: _kInset,
-                end: _kInset,
-                child: VoiceStageTileDisc(
-                  icon: PhosphorIconsFill.microphoneSlash,
-                  danger: speaker.serverMuted,
-                ),
-              ),
             IgnorePointer(
               child: AnimatedOpacity(
                 opacity: speaking ? 1 : 0,
-                duration: context.motion.fast,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : _kRingFade,
+                curve: Curves.easeOut,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(_kRadius),
+                    borderRadius: context.layout.radiusXl,
                     border: Border.all(
                       color: context.colors.statusOnline,
                       width: _kRingWidth,
@@ -177,6 +156,59 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _namePill(
+    BuildContext context,
+    FluxerLocalizations l10n, {
+    required bool muted,
+  }) {
+    return Container(
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.textScalerOf(context).scale(_kNameHeight),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: _kInset),
+      decoration: BoxDecoration(
+        color: context.colors.backgroundPrimary.withValues(alpha: _kNameAlpha),
+        borderRadius: context.layout.radiusMd,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: context.layout.s1,
+        children: <Widget>[
+          if (moderator)
+            FluxerTooltip(
+              message: l10n.stageModerator,
+              child: Icon(
+                PhosphorIconsFill.shieldStar,
+                size: _kNameIconSize,
+                color: context.colors.brandPrimaryLight,
+              ),
+            ),
+          if (muted)
+            Icon(
+              PhosphorIconsFill.microphoneSlash,
+              size: _kNameIconSize,
+              color: speaker.serverMuted
+                  ? context.colors.statusDanger
+                  : context.colors.textSecondary,
+            ),
+          Flexible(
+            child: Text(
+              speaker.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.bodyMedium.copyWith(
+                color: context.colors.textPrimary,
+                fontSize: _kNameSize,
+                fontWeight: FontWeight.w600,
+                height: 16 / _kNameSize,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
