@@ -90,7 +90,7 @@ dependencies:
   material_color_utilities: ^0.13.0
   material_ui: ^1.5.0
   # Temp: fluxerapp/media-kit fork (revert to pub.dev versions in the future).
-  measure_flutter: ^0.9.1
+  measure_flutter: ^0.10.1
   media_kit:
     git:
       url: https://github.com/fluxerapp/media-kit
