@@ -21238,6 +21238,14 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       'Not available on this stage right now';
 
   @override
+  String get voiceControlVideoNoPermission =>
+      'You can\'t turn on your camera in this channel';
+
+  @override
+  String get voiceControlScreenShareNoPermission =>
+      'You can\'t share your screen in this channel';
+
+  @override
   String settingsA11yKeybindRecordFor(String action) {
     return 'Record keybind for $action';
   }

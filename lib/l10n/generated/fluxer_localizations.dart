@@ -34277,6 +34277,18 @@ abstract class FluxerLocalizations {
   /// **'Not available on this stage right now'**
   String get voiceA11yStageMediaBlocked;
 
+  /// Tooltip and spoken reason when the camera button is disabled because the user lacks the Video permission in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t turn on your camera in this channel'**
+  String get voiceControlVideoNoPermission;
+
+  /// Tooltip and spoken reason when the screen share button is disabled because the user lacks the Video permission in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t share your screen in this channel'**
+  String get voiceControlScreenShareNoPermission;
+
   /// Screen reader label of the keybind recorder on a custom keybind row.
   ///
   /// In en, this message translates to:

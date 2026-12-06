@@ -25613,6 +25613,14 @@
   "@voiceA11yStageMediaBlocked": {
     "description": "Spoken reason when camera or screen share is disabled by stage rules."
   },
+  "voiceControlVideoNoPermission": "You can't turn on your camera in this channel",
+  "@voiceControlVideoNoPermission": {
+    "description": "Tooltip and spoken reason when the camera button is disabled because the user lacks the Video permission in the voice channel."
+  },
+  "voiceControlScreenShareNoPermission": "You can't share your screen in this channel",
+  "@voiceControlScreenShareNoPermission": {
+    "description": "Tooltip and spoken reason when the screen share button is disabled because the user lacks the Video permission in the voice channel."
+  },
   "settingsA11yKeybindRecordFor": "Record keybind for {action}",
   "@settingsA11yKeybindRecordFor": {
     "description": "Screen reader label of the keybind recorder on a custom keybind row.",

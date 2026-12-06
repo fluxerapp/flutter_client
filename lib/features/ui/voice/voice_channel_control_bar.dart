@@ -22,14 +22,15 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/sl
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/options_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/last_moderator_confirm.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
+import 'package:fluxer_app/features/voice/providers/self_can_stream_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
+import 'package:fluxer_app/features/voice/utils/media/stream_blocked_reason.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -244,7 +245,7 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
         ref
             .watch(screenShareCapabilityProvider)
             .maybeWhen(data: (bool value) => value, orElse: () => false);
-    final bool stageMediaBlocked = ref.watch(stageSessionMediaBlockedProvider);
+    final bool canStream = ref.watch(selfCanStreamProvider);
     final bool isEmbedded = style == VoiceChannelControlBarStyle.embedded;
     final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
     final bool stageSpeaker =
@@ -267,6 +268,23 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       ref.read(voiceCallOverlayProvider.notifier).reveal();
       action();
     }
+
+    final String? videoBlocked = streamBlockedReason(
+      isConnected: isConnected,
+      active: isVideoOn,
+      canStream: canStream,
+      isStage: stage != null,
+      noPermission: l10n.voiceControlVideoNoPermission,
+      stageBlocked: l10n.voiceA11yStageMediaBlocked,
+    );
+    final String? screenShareBlocked = streamBlockedReason(
+      isConnected: isConnected,
+      active: isScreenSharing,
+      canStream: canStream,
+      isStage: stage != null,
+      noPermission: l10n.voiceControlScreenShareNoPermission,
+      stageBlocked: l10n.voiceA11yStageMediaBlocked,
+    );
 
     final Widget deafenButton = _VoiceControlCircle(
       size: buttonSize,
@@ -316,13 +334,12 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       color: isVideoOn
           ? context.colors.statusOnline
           : context.colors.backgroundTertiary,
-      tooltip: l10n.voiceControlVideo,
-      semanticHint: isConnected && !isVideoOn && stageMediaBlocked
-          ? l10n.voiceA11yStageMediaBlocked
-          : null,
+      tooltip: videoBlocked ?? l10n.voiceControlVideo,
+      semanticLabel: l10n.voiceControlVideo,
+      semanticHint: videoBlocked,
       icon: PhosphorIconsFill.videoCamera,
       toggled: isVideoOn,
-      onPressed: isConnected && (isVideoOn || !stageMediaBlocked)
+      onPressed: isConnected && videoBlocked == null
           ? () {
               onControlPressed(() {
                 unawaited(
@@ -337,13 +354,12 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       color: isScreenSharing
           ? context.colors.statusOnline
           : context.colors.backgroundTertiary,
-      tooltip: l10n.voiceControlScreenShare,
-      semanticHint: isConnected && !isScreenSharing && stageMediaBlocked
-          ? l10n.voiceA11yStageMediaBlocked
-          : null,
+      tooltip: screenShareBlocked ?? l10n.voiceControlScreenShare,
+      semanticLabel: l10n.voiceControlScreenShare,
+      semanticHint: screenShareBlocked,
       icon: PhosphorIconsFill.monitor,
       toggled: isScreenSharing,
-      onPressed: isConnected && (isScreenSharing || !stageMediaBlocked)
+      onPressed: isConnected && screenShareBlocked == null
           ? () {
               onControlPressed(() {
                 unawaited(startOrStopScreenShare(context, ref));

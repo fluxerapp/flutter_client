@@ -22,13 +22,14 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/sl
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/options_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/last_moderator_confirm.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/self_can_stream_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
+import 'package:fluxer_app/features/voice/utils/media/stream_blocked_reason.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -89,13 +90,26 @@ class VoiceDesktopControlBar extends ConsumerWidget {
         .watch(screenShareCapabilityProvider)
         .maybeWhen(data: (bool value) => value, orElse: () => false);
     final VoiceSession session = ref.read(voiceSessionProvider.notifier);
-    final bool stageMediaBlocked = ref.watch(stageSessionMediaBlockedProvider);
-    final bool canToggleVideo =
-        isConnected && (isVideoOn || !stageMediaBlocked);
-    final bool canToggleShare =
-        isConnected && (isScreenSharing || !stageMediaBlocked);
-
+    final bool canStream = ref.watch(selfCanStreamProvider);
     final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
+    final String? videoBlocked = streamBlockedReason(
+      isConnected: isConnected,
+      active: isVideoOn,
+      canStream: canStream,
+      isStage: stage != null,
+      noPermission: l10n.voiceControlVideoNoPermission,
+      stageBlocked: l10n.voiceA11yStageMediaBlocked,
+    );
+    final String? screenShareBlocked = streamBlockedReason(
+      isConnected: isConnected,
+      active: isScreenSharing,
+      canStream: canStream,
+      isStage: stage != null,
+      noPermission: l10n.voiceControlScreenShareNoPermission,
+      stageBlocked: l10n.voiceA11yStageMediaBlocked,
+    );
+    final bool canToggleVideo = isConnected && videoBlocked == null;
+    final bool canToggleShare = isConnected && screenShareBlocked == null;
     final Channel? stageChannel = stage == null
         ? null
         : ref.watch(channelByIdProvider(stage.channelId)).value;
@@ -189,10 +203,9 @@ class VoiceDesktopControlBar extends ConsumerWidget {
           ? PhosphorIconsFill.camera
           : PhosphorIconsFill.cameraSlash,
       tone: isVideoOn ? VoiceHudTone.success : VoiceHudTone.neutral,
-      tooltip: l10n.voiceControlVideo,
-      semanticHint: isConnected && !canToggleVideo
-          ? l10n.voiceA11yStageMediaBlocked
-          : null,
+      tooltip: videoBlocked ?? l10n.voiceControlVideo,
+      semanticLabel: l10n.voiceControlVideo,
+      semanticHint: videoBlocked,
       toggled: isVideoOn,
       onPressed: canToggleVideo
           ? (_) => unawaited(session.toggleSelfVideo())
@@ -206,11 +219,9 @@ class VoiceDesktopControlBar extends ConsumerWidget {
       tone: isScreenSharing ? VoiceHudTone.success : VoiceHudTone.neutral,
       tooltip: isScreenSharing
           ? l10n.voiceScreenShareEndTooltip
-          : l10n.voiceControlStartScreenShare,
+          : screenShareBlocked ?? l10n.voiceControlStartScreenShare,
       semanticLabel: l10n.voiceControlScreenShare,
-      semanticHint: isConnected && !canToggleShare
-          ? l10n.voiceA11yStageMediaBlocked
-          : null,
+      semanticHint: screenShareBlocked,
       toggled: isScreenSharing,
       onPressed: canToggleShare ? (_) => toggleScreenShare() : null,
       onSecondaryPressed: isConnected ? openScreenShareMenu : null,

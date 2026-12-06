@@ -29,7 +29,6 @@ import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_local_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_signal_strength_icon.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_noise_filter_provider.dart';
@@ -517,22 +516,9 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
             ),
           ],
           VoiceConnectionLocalControls(
-            stage: stageRole == null
+            stageSpeaker: stageRole == null
                 ? null
-                : (
-                    speaker: stageRole == StageRole.speaker,
-                    canStream:
-                        stageRole == StageRole.speaker &&
-                        ref
-                            .watch(stagePermissionsProvider(stageChannelId!))
-                            .canStream &&
-                        ref.watch(
-                          stageVideoAllowedProvider(
-                            voice.guildId!,
-                            stageChannelId,
-                          ),
-                        ),
-                  ),
+                : stageRole == StageRole.speaker,
           ),
         ],
       ),

@@ -50,6 +50,22 @@ VoiceChannelPermissions resolveVoiceChannelPermissions(int permissionBits) {
   );
 }
 
+bool resolveSelfCanStream({
+  required bool isStage,
+  required int? permissionBits,
+  required bool stageSpeaker,
+  required bool stageVideoAllowed,
+}) {
+  if (isStage) {
+    return stageSpeaker &&
+        permissionBits != null &&
+        hasPermission(permissionBits, Permission.stream) &&
+        stageVideoAllowed;
+  }
+  return permissionBits == null ||
+      hasPermission(permissionBits, Permission.stream);
+}
+
 VoiceChannelPermissions? resolveVoiceChannelPermissionsForChannel({
   required String? channelId,
   required int? permissionBits,

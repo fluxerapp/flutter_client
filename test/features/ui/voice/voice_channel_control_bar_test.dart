@@ -4,8 +4,8 @@ import 'package:fluxer_app/features/ui/voice/voice_channel_control_bar.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_app/features/voice/providers/self_can_stream_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -109,7 +109,7 @@ void main() {
               canStream: true,
             ),
           ),
-          stageSessionMediaBlockedProvider.overrideWithValue(true),
+          selfCanStreamProvider.overrideWithValue(false),
         ],
         child: const Scaffold(
           body: Center(
@@ -157,7 +157,7 @@ void main() {
               canStream: true,
             ),
           ),
-          stageSessionMediaBlockedProvider.overrideWithValue(true),
+          selfCanStreamProvider.overrideWithValue(false),
         ],
         child: const Scaffold(
           body: Center(
@@ -178,6 +178,76 @@ void main() {
         isEnabled: false,
         hint: 'Not available on this stage right now',
       ),
+    );
+  });
+
+  testWidgets('voice channel media buttons are disabled without stream', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: <Override>[
+          inputModalityOverride(touch: true),
+          fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+          stageSessionChannelProvider.overrideWithValue(null),
+          selfCanStreamProvider.overrideWithValue(false),
+        ],
+        child: const Scaffold(
+          body: Center(
+            child: VoiceChannelControlBarContent(
+              isConnected: true,
+              canScreenShare: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFluxerFramesQuick(tester);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Video')),
+      isSemantics(
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hint: "You can't turn on your camera in this channel",
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Screen share')),
+      isSemantics(
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hint: "You can't share your screen in this channel",
+      ),
+    );
+  });
+
+  testWidgets('voice channel media buttons are enabled with stream', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: <Override>[
+          inputModalityOverride(touch: true),
+          fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+          stageSessionChannelProvider.overrideWithValue(null),
+          selfCanStreamProvider.overrideWithValue(true),
+        ],
+        child: const Scaffold(
+          body: Center(
+            child: VoiceChannelControlBarContent(
+              isConnected: true,
+              canScreenShare: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFluxerFramesQuick(tester);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Screen share')),
+      isSemantics(isButton: true, hasEnabledState: true, isEnabled: true),
     );
   });
 }

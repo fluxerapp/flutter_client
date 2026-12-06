@@ -2,19 +2,16 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
-import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
-import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
-import 'package:fluxer_app/features/voice/domain/stage_media_access.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/active_share_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
+import 'package:fluxer_app/features/voice/providers/self_can_stream_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -26,9 +23,9 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 class VoiceConnectionLocalControls extends ConsumerWidget {
-  const VoiceConnectionLocalControls({this.stage, super.key});
+  const VoiceConnectionLocalControls({this.stageSpeaker, super.key});
 
-  final StageMediaAccess? stage;
+  final bool? stageSpeaker;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,14 +44,13 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
     final bool hasCamera = ref
         .watch(videoCameraCapabilityProvider)
         .maybeWhen(data: (bool value) => value, orElse: () => false);
-    final StageMediaAccess? stage = this.stage;
-    final bool audienceLocked = stage != null && !stage.speaker;
-    final bool canStream = stage == null
-        ? _canUseVideo(ref, voice.channelId)
-        : stage.speaker && stage.canStream;
-    final bool canVideo = hasCamera && canStream;
-    final bool canToggleCamera = isConnected && canVideo;
-    final bool canToggleScreen = isConnected && (stage == null || canStream);
+    final bool isStage = stageSpeaker != null;
+    final bool audienceLocked = stageSpeaker == false;
+    final bool canStream = ref.watch(selfCanStreamProvider);
+    final bool canToggleCamera =
+        isConnected && hasCamera && (isCameraOn || canStream);
+    final bool canToggleScreen = isConnected && (isScreenSharing || canStream);
+    final bool streamPermissionLocked = !isStage && isConnected && !canStream;
     final bool cameraSpeakersOnly = audienceLocked && isConnected;
     final bool desktop = usesDesktopPointerUi(context);
 
@@ -83,12 +79,16 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
             isActive: isCameraOn,
             enabled: canToggleCamera,
             ariaDisabled: cameraSpeakersOnly,
-            label: stage == null ? null : l10n.stagePanelVideo,
+            label: !isStage ? null : l10n.stagePanelVideo,
             tooltip: cameraSpeakersOnly
                 ? l10n.stageCameraSpeakersOnly
+                : streamPermissionLocked && !isCameraOn
+                ? l10n.voiceControlVideoNoPermission
                 : l10n.voiceControlVideo,
             semanticLabel: cameraSpeakersOnly
                 ? l10n.stageCameraSpeakersOnly
+                : streamPermissionLocked && !isCameraOn
+                ? l10n.voiceControlVideoNoPermission
                 : null,
             onPressed: canToggleCamera
                 ? () {
@@ -118,9 +118,11 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
               isActive: isScreenSharing,
               enabled: canToggleScreen,
               ariaDisabled: cameraSpeakersOnly,
-              label: stage == null ? null : l10n.stagePanelScreen,
+              label: !isStage ? null : l10n.stagePanelScreen,
               tooltip: cameraSpeakersOnly
                   ? l10n.stageScreenSpeakersOnly
+                  : streamPermissionLocked && !isScreenSharing
+                  ? l10n.voiceControlScreenShareNoPermission
                   : isScreenSharing
                   ? (desktop
                         ? l10n.voiceScreenShareConfigureTooltip
@@ -128,6 +130,8 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
                   : l10n.voiceControlStartScreenShare,
               semanticLabel: cameraSpeakersOnly
                   ? l10n.stageScreenSpeakersOnly
+                  : streamPermissionLocked && !isScreenSharing
+                  ? l10n.voiceControlScreenShareNoPermission
                   : l10n.voiceControlScreenShare,
               onPressed: canToggleScreen
                   ? () => _onScreenSharePressed(
@@ -196,18 +200,5 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
               ),
       ),
     );
-  }
-
-  bool _canUseVideo(WidgetRef ref, String? channelId) {
-    if (channelId == null || channelId.isEmpty) {
-      return true;
-    }
-    final int? permissionBits = ref
-        .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
-        .getChannelBits(channelId);
-    if (permissionBits == null) {
-      return true;
-    }
-    return hasPermission(permissionBits, Permission.stream);
   }
 }
