@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/mu
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/mutual_places_list.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/note_editor.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_bio_card.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_connections_section.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_header.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_image_menu_target.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_limited_notice.dart';
@@ -59,6 +60,7 @@ class _UserProfileModalContentState
   final ScrollController _scrollController = ScrollController();
 
   static const double _kSectionGap = 20;
+  static const double _kConnectionsTopMargin = 12;
 
   @override
   void dispose() {
@@ -279,6 +281,8 @@ class _UserProfileModalContentState
             padding: const EdgeInsets.only(bottom: _kSectionGap),
           ),
           UserProfileBioCard(
+            compact: true,
+            sectionGap: _kSectionGap,
             bio: data.bio,
             userId: data.userId,
             guildId: guildId,
@@ -286,7 +290,6 @@ class _UserProfileModalContentState
             guildMemberSince: data.guildMemberSince,
             guildName: data.guildName,
             guildIconUrl: data.guildIconUrl,
-            connections: data.connections,
             timezoneOffset: data.timezoneOffset,
           ),
           if (guildId != null) ...<Widget>[
@@ -300,6 +303,15 @@ class _UserProfileModalContentState
               canManageRoles: data.canManageRoles,
               isGuildOwner: data.isGuildOwner,
               viewerHighestRole: data.viewerHighestRole,
+              compact: true,
+            ),
+          ],
+          if (data.connections.isNotEmpty) ...<Widget>[
+            const SizedBox(height: _kSectionGap + _kConnectionsTopMargin),
+            UserProfileConnectionsSection(
+              connections: data.connections,
+              embedded: true,
+              variant: UserProfileConnectionsVariant.cards,
             ),
           ],
           if (!data.isCurrentUser) ...<Widget>[

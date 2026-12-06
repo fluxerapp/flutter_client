@@ -24,6 +24,7 @@ class UserProfileRolesSection extends ConsumerWidget {
     required this.canManageRoles,
     required this.isGuildOwner,
     required this.viewerHighestRole,
+    this.compact = false,
     super.key,
   });
 
@@ -35,6 +36,7 @@ class UserProfileRolesSection extends ConsumerWidget {
   final bool canManageRoles;
   final bool isGuildOwner;
   final MemberRole? viewerHighestRole;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,11 +54,11 @@ class UserProfileRolesSection extends ConsumerWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.backgroundSecondary,
+        color: compact ? Colors.transparent : colors.backgroundSecondary,
         borderRadius: layout.radiusXl,
       ),
       child: Padding(
-        padding: EdgeInsets.all(layout.s4),
+        padding: compact ? EdgeInsets.zero : EdgeInsets.all(layout.s4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -72,6 +74,7 @@ class UserProfileRolesSection extends ConsumerWidget {
                         color: colors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
+                        height: compact ? 20 / 14 : null,
                       ),
                     ),
                   ),
