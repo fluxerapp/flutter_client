@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:gaimon/gaimon.dart';
 
 /// Shared haptic feedback
@@ -69,7 +70,7 @@ abstract final class FluxerHaptics {
       light();
       return;
     }
-    _playAhap(_sendAhapAsset, onUnavailable: Gaimon.soft);
+    _playAhap(_sendAhapAsset, onUnavailable: soft);
   }
 
   static Future<void> warmSend() {
@@ -103,7 +104,7 @@ abstract final class FluxerHaptics {
   }
 
   static void _run(void Function() action) {
-    if (!enabled) {
+    if (!enabled || !isFluxerNativeMobileOs) {
       return;
     }
     action();
