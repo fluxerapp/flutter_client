@@ -14,7 +14,6 @@ import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_sender.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
-import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 
@@ -25,8 +24,6 @@ const int _kPhoneCameraMaxFrameRate = 30;
 const int _kPhoneCameraMaxShortSide = 720;
 const double _kSpeakingLevel = 0.2;
 const Duration _kSpeakingRelease = Duration(milliseconds: 300);
-const int _kConnectionReportBatchLimit = 8;
-const Duration _kConnectionReportDelay = Duration(seconds: 10);
 const int _kOutboxLimitPerPeer = 64;
 
 typedef VoiceMeshSignalSink =
@@ -36,9 +33,6 @@ typedef VoiceMeshSignalSink =
       required String to,
       required Map<String, Object?> data,
     });
-
-typedef VoiceMeshConnectionReportSink =
-    void Function(List<VoiceP2pConnectionReportsRequestReports> reports);
 
 Map<String, VoiceState>? voiceMeshRosterTargets({
   required Iterable<VoiceState> states,
@@ -156,7 +150,6 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     required this.channelId,
     required List<VoiceIceServer> iceServers,
     required this._sendSignal,
-    required this._sendConnectionReports,
     required this._onRemoteAudioTrack,
   }) : iceServers = <Map<String, Object?>>[
          for (final VoiceIceServer server in iceServers)
@@ -171,7 +164,6 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
   final String channelId;
   final List<Map<String, Object?>> iceServers;
   final VoiceMeshSignalSink _sendSignal;
-  final VoiceMeshConnectionReportSink _sendConnectionReports;
   final void Function(String userId) _onRemoteAudioTrack;
   late final VoiceMeshLocalParticipant local;
 
@@ -198,9 +190,6 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
   EventsListener<AudioVisualizerEvent>? _micVisualizerListener;
   final Set<String> _speaking = <String>{};
   final Map<String, Timer> _speakingRelease = <String, Timer>{};
-  final List<VoiceP2pConnectionReportsRequestReports> _connectionReports =
-      <VoiceP2pConnectionReportsRequestReports>[];
-  Timer? _connectionReportTimer;
 
   Iterable<VoiceMeshPeer> get peers => _peers.values;
 
@@ -509,33 +498,6 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     if (!_closed) {
       _onRemoteAudioTrack(peer.remoteUserId);
     }
-  }
-
-  void queueConnectionReport(VoiceP2pConnectionReportsRequestReports report) {
-    if (_closed) {
-      return;
-    }
-    _connectionReports.add(report);
-    if (_connectionReports.length >= _kConnectionReportBatchLimit) {
-      _flushConnectionReports();
-      return;
-    }
-    _connectionReportTimer ??= Timer(
-      _kConnectionReportDelay,
-      _flushConnectionReports,
-    );
-  }
-
-  void _flushConnectionReports() {
-    _connectionReportTimer?.cancel();
-    _connectionReportTimer = null;
-    if (_connectionReports.isEmpty) {
-      return;
-    }
-    final List<VoiceP2pConnectionReportsRequestReports> reports =
-        List<VoiceP2pConnectionReportsRequestReports>.of(_connectionReports);
-    _connectionReports.clear();
-    _sendConnectionReports(reports);
   }
 
   void _syncAllSenders() {
@@ -893,7 +855,6 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     if (_closed) {
       return;
     }
-    _flushConnectionReports();
     _closed = true;
     for (final Timer timer in _speakingRelease.values) {
       timer.cancel();

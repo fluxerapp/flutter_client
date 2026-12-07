@@ -33,6 +33,7 @@ void main() {
         nonPremiumOnly: false,
       ),
       createdAt: DateTime.utc(2026),
+      purchasedAt: DateTime.utc(2026),
       state: state,
       shareCode: shareCode,
       linkExpiresAt: linkExpiresAt,

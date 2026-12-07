@@ -14,7 +14,6 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/desktop/permissions/mac_permission_gate.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
-import 'package:fluxer_app/core/observability/observability_reporting_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
@@ -1243,10 +1242,6 @@ class VoiceSession extends _$VoiceSession {
                 to: to,
                 data: data,
               ),
-      sendConnectionReports:
-          (List<VoiceP2pConnectionReportsRequestReports> reports) {
-            unawaited(_sendVoiceP2pConnectionReports(reports));
-          },
       onRemoteAudioTrack: (String userId) {
         unawaited(applyParticipantVolume(userId));
       },
@@ -1350,27 +1345,6 @@ class VoiceSession extends _$VoiceSession {
 
   void handleVoiceSignal(VoiceSignalEvent event) {
     state.mesh?.handleSignal(event);
-  }
-
-  Future<void> _sendVoiceP2pConnectionReports(
-    List<VoiceP2pConnectionReportsRequestReports> reports,
-  ) async {
-    if (!ref.mounted) {
-      return;
-    }
-    if (isFluxerNativeMobileOs && !ref.read(observabilityReportingProvider)) {
-      return;
-    }
-    try {
-      await ref
-          .read(fluxerClientProvider)
-          .voice
-          .createVoiceP2pConnectionReports(
-            body: VoiceP2pConnectionReportsRequest(reports: reports),
-          );
-    } on Object catch (error) {
-      talker.debug('[Voice][Mesh] Connection reports dropped: $error');
-    }
   }
 
   void handleGatewayResumed() {
