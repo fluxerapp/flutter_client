@@ -35,6 +35,7 @@ import 'package:fluxer_dart/gateway.dart';
 import '../../../../helpers/message_realtime_test_helpers.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/seed_contiguous_cache.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -482,9 +483,9 @@ void main() {
     () async {
       final db = openTestDatabase();
       final cachedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
-      await db.messageDao.upsertMessage(
+      await seedContiguousCache(db, [
         _cachedMessage(id: cachedId, channelId: 'channel-1', authorId: 'other'),
-      );
+      ]);
       await db.channelDao.upsertChannel(
         ChannelsCompanion.insert(
           id: 'channel-1',
@@ -582,9 +583,9 @@ void main() {
     () async {
       final db = openTestDatabase();
       final latestId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
-      await db.messageDao.upsertMessage(
+      await seedContiguousCache(db, [
         _cachedMessage(id: latestId, channelId: 'channel-1', authorId: 'other'),
-      );
+      ]);
       await db.channelDao.upsertChannel(
         ChannelsCompanion.insert(
           id: 'channel-1',
@@ -799,7 +800,7 @@ void main() {
       final anchorId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 10));
       final deletedId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 11));
       final keptId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 12));
-      await db.messageDao.upsertMessages([
+      await seedContiguousCache(db, [
         _cachedMessage(id: anchorId, channelId: 'channel-1', authorId: 'other'),
         _cachedMessage(
           id: deletedId,
@@ -867,7 +868,7 @@ void main() {
       final anchorId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 10));
       final middleId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 11));
       final latestId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 12));
-      await db.messageDao.upsertMessages([
+      await seedContiguousCache(db, [
         _cachedMessage(id: latestId, channelId: 'channel-1', authorId: 'other'),
       ]);
       await db.channelDao.upsertChannel(
@@ -1153,7 +1154,7 @@ void main() {
     final anchorId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 10));
     final editedId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 11));
     final keptId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 12));
-    await db.messageDao.upsertMessages([
+    await seedContiguousCache(db, [
       _cachedMessage(id: anchorId, channelId: 'channel-1', authorId: 'other'),
       MessagesCompanion.insert(
         id: editedId,
@@ -1388,7 +1389,7 @@ void main() {
       final db = openTestDatabase();
       final anchorId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 10));
       final keptId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 12));
-      await db.messageDao.upsertMessages([
+      await seedContiguousCache(db, [
         _cachedMessage(id: anchorId, channelId: 'channel-1', authorId: 'other'),
         _cachedMessage(id: keptId, channelId: 'channel-1', authorId: 'other'),
       ]);
@@ -1446,7 +1447,7 @@ void main() {
       final db = openTestDatabase();
       final anchorId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 10));
       final keptId = _snowflakeForUtc(DateTime.utc(2026, 5, 16, 12));
-      await db.messageDao.upsertMessages([
+      await seedContiguousCache(db, [
         _cachedMessage(id: anchorId, channelId: 'channel-1', authorId: 'other'),
         _cachedMessage(id: keptId, channelId: 'channel-1', authorId: 'other'),
       ]);
@@ -2105,7 +2106,7 @@ void main() {
     final channel1CachedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 10));
     final channel1NetworkId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
     final channel2MessageId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 20));
-    await db.messageDao.upsertMessages([
+    await seedContiguousCache(db, [
       _cachedMessage(
         id: channel1CachedId,
         channelId: 'channel-1',

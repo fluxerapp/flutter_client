@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
+import 'package:fluxer_app/features/chat/data/message_write_batcher.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
@@ -39,6 +40,7 @@ _Harness _build({
   ThreadActor? Function(String guildId, String parentId)?
   resolveParentThreadActor,
   String? Function()? openChannelId,
+  MessageWriteBatcher Function(FluxerDatabase database)? messageWriteBatcher,
 }) {
   final FluxerDatabase database = openTestDatabase();
   final GatewayEventHandler handler = GatewayEventHandler(
@@ -47,6 +49,7 @@ _Harness _build({
     resolveParentThreadActor: resolveParentThreadActor,
     openChannelId: openChannelId,
     onMessageCreate: onMessageCreate,
+    messageWriteBatcher: messageWriteBatcher?.call(database),
   );
   return _Harness(database, handler);
 }
@@ -905,6 +908,43 @@ void main() {
       expect(thread?.messageCount, 1);
       expect(thread?.totalMessageSent, 4);
     });
+
+    test(
+      'a thread message deleted before it is written keeps the count',
+      () async {
+        MessageWriteBatcher? batcher;
+        final _Harness h = _build(
+          messageWriteBatcher: (FluxerDatabase database) =>
+              batcher = MessageWriteBatcher(
+                database: database,
+                window: const Duration(hours: 1),
+              ),
+        );
+        addTearDown(() => batcher!.dispose());
+        await _ready(h.handler, withThreads: true);
+        final String messageId = _snowflakeForUtc(DateTime.utc(2026, 9, 28, 1));
+
+        await h.handler.handle(
+          MessageCreateEvent(
+            message: _message(messageId, _threadId),
+            guildId: _guildId,
+          ),
+        );
+        await h.handler.handle(
+          MessageDeleteEvent(
+            channelId: _threadId,
+            messageId: messageId,
+            guildId: _guildId,
+          ),
+        );
+        await batcher!.flush();
+
+        final Channel? thread = await h.database.channelDao.getChannelById(
+          _threadId,
+        );
+        expect(thread?.messageCount, 3);
+      },
+    );
 
     test('deleting the parent cascades to its threads', () async {
       final _Harness h = _build();

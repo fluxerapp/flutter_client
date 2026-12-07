@@ -84,6 +84,11 @@ void main() {
         source: source,
       ).toCompanion(),
     ]);
+    await db.messageSegmentDao.addRange(
+      threadId,
+      int.parse(threadId),
+      int.parse(threadId),
+    );
     final _HeldAdapter adapter = _HeldAdapter(
       messagesByChannel: <String, List<Map<String, Object?>>>{
         threadId: <Map<String, Object?>>[

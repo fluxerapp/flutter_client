@@ -8,6 +8,7 @@ class MessagePersistSnapshot {
     required this.acknowledgedByGateway,
     this.notificationLevel,
     this.isChannelMuted = false,
+    this.previousChannelLastMessageId,
   });
 
   final bool mentionsCurrentUser;
@@ -15,6 +16,7 @@ class MessagePersistSnapshot {
   final bool acknowledgedByGateway;
   final UserNotificationSettings? notificationLevel;
   final bool isChannelMuted;
+  final String? previousChannelLastMessageId;
 }
 
 class MessageCreateDispatch {

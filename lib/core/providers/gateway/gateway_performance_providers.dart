@@ -73,8 +73,11 @@ MentionFeedWriteBatcher mentionFeedWriteBatcher(Ref ref) {
 
 @Riverpod(keepAlive: true)
 ReactionWriteBatcher reactionWriteBatcher(Ref ref) {
+  final MessageWriteBatcher messages = ref.watch(messageWriteBatcherProvider);
   final batcher = ReactionWriteBatcher(
     database: ref.watch(fluxerDatabaseProvider),
+    beforeApply: (String channelId, String messageId) =>
+        messages.settle(channelId, <String>[messageId]),
   );
   _wireWriteBatcherLifecycle(ref, batcher.flushAll);
   ref.onDispose(() {

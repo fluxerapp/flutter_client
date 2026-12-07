@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fluxer_app/core/database/daos/message_segment_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/channel_last_message_index.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 
 const int kMessageWriteBatchMs = 50;
 const int kMessageWriteBatchMaxSize = 50;
 const int kMessageWriteMinIntervalMs = 150;
+const int kMessageWriteMaxAttempts = 3;
 
 typedef MessageWriteBatcherFlushCallback =
     void Function(Map<String, String> channelLastMessageIds);
@@ -31,15 +34,13 @@ class MessageWriteBatcher {
   final Duration _minIntervalBetweenFlushes;
   final MessageWriteBatcherFlushCallback? _onFlush;
 
-  final List<MessagesCompanion> _pendingMessages = <MessagesCompanion>[];
-  final Map<String, String> _pendingLastMessageIds = <String, String>{};
-  final Map<String, DmLastMessageUpdate> _pendingDmUpdates =
-      <String, DmLastMessageUpdate>{};
-  final Map<String, int> _pendingThreadDeltas = <String, int>{};
+  final List<_PendingMessageWrite> _pending = <_PendingMessageWrite>[];
+  final Set<String> _inFlightKeys = <String>{};
   Timer? _timer;
-  Future<void>? _flushing;
-  int _totalPending = 0;
+  Future<bool>? _flushing;
   DateTime? _lastFlushAt;
+
+  bool get hasPending => _pending.isNotEmpty;
 
   void enqueueMessage({
     required MessagesCompanion companion,
@@ -47,22 +48,106 @@ class MessageWriteBatcher {
     required String messageId,
     DmLastMessageUpdate? dmUpdate,
     bool countsTowardThread = false,
+    String? previousLastMessageId,
   }) {
-    _pendingMessages.add(companion);
-    _pendingLastMessageIds[channelId] = messageId;
-    if (countsTowardThread) {
-      _pendingThreadDeltas[channelId] =
-          (_pendingThreadDeltas[channelId] ?? 0) + 1;
-    }
-    if (dmUpdate != null) {
-      _pendingDmUpdates[channelId] = dmUpdate;
-    }
-    _totalPending += 1;
+    _pending.add(
+      _PendingMessageWrite(
+        companion: companion,
+        channelId: channelId,
+        messageId: messageId,
+        dmUpdate: dmUpdate,
+        countsTowardThread: countsTowardThread,
+        previousLastMessageId: previousLastMessageId,
+      ),
+    );
     _scheduleFlush();
-    if (_totalPending >= _maxBatchSize && _canFlushImmediately()) {
-      unawaited(flush());
+    if (_pending.length >= _maxBatchSize && _canFlushImmediately()) {
+      unawaited(_flushOnce());
     }
   }
+
+  Set<String> dropPending(String channelId, Iterable<String> messageIds) {
+    final Set<String> ids = messageIds.toSet();
+    final Set<String> threadCounted = <String>{};
+    if (ids.isEmpty) {
+      return threadCounted;
+    }
+    _pending.removeWhere((_PendingMessageWrite write) {
+      final bool drop =
+          write.channelId == channelId && ids.contains(write.messageId);
+      if (drop && write.countsTowardThread) {
+        threadCounted.add(write.messageId);
+      }
+      return drop;
+    });
+    return threadCounted;
+  }
+
+  bool mergePendingUpdate(MessagesCompanion update) {
+    final int index = _pending.indexWhere(
+      (_PendingMessageWrite write) =>
+          write.channelId == update.channelId.value &&
+          write.messageId == update.id.value,
+    );
+    if (index == -1) {
+      return false;
+    }
+    final _PendingMessageWrite write = _pending[index];
+    final MessagesCompanion queued = write.companion;
+    final DmLastMessageUpdate? dmUpdate = write.dmUpdate;
+    _pending[index] = write.withCompanion(
+      dmUpdate: dmUpdate != null && update.content.present
+          ? DmLastMessageUpdate(
+              messageId: dmUpdate.messageId,
+              content: update.content.value,
+              authorId: dmUpdate.authorId,
+              timestamp: dmUpdate.timestamp,
+            )
+          : dmUpdate,
+      update.copyWith(
+        reactionsJson: update.reactionsJson.present
+            ? update.reactionsJson
+            : queued.reactionsJson,
+        threadJson: update.threadJson.present
+            ? update.threadJson
+            : queued.threadJson,
+        replyToId: update.replyToId.present
+            ? update.replyToId
+            : queued.replyToId,
+        messageReferenceJson: update.messageReferenceJson.present
+            ? update.messageReferenceJson
+            : queued.messageReferenceJson,
+        callJson: update.callJson.present ? update.callJson : queued.callJson,
+        editedTimestamp: update.editedTimestamp.present
+            ? update.editedTimestamp
+            : queued.editedTimestamp,
+        clientNonce: update.clientNonce.present
+            ? update.clientNonce
+            : queued.clientNonce,
+      ),
+    );
+    return true;
+  }
+
+  Future<void> settle(String channelId, Iterable<String> messageIds) async {
+    final Set<String> ids = messageIds.toSet();
+    final bool pending = _pending.any(
+      (_PendingMessageWrite write) =>
+          write.channelId == channelId && ids.contains(write.messageId),
+    );
+    if (pending) {
+      await flush();
+      return;
+    }
+    final Future<bool>? inFlight = _flushing;
+    if (inFlight != null &&
+        ids.any((String id) => _inFlightKeys.contains(_key(channelId, id)))) {
+      await inFlight;
+    }
+  }
+
+  static String _key(String channelId, String messageId) =>
+      '$channelId:$messageId';
 
   bool _canFlushImmediately() {
     final DateTime? lastFlush = _lastFlushAt;
@@ -73,22 +158,30 @@ class MessageWriteBatcher {
   }
 
   Future<void> flush() async {
-    if (_flushing != null) {
-      return await _flushing!;
+    while (true) {
+      final Future<bool>? inFlight = _flushing;
+      if (inFlight != null) {
+        await inFlight;
+        continue;
+      }
+      if (_pending.isEmpty) {
+        _cancelTimer();
+        return;
+      }
+      if (!await _flushOnce()) {
+        return;
+      }
     }
-    _timer?.cancel();
-    _timer = null;
-    if (_pendingMessages.isEmpty) {
-      return;
-    }
-    final Future<void> future = _applyFlush();
-    _flushing = future;
-    return await future.whenComplete(() => _flushing = null);
   }
 
   Future<void> flushAll() => flush();
 
   Future<void> dispose() => flush();
+
+  void _cancelTimer() {
+    _timer?.cancel();
+    _timer = null;
+  }
 
   void _scheduleFlush() {
     if (_timer != null) {
@@ -100,38 +193,105 @@ class MessageWriteBatcher {
     if (lastFlush != null) {
       final Duration sinceLastFlush = now.difference(lastFlush);
       if (sinceLastFlush < _minIntervalBetweenFlushes) {
-        delay = _minIntervalBetweenFlushes - sinceLastFlush;
+        final Duration remaining = _minIntervalBetweenFlushes - sinceLastFlush;
+        if (remaining > delay) {
+          delay = remaining;
+        }
       }
     }
     _timer = Timer(delay, () {
-      unawaited(flush());
+      _timer = null;
+      unawaited(_flushOnce());
     });
   }
 
-  Future<void> _applyFlush() async {
+  Future<bool> _flushOnce() async {
+    final Future<bool>? inFlight = _flushing;
+    if (inFlight != null) {
+      return await inFlight;
+    }
+    _cancelTimer();
+    if (_pending.isEmpty) {
+      return true;
+    }
+    final List<_PendingMessageWrite> batch = List<_PendingMessageWrite>.of(
+      _pending,
+    );
+    _pending.clear();
+    _inFlightKeys.addAll(
+      batch.map(
+        (_PendingMessageWrite write) => _key(write.channelId, write.messageId),
+      ),
+    );
+    final Future<bool> future = _applyFlush(batch);
+    _flushing = future;
+    try {
+      return await future;
+    } finally {
+      _flushing = null;
+      _inFlightKeys.clear();
+      if (_pending.isNotEmpty) {
+        _scheduleFlush();
+      }
+    }
+  }
+
+  Future<void> _extendSegments(List<_PendingMessageWrite> batch) async {
+    final Map<String, List<_PendingMessageWrite>> byChannel =
+        <String, List<_PendingMessageWrite>>{};
+    for (final _PendingMessageWrite write in batch) {
+      byChannel
+          .putIfAbsent(write.channelId, () => <_PendingMessageWrite>[])
+          .add(write);
+    }
+    for (final MapEntry<String, List<_PendingMessageWrite>> entry
+        in byChannel.entries) {
+      final List<_PendingMessageWrite> writes = entry.value
+        ..sort(
+          (_PendingMessageWrite a, _PendingMessageWrite b) =>
+              compareSnowflakeIds(a.messageId, b.messageId),
+        );
+      await extendMessageSegmentsWithLiveMessages(
+        _database,
+        channelId: entry.key,
+        messages: <({String id, String? previousLastMessageId})>[
+          for (final _PendingMessageWrite write in writes)
+            (
+              id: write.messageId,
+              previousLastMessageId: write.previousLastMessageId,
+            ),
+        ],
+      );
+    }
+  }
+
+  Future<bool> _applyFlush(List<_PendingMessageWrite> batch) async {
     _lastFlushAt = clock.now();
-    final List<MessagesCompanion> messages = List<MessagesCompanion>.from(
-      _pendingMessages,
-    );
-    final Map<String, String> lastMessageIds = Map<String, String>.from(
-      _pendingLastMessageIds,
-    );
+    final Map<String, String> lastMessageIds = <String, String>{};
     final Map<String, DmLastMessageUpdate> dmUpdates =
-        Map<String, DmLastMessageUpdate>.from(_pendingDmUpdates);
-    final Map<String, int> threadDeltas = Map<String, int>.from(
-      _pendingThreadDeltas,
-    );
-    _pendingMessages.clear();
-    _pendingLastMessageIds.clear();
-    _pendingDmUpdates.clear();
-    _pendingThreadDeltas.clear();
-    _totalPending = 0;
-    if (messages.isEmpty) {
-      return;
+        <String, DmLastMessageUpdate>{};
+    final Map<String, int> threadDeltas = <String, int>{};
+    for (final _PendingMessageWrite write in batch) {
+      final String? previous = lastMessageIds[write.channelId];
+      if (previous == null ||
+          compareSnowflakeIds(write.messageId, previous) >= 0) {
+        lastMessageIds[write.channelId] = write.messageId;
+        final DmLastMessageUpdate? dmUpdate = write.dmUpdate;
+        if (dmUpdate != null) {
+          dmUpdates[write.channelId] = dmUpdate;
+        }
+      }
+      if (write.countsTowardThread) {
+        threadDeltas[write.channelId] =
+            (threadDeltas[write.channelId] ?? 0) + 1;
+      }
     }
     try {
       await _database.transaction(() async {
-        await _database.messageDao.upsertMessages(messages);
+        await _database.messageDao.upsertMessages(<MessagesCompanion>[
+          for (final _PendingMessageWrite write in batch) write.companion,
+        ]);
+        await _extendSegments(batch);
         for (final MapEntry<String, int> entry in threadDeltas.entries) {
           await _database.threadDao.bumpMessageCounters(
             entry.key,
@@ -158,10 +318,107 @@ class MessageWriteBatcher {
       });
       _channelLastMessageIndex?.applyBatch(lastMessageIds);
       _onFlush?.call(lastMessageIds);
+      return true;
     } on Object catch (e, st) {
       talker.error('[MessageWriteBatcher] flush failed', e, st);
+      if (batch.length > 1) {
+        bool allWritten = true;
+        for (final _PendingMessageWrite write in batch) {
+          allWritten =
+              await _applyFlush(<_PendingMessageWrite>[write]) && allWritten;
+        }
+        return allWritten;
+      }
+      final List<_PendingMessageWrite> retry = <_PendingMessageWrite>[
+        for (final _PendingMessageWrite write in batch)
+          if (write.attempts + 1 < kMessageWriteMaxAttempts) write.retried(),
+      ];
+      if (retry.length < batch.length) {
+        talker.warning(
+          '[MessageWriteBatcher] dropping ${batch.length - retry.length} '
+          'writes after $kMessageWriteMaxAttempts attempts',
+        );
+      }
+      _pending.insertAll(0, retry);
+      return false;
     }
   }
+}
+
+Future<void> extendMessageSegmentsWithLiveMessages(
+  FluxerDatabase database, {
+  required String channelId,
+  required List<({String id, String? previousLastMessageId})> messages,
+}) async {
+  if (messages.isEmpty) {
+    return;
+  }
+  final MessageSegmentRange? segment = await database.messageSegmentDao
+      .newestSegment(channelId);
+  if (segment == null) {
+    return;
+  }
+  int extendedTo = segment.newest;
+  for (final ({String id, String? previousLastMessageId}) message in messages) {
+    final int? id = int.tryParse(message.id);
+    final int? previous = int.tryParse(message.previousLastMessageId ?? '');
+    if (id == null || previous == null || previous > extendedTo) {
+      break;
+    }
+    if (id > extendedTo) {
+      extendedTo = id;
+    }
+  }
+  if (extendedTo > segment.newest) {
+    await database.messageSegmentDao.addRange(
+      channelId,
+      segment.oldest,
+      extendedTo,
+    );
+  }
+}
+
+class _PendingMessageWrite {
+  const _PendingMessageWrite({
+    required this.companion,
+    required this.channelId,
+    required this.messageId,
+    required this.dmUpdate,
+    required this.countsTowardThread,
+    this.previousLastMessageId,
+    this.attempts = 0,
+  });
+
+  final MessagesCompanion companion;
+  final String channelId;
+  final String messageId;
+  final DmLastMessageUpdate? dmUpdate;
+  final bool countsTowardThread;
+  final String? previousLastMessageId;
+  final int attempts;
+
+  _PendingMessageWrite withCompanion(
+    MessagesCompanion next, {
+    DmLastMessageUpdate? dmUpdate,
+  }) => _PendingMessageWrite(
+    companion: next,
+    channelId: channelId,
+    messageId: messageId,
+    dmUpdate: dmUpdate ?? this.dmUpdate,
+    countsTowardThread: countsTowardThread,
+    previousLastMessageId: previousLastMessageId,
+    attempts: attempts,
+  );
+
+  _PendingMessageWrite retried() => _PendingMessageWrite(
+    companion: companion,
+    channelId: channelId,
+    messageId: messageId,
+    dmUpdate: dmUpdate,
+    countsTowardThread: countsTowardThread,
+    previousLastMessageId: previousLastMessageId,
+    attempts: attempts + 1,
+  );
 }
 
 class DmLastMessageUpdate {

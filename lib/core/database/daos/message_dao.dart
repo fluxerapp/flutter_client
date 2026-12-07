@@ -11,6 +11,8 @@ part 'message_dao.g.dart';
 
 typedef MessageKey = ({String channelId, String id});
 
+const Duration _kRecentDeletionWindow = Duration(minutes: 2);
+
 @DriftAccessor(tables: [Messages])
 class MessageDao extends DatabaseAccessor<FluxerDatabase>
     with _$MessageDaoMixin {
@@ -24,22 +26,17 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     final query = select(messages)
       ..where((m) => m.channelId.equals(channelId))
       ..orderBy([
-        (m) => OrderingTerm.desc(m.timestamp),
         (m) => OrderingTerm.desc(m.id.cast<int>()),
+        (m) => OrderingTerm.desc(m.timestamp),
       ])
       ..limit(limit);
 
     if (beforeId != null) {
-      final beforeMsg = await getMessage(channelId, beforeId);
-      if (beforeMsg != null) {
-        final int beforeSnowflake = int.parse(beforeId);
-        query.where(
-          (m) =>
-              m.timestamp.isSmallerThanValue(beforeMsg.timestamp) |
-              (m.timestamp.equals(beforeMsg.timestamp) &
-                  m.id.cast<int>().isSmallerThanValue(beforeSnowflake)),
-        );
+      final int? beforeSnowflake = int.tryParse(beforeId);
+      if (beforeSnowflake == null) {
+        return const <Message>[];
       }
+      query.where((m) => m.id.cast<int>().isSmallerThanValue(beforeSnowflake));
     }
 
     final results = await query.get();
@@ -50,9 +47,16 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       upsertMessages(<MessagesCompanion>[message]);
 
   Future<void> upsertMessages(
-    List<MessagesCompanion> messageList, {
+    List<MessagesCompanion> incoming, {
     Map<MessageKey, MessageTranslationSnapshot>? snapshots,
   }) async {
+    _forgetExpiredDeletions();
+    final List<MessagesCompanion> messageList = _recentlyDeleted.isEmpty
+        ? incoming
+        : <MessagesCompanion>[
+            for (final MessagesCompanion message in incoming)
+              if (!_recentlyDeleted.containsKey(_deletionKey(message))) message,
+          ];
     if (messageList.isEmpty) {
       return;
     }
@@ -81,9 +85,56 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     ];
     await batch((b) {
       for (final MessagesCompanion message in companions) {
-        b.insert(messages, message, onConflict: DoUpdate((_) => message));
+        b.insert(
+          messages,
+          message,
+          onConflict: DoUpdate(
+            (_) => message,
+            where: _keepsNewerEdit(message.editedTimestamp),
+          ),
+        );
       }
     });
+  }
+
+  Expression<bool> Function($MessagesTable old)? _keepsNewerEdit(
+    Value<DateTime?> incoming,
+  ) {
+    if (!incoming.present) {
+      return null;
+    }
+    final DateTime? edited = incoming.value;
+    return ($MessagesTable old) => edited == null
+        ? old.editedTimestamp.isNull()
+        : (old.editedTimestamp.isNull() |
+              old.editedTimestamp.isSmallerOrEqualValue(edited));
+  }
+
+  final Map<String, DateTime> _recentlyDeleted = <String, DateTime>{};
+
+  String? _deletionKey(MessagesCompanion message) =>
+      message.channelId.present && message.id.present
+      ? '${message.channelId.value}:${message.id.value}'
+      : null;
+
+  void _rememberDeletions(String channelId, Iterable<String> ids) {
+    final DateTime now = DateTime.now();
+    for (final String id in ids) {
+      _recentlyDeleted
+        ..remove('$channelId:$id')
+        ..['$channelId:$id'] = now;
+    }
+  }
+
+  void _forgetExpiredDeletions() {
+    if (_recentlyDeleted.isEmpty) {
+      return;
+    }
+    final DateTime cutoff = DateTime.now().subtract(_kRecentDeletionWindow);
+    while (_recentlyDeleted.isNotEmpty &&
+        _recentlyDeleted.values.first.isBefore(cutoff)) {
+      _recentlyDeleted.remove(_recentlyDeleted.keys.first);
+    }
   }
 
   MessageKey? _keyOf(MessagesCompanion message) =>
@@ -292,8 +343,8 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
           ..addColumns([idColumn])
           ..where(messages.channelId.equals(channelId))
           ..orderBy([
-            OrderingTerm.desc(messages.timestamp),
             OrderingTerm.desc(messages.id.cast<int>()),
+            OrderingTerm.desc(messages.timestamp),
           ])
           ..limit(1))
         .map((TypedResult row) => row.read(idColumn)!)
@@ -304,8 +355,8 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       (select(messages)
             ..where((m) => m.channelId.equals(channelId))
             ..orderBy([
-              (m) => OrderingTerm.desc(m.timestamp),
               (m) => OrderingTerm.desc(m.id.cast<int>()),
+              (m) => OrderingTerm.desc(m.timestamp),
             ])
             ..limit(1))
           .getSingleOrNull();
@@ -319,8 +370,8 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
                     m.deliveryState.equals(MessageDeliveryState.sent.index),
               )
               ..orderBy([
-                (m) => OrderingTerm.desc(m.timestamp),
                 (m) => OrderingTerm.desc(m.id.cast<int>()),
+                (m) => OrderingTerm.desc(m.timestamp),
               ])
               ..limit(1))
             .getSingleOrNull();
@@ -364,7 +415,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       'SELECT COUNT(*) AS c FROM ( '
       'SELECT id, author_id, is_mentioned FROM messages '
       'WHERE channel_id = ?1 '
-      'ORDER BY timestamp DESC, CAST(id AS INTEGER) DESC LIMIT ?2 '
+      'ORDER BY CAST(id AS INTEGER) DESC, timestamp DESC LIMIT ?2 '
       ') WHERE ${conditions.join(' AND ')}',
       variables: variables,
       readsFrom: <TableInfo<Table, Object?>>{messages},
@@ -390,7 +441,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       'WITH ids(channel_id) AS (VALUES $values) '
       'SELECT ids.channel_id AS channel_id, ( '
       'SELECT m.id FROM "messages" m WHERE m.channel_id = ids.channel_id '
-      'ORDER BY m.timestamp DESC, CAST(m.id AS INTEGER) DESC LIMIT 1 '
+      'ORDER BY CAST(m.id AS INTEGER) DESC, m.timestamp DESC LIMIT 1 '
       ') AS last_id FROM ids',
       variables: <Variable<Object>>[
         for (final String channelId in channelIds) Variable<String>(channelId),
@@ -425,24 +476,22 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     String afterId, {
     int limit = 30,
   }) async {
-    final afterMsg = await getMessage(channelId, afterId);
-    final query = select(messages)
-      ..where((m) => m.channelId.equals(channelId))
-      ..orderBy([
-        (m) => OrderingTerm.asc(m.timestamp),
-        (m) => OrderingTerm.asc(m.id.cast<int>()),
-      ])
-      ..limit(limit);
-    if (afterMsg != null) {
-      final int afterSnowflake = int.parse(afterId);
-      query.where(
-        (m) =>
-            m.timestamp.isBiggerThanValue(afterMsg.timestamp) |
-            (m.timestamp.equals(afterMsg.timestamp) &
-                m.id.cast<int>().isBiggerThanValue(afterSnowflake)),
-      );
+    final int? afterSnowflake = int.tryParse(afterId);
+    if (afterSnowflake == null) {
+      return const <Message>[];
     }
-    return await query.get();
+    return await (select(messages)
+          ..where(
+            (m) =>
+                m.channelId.equals(channelId) &
+                m.id.cast<int>().isBiggerThanValue(afterSnowflake),
+          )
+          ..orderBy([
+            (m) => OrderingTerm.asc(m.id.cast<int>()),
+            (m) => OrderingTerm.asc(m.timestamp),
+          ])
+          ..limit(limit))
+        .get();
   }
 
   Future<List<Message>> getMessagesInSnowflakeRange(
@@ -454,24 +503,28 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
             ..where(
               (m) =>
                   m.channelId.equals(channelId) &
-                  m.id.isBiggerOrEqualValue(oldestId) &
-                  m.id.isSmallerOrEqualValue(newestId),
+                  m.id.cast<int>().isBiggerOrEqual(
+                    Variable<String>(oldestId).cast<int>(),
+                  ) &
+                  m.id.cast<int>().isSmallerOrEqual(
+                    Variable<String>(newestId).cast<int>(),
+                  ),
             )
-            ..orderBy([(m) => OrderingTerm.asc(m.timestamp)]))
+            ..orderBy([(m) => OrderingTerm.asc(m.id.cast<int>())]))
           .get();
 
   Future<Message?> getPreviousMessage(String channelId, String beforeId) async {
-    final reference = await getMessage(channelId, beforeId);
-    if (reference == null) {
+    final int? before = int.tryParse(beforeId);
+    if (before == null) {
       return null;
     }
     return await (select(messages)
           ..where(
             (m) =>
                 m.channelId.equals(channelId) &
-                m.timestamp.isSmallerThanValue(reference.timestamp),
+                m.id.cast<int>().isSmallerThanValue(before),
           )
-          ..orderBy([(m) => OrderingTerm.desc(m.timestamp)])
+          ..orderBy([(m) => OrderingTerm.desc(m.id.cast<int>())])
           ..limit(1))
         .getSingleOrNull();
   }
@@ -508,6 +561,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     if (ids.isEmpty) {
       return Future.value();
     }
+    _rememberDeletions(channelId, ids);
     return (delete(
       messages,
     )..where((m) => m.channelId.equals(channelId) & m.id.isIn(ids))).go();
@@ -532,7 +586,14 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<void> deleteMessagesForChannel(String channelId) =>
-      (delete(messages)..where((m) => m.channelId.equals(channelId))).go();
+      transaction(() async {
+        await (delete(
+          messages,
+        )..where((m) => m.channelId.equals(channelId))).go();
+        await attachedDatabase.messageSegmentDao.deleteForChannels(<String>[
+          channelId,
+        ]);
+      });
 
   Future<void> deleteSentMessagesForChannel(
     String channelId, {
@@ -542,28 +603,41 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     final Set<String> preserve = preserveMessageIds
         .where((String id) => id.isNotEmpty)
         .toSet();
-    return (delete(messages)..where(
-          (m) =>
-              m.channelId.equals(channelId) &
-              m.deliveryState.equals(MessageDeliveryState.sent.index) &
-              m.id.cast<int>().isSmallerOrEqual(
-                Variable<String>(upToId).cast<int>(),
-              ) &
-              (preserve.isEmpty
-                  ? const Constant(true)
-                  : m.id.isNotIn(preserve)),
-        ))
-        .go();
+    return transaction(() async {
+      await (delete(messages)..where(
+            (m) =>
+                m.channelId.equals(channelId) &
+                m.deliveryState.equals(MessageDeliveryState.sent.index) &
+                m.id.cast<int>().isSmallerOrEqual(
+                  Variable<String>(upToId).cast<int>(),
+                ) &
+                (preserve.isEmpty
+                    ? const Constant(true)
+                    : m.id.isNotIn(preserve)),
+          ))
+          .go();
+      await attachedDatabase.messageSegmentDao.deleteForChannels(<String>[
+        channelId,
+      ]);
+    });
   }
 
-  Future<void> deleteMessagesForChannels(List<String> channelIds) {
+  Future<void> deleteMessagesForChannels(List<String> channelIds) async {
     if (channelIds.isEmpty) {
-      return Future.value();
+      return;
     }
-    return (delete(messages)..where((m) => m.channelId.isIn(channelIds))).go();
+    await transaction(() async {
+      await (delete(messages)..where((m) => m.channelId.isIn(channelIds))).go();
+      await attachedDatabase.messageSegmentDao.deleteForChannels(channelIds);
+    });
   }
 
-  Future<void> deleteMessagesOutsideKnownChannels() {
+  Future<void> deleteMessagesOutsideKnownChannels() async {
+    await _deleteRowsOutsideKnownChannels();
+    await attachedDatabase.messageSegmentDao.clipToStoredRows();
+  }
+
+  Future<void> _deleteRowsOutsideKnownChannels() {
     final $ChannelsTable channels = attachedDatabase.channels;
     final $DmChannelsTable dmChannels = attachedDatabase.dmChannels;
     return (delete(messages)..where(
@@ -580,23 +654,94 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
         .go();
   }
 
-  Future<int> keepNewestMessagesPerChannel(int limit) => customUpdate(
-    '''
-    DELETE FROM messages WHERE rowid IN (
-      SELECT rowid FROM (
-        SELECT rowid, ROW_NUMBER() OVER (
-          PARTITION BY channel_id
-          ORDER BY timestamp DESC, CAST(id AS INTEGER) DESC
-        ) AS position
-        FROM messages
-      )
-      WHERE position > ?
-    )
-    ''',
-    variables: <Variable<Object>>[Variable<int>(limit)],
-    updates: <TableInfo<Table, dynamic>>{messages},
-    updateKind: UpdateKind.delete,
-  );
+  Future<int> keepNewestMessagesForChannel(
+    String channelId,
+    int limit, {
+    Set<String> preserveMessageIds = const <String>{},
+  }) async {
+    if (limit <= 0) {
+      return 0;
+    }
+    final QueryRow? cutoffRow = await customSelect(
+      'SELECT CAST(id AS INTEGER) AS cutoff FROM messages '
+      'WHERE channel_id = ?1 '
+      'ORDER BY CAST(id AS INTEGER) DESC LIMIT 1 OFFSET ?2',
+      variables: <Variable<Object>>[
+        Variable<String>(channelId),
+        Variable<int>(limit - 1),
+      ],
+      readsFrom: <TableInfo<Table, Object?>>{messages},
+    ).getSingleOrNull();
+    final int? cutoff = cutoffRow?.read<int>('cutoff');
+    if (cutoff == null) {
+      return 0;
+    }
+    final Set<String> preserve = preserveMessageIds
+        .where((String id) => id.isNotEmpty)
+        .toSet();
+    return await transaction(() async {
+      final int deleted =
+          await (delete(messages)..where(
+                (m) =>
+                    m.channelId.equals(channelId) &
+                    m.id.cast<int>().isSmallerThanValue(cutoff) &
+                    (preserve.isEmpty
+                        ? const Constant(true)
+                        : m.id.isNotIn(preserve)),
+              ))
+              .go();
+      if (deleted > 0) {
+        await attachedDatabase.messageSegmentDao.clipBelow(channelId, cutoff);
+      }
+      return deleted;
+    });
+  }
+
+  Future<int> trimOversizedChannels(int limit) async {
+    final List<String> channelIds = await channelsWithMoreMessagesThan(limit);
+    if (channelIds.isEmpty) {
+      return 0;
+    }
+    final List<QueryRow> draftRows = await customSelect(
+      'SELECT channel_id, reply_to_message_id FROM composer_drafts '
+      'WHERE reply_to_message_id IS NOT NULL',
+      readsFrom: <TableInfo<Table, Object?>>{attachedDatabase.composerDrafts},
+    ).get();
+    final Map<String, Set<String>> preserved = <String, Set<String>>{};
+    for (final QueryRow row in draftRows) {
+      preserved
+          .putIfAbsent(row.read<String>('channel_id'), () => <String>{})
+          .add(row.read<String>('reply_to_message_id'));
+    }
+    int deleted = 0;
+    for (final String channelId in channelIds) {
+      deleted += await keepNewestMessagesForChannel(
+        channelId,
+        limit,
+        preserveMessageIds: preserved[channelId] ?? const <String>{},
+      );
+    }
+    return deleted;
+  }
+
+  Future<List<String>> channelsWithMoreMessagesThan(int limit) async {
+    final List<QueryRow> rows = await customSelect(
+      'SELECT channel_id FROM messages GROUP BY channel_id HAVING COUNT(*) > ?',
+      variables: <Variable<Object>>[Variable<int>(limit)],
+      readsFrom: <TableInfo<Table, Object?>>{messages},
+    ).get();
+    return <String>[
+      for (final QueryRow row in rows) row.read<String>('channel_id'),
+    ];
+  }
+
+  Future<int> keepNewestMessagesPerChannel(int limit) async {
+    int deleted = 0;
+    for (final String channelId in await channelsWithMoreMessagesThan(limit)) {
+      deleted += await keepNewestMessagesForChannel(channelId, limit);
+    }
+    return deleted;
+  }
 
   Future<Map<String, Message>> getLastMessageForChannels(
     List<String> channelIds,
@@ -620,13 +765,13 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
              m.attachments_json, m.mentioned_user_ids_json, m.timestamp
       FROM messages m
       INNER JOIN (
-        SELECT channel_id, MAX(timestamp) AS max_timestamp
+        SELECT channel_id, MAX(CAST(id AS INTEGER)) AS max_snowflake
         FROM messages
         WHERE channel_id IN ($placeholders)
         GROUP BY channel_id
       ) latest
         ON m.channel_id = latest.channel_id
-       AND m.timestamp = latest.max_timestamp
+       AND CAST(m.id AS INTEGER) = latest.max_snowflake
       WHERE m.channel_id IN ($placeholders)
       ''',
       variables: <Variable<Object>>[...channelVariables, ...channelVariables],
@@ -637,7 +782,10 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     };
   }
 
-  Future<void> clearAll() => delete(messages).go();
+  Future<void> clearAll() => transaction(() async {
+    await delete(messages).go();
+    await attachedDatabase.messageSegmentDao.clearAll();
+  });
 }
 
 Message _messageFromDmListPreviewRow(QueryRow row) {

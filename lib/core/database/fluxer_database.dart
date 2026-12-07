@@ -17,6 +17,7 @@ import 'package:fluxer_app/core/database/daos/local_settings_dao.dart';
 import 'package:fluxer_app/core/database/daos/local_spam_overrides_dao.dart';
 import 'package:fluxer_app/core/database/daos/member_dao.dart';
 import 'package:fluxer_app/core/database/daos/message_dao.dart';
+import 'package:fluxer_app/core/database/daos/message_segment_dao.dart';
 import 'package:fluxer_app/core/database/daos/mobile_push_registration_dao.dart';
 import 'package:fluxer_app/core/database/daos/notification_dao.dart';
 import 'package:fluxer_app/core/database/daos/pinned_dms_dao.dart';
@@ -50,6 +51,7 @@ import 'package:fluxer_app/core/database/tables/local_settings.dart';
 import 'package:fluxer_app/core/database/tables/local_spam_overrides.dart';
 import 'package:fluxer_app/core/database/tables/member_cache_access.dart';
 import 'package:fluxer_app/core/database/tables/members.dart';
+import 'package:fluxer_app/core/database/tables/message_segments.dart';
 import 'package:fluxer_app/core/database/tables/messages.dart';
 import 'package:fluxer_app/core/database/tables/mobile_push_registrations.dart';
 import 'package:fluxer_app/core/database/tables/notification_mention_feed.dart';
@@ -110,6 +112,7 @@ part 'fluxer_database.g.dart';
     ThreadMembers,
     LocalMessageSends,
     LocalSettingsTable,
+    MessageSegments,
   ],
   daos: [
     AuthSessionDao,
@@ -143,6 +146,7 @@ part 'fluxer_database.g.dart';
     ThreadDao,
     LocalMessageSendsDao,
     LocalSettingsDao,
+    MessageSegmentDao,
   ],
 )
 class FluxerDatabase extends _$FluxerDatabase {
@@ -155,7 +159,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 115;
+  int get schemaVersion => 116;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1753,6 +1757,13 @@ class FluxerDatabase extends _$FluxerDatabase {
         await m.addColumn(
           userPreferencesTable,
           userPreferencesTable.stayInteractiveWhenUnfocused,
+        );
+      }
+      if (from < 116) {
+        await _createTableIfNotExists(m, messageSegments);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_messages_channel_snowflake '
+          'ON messages (channel_id, CAST(id AS INTEGER))',
         );
       }
     },

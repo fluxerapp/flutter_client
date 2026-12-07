@@ -49,7 +49,12 @@ class DmChannelDao extends DatabaseAccessor<FluxerDatabase>
       (update(dmChannels)..where(
             (d) =>
                 d.id.equals(channelId) &
-                d.lastMessageTime.isSmallerOrEqualValue(timestamp),
+                ((d.lastMessageId.isNull() &
+                        d.lastMessageTime.isSmallerOrEqualValue(timestamp)) |
+                    (d.lastMessageId.isNotNull() &
+                        d.lastMessageId.cast<int>().isSmallerOrEqual(
+                          Variable<String>(messageId).cast<int>(),
+                        ))),
           ))
           .write(
             DmChannelsCompanion(

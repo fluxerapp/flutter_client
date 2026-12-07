@@ -481,6 +481,31 @@ class ReadStateRepository {
     }
   }
 
+  Future<bool> cacheCoversAckToTail(String channelId) async {
+    final String? ackMessageId = (await _db.readStateDao.getReadState(
+      channelId,
+    ))?.lastMessageId;
+    final int? ack = int.tryParse(ackMessageId ?? '');
+    if (ack == null) {
+      return false;
+    }
+    final String? tailId =
+        (await _db.channelDao.getChannelById(channelId))?.lastMessageId ??
+        (await _db.dmChannelDao.getDmChannelById(channelId))?.lastMessageId;
+    final int? tail = int.tryParse(tailId ?? '');
+    if (tail == null) {
+      return false;
+    }
+    if (tail <= ack) {
+      return true;
+    }
+    final segment = await _db.messageSegmentDao.segmentContaining(
+      channelId,
+      ack,
+    );
+    return segment != null && segment.newest >= tail;
+  }
+
   Future<bool> _hasRemainingUnreadAfterAck({
     required String channelId,
     required String? ackMessageId,

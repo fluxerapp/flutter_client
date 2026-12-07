@@ -40,6 +40,20 @@ bool isMessageIdInNetworkPageRange({
       compareSnowflakeIds(messageId, newestId) <= 0;
 }
 
+bool liveCreateSkipsMessages({
+  required String messageId,
+  required String? previousChannelLastMessageId,
+  required String? loadedTailId,
+}) {
+  if (previousChannelLastMessageId == null ||
+      previousChannelLastMessageId.isEmpty ||
+      loadedTailId == null) {
+    return false;
+  }
+  return compareSnowflakeIds(previousChannelLastMessageId, messageId) < 0 &&
+      compareSnowflakeIds(previousChannelLastMessageId, loadedTailId) > 0;
+}
+
 bool networkPageOverlapsWindow({
   required List<Message> window,
   required List<Message> networkPage,
@@ -397,22 +411,37 @@ List<Message> reconcileMessagesWithNetworkPage({
 
 List<Message> reconcileStaleDeletionsInLoadedWindow({
   required List<Message> current,
-  required List<Message> networkPage,
+  required List<List<Message>> networkPages,
   bool isLatestPage = false,
 }) {
-  if (networkPage.isEmpty) {
+  final List<List<Message>> pages = <List<Message>>[
+    for (final List<Message> page in networkPages)
+      if (page.isNotEmpty) page,
+  ];
+  if (pages.isEmpty) {
     return isLatestPage ? _localOnlyMessages(current) : current;
   }
-  final String newestNetworkId = networkPage.last.id;
-  final Set<String> staleIds = networkPageStaleLocalIds(
-    localMessageIds: current
-        .where((Message message) => !isLocalOnlyMessage(message))
-        .map((Message message) => message.id),
-    networkPage: networkPage,
-  ).toSet();
-  final Map<String, Message> networkById = <String, Message>{
-    for (final Message message in networkPage) message.id: message,
-  };
+  final List<String> serverBackedIds = <String>[
+    for (final Message message in current)
+      if (!isLocalOnlyMessage(message)) message.id,
+  ];
+  String newestNetworkId = pages.first.last.id;
+  final Set<String> staleIds = <String>{};
+  final Map<String, Message> networkById = <String, Message>{};
+  for (final List<Message> page in pages) {
+    if (compareSnowflakeIds(page.last.id, newestNetworkId) > 0) {
+      newestNetworkId = page.last.id;
+    }
+    for (final Message message in page) {
+      networkById[message.id] = message;
+    }
+    staleIds.addAll(
+      networkPageStaleLocalIds(
+        localMessageIds: serverBackedIds,
+        networkPage: page,
+      ),
+    );
+  }
   var changed = false;
   final List<Message> updated = <Message>[];
   for (final Message message in current) {
@@ -434,8 +463,34 @@ List<Message> reconcileStaleDeletionsInLoadedWindow({
       updated.add(message);
     }
   }
+  final List<Message> holeFill = _networkRowsInsideLoadedRange(
+    serverBackedIds: serverBackedIds,
+    networkById: networkById,
+  );
+  if (holeFill.isNotEmpty) {
+    return mergeMessagesSorted(updated, holeFill);
+  }
   final List<Message> next = changed ? updated : current;
   return collapseDeliveredLocalSends(next);
+}
+
+List<Message> _networkRowsInsideLoadedRange({
+  required List<String> serverBackedIds,
+  required Map<String, Message> networkById,
+}) {
+  if (serverBackedIds.length < 2) {
+    return const <Message>[];
+  }
+  final String oldestId = serverBackedIds.first;
+  final String newestId = serverBackedIds.last;
+  final Set<String> loaded = serverBackedIds.toSet();
+  return <Message>[
+    for (final Message message in networkById.values)
+      if (!loaded.contains(message.id) &&
+          compareSnowflakeIds(message.id, oldestId) > 0 &&
+          compareSnowflakeIds(message.id, newestId) < 0)
+        message,
+  ];
 }
 
 bool canServeOlderFromCache({
@@ -480,28 +535,32 @@ List<VisibleWindowReconcileParams> reconcileParamsListForVisibleWindow({
   if (serverBacked.isEmpty) {
     return const <VisibleWindowReconcileParams>[];
   }
-  if (serverBacked.length <= maxLimit) {
+  assert(maxLimit > 1, 'maxLimit must leave room for an anchor');
+  final int count = serverBacked.length;
+  if (count < maxLimit) {
     return <VisibleWindowReconcileParams>[
       VisibleWindowReconcileParams(
-        aroundId: serverBacked[serverBacked.length ~/ 2].id,
-        limit: (serverBacked.length + padding).clamp(minLimit, maxLimit),
+        aroundId: serverBacked[count ~/ 2].id,
+        limit: (count + padding).clamp(minLimit, maxLimit),
       ),
     ];
   }
-  final int segmentCount = (serverBacked.length / maxLimit).ceil();
-  final int step = serverBacked.length ~/ segmentCount;
+  final int newerReach = maxLimit ~/ 2;
+  final int olderReach = maxLimit - 1 - newerReach;
+  final int stride = maxLimit - 1;
   final List<VisibleWindowReconcileParams> params =
       <VisibleWindowReconcileParams>[];
-  for (int i = 0; i < segmentCount; i++) {
-    final int index = i == segmentCount - 1
-        ? serverBacked.length - 1
-        : (i * step).clamp(0, serverBacked.length - 1);
+  for (int anchor = olderReach; ; anchor += stride) {
+    final bool reachesTail = anchor + newerReach >= count - 1;
     params.add(
       VisibleWindowReconcileParams(
-        aroundId: serverBacked[index].id,
+        aroundId: serverBacked[anchor < count ? anchor : count - 1].id,
         limit: maxLimit,
       ),
     );
+    if (reachesTail) {
+      break;
+    }
   }
   return params;
 }

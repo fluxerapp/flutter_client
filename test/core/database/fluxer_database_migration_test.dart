@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 115;
+const int _expectedSchemaVersion = 116;
 
 const int _guardedBaselineVersion = 67;
 
@@ -235,6 +235,30 @@ void main() {
           row['detail'] as String,
       ];
       expect(plan.join(' '), contains('idx_channels_parent_type'));
+    });
+
+    test('upgrade adds the message snowflake index', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 115);
+      raw.execute('DROP INDEX IF EXISTS idx_messages_channel_snowflake');
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+      await db.messageDao.getMessages('c', beforeId: '100');
+
+      expect(_userVersion(raw), db.schemaVersion);
+      final List<String> plan = <String>[
+        for (final Row row in raw.select(
+          'EXPLAIN QUERY PLAN SELECT * FROM messages '
+          "WHERE channel_id = 'c' AND CAST(id AS INTEGER) < 100 "
+          'ORDER BY CAST(id AS INTEGER) DESC LIMIT 50',
+        ))
+          row['detail'] as String,
+      ];
+      expect(plan.join(' '), contains('idx_messages_channel_snowflake'));
     });
 
     test('upgrade adds the local settings table', () async {
