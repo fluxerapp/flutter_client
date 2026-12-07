@@ -1,5 +1,5 @@
 {
-    "reconnectingBody": "Kurulumda bir sorun var.\nBirazdan düzelecek!",
+    "reconnectingBody": "Sunucuda bir sorun var.\nBirazdan düzelecek!",
     "@reconnectingBody": {
         "description": "Subtitle on the reconnecting screen explaining temporary server issues."
     },
@@ -56,15 +56,15 @@
     "@email": {
         "description": "Generic label for an email field."
     },
-    "emailInvalid": "Lütfen geçerli bir e-posta adresi girin.",
+    "emailInvalid": "Lütfen geçerli bir e-posta adresi gir.",
     "@emailInvalid": {
         "description": "Error shown when the email field contains an invalid email format."
     },
-    "password": "Parola",
+    "password": "Şifre",
     "@password": {
         "description": "Generic label for a password field."
     },
-    "forgotPassword": "Parolanızı mı unuttunuz?",
+    "forgotPassword": "Şifreni mi unuttun?",
     "@forgotPassword": {
         "description": "Link or button to start password recovery."
     },
@@ -85,7 +85,7 @@
             }
         }
     },
-    "organizationSsoProvider": "Kuruluşunuzun tek oturum açma sağlayıcısıyla oturum açın.",
+    "organizationSsoProvider": "Kuruluşunun tek oturum açma (SSO) sağlayıcısıyla oturum aç.",
     "@organizationSsoProvider": {
         "description": "Description shown when sign-in is restricted to the configured SSO provider."
     },
@@ -106,7 +106,7 @@
             }
         }
     },
-    "needAccountPrompt": "Hesabınız yok mu? ",
+    "needAccountPrompt": "Hesabın yok mu? ",
     "@needAccountPrompt": {
         "description": "Lead text before a register link; trailing space keeps spacing before the link."
     },
@@ -122,11 +122,11 @@
     "@cancel": {
         "description": "Generic cancel button label."
     },
-    "ipAuthCheckEmail": "E-postanızı kontrol edin",
+    "ipAuthCheckEmail": "E-postanı kontrol et",
     "@ipAuthCheckEmail": {
         "description": "Title when IP authorization email has been sent."
     },
-    "ipAuthDescription": "Bu oturum açmayı yetkilendirmek için bir bağlantı e-postası gönderdik. Lütfen gelen kutunuzu {email} için açın.",
+    "ipAuthDescription": "Bu oturum açmayı yetkilendirmek için bir bağlantı e-postası gönderdik. Gelen kutunu {email} aç.",
     "@ipAuthDescription": {
         "description": "Description telling the user to check their email for IP auth.",
         "placeholders": {
@@ -139,7 +139,7 @@
     "@ipAuthConnectionLost": {
         "description": "Title when polling for IP authorization fails."
     },
-    "ipAuthConnectionLostDescription": "Yetkilendirme beklenirken bağlantıyı kaybettik. Lütfen tekrar deneyin.",
+    "ipAuthConnectionLostDescription": "Yetkilendirme beklenirken bağlantıyı kaybettik. Lütfen tekrar dene.",
     "@ipAuthConnectionLostDescription": {
         "description": "Description when IP authorization polling fails."
     },
@@ -147,7 +147,7 @@
     "@ipAuthLinkExpired": {
         "description": "Title shown when the IP authorization ticket has expired and the user must sign in again."
     },
-    "ipAuthLinkExpiredDescription": "Bu yetkilendirme bağlantısının süresi doldu. Lütfen tekrar giriş yapın.",
+    "ipAuthLinkExpiredDescription": "Bu yetkilendirme bağlantısının süresi doldu. Lütfen tekrar giriş yap.",
     "@ipAuthLinkExpiredDescription": {
         "description": "Body shown when the IP authorization ticket has expired."
     },
@@ -176,7 +176,7 @@
     "@mfaTitle": {
         "description": "Title for the MFA challenge screen."
     },
-    "mfaChooseMethod": "Bir doğrulama yöntemi seçin",
+    "mfaChooseMethod": "Bir doğrulama yöntemi seç",
     "@mfaChooseMethod": {
         "description": "Description text when multiple MFA methods are available."
     },
@@ -212,11 +212,11 @@
     "@mfaUseAuthenticatorCode": {
         "description": "Link under the two-factor code field that switches back to the number keyboard for a code from an authenticator app."
     },
-    "accountSelectorTitle": "Bir hesap seçin",
+    "accountSelectorTitle": "Bir hesap seç",
     "@accountSelectorTitle": {
         "description": "Title for the account selector on the login screen."
     },
-    "accountSelectorDescription": "Devam etmek için bir hesap seçin veya farklı bir hesap ekleyin.",
+    "accountSelectorDescription": "Devam etmek için bir hesap seçin veya farklı bir hesap ekle.",
     "@accountSelectorDescription": {
         "description": "Description for the account selector."
     },
@@ -333,7 +333,7 @@
     "@statusDndDescription": {
         "description": "Description shown for the do not disturb status option."
     },
-    "statusInvisibleDescription": "Çevrimdışı görünürsünüz",
+    "statusInvisibleDescription": "Çevrimdışı görünürsün",
     "@statusInvisibleDescription": {
         "description": "Description shown for the invisible status option."
     },
@@ -353,7 +353,7 @@
     "@customStatusPlaceholder": {
         "description": "Placeholder for the custom status text field."
     },
-    "customStatusChooseEmoji": "Bir emoji seçin",
+    "customStatusChooseEmoji": "Bir emoji seç",
     "@customStatusChooseEmoji": {
         "description": "Button to pick an emoji for custom status."
     },
@@ -381,11 +381,11 @@
     "@suspendedBackToLogin": {
         "description": "Button to return to login screen."
     },
-    "forgotPasswordTitle": "Parolanızı mı unuttunuz?",
+    "forgotPasswordTitle": "Şifreni mi unuttun?",
     "@forgotPasswordTitle": {
         "description": "Title for the forgot password screen."
     },
-    "forgotPasswordDescription": "E-posta adresinizi girin, parolanızı sıfırlamanız için size bir bağlantı göndereceğiz.",
+    "forgotPasswordDescription": "E-posta adresini gir, şifreni sıfırlaman için sana bir bağlantı gönderelim.",
     "@forgotPasswordDescription": {
         "description": "Description for the forgot password screen."
     },
@@ -393,11 +393,11 @@
     "@forgotPasswordSubmit": {
         "description": "Button to submit the forgot password form."
     },
-    "forgotPasswordSentTitle": "E-postanızı kontrol edin",
+    "forgotPasswordSentTitle": "E-postanı kontrol et",
     "@forgotPasswordSentTitle": {
         "description": "Title after forgot password email is sent."
     },
-    "forgotPasswordSentDescription": "E-posta adresinize şifre sıfırlama talimatları gönderdik. Lütfen gelen kutunuzu kontrol edin ve şifrenizi sıfırlamak için bağlantıyı izleyin.",
+    "forgotPasswordSentDescription": "Şifre sıfırlama talimatlarını e-posta adresine gönderdik. Lütfen gelen kutunu kontrol et ve şifreni sıfırlamak için bağlantıyı takip et.",
     "@forgotPasswordSentDescription": {
         "description": "Description after forgot password email is sent."
     },
@@ -405,23 +405,23 @@
     "@forgotPasswordBackToLogin": {
         "description": "Link to go back to login from forgot password."
     },
-    "resetPasswordTitle": "Yeni parola belirle",
+    "resetPasswordTitle": "Yeni şifre belirle",
     "@resetPasswordTitle": {
         "description": "Title for the reset password screen."
     },
-    "resetPasswordDescription": "Sıfırlama işlemini tamamlamak için aşağıdaki yeni şifrenizi girin.",
+    "resetPasswordDescription": "Sıfırlama işlemini tamamlamak için yeni şifreni aşağıya gir.",
     "@resetPasswordDescription": {
         "description": "Description for the reset password screen."
     },
-    "resetPasswordNewPassword": "Yeni parola",
+    "resetPasswordNewPassword": "Yeni şifre",
     "@resetPasswordNewPassword": {
         "description": "Label for the new password field."
     },
-    "resetPasswordConfirm": "Yeni parolayı onayla",
+    "resetPasswordConfirm": "Yeni şifreyi onayla",
     "@resetPasswordConfirm": {
         "description": "Label for the confirm password field."
     },
-    "resetPasswordSubmit": "Parolayı sıfırla",
+    "resetPasswordSubmit": "Şifreyi sıfırla",
     "@resetPasswordSubmit": {
         "description": "Button to submit the password reset form."
     },
@@ -433,31 +433,31 @@
     "@recoverAccountTitle": {
         "description": "Title of the screen where someone resets their password with a recovery kit."
     },
-    "recoverAccountDescription": "Kurtarma anahtarınızı ve kurtarma kitinizdeki kurtarma anahtarını girin, ardından yeni bir şifre seçin.",
+    "recoverAccountDescription": "Kullanıcı adını ve kurtarma kitindeki kurtarma anahtarını gir, ardından yeni bir şifre seç.",
     "@recoverAccountDescription": {
         "description": "Description on the account recovery screen."
     },
-    "recoverAccountNoKit": "Kurtarma kiti yok mu? Parola sıfırlama bağlantısı için bu kurulumun yöneticisinden yardım isteyin.",
+    "recoverAccountNoKit": "Kurtarma kiti yok mu? Şifre sıfırlama bağlantısı için bu sunucunun yöneticisinden yardım iste.",
     "@recoverAccountNoKit": {
         "description": "Hint under the account recovery form for people without a recovery kit."
     },
-    "recoveryKitTitle": "Kurtarma kitiniz",
+    "recoveryKitTitle": "Kurtarma kitin",
     "@recoveryKitTitle": {
         "description": "Title of the sheet that shows a newly created account recovery kit."
     },
-    "recoveryKitCreatedDescription": "Parolanızı unutursanız, bu kit hesabınıza geri dönmenin tek yoludur. Güvenli bir yerde, örneğin bir parola yöneticisinde veya basılı bir kopya olarak saklayın.",
+    "recoveryKitCreatedDescription": "Şifreni unutursan hesabına tekrar erişmenin tek yolu bu kurtarma kitidir. Bunu şifre yöneticisi veya basılı bir kopya gibi güvenli bir yerde sakla.",
     "@recoveryKitCreatedDescription": {
         "description": "Recovery kit sheet description for a newly created kit."
     },
-    "recoveryKitReplacedDescription": "Eski kurtarma kitiniz artık çalışmıyor. Bu yeni kiti güvenli bir yere saklayın.",
+    "recoveryKitReplacedDescription": "Eski kurtarma kitin artık çalışmıyor. Bu yeni kiti güvenli bir yere sakla.",
     "@recoveryKitReplacedDescription": {
         "description": "Recovery kit sheet description shown after a kit replaces an older one."
     },
-    "recoveryKitRecoveredDescription": "Şifreniz sıfırlandı. Eski kurtarma kitiniz artık çalışmıyor. Bu yeni kurtarma kitini güvenli bir yere saklayın.",
+    "recoveryKitRecoveredDescription": "Şifren sıfırlandı. Eski kurtarma kitin artık çalışmıyor. Bu yeni kurtarma kitini güvenli bir yere sakla.",
     "@recoveryKitRecoveredDescription": {
         "description": "Recovery kit sheet description shown after someone recovers their account with a recovery key."
     },
-    "recoveryKitWarning": "Bu anahtara sahip herkes parolanızı sıfırlayabilir. Asla paylaşmayın.",
+    "recoveryKitWarning": "Bu anahtara sahip herkes şifreni sıfırlayabilir. Asla paylaşma.",
     "@recoveryKitWarning": {
         "description": "Warning under the recovery key in the recovery kit sheet."
     },
@@ -474,11 +474,11 @@
             }
         }
     },
-    "recoveryKitDocumentIntro": "Bu sayfayı güvenli bir yerde saklayın. Parolanızı unutursanız, hesabınıza geri dönmek için kullanabilirsiniz. Bu kurtarma anahtarına sahip herkes parolanızı sıfırlayabilir, bu yüzden asla paylaşmayın.",
+    "recoveryKitDocumentIntro": "Bu sayfayı güvenli bir yerde sakla. Şifreni unutursan hesabına tekrar erişmek için bunu kullanabilirsin. Bu kurtarma anahtarına sahip olan herkes şifreni sıfırlayabilir, bu yüzden kimseyle paylaşma.",
     "@recoveryKitDocumentIntro": {
         "description": "Introduction on the saved recovery kit image."
     },
-    "recoveryKitInstanceLabel": "Kurulum",
+    "recoveryKitInstanceLabel": "Sunucu",
     "@recoveryKitInstanceLabel": {
         "description": "Label for the server address on the saved recovery kit."
     },
@@ -486,11 +486,11 @@
     "@recoveryKitCreatedAtLabel": {
         "description": "Label for the creation date on the saved recovery kit."
     },
-    "recoveryKitQrCaption": "Ayrıntılarınızın doldurulduğu kurtarma sayfasını açmak için tara.",
+    "recoveryKitQrCaption": "Ayrıntılarının doldurulduğu kurtarma sayfasını açmak için tara.",
     "@recoveryKitQrCaption": {
         "description": "Caption under the QR code on the saved recovery kit."
     },
-    "recoveryKitStepsTitle": "Hesabınızı nasıl kurtarabilirsiniz",
+    "recoveryKitStepsTitle": "Hesabını nasıl kurtarabilirsin",
     "@recoveryKitStepsTitle": {
         "description": "Heading above the recovery steps on the saved recovery kit."
     },
@@ -503,11 +503,11 @@
             }
         }
     },
-    "recoveryKitStepEnter": "Kullanıcı adınızı ve bu kurtarma anahtarını girin.",
+    "recoveryKitStepEnter": "Kullanıcı adını ve bu kurtarma anaharını gir.",
     "@recoveryKitStepEnter": {
         "description": "Second recovery step on the saved recovery kit."
     },
-    "recoveryKitStepPassword": "Yeni bir şifre seçin. Yeni bir kurtarma kiti alacaksınız ve bu mevcut kitiniz çalışmayı durduracak.",
+    "recoveryKitStepPassword": "Yeni bir şifre seç. Yeni bir kurtarma kiti alacaksın ve mevcut kitin çalışmayı durduracak.",
     "@recoveryKitStepPassword": {
         "description": "Third recovery step on the saved recovery kit."
     },
@@ -519,7 +519,7 @@
     "@recoveryKitBackupCodesNote": {
         "description": "Note under the two-factor backup codes heading on the saved recovery kit."
     },
-    "recoveryKitBackupCodesFailed": "Yedek kodlarınız yüklenemedi.",
+    "recoveryKitBackupCodesFailed": "Yedek kodların yüklenemedi.",
     "@recoveryKitBackupCodesFailed": {
         "description": "Toast shown when the two-factor backup codes cannot be loaded, in the recovery kit sheet or from View codes in security settings."
     },
@@ -555,7 +555,7 @@
     "@recoveryKitAcknowledge": {
         "description": "Checkbox that confirms the recovery kit is stored before closing the sheet."
     },
-    "recoveryKitCreateFailed": "Kurtarma kitiniz oluşturulamadı. Daha sonra hesap ayarlarınızdan bir tane oluşturabilirsiniz.",
+    "recoveryKitCreateFailed": "Kurtarma kitin oluşturulamadı. Daha sonra hesap ayarlarınızdan bir tane oluşturabilirsin.",
     "@recoveryKitCreateFailed": {
         "description": "Toast shown when a recovery kit cannot be created."
     },
@@ -563,11 +563,11 @@
     "@recoveryKitSectionTitle": {
         "description": "Title of the recovery kit section in security settings."
     },
-    "recoveryKitSectionDescription": "Unutursanız parolanızı sıfırlamanızı sağlar.",
+    "recoveryKitSectionDescription": "Şifreni unuttuğun takdirde sıfırlamana olanak tanır.",
     "@recoveryKitSectionDescription": {
         "description": "Description of the recovery kit section in security settings."
     },
-    "recoveryKitNone": "Henüz bir kurtarma kitiniz yok",
+    "recoveryKitNone": "Henüz bir kurtarma kitin yok",
     "@recoveryKitNone": {
         "description": "Shown in security settings when the account has no recovery kit."
     },
@@ -592,7 +592,7 @@
     "@recoveryKitReplaceTitle": {
         "description": "Title of the confirmation shown before replacing an existing recovery kit."
     },
-    "recoveryKitReplaceDescription": "Yeni kit oluşturulduğunda mevcut kit'iniz çalışmayı durduracaktır.",
+    "recoveryKitReplaceDescription": "Yeni kit oluşturulduğunda mevcut kit'in artık çalışmayacak.",
     "@recoveryKitReplaceDescription": {
         "description": "Body of the confirmation shown before replacing an existing recovery kit."
     },
@@ -600,11 +600,11 @@
     "@recoveryKitReminderTitle": {
         "description": "Title of the one-time prompt asking a signed-in user without a recovery kit to create one."
     },
-    "recoveryKitReminderBody": "Hesabınızda e-posta adresi yok. Parolanızı unutursanız, kurtarma kiti tek geri dönüş yolunuzdur. Bir dakika sürer.",
+    "recoveryKitReminderBody": "Hesabında e-posta adresi yok. Şifreni unutursan kurtarma kiti hesabına geri dönmenin tek yoludur. Oluşturmak bir dakika sürer.",
     "@recoveryKitReminderBody": {
         "description": "Body of the one-time prompt asking a signed-in user without a recovery kit to create one."
     },
-    "registerUsernameSignInHint": "Bu kullanıcı adıyla oturum açarsınız. Hatırlayacağınız bir tane seçin.",
+    "registerUsernameSignInHint": "Bu kullanıcı adıyla oturum açarsın. Hatırlayacağın bir tane seç.",
     "@registerUsernameSignInHint": {
         "description": "Helper text under the required username field when the instance uses usernames to sign in."
     },
@@ -616,11 +616,11 @@
     "@registerUsernameAvailable": {
         "description": "Registration form message when the chosen username is free to use."
     },
-    "claimAccountUsernameDescription": "Kullanıcı adı ve şifre seçerek hesabınızı talep edin. Bunlarla oturum açacaksınız, bu yüzden hatırlayacağınız bir şeyler seçin.",
+    "claimAccountUsernameDescription": "Kullanıcı adı ve şifre seçerek hesabını talep et. Bunlarla oturum açacaksın, bu yüzden hatırlayacağın bir şeyler seç.",
     "@claimAccountUsernameDescription": {
         "description": "Description in the claim account sheet on instances where people sign in with a username."
     },
-    "unclaimedAccountDescriptionUsername": "Hesabınız henüz alınmamış. Kullanıcı adı ve şifre olmadan başka cihazlardan giriş yapamazsınız ve hesabınıza erişimi kaybedebilirsiniz. Hesabınızı güvence altına almak için şimdi alın.",
+    "unclaimedAccountDescriptionUsername": "Hesabın henüz alınmamış. Kullanıcı adı ve şifre olmadan başka cihazlardan giriş yapamazsın ve hesabına erişimi kaybedebilirsin. Hesabını güvence altına almak için şimdi al.",
     "@unclaimedAccountDescriptionUsername": {
         "description": "Description for the unclaimed account warning on instances where people sign in with a username."
     },
@@ -632,7 +632,7 @@
     "@registerDisplayName": {
         "description": "Label for the display name field."
     },
-    "registerDisplayNameHint": "Size nasıl hitap edelim?",
+    "registerDisplayNameHint": "Sana nasıl hitap edelim?",
     "@registerDisplayNameHint": {
         "description": "Hint for the display name field."
     },
@@ -640,11 +640,11 @@
     "@registerUsername": {
         "description": "Label for the username field."
     },
-    "registerUsernameHint": "Rastgele bir kullanıcı adı için boş bırakın",
+    "registerUsernameHint": "Rastgele bir kullanıcı adı için boş bırak",
     "@registerUsernameHint": {
         "description": "Hint for the username field."
     },
-    "registerUsernameTagHint": "Benzersizliği sağlamak için otomatik olarak 4 haneli bir etiket eklenecektir",
+    "registerUsernameTagHint": "Benzersizliği sağlamak için otomatik olarak 4 haneli bir etiket eklenecek",
     "@registerUsernameTagHint": {
         "description": "Helper text shown below the username field explaining automatic tag generation."
     },
@@ -665,7 +665,7 @@
         "description": "Placeholder for the year select."
     },
     "registerConsentLinks": "{links, select, both{<terms>Hizmet Şartları</terms>'nı ve <privacy>Gizlilik Politikası</privacy>'nı kabul ediyorum} terms{<terms>Hizmet Şartları</terms>'nı kabul ediyorum} other{<privacy>Gizlilik Politikası</privacy>'nı kabul ediyorum}}",
-    "registerConfirmPassword": "Parolayı onayla",
+    "registerConfirmPassword": "Şifreyi onayla",
     "@registerConfirmPassword": {
         "description": "Label for the confirm password field on the register screen."
     },
@@ -673,11 +673,11 @@
     "@registerSubmit": {
         "description": "Button to submit the registration form."
     },
-    "registerHaveAccount": "Zaten bir hesabınız var mı? ",
+    "registerHaveAccount": "Zaten bir hesabın var mı? ",
     "@registerHaveAccount": {
         "description": "Text before the login link on the register screen."
     },
-    "passkeyNoCredentials": "Bu uygulama için kayıtlı geçiş anahtarı bulunamadı. Bunun yerine e-posta ve şifre ile giriş yapın.",
+    "passkeyNoCredentials": "Bu uygulama için kayıtlı geçiş anahtarı bulunamadı. Bunun yerine e-posta ve şifre ile giriş yap.",
     "@passkeyNoCredentials": {
         "description": "Error when user has no passkeys registered and tries passkey login."
     },
@@ -685,27 +685,27 @@
     "@passkeyDeviceNotSupported": {
         "description": "Error when device does not support passkeys."
     },
-    "passkeyDomainNotAssociated": "Bu uygulama için geçiş anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yapın.",
+    "passkeyDomainNotAssociated": "Bu uygulama için geçiş anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yap.",
     "@passkeyDomainNotAssociated": {
         "description": "Error when passkey domain association is missing."
     },
-    "passkeyTimeout": "Geçiş anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar deneyin.",
+    "passkeyTimeout": "Geçiş anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar dene.",
     "@passkeyTimeout": {
         "description": "Error when passkey authentication times out."
     },
-    "passkeyFailed": "Geçiş anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar deneyin.",
+    "passkeyFailed": "Geçiş anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar dene.",
     "@passkeyFailed": {
         "description": "Generic fallback error for passkey authentication."
     },
-    "errorUnableToCreateAccount": "Hesap oluşturulamadı. Lütfen tekrar deneyin.",
+    "errorUnableToCreateAccount": "Hesap oluşturulamadı. Lütfen tekrar dene.",
     "@errorUnableToCreateAccount": {
         "description": "Generic fallback error when registration fails unexpectedly."
     },
-    "errorUnableToSignIn": "Şu anda giriş yapılamıyor. Lütfen tekrar deneyin.",
+    "errorUnableToSignIn": "Şu anda giriş yapılamıyor. Lütfen tekrar dene.",
     "@errorUnableToSignIn": {
         "description": "Generic fallback error when login fails unexpectedly."
     },
-    "errorInvalidEmailOrPassword": "Geçersiz e-posta veya parola.",
+    "errorInvalidEmailOrPassword": "Geçersiz e-posta veya şifre.",
     "@errorInvalidEmailOrPassword": {
         "description": "Error shown on the login screen when the email and password combination is incorrect."
     },
@@ -717,7 +717,7 @@
     "@errorUnableToSendResetLink": {
         "description": "Generic fallback error when forgot password request fails."
     },
-    "errorUnableToResetPassword": "Parola sıfırlanamadı. Lütfen tekrar deneyin.",
+    "errorUnableToResetPassword": "Şifre sıfırlanamadı. Lütfen tekrar dene.",
     "@errorUnableToResetPassword": {
         "description": "Generic fallback error when password reset fails unexpectedly."
     },
@@ -847,7 +847,7 @@
     "@privacyBotDirectMessages": {
         "description": "Label for the bot DM toggle in guild privacy settings."
     },
-    "privacyBotDirectMessagesDescription": "Bu topluluktaki botların size direkt mesaj göndermesine izin ver",
+    "privacyBotDirectMessagesDescription": "Bu topluluktaki botların sana direkt mesaj göndermesine izin ver",
     "@privacyBotDirectMessagesDescription": {
         "description": "Description for the bot DM toggle in guild privacy settings."
     },
@@ -1357,7 +1357,7 @@
     "@addFriendAlreadyFriends": {
         "description": "Error when users are already friends."
     },
-    "addFriendClaimToSend": "Arkadaşlık isteği göndermek için kaydınızı tamamlayın.",
+    "addFriendClaimToSend": "Arkadaşlık isteği göndermek için kaydolma işlemini tamamla.",
     "@addFriendClaimToSend": {
         "description": "Error when an unclaimed account tries to send a friend request."
     },
@@ -1695,7 +1695,7 @@
     "@customTagIsTemporary": {
         "description": "Title for the temporary tag warning sheet."
     },
-    "customTagTemporaryBodyWithDate": "Özel 4 haneli etiketiniz yalnızca Plutonium aboneliğiniz aktifken kullanılabilir. Aboneliğiniz {date} tarihinde sona erdiğinde, 3 günlük bir ek süreden sonra etiketiniz rastgele atanmış bir sayıya geri dönecektir.",
+    "customTagTemporaryBodyWithDate": "Özel 4 haneli etiketin yalnızca Plutonium aboneliğin aktif olduğu sürece kullanılabilir. Aboneliğinin süresi {date} tarihinde dolduğunda, 3 günlük ek sürenin ardından etiketin rastgele atanan bir numaraya geri döner.",
     "@customTagTemporaryBodyWithDate": {
         "description": "Warning body when premium subscription has a known expiry date.",
         "placeholders": {
@@ -1704,7 +1704,7 @@
             }
         }
     },
-    "customTagTemporaryBody": "Özel 4 haneli etiketiniz yalnızca Plutonium aboneliğiniz aktifken kullanılabilir. Aboneliğiniz sona erdiğinde, 3 günlük bir ek süreden sonra etiketiniz rastgele atanmış bir sayıya geri dönecektir.",
+    "customTagTemporaryBody": "Özel 4 haneli etiketin yalnızca Plutonium aboneliğin aktif olduğu sürece kullanılabilir. Aboneliğinin süresi dolduğunda, 3 günlük ek sürenin ardından etiketin rastgele atanan bir numaraya geri döner.",
     "@customTagTemporaryBody": {
         "description": "Warning body when premium subscription expiry date is unknown."
     },
@@ -1994,7 +1994,7 @@
     "@sudoAuthenticatorCode": {
         "description": "Label for the TOTP authenticator code input field in sudo verification."
     },
-    "sudoMethodPassword": "Parola",
+    "sudoMethodPassword": "Şifre",
     "@sudoMethodPassword": {
         "description": "Label for the password verification method tab in sudo verification."
     },
@@ -2006,7 +2006,7 @@
     "@sudoVerificationFailed": {
         "description": "Error message shown when sudo verification attempt fails."
     },
-    "sudoWrongPassword": "Parola yanlış. Tekrar deneyin.",
+    "sudoWrongPassword": "Şifre yanlış. Tekrar dene.",
     "@sudoWrongPassword": {
         "description": "Error in the identity check sheet when the password is wrong."
     },
@@ -2014,7 +2014,7 @@
     "@securityAccountTitle": {
         "description": "Top-level Account section heading in Security & Login settings."
     },
-    "securityAccountDescription": "E-posta, parola ve hesap ayarlarını yönet",
+    "securityAccountDescription": "E-posta, şifre ve hesap ayarlarını yönet",
     "@securityAccountDescription": {
         "description": "Description for Account section heading."
     },
@@ -2067,15 +2067,15 @@
     "@securityLoginHide": {
         "description": "Button label to hide revealed email or phone."
     },
-    "securityLoginPasswordSectionTitle": "Parola",
+    "securityLoginPasswordSectionTitle": "Şifre",
     "@securityLoginPasswordSectionTitle": {
         "description": "Title for password section in Security & Login."
     },
-    "securityLoginPasswordSectionDescription": "Hesabını güvende tutmak için parolanı değiştir",
+    "securityLoginPasswordSectionDescription": "Hesabını güvende tutmak için şifreni değiştir",
     "@securityLoginPasswordSectionDescription": {
         "description": "Description for password section."
     },
-    "securityLoginCurrentPasswordLabel": "Mevcut Parola",
+    "securityLoginCurrentPasswordLabel": "Mevcut Şifre",
     "@securityLoginCurrentPasswordLabel": {
         "description": "Label for current password row."
     },
@@ -2092,23 +2092,23 @@
     "@securityLoginPasswordNeverChanged": {
         "description": "Shown when the password has never been changed."
     },
-    "securityLoginNoPasswordSet": "Parola belirlenmedi",
+    "securityLoginNoPasswordSet": "Şifre belirlenmedi",
     "@securityLoginNoPasswordSet": {
         "description": "Shown when the user has no password set."
     },
-    "securityLoginChangePassword": "Parolayı değiştir",
+    "securityLoginChangePassword": "Şifreyi değiştir",
     "@securityLoginChangePassword": {
         "description": "Button label to change password."
     },
-    "securityLoginSetPassword": "Parola belirle",
+    "securityLoginSetPassword": "Şifre belirle",
     "@securityLoginSetPassword": {
         "description": "Button label to set a password."
     },
-    "passwordChangeTitle": "Parolayı değiştir",
+    "passwordChangeTitle": "Şifreyi değiştir",
     "@passwordChangeTitle": {
         "description": "Title for password change flow."
     },
-    "passwordChangeIntroDescription": "Parolanı değiştirmeden önce kimliğini doğrulamak için e-posta adresine bir doğrulama kodu göndereceğiz.",
+    "passwordChangeIntroDescription": "Şifreni değiştirmeden önce kimliğini doğrulamak için e-posta adresine bir doğrulama kodu göndereceğiz.",
     "@passwordChangeIntroDescription": {
         "description": "Description shown on the intro step of password change."
     },
@@ -2116,7 +2116,7 @@
     "@passwordChangeStart": {
         "description": "Button label to start password change flow."
     },
-    "passwordChangeVerifyTitle": "E-postanızı doğrulayın",
+    "passwordChangeVerifyTitle": "E-postanı doğrula",
     "@passwordChangeVerifyTitle": {
         "description": "Title for email verification step in password change."
     },
@@ -2132,31 +2132,31 @@
     "@passwordChangeVerify": {
         "description": "Button label to verify the code."
     },
-    "passwordChangeNewPasswordTitle": "Yeni parola belirle",
+    "passwordChangeNewPasswordTitle": "Yeni şifre belirle",
     "@passwordChangeNewPasswordTitle": {
         "description": "Title for new password entry step."
     },
-    "passwordChangeNewPasswordDescription": "Aşağıya yeni parolanı gir.",
+    "passwordChangeNewPasswordDescription": "Aşağıya yeni şifreni gir.",
     "@passwordChangeNewPasswordDescription": {
         "description": "Description for new password entry step."
     },
-    "passwordChangeNewPassword": "Yeni parola",
+    "passwordChangeNewPassword": "Yeni şifre",
     "@passwordChangeNewPassword": {
         "description": "Label for new password input."
     },
-    "passwordChangeConfirmPassword": "Yeni parolayı onayla",
+    "passwordChangeConfirmPassword": "Yeni şifreyi onayla",
     "@passwordChangeConfirmPassword": {
         "description": "Label for confirm password input."
     },
-    "passwordChangeSubmit": "Parolayı değiştir",
+    "passwordChangeSubmit": "Şifreni değiştir",
     "@passwordChangeSubmit": {
         "description": "Button label to submit password change."
     },
-    "passwordChangeSuccess": "Parola değiştirildi",
+    "passwordChangeSuccess": "Şifre değiştirildi",
     "@passwordChangeSuccess": {
         "description": "Toast shown after successful password change."
     },
-    "passwordChangePasswordsDoNotMatch": "Parolalar eşleşmiyor",
+    "passwordChangePasswordsDoNotMatch": "Şifreler eşleşmiyor",
     "@passwordChangePasswordsDoNotMatch": {
         "description": "Error shown when new password and confirmation don't match."
     },
@@ -2289,7 +2289,7 @@
     "@securityPasskeysSectionTitle": {
         "description": "Title for passkeys section."
     },
-    "securityPasskeysSectionDescription": "Parolasız oturum açma ve iki aşamalı kimlik doğrulama için geçiş anahtarlarını kullanın",
+    "securityPasskeysSectionDescription": "Şifresiz oturum açma ve iki aşamalı kimlik doğrulama için geçiş anahtarlarını kullan",
     "@securityPasskeysSectionDescription": {
         "description": "Description for passkeys section."
     },
@@ -2301,7 +2301,7 @@
     "@securityPasskeysNone": {
         "description": "Shown when no passkeys are registered."
     },
-    "securityPasskeysCount": "{count} {count, plural, =1{parola anahtarı} other{parola anahtarı}} kayıtlı (en fazla 10)",
+    "securityPasskeysCount": "{count} {count, plural, =1{geçiş anahtarı} other{geçiş anahtarı}} kayıtlı (en fazla 10)",
     "@securityPasskeysCount": {
         "description": "Shows passkey count.",
         "placeholders": {
@@ -2441,7 +2441,7 @@
     "@dangerZoneDisableTitle": {
         "description": "Title for account disable."
     },
-    "dangerZoneDisableDescription": "Hesabınızı geçici olarak devre dışı bırakın. Daha sonra tekrar giriş yaparak yeniden etkinleştirebilirsiniz.",
+    "dangerZoneDisableDescription": "Hesabını geçici olarak devre dışı bırak. Daha sonra tekrar oturum açarak hesabını yeniden etkinleştirebilirsin.",
     "@dangerZoneDisableDescription": {
         "description": "Description for account disable."
     },
@@ -2461,7 +2461,7 @@
     "@claimAccountTitle": {
         "description": "Title for claim account sheet."
     },
-    "claimAccountDescription": "E-posta ve parola ekleyerek hesabınızı sahiplenin. Bitirmeden önce e-postanızı onaylamak için bir doğrulama kodu göndereceğiz.",
+    "claimAccountDescription": "E-posta ve şifre ekleyerek hesabını sahiplen. Bitirmeden önce e-postanı onaylamak için bir doğrulama kodu göndereceğiz.",
     "@claimAccountDescription": {
         "description": "Description for claim account sheet."
     },
@@ -2469,7 +2469,7 @@
     "@claimAccountEmailLabel": {
         "description": "Label for email input in claim account."
     },
-    "claimAccountPasswordLabel": "Parola",
+    "claimAccountPasswordLabel": "Şifre",
     "@claimAccountPasswordLabel": {
         "description": "Label for password input in claim account."
     },
@@ -2477,7 +2477,7 @@
     "@claimAccountSendCode": {
         "description": "Button to send verification code."
     },
-    "claimAccountVerifyDescription": "E-postanızı doğrulamak için size gönderdiğimiz kodu girin. Kod onaylandıktan sonra parolanız ayarlanacaktır.",
+    "claimAccountVerifyDescription": "E-postanı doğrulamak için sana gönderdiğimiz kodu gir. Kod onaylandıktan sonra şifren ayarlanacak.",
     "@claimAccountVerifyDescription": {
         "description": "Description for verify step."
     },
@@ -2625,7 +2625,7 @@
     "@blockedUsersTitle": {
         "description": "Header title of the Blocked Users settings page."
     },
-    "blockedUsersDescription": "Engellenen kullanıcılar size arkadaşlık isteği gönderemez veya direkt mesaj atamaz.",
+    "blockedUsersDescription": "Engellenen kullanıcılar sana arkadaşlık isteği gönderemez veya direkt mesaj atamaz.",
     "@blockedUsersDescription": {
         "description": "Subtitle under the Blocked Users header."
     },
@@ -3505,7 +3505,7 @@
     "@linkedDevicesSignOutAllSheetTitle": {
         "description": "Title of the confirmation bottom sheet when revoking all other devices."
     },
-    "linkedDevicesSignOutSheetDescription": "{count, plural, =1{Bu, seçilen cihazı hesabından çıkaracaktır. O cihazda tekrar giriş yapman gerekecek.} other{Bu, seçilen cihazları hesabından çıkaracaktır. O cihazlarda tekrar giriş yapman gerekecek.}}",
+    "linkedDevicesSignOutSheetDescription": "{count, plural, =1{Bu işlem, seçilen cihazın hesabından çıkış yapmasını sağlar. O cihazda tekrar oturum açman gerekecek.} other{Bu işlem, seçilen cihazların hesabından çıkış yapmasını sağlar. O cihazlarda tekrar oturum açman gerekecek.}}",
     "@linkedDevicesSignOutSheetDescription": {
         "description": "Body of the confirmation bottom sheet for selected devices.",
         "placeholders": {
@@ -4288,7 +4288,7 @@
     "@lookAndFeelGuildSidebarTitle": {
         "description": "Subsection title under Interface — guild sidebar config."
     },
-    "lookAndFeelGuildSidebarDescription": "Direkt mesajların topluluk kenar çubuğunda nasıl görüntüleneceğini yapılandırın.",
+    "lookAndFeelGuildSidebarDescription": "Direkt mesajların topluluk kenar çubuğunda nasıl görüntüleneceğini yapılandır.",
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
@@ -5212,7 +5212,7 @@
     "@chatMessageFailedToSendTapForOptions": {
         "description": "Status label shown under a failed outgoing chat message on touch layouts, where tapping the message opens Retry and Delete."
     },
-    "chatSendFailureDmRestricted": "Mesajınız teslim edilemedi. Bunun nedeni genellikle alıcıyla bir topluluğu paylaşmamanız veya alıcının yalnızca arkadaşlardan gelen direkt mesajları kabul etmesidir. Ayrıca direkt mesaj gizlilik ayarlarınızı {settingsPath} konumunda düzenlemeniz gerekebilir.",
+    "chatSendFailureDmRestricted": "Mesajın teslim edilemedi. Bunun nedeni genellikle alıcıyla bir topluluğu paylaşmaman veya alıcının yalnızca arkadaşlardan gelen direkt mesajları kabul etmesidir. Ayrıca direkt mesaj gizlilik ayarlarını {settingsPath} konumunda düzenlemen gerekebilir.",
     "@chatSendFailureDmRestricted": {
         "description": "Fluxerbot system message when a DM cannot be delivered due to privacy restrictions.",
         "placeholders": {
@@ -5233,7 +5233,7 @@
     "@chatSendFailureContentBlocked": {
         "description": "Fluxerbot system message when message content is blocked by safety systems."
     },
-    "chatSendFailureContentBlockedSelfHosted": "Mesajınız güvenlik sistemlerimiz tarafından işaretlendiği için gönderilemedi. Bunun bir hata olduğunu düşünüyorsanız lütfen bu kurulumun yöneticileriyle iletişime geçin.",
+    "chatSendFailureContentBlockedSelfHosted": "Mesajın güvenlik sistemlerimiz tarafından işaretlendiği için gönderilemedi. Bunun bir hata olduğunu düşünüyorsan lütfen bu sunucunun yöneticileriyle iletişime geç.",
     "@chatSendFailureContentBlockedSelfHosted": {
         "description": "Fluxerbot system message on a self-hosted instance when message content is blocked by safety systems. Names no support mailbox."
     },
@@ -6285,15 +6285,15 @@
     "@composerEmojiUnavailable": {
         "description": "Toast shown when a message contains a custom emoji the user cannot use in this channel."
     },
-    "instanceUrlLabel": "Kurulum URL'si",
+    "instanceUrlLabel": "Sunucu URL'si",
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "Kurulum URL'sini girin (ör. fluxer.com)",
+    "instanceUrlPlaceholder": "Sunucu URL'sini gir (ör. fluxer.com)",
     "@instanceUrlPlaceholder": {
         "description": "Placeholder for the self-hosted instance URL input."
     },
-    "instanceUrlHelper": "Resmi kurulum için fluxer.com'i veya kendi barındırdığınız bir kurulumun tam URL'sini kullanın.",
+    "instanceUrlHelper": "Resmi sunucu için fluxer.com'u veya kendi barındırdığın bir sunucunun tam URL'sini kullan.",
     "@instanceUrlHelper": {
         "description": "Helper text explaining official vs self-hosted instance URLs."
     },
@@ -6309,15 +6309,15 @@
     "@instanceConnecting": {
         "description": "Status text while discovering a custom Fluxer instance."
     },
-    "instanceConnectFailed": "Kuruluma bağlanılamadı",
+    "instanceConnectFailed": "Sunucuya bağlanılamadı",
     "@instanceConnectFailed": {
         "description": "Fallback error when instance discovery fails."
     },
-    "recentInstances": "Son kurulumlar",
+    "recentInstances": "Son sunucular",
     "@recentInstances": {
         "description": "Label for the recent self-hosted instances list."
     },
-    "removeRecentInstance": "{domain} kurulumunu son kurulumlardan kaldır",
+    "removeRecentInstance": "{domain} sunucusunu son sunuculardan kaldır",
     "@removeRecentInstance": {
         "description": "Accessibility label for removing a recent instance.",
         "placeholders": {
@@ -6326,7 +6326,7 @@
             }
         }
     },
-    "instanceSheetTitle": "Kuruluma bağlan",
+    "instanceSheetTitle": "Sunucuya bağlan",
     "@instanceSheetTitle": {
         "description": "Title for the self-hosted instance connection bottom sheet."
     },
@@ -6334,7 +6334,7 @@
     "@changeInstance": {
         "description": "Link to change the connected Fluxer instance."
     },
-    "instanceConnectionRequired": "Giriş yapmak için kuruluma bağlanın",
+    "instanceConnectionRequired": "Giriş yapmak için sunucuya bağlan",
     "@instanceConnectionRequired": {
         "description": "Hint shown when login is blocked until instance discovery succeeds."
     },
@@ -8385,7 +8385,7 @@
     "@guildSettingsAuditLogFilterAction": {
         "description": "Label of the action-type filter dropdown in the activity log tab."
     },
-    "sessionExpiredToast": "Oturum süreniz doldu. Lütfen tekrar giriş yapın.",
+    "sessionExpiredToast": "Oturum süren doldu. Lütfen tekrar giriş yap.",
     "@sessionExpiredToast": {
         "description": "Toast shown when the stored session is rejected by the server and the user is signed out to the login screen."
     },
@@ -8608,7 +8608,7 @@
             }
         }
     },
-    "addGuildCreateSingleCommunityBlocked": "Bu kurulum tek bir toplulukla sınırlıdır, bu nedenle başka topluluklar oluşturulamaz.",
+    "addGuildCreateSingleCommunityBlocked": "Bu sunucu tek bir toplulukla sınırlıdır, bu nedenle başka topluluklar oluşturulamaz.",
     "@addGuildCreateSingleCommunityBlocked": {
         "description": "Error when creation is blocked because the instance only allows one community."
     },
@@ -11097,7 +11097,7 @@
     "@nagbarMaintenanceComplete": {
         "description": "Maintenance nagbar after planned work finishes."
     },
-    "nagbarUnclaimedAccountMessage": "Merhaba {displayName}, erişiminizi kaybetmemek için hesabınızı sahiplenin.",
+    "nagbarUnclaimedAccountMessage": "Merhaba {displayName}, erişimini kaybetmemek için hesabını sahiplen.",
     "@nagbarUnclaimedAccountMessage": {
         "description": "Unclaimed account nagbar body.",
         "placeholders": {
@@ -11106,7 +11106,7 @@
             }
         }
     },
-    "nagbarEmailVerificationMessage": "Merhaba {displayName}, lütfen e-posta adresinizi doğrulayın.",
+    "nagbarEmailVerificationMessage": "Merhaba {displayName}, lütfen e-posta adresini doğrula.",
     "@nagbarEmailVerificationMessage": {
         "description": "Email verification nagbar body.",
         "placeholders": {
@@ -11115,7 +11115,7 @@
             }
         }
     },
-    "nagbarPremiumGracePeriod": "Aboneliğiniz yenilenemedi ancak {productName} ayrıcalıklarından {graceDate} tarihine kadar yararlanmaya devam edeceksiniz. Şimdi harekete geçin, yoksa tüm ayrıcalıkları kaybedersiniz.",
+    "nagbarPremiumGracePeriod": "• Aboneliğin yenilenemedi ancak {productName} ayrıcalıklarından {graceDate} tarihine kadar yararlanmaya devam edeceksin. Şimdi harekete geç, yoksa tüm ayrıcalıkları kaybedersin.",
     "@nagbarPremiumGracePeriod": {
         "description": "Premium grace period nagbar body.",
         "placeholders": {
@@ -11127,7 +11127,7 @@
             }
         }
     },
-    "nagbarPremiumExpired": "Aboneliğiniz {productName} için sona erdi. Ayrıcalıklarınızı korumak için şimdi yenileyin.",
+    "nagbarPremiumExpired": "Aboneliğin {productName} için sona erdi. Ayrıcalıklarını korumak için şimdi yenile.",
     "@nagbarPremiumExpired": {
         "description": "Premium expired nagbar body.",
         "placeholders": {
@@ -11162,7 +11162,7 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Ekiple sohbet etmek ve güncel kalmak için {communityName} topluluğuna katılın.",
+    "nagbarGuildMembershipCta": "Ekiple sohbet etmek ve güncel kalmak için {communityName} topluluğuna katıl.",
     "@nagbarGuildMembershipCta": {
         "description": "Official community membership nagbar body.",
         "placeholders": {
@@ -11413,7 +11413,7 @@
     "@nagbarManageSubscription": {
         "description": "Nagbar CTA that opens the billing portal."
     },
-    "nagbarPremiumOnboardingDefault": "{productFullName}'e hoş geldiniz. {productName} avantajlarınızı keşfedin ve aboneliğinizi yönetin.",
+    "nagbarPremiumOnboardingDefault": "{productFullName}'e hoş geldin. {productName} avantajlarını keşfet ve aboneliğini yönet.",
     "@nagbarPremiumOnboardingDefault": {
         "description": "Premium onboarding nagbar default body.",
         "placeholders": {
@@ -11425,7 +11425,7 @@
             }
         }
     },
-    "nagbarVisionaryMfa": "Visionary hesabınızı korumak için iki aşamalı kimlik doğrulamayı etkinleştirin.",
+    "nagbarVisionaryMfa": "Visionary hesabını korumak için iki aşamalı kimlik doğrulamayı etkinleştir.",
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
     },
@@ -11651,7 +11651,7 @@
     "@channelSettingsEditCategory": {
         "description": "Context menu action to edit a category."
     },
-    "systemPermissionMicrophoneMessage": "{productName} mikrofonunuza erişemiyor. Bunu cihazınızın gizlilik ayarlarından etkinleştirebilirsiniz.",
+    "systemPermissionMicrophoneMessage": "{productName} mikrofonuna erişemiyor. Bunu cihazının gizlilik ayarlarından etkinleştirebilirsin.",
     "@systemPermissionMicrophoneMessage": {
         "description": "Body text when microphone access must be enabled in system settings.",
         "placeholders": {
@@ -11660,7 +11660,7 @@
             }
         }
     },
-    "systemPermissionCameraMessage": "{productName} kameranıza erişemiyor. Bunu cihazınızın gizlilik ayarlarından etkinleştirebilirsiniz.",
+    "systemPermissionCameraMessage": "{productName} kamerana erişemiyor. Bunu cihazının gizlilik ayarlarından etkinleştirebilirsin.",
     "@systemPermissionCameraMessage": {
         "description": "Body text when camera access must be enabled in system settings.",
         "placeholders": {
@@ -11669,7 +11669,7 @@
             }
         }
     },
-    "systemPermissionPhotosMessage": "{productName} fotoğraf kütüphanenize erişemiyor. Bunu cihazınızın gizlilik ayarlarından etkinleştirebilirsiniz.",
+    "systemPermissionPhotosMessage": "{productName} fotoğraf kütüphanene erişemiyor. Bunu cihazının gizlilik ayarlarından etkinleştirebilirsin.",
     "@systemPermissionPhotosMessage": {
         "description": "Body text when photo library access must be enabled in system settings.",
         "placeholders": {
@@ -11691,15 +11691,15 @@
     "@next": {
         "description": "Generic next button label."
     },
-    "registerPendingApproval": "Hesap isteğiniz onay bekliyor. Bir yönetici onayladıktan sonra oturum açabilirsiniz.",
+    "registerPendingApproval": "Hesap isteğin onay bekliyor. Bir yönetici onayladıktan sonra oturum açabilirsin.",
     "@registerPendingApproval": {
         "description": "Notice shown after registering on an instance that requires admin approval."
     },
-    "registerClosed": "Kayıt şu anda kapalı. Hesap oluşturmak için bir yöneticiden aldığınız kayıt bağlantısını kullanın.",
+    "registerClosed": "Kayıt şu anda kapalı. Hesap oluşturmak için bir yöneticiden aldığın kayıt bağlantısını kullanın.",
     "@registerClosed": {
         "description": "Notice shown on the register screen when the instance has registration closed."
     },
-    "errorServiceUnavailable": "Bu kurulum geçici olarak kullanılamıyor. Bir süre sonra tekrar deneyin.",
+    "errorServiceUnavailable": "Bu sunucu geçici olarak kullanılamıyor. Bir süre sonra tekrar dene.",
     "@errorServiceUnavailable": {
         "description": "Login error when the API returns 502, 503, or 504."
     },
@@ -13229,27 +13229,27 @@
     "@privacyDashboardDmConfirmAllowMembersTitle": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmBlockMembersTitle": "Topluluk üyelerinden gelen direkt mesajları engellemek ister misiniz?",
+    "privacyDashboardDmConfirmBlockMembersTitle": "Topluluk üyelerinden gelen direkt mesajları engellemek ister misin?",
     "@privacyDashboardDmConfirmBlockMembersTitle": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmAllowBotsTitle": "Botların size direkt mesaj göndermesine izin verilsin mi?",
+    "privacyDashboardDmConfirmAllowBotsTitle": "Botların sana direkt mesaj göndermesine izin verilsin mi?",
     "@privacyDashboardDmConfirmAllowBotsTitle": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmBlockBotsTitle": "Botların size direkt mesaj göndermesini engellemek ister misiniz?",
+    "privacyDashboardDmConfirmBlockBotsTitle": "Botların sana direkt mesaj göndermesini engellemek ister misin?",
     "@privacyDashboardDmConfirmBlockBotsTitle": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmAllowMembersDesc": "Mevcut topluluklarınızdaki üyelerden gelen direkt mesajlara da izin vermek ister misiniz?",
+    "privacyDashboardDmConfirmAllowMembersDesc": "Mevcut topluluklarındaki üyelerden gelen direkt mesajlara da izin vermek ister misin?",
     "@privacyDashboardDmConfirmAllowMembersDesc": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmBlockMembersDesc": "Mevcut topluluklarınızdaki üyelerden gelen direkt mesajları da engellemek ister misiniz?",
+    "privacyDashboardDmConfirmBlockMembersDesc": "Mevcut topluluklarındaki üyelerden gelen direkt mesajları da engellemek ister misin?",
     "@privacyDashboardDmConfirmBlockMembersDesc": {
         "description": "Confirmation prompt in the connections tab."
     },
-    "privacyDashboardDmConfirmAllowBotsDesc": "Mevcut topluluklarınızdaki botların size direkt mesaj göndermesine de izin vermek ister misiniz?",
+    "privacyDashboardDmConfirmAllowBotsDesc": "Mevcut topluluklarındaki botların sana direkt mesaj göndermesine de izin vermek ister misin?",
     "@privacyDashboardDmConfirmAllowBotsDesc": {
         "description": "Confirmation prompt in the connections tab."
     },
@@ -14407,7 +14407,7 @@
     "premiumCheckoutStartFailedTitle": "Ödeme başlatılamadı",
     "premiumCheckoutStartFailedBody": "Ödeme başlatılırken bir sorun oluştu. Lütfen bir süre sonra tekrar deneyin.",
     "premiumPlanUnavailable": "Bu plan kullanılamıyor. Destekle iletişime geçin.",
-    "premiumPlanUnavailableSelfHosted": "Bu plan kullanılamıyor. Bu kurulumun yöneticileriyle iletişime geçin.",
+    "premiumPlanUnavailableSelfHosted": "Bu plan kullanılamıyor. Bu sunucunun yöneticileriyle iletişime geç.",
     "@premiumPlanUnavailableSelfHosted": {
         "description": "Error shown on a self-hosted instance when the selected Plutonium plan is not available. Names no support mailbox."
     },
@@ -14433,7 +14433,7 @@
     "premiumAlreadyVisionaryTitle": "Zaten Visionary'siniz",
     "premiumAlreadyVisionaryBody": "Visionary zaten kalıcı erişim içerir, bu yüzden yinelenen bir aboneliğe gerek yok. Yine de başkalarına hediye alabilirsiniz.",
     "premiumExistingSubscriptionTitle": "Abonelik zaten mevcut",
-    "premiumExistingSubscriptionBody": "Bu hesap için mevcut bir Fluxer Plutonium aboneliği bulduk. Ödeme ayrıntılarını güncellemek veya yenileme durumunu kontrol etmek için güvenli faturalandırma portalında yönetin. Az önce ödeme yaptıysanız, bir dakika bekleyip bu sayfayı yeniden açın.",
+    "premiumExistingSubscriptionBody": "Bu hesap için mevcut bir Fluxer Plutonium aboneliği bulduk. Ödeme ayrıntılarını güncellemek veya yenileme durumunu kontrol etmek için aboneliğini güvenli faturalandırma portalından yönetebilirsin. Ödemeni az önce yaptıysan bir dakika bekleyip bu sayfayı yeniden aç.",
     "premiumPurchasesDisabledTitle": "Satın alımlar kullanılamıyor",
     "premiumPurchasesDisabledBody": "Bu hesap için satın alımlar devre dışı bırakıldı. Yanlış görünüyorsa {supportEmail} ile iletişime geçin.",
     "@premiumPurchasesDisabledBody": {
@@ -14444,7 +14444,7 @@
             }
         }
     },
-    "premiumPurchasesDisabledBodySelfHosted": "Bu hesap için satın alımlar devre dışı bırakıldı. Yanlış görünüyorsa bu kurulumun yöneticileriyle iletişime geçin.",
+    "premiumPurchasesDisabledBodySelfHosted": "Bu hesap için satın alımlar devre dışı bırakıldı. Yanlış görünüyorsa bu sunucunun yöneticileriyle iletişime geç.",
     "@premiumPurchasesDisabledBodySelfHosted": {
         "description": "Shown on a self-hosted instance when purchases are disabled for the account. Names no email address."
     },
@@ -14857,11 +14857,11 @@
     "@navigationItemMuted": {
         "description": "Screen reader suffix when a channel, DM, or favorites item is muted."
     },
-    "authShowPassword": "Parolayı göster",
+    "authShowPassword": "Şifreyi göster",
     "@authShowPassword": {
         "description": "Screen reader label for the show-password toggle on auth forms."
     },
-    "authHidePassword": "Parolayı gizle",
+    "authHidePassword": "Şifreyi gizle",
     "@authHidePassword": {
         "description": "Screen reader label for the hide-password toggle on auth forms."
     },
@@ -15625,7 +15625,7 @@
     "@homeQuickActionDms": {
         "description": "Home screen quick action that opens Direct Messages."
     },
-    "assistantNeedsLogin": "Önce Fluxer'ı açın ve oturum açın.",
+    "assistantNeedsLogin": "Önce Fluxer'ı aç ve oturum açın.",
     "@assistantNeedsLogin": {
         "description": "Siri/Shortcuts result when the user is logged out."
     },
@@ -15637,7 +15637,7 @@
     "@assistantNotFound": {
         "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
     },
-    "assistantDmsDisabled": "Bu kurulumda direkt mesajlar devre dışı bırakıldı.",
+    "assistantDmsDisabled": "Bu sunucuda direkt mesajlar devre dışı bırakıldı.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
     },
@@ -16103,7 +16103,7 @@
     "@userSettingsLogOutConfirmTitle": {
         "description": "Title of the confirmation shown before logging out from user settings."
     },
-    "userSettingsLogOutConfirmDescription": "İstediğiniz zaman tekrar giriş yapabilirsiniz.",
+    "userSettingsLogOutConfirmDescription": "İstediğin zaman tekrar giriş yapabilirsin.",
     "@userSettingsLogOutConfirmDescription": {
         "description": "Body of the confirmation shown before logging out from user settings."
     },
@@ -16380,7 +16380,7 @@
     "@chatNewMessagesBarJumpToFirstUnread": {
         "description": "Accessible label for the new messages bar text button."
     },
-    "chatViewingOlderMessages": "Eski mesajları görüntülüyorsunuz",
+    "chatViewingOlderMessages": "Eski mesajları görüntülüyorsun",
     "@chatViewingOlderMessages": {
         "description": "Bottom bar text shown while the message list is detached from the present."
     },
@@ -16533,7 +16533,7 @@
     "@uiUnderstood": {
         "description": "Label of the single button that dismisses an error or info dialog after reading it."
     },
-    "instanceConnectFailedDomain": "{domain} adresine bağlanılamadı. Tekrar deneyin.",
+    "instanceConnectFailedDomain": "{domain} adresine bağlanılamadı. Tekrar dene.",
     "@instanceConnectFailedDomain": {
         "description": "Error when instance discovery fails for a specific domain.",
         "placeholders": {
@@ -16582,7 +16582,7 @@
     "@permissionSendMessagesInThreads": {
         "description": "Permission name."
     },
-    "threadErrorTagRequired": "Bu gönderi için en az bir etiket seçin.",
+    "threadErrorTagRequired": "Bu gönderi için en az bir etiket seç.",
     "@threadErrorTagRequired": {
         "description": "Error shown when a thread or forum request is refused."
     },
@@ -16602,11 +16602,11 @@
     "@threadPrivate": {
         "description": "Label of the toggle that makes a new thread private."
     },
-    "threadPrivateDescription": "Bu alt başlığı yalnızca davet ettiğiniz kişiler ve moderatörler görebilir.",
+    "threadPrivateDescription": "Bu alt başlığı yalnızca davet ettiğin kişiler ve moderatörler görebilir.",
     "@threadPrivateDescription": {
         "description": "Help text under the private thread toggle."
     },
-    "threadStarterMessagePlaceholder": "Sohbeti başlatmak için bir mesaj girin!",
+    "threadStarterMessagePlaceholder": "Sohbeti başlatmak için bir mesaj gir!",
     "@threadStarterMessagePlaceholder": {
         "description": "Placeholder of the first message input in the new thread form."
     },
@@ -16651,11 +16651,11 @@
     "@threadBrowserSearchEmpty": {
         "description": "Empty state of the thread browser while searching."
     },
-    "threadBrowserSearchEmptyHint": "Farklı bir ad deneyin veya diğer sekmeye bakın.",
+    "threadBrowserSearchEmptyHint": "Farklı bir ad dene veya diğer sekmeye bak.",
     "@threadBrowserSearchEmptyHint": {
         "description": "Hint under the empty search state in the thread browser."
     },
-    "threadBrowserSearchFailed": "Alt başlıklarda arama yapılamadı. Daha sonra tekrar deneyin.",
+    "threadBrowserSearchFailed": "Alt başlıklarda arama yapılamadı. Daha sonra tekrar dene.",
     "@threadBrowserSearchFailed": {
         "description": "Error state of the thread browser search."
     },
@@ -16675,7 +16675,7 @@
     "@threadLeave": {
         "description": "Action that removes the current user from a thread."
     },
-    "threadJoinNotice": "Bu alt başlığı kanal listenizde takip etmek ve bildirim almak için katılın.",
+    "threadJoinNotice": "Bu alt başlığı kanal listende takip etmek ve bildirim almak için katıl.",
     "@threadJoinNotice": {
         "description": "Notice above the composer when the user is not a member of the thread."
     },
@@ -16988,7 +16988,7 @@
     "@friendAcceptUnavailable": {
         "description": "Body of the accept friend request error dialog when the request no longer exists."
     },
-    "friendAcceptClaimToAccept": "Arkadaşlık isteklerini kabul etmek için kaydınızı tamamlayın.",
+    "friendAcceptClaimToAccept": "Arkadaşlık isteklerini kabul etmek için kaydını tamamla.",
     "@friendAcceptClaimToAccept": {
         "description": "Body of the accept friend request error dialog when the account is unclaimed."
     },
@@ -17081,11 +17081,11 @@
     "@dmErrorUnknownUserMessage": {
         "description": "Body of the open DM error dialog when the user no longer exists."
     },
-    "dmErrorClaimMessage": "Direkt mesaj göndermeden önce hesabınızı sahiplenmeniz gerekir.",
+    "dmErrorClaimMessage": "Direkt mesaj göndermeden önce hesabını sahiplenmen gerekir.",
     "@dmErrorClaimMessage": {
         "description": "Body of the open DM error dialog when the account is unclaimed."
     },
-    "dmErrorVerifyEmailMessage": "Direkt mesaj göndermeden önce e-posta adresinizi doğrulamanız gerekiyor.",
+    "dmErrorVerifyEmailMessage": "Direkt mesaj göndermeden önce e-posta adresini doğrulaman gerekiyor.",
     "@dmErrorVerifyEmailMessage": {
         "description": "Body of the open DM error dialog when the email is unverified."
     },
@@ -17165,7 +17165,7 @@
     "@inviteErrorClaimTitle": {
         "description": "Title of the invite error dialog when an unclaimed account tries to join a group."
     },
-    "inviteErrorClaimMessage": "Önce hesabınıza bir e-posta ve parola ekleyin.",
+    "inviteErrorClaimMessage": "Önce hesabına bir e-posta ve şifre ekle.",
     "@inviteErrorClaimMessage": {
         "description": "Body of the invite error dialog when an unclaimed account tries to join a group."
     },
@@ -17315,7 +17315,7 @@
     "@errorContentBlockedMessage": {
         "description": "Body of the content blocked dialog on the official instance."
     },
-    "errorContentBlockedSelfHostedMessage": "İşleminiz güvenlik sistemlerimiz tarafından işaretlendiği için tamamlanamadı. Bunun bir hata olduğunu düşünüyorsanız lütfen bu kurulumun yöneticileriyle iletişime geçin.",
+    "errorContentBlockedSelfHostedMessage": "İşlemin güvenlik sistemlerimiz tarafından işaretlendiği için tamamlanamadı. Bunun bir hata olduğunu düşünüyorsan lütfen bu sunucunun yöneticileriyle iletişime geç.",
     "@errorContentBlockedSelfHostedMessage": {
         "description": "Body of the content blocked dialog on a self-hosted instance."
     },
@@ -18068,7 +18068,7 @@
     "@advancedCrashReportingSectionDescription": {
         "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
     },
-    "advancedCrashReportingDescription": "Raporlar, başka bir kuruluma giriş yapmış olsanız bile Fluxer'ın hata izleyicisine gider. Bu kuruluma ait rastgele bir kimlikle ilişkilendirilir ve hesap kimliğinizi, kurulum adlarını veya mesaj içeriğini içermez.",
+    "advancedCrashReportingDescription": "Raporlar, başka bir sunucuya giriş yapmış olsan bile Fluxer'ın hata izleyicisine gider. Bu yüklemeye ait rastgele bir kimlikle ilişkilendirilir ve hesap kimliğini, sunucu adlarını veya mesaj içeriğini içermez.",
     "@advancedCrashReportingDescription": {
         "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to, and leave out instance names, IDs and message content. Keep the name Fluxer as is."
     },
@@ -18094,11 +18094,11 @@
     "@userSettingsGiveFeedback": {
         "description": "User settings navigation action to open the Fluxer feedback site."
     },
-    "instanceInvalidDiscoveryResponse": "Bu kurulumun yapılandırması okunamadı. Adresi kontrol edip tekrar deneyin.",
+    "instanceInvalidDiscoveryResponse": "Bu sunucunun yapılandırması okunamadı. Adresi kontrol edip tekrar dene.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
     },
-    "instanceOutdatedForClient": "Bu kurulum, bu uygulama için güncel değil. {domain} yöneticisinden Fluxer'ı güncellemesini isteyin.",
+    "instanceOutdatedForClient": "Bu sunucu, bu uygulama için güncel değil. {domain} yöneticisinden Fluxer'ı güncellemesini iste.",
     "@instanceOutdatedForClient": {
         "description": "Error when the instance api_code_version is below what this client requires.",
         "placeholders": {
@@ -18107,7 +18107,7 @@
             }
         }
     },
-    "instanceRequiresNewerClient": "{domain}, bu uygulamadan daha yeni bir Fluxer sürümü çalıştırıyor. Uygulamayı güncelleyip tekrar deneyin.",
+    "instanceRequiresNewerClient": "{domain}, bu uygulamadan daha yeni bir Fluxer sürümü çalıştırıyor. Uygulamayı güncelleyip tekrar dene.",
     "@instanceRequiresNewerClient": {
         "description": "Error when the instance speaks a protocol generation this client does not support.",
         "placeholders": {
@@ -18116,11 +18116,11 @@
             }
         }
     },
-    "instanceCompatibilityTitle": "Bu kurulum kullanılamıyor",
+    "instanceCompatibilityTitle": "Bu sunucu kullanılamıyor",
     "@instanceCompatibilityTitle": {
         "description": "Title on the full-screen instance compatibility blocker."
     },
-    "instanceCompatibilityStatusPagePrompt": "Güncellemeler için durum sayfasını kontrol edin.",
+    "instanceCompatibilityStatusPagePrompt": "Güncellemeler için durum sayfasını kontrol et.",
     "@instanceCompatibilityStatusPagePrompt": {
         "description": "Hint below compatibility error copy when a status page URL is available."
     },
@@ -18128,19 +18128,19 @@
     "@instanceCompatibilityStatusPageLink": {
         "description": "Link label for the instance status page on the compatibility blocker."
     },
-    "permissionManageThreadsDescription": "Alt başlıkları yeniden adlandırın, arşivleyin, kilitleyin ve silin, yavaş modlarını ayarlayın ve özel alt başlıkları görüntüleyin.",
+    "permissionManageThreadsDescription": "Alt başlıkları yeniden adlandır, arşivle, kilitle ve sil, yavaş modlarını ayarla ve özel alt başlıkları görüntüle.",
     "@permissionManageThreadsDescription": {
         "description": "Permission description."
     },
-    "permissionCreatePublicThreadsDescription": "Kanalı görüntüleyebilen herkesin görebileceği alt başlıklar başlatın.",
+    "permissionCreatePublicThreadsDescription": "Kanalı görüntüleyebilen herkesin görebileceği alt başlıklar başlat.",
     "@permissionCreatePublicThreadsDescription": {
         "description": "Permission description."
     },
-    "permissionCreatePrivateThreadsDescription": "Yalnızca davetle katılınan alt başlıklar başlatın.",
+    "permissionCreatePrivateThreadsDescription": "Yalnızca davetle katılınan alt başlıklar başlat.",
     "@permissionCreatePrivateThreadsDescription": {
         "description": "Permission description."
     },
-    "permissionSendMessagesInThreadsDescription": "Alt başlıklarda ve forum gönderilerinde mesaj gönderin.",
+    "permissionSendMessagesInThreadsDescription": "Alt başlıklarda ve forum gönderilerinde mesaj gönder.",
     "@permissionSendMessagesInThreadsDescription": {
         "description": "Permission description."
     },
@@ -18176,7 +18176,7 @@
     "@threadErrorTagNamesUnique": {
         "description": "Error shown when a thread or forum request is refused."
     },
-    "threadErrorNoTagsForEveryone": "Etiketleri zorunlu kılmadan önce herkesin kullanabileceği bir etiket ekleyin.",
+    "threadErrorNoTagsForEveryone": "Etiketleri zorunlu kılmadan önce herkesin kullanabileceği bir etiket ekle.",
     "@threadErrorNoTagsForEveryone": {
         "description": "Error shown when a thread or forum request is refused."
     },
@@ -18188,7 +18188,7 @@
     "@threadErrorInvalidNotificationSettings": {
         "description": "Error shown when a thread or forum request is refused."
     },
-    "threadErrorSearchIndexNotReady": "Gönderiler hâlâ dizinleniyor. Birazdan tekrar deneyin.",
+    "threadErrorSearchIndexNotReady": "Gönderiler hâlâ dizinleniyor. Birazdan tekrar dene.",
     "@threadErrorSearchIndexNotReady": {
         "description": "Error shown when a thread or forum request is refused."
     },
@@ -18196,7 +18196,7 @@
     "@threadErrorInvalidChannelType": {
         "description": "Error shown when a thread or forum request is refused."
     },
-    "threadNameRequired": "Alt başlığa bir ad verin.",
+    "threadNameRequired": "Alt başlığa bir ad ver.",
     "@threadNameRequired": {
         "description": "Error shown when a thread is created or renamed without a name."
     },
@@ -18204,7 +18204,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{1 saniye sonra yeni bir alt başlık başlatabilirsiniz.} other{{seconds} saniye sonra yeni bir alt başlık başlatabilirsiniz.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{1 saniye sonra yeni bir alt başlık başlatabilirsin.} other{{seconds} saniye sonra yeni bir alt başlık başlatabilirsin.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18221,7 +18221,7 @@
     "@threadBrowserPrivate": {
         "description": "Option in the closed thread list that shows private threads."
     },
-    "threadBrowserEmpty": "Hiç alt başlık yok. Geçici bir metin kanalı olan alt başlıkla bir sohbete odaklanın.",
+    "threadBrowserEmpty": "Hiç alt başlık yok. Geçici bir metin kanalı olan alt başlıkla bir sohbete odaklan.",
     "@threadBrowserEmpty": {
         "description": "Empty state of the active threads list."
     },
@@ -18264,7 +18264,7 @@
             }
         }
     },
-    "threadDeleteConfirm": "{threadName} alt başlığını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+    "threadDeleteConfirm": "{threadName} alt başlığını silmek istediğinden emin misin? Bu işlem geri alınamaz.",
     "@threadDeleteConfirm": {
         "description": "Confirmation text before deleting a thread.",
         "placeholders": {
@@ -18313,7 +18313,7 @@
     "@threadInvitableDescription": {
         "description": "Help text of the private thread invite setting."
     },
-    "systemThreadCreated": "{username} bir alt başlık başlattı: {threadLink}. {allThreadsLink} görüntüleyin.",
+    "systemThreadCreated": "{username} bir alt başlık başlattı: {threadLink}. {allThreadsLink} görüntüle.",
     "@systemThreadCreated": {
         "description": "System message when a user starts a thread. Keep {username}, {threadLink}, and {allThreadsLink} in place and translate the surrounding sentence.",
         "placeholders": {
@@ -18781,11 +18781,11 @@
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
     },
-    "gatewayOfflineToast": "Çevrimdışısınız. Fluxer, tekrar çevrimiçi olduğunuzda yeniden bağlanır.",
+    "gatewayOfflineToast": "Çevrimdışısın. Fluxer, tekrar çevrimiçi olduğunda yeniden bağlanır.",
     "@gatewayOfflineToast": {
         "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
     },
-    "accountDeletionScheduledNotice": "Hesabınız {date} tarihinde silinecek. Bu tarihten önce giriş yaparsanız silme işlemi iptal edilir.",
+    "accountDeletionScheduledNotice": "Hesabın {date} tarihinde silinecek. Bu tarihten önce giriş yaparsan silme işlemi iptal edilir.",
     "@accountDeletionScheduledNotice": {
         "description": "Notice on the sign-in screen after the person scheduled their account for deletion. date is the deletion date.",
         "placeholders": {
@@ -18795,19 +18795,19 @@
             }
         }
     },
-    "accountDeletionScheduledNoticeNoDate": "Hesabınızın silinmesi planlandı. Silme tarihinden önce giriş yaparsanız silme işlemi iptal edilir.",
+    "accountDeletionScheduledNoticeNoDate": "Hesabının silinmesi planlandı. Silme tarihinden önce giriş yaparsan silme işlemi iptal edilir.",
     "@accountDeletionScheduledNoticeNoDate": {
         "description": "Notice on the sign-in screen after the person scheduled their account for deletion, when the instance did not say when the deletion runs."
     },
-    "accountDeletionImmediateNotice": "Hesabınızı şimdi siliyoruz. Hesabınızda bir e-posta adresi varsa, işlem bittiğinde size e-posta göndereceğiz.",
+    "accountDeletionImmediateNotice": "Hesabını şimdi siliyoruz. Hesabında bir e-posta adresi varsa, işlem bittiğinde sana e-posta göndereceğiz.",
     "@accountDeletionImmediateNotice": {
         "description": "Notice on the sign-in screen after the person chose \"Delete now\" for their account."
     },
-    "accountDeletionImmediateNoticeNoEmail": "Hesabınızı şimdi siliyoruz.",
+    "accountDeletionImmediateNoticeNoEmail": "Hesabını şimdi siliyoruz.",
     "@accountDeletionImmediateNoticeNoEmail": {
         "description": "Notice on the sign-in screen after the person chose \"Delete now\" for their account, on an instance that does not send email."
     },
-    "accountDisabledNotice": "Hesabınız devre dışı. Kullanmak istediğinizde tekrar giriş yapın.",
+    "accountDisabledNotice": "Hesabın devre dışı. Kullanmak istediğinde tekrar giriş yap.",
     "@accountDisabledNotice": {
         "description": "Notice on the sign-in screen after the person disabled their account."
     },
@@ -18815,15 +18815,15 @@
     "@verificationResendEmail": {
         "description": "Button that sends the email verification link again. Shown in the verify email bar, the add friend screen and \"Security & login\"."
     },
-    "verificationEmailSent": "Doğrulama e-postası gönderildi. Gelen kutunuzu kontrol edin.",
+    "verificationEmailSent": "Doğrulama e-postası gönderildi. Gelen kutunu kontrol et.",
     "@verificationEmailSent": {
         "description": "Toast after the verification email was sent again."
     },
-    "verificationEmailRateLimited": "Çok fazla doğrulama e-postası istediniz. Lütfen bir süre bekleyip tekrar deneyin.",
+    "verificationEmailRateLimited": "Çok fazla doğrulama e-postası istedin. Lütfen bir süre bekleyip tekrar dene.",
     "@verificationEmailRateLimited": {
         "description": "Toast when the verification email was resent too often."
     },
-    "nagbarPremiumGracePeriodNoAction": "{productName} aboneliğiniz yenilenemedi. {productName} ayrıcalıklarınız {graceDate} tarihine kadar devam eder.",
+    "nagbarPremiumGracePeriodNoAction": "{productName} aboneliğin yenilenemedi. {productName} ayrıcalıkların {graceDate} tarihine kadar devam eder.",
     "@nagbarPremiumGracePeriodNoAction": {
         "description": "Premium grace period nagbar body when the subscription can't be managed in this app, so the bar has no button.",
         "placeholders": {
@@ -18835,7 +18835,7 @@
             }
         }
     },
-    "nagbarPremiumExpiredNoAction": "{productName} aboneliğinizin süresi doldu.",
+    "nagbarPremiumExpiredNoAction": "{productName} aboneliğinin süresi doldu.",
     "@nagbarPremiumExpiredNoAction": {
         "description": "Premium expired nagbar body when the bar has no button.",
         "placeholders": {
@@ -18844,8 +18844,8 @@
             }
         }
     },
-    "loginLegalAgreement": "{links, select, both{Giriş yaparak <terms>Hizmet Şartları</terms>'nı ve <privacy>Gizlilik Politikası</privacy>'nı kabul etmiş olursunuz.} terms{Giriş yaparak <terms>Hizmet Şartları</terms>'nı kabul etmiş olursunuz.} other{Giriş yaparak <privacy>Gizlilik Politikası</privacy>'nı kabul etmiş olursunuz.}}",
-    "mfaPasskeyUnavailable": "Bu kurulumun geçiş anahtarları bu uygulamada çalışmaz ve hesabınızda başka bir doğrulama yöntemi yok. Bunun yerine web'de giriş yapın.",
+    "loginLegalAgreement": "{links, select, both{Oturum açarak <terms>Hizmet Şartları'nı</terms> ve <privacy>Gizlilik Politikası'nı</privacy> kabul etmiş olursun.} terms{Oturum açarak <terms>Hizmet Şartları'nı</terms> kabul etmiş olursun.} other{Oturum açarak <privacy>Gizlilik Politikası'nı</privacy> kabul etmiş olursun.}}",
+    "mfaPasskeyUnavailable": "Bu sunucudaki (instance) geçiş anahtarları bu uygulamada çalışmıyor ve hesabında başka bir doğrulama yöntemi bulunmuyor. Bunun yerine tarayıcınla oturum aç.",
     "@mfaPasskeyUnavailable": {
         "description": "Shown on the sign-in verification screen on iOS for a self-hosted instance when a passkey is the account's only verification method."
     },
@@ -18901,7 +18901,7 @@
             }
         }
     },
-    "suspendedAppealNoDeadline": "Bir hata yaptığımızı düşünüyorsanız {email} adresine e-posta gönderin ve kullanıcı adınızı ekleyin.",
+    "suspendedAppealNoDeadline": "Bir hata yaptığımızı düşünüyorsan {email} adresine e-posta gönder ve kullanıcı adınızı ekleyin.",
     "@suspendedAppealNoDeadline": {
         "description": "Appeal line for a restriction from before the team recorded decisions, with no appeal deadline. email is the appeals address, shown as a link.",
         "placeholders": {
@@ -18911,7 +18911,7 @@
             }
         }
     },
-    "suspendedAppealNoEmail": "Bir hata yaptığımızı düşünüyorsanız {deadline} tarihine kadar {email} adresine e-posta gönderin. Karar kimliğini ve kullanıcı adınızı ekleyin. İtirazlar ücretsizdir ve her birini bir kişi inceler.",
+    "suspendedAppealNoEmail": "Bir hata yaptığımızı düşünüyorsan {deadline} tarihine kadar {email} adresine e-posta gönderin. Karar kimliğini ve kullanıcı adınızı ekleyin. İtirazlar ücretsizdir ve her birini bir kişi inceler.",
     "@suspendedAppealNoEmail": {
         "description": "Appeal line for an account with no email address. email is the appeals address, shown as a link, and deadline is a date.",
         "placeholders": {
@@ -18925,7 +18925,7 @@
             }
         }
     },
-    "suspendedAppealWithEmail": "Bir hata yaptığımızı düşünüyorsanız {deadline} tarihine kadar {email} adresine e-posta gönderin. Mümkünse hesabınızdaki e-posta adresinden yazın ve karar kimliğini ekleyin. İtirazlar ücretsizdir ve her birini bir kişi inceler.",
+    "suspendedAppealWithEmail": "Bir hata yaptığımızı düşünüyorsan {deadline} tarihine kadar {email} adresine e-posta gönder. Mümkünse hesabındaki e-posta adresinden yaz ve karar kimliğini ekleyin. İtirazlar ücretsizdir ve her birini bir kişi inceler.",
     "@suspendedAppealWithEmail": {
         "description": "Appeal line on the account restriction screen. email is the appeals address, shown as a link, and deadline is a date.",
         "placeholders": {
@@ -18939,7 +18939,7 @@
             }
         }
     },
-    "suspendedDeletionRequest": "Hesabınızın ve verilerinizin silinmesini istemek için hesabınızdaki adresten {email} adresine e-posta gönderin.",
+    "suspendedDeletionRequest": "Hesabının ve verilerinin silinmesini istemek için hesabındaki adresten {email} adresine e-posta gönderin.",
     "@suspendedDeletionRequest": {
         "description": "Line on the account restriction screen about asking for account deletion. email is the appeals address, shown as a link.",
         "placeholders": {
@@ -18949,7 +18949,7 @@
             }
         }
     },
-    "suspendedDeletionRequestNoEmail": "Hesabınızın ve verilerinizin silinmesini istemek için {email} adresine e-posta gönderin ve kullanıcı adınızı ekleyin.",
+    "suspendedDeletionRequestNoEmail": "Hesabının ve verilerininin silinmesini istemek için {email} adresine e-posta gönderin ve kullanıcı adını ekle.",
     "@suspendedDeletionRequestNoEmail": {
         "description": "Line on the account restriction screen about asking for account deletion, for an account with no email address. email is the appeals address, shown as a link.",
         "placeholders": {
@@ -18967,7 +18967,7 @@
     "@registerDateOfBirthNotSet": {
         "description": "VoiceOver value of the date of birth field before a date is chosen."
     },
-    "registerConsentBuiltInRules": "Bu kurulumun uygunsuz içeriğe ve kötü niyetli kullanıcılara hiç tolerans göstermediğini ve yöneticilerinin bu kuralları ihlal eden içerikleri ve hesapları kaldırabileceğini kabul ediyorum.",
+    "registerConsentBuiltInRules": "Bu sunucunun uygunsuz içeriğe ve kötü niyetli kullanıcılara hiç tolerans göstermediğini ve yöneticilerinin bu kuralları ihlal eden içerikleri ve hesapları kaldırabileceğini kabul ediyorum.",
     "@registerConsentBuiltInRules": {
         "description": "Sign-up consent checkbox text on an instance that has no terms or privacy policy links."
     },
@@ -19125,7 +19125,7 @@
     "@sudoEmailCodeResend": {
         "description": "Link in the identity check sheet that sends another email code."
     },
-    "sudoSsoReauthHint": "Siz olduğunuzu doğrulamak için tekrar giriş yapın.",
+    "sudoSsoReauthHint": "Sen olduğunu doğrulamak için tekrar giriş yap.",
     "@sudoSsoReauthHint": {
         "description": "Text in the identity check sheet for accounts that sign in with the instance's single sign-on."
     },
@@ -19147,7 +19147,7 @@
     "@sudoSsoReauthWrongAccount": {
         "description": "Error in the identity check sheet when the single sign-on returned another account."
     },
-    "sudoPasskeyUnavailable": "Bu kurulumun geçiş anahtarları bu uygulamada çalışmaz. Kimlik doğrulama uygulamanızı veya bir yedek kodu kullanın ya da web'de onaylayın.",
+    "sudoPasskeyUnavailable": "Bu sunucunun geçiş anahtarları bu uygulamada çalışmaz. Kimlik doğrulama uygulamanı veya bir yedek kodu kullan ya da web'de onayla.",
     "@sudoPasskeyUnavailable": {
         "description": "Shown in the identity check sheet on iOS for a self-hosted instance when a passkey is the only way to confirm."
     },
@@ -19181,7 +19181,7 @@
     "@dangerZoneDeleteLater": {
         "description": "Button in the delete account sheet on the official instance. Schedules the deletion after the 14-day grace period."
     },
-    "dangerZoneDeleteLaterHint": "Bu 14 gün içinde giriş yaparak silme işlemini iptal edebilirsiniz.",
+    "dangerZoneDeleteLaterHint": "Bu 14 gün içinde giriş yaparak işlemi iptal edebilirsin.",
     "@dangerZoneDeleteLaterHint": {
         "description": "Line in the delete account sheet on the official instance, about the 14-day grace period."
     },
@@ -19189,7 +19189,7 @@
     "@dangerZoneDeleteSchedule": {
         "description": "Button in the delete account sheet on self-hosted instances, whose grace period the app does not know."
     },
-    "dangerZoneDeleteScheduleHint": "Hesabınız bu kurulumun bekleme süresinden sonra silinir. Bu süre bitmeden giriş yaparsanız silme işlemi iptal edilir.",
+    "dangerZoneDeleteScheduleHint": "Hesabın bu sunucunun bekleme süresinden sonra silinir. Bu süre bitmeden giriş yaparsan silme işlemi iptal edilir.",
     "@dangerZoneDeleteScheduleHint": {
         "description": "Line in the delete account sheet on self-hosted instances."
     },
@@ -19387,7 +19387,7 @@
     "@reportFlowSelectedCommunity": {
         "description": "Report sheet heading above the card of the community being reported."
     },
-    "reportFlowThankYouBodySelfHosted": "Bu kurulumun yöneticileri raporunuzu inceleyecek. Raporun sizden geldiğini belli etmeyeceğiz.",
+    "reportFlowThankYouBodySelfHosted": "Bu sunucunun yöneticileri raporunu inceleyecek. Raporun senden geldiğini belli etmeyeceğiz.",
     "@reportFlowThankYouBodySelfHosted": {
         "description": "Report sheet thank-you text on a self-hosted instance, where the instance administrators review reports."
     },
@@ -19513,7 +19513,7 @@
     "@observabilityReportingConsentSubtitle": {
         "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
     },
-    "observabilityReportingConsentBody": "Raporlar; çökme günlüklerini, hataları, performans verilerini, ağ isteği sürelerini ve bir soruna yol açan ekranlarla dokunuşları içerir ve bu kurulum için rastgele bir kimliğe bağlanır. Raporlar hiçbir zaman mesaj içeriği içermez ve yalnızca Fluxer'ın kendi hata izleyicisine gider. Bunu istediğiniz zaman kapatabilirsiniz.",
+    "observabilityReportingConsentBody": "Raporlar; çökme günlüklerini, hataları, performans verilerini, ağ isteği sürelerini ve bir soruna yol açan ekranlarla dokunuşları içerir ve bu sunucu için rastgele bir kimliğe bağlanır. Raporlar hiçbir zaman mesaj içeriği içermez ve yalnızca Fluxer'ın kendi hata izleyicisine gider. Bunu istediğin zaman kapatabilirsin.",
     "@observabilityReportingConsentBody": {
         "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
     },
@@ -19564,7 +19564,7 @@
     "@userSettingsNavHelp": {
         "description": "User settings navigation item that opens the help center on the official instance."
     },
-    "instanceInsecureConnection": "{domain} güvenli bağlantı (https) kullanmıyor. Fluxer, yalnızca yerel ağınızdaki kurulumlara http üzerinden bağlanır.",
+    "instanceInsecureConnection": "{domain} güvenli bağlantı (https) kullanmıyor. Fluxer, yalnızca yerel ağındaki sunuculara http üzerinden bağlanır.",
     "@instanceInsecureConnection": {
         "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
         "placeholders": {
@@ -19829,7 +19829,7 @@
     "@forumPostBlockedAuthor": {
         "description": "Forum post card title shown instead of the real title when the post author is blocked."
     },
-    "threadBlockedAuthor": "Engellediğiniz birinin alt başlığı",
+    "threadBlockedAuthor": "Engellediğin birinin alt başlığı",
     "@threadBlockedAuthor": {
         "description": "Thread title shown instead of the real title in thread lists, the thread header and the thread intro when the person who started the thread is blocked."
     },
@@ -19847,7 +19847,7 @@
             }
         }
     },
-    "passkeyNoCredentialsForAccount": "Bu cihazda bu hesap için bir geçiş anahtarı yok. Anahtarı kaydettiğiniz cihazı veya parola yöneticisini kullanın.",
+    "passkeyNoCredentialsForAccount": "Bu cihazda bu hesap için kayıtlı bir geçiş anahtarı yok. Geçiş anahtarını kaydettiğin cihazı veya şifre yöneticisini kullan.",
     "@passkeyNoCredentialsForAccount": {
         "description": "Error on the two-factor step when the account needs a passkey and none for it is available on this device."
     },
@@ -19978,7 +19978,7 @@
             }
         }
     },
-    "connectionProviderInstructions": "{providerName} tarayıcınızda açılır. Hesabınızı bağlamak için orada oturum açın.",
+    "connectionProviderInstructions": "{providerName} tarayıcında açılır. Hesabını bağlamak için orada oturum aç.",
     "@connectionProviderInstructions": {
         "description": "Explains the browser sign-in step for an instance connection provider. providerName is the provider display name.",
         "placeholders": {
@@ -20004,7 +20004,7 @@
     "@lookAndFeelUseSystemDynamicColorsLabel": {
         "description": "Label for the Android toggle that tints the app theme with the system's Material You (dynamic) colors."
     },
-    "matureContentIosWebOptInInstanceBody": "Tarayıcınızda {webAddress} adresinden veya masaüstü uygulamasından yaş kısıtlamalı toplulukları ve kanalları açın. Bunu yapana kadar bu topluluklar ve kanallar iOS uygulamasında gizli kalır.",
+    "matureContentIosWebOptInInstanceBody": "Tarayıcında {webAddress} adresinden veya masaüstü uygulamasından yaş kısıtlamalı toplulukları ve kanalları aç. Bunu yapana kadar bu topluluklar ve kanallar iOS uygulamasında gizli kalır.",
     "@matureContentIosWebOptInInstanceBody": {
         "description": "Body when mature access must be enabled on web or desktop instead of in the iOS app. webAddress is the web app address of the instance the user is signed in to, such as fluxer.com or chat.example.com.",
         "placeholders": {
@@ -20043,7 +20043,7 @@
             }
         }
     },
-    "loginNewAccountPrompt": "**{productName} kurulumunda yeni misiniz? ",
+    "loginNewAccountPrompt": "{productName}'da yeni misin? ",
     "@loginNewAccountPrompt": {
         "description": "Lead text before the create account link on the sign-in screen. The trailing space keeps spacing before the link.",
         "placeholders": {
@@ -20388,7 +20388,7 @@
             }
         }
     },
-    "audioAndVideoInstanceScreenShareLimit": "Bu kurulum şu anda {resolution} çözünürlükte ve {frameRate} FPS'e kadar ekran paylaşımına izin veriyor.",
+    "audioAndVideoInstanceScreenShareLimit": "Bu sunucu şu anda {resolution} çözünürlükte ve {frameRate} FPS'e kadar ekran paylaşımına izin veriyor.",
     "@audioAndVideoInstanceScreenShareLimit": {
         "description": "Neutral note shown when instance limits cap screen share quality. FPS is a technical token.",
         "placeholders": {
@@ -20854,7 +20854,7 @@
     "@signInWithBrowser": {
         "description": "Button on the iOS sign-in and verification screens for a self-hosted instance. It opens the instance's web sign-in in a browser sheet, where the user can use a passkey, and signs the app in when they finish."
     },
-    "signInWithBrowserPasskeyHint": "Bu kurulumda bir geçiş anahtarı kullanmak için tarayıcınla giriş yap.",
+    "signInWithBrowserPasskeyHint": "Bu sunucuda bir geçiş anahtarı kullanmak için tarayıcınla giriş yap.",
     "@signInWithBrowserPasskeyHint": {
         "description": "Short note under the Sign in with your browser button on iOS for a self-hosted instance, where passkeys only work in the browser."
     },
@@ -20862,7 +20862,7 @@
     "@browserSignInFailed": {
         "description": "Error on the sign-in screen when signing in through the browser sheet fails."
     },
-    "instanceUnavailableTitle": "{domain} kurulumuna ulaşılamıyor",
+    "instanceUnavailableTitle": "{domain} sunucusuna ulaşılamıyor",
     "@instanceUnavailableTitle": {
         "description": "Title on the full-screen block shown when the active instance is down while the device is online.",
         "placeholders": {
@@ -20871,7 +20871,7 @@
             }
         }
     },
-    "instanceUnavailableBody": "Fluxer yeniden bağlanmayı denemeye devam ediyor. Bu sırada başka bir kurulumdaki hesaba geçebilirsiniz.",
+    "instanceUnavailableBody": "Fluxer yeniden bağlanmayı denemeye devam ediyor. Bu sırada başka bir sunucudaki hesaba geçebilirsin.",
     "@instanceUnavailableBody": {
         "description": "Body on the full-screen block shown when the active instance is down. The app retries on its own and the user can switch accounts."
     },
@@ -20879,7 +20879,7 @@
     "@instanceMaintenanceTitle": {
         "description": "Title on the full-screen block shown while the active instance is down for maintenance."
     },
-    "instanceMaintenanceBody": "{domain} kurulumunda bakım yapılıyor. Kurulum tekrar erişilebilir olduğunda Fluxer kendiliğinden yeniden bağlanacaktır.",
+    "instanceMaintenanceBody": "{domain} sunucusunda bakım yapılıyor. Sunucu tekrar erişilebilir olduğunda Fluxer kendiliğinden yeniden bağlanacaktır.",
     "@instanceMaintenanceBody": {
         "description": "Body on the full-screen block shown while the active instance is down for maintenance.",
         "placeholders": {
@@ -20901,7 +20901,7 @@
     "@instanceMaintenanceDetails": {
         "description": "Link on the maintenance block screen that opens the maintenance page on the status site."
     },
-    "mfaPasskeyUnavailableOnLinux": "Bu uygulama Linux üzerinde geçiş anahtarı (passkey) kullanamaz ve hesabınızda başka bir doğrulama yöntemi bulunmuyor. Başka bir cihazdan hesabınıza bir kimlik doğrulayıcı uygulama ekleyin ve ardından buradaki kodu kullanarak giriş yapın.",
+    "mfaPasskeyUnavailableOnLinux": "Bu uygulama Linux'ta geçiş anahtarlarını (passkey) kullanamıyor ve hesabında başka bir doğrulama yöntemi bulunmuyor. Başka bir cihazda hesabına bir kimlik doğrulama uygulaması ekle, ardından o uygulamanın koduyla buradan oturum aç.",
     "@mfaPasskeyUnavailableOnLinux": {
         "description": "Shown on the sign-in verification screen on Linux when a passkey is the account's only verification method."
     },
@@ -21308,7 +21308,7 @@
     "@giftLinkExpiredShort": {
         "description": "Line in the gift list when the gift link has stopped working. The gift can still be sent again."
     },
-    "giftNewLinkMade": "Yeni bağlantı oluşturuldu. Eskisi çalışmıyor.",
+    "giftNewLinkMade": "Yeni bağlantı oluşturuldu. Eskisi artık çalışmıyor.",
     "@giftNewLinkMade": {
         "description": "Toast after making a new gift link."
     },
@@ -21410,7 +21410,7 @@
     "@giftInventoryMoreActions": {
         "description": "Accessible label of the button that opens more actions for a gift in the gift list."
     },
-    "giftInventoryRedeemOneForYourself": "Kendin için bir tane kullan",
+    "giftInventoryRedeemOneForYourself": "Kendin için bir tane al",
     "@giftInventoryRedeemOneForYourself": {
         "description": "Menu action on a gift length in the gift list. Redeems one unsent gift on your own account."
     },
@@ -21884,7 +21884,7 @@
     "@desktopTrayDisconnectVoice": {
         "description": "Desktop tray/menu bar menu item that leaves voice when the channel name is unknown."
     },
-    "desktopTrayUpdateNow": "{productName} uygulamasını şimdi güncelle",
+    "desktopTrayUpdateNow": "{productName}'ı şimdi güncelle",
     "@desktopTrayUpdateNow": {
         "description": "Desktop tray/menu bar menu item shown when an update is ready; installs it and restarts.",
         "placeholders": {
@@ -21893,7 +21893,7 @@
             }
         }
     },
-    "desktopTrayRestart": "{productName} uygulamasını yeniden başlat",
+    "desktopTrayRestart": "{productName} 'ı yeniden başlat",
     "@desktopTrayRestart": {
         "description": "Desktop tray/menu bar menu item that restarts the app.",
         "placeholders": {
@@ -23519,15 +23519,15 @@
             }
         }
     },
-    "keybindsDisableBuiltin": "Yerleşik tuş atamasını devre dışı bırak",
+    "keybindsDisableBuiltin": "Varsayılan tuş atamasını devre dışı bırak",
     "@keybindsDisableBuiltin": {
         "description": "Menu item that turns off one built-in keybind."
     },
-    "keybindsReEnableBuiltin": "Yerleşik tuş atamasını yeniden etkinleştir",
+    "keybindsReEnableBuiltin": "Varsayılan tuş atamasını yeniden etkinleştir",
     "@keybindsReEnableBuiltin": {
         "description": "Menu item that turns a disabled built-in keybind back on."
     },
-    "keybindsResetToBuiltin": "erleşik ayara sıfırla",
+    "keybindsResetToBuiltin": "Varsayılan ayara sıfırla",
     "@keybindsResetToBuiltin": {
         "description": "Menu item that removes custom keybinds for an action."
     },
@@ -24413,7 +24413,7 @@
     "@stageJoinWithoutStarting": {
         "description": "Joins a stage without starting it."
     },
-    "stageJoinWithoutStartingDescription": "ikrofon kontrolü için. Hazır olduğunda başlat.",
+    "stageJoinWithoutStartingDescription": "Mikrofon kontrolü için. Hazır olduğunda başlat.",
     "@stageJoinWithoutStartingDescription": {
         "description": "Describes joining a stage without starting it."
     },
@@ -24524,5 +24524,246 @@
                 "format": "decimalPattern"
             }
         }
+    },
+    "railMenuHideHelpButton": "Yardım merkezi düğmesini gizle",
+    "@railMenuHideHelpButton": {
+        "description": "Rail help button menu action that hides the help center button."
+    },
+    "channelHeaderShowMembers": "Üyeleri göster",
+    "@channelHeaderShowMembers": {
+        "description": "Channel header button label that shows the member list."
+    },
+    "channelHeaderHideMembers": "Üyeleri gizle",
+    "@channelHeaderHideMembers": {
+        "description": "Channel header button label that hides the member list."
+    },
+    "oxygenUpdating": "Güncelleniyor…",
+    "@oxygenUpdating": {
+        "description": "Tooltip and accessible label on the channel header updater icon in the desktop app while an update the user started is downloading. The app restarts by itself when it is done."
+    },
+    "desktopDownloadsTitle": "İndirilenler",
+    "@desktopDownloadsTitle": {
+        "description": "Heading of the desktop downloads panel."
+    },
+    "desktopSettingsTrayIconColorTitle": "Sistem tepsisi simgesi rengi",
+    "@desktopSettingsTrayIconColorTitle": {
+        "description": "Desktop settings section title on Windows and Linux for choosing the color of the monochrome system tray icon."
+    },
+    "keybindActionPushToTalk": "Bas-konuş",
+    "@keybindActionPushToTalk": {
+        "description": "Keybind action label; hold the key to transmit your microphone while push-to-talk is on."
+    },
+    "audioAndVideoPushToTalkKeybindLabel": "Bas-konuş tuş ataması",
+    "@audioAndVideoPushToTalkKeybindLabel": {
+        "description": "Voice settings label for the key that activates push-to-talk."
+    },
+    "advancedSettingDisableScreenSharePipLabel": "Ekran paylaşımları için pencere içinde pencere görünümünü devre dışı bırak",
+    "@advancedSettingDisableScreenSharePipLabel": {
+        "description": "Advanced setting toggle that keeps screen shares out of the floating picture-in-picture view."
+    },
+    "advancedSettingHideBlockedMessagesDescription": "Engellenen mesajlar, daraltılmış bir satır göstermek yerine sohbetten kaldırılır.",
+    "@advancedSettingHideBlockedMessagesDescription": {
+        "description": "Description under the hide blocked messages setting."
+    },
+    "operatorPassWallTitle": "Operatörler duvarı",
+    "@operatorPassWallTitle": {
+        "description": "Operator Pass settings section for the public wall of pass holders. Operators are people with an Operator Pass."
+    },
+    "operatorPassWallShowMeLabel": "Beni duvarda göster",
+    "@operatorPassWallShowMeLabel": {
+        "description": "Operator Pass setting toggle; when off, the user is left off the Operators' wall."
+    },
+    "operatorPassShowOperatorsLabel": "#operators kanalını göster",
+    "@operatorPassShowOperatorsLabel": {
+        "description": "Operator Pass toggle; #operators is a channel name, keep it as is."
+    },
+    "macPermissionMicrophonePurpose": "Aramalarda insanların seni duymasını sağlar.",
+    "@macPermissionMicrophonePurpose": {
+        "description": "One sentence explaining what the macOS Microphone permission is used for."
+    },
+    "messageAuthorMenuMention": "Bahset",
+    "@messageAuthorMenuMention": {
+        "description": "Context menu item on a message author that inserts a mention of them into the composer."
+    },
+    "messageAuthorMenuCopyWebhookId": "Webhook kimliğini kopyala",
+    "@messageAuthorMenuCopyWebhookId": {
+        "description": "Context menu item on a webhook message author that copies the webhook ID."
+    },
+    "errorTwoFactorRequiredMessage": "Bu topluluk, moderasyon işlemleri için iki aşamalı doğrulama gerektiriyor. Devam etmek için hesabında 2FA'yı kur.",
+    "@errorTwoFactorRequiredMessage": {
+        "description": "Body of the dialog shown when a community requires two-factor authentication for a moderation action and the account has none set up."
+    },
+    "giftInventorySentMenuTitleForUser": "{name} için {length}",
+    "@giftInventorySentMenuTitleForUser": {
+        "description": "Title of the action sheet for a sent gift that one person can claim.",
+        "placeholders": {
+            "length": {
+                "type": "String"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "giftInventorySentMenuTitleForCommunity": "{communityName} üyeleri için {length}",
+    "@giftInventorySentMenuTitleForCommunity": {
+        "description": "Title of the action sheet for a sent gift that only members of one community can claim.",
+        "placeholders": {
+            "length": {
+                "type": "String"
+            },
+            "communityName": {
+                "type": "String"
+            }
+        }
+    },
+    "giftSendCommunityField": "Topluluk",
+    "@giftSendCommunityField": {
+        "description": "Label of the field in the send dialog that picks the community whose members can claim the gift."
+    },
+    "giftSendOneHour": "1 saat",
+    "@giftSendOneHour": {
+        "description": "Option in the gift link expiry field."
+    },
+    "giftSendOneDay": "1 gün",
+    "@giftSendOneDay": {
+        "description": "Option in the gift link expiry field."
+    },
+    "giftSendSevenDays": "7 gün",
+    "@giftSendSevenDays": {
+        "description": "Option in the gift link expiry field."
+    },
+    "giftSendThirtyDays": "30 gün",
+    "@giftSendThirtyDays": {
+        "description": "Option in the gift link expiry field."
+    },
+    "giftSendCopy": "Kopyala",
+    "@giftSendCopy": {
+        "description": "Button next to a gift link that copies it."
+    },
+    "giftSendSave": "Kaydet",
+    "@giftSendSave": {
+        "description": "Button that saves changes to a sent gift."
+    },
+    "giftSendCancel": "İptal etmek",
+    "@giftSendCancel": {
+        "description": "Button that closes the gift send dialog."
+    },
+    "giftSendHowMany": "Kaç tane",
+    "@giftSendHowMany": {
+        "description": "Label of the field that sets how many gifts of one length to send at once."
+    },
+    "giftSendDownload": "İndir",
+    "@giftSendDownload": {
+        "description": "Button that saves new gift links as a spreadsheet file."
+    },
+    "giftPurchaseOneMonth": "1 ay",
+    "@giftPurchaseOneMonth": {
+        "description": "Gift purchase option for a one-month gift."
+    },
+    "giftPurchaseLength": "Hediye uzunluğu",
+    "@giftPurchaseLength": {
+        "description": "Label of the gift length select in the gift purchase dialog."
+    },
+    "giftCsvRules": "Kimler alabilir",
+    "@giftCsvRules": {
+        "description": "Column heading in the downloaded spreadsheet of gift links."
+    },
+    "giftCsvNotClaimed": "Henüz alınmadı",
+    "@giftCsvNotClaimed": {
+        "description": "Status in the spreadsheet of gift links. The link works and nobody has claimed it."
+    },
+    "gifImportComplete": "{importedCount, plural, =1{İçe aktarma tamamlandı. 1 GIF eklendi.} other{İçe aktarma tamamlandı. {importedCount} GIF eklendi.}}",
+    "@gifImportComplete": {
+        "description": "Completion text in the favorite GIF import modal.",
+        "placeholders": {
+            "importedCount": {
+                "type": "int"
+            }
+        }
+    },
+    "userMenuReportMessage": "Mesajı bildir",
+    "@userMenuReportMessage": {
+        "description": "User context menu item that reports the message the menu was opened from."
+    },
+    "keybindsResetToDefaults": "Varsayılana sıfırla",
+    "@keybindsResetToDefaults": {
+        "description": "Button that removes every custom keybind and re-enables all built-in keybinds."
+    },
+    "keybindsChipOverridden": "Geçersiz kılındı",
+    "@keybindsChipOverridden": {
+        "description": "Status next to a built-in keybind that a custom keybind replaces."
+    },
+    "accountSwitcherSlotPosition": "{slot} tuşuna bas",
+    "@accountSwitcherSlotPosition": {
+        "description": "Screen reader hint on an account tile in the account switcher. Pressing that number key switches to the account.",
+        "placeholders": {
+            "slot": {
+                "type": "int"
+            }
+        }
+    },
+    "voiceMutedByModerators": "Moderatörler tarafından susturuldun",
+    "@voiceMutedByModerators": {
+        "description": "Mic tooltip when a community moderator has muted you."
+    },
+    "voiceMenuExpandDevices": "{count, plural, =1{Diğer 1 cihazı genişlet} other{Diğer {count} cihazı genişlet}}",
+    "@voiceMenuExpandDevices": {
+        "description": "Menu item that shows a participant's other devices as separate tiles.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "voiceScreenSharePreviewsInfoGroupDm": "Önizlemeler etkinleştirildiğinde {productName}, bu grup DM'sindeki diğer kişilerin izlemeden önce küçük resim görebilmesi için ekran paylaşımından ara sıra JPEG kareleri yükler.",
+    "@voiceScreenSharePreviewsInfoGroupDm": {
+        "description": "Preview explanation in a group DM call.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceScreenSharePreviewsPrivacyDm": "Önizleme görselleri teslimat amacıyla {productName} tarafından geçici olarak depolanır ve uçtan uca şifrelenmez. Küçük resimler için ekran paylaşımı karelerinin yüklenmesini istemiyorsan önizlemeleri devre dışı bırak.",
+    "@voiceScreenSharePreviewsPrivacyDm": {
+        "description": "Preview privacy note in a DM call.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "stageJoinAsSpeaker": "Konuşmacı olarak katıl",
+    "@stageJoinAsSpeaker": {
+        "description": "Primary action before joining a live stage channel, for people who can manage speakers. Joins and goes straight on stage."
+    },
+    "stageNotLive": "Bu sahne canlı değil.",
+    "@stageNotLive": {
+        "description": "Error shown when a stage action needs a live stage."
+    },
+    "auditLogSummaryStageInstanceDelete": "{actor}, {channel} kanalındaki sahneyi sonlandırdı.",
+    "@auditLogSummaryStageInstanceDelete": {
+        "description": "Activity log entry summary.",
+        "placeholders": {
+            "actor": {
+                "type": "String"
+            },
+            "channel": {
+                "type": "String"
+            }
+        }
+    },
+    "stageShowRequests": "İstekleri göster",
+    "@stageShowRequests": {
+        "description": "Opens the requests to speak panel in a stage."
+    },
+    "stageJoinConfirmBody": "Bu sahneye dinleyici olarak katıl?",
+    "@stageJoinConfirmBody": {
+        "description": "Body of the confirmation before joining a stage."
+    },
+    "stageMoveToAudience": "Dinleyicilere taşı",
+    "@stageMoveToAudience": {
+        "description": "Action that moves a stage speaker back into the audience."
     }
 }
