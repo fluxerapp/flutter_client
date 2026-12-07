@@ -6371,6 +6371,12 @@ abstract class FluxerLocalizations {
   /// **'Several people are typing...'**
   String get typingIndicatorMultiple;
 
+  /// Short label in the composer typing row when the names of the people typing do not fit. count is how many people are typing. Keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} person is typing...} other{{count} people are typing...}}'**
+  String typingIndicatorPeopleCount(int count);
+
   /// Typing indicator shown when 5-9 other users are typing.
   ///
   /// In en, this message translates to:

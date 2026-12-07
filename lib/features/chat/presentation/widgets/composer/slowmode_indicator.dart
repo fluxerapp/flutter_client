@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_override_scope.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_status_row.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_composer_layout.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
@@ -156,6 +158,11 @@ class _SlowmodePill extends StatelessWidget {
     required this.compact,
   });
 
+  static const double _kIconSize = 12;
+  static const double _kIconGap = 3;
+  static const double _kCompactIconGap = 6;
+  static const double _kMaxViewportFraction = 0.35;
+
   final Duration? remaining;
   final int rateLimitSeconds;
   final bool isImmune;
@@ -196,38 +203,49 @@ class _SlowmodePill extends StatelessWidget {
               : isActive
               ? l10n.slowmodeTooltipSetWait(durationLabel)
               : l10n.slowmodeTooltipSetChannel(durationLabel));
+    final Color iconColor = compact
+        ? foreground
+        : (isActive ? colors.textDanger : colors.textPrimaryMuted);
+    final TextStyle labelStyle = textStyle.copyWith(color: iconColor);
+    final double maxWidth = math.min(
+      WideComposerLayout.slowmodeMaxWidth,
+      MediaQuery.sizeOf(context).width * _kMaxViewportFraction,
+    );
+    final String compactLabel = isActive
+        ? formatSlowmodeCountdown(remaining!)
+        : durationLabel;
+    final String? visibleLabel = compact
+        ? label
+        : _visibleLabel(
+            context: context,
+            style: labelStyle,
+            fullLabel: label,
+            compactLabel: compactLabel,
+            fullMaxWidth: ComposerStatusRowScope.isNarrowOf(context)
+                ? 0
+                : maxWidth,
+            maxWidth: maxWidth,
+          );
     final Widget content = AnimatedDefaultTextStyle(
       duration: const Duration(milliseconds: 150),
       curve: Curves.easeInOut,
-      style: textStyle.copyWith(
-        color: compact
-            ? foreground
-            : (isActive ? colors.textDanger : colors.textPrimaryMuted),
-      ),
+      style: labelStyle,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: Text(
-              label,
-              style: textStyle.copyWith(
-                color: compact
-                    ? foreground
-                    : (isActive ? colors.textDanger : colors.textPrimaryMuted),
+          if (visibleLabel != null) ...[
+            Flexible(
+              child: Text(
+                visibleLabel,
+                style: labelStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textScaler: TextScaler.noScaling,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textScaler: TextScaler.noScaling,
             ),
-          ),
-          SizedBox(width: compact ? 6 : 3),
-          Icon(
-            PhosphorIconsFill.clock,
-            size: 12,
-            color: compact
-                ? foreground
-                : (isActive ? colors.textDanger : colors.textPrimaryMuted),
-          ),
+            SizedBox(width: compact ? _kCompactIconGap : _kIconGap),
+          ],
+          Icon(PhosphorIconsFill.clock, size: _kIconSize, color: iconColor),
         ],
       ),
     );
@@ -242,9 +260,7 @@ class _SlowmodePill extends StatelessWidget {
         child: compact
             ? content
             : ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: WideComposerLayout.slowmodeMaxWidth,
-                ),
+                constraints: BoxConstraints(maxWidth: maxWidth),
                 child: SizedBox(
                   height: WideComposerLayout.statusLineHeight,
                   child: content,
@@ -252,6 +268,40 @@ class _SlowmodePill extends StatelessWidget {
               ),
       ),
     );
+  }
+
+  String? _visibleLabel({
+    required BuildContext context,
+    required TextStyle style,
+    required String fullLabel,
+    required String compactLabel,
+    required double fullMaxWidth,
+    required double maxWidth,
+  }) {
+    final TextDirection textDirection = Directionality.of(context);
+    double measure(String text) {
+      final TextPainter painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: textDirection,
+        textScaler: TextScaler.noScaling,
+        maxLines: 1,
+      )..layout();
+      final double width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    const double iconWidth = _kIconSize + _kIconGap;
+    if (iconWidth + measure(fullLabel) <= fullMaxWidth) {
+      return fullLabel;
+    }
+    if (iconWidth + measure(compactLabel) <= maxWidth) {
+      return compactLabel;
+    }
+    return null;
   }
 
   String _formatRateLimit(int totalSeconds) {

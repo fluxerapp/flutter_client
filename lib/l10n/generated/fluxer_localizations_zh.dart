@@ -3686,6 +3686,17 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get typingIndicatorMultiple => '多人正在输入…';
 
   @override
+  String typingIndicatorPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are typing...',
+      one: '$count person is typing...',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get typingIndicatorHandful => '一群键盘侠正在集结...';
 
   @override

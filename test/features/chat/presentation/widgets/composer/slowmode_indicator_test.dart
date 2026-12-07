@@ -36,9 +36,11 @@ Widget _slowmodeTestApp({
         textTheme: FluxerTextTheme.fromColors(colorTheme),
         layoutTheme: FluxerLayoutTheme.scaled(),
       ),
-      home: MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: Scaffold(body: child),
+      home: Builder(
+        builder: (BuildContext context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: Scaffold(body: child),
+        ),
       ),
     ),
   );
@@ -114,8 +116,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Slowmode is enabled'), findsOneWidget);
-    await tester.longPress(find.text('Slowmode is enabled'));
+    expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
+    await tester.longPress(find.byIcon(PhosphorIconsFill.clock));
     await tester.pumpAndSettle();
     expect(
       find.text('Slowmode is set to 30s for this channel.'),
@@ -126,16 +128,19 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('wide slowmode indicator shows enabled copy and trailing clock', (
+  testWidgets('wide slowmode indicator falls back to the duration label', (
     WidgetTester tester,
   ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
     final ProviderContainer container = _makeSlowmodeContainer();
     await tester.pumpWidget(
       _slowmodeTestApp(container: container, child: const SlowmodeIndicator()),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Slowmode is enabled'), findsOneWidget);
+    expect(find.text('Slowmode is enabled'), findsNothing);
+    expect(find.text('30s'), findsOneWidget);
+    expect(find.bySemanticsLabel('Slowmode is enabled'), findsOneWidget);
     expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
     expect(
       find.byWidgetPredicate(
@@ -148,7 +153,7 @@ void main() {
       findsNothing,
     );
     expect(find.byType(FluxerTooltip), findsOneWidget);
-    await tester.longPress(find.text('Slowmode is enabled'));
+    await tester.longPress(find.text('30s'));
     await tester.pumpAndSettle();
     expect(
       find.text('Slowmode is set to 30s for this channel.'),
@@ -156,11 +161,13 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+    semantics.dispose();
   });
 
-  testWidgets('wide slowmode indicator shows active countdown copy', (
+  testWidgets('wide slowmode indicator shows the active countdown', (
     WidgetTester tester,
   ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
     final ProviderContainer container = _makeSlowmodeContainer();
     container
         .read(slowmodeTrackerProvider.notifier)
@@ -170,11 +177,35 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Slowmode is active'), findsOneWidget);
-    expect(find.textContaining('00:30'), findsOneWidget);
+    expect(find.text('00:30'), findsOneWidget);
+    expect(find.bySemanticsLabel('Slowmode is active (00:30)'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+    semantics.dispose();
   });
+
+  testWidgets(
+    'wide slowmode indicator shows only the clock when space runs out',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(120, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final ProviderContainer container = _makeSlowmodeContainer();
+      await tester.pumpWidget(
+        _slowmodeTestApp(
+          container: container,
+          child: const SlowmodeIndicator(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
+      expect(find.text('30s'), findsNothing);
+      expect(find.text('Slowmode is enabled'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 
   testWidgets('compact slowmode indicator keeps duration label format', (
     WidgetTester tester,

@@ -5031,6 +5031,16 @@
   "@typingIndicatorMultiple": {
     "description": "Typing indicator shown when exactly four other users are typing."
   },
+  "typingIndicatorPeopleCount": "{count, plural, =1{{count} person is typing...} other{{count} people are typing...}}",
+  "@typingIndicatorPeopleCount": {
+    "description": "Short label in the composer typing row when the names of the people typing do not fit. count is how many people are typing. Keep it as short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "typingIndicatorHandful": "A handful of keyboard warriors are assembling...",
   "@typingIndicatorHandful": {
     "description": "Typing indicator shown when 5-9 other users are typing."

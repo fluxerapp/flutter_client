@@ -3916,6 +3916,17 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get typingIndicatorMultiple => 'Várias pessoas estão digitando...';
 
   @override
+  String typingIndicatorPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are typing...',
+      one: '$count person is typing...',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get typingIndicatorHandful =>
       'Um punhado de guerreiros do teclado está se reunindo...';
 
