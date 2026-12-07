@@ -22,6 +22,14 @@ void main() {
       expect(result, contains(l10n.ttsSubstitutionSpoiler));
       expect(result, contains('code'));
     });
+
+    test('strips formatting that spans paragraphs', () {
+      final String result = formatMessageContentForTts(
+        content: '**first\n\nsecond** ~~a\nb~~ __c\nd__ *e\nf*',
+        l10n: l10n,
+      );
+      expect(result, 'first second a b c d e f');
+    });
   });
 
   group('AccessibilitySyncedField tts prefs', () {

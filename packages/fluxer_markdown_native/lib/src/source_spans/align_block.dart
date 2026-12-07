@@ -239,7 +239,10 @@ void alignBlockquote(List<MdNode> children, int format, AlignContext ctx) {
     }
     blockEnd = lines.last.end;
   }
-  final inner = AlignContext(virtualSource.toString());
+  final inner = AlignContext(
+    virtualSource.toString(),
+    implicit: ctx.implicit,
+  );
   if (children.isEmpty) {
     inner.pushContent(inner.source.length, format);
   } else {
