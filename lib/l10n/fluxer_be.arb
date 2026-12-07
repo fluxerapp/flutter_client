@@ -1009,11 +1009,11 @@
     "@recoveryKitIncludeBackupCodes": {
         "description": "Checkbox in the recovery kit sheet that adds the two-factor backup codes to the saved image."
     },
-    "recoveryKitCopy": "Скапіраваць",
+    "recoveryKitCopy": "Скапіяваць",
     "@recoveryKitCopy": {
         "description": "Button that copies the account recovery key."
     },
-    "recoveryKitCopied": "Ключ аднаўлення скапіраваны",
+    "recoveryKitCopied": "Ключ аднаўлення скапіяваны",
     "@recoveryKitCopied": {
         "description": "Toast shown after the recovery key is copied."
     },
@@ -1555,7 +1555,7 @@
     "@giftVisionaryCannotRedeemMessage": {
         "description": "Error modal body when a Visionary user cannot redeem Plutonium."
     },
-    "giftCopyLink": "Скапіраваць спасылку на падарунак",
+    "giftCopyLink": "Скапіяваць спасылку на падарунак",
     "@giftCopyLink": {
         "description": "Button to copy a gift share URL."
     },
@@ -1587,7 +1587,7 @@
     "@communityDebug": {
         "description": "Title for the debug community bottom sheet."
     },
-    "copiedToClipboard": "Скапіравана ў буфер абмену",
+    "copiedToClipboard": "Скапіявана ў буфер абмену",
     "@copiedToClipboard": {
         "description": "Toast message after copying text to clipboard."
     },
@@ -1721,19 +1721,19 @@
     "@dmDeleteMyMessagesDescription": {
         "description": "Confirmation description for deleting all of the caller's messages in a DM or group DM."
     },
-    "dmCopyChannelId": "Скапіраваць ID канала",
+    "dmCopyChannelId": "Скапіяваць ID канала",
     "@dmCopyChannelId": {
         "description": "DM context menu action to copy the channel ID."
     },
-    "dmChannelIdCopied": "ID канала скапіраваны",
+    "dmChannelIdCopied": "ID канала скапіяваны",
     "@dmChannelIdCopied": {
         "description": "Toast message after copying a channel ID."
     },
-    "dmCopyUserId": "Скапіраваць ID карыстальніка",
+    "dmCopyUserId": "Скапіяваць ID карыстальніка",
     "@dmCopyUserId": {
         "description": "DM context menu action to copy the recipient user ID."
     },
-    "dmUserIdCopied": "ID карыстальніка скапіраваны",
+    "dmUserIdCopied": "ID карыстальніка скапіяваны",
     "@dmUserIdCopied": {
         "description": "Toast message after copying a user ID."
     },
@@ -2220,7 +2220,7 @@
     "@emojiTabStickers": {
         "description": "Stickers tab."
     },
-    "emojiTabEmojis": "Эмоджы",
+    "emojiTabEmojis": "Эмодзі",
     "@emojiTabEmojis": {
         "description": "Emojis tab."
     },
@@ -2725,7 +2725,7 @@
     "@aboutMeHelperText": {
         "description": "Helper text below the bio text area."
     },
-    "emojiPickerTitle": "Эмоджы",
+    "emojiPickerTitle": "Эмодзі",
     "@emojiPickerTitle": {
         "description": "Title for the emoji picker sheet."
     },
@@ -3426,15 +3426,15 @@
     "@backupCodesWarning": {
         "description": "Warning about backup codes."
     },
-    "backupCodesCopy": "Скапіраваць",
+    "backupCodesCopy": "Скапіяваць",
     "@backupCodesCopy": {
         "description": "Button to copy backup codes."
     },
-    "backupCodesCopied": "Рэзервовыя коды скапіраваны ў буфер абмену",
+    "backupCodesCopied": "Рэзервовыя коды скапіяваны ў буфер абмену",
     "@backupCodesCopied": {
         "description": "Toast after codes copied."
     },
-    "backupCodesAcknowledge": "Мае рэзервовыя коды спампаваныя або скапіраваныя і захоўваюцца ў надзейным месцы.",
+    "backupCodesAcknowledge": "Мае рэзервовыя коды спампаваныя або скапіяваныя і захоўваюцца ў надзейным месцы.",
     "@backupCodesAcknowledge": {
         "description": "Acknowledgement checkbox text."
     },
@@ -3854,7 +3854,7 @@
     "@applicationsId": {
         "description": "Label for the read-only application ID field."
     },
-    "applicationsCopyId": "Скапіраваць ID",
+    "applicationsCopyId": "Скапіяваць ID",
     "@applicationsCopyId": {
         "description": "Button that copies the application ID."
     },
@@ -4042,11 +4042,11 @@
     "@applicationsAuthorizeUrlPlaceholder": {
         "description": "Placeholder when the authorize URL cannot be built yet."
     },
-    "applicationsCopyAuthorizeUrl": "Скапіраваць URL аўтарызацыі",
+    "applicationsCopyAuthorizeUrl": "Скапіяваць URL аўтарызацыі",
     "@applicationsCopyAuthorizeUrl": {
         "description": "Button that copies the generated authorize URL."
     },
-    "applicationsCopiedUrl": "URL скапіраваны ў буфер абмену",
+    "applicationsCopiedUrl": "URL скапіяваны ў буфер абмену",
     "@applicationsCopiedUrl": {
         "description": "Toast after copying the authorize URL."
     },
@@ -4156,11 +4156,11 @@
             }
         }
     },
-    "blockedUsersCopyTag": "Скапіраваць імя карыстальніка",
+    "blockedUsersCopyTag": "Скапіяваць імя карыстальніка",
     "@blockedUsersCopyTag": {
         "description": "Context menu item that copies the user's tag."
     },
-    "blockedUsersCopyId": "Скапіраваць ID карыстальніка",
+    "blockedUsersCopyId": "Скапіяваць ID карыстальніка",
     "@blockedUsersCopyId": {
         "description": "Context menu item that copies the user's ID."
     },
@@ -4543,11 +4543,11 @@
             }
         }
     },
-    "userProfileCopyUsername": "Скапіраваць імя карыстальніка",
+    "userProfileCopyUsername": "Скапіяваць імя карыстальніка",
     "@userProfileCopyUsername": {
         "description": "Three-dot menu item: copy username#discriminator to clipboard."
     },
-    "userProfileCopyUserId": "Скапіраваць ID карыстальніка",
+    "userProfileCopyUserId": "Скапіяваць ID карыстальніка",
     "@userProfileCopyUserId": {
         "description": "Three-dot menu item: copy user snowflake to clipboard."
     },
@@ -5402,7 +5402,7 @@
     "@messagingPausedHelpCountryLabel": {
         "description": "Field label in the help sheet opened from \"My text didn't go through\". The user types the country they are in so support can help."
     },
-    "messagingPausedHelpCopyDetails": "Скапіраваць звесткі",
+    "messagingPausedHelpCopyDetails": "Скапіяваць звесткі",
     "@messagingPausedHelpCopyDetails": {
         "description": "Button in the help sheet opened from \"My text didn't go through\". Copies the account details for a support email to the clipboard."
     },
@@ -5654,7 +5654,7 @@
     "@chatTextualPreviewLanguagePlaintext": {
         "description": "Label for plaintext syntax highlighting option."
     },
-    "chatTextualPreviewCopy": "Скапіраваць",
+    "chatTextualPreviewCopy": "Скапіяваць",
     "@chatTextualPreviewCopy": {
         "description": "Copy textual attachment preview contents to clipboard."
     },
@@ -6017,15 +6017,15 @@
     "@connectionDnsValueLabel": {
         "description": "Label for the DNS record value field."
     },
-    "connectionCopyHost": "Скапіраваць хост",
+    "connectionCopyHost": "Скапіяваць хост",
     "@connectionCopyHost": {
         "description": "Accessible label for the host copy button."
     },
-    "connectionCopyValue": "Скапіраваць значэнне",
+    "connectionCopyValue": "Скапіяваць значэнне",
     "@connectionCopyValue": {
         "description": "Accessible label for the value copy button."
     },
-    "connectionCopied": "Скапіравана!",
+    "connectionCopied": "Скапіявана!",
     "@connectionCopied": {
         "description": "Short feedback text shown on copy buttons after successful copy."
     },
@@ -9218,7 +9218,7 @@
     "@messagesMediaGesturesSectionDescription": {
         "description": "Description for message gesture settings on mobile."
     },
-    "messagesMediaGesturesReactionLabel": "Эмоджы рэакцыі",
+    "messagesMediaGesturesReactionLabel": "Эмодзі рэакцыі",
     "@messagesMediaGesturesReactionLabel": {
         "description": "Label for choosing the default double-tap reaction emoji."
     },
@@ -9453,11 +9453,11 @@
             }
         }
     },
-    "chatMessageCopyText": "Скапіраваць паведамленне",
+    "chatMessageCopyText": "Скапіяваць паведамленне",
     "@chatMessageCopyText": {
         "description": "Action label for copying message text."
     },
-    "chatMessageCopyEmbedText": "Скапіраваць тэкст убудавання",
+    "chatMessageCopyEmbedText": "Скапіяваць тэкст убудавання",
     "@chatMessageCopyEmbedText": {
         "description": "Action label for copying the text of a message's embeds."
     },
@@ -9526,7 +9526,7 @@
     "@chatMessageMarkAsUnread": {
         "description": "Action label for marking a message as unread."
     },
-    "chatMessageCopyMessageLink": "Скапіраваць спасылку на паведамленне",
+    "chatMessageCopyMessageLink": "Скапіяваць спасылку на паведамленне",
     "@chatMessageCopyMessageLink": {
         "description": "Action label for copying a message's deep link."
     },
@@ -9534,11 +9534,11 @@
     "@chatMessageOpenLink": {
         "description": "Action label in the message actions sheet that opens the long-pressed link."
     },
-    "chatMessageCopyLink": "Скапіраваць спасылку",
+    "chatMessageCopyLink": "Скапіяваць спасылку",
     "@chatMessageCopyLink": {
         "description": "Action label in the message actions sheet that copies the long-pressed link to the clipboard."
     },
-    "chatMessageCopyMessageId": "Скапіраваць ID паведамлення",
+    "chatMessageCopyMessageId": "Скапіяваць ID паведамлення",
     "@chatMessageCopyMessageId": {
         "description": "Action label for copying the message's snowflake ID to the clipboard."
     },
@@ -9578,11 +9578,11 @@
     "@chatMessageDebugSheetTitle": {
         "description": "Title for the developer-mode message debug sheet that shows raw message JSON."
     },
-    "chatMessageDebugCopyJson": "Скапіраваць JSON",
+    "chatMessageDebugCopyJson": "Скапіяваць JSON",
     "@chatMessageDebugCopyJson": {
         "description": "Action label that copies the raw message JSON to the clipboard from the debug sheet."
     },
-    "chatMessageDebugJsonCopiedToast": "JSON паведамлення скапіраваны ў буфер абмену",
+    "chatMessageDebugJsonCopiedToast": "JSON паведамлення скапіяваны ў буфер абмену",
     "@chatMessageDebugJsonCopiedToast": {
         "description": "Toast confirming the raw message JSON was copied to clipboard from the debug sheet."
     },
@@ -10006,7 +10006,7 @@
     "@mediaViewerOptions": {
         "description": "Title and accessibility label for the overflow menu in the mobile media viewer."
     },
-    "mediaViewerCopyLink": "Скапіраваць спасылку",
+    "mediaViewerCopyLink": "Скапіяваць спасылку",
     "@mediaViewerCopyLink": {
         "description": "Media viewer action that copies the media URL to the clipboard."
     },
@@ -10140,7 +10140,7 @@
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
     },
-    "composerAutocompleteEmojisHeading": "Эмоджы",
+    "composerAutocompleteEmojisHeading": "Эмодзі",
     "@composerAutocompleteEmojisHeading": {
         "description": "Section heading in composer autocomplete for emoji suggestions."
     },
@@ -10548,15 +10548,15 @@
     "@channelDetailsInvitePeople": {
         "description": "Channel details menu action to invite people."
     },
-    "channelDetailsCopyLink": "Скапіраваць спасылку",
+    "channelDetailsCopyLink": "Скапіяваць спасылку",
     "@channelDetailsCopyLink": {
         "description": "Channel details menu action to copy a channel link."
     },
-    "channelMenuCopyChannelLink": "Скапіраваць спасылку на канал",
+    "channelMenuCopyChannelLink": "Скапіяваць спасылку на канал",
     "@channelMenuCopyChannelLink": {
         "description": "Channel menu action to copy a link channel's channel link."
     },
-    "channelMenuCopyRedirectLink": "Скапіраваць спасылку перанакіравання",
+    "channelMenuCopyRedirectLink": "Скапіяваць спасылку перанакіравання",
     "@channelMenuCopyRedirectLink": {
         "description": "Channel menu action to copy a link channel's redirect URL."
     },
@@ -10662,11 +10662,11 @@
     "@categoryUnmuteCategory": {
         "description": "Context menu action to unmute a channel category."
     },
-    "categoryCopyCategoryId": "Скапіраваць ID катэгорыі",
+    "categoryCopyCategoryId": "Скапіяваць ID катэгорыі",
     "@categoryCopyCategoryId": {
         "description": "Context menu action to copy a category ID to the clipboard."
     },
-    "categoryIdCopied": "ID катэгорыі скапіраваны",
+    "categoryIdCopied": "ID катэгорыі скапіяваны",
     "@categoryIdCopied": {
         "description": "Toast confirming the category ID was copied to the clipboard."
     },
@@ -10999,11 +10999,11 @@
     "@channelSettingsDeleteInviteConfirm": {
         "description": "Confirmation message for deleting a channel invite."
     },
-    "channelSettingsCopyInviteCode": "Скапіраваць код запрашэння",
+    "channelSettingsCopyInviteCode": "Скапіяваць код запрашэння",
     "@channelSettingsCopyInviteCode": {
         "description": "Action to copy invite code."
     },
-    "channelSettingsCopyInviteUrl": "Скапіраваць URL запрашэння",
+    "channelSettingsCopyInviteUrl": "Скапіяваць URL запрашэння",
     "@channelSettingsCopyInviteUrl": {
         "description": "Action to copy invite URL."
     },
@@ -11112,7 +11112,7 @@
     "@channelSettingsWebhooksUrl": {
         "description": "Label for read-only webhook URL field."
     },
-    "channelSettingsWebhooksCopyUrl": "Скапіраваць URL вэб-хука",
+    "channelSettingsWebhooksCopyUrl": "Скапіяваць URL вэб-хука",
     "@channelSettingsWebhooksCopyUrl": {
         "description": "Button to copy webhook URL."
     },
@@ -11760,11 +11760,11 @@
     "@channelDetailsUnpinMessage": {
         "description": "Action to unpin a message from channel details."
     },
-    "channelDetailsCopyMessageLink": "Скапіраваць спасылку на паведамленне",
+    "channelDetailsCopyMessageLink": "Скапіяваць спасылку на паведамленне",
     "@channelDetailsCopyMessageLink": {
         "description": "Action to copy a message link from channel details."
     },
-    "channelDetailsCopyMessageId": "Скапіраваць ID паведамлення",
+    "channelDetailsCopyMessageId": "Скапіяваць ID паведамлення",
     "@channelDetailsCopyMessageId": {
         "description": "Action to copy a message ID from channel details."
     },
@@ -12087,7 +12087,7 @@
     "@guildNavbarCreateInviteMaxInvites": {
         "description": "Error when the community is at MAX_INVITES."
     },
-    "groupDmCopyInviteFailed": "Не ўдалося скапіраваць спасылку-запрашэнне",
+    "groupDmCopyInviteFailed": "Не ўдалося скапіяваць спасылку-запрашэнне",
     "@groupDmCopyInviteFailed": {
         "description": "Error when copying a group DM invite link fails."
     },
@@ -12380,11 +12380,11 @@
     "@userSettingsSearchNoResults": {
         "description": "Empty state shown when user settings search has no matches."
     },
-    "userSettingsCopyLinkToSection": "Скапіраваць спасылку на раздзел",
+    "userSettingsCopyLinkToSection": "Скапіяваць спасылку на раздзел",
     "@userSettingsCopyLinkToSection": {
         "description": "Tooltip and accessibility label for copying a deep link to a settings section."
     },
-    "userSettingsCopyLinkToPage": "Скапіраваць спасылку на старонку",
+    "userSettingsCopyLinkToPage": "Скапіяваць спасылку на старонку",
     "@userSettingsCopyLinkToPage": {
         "description": "Tooltip and accessibility label for copying a deep link to a settings page."
     },
@@ -12429,8 +12429,8 @@
     "giftSettingsLoadFailedDescription": "Паспрабуйце пазней.",
     "giftSettingsTryAgain": "Паспрабаваць яшчэ раз",
     "giftSettingsGiftUrl": "URL падарунка",
-    "giftSettingsCopy": "Скапіраваць",
-    "giftSettingsCopied": "Скапіравана",
+    "giftSettingsCopy": "Скапіяваць",
+    "giftSettingsCopied": "Скапіявана",
     "giftSettingsPurchasedDate": "Куплены {date}",
     "@giftSettingsPurchasedDate": {
         "placeholders": {
@@ -13778,7 +13778,7 @@
     "@userSettingsTitle": {
         "description": "Title of the user settings sheet on phones."
     },
-    "userSettingsCopyAppInfo": "Скапіраваць звесткі пра праграму",
+    "userSettingsCopyAppInfo": "Скапіяваць звесткі пра праграму",
     "@userSettingsCopyAppInfo": {
         "description": "Accessibility label of the app version footer in settings, which copies the app info when tapped."
     },
@@ -14822,11 +14822,11 @@
     "@guildNavbarInviteLink": {
         "description": "Hint text for the invite link field."
     },
-    "guildNavbarCopy": "Скапіраваць",
+    "guildNavbarCopy": "Скапіяваць",
     "@guildNavbarCopy": {
         "description": "Button to copy the invite link."
     },
-    "guildNavbarCopied": "Скапіравана!",
+    "guildNavbarCopied": "Скапіявана!",
     "@guildNavbarCopied": {
         "description": "Button label after copying the invite link."
     },
@@ -15035,7 +15035,7 @@
     "@guildMenuDebugCommunity": {
         "description": "Guild menu action to open community debug info."
     },
-    "guildMenuCopyCommunityId": "Скапіраваць ID суполкі",
+    "guildMenuCopyCommunityId": "Скапіяваць ID суполкі",
     "@guildMenuCopyCommunityId": {
         "description": "Guild menu action to copy the community ID."
     },
@@ -15060,7 +15060,7 @@
     "@guildMenuSettingsRoles": {
         "description": "Community settings tab for roles and permissions."
     },
-    "guildMenuSettingsEmoji": "Эмоджы",
+    "guildMenuSettingsEmoji": "Эмодзі",
     "@guildMenuSettingsEmoji": {
         "description": "Community settings tab for custom emoji."
     },
@@ -16049,11 +16049,11 @@
     "@threadNotificationParentDefault": {
         "description": "Thread notification option that follows the parent channel setting."
     },
-    "threadCopyLink": "Скапіраваць спасылку",
+    "threadCopyLink": "Скапіяваць спасылку",
     "@threadCopyLink": {
         "description": "Action that copies a link to the thread."
     },
-    "threadCopyId": "Скапіраваць ID галіны",
+    "threadCopyId": "Скапіяваць ID галіны",
     "@threadCopyId": {
         "description": "Developer mode action that copies the thread ID."
     },
@@ -16370,15 +16370,15 @@
     "@auditLogActionWebhookDelete": {
         "description": "Audit log action filter label."
     },
-    "auditLogActionEmojiCreate": "Эмоджы створана",
+    "auditLogActionEmojiCreate": "Эмодзі створана",
     "@auditLogActionEmojiCreate": {
         "description": "Audit log action filter label."
     },
-    "auditLogActionEmojiUpdate": "Эмоджы абноўлена",
+    "auditLogActionEmojiUpdate": "Эмодзі абноўлена",
     "@auditLogActionEmojiUpdate": {
         "description": "Audit log action filter label."
     },
-    "auditLogActionEmojiDelete": "Эмоджы выдалена",
+    "auditLogActionEmojiDelete": "Эмодзі выдалена",
     "@auditLogActionEmojiDelete": {
         "description": "Audit log action filter label."
     },
@@ -17383,7 +17383,7 @@
     "@guildSettingsUnknownChannel": {
         "description": "Fallback label when a webhook channel name is unavailable."
     },
-    "guildSettingsCopiedUrl": "URL скапіраваны ў буфер абмену",
+    "guildSettingsCopiedUrl": "URL скапіяваны ў буфер абмену",
     "@guildSettingsCopiedUrl": {
         "description": "Snackbar after copying a URL."
     },
@@ -17914,7 +17914,7 @@
     "@guildSettingsInvitesNever": {
         "description": "Label when an invite does not expire."
     },
-    "guildSettingsInvitesCopyLink": "Скапіраваць спасылку-запрашэнне",
+    "guildSettingsInvitesCopyLink": "Скапіяваць спасылку-запрашэнне",
     "@guildSettingsInvitesCopyLink": {
         "description": "Action to copy an invite link."
     },
@@ -18552,7 +18552,7 @@
     "keybindSectionVoiceAndVideo": "Гук і відэа",
     "keybindSectionMisc": "Рознае",
     "keybindActionShowShortcutsList": "Паказаць спіс спалучэнняў клавіш",
-    "keybindActionCopyText": "Скапіраваць тэкст",
+    "keybindActionCopyText": "Скапіяваць тэкст",
     "keybindActionMarkUnread": "Пазначыць як непрачытанае",
     "keybindActionFocusTextarea": "Перавесці фокус на тэкставае поле",
     "keybindActionSwitchCommunities": "Пераключацца паміж суполкамі",
@@ -18596,7 +18596,7 @@
     "keybindActionJumpOldestUnread": "Перайсці да найстарэйшага непрачытанага паведамлення",
     "keybindActionFocusComposer": "Перавесці фокус на тэкставае поле",
     "keybindActionUploadFile": "Загрузіць файл",
-    "keybindActionCopyChannelLink": "Скапіраваць спасылку на канал",
+    "keybindActionCopyChannelLink": "Скапіяваць спасылку на канал",
     "keybindActionToggleSavedMedia": "Паказаць або схаваць захаваныя медыя",
     "keybindActionSendVoiceMessage": "Адправіць галасавое паведамленне",
     "keybindActionAnswerCall": "Адказаць на ўваходны выклік",
@@ -18984,7 +18984,7 @@
     "@forumReportPost": {
         "description": "Forum post actions item that reports the post's first message."
     },
-    "forumCopyPostLink": "Скапіраваць спасылку",
+    "forumCopyPostLink": "Скапіяваць спасылку",
     "@forumCopyPostLink": {
         "description": "Forum and media channel UI."
     },
@@ -19149,7 +19149,7 @@
     "@forumHideMediaDownloads": {
         "description": "Forum and media channel UI."
     },
-    "forumHideMediaDownloadsDescription": "Схаваць спампоўку, адкрыццё ў браўзеры і капіраванне спасылкі для выяў і відэа ў допісах.",
+    "forumHideMediaDownloadsDescription": "Схаваць спампоўку, адкрыццё ў браўзеры і капіяванне спасылкі для выяў і відэа ў допісах.",
     "@forumHideMediaDownloadsDescription": {
         "description": "Forum and media channel UI."
     },
@@ -19189,7 +19189,7 @@
     "@forumTagName": {
         "description": "Forum and media channel UI."
     },
-    "forumTagEmoji": "Эмоджы",
+    "forumTagEmoji": "Эмодзі",
     "@forumTagEmoji": {
         "description": "Forum and media channel UI."
     },
@@ -20328,7 +20328,7 @@
             }
         }
     },
-    "voiceDiagnosticsCopy": "Скапіраваць галасавую дыягностыку",
+    "voiceDiagnosticsCopy": "Скапіяваць галасавую дыягностыку",
     "@voiceDiagnosticsCopy": {
         "description": "Action label that copies voice call diagnostics as JSON to the clipboard so they can be shared with the developers."
     },
@@ -20336,7 +20336,7 @@
     "@voiceDiagnosticsCopyDescription": {
         "description": "Subtitle under the copy voice diagnostics row in the voice call controls sheet."
     },
-    "voiceDiagnosticsCopied": "Дыягностыка галасавой сувязі скапіравана ў буфер абмену",
+    "voiceDiagnosticsCopied": "Дыягностыка галасавой сувязі скапіявана ў буфер абмену",
     "@voiceDiagnosticsCopied": {
         "description": "Toast shown after voice diagnostics JSON was copied to the clipboard."
     },
@@ -20424,7 +20424,7 @@
             }
         }
     },
-    "desktopTrayCopyBuildInfo": "Скапіраваць звесткі пра зборку",
+    "desktopTrayCopyBuildInfo": "Скапіяваць звесткі пра зборку",
     "@desktopTrayCopyBuildInfo": {
         "description": "Desktop tray/menu bar menu item that copies app version and build details to the clipboard."
     },

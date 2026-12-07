@@ -3185,7 +3185,7 @@
     "@durationCustom": {
         "description": "Duration option label for a user-specified custom duration."
     },
-    "typingIndicatorOne": "Набирає текст {name}...",
+    "typingIndicatorOne": "{name} друкує...",
     "@typingIndicatorOne": {
         "description": "Typing indicator shown above the chat input when exactly one other user is typing.",
         "placeholders": {
@@ -3194,7 +3194,7 @@
             }
         }
     },
-    "typingIndicatorTwo": "Набирають текст {name1} та {name2}...",
+    "typingIndicatorTwo": "{name1} та {name2} друкують...",
     "@typingIndicatorTwo": {
         "description": "Typing indicator shown above the chat input when two other users are typing.",
         "placeholders": {
@@ -3206,7 +3206,7 @@
             }
         }
     },
-    "typingIndicatorThree": "Набирають текст {name1}, {name2} та {name3}...",
+    "typingIndicatorThree": "{name1}, {name2} та {name3} друкують...",
     "@typingIndicatorThree": {
         "description": "Typing indicator shown above the chat input when three other users are typing.",
         "placeholders": {
@@ -7118,7 +7118,7 @@
     "@auditLogActionWebhookDelete": {
         "description": "Audit log action filter label."
     },
-    "auditLogActionEmojiCreate": "Емодзі створено",
+    "auditLogActionEmojiCreate": "Емоджі створено",
     "@auditLogActionEmojiCreate": {
         "description": "Audit log action filter label."
     },
