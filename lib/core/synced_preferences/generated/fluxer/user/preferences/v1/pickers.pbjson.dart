@@ -89,13 +89,16 @@ const UsageStat$json = {
   '2': [
     {'1': 'count', '3': 1, '4': 1, '5': 13, '10': 'count'},
     {'1': 'last_used_ms', '3': 2, '4': 1, '5': 3, '10': 'lastUsedMs'},
+    {'1': 'score', '3': 3, '4': 1, '5': 1, '10': 'score'},
+    {'1': 'recent_uses_ms', '3': 4, '4': 3, '5': 3, '10': 'recentUsesMs'},
   ],
 };
 
 /// Descriptor for `UsageStat`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List usageStatDescriptor = $convert.base64Decode(
     'CglVc2FnZVN0YXQSFAoFY291bnQYASABKA1SBWNvdW50EiAKDGxhc3RfdXNlZF9tcxgCIAEoA1'
-    'IKbGFzdFVzZWRNcw==');
+    'IKbGFzdFVzZWRNcxIUCgVzY29yZRgDIAEoAVIFc2NvcmUSJAoOcmVjZW50X3VzZXNfbXMYBCAD'
+    'KANSDHJlY2VudFVzZXNNcw==');
 
 @$core.Deprecated('Use emojiPickerStateDescriptor instead')
 const EmojiPickerState$json = {
@@ -123,8 +126,19 @@ const EmojiPickerState$json = {
       '5': 9,
       '10': 'collapsedCategoryIds'
     },
+    {
+      '1': 'reaction_usage',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.fluxer.user.preferences.v1.EmojiPickerState.ReactionUsageEntry',
+      '10': 'reactionUsage'
+    },
   ],
-  '3': [EmojiPickerState_UsageEntry$json],
+  '3': [
+    EmojiPickerState_UsageEntry$json,
+    EmojiPickerState_ReactionUsageEntry$json
+  ],
 };
 
 @$core.Deprecated('Use emojiPickerStateDescriptor instead')
@@ -144,14 +158,35 @@ const EmojiPickerState_UsageEntry$json = {
   '7': {'7': true},
 };
 
+@$core.Deprecated('Use emojiPickerStateDescriptor instead')
+const EmojiPickerState_ReactionUsageEntry$json = {
+  '1': 'ReactionUsageEntry',
+  '2': [
+    {'1': 'key', '3': 1, '4': 1, '5': 9, '10': 'key'},
+    {
+      '1': 'value',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.fluxer.user.preferences.v1.UsageStat',
+      '10': 'value'
+    },
+  ],
+  '7': {'7': true},
+};
+
 /// Descriptor for `EmojiPickerState`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List emojiPickerStateDescriptor = $convert.base64Decode(
     'ChBFbW9qaVBpY2tlclN0YXRlEk0KBXVzYWdlGAEgAygLMjcuZmx1eGVyLnVzZXIucHJlZmVyZW'
     '5jZXMudjEuRW1vamlQaWNrZXJTdGF0ZS5Vc2FnZUVudHJ5UgV1c2FnZRIsChJmYXZvcml0ZV9l'
     'bW9qaV9pZHMYAiADKAlSEGZhdm9yaXRlRW1vamlJZHMSNAoWY29sbGFwc2VkX2NhdGVnb3J5X2'
-    'lkcxgDIAMoCVIUY29sbGFwc2VkQ2F0ZWdvcnlJZHMaXwoKVXNhZ2VFbnRyeRIQCgNrZXkYASAB'
-    'KAlSA2tleRI7CgV2YWx1ZRgCIAEoCzIlLmZsdXhlci51c2VyLnByZWZlcmVuY2VzLnYxLlVzYW'
-    'dlU3RhdFIFdmFsdWU6AjgB');
+    'lkcxgDIAMoCVIUY29sbGFwc2VkQ2F0ZWdvcnlJZHMSZgoOcmVhY3Rpb25fdXNhZ2UYBCADKAsy'
+    'Py5mbHV4ZXIudXNlci5wcmVmZXJlbmNlcy52MS5FbW9qaVBpY2tlclN0YXRlLlJlYWN0aW9uVX'
+    'NhZ2VFbnRyeVINcmVhY3Rpb25Vc2FnZRpfCgpVc2FnZUVudHJ5EhAKA2tleRgBIAEoCVIDa2V5'
+    'EjsKBXZhbHVlGAIgASgLMiUuZmx1eGVyLnVzZXIucHJlZmVyZW5jZXMudjEuVXNhZ2VTdGF0Ug'
+    'V2YWx1ZToCOAEaZwoSUmVhY3Rpb25Vc2FnZUVudHJ5EhAKA2tleRgBIAEoCVIDa2V5EjsKBXZh'
+    'bHVlGAIgASgLMiUuZmx1eGVyLnVzZXIucHJlZmVyZW5jZXMudjEuVXNhZ2VTdGF0UgV2YWx1ZT'
+    'oCOAE=');
 
 @$core.Deprecated('Use stickerPickerStateDescriptor instead')
 const StickerPickerState$json = {
