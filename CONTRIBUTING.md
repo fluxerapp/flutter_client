@@ -130,6 +130,12 @@ The synced preferences protobuf code in `lib/core/synced_preferences/generated/`
 bash tool/generate_protos.sh
 ```
 
+The upstream limit defaults in `lib/core/generated/` are committed too. Regenerate them the same way (needs Node.js):
+
+```text
+bash tool/generate_limit_defaults.sh
+```
+
 ## Native markdown parser
 
 The `fluxer/` submodule vendors the canonical Rust markdown parser. A Dart
