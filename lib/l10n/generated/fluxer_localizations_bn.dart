@@ -12,7 +12,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get chatJumpToPresent => 'Jump to present';
 
   @override
-  String get chatViewingOlderMessages => 'You\'re viewing older messages';
+  String get chatViewingOlderMessages => 'আপনি পুরোনো মেসেজগুলো দেখছেন';
 
   @override
   String get chatNewMessagesBarJumpToFirstUnread =>
@@ -111,7 +111,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get gatewayReconnectingToast => 'Reconnecting…';
 
   @override
-  String get gatewayReconnectTryAgain => 'Try again';
+  String get gatewayReconnectTryAgain => 'আবার চেষ্টা করুন';
 
   @override
   String get gatewayConnectedToast => 'Connected';
@@ -198,7 +198,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   }
 
   @override
-  String get verificationResendEmail => 'আবার ইমেইল পাঠান';
+  String get verificationResendEmail => 'আবার ই-মেইল পাঠান';
 
   @override
   String get verificationEmailSent =>
@@ -388,19 +388,19 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   }
 
   @override
-  String get needAccountPrompt => 'Need an account? ';
+  String get needAccountPrompt => 'আপনি কি একটি নতুন অ্যাকাউন্ট খুলতে চান? ';
 
   @override
   String get register => 'Register';
 
   @override
   String loginHeading(String productName) {
-    return 'Sign in to $productName';
+    return '$productName-এ সাইন-ইন করুন';
   }
 
   @override
   String loginNewAccountPrompt(String productName) {
-    return 'New to $productName? ';
+    return 'আপনি কি $productName-এ নতুন? ';
   }
 
   @override
@@ -12619,7 +12619,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get userSettingsNavHelp => 'Help and support';
 
   @override
-  String get userSettingsNavWhatsNew => 'What\'s new';
+  String get userSettingsNavWhatsNew => 'নতুন কী আছে দেখুন';
 
   @override
   String get userSettingsJoinFluxerLabs => 'Join Fluxer Labs';

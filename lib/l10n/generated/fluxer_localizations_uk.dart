@@ -3911,17 +3911,17 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
 
   @override
   String typingIndicatorOne(String name) {
-    return 'Набирає текст $name...';
+    return '$name друкує...';
   }
 
   @override
   String typingIndicatorTwo(String name1, String name2) {
-    return 'Набирають текст $name1 та $name2...';
+    return '$name1 та $name2 друкують...';
   }
 
   @override
   String typingIndicatorThree(String name1, String name2, String name3) {
-    return 'Набирають текст $name1, $name2 та $name3...';
+    return '$name1, $name2 та $name3 друкують...';
   }
 
   @override
@@ -14952,7 +14952,7 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   String get auditLogActionWebhookDelete => 'Вебхук видалено';
 
   @override
-  String get auditLogActionEmojiCreate => 'Емодзі створено';
+  String get auditLogActionEmojiCreate => 'Емоджі створено';
 
   @override
   String get auditLogActionEmojiUpdate => 'Емоджі оновлено';

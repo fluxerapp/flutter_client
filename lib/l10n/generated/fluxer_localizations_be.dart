@@ -818,10 +818,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Дадаць мае рэзервовыя коды двухфактарнай аўтэнтыфікацыі ў захаваную выяву';
 
   @override
-  String get recoveryKitCopy => 'Скапіраваць';
+  String get recoveryKitCopy => 'Скапіяваць';
 
   @override
-  String get recoveryKitCopied => 'Ключ аднаўлення скапіраваны';
+  String get recoveryKitCopied => 'Ключ аднаўлення скапіяваны';
 
   @override
   String get recoveryKitSaveImage => 'Захаваць выяву';
@@ -1282,7 +1282,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Уліковыя запісы Visionary не могуць актываваць падарункі Plutonium. Замест гэтага скапіруйце спасылку і падзяліцеся ёю з сябрам.';
 
   @override
-  String get giftCopyLink => 'Скапіраваць спасылку на падарунак';
+  String get giftCopyLink => 'Скапіяваць спасылку на падарунак';
 
   @override
   String get privacySettings => 'Налады прыватнасці';
@@ -1309,7 +1309,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get communityDebug => 'Адладка суполкі';
 
   @override
-  String get copiedToClipboard => 'Скапіравана ў буфер абмену';
+  String get copiedToClipboard => 'Скапіявана ў буфер абмену';
 
   @override
   String get notificationSettings => 'Налады апавяшчэнняў';
@@ -1409,16 +1409,16 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Будуць назаўсёды выдалены ўсе паведамленні, якія вы калі-небудзь адпраўлялі ў гэтай размове. Гэта дзеянне нельга адмяніць.';
 
   @override
-  String get dmCopyChannelId => 'Скапіраваць ID канала';
+  String get dmCopyChannelId => 'Скапіяваць ID канала';
 
   @override
-  String get dmChannelIdCopied => 'ID канала скапіраваны';
+  String get dmChannelIdCopied => 'ID канала скапіяваны';
 
   @override
-  String get dmCopyUserId => 'Скапіраваць ID карыстальніка';
+  String get dmCopyUserId => 'Скапіяваць ID карыстальніка';
 
   @override
-  String get dmUserIdCopied => 'ID карыстальніка скапіраваны';
+  String get dmUserIdCopied => 'ID карыстальніка скапіяваны';
 
   @override
   String get dmViewProfile => 'Паглядзець профіль';
@@ -1808,7 +1808,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get emojiTabStickers => 'Стыкеры';
 
   @override
-  String get emojiTabEmojis => 'Эмоджы';
+  String get emojiTabEmojis => 'Эмодзі';
 
   @override
   String get gifPickerSearch => 'Пошук GIF';
@@ -2219,7 +2219,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Можна выкарыстоўваць спасылкі, эмоджы і Markdown.';
 
   @override
-  String get emojiPickerTitle => 'Эмоджы';
+  String get emojiPickerTitle => 'Эмодзі';
 
   @override
   String get profileBadgesSettingsTitle => 'Бэйджы';
@@ -2781,14 +2781,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Калі вы страціце доступ да праграмы-аўтэнтыфікатара і ў вас не будзе гэтых кодаў, вы назаўсёды страціце доступ да ўліковага запісу. Спампуйце або скапіруйце іх зараз і захавайце ў надзейным месцы.';
 
   @override
-  String get backupCodesCopy => 'Скапіраваць';
+  String get backupCodesCopy => 'Скапіяваць';
 
   @override
-  String get backupCodesCopied => 'Рэзервовыя коды скапіраваны ў буфер абмену';
+  String get backupCodesCopied => 'Рэзервовыя коды скапіяваны ў буфер абмену';
 
   @override
   String get backupCodesAcknowledge =>
-      'Мае рэзервовыя коды спампаваныя або скапіраваныя і захоўваюцца ў надзейным месцы.';
+      'Мае рэзервовыя коды спампаваныя або скапіяваныя і захоўваюцца ў надзейным месцы.';
 
   @override
   String get backupCodesDone => 'Гатова';
@@ -3193,7 +3193,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get applicationsId => 'ID праграмы';
 
   @override
-  String get applicationsCopyId => 'Скапіраваць ID';
+  String get applicationsCopyId => 'Скапіяваць ID';
 
   @override
   String get applicationsSecretsTitle => 'Сакрэты і токены';
@@ -3356,10 +3356,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Выберыце вобласці доступу (і URI перанакіравання, калі патрэбна)';
 
   @override
-  String get applicationsCopyAuthorizeUrl => 'Скапіраваць URL аўтарызацыі';
+  String get applicationsCopyAuthorizeUrl => 'Скапіяваць URL аўтарызацыі';
 
   @override
-  String get applicationsCopiedUrl => 'URL скапіраваны ў буфер абмену';
+  String get applicationsCopiedUrl => 'URL скапіяваны ў буфер абмену';
 
   @override
   String get applicationsDangerTitle => 'Небяспечная зона';
@@ -3447,10 +3447,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get blockedUsersCopyTag => 'Скапіраваць імя карыстальніка';
+  String get blockedUsersCopyTag => 'Скапіяваць імя карыстальніка';
 
   @override
-  String get blockedUsersCopyId => 'Скапіраваць ID карыстальніка';
+  String get blockedUsersCopyId => 'Скапіяваць ID карыстальніка';
 
   @override
   String get userProfileLoadError => 'Не ўдалося загрузіць профіль';
@@ -3733,10 +3733,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get userProfileCopyUsername => 'Скапіраваць імя карыстальніка';
+  String get userProfileCopyUsername => 'Скапіяваць імя карыстальніка';
 
   @override
-  String get userProfileCopyUserId => 'Скапіраваць ID карыстальніка';
+  String get userProfileCopyUserId => 'Скапіяваць ID карыстальніка';
 
   @override
   String get userProfileViewMainProfile => 'Адкрыць асноўны профіль';
@@ -4372,7 +4372,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get messagingPausedHelpCountryLabel => 'Краіна, дзе вы знаходзіцеся';
 
   @override
-  String get messagingPausedHelpCopyDetails => 'Скапіраваць звесткі';
+  String get messagingPausedHelpCopyDetails => 'Скапіяваць звесткі';
 
   @override
   String get messagingPausedHelpEmailSupport => 'Напісаць у службу падтрымкі';
@@ -4599,7 +4599,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get chatTextualPreviewLanguagePlaintext => 'Звычайны тэкст';
 
   @override
-  String get chatTextualPreviewCopy => 'Скапіраваць';
+  String get chatTextualPreviewCopy => 'Скапіяваць';
 
   @override
   String get chatAttachmentSourceGallery => 'Галерэя';
@@ -4906,13 +4906,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get connectionDnsValueLabel => 'Значэнне';
 
   @override
-  String get connectionCopyHost => 'Скапіраваць хост';
+  String get connectionCopyHost => 'Скапіяваць хост';
 
   @override
-  String get connectionCopyValue => 'Скапіраваць значэнне';
+  String get connectionCopyValue => 'Скапіяваць значэнне';
 
   @override
-  String get connectionCopied => 'Скапіравана!';
+  String get connectionCopied => 'Скапіявана!';
 
   @override
   String get connectionTokenFileTitle => 'Размясціце файл токена';
@@ -7746,7 +7746,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Наладзьце двайное націсканне і правядзенне па паведамленнях.';
 
   @override
-  String get messagesMediaGesturesReactionLabel => 'Эмоджы рэакцыі';
+  String get messagesMediaGesturesReactionLabel => 'Эмодзі рэакцыі';
 
   @override
   String get messagesMediaGesturesReactionDescription =>
@@ -7948,10 +7948,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get chatMessageCopyText => 'Скапіраваць паведамленне';
+  String get chatMessageCopyText => 'Скапіяваць паведамленне';
 
   @override
-  String get chatMessageCopyEmbedText => 'Скапіраваць тэкст убудавання';
+  String get chatMessageCopyEmbedText => 'Скапіяваць тэкст убудавання';
 
   @override
   String get chatMessageTranslate => 'Перакласці';
@@ -8004,16 +8004,16 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get chatMessageCopyMessageLink =>
-      'Скапіраваць спасылку на паведамленне';
+      'Скапіяваць спасылку на паведамленне';
 
   @override
   String get chatMessageOpenLink => 'Адкрыць спасылку';
 
   @override
-  String get chatMessageCopyLink => 'Скапіраваць спасылку';
+  String get chatMessageCopyLink => 'Скапіяваць спасылку';
 
   @override
-  String get chatMessageCopyMessageId => 'Скапіраваць ID паведамлення';
+  String get chatMessageCopyMessageId => 'Скапіяваць ID паведамлення';
 
   @override
   String get chatMessageViewReactions => 'Паглядзець рэакцыі';
@@ -8043,11 +8043,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get chatMessageDebugSheetTitle => 'Адладка паведамлення';
 
   @override
-  String get chatMessageDebugCopyJson => 'Скапіраваць JSON';
+  String get chatMessageDebugCopyJson => 'Скапіяваць JSON';
 
   @override
   String get chatMessageDebugJsonCopiedToast =>
-      'JSON паведамлення скапіраваны ў буфер абмену';
+      'JSON паведамлення скапіяваны ў буфер абмену';
 
   @override
   String get chatReactionsSheetTitle => 'Рэакцыі';
@@ -8391,7 +8391,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get mediaViewerOptions => 'Параметры медыя';
 
   @override
-  String get mediaViewerCopyLink => 'Скапіраваць спасылку';
+  String get mediaViewerCopyLink => 'Скапіяваць спасылку';
 
   @override
   String get mediaViewerForward => 'Пераслаць';
@@ -8487,7 +8487,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get composerAutocompleteStickersHeading => 'Стыкеры';
 
   @override
-  String get composerAutocompleteEmojisHeading => 'Эмоджы';
+  String get composerAutocompleteEmojisHeading => 'Эмодзі';
 
   @override
   String get composerAutocompleteGifsHeading => 'GIF';
@@ -8810,14 +8810,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get channelDetailsInvitePeople => 'Запрасіць людзей';
 
   @override
-  String get channelDetailsCopyLink => 'Скапіраваць спасылку';
+  String get channelDetailsCopyLink => 'Скапіяваць спасылку';
 
   @override
-  String get channelMenuCopyChannelLink => 'Скапіраваць спасылку на канал';
+  String get channelMenuCopyChannelLink => 'Скапіяваць спасылку на канал';
 
   @override
   String get channelMenuCopyRedirectLink =>
-      'Скапіраваць спасылку перанакіравання';
+      'Скапіяваць спасылку перанакіравання';
 
   @override
   String get channelDetailsAddFriendsToGroup => 'Дадаць сяброў у групу';
@@ -8893,10 +8893,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get categoryUnmuteCategory => 'Уключыць апавяшчэнні катэгорыі';
 
   @override
-  String get categoryCopyCategoryId => 'Скапіраваць ID катэгорыі';
+  String get categoryCopyCategoryId => 'Скапіяваць ID катэгорыі';
 
   @override
-  String get categoryIdCopied => 'ID катэгорыі скапіраваны';
+  String get categoryIdCopied => 'ID катэгорыі скапіяваны';
 
   @override
   String get channelSettingsChannelNamePlaceholder => 'агульны';
@@ -9166,10 +9166,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Выдаліць гэта запрашэнне? Гэта дзеянне нельга адмяніць.';
 
   @override
-  String get channelSettingsCopyInviteCode => 'Скапіраваць код запрашэння';
+  String get channelSettingsCopyInviteCode => 'Скапіяваць код запрашэння';
 
   @override
-  String get channelSettingsCopyInviteUrl => 'Скапіраваць URL запрашэння';
+  String get channelSettingsCopyInviteUrl => 'Скапіяваць URL запрашэння';
 
   @override
   String get channelSettingsWebhookCreated => 'Вэб-хук створаны';
@@ -9254,7 +9254,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get channelSettingsWebhooksUrl => 'URL вэб-хука';
 
   @override
-  String get channelSettingsWebhooksCopyUrl => 'Скапіраваць URL вэб-хука';
+  String get channelSettingsWebhooksCopyUrl => 'Скапіяваць URL вэб-хука';
 
   @override
   String get channelSettingsWebhooksDelete => 'Выдаліць вэб-хук';
@@ -9774,10 +9774,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get channelDetailsCopyMessageLink =>
-      'Скапіраваць спасылку на паведамленне';
+      'Скапіяваць спасылку на паведамленне';
 
   @override
-  String get channelDetailsCopyMessageId => 'Скапіраваць ID паведамлення';
+  String get channelDetailsCopyMessageId => 'Скапіяваць ID паведамлення';
 
   @override
   String get channelDetailsMessageUnpinned => 'Паведамленне адмацавана';
@@ -10054,7 +10054,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get groupDmCopyInviteFailed =>
-      'Не ўдалося скапіраваць спасылку-запрашэнне';
+      'Не ўдалося скапіяваць спасылку-запрашэнне';
 
   @override
   String get groupDmInvitesOwnerOnly =>
@@ -10265,10 +10265,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get userSettingsSearchNoResults => 'Налады не знойдзены';
 
   @override
-  String get userSettingsCopyLinkToSection => 'Скапіраваць спасылку на раздзел';
+  String get userSettingsCopyLinkToSection => 'Скапіяваць спасылку на раздзел';
 
   @override
-  String get userSettingsCopyLinkToPage => 'Скапіраваць спасылку на старонку';
+  String get userSettingsCopyLinkToPage => 'Скапіяваць спасылку на старонку';
 
   @override
   String userSettingsJumpLinkPremiumPage(String productName) {
@@ -10343,10 +10343,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get giftSettingsGiftUrl => 'URL падарунка';
 
   @override
-  String get giftSettingsCopy => 'Скапіраваць';
+  String get giftSettingsCopy => 'Скапіяваць';
 
   @override
-  String get giftSettingsCopied => 'Скапіравана';
+  String get giftSettingsCopied => 'Скапіявана';
 
   @override
   String giftSettingsPurchasedDate(String date) {
@@ -12891,7 +12891,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get userSettingsTitle => 'Налады';
 
   @override
-  String get userSettingsCopyAppInfo => 'Скапіраваць звесткі пра праграму';
+  String get userSettingsCopyAppInfo => 'Скапіяваць звесткі пра праграму';
 
   @override
   String get userSettingsNavDeveloperTools => 'Інструменты распрацоўшчыка';
@@ -13780,10 +13780,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildNavbarInviteLink => 'Спасылка-запрашэнне';
 
   @override
-  String get guildNavbarCopy => 'Скапіраваць';
+  String get guildNavbarCopy => 'Скапіяваць';
 
   @override
-  String get guildNavbarCopied => 'Скапіравана!';
+  String get guildNavbarCopied => 'Скапіявана!';
 
   @override
   String get guildNavbarInviteExpiresSevenDays =>
@@ -13943,7 +13943,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildMenuDebugCommunity => 'Адладка суполкі';
 
   @override
-  String get guildMenuCopyCommunityId => 'Скапіраваць ID суполкі';
+  String get guildMenuCopyCommunityId => 'Скапіяваць ID суполкі';
 
   @override
   String get guildMenuReportCommunity => 'Паскардзіцца на суполку';
@@ -13960,7 +13960,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildMenuSettingsRoles => 'Ролі і дазволы';
 
   @override
-  String get guildMenuSettingsEmoji => 'Эмоджы';
+  String get guildMenuSettingsEmoji => 'Эмодзі';
 
   @override
   String get guildMenuSettingsStickers => 'Стыкеры';
@@ -14792,10 +14792,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get threadNotificationParentDefault => 'Як у канале';
 
   @override
-  String get threadCopyLink => 'Скапіраваць спасылку';
+  String get threadCopyLink => 'Скапіяваць спасылку';
 
   @override
-  String get threadCopyId => 'Скапіраваць ID галіны';
+  String get threadCopyId => 'Скапіяваць ID галіны';
 
   @override
   String get threadMoreOptions => 'Іншыя параметры';
@@ -15064,13 +15064,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get auditLogActionWebhookDelete => 'Вэб-хук выдалены';
 
   @override
-  String get auditLogActionEmojiCreate => 'Эмоджы створана';
+  String get auditLogActionEmojiCreate => 'Эмодзі створана';
 
   @override
-  String get auditLogActionEmojiUpdate => 'Эмоджы абноўлена';
+  String get auditLogActionEmojiUpdate => 'Эмодзі абноўлена';
 
   @override
-  String get auditLogActionEmojiDelete => 'Эмоджы выдалена';
+  String get auditLogActionEmojiDelete => 'Эмодзі выдалена';
 
   @override
   String get auditLogActionStickerCreate => 'Стыкер створаны';
@@ -15631,7 +15631,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildSettingsUnknownChannel => 'Невядомы канал';
 
   @override
-  String get guildSettingsCopiedUrl => 'URL скапіраваны ў буфер абмену';
+  String get guildSettingsCopiedUrl => 'URL скапіяваны ў буфер абмену';
 
   @override
   String get guildSettingsDiscoveryDescription =>
@@ -16048,7 +16048,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildSettingsInvitesNever => 'Ніколі';
 
   @override
-  String get guildSettingsInvitesCopyLink => 'Скапіраваць спасылку-запрашэнне';
+  String get guildSettingsInvitesCopyLink => 'Скапіяваць спасылку-запрашэнне';
 
   @override
   String get guildSettingsInvitesRevoke => 'Адклікаць запрашэнне';
@@ -16815,7 +16815,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Паказаць спіс спалучэнняў клавіш';
 
   @override
-  String get keybindActionCopyText => 'Скапіраваць тэкст';
+  String get keybindActionCopyText => 'Скапіяваць тэкст';
 
   @override
   String get keybindActionMarkUnread => 'Пазначыць як непрачытанае';
@@ -16964,7 +16964,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get keybindActionUploadFile => 'Загрузіць файл';
 
   @override
-  String get keybindActionCopyChannelLink => 'Скапіраваць спасылку на канал';
+  String get keybindActionCopyChannelLink => 'Скапіяваць спасылку на канал';
 
   @override
   String get keybindActionToggleSavedMedia =>
@@ -17524,7 +17524,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get forumReportPost => 'Паскардзіцца на допіс';
 
   @override
-  String get forumCopyPostLink => 'Скапіраваць спасылку';
+  String get forumCopyPostLink => 'Скапіяваць спасылку';
 
   @override
   String get forumPostGuidelines => 'Правілы допісаў';
@@ -17655,7 +17655,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get forumHideMediaDownloadsDescription =>
-      'Схаваць спампоўку, адкрыццё ў браўзеры і капіраванне спасылкі для выяў і відэа ў допісах.';
+      'Схаваць спампоўку, адкрыццё ў браўзеры і капіяванне спасылкі для выяў і відэа ў допісах.';
 
   @override
   String forumTagsTitle(int count, int max) {
@@ -17682,7 +17682,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get forumTagName => 'Назва тэга';
 
   @override
-  String get forumTagEmoji => 'Эмоджы';
+  String get forumTagEmoji => 'Эмодзі';
 
   @override
   String get forumTagRemoveEmoji => 'Прыбраць эмоджы';
@@ -18632,7 +18632,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get voiceDiagnosticsCopy => 'Скапіраваць галасавую дыягностыку';
+  String get voiceDiagnosticsCopy => 'Скапіяваць галасавую дыягностыку';
 
   @override
   String get voiceDiagnosticsCopyDescription =>
@@ -18640,7 +18640,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get voiceDiagnosticsCopied =>
-      'Дыягностыка галасавой сувязі скапіравана ў буфер абмену';
+      'Дыягностыка галасавой сувязі скапіявана ў буфер абмену';
 
   @override
   String get voiceDiagnosticsInCallHint => 'У выкліку';
@@ -18770,7 +18770,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get desktopTrayCopyBuildInfo => 'Скапіраваць звесткі пра зборку';
+  String get desktopTrayCopyBuildInfo => 'Скапіяваць звесткі пра зборку';
 
   @override
   String desktopTrayRestart(String productName) {

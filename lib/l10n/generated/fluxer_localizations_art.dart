@@ -6840,7 +6840,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get voiceCallBarGuildConnectedFallback => 'Voice connected';
 
   @override
-  String get notificationsPageTitle => 'Notifications';
+  String get notificationsPageTitle => 'ijo sin';
 
   @override
   String get notificationsFilterUnreads => 'Unreads';
@@ -11523,7 +11523,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
       'Don\'t ask when hiding my screen share';
 
   @override
-  String get userSettingsNavNotifications => 'Notifications';
+  String get userSettingsNavNotifications => 'ijo sin';
 
   @override
   String get notificationsGeneralSectionTitle => 'General';
@@ -12732,7 +12732,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get quickSwitcherUserSettingsLabel => 'User settings';
 
   @override
-  String get quickSwitcherNotificationsLabel => 'Notifications';
+  String get quickSwitcherNotificationsLabel => 'ijo sin';
 
   @override
   String get quickSwitcherBookmarksLabel => 'Bookmarks';
@@ -13290,7 +13290,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navNotifications => 'Notifications';
+  String get navNotifications => 'ijo sin';
 
   @override
   String get navYou => 'You';
