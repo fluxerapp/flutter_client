@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -85,7 +84,7 @@ final frecentStickersProvider = rp.FutureProvider<List<StickerEntry>>((
   return frecentStickers(
     stickers: stickers,
     usage: usage,
-    nowMs: DateTime.now().millisecondsSinceEpoch,
+    nowMs: refreshUsageRankingHourly(ref),
   );
 });
 
@@ -95,13 +94,29 @@ List<StickerEntry> frecentStickers({
   required int nowMs,
   int limit = kMaxFrecentStickers,
 }) {
-  final scored = <({StickerEntry sticker, double score})>[
-    for (final StickerEntry sticker in stickers)
-      if (usage[sticker.favoriteKey] case final UsageEntry entry)
-        (sticker: sticker, score: usageFrecencyScore(entry, nowMs)),
-  ];
-  mergeSort(scored, compare: (a, b) => b.score.compareTo(a.score));
-  return [for (final item in scored.take(limit)) item.sticker];
+  final Map<String, StickerEntry> stickersById = {
+    for (final StickerEntry sticker in stickers) sticker.id: sticker,
+  };
+  final result = <StickerEntry>[];
+  for (final String key in rankUsageMap(
+    usage,
+    nowMs,
+    UsageRankFormula.general,
+    normalizeStickerUsageKey,
+  ).rankedKeys) {
+    final String? identity = normalizeStickerUsageKey(key)?.identity;
+    final StickerEntry? sticker = identity == null
+        ? null
+        : stickersById.remove(identity);
+    if (sticker == null) {
+      continue;
+    }
+    result.add(sticker);
+    if (result.length >= limit) {
+      break;
+    }
+  }
+  return result;
 }
 
 Map<Guild, List<StickerEntry>> guildStickerEntriesForPicker({

@@ -13,7 +13,6 @@ import 'package:fluxer_app/features/chat/domain/picker_grid_metrics.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/fluxer_animated_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/saved_media/saved_media_form_content.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_media_selection.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_preview_playback_policy.dart';
@@ -95,11 +94,6 @@ class _FavoriteMediaPickerContentState
   }
 
   void _select(FavoriteMeme meme) {
-    unawaited(
-      ref
-          .read(expressionUsageProvider(ExpressionUsageKind.meme).notifier)
-          .track(meme.id),
-    );
     final autoSend = !HardwareKeyboard.instance.isShiftPressed;
     widget.onSelect?.call(
       FavoriteMemeSelection(meme: meme, autoSend: autoSend),
@@ -231,10 +225,9 @@ class _FavoriteMediaPickerContentState
       filter: _filter,
     );
     if (_searchQuery.trim().isNotEmpty) {
-      filtered = sortFavoriteMemesForSearchFrecency(
+      filtered = sortFavoriteMemesByUsageRank(
         filtered,
-        ref.watch(favoriteMemeFrecencyScoresProvider).value ??
-            const <String, double>{},
+        ref.watch(favoriteMemeUsageRanksProvider).value ?? const {},
       );
     }
     if (filtered.isEmpty) {

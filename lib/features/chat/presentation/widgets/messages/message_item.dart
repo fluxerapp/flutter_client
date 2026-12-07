@@ -710,14 +710,6 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   }
 
   void _dispatchQuickReaction(QuickReactionItem item) {
-    final String? usageKey = quickReactionUsageKey(item);
-    if (usageKey != null) {
-      unawaited(
-        ref
-            .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-            .track(usageKey),
-      );
-    }
     switch (item) {
       case UnicodeQuickReaction(:final emoji):
         widget.onReaction?.call(emoji);
@@ -2882,6 +2874,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           key: _reactionPickerKey,
           visibleTabs: const [ExpressionPickerTab.emojis],
           channelId: msg.channelId,
+          usageHistory: EmojiUsageHistory.reaction,
           placement: usesDesktopPointerUi(context)
               ? FluxerEmojiPickerPlacement.leftStart
               : FluxerEmojiPickerPlacement.verticalEnd,

@@ -67,6 +67,7 @@ import 'package:fluxer_app/features/chat/providers/messages/message_realtime_pro
 import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/sent_expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_indicator_shake_provider.dart';
@@ -6105,6 +6106,22 @@ class ChatViewModel extends _$ChatViewModel {
     return true;
   }
 
+  void _recordSentExpressions({
+    required String content,
+    required List<String> stickerIds,
+    required String? favoriteMemeId,
+  }) {
+    unawaited(
+      ref
+          .read(sentExpressionUsageProvider)
+          .recordMessage(
+            content: content,
+            stickerIds: stickerIds,
+            favoriteMemeId: favoriteMemeId,
+          ),
+    );
+  }
+
   Future<void> _completeSendWithoutAttachments({
     required String channelId,
     required String outgoingText,
@@ -6135,6 +6152,11 @@ class ChatViewModel extends _$ChatViewModel {
             ),
       );
       _retrySendOptions.remove(optimisticMessageId);
+      _recordSentExpressions(
+        content: outgoingText,
+        stickerIds: stickerIds,
+        favoriteMemeId: favoriteMemeId,
+      );
       unawaited(
         _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
       );
@@ -6280,6 +6302,11 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _retrySendOptions.remove(optimisticMessageId);
+      _recordSentExpressions(
+        content: outgoingText,
+        stickerIds: stickerIds,
+        favoriteMemeId: favoriteMemeId,
+      );
       _finishAttachmentUploadSession(clientNonce, uploadNotifier);
       unawaited(
         _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
@@ -7011,6 +7038,13 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _retrySendOptions.remove(message.id);
+      if (forward == null) {
+        _recordSentExpressions(
+          content: message.content,
+          stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
+          favoriteMemeId: options?.favoriteMemeId,
+        );
+      }
       _commitDeliveredOptimisticSend(
         channelId: message.channelId,
         optimisticMessageId: message.id,
@@ -8180,6 +8214,13 @@ class ChatViewModel extends _$ChatViewModel {
     );
     final hasReacted =
         existingIdx != -1 && msg.reactions[existingIdx].hasReacted;
+    if (!hasReacted) {
+      unawaited(
+        ref
+            .read(sentExpressionUsageProvider)
+            .recordReaction(name: emoji, emojiId: emojiId),
+      );
+    }
 
     final updatedReactions = List<Reaction>.from(msg.reactions);
     if (hasReacted) {

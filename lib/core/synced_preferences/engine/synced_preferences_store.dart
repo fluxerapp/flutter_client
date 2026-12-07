@@ -73,6 +73,7 @@ class SyncedPreferencesStore {
   bool _hasHydrated = false;
   final StreamController<void> _hydrations = StreamController<void>.broadcast();
   bool _hasServerSnapshot = false;
+  bool _notifiedServerCopyLoaded = false;
   int _hydratesInFlight = 0;
   bool _isPushInFlight = false;
   bool _pendingPush = false;
@@ -125,6 +126,7 @@ class SyncedPreferencesStore {
     _hydrateBaselineWire = null;
     _hasHydrated = false;
     _hasServerSnapshot = false;
+    _notifiedServerCopyLoaded = false;
     _hydratesInFlight = 0;
     _isPushInFlight = false;
     _pendingPush = false;
@@ -305,11 +307,41 @@ class SyncedPreferencesStore {
     if (_isStale(generation)) {
       return;
     }
+    if (!fromCache && !_notifiedServerCopyLoaded) {
+      _notifiedServerCopyLoaded = true;
+      await _notifyServerCopyLoaded(generation);
+      if (_isStale(generation)) {
+        return;
+      }
+    }
     _hasHydrated = true;
     _restoredDirtyFields = {};
     _persistDirtyFields();
     if (!_hydrations.isClosed) {
       _hydrations.add(null);
+    }
+  }
+
+  Future<void> _notifyServerCopyLoaded(int generation) async {
+    for (final MapEntry(key: field, value: adapter) in _adapters.entries) {
+      final bool changed;
+      try {
+        changed = await adapter.didLoadServerCopy();
+      } on Object catch (error, stackTrace) {
+        talker.error(
+          '[SyncedPreferences] didLoadServerCopy failed for ${field.name}',
+          error,
+          stackTrace,
+        );
+        continue;
+      }
+      if (_isStale(generation)) {
+        return;
+      }
+      if (changed) {
+        _dirtyFields.add(field);
+        scheduleFlush();
+      }
     }
   }
 
@@ -785,6 +817,20 @@ class SyncedPreferencesStore {
         return;
       }
       _local = latestLocal;
+      for (final SyncedPreferenceField field in fieldsInRequest) {
+        try {
+          await _adapters[field]?.didPush(_wire);
+        } on Object catch (error, stackTrace) {
+          talker.error(
+            '[SyncedPreferences] didPush failed for ${field.name}',
+            error,
+            stackTrace,
+          );
+        }
+      }
+      if (!_ref.mounted) {
+        return;
+      }
       _dirtyFields.removeAll(fieldsInRequest);
       await _persistSyncedPreferencesToUserSettingsCache(acked);
       final List<SyncedPreferenceField> stillChanged =

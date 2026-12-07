@@ -22,89 +22,34 @@ List<EmojiAutocompleteResult> searchEmojiAutocomplete({
   required String matchedText,
   required List<EmojiEntry> unicode,
   required List<GuildEmojiEntry> custom,
-  required double Function(String frecencyKey) score,
+  required int Function(String usageKey) usageScore,
   required int limit,
-}) {
-  final String q = normalizeEmojiSearchQuery(matchedText);
-  if (q.isEmpty) {
-    return const <EmojiAutocompleteResult>[];
-  }
-
-  final ranked = <_RankedEmoji>[];
-  var order = 0;
-
-  for (final EmojiEntry e in unicode) {
-    final int? tier = emojiMatchTier(
-      names: e.names,
-      namesLower: e.namesLower,
-      keywordsLower: e.keywordsLower,
-      query: q,
-    );
-    if (tier != null) {
-      ranked.add(
-        _RankedEmoji(
-          result: UnicodeEmojiResult(e),
-          tier: tier,
-          frecency: score(unicodeEmojiFavoriteKey(e)),
-          primaryName: e.primaryName,
-          order: order,
-        ),
-      );
-    }
-    order++;
-  }
-
-  for (final GuildEmojiEntry e in custom) {
-    final int? tier = emojiMatchTier(
-      names: <String>[e.name],
-      namesLower: <String>[e.nameLower],
-      keywordsLower: const <String>[],
-      query: q,
-    );
-    if (tier != null) {
-      ranked.add(
-        _RankedEmoji(
-          result: CustomEmojiResult(e),
-          tier: tier,
-          frecency: score(customEmojiFavoriteKey(e)),
-          primaryName: e.name,
-          order: order,
-        ),
-      );
-    }
-    order++;
-  }
-
-  ranked.sort(_compareRanked);
-  final Iterable<_RankedEmoji> limited = limit > 0
-      ? ranked.take(limit)
-      : ranked;
-  return limited.map((_RankedEmoji r) => r.result).toList(growable: false);
-}
-
-int _compareRanked(_RankedEmoji a, _RankedEmoji b) {
-  if (a.tier != b.tier) {
-    return a.tier - b.tier;
-  }
-  if (a.frecency != b.frecency) {
-    return b.frecency.compareTo(a.frecency);
-  }
-  final int byName = a.primaryName.compareTo(b.primaryName);
-  return byName != 0 ? byName : a.order - b.order;
-}
-
-class _RankedEmoji {
-  _RankedEmoji({
-    required this.result,
-    required this.tier,
-    required this.frecency,
-    required this.primaryName,
-    required this.order,
-  });
-
-  final EmojiAutocompleteResult result;
-  final int tier;
-  final double frecency;
-  final String primaryName;
-  final int order;
-}
+  Map<String, String> customDisplayNames = const {},
+}) => searchEmojis<EmojiAutocompleteResult>(
+  [
+    for (final EmojiEntry e in unicode) UnicodeEmojiResult(e),
+    for (final GuildEmojiEntry e in custom) CustomEmojiResult(e),
+  ],
+  query: normalizeEmojiSearchQuery(matchedText),
+  names: (EmojiAutocompleteResult r) => switch (r) {
+    UnicodeEmojiResult(:final entry) => entry.names,
+    CustomEmojiResult(:final entry) => <String>[
+      customEmojiDisplayName(entry, customDisplayNames),
+    ],
+  },
+  namesLower: (EmojiAutocompleteResult r) => switch (r) {
+    UnicodeEmojiResult(:final entry) => entry.namesLower,
+    CustomEmojiResult(:final entry) => <String>[
+      customEmojiDisplayName(entry, customDisplayNames).toLowerCase(),
+    ],
+  },
+  keywordsLower: (EmojiAutocompleteResult r) => switch (r) {
+    UnicodeEmojiResult(:final entry) => entry.keywordsLower,
+    CustomEmojiResult() => const <String>[],
+  },
+  usageScore: (EmojiAutocompleteResult r) => usageScore(switch (r) {
+    UnicodeEmojiResult(:final entry) => unicodeEmojiFavoriteKey(entry),
+    CustomEmojiResult(:final entry) => customEmojiFavoriteKey(entry),
+  }),
+  limit: limit,
+);

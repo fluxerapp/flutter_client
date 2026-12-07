@@ -39,13 +39,19 @@ final Provider<FavoriteMediaRepository> favoriteMediaRepositoryProvider =
       );
     });
 
-final favoriteMemeFrecencyScoresProvider =
-    rp.FutureProvider<Map<String, double>>((ref) async {
-      final Map<String, UsageEntry> usage = await ref.watch(
-        expressionUsageProvider(ExpressionUsageKind.meme).future,
-      );
-      return usageScores(usage, DateTime.now().millisecondsSinceEpoch);
-    });
+final favoriteMemeUsageRanksProvider = rp.FutureProvider<Map<String, int>>((
+  ref,
+) async {
+  final Map<String, UsageEntry> usage = await ref.watch(
+    expressionUsageProvider(ExpressionUsageKind.meme).future,
+  );
+  return rankUsageMap(
+    usage,
+    refreshUsageRankingHourly(ref),
+    UsageRankFormula.general,
+    normalizePlainUsageKey,
+  ).rankByIdentity;
+});
 
 List<FavoriteMeme> filterFavoriteMemes(
   Iterable<FavoriteMeme> memes, {
@@ -69,15 +75,15 @@ List<FavoriteMeme> filterFavoriteMemes(
       .toList(growable: false);
 }
 
-List<FavoriteMeme> sortFavoriteMemesForSearchFrecency(
+List<FavoriteMeme> sortFavoriteMemesByUsageRank(
   Iterable<FavoriteMeme> memes,
-  Map<String, double> frecencyScores,
+  Map<String, int> usageRanks,
 ) {
   final List<FavoriteMeme> sorted = [...memes];
   mergeSort(
     sorted,
     compare: (FavoriteMeme a, FavoriteMeme b) =>
-        (frecencyScores[b.id] ?? 0).compareTo(frecencyScores[a.id] ?? 0),
+        (usageRanks[b.id] ?? 0).compareTo(usageRanks[a.id] ?? 0),
   );
   return sorted;
 }

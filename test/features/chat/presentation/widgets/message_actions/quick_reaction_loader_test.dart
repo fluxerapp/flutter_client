@@ -62,7 +62,7 @@ void main() {
     final keys = <String>[
       for (var i = 0; i < 20; i++) 'custom:other:$i',
       'unicode:fire',
-      'custom:mine:x',
+      'custom:mine:99',
     ];
     final items = await _resolve(
       keys,
@@ -74,8 +74,8 @@ void main() {
             animated: false,
             guildId: 'other',
           ),
-        'x': GuildEmojiEntry(
-          id: 'x',
+        '99': GuildEmojiEntry(
+          id: '99',
           name: 'mine',
           animated: false,
           guildId: 'mine',
@@ -85,18 +85,23 @@ void main() {
     );
     expect(_describe(items), [
       _surrogates('fire'),
-      'custom:x',
+      'custom:99',
       _surrogates('thumbsup'),
       _surrogates('ok_hand'),
     ]);
   });
 
-  test('takes only the first needed defaults, as web does', () async {
+  test('pads with defaults that are not already shown, as web does', () async {
     expect(
       _describe(
         await _resolve(['unicode:thumbsup', 'unicode:fire', 'unicode:sob']),
       ),
-      [_surrogates('thumbsup'), _surrogates('fire'), _surrogates('sob')],
+      [
+        _surrogates('thumbsup'),
+        _surrogates('fire'),
+        _surrogates('sob'),
+        _surrogates('ok_hand'),
+      ],
     );
   });
 }

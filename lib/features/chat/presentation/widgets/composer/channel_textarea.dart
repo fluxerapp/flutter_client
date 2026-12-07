@@ -2623,6 +2623,15 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           channelId,
         ).canUseExternalEmojis;
     final String? activeGuildId = ref.read(contextualGuildIdProvider);
+    final Map<String, String> displayNames = buildCustomEmojiDisplayNames(
+      emojis: allEmojis,
+      guildIds: [
+        for (final Guild guild in ref.read(guildListViewModelProvider).guilds)
+          guild.id,
+      ],
+      activeGuildId: activeGuildId,
+      reservedNamesLower: EmojiRegistry.reservedNamesLower,
+    );
     final Map<String, String> markdownByName = <String, String>{};
     final Set<String> knownIds = <String>{};
     final Set<String> usableIds = <String>{};
@@ -2635,7 +2644,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         activeGuildId: activeGuildId,
       )) {
         usableIds.add(emoji.id);
-        markdownByName.putIfAbsent(emoji.nameLower, () => emoji.markdown);
+        markdownByName.putIfAbsent(
+          customEmojiDisplayName(emoji, displayNames).toLowerCase(),
+          () => emoji.markdown,
+        );
       }
     }
     return _CustomEmojiSendContext(

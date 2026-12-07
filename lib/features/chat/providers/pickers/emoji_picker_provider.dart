@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -62,6 +64,104 @@ class GuildEmojiEntry {
   String get favoriteKey => customEmojiFavoriteKey(this);
 }
 
+int _compareGuildEmojiNames(GuildEmojiEntry a, GuildEmojiEntry b) {
+  final int byLowerName = a.nameLower.compareTo(b.nameLower);
+  if (byLowerName != 0) {
+    return byLowerName;
+  }
+  final int byName = a.name.compareTo(b.name);
+  if (byName != 0) {
+    return byName;
+  }
+  final int byIdLength = a.id.length - b.id.length;
+  return byIdLength != 0 ? byIdLength : a.id.compareTo(b.id);
+}
+
+({
+  Iterable<GuildEmojiEntry> emojis,
+  List<String> guildIds,
+  String? activeGuildId,
+  Set<String> reservedNamesLower,
+  Map<String, String> displayNames,
+})?
+_lastCustomEmojiDisplayNames;
+
+Map<String, String> buildCustomEmojiDisplayNames({
+  required Iterable<GuildEmojiEntry> emojis,
+  required List<String> guildIds,
+  required String? activeGuildId,
+  required Set<String> reservedNamesLower,
+}) {
+  final cached = _lastCustomEmojiDisplayNames;
+  if (cached != null &&
+      identical(cached.emojis, emojis) &&
+      identical(cached.reservedNamesLower, reservedNamesLower) &&
+      cached.activeGuildId == activeGuildId &&
+      listEquals(cached.guildIds, guildIds)) {
+    return cached.displayNames;
+  }
+  final Map<String, List<GuildEmojiEntry>> byGuild = {};
+  for (final GuildEmojiEntry emoji in emojis) {
+    (byGuild[emoji.guildId] ??= <GuildEmojiEntry>[]).add(emoji);
+  }
+  final Set<String> takenNames = {...reservedNamesLower};
+  final Map<String, int> nextSuffixByName = {};
+  final Map<String, String> displayNames = {};
+  String takeDisplayName(GuildEmojiEntry emoji) {
+    if (takenNames.add(emoji.nameLower)) {
+      return emoji.name;
+    }
+    var suffix = nextSuffixByName[emoji.nameLower] ?? 1;
+    while (takenNames.contains('${emoji.nameLower}~$suffix')) {
+      suffix++;
+    }
+    nextSuffixByName[emoji.nameLower] = suffix + 1;
+    takenNames.add('${emoji.nameLower}~$suffix');
+    return '${emoji.name}~$suffix';
+  }
+
+  void addGuild(String guildId) {
+    final List<GuildEmojiEntry> sorted = [...?byGuild[guildId]]
+      ..sort(_compareGuildEmojiNames);
+    for (final GuildEmojiEntry emoji in sorted) {
+      displayNames[emoji.id] = takeDisplayName(emoji);
+    }
+  }
+
+  if (activeGuildId != null) {
+    addGuild(activeGuildId);
+  }
+  for (final String guildId in guildIds) {
+    if (guildId != activeGuildId) {
+      addGuild(guildId);
+    }
+  }
+  _lastCustomEmojiDisplayNames = (
+    emojis: emojis,
+    guildIds: guildIds,
+    activeGuildId: activeGuildId,
+    reservedNamesLower: reservedNamesLower,
+    displayNames: displayNames,
+  );
+  return displayNames;
+}
+
+String customEmojiDisplayName(
+  GuildEmojiEntry emoji,
+  Map<String, String> displayNames,
+) => displayNames[emoji.id] ?? emoji.name;
+
+EmojiEntry? _unicodeEntryForUsageKey(String key) {
+  if (!key.startsWith(kUnicodeEmojiUsageKeyPrefix)) {
+    return null;
+  }
+  final String name = key.substring(kUnicodeEmojiUsageKeyPrefix.length);
+  return name.isEmpty
+      ? null
+      : EmojiRegistry.entryByName(name) ??
+            EmojiRegistry.entryBySurrogates(name);
+}
+
 String unicodeEmojiFavoriteKey(EmojiEntry emoji) =>
     'unicode:${emoji.primaryName}';
 
@@ -93,43 +193,80 @@ List<FrecentEmojiItem> buildPickerFrecentEmojis({
     return const <FrecentEmojiItem>[];
   }
   final result = <FrecentEmojiItem>[];
+  final seenIdentities = <String>{};
   for (final String key in rankedUsageKeys) {
     if (result.length >= limit) {
       break;
     }
-    if (key.startsWith('unicode:')) {
-      final String suffix = key.substring('unicode:'.length);
-      if (suffix.isEmpty) {
-        continue;
-      }
-      final EmojiEntry? entry =
-          EmojiRegistry.entryByName(suffix) ??
-          EmojiRegistry.entryBySurrogates(suffix);
-      if (entry != null) {
-        result.add(FrecentUnicodeEmoji(entry));
-      }
-    } else if (key.startsWith('custom:')) {
-      final int lastColon = key.lastIndexOf(':');
-      if (lastColon < 'custom:'.length) {
-        continue;
-      }
-      final String emojiId = key.substring(lastColon + 1);
-      final GuildEmojiEntry? emoji = availableCustomEmojisById[emojiId];
-      if (emoji != null) {
-        result.add(FrecentCustomEmoji(emoji));
-      }
+    final String? identity = normalizeEmojiUsageKey(key)?.identity;
+    if (identity == null || seenIdentities.contains(identity)) {
+      continue;
+    }
+    final FrecentEmojiItem? item = switch (customEmojiIdFromUsageKey(key)) {
+      final String emojiId => switch (availableCustomEmojisById[emojiId]) {
+        final GuildEmojiEntry emoji => FrecentCustomEmoji(emoji),
+        null => null,
+      },
+      null => switch (_unicodeEntryForUsageKey(key)) {
+        final EmojiEntry entry => FrecentUnicodeEmoji(entry),
+        null => null,
+      },
+    };
+    if (item != null) {
+      seenIdentities.add(identity);
+      result.add(item);
     }
   }
   return result;
 }
 
 @Riverpod(keepAlive: true)
-Future<List<String>> rankedEmojiUsageKeys(Ref ref) async {
-  final Map<String, UsageEntry> usage = await ref.watch(
+Future<UsageRanking> emojiUsageRanking(
+  Ref ref,
+  EmojiUsageHistory history,
+) async {
+  final int nowMs = refreshUsageRankingHourly(ref);
+  final Map<String, UsageEntry> general = await ref.watch(
     expressionUsageProvider(ExpressionUsageKind.emoji).future,
   );
-  return rankUsageKeys(usage, DateTime.now().millisecondsSinceEpoch);
+  if (history == EmojiUsageHistory.general) {
+    return rankUsageMap(
+      general,
+      nowMs,
+      UsageRankFormula.general,
+      normalizeEmojiUsageKey,
+    );
+  }
+  final Map<String, UsageEntry> reaction = await ref.watch(
+    expressionUsageProvider(ExpressionUsageKind.emojiReaction).future,
+  );
+  return rankUsageMap(
+    reaction.isEmpty ? general : reaction,
+    nowMs,
+    UsageRankFormula.reaction,
+    normalizeEmojiUsageKey,
+  );
 }
+
+@Riverpod(keepAlive: true)
+Future<List<String>> rankedEmojiUsageKeys(
+  Ref ref,
+  EmojiUsageHistory history,
+) async {
+  final UsageRanking ranking = await ref.watch(
+    emojiUsageRankingProvider(history).future,
+  );
+  return ranking.rankedKeys.isEmpty
+      ? kDefaultEmojiUsageKeys
+      : ranking.rankedKeys;
+}
+
+int emojiUsageScoreForKey(UsageRanking ranking, String key) =>
+    switch (normalizeEmojiUsageKey(key)) {
+      final UsageIdentity normalized =>
+        ranking.scoreByIdentity[normalized.identity] ?? 0,
+      null => 0,
+    };
 
 final allGuildEmojisForPickerProvider =
     rp.StreamProvider<List<GuildEmojiEntry>>((ref) {

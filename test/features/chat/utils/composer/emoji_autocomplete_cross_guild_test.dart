@@ -48,7 +48,7 @@ void main() {
         matchedText: 'monkey',
         unicode: const <EmojiEntry>[],
         custom: emojis,
-        score: (String _) => 0,
+        usageScore: (String _) => 0,
         limit: 10,
       );
       final Set<String> matchedNames = results

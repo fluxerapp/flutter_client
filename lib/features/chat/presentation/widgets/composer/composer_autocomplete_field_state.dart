@@ -2,7 +2,7 @@ part of 'package:fluxer_app/features/chat/presentation/widgets/composer/composer
 
 const int _kRoleMentionLimit = 10;
 const int _kChannelLimit = 10;
-const int _kEmojiLimit = 10;
+const int _kEmojiLimit = 50;
 const int _kAutocompleteTypingDebounceMs = 300;
 const Duration _kAutocompleteFadeDuration = FluxerMotionTheme.fastDuration;
 const Duration _kAutocompleteAnnounceDelay = Duration(milliseconds: 700);
@@ -1073,9 +1073,8 @@ class ComposerAutocompleteFieldState
     final List<GuildEmojiEntry> allCustom = await ref.read(
       allGuildEmojisForPickerProvider.future,
     );
-    final Map<String, double> scores = usageScores(
-      await ref.read(expressionUsageProvider(ExpressionUsageKind.emoji).future),
-      DateTime.now().millisecondsSinceEpoch,
+    final UsageRanking ranking = await ref.read(
+      emojiUsageRankingProvider(EmojiUsageHistory.general).future,
     );
     if (generation != _syncGeneration) {
       return;
@@ -1106,23 +1105,29 @@ class ComposerAutocompleteFieldState
       for (final Guild g in guilds) g.id: g.name,
     };
 
+    final Map<String, String> customDisplayNames = buildCustomEmojiDisplayNames(
+      emojis: allCustom,
+      guildIds: [for (final Guild g in guilds) g.id],
+      activeGuildId: activeGuildId.isEmpty ? null : activeGuildId,
+      reservedNamesLower: EmojiRegistry.reservedNamesLower,
+    );
     final List<EmojiAutocompleteResult> results = searchEmojiAutocomplete(
       matchedText: trigger.matchedText,
       unicode: EmojiRegistry.allEmojis,
       custom: customOrdered,
-      score: (String key) => scores[key] ?? 0.0,
+      usageScore: (String key) => emojiUsageScoreForKey(ranking, key),
+      customDisplayNames: customDisplayNames,
       limit: _kEmojiLimit,
     );
     final List<_ComposerRow> rows = <_ComposerRow>[
       for (final EmojiAutocompleteResult r in results)
         switch (r) {
           CustomEmojiResult(:final GuildEmojiEntry entry) => _ComposerRow(
-            title: ':${entry.name}:',
+            title: ':${customEmojiDisplayName(entry, customDisplayNames)}:',
             subtitle: guildNameById[entry.guildId],
             onApply: () => _applyEmoji(
-              name: entry.name,
+              name: customEmojiDisplayName(entry, customDisplayNames),
               wire: entry.markdown,
-              usageKey: entry.favoriteKey,
             ),
             emojiImageUrl: entry.url,
             emojiCacheKey: entry.cacheKeyForSize(kCustomEmojiFetchSize),
@@ -1133,7 +1138,6 @@ class ComposerAutocompleteFieldState
             onApply: () => _applyEmoji(
               name: entry.primaryName,
               wire: ':${entry.primaryName}:',
-              usageKey: unicodeEmojiFavoriteKey(entry),
             ),
             emojiSurrogates: entry.surrogates,
           ),
@@ -1927,22 +1931,13 @@ class ComposerAutocompleteFieldState
     _afterApply();
   }
 
-  void _applyEmoji({
-    required String name,
-    required String wire,
-    required String usageKey,
-  }) {
+  void _applyEmoji({required String name, required String wire}) {
     final ComposerAutocompleteTrigger? trigger = _autocompleteTriggerForApply(
       ComposerAutocompleteTriggerKind.emoji,
     );
     if (trigger == null) {
       return;
     }
-    unawaited(
-      ref
-          .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-          .track(usageKey),
-    );
     final TextEditingController controller = widget.controller;
     if (controller is InlineTokenTextEditingController) {
       controller.replaceRangeWithToken(

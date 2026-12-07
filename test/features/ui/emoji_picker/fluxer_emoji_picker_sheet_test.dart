@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_sear
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -70,9 +71,9 @@ Widget _buildTestApp() {
       allGuildEmojisForPickerProvider.overrideWith(
         (ref) => Stream<List<GuildEmojiEntry>>.value(const []),
       ),
-      rankedEmojiUsageKeysProvider.overrideWithValue(
-        const AsyncData<List<String>>(<String>[]),
-      ),
+      rankedEmojiUsageKeysProvider(
+        EmojiUsageHistory.general,
+      ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
       favoriteEmojiKeysProvider.overrideWith(_FakeFavoriteEmojiKeys.new),
       collapsedEmojiPickerCategoriesProvider.overrideWith(
         _FakeCollapsedCategories.new,

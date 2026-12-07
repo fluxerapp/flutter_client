@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_search.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart'
     show kSkinToneSurrogates;
 
@@ -57,9 +56,8 @@ class EmojiRegistry {
   static Map<String, List<EmojiEntry>>? _categories;
   static List<EmojiEntry>? _allEmojis;
   static UnicodeEmojiMatcher? _unicodeEmojiMatcher;
+  static Set<String>? _reservedNamesLower;
   static int _maxUnicodeEmojiLength = 0;
-  static String? _lastSearchQuery;
-  static List<EmojiEntry>? _lastSearchResults;
 
   static String? resolveSync(String name) => _nameToSurrogate?[name];
   static UnicodeEmojiMatcher? get unicodeEmojiMatcherSync =>
@@ -71,6 +69,10 @@ class EmojiRegistry {
       _categories ?? const {};
 
   static List<EmojiEntry> get allEmojis => _allEmojis ?? const [];
+
+  static Set<String> get reservedNamesLower => _reservedNamesLower ??= {
+    for (final EmojiEntry entry in allEmojis) ...entry.namesLower,
+  };
 
   static EmojiEntry? entryByName(String name) => _nameToEntry?[name];
 
@@ -113,45 +115,8 @@ class EmojiRegistry {
     _categories = catalog.categories;
     _allEmojis = catalog.allEmojis;
     _unicodeEmojiMatcher = catalog.unicodeEmojiMatcher;
+    _reservedNamesLower = null;
     _maxUnicodeEmojiLength = catalog.maxUnicodeEmojiLength;
-    _lastSearchQuery = null;
-    _lastSearchResults = null;
-  }
-
-  static List<EmojiEntry> search(String query) {
-    final q = normalizeEmojiSearchQuery(query);
-    if (q.isEmpty) {
-      return const <EmojiEntry>[];
-    }
-    if (q == _lastSearchQuery) {
-      return _lastSearchResults!;
-    }
-    final entries = allEmojis;
-    final ranked = <({EmojiEntry entry, int tier, int order})>[];
-    for (var i = 0; i < entries.length; i++) {
-      final e = entries[i];
-      final tier = emojiMatchTier(
-        names: e.names,
-        namesLower: e.namesLower,
-        keywordsLower: e.keywordsLower,
-        query: q,
-      );
-      if (tier == null) {
-        continue;
-      }
-      ranked.add((entry: e, tier: tier, order: i));
-    }
-    ranked.sort((a, b) {
-      if (a.tier != b.tier) {
-        return a.tier - b.tier;
-      }
-      final int byName = a.entry.primaryName.compareTo(b.entry.primaryName);
-      return byName != 0 ? byName : a.order - b.order;
-    });
-    final results = ranked.map((r) => r.entry).toList(growable: false);
-    _lastSearchQuery = q;
-    _lastSearchResults = results;
-    return results;
   }
 }
 

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 116;
+const int _expectedSchemaVersion = 117;
 
 const int _guardedBaselineVersion = 67;
 
@@ -338,10 +338,15 @@ void main() {
             .getPreferences('me');
         expect(
           prefs?.emojiUsageJson,
-          '{"unicode:heart":[4,1700000000000],"custom:1:2":[2,1700000100000]}',
+          '{"unicode:heart":[4,[1700000000000,1700000000000,1700000000000,'
+          '1700000000000]],"custom:1:2":[2,[1700000100000,1700000100000]]}',
         );
-        expect(prefs?.stickerUsageJson, '{"1:3":[5,1700000200000]}');
-        expect(prefs?.memeUsageJson, '{"4":[1,1700000300000]}');
+        expect(
+          prefs?.stickerUsageJson,
+          '{"1:3":[5,[1700000200000,1700000200000,1700000200000,'
+          '1700000200000,1700000200000]]}',
+        );
+        expect(prefs?.memeUsageJson, '{"4":[1,[1700000300000]]}');
         expect(
           prefs?.syncedPreferencesDirtyFieldsJson,
           '["emojiPicker","memesPicker","stickerPicker"]',
@@ -576,6 +581,40 @@ void main() {
       expect(roles.single.name, 'Mods');
       expect(roles.single.icon, isNull);
       expect(roles.single.unicodeEmoji, isNull);
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 116 adds the reaction and pending usage columns', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 116);
+      raw
+        ..execute(
+          'ALTER TABLE user_preferences DROP COLUMN emoji_reaction_usage_json',
+        )
+        ..execute(
+          'ALTER TABLE user_preferences DROP COLUMN pending_expression_uses_json',
+        )
+        ..execute("INSERT INTO user_preferences (user_id) VALUES ('u1')");
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
+
+      expect(
+        _tableColumns(raw, 'user_preferences'),
+        containsAll(<String>[
+          'emoji_reaction_usage_json',
+          'pending_expression_uses_json',
+        ]),
+      );
+      expect(await db.userPreferencesDao.getEmojiReactionUsage('u1'), isEmpty);
+      expect(
+        await db.userPreferencesDao.getPendingExpressionUses('u1', 'emoji'),
+        isEmpty,
+      );
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 

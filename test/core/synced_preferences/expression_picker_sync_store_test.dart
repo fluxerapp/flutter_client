@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
@@ -45,7 +46,15 @@ class _FakeClient extends FluxerClient {
 
 String _settingsWithFavoriteEmojiIds(List<String> ids) {
   final synced = pb.SyncedPreferences(
-    emojiPicker: pickers_pb.EmojiPickerState(favoriteEmojiIds: ids),
+    emojiPicker: pickers_pb.EmojiPickerState(favoriteEmojiIds: ids)
+      ..usage['unicode:fire'] = pickers_pb.UsageStat(
+        count: 1,
+        lastUsedMs: Int64(DateTime.now().millisecondsSinceEpoch),
+      )
+      ..reactionUsage['unicode:fire'] = pickers_pb.UsageStat(
+        count: 1,
+        lastUsedMs: Int64(DateTime.now().millisecondsSinceEpoch),
+      ),
   );
   return base64Encode(synced.writeToBuffer());
 }

@@ -21,11 +21,31 @@ class ExpressionPickerSyncedLocalState {
     required this.favoriteKeys,
     required this.collapsedCategoryIds,
     this.usage = const <String, UsageEntry>{},
+    this.reactionUsage = const <String, UsageEntry>{},
+    this.pendingUses = const <PendingUse>[],
+    this.pendingReactionUses = const <PendingUse>[],
   });
 
   final List<String> favoriteKeys;
   final List<String> collapsedCategoryIds;
   final Map<String, UsageEntry> usage;
+  final Map<String, UsageEntry> reactionUsage;
+  final List<PendingUse> pendingUses;
+  final List<PendingUse> pendingReactionUses;
+
+  ExpressionPickerSyncedLocalState copyWith({
+    List<String>? favoriteKeys,
+    List<String>? collapsedCategoryIds,
+    Map<String, UsageEntry>? usage,
+    Map<String, UsageEntry>? reactionUsage,
+  }) => ExpressionPickerSyncedLocalState(
+    favoriteKeys: favoriteKeys ?? this.favoriteKeys,
+    collapsedCategoryIds: collapsedCategoryIds ?? this.collapsedCategoryIds,
+    usage: usage ?? this.usage,
+    reactionUsage: reactionUsage ?? this.reactionUsage,
+    pendingUses: pendingUses,
+    pendingReactionUses: pendingReactionUses,
+  );
 
   static const empty = ExpressionPickerSyncedLocalState(
     favoriteKeys: [],
@@ -65,6 +85,7 @@ typedef _ProtoLists = ({
   List<String> favorites,
   List<String> collapsed,
   Map<String, pickers_pb.UsageStat> usage,
+  Map<String, pickers_pb.UsageStat>? reactionUsage,
 });
 
 class _ExpressionPickerWireCodec {
@@ -89,10 +110,12 @@ class _ExpressionPickerSyncedField
     required this._favoriteKeyNormalizer,
     required this._persistence,
     required this._wireCodec,
+    this.reactionUsageKind,
   });
 
   final Ref _ref;
   final ExpressionUsageKind usageKind;
+  final ExpressionUsageKind? reactionUsageKind;
   final List<String> Function(Iterable<String> keys) _favoriteKeyNormalizer;
   final _ExpressionPickerPersistence _persistence;
   final _ExpressionPickerWireCodec _wireCodec;
@@ -118,6 +141,7 @@ class _ExpressionPickerSyncedField
       return ExpressionPickerSyncedLocalState.empty;
     }
     final dao = _ref.read(fluxerDatabaseProvider).userPreferencesDao;
+    final ExpressionUsageKind? reactionKind = reactionUsageKind;
     return _normalize(
       ExpressionPickerSyncedLocalState(
         favoriteKeys: await _persistence.readFavoriteKeys(dao, userId),
@@ -126,6 +150,13 @@ class _ExpressionPickerSyncedField
           userId,
         ),
         usage: await usageKind.read(dao, userId),
+        reactionUsage: reactionKind == null
+            ? const <String, UsageEntry>{}
+            : await reactionKind.read(dao, userId),
+        pendingUses: await usageKind.readPending(dao, userId),
+        pendingReactionUses: reactionKind == null
+            ? const <PendingUse>[]
+            : await reactionKind.readPending(dao, userId),
       ),
     );
   }
@@ -145,8 +176,75 @@ class _ExpressionPickerSyncedField
       normalized.collapsedCategoryIds,
     );
     await usageKind.write(dao, userId, normalized.usage);
-    _persistence.invalidateProviders(_ref);
     _ref.invalidate(expressionUsageProvider(usageKind));
+    final ExpressionUsageKind? reactionKind = reactionUsageKind;
+    if (reactionKind != null) {
+      await reactionKind.write(dao, userId, normalized.reactionUsage);
+      _ref.invalidate(expressionUsageProvider(reactionKind));
+    }
+    _persistence.invalidateProviders(_ref);
+  }
+
+  @override
+  Future<bool> didLoadServerCopy() async {
+    final ExpressionUsageKind? reactionKind = reactionUsageKind;
+    final userId = _ref.read(currentUserIdProvider);
+    if (reactionKind == null || userId == null) {
+      return false;
+    }
+    final dao = _ref.read(fluxerDatabaseProvider).userPreferencesDao;
+    var changed = false;
+    Map<String, UsageEntry> usage = await usageKind.read(dao, userId);
+    if (usage.isEmpty && (await usageKind.readPending(dao, userId)).isEmpty) {
+      usage = recordUses(
+        const {},
+        const [],
+        kDefaultEmojiUsageKeys,
+        DateTime.now().millisecondsSinceEpoch,
+        usageKind.normalize,
+      ).usage;
+      await usageKind.write(dao, userId, usage);
+      _ref.invalidate(expressionUsageProvider(usageKind));
+      changed = true;
+    }
+    if ((await reactionKind.read(dao, userId)).isEmpty &&
+        (await reactionKind.readPending(dao, userId)).isEmpty &&
+        usage.isNotEmpty) {
+      await reactionKind.write(dao, userId, usage);
+      _ref.invalidate(expressionUsageProvider(reactionKind));
+      changed = true;
+    }
+    return changed;
+  }
+
+  @override
+  Future<void> didPush(pb.SyncedPreferences pushed) async {
+    final userId = _ref.read(currentUserIdProvider);
+    final ExpressionPickerSyncedLocalState? remote = readFromProto(pushed);
+    if (userId == null || remote == null) {
+      return;
+    }
+    final dao = _ref.read(fluxerDatabaseProvider).userPreferencesDao;
+    Future<void> prune(
+      ExpressionUsageKind kind,
+      Map<String, UsageEntry> pushedUsage,
+    ) async {
+      final List<PendingUse> pending = await kind.readPending(dao, userId);
+      if (pending.isEmpty) {
+        return;
+      }
+      await kind.writePending(
+        dao,
+        userId,
+        prunePushedUses(pending, pushedUsage, kind.normalize),
+      );
+    }
+
+    await prune(usageKind, remote.usage);
+    final ExpressionUsageKind? reactionKind = reactionUsageKind;
+    if (reactionKind != null) {
+      await prune(reactionKind, remote.reactionUsage);
+    }
   }
 
   @override
@@ -197,30 +295,30 @@ class _ExpressionPickerSyncedField
           left.collapsedCategoryIds,
           right.collapsedCategoryIds,
         ) &&
-        usageMapsEqual(left.usage, right.usage);
+        usageMapsEqual(left.usage, right.usage) &&
+        usageMapsEqual(left.reactionUsage, right.reactionUsage);
   }
 
   @override
   ExpressionPickerSyncedLocalState mergeRemote({
     required ExpressionPickerSyncedLocalState local,
     required ExpressionPickerSyncedLocalState remote,
-  }) {
-    return ExpressionPickerSyncedLocalState(
-      favoriteKeys: remote.favoriteKeys,
-      collapsedCategoryIds: remote.collapsedCategoryIds,
-      usage: _mergeUsage(local, remote),
-    );
-  }
+  }) => _rebaseUsage(local, remote);
 
   @override
   ExpressionPickerSyncedLocalState mergeForMigration({
     required ExpressionPickerSyncedLocalState local,
     required ExpressionPickerSyncedLocalState remote,
   }) {
-    return ExpressionPickerSyncedLocalState(
-      favoriteKeys: local.favoriteKeys,
-      collapsedCategoryIds: local.collapsedCategoryIds,
-      usage: _mergeUsage(local, remote),
+    return _normalize(
+      local.copyWith(
+        usage: mergeSavedUsage(local.usage, remote.usage, usageKind.normalize),
+        reactionUsage: mergeSavedUsage(
+          local.reactionUsage,
+          remote.reactionUsage,
+          usageKind.normalize,
+        ),
+      ),
     );
   }
 
@@ -232,19 +330,16 @@ class _ExpressionPickerSyncedField
   }) {
     final ExpressionPickerSyncedLocalState base =
         baseline ?? ExpressionPickerSyncedLocalState.empty;
-    return _normalize(
-      ExpressionPickerSyncedLocalState(
-        favoriteKeys: mergeExpressionPickerListsThreeWay(
-          local: local.favoriteKeys,
-          remote: remote.favoriteKeys,
-          baseline: base.favoriteKeys,
-        ),
-        collapsedCategoryIds: mergeExpressionPickerListsThreeWay(
-          local: local.collapsedCategoryIds,
-          remote: remote.collapsedCategoryIds,
-          baseline: base.collapsedCategoryIds,
-        ),
-        usage: _mergeUsage(local, remote),
+    return _rebaseUsage(local, remote).copyWith(
+      favoriteKeys: mergeExpressionPickerListsThreeWay(
+        local: local.favoriteKeys,
+        remote: remote.favoriteKeys,
+        baseline: base.favoriteKeys,
+      ),
+      collapsedCategoryIds: mergeExpressionPickerListsThreeWay(
+        local: local.collapsedCategoryIds,
+        remote: remote.collapsedCategoryIds,
+        baseline: base.collapsedCategoryIds,
       ),
     );
   }
@@ -269,7 +364,8 @@ class _ExpressionPickerSyncedField
     final normalized = _normalize(local);
     return normalized.favoriteKeys.isNotEmpty ||
         normalized.collapsedCategoryIds.isNotEmpty ||
-        normalized.usage.isNotEmpty;
+        normalized.usage.isNotEmpty ||
+        normalized.reactionUsage.isNotEmpty;
   }
 
   @override
@@ -277,41 +373,69 @@ class _ExpressionPickerSyncedField
     return ExpressionPickerSyncedLocalState.empty;
   }
 
-  Map<String, UsageEntry> _mergeUsage(
+  ExpressionPickerSyncedLocalState _rebaseUsage(
     ExpressionPickerSyncedLocalState local,
     ExpressionPickerSyncedLocalState remote,
-  ) {
-    final int nowMs = DateTime.now().millisecondsSinceEpoch;
-    return usageKind.sanitize(
-      mergeUsageMaps(local.usage, remote.usage, nowMs),
-      nowMs,
-    );
-  }
+  ) => _normalize(
+    local.copyWith(
+      favoriteKeys: remote.favoriteKeys,
+      collapsedCategoryIds: remote.collapsedCategoryIds,
+      usage: replayPendingUses(
+        remote.usage,
+        local.pendingUses,
+        usageKind.normalize,
+      ),
+      reactionUsage: reactionUsageKind == null
+          ? const <String, UsageEntry>{}
+          : replayPendingUses(
+              remote.reactionUsage,
+              local.pendingReactionUses,
+              usageKind.normalize,
+            ),
+    ),
+  );
 
   ExpressionPickerSyncedLocalState _normalize(
     ExpressionPickerSyncedLocalState state, {
     int? nowMs,
   }) {
+    final int now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final Map<String, UsageEntry> usage = usageKind.sanitize(state.usage, now);
     return ExpressionPickerSyncedLocalState(
       favoriteKeys: _favoriteKeyNormalizer(state.favoriteKeys),
       collapsedCategoryIds: normalizeCollapsedPickerCategoryIds(
         state.collapsedCategoryIds,
       ),
-      usage: usageKind.sanitize(
-        state.usage,
-        nowMs ?? DateTime.now().millisecondsSinceEpoch,
-      ),
+      usage: usage,
+      reactionUsage: reactionUsageKind == null
+          ? const <String, UsageEntry>{}
+          : state.reactionUsage.isEmpty
+          ? usage
+          : usageKind.sanitize(state.reactionUsage, now),
+      pendingUses: state.pendingUses,
+      pendingReactionUses: state.pendingReactionUses,
     );
   }
 
   ExpressionPickerSyncedLocalState _fromProto($pb.GeneratedMessage proto) {
     final lists = _wireCodec.lists(proto);
+    final int nowMs = DateTime.now().millisecondsSinceEpoch;
+    final Map<String, UsageEntry> usage = readUsageMap(
+      lists.usage,
+      nowMs,
+      usageKind.normalize,
+    );
+    final Map<String, pickers_pb.UsageStat>? reactionWire = lists.reactionUsage;
     return _normalize(
       ExpressionPickerSyncedLocalState(
         favoriteKeys: lists.favorites,
         collapsedCategoryIds: lists.collapsed,
-        usage: usageMapFromWire(lists.usage),
+        usage: usage,
+        reactionUsage: reactionWire == null
+            ? const <String, UsageEntry>{}
+            : readUsageMap(reactionWire, nowMs, usageKind.normalize),
       ),
+      nowMs: nowMs,
     );
   }
 
@@ -327,6 +451,10 @@ class _ExpressionPickerSyncedField
       ..clear()
       ..addAll(local.collapsedCategoryIds);
     writeUsageMapToWire(lists.usage, local.usage);
+    final Map<String, pickers_pb.UsageStat>? reactionWire = lists.reactionUsage;
+    if (reactionWire != null) {
+      writeUsageMapToWire(reactionWire, local.reactionUsage);
+    }
     return proto;
   }
 }
@@ -335,6 +463,7 @@ class EmojiPickerSyncedField extends _ExpressionPickerSyncedField {
   EmojiPickerSyncedField(super._ref)
     : super(
         usageKind: ExpressionUsageKind.emoji,
+        reactionUsageKind: ExpressionUsageKind.emojiReaction,
         favoriteKeyNormalizer: normalizeExpressionPickerStringList,
         persistence: _ExpressionPickerPersistence(
           readFavoriteKeys: (dao, userId) => dao.getFavoriteEmojiKeys(userId),
@@ -357,6 +486,7 @@ class EmojiPickerSyncedField extends _ExpressionPickerSyncedField {
               favorites: state.favoriteEmojiIds,
               collapsed: state.collapsedCategoryIds,
               usage: state.usage,
+              reactionUsage: state.reactionUsage,
             ),
           },
         ),
@@ -389,6 +519,7 @@ class StickerPickerSyncedField extends _ExpressionPickerSyncedField {
               favorites: state.favoriteStickerIds,
               collapsed: state.collapsedCategoryIds,
               usage: state.usage,
+              reactionUsage: null,
             ),
           },
         ),
@@ -419,6 +550,7 @@ class MemesPickerSyncedField extends _ExpressionPickerSyncedField {
               favorites: state.favoriteMemeIds,
               collapsed: state.collapsedCategoryIds,
               usage: state.usage,
+              reactionUsage: null,
             ),
           },
         ),

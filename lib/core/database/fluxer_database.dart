@@ -159,7 +159,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 116;
+  int get schemaVersion => 117;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1766,6 +1766,20 @@ class FluxerDatabase extends _$FluxerDatabase {
           'ON messages (channel_id, CAST(id AS INTEGER))',
         );
       }
+      if (from < 117) {
+        for (final GeneratedColumn<String> column in <GeneratedColumn<String>>[
+          userPreferencesTable.emojiReactionUsageJson,
+          userPreferencesTable.pendingExpressionUsesJson,
+        ]) {
+          if (!await _tableHasColumn(
+            m.database,
+            tableName: 'user_preferences',
+            columnName: column.name,
+          )) {
+            await m.addColumn(userPreferencesTable, column);
+          }
+        }
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       _opened = true;
@@ -1842,9 +1856,13 @@ Future<void> _moveLocalExpressionUsageToActiveAccount(
   final Map<String, UsageEntry> meme = <String, UsageEntry>{};
   for (final QueryRow row in rows) {
     final String key = row.read<String>('key');
+    final int count = row.read<int>('use_count');
     final UsageEntry entry = UsageEntry(
-      count: row.read<int>('use_count'),
-      lastUsedMs: row.read<int>('last_used') * 1000,
+      count: count,
+      recentUsesMs: List<int>.filled(
+        count.clamp(0, kMaxRecentUses),
+        row.read<int>('last_used') * 1000,
+      ),
     );
     if (key.startsWith('sticker:')) {
       sticker[key.substring('sticker:'.length)] = entry;
@@ -1855,9 +1873,11 @@ Future<void> _moveLocalExpressionUsageToActiveAccount(
     }
   }
   final int nowMs = DateTime.now().millisecondsSinceEpoch;
-  final Map<String, UsageEntry> emojiUsage = sanitizeUsageMap(emoji, nowMs);
-  final Map<String, UsageEntry> stickerUsage = sanitizeUsageMap(sticker, nowMs);
-  final Map<String, UsageEntry> memeUsage = sanitizeUsageMap(meme, nowMs);
+  Map<String, UsageEntry> sanitize(Map<String, UsageEntry> usage) =>
+      capUsageMap(sanitizeUsageMap(usage, nowMs, normalizePlainUsageKey));
+  final Map<String, UsageEntry> emojiUsage = sanitize(emoji);
+  final Map<String, UsageEntry> stickerUsage = sanitize(sticker);
+  final Map<String, UsageEntry> memeUsage = sanitize(meme);
   final List<String> dirtyFields = <String>[
     if (emojiUsage.isNotEmpty) SyncedPreferenceField.emojiPicker.name,
     if (memeUsage.isNotEmpty) SyncedPreferenceField.memesPicker.name,

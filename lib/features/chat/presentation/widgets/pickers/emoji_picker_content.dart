@@ -6,6 +6,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
+import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_category_rail_button.dart';
@@ -77,6 +78,7 @@ class EmojiPickerContent extends ConsumerStatefulWidget {
     this.isMobile = false,
     this.channelId,
     this.roleIconGuildId,
+    this.usageHistory = EmojiUsageHistory.general,
     this.scrollController,
     this.onBackspace,
     this.gridKeyboard,
@@ -94,6 +96,7 @@ class EmojiPickerContent extends ConsumerStatefulWidget {
   final bool isMobile;
   final String? channelId;
   final String? roleIconGuildId;
+  final EmojiUsageHistory usageHistory;
   final ScrollController? scrollController;
 
   @override
@@ -196,6 +199,14 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
   static List<Guild>? _cachedPickerGuilds;
   static List<String>? _cachedRankedUsageKeys;
   List<String>? _pinnedRanking;
+  Map<String, String> _customDisplayNames = const {};
+  ({
+    String query,
+    UsageRanking ranking,
+    Map<Guild, List<GuildEmojiEntry>> guildEmojisByGuild,
+    ({List<EmojiEntry> unicode, List<GuildEmojiEntry> custom}) results,
+  })?
+  _cachedSearch;
   static List<String>? _cachedCollapsedSource;
   static Map<Guild, List<GuildEmojiEntry>>? _cachedCollapsedGuilds;
   static List<String>? _cachedCollapsedSectionKeys;
@@ -271,7 +282,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
 
   void _highlightNavItem(Object item) {
     if (item is GuildEmojiEntry) {
-      _setHoveredEmoji(item.name, customEmoji: item);
+      _setHoveredEmoji(_displayNameOf(item), customEmoji: item);
     } else if (item is EmojiEntry) {
       _setHoveredEmoji(item.primaryName);
     }
@@ -467,23 +478,60 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     return emoji.surrogates;
   }
 
-  void _trackEmojiUsage(String key) {
-    unawaited(
-      ref
-          .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-          .track(key),
-    );
-  }
-
   void _onEmojiSelected(EmojiEntry emoji) {
     final surrogates = _displaySurrogatesFor(emoji);
-    _trackEmojiUsage(unicodeEmojiFavoriteKey(emoji));
     widget.onSelect?.call(emoji.primaryName, surrogates);
   }
 
   void _onCustomEmojiSelected(GuildEmojiEntry emoji) {
-    _trackEmojiUsage(emoji.favoriteKey);
-    widget.onSelect?.call(emoji.name, emoji.markdown);
+    widget.onSelect?.call(_displayNameOf(emoji), emoji.markdown);
+  }
+
+  String _displayNameOf(GuildEmojiEntry emoji) =>
+      customEmojiDisplayName(emoji, _customDisplayNames);
+
+  ({List<EmojiEntry> unicode, List<GuildEmojiEntry> custom}) _searchResults(
+    _EmojiPickerData data,
+  ) {
+    final String query = normalizeEmojiSearchQuery(widget.searchQuery);
+    final UsageRanking ranking =
+        ref.watch(emojiUsageRankingProvider(widget.usageHistory)).value ??
+        UsageRanking.empty;
+    final cached = _cachedSearch;
+    if (cached != null &&
+        cached.query == query &&
+        identical(cached.ranking, ranking) &&
+        identical(cached.guildEmojisByGuild, data.guildEmojisByGuild)) {
+      return cached.results;
+    }
+    final results = (
+      unicode: searchEmojis(
+        EmojiRegistry.allEmojis,
+        query: query,
+        names: (EmojiEntry e) => e.names,
+        namesLower: (EmojiEntry e) => e.namesLower,
+        keywordsLower: (EmojiEntry e) => e.keywordsLower,
+        usageScore: (EmojiEntry e) =>
+            emojiUsageScoreForKey(ranking, unicodeEmojiFavoriteKey(e)),
+      ),
+      custom: searchEmojis(
+        data.guildEmojisByGuild.values.expand((e) => e),
+        query: query,
+        names: (GuildEmojiEntry e) => <String>[_displayNameOf(e)],
+        namesLower: (GuildEmojiEntry e) => <String>[
+          _displayNameOf(e).toLowerCase(),
+        ],
+        usageScore: (GuildEmojiEntry e) =>
+            emojiUsageScoreForKey(ranking, e.favoriteKey),
+      ),
+    );
+    _cachedSearch = (
+      query: query,
+      ranking: ranking,
+      guildEmojisByGuild: data.guildEmojisByGuild,
+      results: results,
+    );
+    return results;
   }
 
   List<String> _pinnedRankedUsageKeys({required bool watch}) {
@@ -491,9 +539,10 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     if (pinned != null) {
       return pinned;
     }
+    final provider = rankedEmojiUsageKeysProvider(widget.usageHistory);
     final AsyncValue<List<String>> ranking = watch
-        ? ref.watch(rankedEmojiUsageKeysProvider)
-        : ref.read(rankedEmojiUsageKeysProvider);
+        ? ref.watch(provider)
+        : ref.read(provider);
     final List<String>? value = ranking.value;
     if (value == null) {
       return const <String>[];
@@ -574,6 +623,12 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     final canUseExternalEmojis = _watchCanUseExternalEmojis();
     final allGuildEmojis =
         ref.watch(allGuildEmojisForPickerProvider).value ?? const [];
+    _customDisplayNames = buildCustomEmojiDisplayNames(
+      emojis: allGuildEmojis,
+      guildIds: [for (final Guild guild in guilds) guild.id],
+      activeGuildId: activeGuildId,
+      reservedNamesLower: EmojiRegistry.reservedNamesLower,
+    );
     final favoriteKeys =
         ref.watch(favoriteEmojiKeysProvider).value ?? const <String>[];
     final guildEmojisByGuild = _groupedEmojisFor(
@@ -989,27 +1044,10 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     FluxerColorTheme colors,
     _EmojiPickerData data,
   ) {
-    final unicodeResults = EmojiRegistry.search(widget.searchQuery);
-    final guildEmojis = data.guildEmojisByGuild.values.expand((e) => e);
-    final query = normalizeEmojiSearchQuery(widget.searchQuery);
-    final rankedCustom = <(int, GuildEmojiEntry)>[];
-    for (final GuildEmojiEntry e in guildEmojis) {
-      final int? tier = query.isEmpty
-          ? null
-          : emojiMatchTier(
-              names: <String>[e.name],
-              namesLower: <String>[e.nameLower],
-              keywordsLower: const <String>[],
-              query: query,
-            );
-      if (tier != null) {
-        rankedCustom.add((tier, e));
-      }
-    }
-    rankedCustom.sort(
-      (a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2.name.compareTo(b.$2.name),
-    );
-    final customResults = rankedCustom.map((r) => r.$2).toList();
+    final ({List<EmojiEntry> unicode, List<GuildEmojiEntry> custom}) results =
+        _searchResults(data);
+    final List<EmojiEntry> unicodeResults = results.unicode;
+    final List<GuildEmojiEntry> customResults = results.custom;
 
     if (unicodeResults.isEmpty && customResults.isEmpty) {
       return Center(
@@ -1469,7 +1507,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
 
     if (!usesHover) {
       return _PressableEmojiCell(
-        semanticLabel: emoji.name,
+        semanticLabel: _displayNameOf(emoji),
         onTap: () => _onCustomEmojiSelected(emoji),
         onLongPress: () => _showCustomEmojiActions(emoji),
         child: Center(child: image),
@@ -1477,13 +1515,14 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     }
 
     return _PressableEmojiCell(
-      semanticLabel: emoji.name,
+      semanticLabel: _displayNameOf(emoji),
       onTap: () => _onCustomEmojiSelected(emoji),
       onLongPress: () => _showCustomEmojiActions(emoji),
       onSecondaryTapUp: (TapUpDetails details) =>
           _showEmojiMenu(EmojiInfoData.fromGuildEmoji(emoji), details),
       child: MouseRegion(
-        onEnter: (_) => _setHoveredEmoji(emoji.name, customEmoji: emoji),
+        onEnter: (_) =>
+            _setHoveredEmoji(_displayNameOf(emoji), customEmoji: emoji),
         onExit: (_) => _setHoveredEmoji(null),
         child: ValueListenableBuilder<_HoverState>(
           valueListenable: _hoverState,
@@ -1670,7 +1709,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    ':${customEmoji.name}:',
+                    ':${_displayNameOf(customEmoji)}:',
                     style: context.textStyles.bodySmall.copyWith(
                       color: colors.textPrimary,
                     ),

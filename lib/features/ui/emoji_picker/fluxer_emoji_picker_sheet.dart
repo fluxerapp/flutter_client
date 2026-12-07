@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/inline_expression_panel_layout.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -75,6 +76,7 @@ class FluxerEmojiPickerSheet {
     ExpressionPickerTab initialTab = ExpressionPickerTab.emojis,
     String? channelId,
     String? roleIconGuildId,
+    EmojiUsageHistory usageHistory = EmojiUsageHistory.general,
   }) {
     final bool emojiOnly =
         visibleTabs.length == 1 &&
@@ -106,6 +108,7 @@ class FluxerEmojiPickerSheet {
           onFavoriteMemeSelected: onFavoriteMemeSelected,
           channelId: channelId,
           roleIconGuildId: roleIconGuildId,
+          usageHistory: usageHistory,
         );
       },
     );
@@ -125,6 +128,7 @@ class _SheetContent extends StatefulWidget {
     this.onFavoriteMemeSelected,
     this.channelId,
     this.roleIconGuildId,
+    this.usageHistory = EmojiUsageHistory.general,
   });
 
   final ScrollController scrollController;
@@ -138,6 +142,7 @@ class _SheetContent extends StatefulWidget {
   final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelected;
   final String? channelId;
   final String? roleIconGuildId;
+  final EmojiUsageHistory usageHistory;
 
   @override
   State<_SheetContent> createState() => _SheetContentState();
@@ -188,6 +193,7 @@ class _SheetContentState extends State<_SheetContent> {
             showTabs: false,
             channelId: widget.channelId,
             roleIconGuildId: widget.roleIconGuildId,
+            usageHistory: widget.usageHistory,
             contentSearchTopPadding: widget.searchFollowsHandle ? 0 : null,
           ),
         ),

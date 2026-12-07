@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/sent_expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_native_pickers.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
@@ -167,6 +168,11 @@ class _ForumPostComposerState extends ConsumerState<_ForumPostComposer> {
             ),
           );
       postId = result.postId;
+      unawaited(
+        ref
+            .read(sentExpressionUsageProvider)
+            .recordMessage(content: _content.text),
+      );
       final Message? firstMessage = result.firstMessage;
       if (firstMessage != null) {
         ref

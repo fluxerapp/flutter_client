@@ -16,21 +16,6 @@ void main() {
     expect(grinning!.keywordsLower, contains('happy'));
   });
 
-  test('ranks an exact name match first', () {
-    final List<EmojiEntry> results = EmojiRegistry.search('smile');
-    expect(results, isNotEmpty);
-    expect(results.first.primaryName, 'smile');
-  });
-
-  test('finds an emoji by a keyword synonym not present in its name', () {
-    final List<EmojiEntry> results = EmojiRegistry.search('happy');
-    expect(results.any((EmojiEntry e) => e.names.contains('grinning')), isTrue);
-  });
-
-  test('returns empty for a blank query', () {
-    expect(EmojiRegistry.search('   '), isEmpty);
-  });
-
   test('matches web sprite indices for nature emojis', () {
     expect(EmojiRegistry.entryByName('dog')?.spriteIndex, 563);
     expect(EmojiRegistry.entryByName('fox')?.spriteIndex, 569);
