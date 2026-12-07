@@ -40,6 +40,7 @@ dependencies:
   flutter_highlight: ^0.7.0
   flutter_inappwebview: ^6.2.0-beta.3
   flutter_local_notifications: ^22.3.0
+  flutter_local_notifications_linux: any
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.4.1
@@ -142,7 +143,6 @@ dependencies:
   wakelock_plus: ^1.8.0
   web_socket_channel: ^3.0.3
   window_manager: ^0.5.2
-  flutter_local_notifications_linux: any
 dependency_overrides:
   # mockito >=5.6.5 requires analyzer ^13, incompatible with the overrides below.
   analyzer: ^14.4.0

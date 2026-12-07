@@ -50,7 +50,7 @@ class FluxerVoiceScreenShareService {
   }
 
   @visibleForTesting
-  void debugOverridePlatform({required VoiceScreenShareServiceHostApi api}) {
-    _api = api;
+  void debugOverridePlatform({VoiceScreenShareServiceHostApi? api}) {
+    _api = api ?? VoiceScreenShareServiceHostApi();
   }
 }

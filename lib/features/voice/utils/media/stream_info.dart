@@ -99,6 +99,8 @@ const VoiceStreamStatsSample kEmptyVoiceStreamStatsSample = (
 
 VoiceStreamStatsSample voiceStreamMonitoredStats(VideoTrack? track) {
   if (track is RemoteVideoTrack) {
+    // LiveKit internal API.
+    // ignore: invalid_use_of_internal_member
     final stats = track.prevStats;
     return (
       width: parsePositiveInt(stats?.frameWidth),
@@ -107,6 +109,8 @@ VoiceStreamStatsSample voiceStreamMonitoredStats(VideoTrack? track) {
     );
   }
   if (track is LocalVideoTrack) {
+    // LiveKit internal API.
+    // ignore: invalid_use_of_internal_member
     final stats = track.prevStats?.values.toList() ?? [];
     final ({int width, int height}) frame = voiceStreamLargestFrame(
       widths: stats.map((item) => item.frameWidth),

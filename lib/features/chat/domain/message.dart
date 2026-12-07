@@ -592,7 +592,7 @@ class Reaction {
       emojiId: sdk.emoji.id,
       animated: sdk.emoji.animated ?? false,
       count: sdk.count,
-      hasReacted: sdk.me ?? false,
+      hasReacted: sdk.me,
     );
   }
 
