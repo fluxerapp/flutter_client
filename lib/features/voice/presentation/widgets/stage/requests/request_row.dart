@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
@@ -125,9 +126,16 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
     final bool touch = widget.touch;
     final double actionSize = touch ? _kTouchActionSize : _kActionSize;
     final String name = row.displayName;
+    final bool own = row.userId == ref.watch(currentUserIdProvider);
+    final bool ownRequest = own && !invited;
     final String inviteLabel = invited
         ? l10n.stageInviteSent
+        : ownRequest
+        ? l10n.stageSpeakOnStage
         : l10n.stageInviteToSpeak;
+    final String dismissLabel = ownRequest
+        ? l10n.stageCancelRequest
+        : l10n.stageDismissRequest;
     final String? subtitle = invited ? inviteLabel : roleName;
     final String rowLabel = <String>[
       if (invited)
@@ -212,7 +220,7 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                 ),
                 _action(
                   label: inviteLabel,
-                  semanticLabel: invited
+                  semanticLabel: invited || ownRequest
                       ? inviteLabel
                       : l10n.stageA11yInviteToSpeak(name),
                   size: actionSize,
@@ -220,6 +228,11 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                   hoverColor: context.colors.statusOnline,
                   onPressed: locked || invited
                       ? null
+                      : ownRequest
+                      ? () => runCommand(
+                          (StageCommands c) =>
+                              c.speakOnStage(widget.guildId, widget.channelId),
+                        )
                       : () => runCommand(
                           (StageCommands c) => c.bringToStage(
                             widget.guildId,
@@ -230,13 +243,20 @@ class _VoiceStageRequestRowState extends ConsumerState<VoiceStageRequestRow>
                         ),
                 ),
                 _action(
-                  label: l10n.stageDismissRequest,
-                  semanticLabel: l10n.stageA11yDismissRequest(name),
+                  label: dismissLabel,
+                  semanticLabel: ownRequest
+                      ? dismissLabel
+                      : l10n.stageA11yDismissRequest(name),
                   size: actionSize,
                   icon: PhosphorIconsBold.x,
                   hoverColor: context.colors.statusDanger,
                   onPressed: locked
                       ? null
+                      : ownRequest
+                      ? () => runCommand(
+                          (StageCommands c) =>
+                              c.lowerHand(widget.guildId, widget.channelId),
+                        )
                       : () => runCommand(
                           (StageCommands c) => c.moveToAudience(
                             widget.guildId,

@@ -33100,6 +33100,24 @@ abstract class FluxerLocalizations {
   /// **'Ask to speak in this stage. Stage moderators decide who becomes a speaker.'**
   String get permissionRequestToSpeakChannelDescription;
 
+  /// Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate stage'**
+  String get permissionModerateStage;
+
+  /// Permission description at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.'**
+  String get permissionModerateStageDescription;
+
+  /// Permission description at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.'**
+  String get permissionModerateStageChannelDescription;
+
   /// Permission editor section for stage channel permissions.
   ///
   /// In en, this message translates to:

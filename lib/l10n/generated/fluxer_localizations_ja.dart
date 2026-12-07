@@ -19527,6 +19527,17 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       'Ask to speak in this stage. Stage moderators decide who becomes a speaker.';
 
   @override
+  String get permissionModerateStage => 'Moderate stage';
+
+  @override
+  String get permissionModerateStageDescription =>
+      'Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.';
+
+  @override
+  String get permissionModerateStageChannelDescription =>
+      'Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.';
+
+  @override
   String get permissionCategoryStage => 'Stage';
 
   @override

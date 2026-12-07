@@ -40,13 +40,14 @@ enum Permission {
   pinMessages(1 << 51),
   bypassSlowmode(1 << 52),
   updateRtcRegion(1 << 53),
-  viewChannelMembers(1 << 54);
+  viewChannelMembers(1 << 54),
+  moderateStage(1 << 55);
 
   final int value;
   const Permission(this.value);
 }
 
-const int allPermissions = (1 << 55) - 1;
+const int allPermissions = (1 << 56) - 1;
 
 final int defaultPermissions =
     Permission.createInstantInvite.value |

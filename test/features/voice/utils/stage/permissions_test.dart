@@ -23,7 +23,15 @@ void main() {
       ]),
     );
     expect(full.canModerate, isTrue);
-    expect(full.canEndForEveryone, isTrue);
+  });
+
+  test('moderate stage alone makes a stage moderator', () {
+    final StagePermissions moderator = resolveStagePermissions(
+      Permission.moderateStage.value,
+    );
+    expect(moderator.canModerate, isTrue);
+    expect(moderator.canManageSpeakers, isTrue);
+    expect(moderator.canEditRequestAccess, isFalse);
   });
 
   test('administrators can do everything on a stage', () {

@@ -158,6 +158,32 @@ void main() {
       );
     });
 
+    test('lets move members and stage moderators past a full stage', () {
+      final int connect = Permission.connect.value;
+      VoiceJoinEligibility full(ChannelType type, int bits) => _resolve(
+        channelType: type,
+        connectPermissionBits: connect | bits,
+        userLimit: 2,
+        occupiedConnectionCount: 2,
+      );
+      expect(
+        full(ChannelType.guildStageVoice, Permission.moveMembers.value).canJoin,
+        isTrue,
+      );
+      expect(
+        full(
+          ChannelType.guildStageVoice,
+          Permission.moderateStage.value,
+        ).canJoin,
+        isTrue,
+      );
+      expect(full(ChannelType.guildStageVoice, 0).canJoin, isFalse);
+      expect(
+        full(ChannelType.guildVoice, Permission.moveMembers.value).canJoin,
+        isFalse,
+      );
+    });
+
     test('ignores user limit in DMs', () {
       expect(
         _resolve(

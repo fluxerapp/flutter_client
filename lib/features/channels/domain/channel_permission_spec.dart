@@ -84,6 +84,7 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
         title: l10n.permissionCategoryStage,
         permissions: <GuildPermissionEntry>[
           _channelEntry(l10n, Permission.requestToSpeak),
+          _channelEntry(l10n, Permission.moderateStage),
         ],
       ),
     if (includeVoicePermissions)
@@ -146,6 +147,7 @@ List<GuildPermissionCategorySpec> _stageChannelPermissionSpec(
         _channelEntry(l10n, Permission.connect),
         _channelEntry(l10n, Permission.stream),
         _channelEntry(l10n, Permission.requestToSpeak),
+        _channelEntry(l10n, Permission.moderateStage),
         _channelEntry(l10n, Permission.muteMembers),
         _channelEntry(l10n, Permission.moveMembers),
         _channelEntry(l10n, Permission.updateRtcRegion),
@@ -188,6 +190,7 @@ String? channelPermissionDescription(
       l10n.permissionCreateInviteLinksChannelDescription,
     Permission.requestToSpeak =>
       l10n.permissionRequestToSpeakChannelDescription,
+    Permission.moderateStage => l10n.permissionModerateStageChannelDescription,
     _ => permissionDescription(l10n, permission),
   };
 }

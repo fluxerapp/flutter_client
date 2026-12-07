@@ -104,6 +104,7 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
         title: l10n.permissionCategoryStage,
         permissions: <GuildPermissionEntry>[
           _entry(l10n, Permission.requestToSpeak),
+          _entry(l10n, Permission.moderateStage),
         ],
       ),
   ];
@@ -157,6 +158,7 @@ String permissionTitle(FluxerLocalizations l10n, Permission permission) {
     Permission.moveMembers => l10n.permissionMoveMembers,
     Permission.updateRtcRegion => l10n.permissionSetVoiceRegion,
     Permission.requestToSpeak => l10n.permissionRequestToSpeak,
+    Permission.moderateStage => l10n.permissionModerateStage,
     Permission.manageThreads => l10n.permissionManageThreads,
     Permission.createPublicThreads => l10n.permissionCreatePublicThreads,
     Permission.createPrivateThreads => l10n.permissionCreatePrivateThreads,
@@ -190,6 +192,7 @@ String? permissionDescription(FluxerLocalizations l10n, Permission permission) {
     Permission.useVad => l10n.permissionUseVoiceActivityDescription,
     Permission.moveMembers => l10n.permissionMoveMembersDescription,
     Permission.requestToSpeak => l10n.permissionRequestToSpeakDescription,
+    Permission.moderateStage => l10n.permissionModerateStageDescription,
     Permission.manageThreads => l10n.permissionManageThreadsDescription,
     Permission.createPublicThreads =>
       l10n.permissionCreatePublicThreadsDescription,

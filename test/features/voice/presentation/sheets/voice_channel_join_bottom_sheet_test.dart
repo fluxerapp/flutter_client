@@ -141,7 +141,6 @@ StagePermissions _stagePermissions({required bool manageSpeakers}) =>
       canModerate: manageSpeakers,
       canManageSpeakers: manageSpeakers,
       canRequestToSpeak: true,
-      canMoveMembers: manageSpeakers,
       canMentionEveryone: false,
       canConnect: true,
       canStream: true,

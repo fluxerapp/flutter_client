@@ -24406,6 +24406,18 @@
   "@permissionRequestToSpeakChannelDescription": {
     "description": "Permission description at channel scope."
   },
+  "permissionModerateStage": "Moderate stage",
+  "@permissionModerateStage": {
+    "description": "Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens."
+  },
+  "permissionModerateStageDescription": "Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.",
+  "@permissionModerateStageDescription": {
+    "description": "Permission description at community scope."
+  },
+  "permissionModerateStageChannelDescription": "Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.",
+  "@permissionModerateStageChannelDescription": {
+    "description": "Permission description at channel scope."
+  },
   "permissionCategoryStage": "Stage",
   "@permissionCategoryStage": {
     "description": "Permission editor section for stage channel permissions."

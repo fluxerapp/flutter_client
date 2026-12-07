@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_m
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/hand_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/role_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/options_menu.dart';
@@ -278,6 +279,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
               ),
             gap,
             VoiceStageRoleControls(stage: stage),
+            VoiceStageHandControls(stage: stage, leadingGap: gapWidth),
             gap,
             if (stageChannel == null)
               const SizedBox.square(dimension: VoiceHudControlButton.kSize)
