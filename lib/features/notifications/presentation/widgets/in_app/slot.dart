@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/notifications/domain/in_app_message.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/card.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/content.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/deck_motion.dart';
+import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class InAppNotificationSlot extends StatefulWidget {
@@ -66,6 +67,7 @@ class _InAppNotificationSlotState extends State<InAppNotificationSlot>
   @override
   Widget build(BuildContext context) {
     final bool front = widget.index == 0;
+    final Color background = shellChannelHeaderBackgroundColor(context);
     return IgnorePointer(
       ignoring: !front,
       child: ExcludeSemantics(
@@ -101,6 +103,7 @@ class _InAppNotificationSlotState extends State<InAppNotificationSlot>
               child: Opacity(
                 opacity: cardOpacity,
                 child: InAppNotificationCard(
+                  background: background,
                   dim: dim,
                   child: Opacity(opacity: contentOpacity, child: content),
                 ),
