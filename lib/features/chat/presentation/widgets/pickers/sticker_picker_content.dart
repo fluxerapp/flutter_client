@@ -4,7 +4,6 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/premium/should_show_premium_commerce_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -17,7 +16,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_sea
 import 'package:fluxer_app/features/chat/presentation/widgets/plutonium_upsell_banner.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_menu.dart';
@@ -33,6 +31,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const _kDesktopStickerColumns = 4;
 const _kMobileStickerColumns = 5;
@@ -148,7 +147,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     event,
     scrollController: _scrollController,
     onHighlight: _setHoveredSticker,
-    onPick: (StickerEntry sticker) => unawaited(_selectSticker(sticker)),
+    onPick: _selectSticker,
   );
 
   List<ExpressionGridRow<StickerEntry>> _gridRows(
@@ -343,12 +342,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     );
   }
 
-  Future<void> _selectSticker(StickerEntry sticker) async {
-    unawaited(
-      ref
-          .read(expressionUsageProvider(ExpressionUsageKind.sticker).notifier)
-          .track(sticker.favoriteKey),
-    );
+  void _selectSticker(StickerEntry sticker) {
     widget.onSelect?.call(sticker);
   }
 
@@ -776,7 +770,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       child: SizedBox(width: _imageSize, height: _imageSize, child: child),
     );
 
-    void select() => unawaited(_selectSticker(sticker));
+    void select() => _selectSticker(sticker);
     void showMenuAt(Offset position) => unawaited(
       showStickerContextMenu(context, position: position, sticker: sticker),
     );

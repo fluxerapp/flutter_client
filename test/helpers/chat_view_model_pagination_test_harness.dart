@@ -87,6 +87,7 @@ MessagesCompanion paginationCachedMessage({
 void paginationEmitCreatedMessage(
   ProviderContainer container, {
   required String id,
+  String? previousChannelLastMessageId,
 }) {
   container
       .read(messageRealtimeBusProvider)
@@ -101,10 +102,11 @@ void paginationEmitCreatedMessage(
               ),
             ),
           ),
-          snapshot: const MessagePersistSnapshot(
+          snapshot: MessagePersistSnapshot(
             mentionsCurrentUser: false,
             isDm: false,
             acknowledgedByGateway: true,
+            previousChannelLastMessageId: previousChannelLastMessageId,
           ),
         ),
       );
@@ -151,10 +153,15 @@ Future<void> paginationFlushAsync() async {
 }
 
 class PaginatingAdapter implements HttpClientAdapter {
-  PaginatingAdapter({required this.messagesByChannel, this.pageLimit = 50});
+  PaginatingAdapter({
+    required this.messagesByChannel,
+    this.pageLimit = 50,
+    this.honorRequestLimit = false,
+  });
 
   final Map<String, List<Map<String, Object?>>> messagesByChannel;
   final int pageLimit;
+  final bool honorRequestLimit;
   bool holdBeforeFetch = false;
   bool holdAfterFetch = false;
   bool holdAroundFetch = false;
@@ -218,6 +225,9 @@ class PaginatingAdapter implements HttpClientAdapter {
       final after = options.uri.queryParameters['after'];
       final around = options.uri.queryParameters['around'];
       lastLimit = options.uri.queryParameters['limit'];
+      final int pageLimit = honorRequestLimit && lastLimit != null
+          ? int.parse(lastLimit!)
+          : this.pageLimit;
       if (around != null) {
         aroundFetchCount++;
         if (holdAroundFetch) {

@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../helpers/open_test_database.dart';
 
@@ -33,12 +34,12 @@ class _Settings extends UserSettingsViewModel {
   );
 }
 
-String _denyEveryone(Permission permission) => jsonEncode(<Object?>[
+String _denyEveryone(int permission) => jsonEncode(<Object?>[
   <String, Object?>{
     'id': _guildId,
     'type': 0,
     'allow': '0',
-    'deny': '${permission.value}',
+    'deny': '$permission',
   },
 ]);
 
@@ -55,8 +56,8 @@ Future<ChannelPermissionCache> _cacheFor(FluxerDatabase db) async {
       id: _guildId,
       guildId: _guildId,
       name: '@everyone',
-      permissions: Value(
-        '${Permission.viewChannel.value | Permission.sendMessages.value}',
+      permissions: const Value(
+        '${PermissionBits.viewChannel | PermissionBits.sendMessages}',
       ),
     ),
   ]);
@@ -85,7 +86,9 @@ void main() {
         guildId: _guildId,
         name: 'category',
         type: const Value(4),
-        permissionOverwritesJson: Value(_denyEveryone(Permission.sendMessages)),
+        permissionOverwritesJson: Value(
+          _denyEveryone(PermissionBits.sendMessages),
+        ),
       ),
     );
     await db.channelDao.upsertChannel(
@@ -100,14 +103,20 @@ void main() {
 
     await cache.rebuildGuild(_guildId);
     expect(
-      hasPermission(cache.getChannelBits('child')!, Permission.sendMessages),
+      hasPermission(
+        cache.getChannelBits('child')!,
+        PermissionBits.sendMessages,
+      ),
       isTrue,
     );
 
     await cache.evictGuild(_guildId);
     await cache.rebuildChannel('child');
     expect(
-      hasPermission(cache.getChannelBits('child')!, Permission.sendMessages),
+      hasPermission(
+        cache.getChannelBits('child')!,
+        PermissionBits.sendMessages,
+      ),
       isTrue,
     );
   });
@@ -119,7 +128,9 @@ void main() {
         id: 'parent',
         guildId: _guildId,
         name: 'parent',
-        permissionOverwritesJson: Value(_denyEveryone(Permission.sendMessages)),
+        permissionOverwritesJson: Value(
+          _denyEveryone(PermissionBits.sendMessages),
+        ),
       ),
     );
     await db.channelDao.upsertChannel(
@@ -139,7 +150,7 @@ void main() {
     await cache.rebuildChannel('thread');
     final int single = cache.getChannelBits('thread')!;
 
-    expect(hasPermission(batched, Permission.sendMessages), isFalse);
+    expect(hasPermission(batched, PermissionBits.sendMessages), isFalse);
     expect(single, batched);
   });
 }

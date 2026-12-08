@@ -35,6 +35,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 class GuildRolesSettingsWidget extends ConsumerStatefulWidget {
@@ -101,7 +102,7 @@ class _GuildRolesSettingsWidgetState
     final Guild? guild = guildAsync.value;
     final bool canManageRoles = hasPermission(
       permissions,
-      Permission.manageRoles,
+      PermissionBits.manageRoles,
     );
     return rolesAsync.when(
       loading: () {
@@ -177,7 +178,7 @@ class _GuildRolesSettingsWidgetState
             selectedRole != null && isRoleLocked(selectedRole);
         final String mentionEveryoneLabel = permissionTitle(
           l10n,
-          Permission.mentionEveryone,
+          PermissionBits.mentionEveryone,
         );
         _roleMenuActions = (String roleId) {
           final MemberRole? role = rolesById[roleId];
@@ -391,7 +392,7 @@ class _GuildRolesSettingsWidgetState
         isRoleLocked: isRoleLocked,
         permissions: 0,
       ),
-      onPermissionToggle: (Permission permission) => _handlePermissionToggle(
+      onPermissionToggle: (int permission) => _handlePermissionToggle(
         role: selectedRoleWithUpdates,
         rolesById: rolesById,
         isRoleLocked: isRoleLocked,
@@ -399,19 +400,18 @@ class _GuildRolesSettingsWidgetState
       ),
       onPermissionSearchQueryChange: (String query) =>
           setState(() => _permissionSearchQuery = query),
-      permissionDisabledReason: (Permission permission) =>
-          _permissionDisabledReason(
-            l10n: l10n,
-            permission: permission,
-            roleId: selectedRoleWithUpdates.id,
-            selectedRoleLocked: selectedRoleLocked,
-            canManageRoles: canManageRoles,
-            currentUserPermissions: currentUserPermissions,
-            currentUserRoleIds: currentUserRoleIds,
-            isGuildOwner: isGuildOwner,
-            rolesById: rolesById,
-            currentUserId: currentUserId,
-          ),
+      permissionDisabledReason: (int permission) => _permissionDisabledReason(
+        l10n: l10n,
+        permission: permission,
+        roleId: selectedRoleWithUpdates.id,
+        selectedRoleLocked: selectedRoleLocked,
+        canManageRoles: canManageRoles,
+        currentUserPermissions: currentUserPermissions,
+        currentUserRoleIds: currentUserRoleIds,
+        isGuildOwner: isGuildOwner,
+        rolesById: rolesById,
+        currentUserId: currentUserId,
+      ),
     );
   }
 
@@ -703,7 +703,7 @@ class _GuildRolesSettingsWidgetState
     required MemberRole role,
     required Map<String, MemberRole> rolesById,
     required bool Function(MemberRole role) isRoleLocked,
-    required Permission permission,
+    required int permission,
   }) {
     if (isRoleLocked(role)) {
       return;
@@ -711,8 +711,8 @@ class _GuildRolesSettingsWidgetState
     final GuildRoleUpdate? update = _roleUpdates[role.id];
     final MemberRole current = applyGuildRoleUpdate(role, update);
     final int nextPermissions = hasPermission(current.permissions, permission)
-        ? current.permissions & ~permission.value
-        : current.permissions | permission.value;
+        ? current.permissions & ~permission
+        : current.permissions | permission;
     _handleRoleUpdate(
       roleId: role.id,
       rolesById: rolesById,
@@ -723,7 +723,7 @@ class _GuildRolesSettingsWidgetState
 
   String? _permissionDisabledReason({
     required FluxerLocalizations l10n,
-    required Permission permission,
+    required int permission,
     required String roleId,
     required bool selectedRoleLocked,
     required bool canManageRoles,
@@ -735,7 +735,7 @@ class _GuildRolesSettingsWidgetState
   }) {
     if (!canManageRoles) {
       return l10n.guildSettingsRolesNeedManageRolesPermission(
-        permissionTitle(l10n, Permission.manageRoles),
+        permissionTitle(l10n, PermissionBits.manageRoles),
       );
     }
     if (isGuildOwner) {

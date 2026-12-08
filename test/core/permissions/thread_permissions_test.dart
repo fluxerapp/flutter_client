@@ -4,16 +4,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
+import 'package:fluxer_dart/constants.dart';
 
-const Map<String, Permission> _permissionNames = <String, Permission>{
-  'ADMINISTRATOR': Permission.administrator,
-  'VIEW_CHANNEL': Permission.viewChannel,
-  'SEND_MESSAGES': Permission.sendMessages,
-  'READ_MESSAGE_HISTORY': Permission.readMessageHistory,
-  'MANAGE_THREADS': Permission.manageThreads,
-  'CREATE_PUBLIC_THREADS': Permission.createPublicThreads,
-  'CREATE_PRIVATE_THREADS': Permission.createPrivateThreads,
-  'SEND_MESSAGES_IN_THREADS': Permission.sendMessagesInThreads,
+const Map<String, int> _permissionNames = <String, int>{
+  'ADMINISTRATOR': PermissionBits.administrator,
+  'VIEW_CHANNEL': PermissionBits.viewChannel,
+  'SEND_MESSAGES': PermissionBits.sendMessages,
+  'READ_MESSAGE_HISTORY': PermissionBits.readMessageHistory,
+  'MANAGE_THREADS': ThreadPermissionBits.manageThreads,
+  'CREATE_PUBLIC_THREADS': ThreadPermissionBits.createPublicThreads,
+  'CREATE_PRIVATE_THREADS': ThreadPermissionBits.createPrivateThreads,
+  'SEND_MESSAGES_IN_THREADS': ThreadPermissionBits.sendMessagesInThreads,
 };
 
 const Map<String, ThreadWriteAction> _actions = <String, ThreadWriteAction>{
@@ -34,11 +35,11 @@ const Map<String, ThreadCreateKind> _kinds = <String, ThreadCreateKind>{
 int _permissionsOf(List<dynamic> names) {
   var bits = 0;
   for (final dynamic name in names) {
-    final Permission? permission = _permissionNames[name as String];
+    final int? permission = _permissionNames[name as String];
     if (permission == null) {
       throw StateError('unknown permission $name');
     }
-    bits |= permission.value;
+    bits |= permission;
   }
   return bits;
 }
@@ -154,35 +155,39 @@ void main() {
 
   group('threadViewPermissions', () {
     test('aliases SEND_MESSAGES to SEND_MESSAGES_IN_THREADS', () {
-      final int parent =
-          Permission.viewChannel.value | Permission.sendMessages.value;
+      const int parent =
+          PermissionBits.viewChannel | PermissionBits.sendMessages;
       expect(
-        hasPermission(threadViewPermissions(parent), Permission.sendMessages),
+        hasPermission(
+          threadViewPermissions(parent),
+          PermissionBits.sendMessages,
+        ),
         isFalse,
       );
-      final int withThreadSend =
-          Permission.viewChannel.value | Permission.sendMessagesInThreads.value;
+      const int withThreadSend =
+          PermissionBits.viewChannel |
+          ThreadPermissionBits.sendMessagesInThreads;
       expect(
         hasPermission(
           threadViewPermissions(withThreadSend),
-          Permission.sendMessages,
+          PermissionBits.sendMessages,
         ),
         isTrue,
       );
     });
 
     test('administrators get every thread bit', () {
-      final int perms = threadViewPermissions(Permission.administrator.value);
+      final int perms = threadViewPermissions(PermissionBits.administrator);
       expect(perms & threadPermissions, threadPermissions);
-      expect(hasPermission(perms, Permission.sendMessages), isTrue);
+      expect(hasPermission(perms, PermissionBits.sendMessages), isTrue);
     });
   });
 
   test('thread bits match the expected positions', () {
-    expect(Permission.manageThreads.value, 1 << 34);
-    expect(Permission.createPublicThreads.value, 1 << 35);
-    expect(Permission.createPrivateThreads.value, 1 << 36);
-    expect(Permission.sendMessagesInThreads.value, 1 << 38);
+    expect(ThreadPermissionBits.manageThreads, 1 << 34);
+    expect(ThreadPermissionBits.createPublicThreads, 1 << 35);
+    expect(ThreadPermissionBits.createPrivateThreads, 1 << 36);
+    expect(ThreadPermissionBits.sendMessagesInThreads, 1 << 38);
     expect(defaultPermissions & threadPermissions, 0);
   });
 }

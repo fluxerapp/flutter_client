@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/services/message_notification_sfx_gate.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 UserPartialResponse _user(String id) => UserPartialResponse(
@@ -144,7 +144,7 @@ void main() {
           id: '1000000000000000007',
           channelId: 'channel-1',
           authorId: 'other',
-          flags: messageFlagSuppressNotifications,
+          flags: MessageFlagBits.suppressNotifications,
         ),
       );
       expect(request, isNull);

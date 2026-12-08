@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -7,7 +6,6 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_signal.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
-import 'package:fluxer_dart/export.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 const Duration _kSetupDeadline = Duration(seconds: 15);
@@ -44,105 +42,6 @@ String voiceMeshEncodingSignature(RTCRtpEncoding encoding) {
   ].join('|');
 }
 
-typedef VoiceMeshSelectedPath = ({
-  VoiceP2pConnectionReportsRequestReportsLocalCandidateTypeLocalCandidateType?
-  localType,
-  VoiceP2pConnectionReportsRequestReportsRemoteCandidateTypeRemoteCandidateType?
-  remoteType,
-  VoiceP2pConnectionReportsRequestReportsIpFamilyIpFamily? ipFamily,
-  VoiceP2pConnectionReportsRequestReportsProtocolProtocol? protocol,
-});
-
-const VoiceMeshSelectedPath _kNoSelectedPath = (
-  localType: null,
-  remoteType: null,
-  ipFamily: null,
-  protocol: null,
-);
-
-T? _wireEnum<T extends Enum>(
-  Iterable<T> values,
-  String? Function(T) json,
-  Object? raw,
-) {
-  if (raw is! String) {
-    return null;
-  }
-  final String value = raw.toLowerCase();
-  return values.where((T entry) => json(entry) == value).firstOrNull;
-}
-
-VoiceP2pConnectionReportsRequestReportsIpFamilyIpFamily? _ipFamily(
-  Object? address,
-) {
-  if (address is! String) {
-    return null;
-  }
-  return switch (InternetAddress.tryParse(address)?.type) {
-    InternetAddressType.IPv4 =>
-      VoiceP2pConnectionReportsRequestReportsIpFamilyIpFamily.ipv4,
-    InternetAddressType.IPv6 =>
-      VoiceP2pConnectionReportsRequestReportsIpFamilyIpFamily.ipv6,
-    _ => null,
-  };
-}
-
-VoiceMeshSelectedPath voiceMeshSelectedPath(List<StatsReport> stats) {
-  final Map<String, StatsReport> byId = <String, StatsReport>{
-    for (final StatsReport report in stats) report.id: report,
-  };
-  StatsReport? pair;
-  for (final StatsReport report in stats) {
-    if (report.type == 'transport') {
-      pair ??= byId[report.values['selectedCandidatePairId']];
-    }
-  }
-  pair ??= stats
-      .where(
-        (StatsReport report) =>
-            report.type == 'candidate-pair' &&
-            report.values['state'] == 'succeeded' &&
-            report.values['nominated'] == true,
-      )
-      .firstOrNull;
-  if (pair == null) {
-    return _kNoSelectedPath;
-  }
-  final Map<dynamic, dynamic>? local =
-      byId[pair.values['localCandidateId']]?.values;
-  final Map<dynamic, dynamic>? remote =
-      byId[pair.values['remoteCandidateId']]?.values;
-  return (
-    localType: _wireEnum(
-      VoiceP2pConnectionReportsRequestReportsLocalCandidateTypeLocalCandidateType
-          .$valuesDefined,
-      (
-        VoiceP2pConnectionReportsRequestReportsLocalCandidateTypeLocalCandidateType
-        entry,
-      ) => entry.json,
-      local?['candidateType'],
-    ),
-    remoteType: _wireEnum(
-      VoiceP2pConnectionReportsRequestReportsRemoteCandidateTypeRemoteCandidateType
-          .$valuesDefined,
-      (
-        VoiceP2pConnectionReportsRequestReportsRemoteCandidateTypeRemoteCandidateType
-        entry,
-      ) => entry.json,
-      remote?['candidateType'],
-    ),
-    ipFamily:
-        _ipFamily(local?['address'] ?? local?['ip']) ??
-        _ipFamily(remote?['address'] ?? remote?['ip']),
-    protocol: _wireEnum(
-      VoiceP2pConnectionReportsRequestReportsProtocolProtocol.$valuesDefined,
-      (VoiceP2pConnectionReportsRequestReportsProtocolProtocol entry) =>
-          entry.json,
-      local?['protocol'],
-    ),
-  );
-}
-
 class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
   VoiceMeshPeer({
     required VoiceMeshTransport transport,
@@ -175,9 +74,6 @@ class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
   bool _closed = false;
   VoiceMeshPeerStatus _status = VoiceMeshPeerStatus.connecting;
   bool _restartUsed = false;
-  bool _iceRestarted = false;
-  bool _settled = false;
-  final Stopwatch _setupClock = Stopwatch()..start();
   Timer? _setupTimer;
   Timer? _disconnectedTimer;
   Timer? _restartTimer;
@@ -551,8 +447,6 @@ class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
     if (fresh) {
       _g = signal.g;
       pc = await _openPeerConnection();
-    } else {
-      _iceRestarted = true;
     }
     if (pc == null || !_isCurrent(pc)) {
       return;
@@ -953,7 +847,6 @@ class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
         _restartUsed = false;
         _retryCount = 0;
         _setStatus(VoiceMeshPeerStatus.connected);
-        _reportConnected();
       case RTCPeerConnectionState.RTCPeerConnectionStateFailed:
         _onTransportTrouble();
       case RTCPeerConnectionState.RTCPeerConnectionStateDisconnected:
@@ -976,7 +869,6 @@ class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
       return;
     }
     _restartUsed = true;
-    _iceRestarted = true;
     _restartTimer = Timer(_kRestartDeadline, () {
       if (_pc?.connectionState !=
           RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
@@ -1001,64 +893,9 @@ class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
     if (retry) {
       _scheduleRetry();
     }
-    if (!_settled) {
-      _settled = true;
-      _queueReport(
-        outcome: VoiceP2pConnectionReportsRequestReportsOutcomeOutcome.failed,
-        setupMs: null,
-        path: _kNoSelectedPath,
-      );
-    }
     _cancelTimers();
     unawaited(_closePeerConnection());
     _setStatus(VoiceMeshPeerStatus.failed);
-  }
-
-  void _reportConnected() {
-    final RTCPeerConnection? pc = _pc;
-    if (_settled || pc == null) {
-      return;
-    }
-    _settled = true;
-    final int setupMs = _setupClock.elapsedMilliseconds;
-    unawaited(
-      pc
-          .getStats()
-          .then(voiceMeshSelectedPath)
-          .catchError((Object _) => _kNoSelectedPath)
-          .then(
-            (VoiceMeshSelectedPath path) => _queueReport(
-              outcome: VoiceP2pConnectionReportsRequestReportsOutcomeOutcome
-                  .connected,
-              setupMs: setupMs,
-              path: path,
-            ),
-          ),
-    );
-  }
-
-  void _queueReport({
-    required VoiceP2pConnectionReportsRequestReportsOutcomeOutcome outcome,
-    required int? setupMs,
-    required VoiceMeshSelectedPath path,
-  }) {
-    if (_closed) {
-      return;
-    }
-    _transport.queueConnectionReport(
-      VoiceP2pConnectionReportsRequestReports(
-        channelId: _transport.channelId,
-        guildId: _transport.guildId,
-        participantCount: _transport.participantCount,
-        outcome: outcome,
-        localCandidateType: path.localType,
-        remoteCandidateType: path.remoteType,
-        ipFamily: path.ipFamily,
-        protocol: path.protocol,
-        setupMs: setupMs,
-        iceRestarted: _iceRestarted,
-      ),
-    );
   }
 
   void _scheduleRetry() {

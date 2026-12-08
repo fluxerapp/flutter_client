@@ -589,7 +589,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
         );
         final invitesPaused =
             guild.features.contains('INVITES_DISABLED') &&
-            hasPermission(permissions, Permission.manageGuild);
+            hasPermission(permissions, PermissionBits.manageGuild);
         final currentUserId = ref.watch(currentUserIdProvider);
         final developerMode = ref.watch(
           userSettingsViewModelProvider.select((s) => s.developerMode),

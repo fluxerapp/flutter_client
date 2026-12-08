@@ -71,6 +71,7 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:go_router/go_router.dart';
 
@@ -1215,7 +1216,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
           );
           canManageRoles = hasPermission(
             viewerPermissions,
-            Permission.manageRoles,
+            PermissionBits.manageRoles,
           );
 
           final List<MemberRole> targetHierarchyRoles = memberRoles
@@ -1246,7 +1247,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
             ),
             targetHasAdministrator: hasPermission(
               targetPermissions,
-              Permission.administrator,
+              PermissionBits.administrator,
             ),
             hasAssignableRoles: guildHasAssignableRoles(
               guildId: guildId,

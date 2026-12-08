@@ -2177,6 +2177,10 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
   String get aboutMeHelperText => 'You can use links, emoji, and Markdown.';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => 'Emoji';
 
   @override
@@ -3879,6 +3883,17 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
   String get typingIndicatorMultiple => 'Several people are typing...';
 
   @override
+  String typingIndicatorPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are typing...',
+      one: '$count person is typing...',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get typingIndicatorHandful =>
       'A handful of keyboard warriors are assembling...';
 
@@ -4171,19 +4186,6 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Unknown';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration slowmode';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'You are in slowmode. Please wait before sending another message.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Slowmode is enabled, but you are immune.';
-
-  @override
   String get slowmodeStatusEnabled => 'Slowmode is enabled';
 
   @override
@@ -4204,6 +4206,32 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Slowmode is set to $durationLabel for this channel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18457,6 +18485,17 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
   String get desktopBadgeUnreadMessagesNoCount => 'Unread messages';
 
   @override
+  String get notificationsInAppLabel => 'Show in-app notifications';
+
+  @override
+  String get notificationsInAppDescription =>
+      'Show a banner at the top of the app when a new message arrives while you\'re using it.';
+
+  @override
+  String get inAppNotificationSemanticsHint =>
+      'Double tap to open. Swipe left for the next notification.';
+
+  @override
   String get notificationsUnreadMessageBadgeLabel =>
       'Enable unread message badge';
 
@@ -20150,6 +20189,17 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
   @override
   String get permissionRequestToSpeakChannelDescription =>
       'Ask to speak in this stage. Stage moderators decide who becomes a speaker.';
+
+  @override
+  String get permissionModerateStage => 'Moderate stage';
+
+  @override
+  String get permissionModerateStageDescription =>
+      'Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.';
+
+  @override
+  String get permissionModerateStageChannelDescription =>
+      'Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.';
 
   @override
   String get permissionCategoryStage => 'Stage';

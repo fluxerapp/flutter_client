@@ -28,6 +28,7 @@ void trimFluxerAppMemory(WidgetRef ref, {required bool aggressive}) {
       stackTrace,
     );
   }
+  unawaited(_trimMessageCache(ref));
   if (!aggressive) {
     return;
   }
@@ -44,6 +45,32 @@ void trimFluxerAppMemory(WidgetRef ref, {required bool aggressive}) {
   }
   unawaited(_shrinkDatabaseMemory(ref));
   talker.debug('[Memory] Trimmed app memory (aggressive: $aggressive)');
+}
+
+const int kMaxCachedMessagesPerChannel = 1000;
+
+const Duration kMessageCacheTrimInterval = Duration(hours: 1);
+
+DateTime? _lastMessageCacheTrimAt;
+
+Future<void> _trimMessageCache(WidgetRef ref) async {
+  final DateTime now = DateTime.now();
+  final DateTime? last = _lastMessageCacheTrimAt;
+  if (last != null && now.difference(last) < kMessageCacheTrimInterval) {
+    return;
+  }
+  _lastMessageCacheTrimAt = now;
+  try {
+    final int deleted = await ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .trimOversizedChannels(kMaxCachedMessagesPerChannel);
+    if (deleted > 0) {
+      talker.debug('[Memory] Trimmed $deleted cached messages');
+    }
+  } on Object catch (error, stackTrace) {
+    talker.warning('[Memory] Failed to trim message cache', error, stackTrace);
+  }
 }
 
 Future<void> _shrinkDatabaseMemory(WidgetRef ref) async {

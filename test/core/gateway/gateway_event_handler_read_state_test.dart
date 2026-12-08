@@ -527,6 +527,61 @@ void main() {
   });
 
   test(
+    'no auto-ack when the loaded window is behind the server tail',
+    () async {
+      final db = openTestDatabase();
+      final loadedTailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 10));
+      final unseenId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+      final messageId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(
+          id: 'channel-1',
+          guildId: 'guild-1',
+          name: 'general',
+          lastMessageId: Value(unseenId),
+        ),
+      );
+      await db.readStateDao.upsertReadState(
+        ReadStatesCompanion(
+          channelId: const Value('channel-1'),
+          lastMessageId: Value(loadedTailId),
+        ),
+      );
+      final adapter = _ReadStateAckAdapter();
+      final AckBatcher batcher = _ackBatcher(adapter);
+      final handler = GatewayEventHandler(
+        database: db,
+        currentUserId: 'me',
+        ackBatcher: batcher,
+        isAutoAckActive: (String channelId) => channelId == 'channel-1',
+        loadedTailBehindServer:
+            ({
+              required String channelId,
+              required String messageId,
+              required String? previousChannelLastMessageId,
+            }) => previousChannelLastMessageId == unseenId,
+      );
+
+      await handler.handle(
+        MessageCreateEvent(
+          message: _message(
+            id: messageId,
+            channelId: 'channel-1',
+            authorId: 'other',
+          ),
+        ),
+      );
+      await batcher.flushPending(force: true);
+
+      expect(adapter.ackedReadStates, isEmpty);
+      expect(
+        (await db.readStateDao.getReadState('channel-1'))?.lastMessageId,
+        loadedTailId,
+      );
+    },
+  );
+
+  test(
     'a blocked author message in a read channel is acked on the server',
     () async {
       final db = openTestDatabase();

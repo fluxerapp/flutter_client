@@ -4,7 +4,6 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -22,6 +21,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/channels/guild_channels_settings_widget.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../../../../helpers/test_l10n.dart';
 import '../../../../../../helpers/wide_layout_test_sizes.dart';
@@ -59,7 +59,7 @@ void main() {
         channelRepositoryProvider.overrideWithValue(repository),
         currentUserIdProvider.overrideWithValue(testAccountUserId),
         guildPermissionsProvider(testAccountUserId).overrideWithValue(
-          <String, int>{guildId: Permission.manageChannels.value},
+          <String, int>{guildId: PermissionBits.manageChannels},
         ),
       ],
       child: MaterialApp(

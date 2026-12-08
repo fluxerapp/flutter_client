@@ -3555,24 +3555,6 @@
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
     },
-    "slowmodeLabel": "{duration} sakte-modus",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "Du er i sakte-modus. Vennligst vent før du sender en ny melding.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "Sakte-modus er aktivert, men du er immun.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
-    },
     "channelNoSendPermissionHint": "Du kan ikke sende meldinger i denne kanalen.",
     "@channelNoSendPermissionHint": {
         "description": "Placeholder text in the channel message input when the user lacks Send Messages permission."

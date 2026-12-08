@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions/reaction_tooltip_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/emoji/domain/emoji_info_data.dart';
 import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_menu.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -52,6 +53,7 @@ Future<void> openReactionPickerSheet(
     context,
     channelId: channelId,
     visibleTabs: const [ExpressionPickerTab.emojis],
+    usageHistory: EmojiUsageHistory.reaction,
     onEmojiSelected: onEmojiSelected,
   );
 }
@@ -398,6 +400,7 @@ class _InlineAddReactionButtonState extends State<_InlineAddReactionButton> {
       key: _pickerKey,
       visibleTabs: const [ExpressionPickerTab.emojis],
       channelId: widget.channelId,
+      usageHistory: EmojiUsageHistory.reaction,
       placement: FluxerEmojiPickerPlacement.rightStart,
       onOpenChanged: (bool open) => setState(() => _isPickerOpen = open),
       onEmojiSelected: _handleEmojiSelected,

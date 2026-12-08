@@ -3695,6 +3695,12 @@ abstract class FluxerLocalizations {
   /// **'You can use links, emoji, and Markdown.'**
   String get aboutMeHelperText;
 
+  /// Placeholder for the bio text area.
+  ///
+  /// In en, this message translates to:
+  /// **'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.'**
+  String get aboutMePlaceholder;
+
   /// Title for the emoji picker sheet.
   ///
   /// In en, this message translates to:
@@ -6371,6 +6377,12 @@ abstract class FluxerLocalizations {
   /// **'Several people are typing...'**
   String get typingIndicatorMultiple;
 
+  /// Short label in the composer typing row when the names of the people typing do not fit. count is how many people are typing. Keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} person is typing...} other{{count} people are typing...}}'**
+  String typingIndicatorPeopleCount(int count);
+
   /// Typing indicator shown when 5-9 other users are typing.
   ///
   /// In en, this message translates to:
@@ -6725,24 +6737,6 @@ abstract class FluxerLocalizations {
   /// **'Unknown'**
   String get linkedDevicesUnknown;
 
-  /// Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} slowmode'**
-  String slowmodeLabel(String duration);
-
-  /// Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown.
-  ///
-  /// In en, this message translates to:
-  /// **'You are in slowmode. Please wait before sending another message.'**
-  String get slowmodeTooltipActive;
-
-  /// Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it.
-  ///
-  /// In en, this message translates to:
-  /// **'Slowmode is enabled, but you are immune.'**
-  String get slowmodeTooltipImmune;
-
   /// Short label in the wide composer slowmode indicator when the reader is free to send.
   ///
   /// In en, this message translates to:
@@ -6772,6 +6766,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Slowmode is set to {durationLabel} for this channel.'**
   String slowmodeTooltipSetChannel(String durationLabel);
+
+  /// Abbreviated seconds part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sec'**
+  String slowmodeDurationSeconds(int count);
+
+  /// Abbreviated minutes part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String slowmodeDurationMinutes(int count);
+
+  /// Abbreviated hours part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr'**
+  String slowmodeDurationHours(int count);
+
+  /// Days part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String slowmodeDurationDays(int count);
 
   /// Placeholder text in the channel message input when the user lacks Send Messages permission.
   ///
@@ -30345,6 +30363,24 @@ abstract class FluxerLocalizations {
   /// **'Unread messages'**
   String get desktopBadgeUnreadMessagesNoCount;
 
+  /// Notification setting toggle on mobile. Shows a banner at the top of the app when a message arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in-app notifications'**
+  String get notificationsInAppLabel;
+
+  /// Description for the in-app notifications toggle on mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a banner at the top of the app when a new message arrives while you\'re using it.'**
+  String get notificationsInAppDescription;
+
+  /// Screen reader hint for the in-app message notification banner shown at the top of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to open. Swipe left for the next notification.'**
+  String get inAppNotificationSemanticsHint;
+
   /// Notification setting toggle on desktop. Shows a dot on the app icon when there are unread messages without mentions.
   ///
   /// In en, this message translates to:
@@ -33099,6 +33135,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Ask to speak in this stage. Stage moderators decide who becomes a speaker.'**
   String get permissionRequestToSpeakChannelDescription;
+
+  /// Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate stage'**
+  String get permissionModerateStage;
+
+  /// Permission description at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.'**
+  String get permissionModerateStageDescription;
+
+  /// Permission description at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.'**
+  String get permissionModerateStageChannelDescription;
 
   /// Permission editor section for stage channel permissions.
   ///

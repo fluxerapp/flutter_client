@@ -288,6 +288,14 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
           ).toCompanion(),
         );
         await database.channelDao.setLastMessageId(created.id, created.id);
+        final int? starterId = int.tryParse(created.id);
+        if (starterId != null) {
+          await database.messageSegmentDao.addRange(
+            created.id,
+            starterId,
+            starterId,
+          );
+        }
       }
     });
     ref.read(chatViewModelProvider.notifier).forgetChannel(created.id);

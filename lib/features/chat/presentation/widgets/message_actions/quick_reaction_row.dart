@@ -30,16 +30,6 @@ class CustomQuickReaction extends QuickReactionItem {
   final GuildEmojiEntry emoji;
 }
 
-String? quickReactionUsageKey(QuickReactionItem item) => switch (item) {
-  UnicodeQuickReaction(:final emoji) => switch (EmojiRegistry.entryBySurrogates(
-    emoji,
-  )) {
-    final EmojiEntry entry => unicodeEmojiFavoriteKey(entry),
-    null => null,
-  },
-  CustomQuickReaction(:final emoji) => emoji.favoriteKey,
-};
-
 String quickReactionShortcode(QuickReactionItem item) => switch (item) {
   UnicodeQuickReaction(:final emoji) => switch (EmojiRegistry.entryBySurrogates(
     emoji,

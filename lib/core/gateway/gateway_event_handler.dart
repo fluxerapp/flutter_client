@@ -184,6 +184,7 @@ class GatewayEventHandler {
     this.currentUserId,
     this.isAutoAckActive,
     this.isAtLiveTail,
+    this.loadedTailBehindServer,
     this.onReady,
     this.onResumed,
     this.onTypingStart,
@@ -292,6 +293,12 @@ class GatewayEventHandler {
   final String? currentUserId;
   final bool Function(String channelId)? isAutoAckActive;
   final bool Function(String channelId)? isAtLiveTail;
+  final bool Function({
+    required String channelId,
+    required String messageId,
+    required String? previousChannelLastMessageId,
+  })?
+  loadedTailBehindServer;
   final ReadyCallback? onReady;
   final ReadyCallback? onResumed;
   final TypingCallback? onTypingStart;
@@ -1705,6 +1712,11 @@ class GatewayEventHandler {
     final String? previousChannelLastMessageId = channelResolution.isGuild
         ? channelResolution.guildChannel?.lastMessageId
         : channelResolution.dmChannel?.lastMessageId;
+    final String? liveTailPredecessorId = await _currentLastMessageId(
+      channelId,
+      isDm: isDm,
+      fallback: previousChannelLastMessageId,
+    );
     final msg = Message.fromSdk(
       event.message,
       currentUserId: _selfUserId,
@@ -1723,6 +1735,7 @@ class GatewayEventHandler {
           isDm: isDm,
           mentionsCurrentUser: mentionsCurrentUser,
           previousChannelLastMessageId: previousChannelLastMessageId,
+          liveTailPredecessorId: liveTailPredecessorId,
           mentionCtx: mentionCtx,
         );
     final bool acknowledgedByGateway =
@@ -1834,6 +1847,7 @@ class GatewayEventHandler {
             acknowledgedByGateway: acknowledgedByGateway,
             notificationLevel: notificationLevel,
             isChannelMuted: isChannelMuted,
+            previousChannelLastMessageId: liveTailPredecessorId,
           ),
         ),
       ),
@@ -1852,6 +1866,7 @@ class GatewayEventHandler {
         channelId: msg.channelId,
         messageId: msg.id,
         countsTowardThread: countsTowardThread,
+        previousLastMessageId: liveTailPredecessorId,
         dmUpdate: isDm
             ? DmLastMessageUpdate(
                 messageId: msg.id,
@@ -1866,6 +1881,13 @@ class GatewayEventHandler {
         await database.threadDao.bumpMessageCounters(channelId, delta: 1);
       }
       await database.messageDao.upsertMessage(msg.toCompanion());
+      await extendMessageSegmentsWithLiveMessages(
+        database,
+        channelId: msg.channelId,
+        messages: <({String id, String? previousLastMessageId})>[
+          (id: msg.id, previousLastMessageId: liveTailPredecessorId),
+        ],
+      );
       await database.channelDao.updateLastMessageId(msg.channelId, msg.id);
       if (isDm) {
         await database.dmChannelDao.updateLastMessage(
@@ -1911,6 +1933,7 @@ class GatewayEventHandler {
     required bool isDm,
     required bool mentionsCurrentUser,
     required String? previousChannelLastMessageId,
+    required String? liveTailPredecessorId,
     required MessageMentionContext mentionCtx,
   }) async {
     final isOwnMessage = _selfUserId != null && msg.authorId == _selfUserId;
@@ -1937,11 +1960,20 @@ class GatewayEventHandler {
         mentionCount > 0 ||
         hadUnread ||
         (readStateWriteBatcher?.hasPendingUnread(msg.channelId) ?? false);
+    final bool loadedTailCurrent =
+        !(loadedTailBehindServer?.call(
+              channelId: msg.channelId,
+              messageId: msg.id,
+              previousChannelLastMessageId: liveTailPredecessorId,
+            ) ??
+            false);
     final autoAckActive =
         !_disposed &&
         !manual &&
+        loadedTailCurrent &&
         (isAutoAckActive?.call(msg.channelId) ?? false);
-    final bool liveTail = isAtLiveTail?.call(msg.channelId) ?? true;
+    final bool liveTail =
+        loadedTailCurrent && (isAtLiveTail?.call(msg.channelId) ?? true);
     return resolveReadStateIncomingMessageDecision(
       ReadStateIncomingMessageInput(
         isCurrentUserAuthor: isOwnMessage,
@@ -2123,6 +2155,30 @@ class GatewayEventHandler {
     }
   }
 
+  Future<String?> _currentLastMessageId(
+    String channelId, {
+    required bool isDm,
+    required String? fallback,
+  }) async {
+    final String? stored = isDm
+        ? (await database.dmChannelDao.getDmChannelById(
+            channelId,
+          ))?.lastMessageId
+        : (await database.channelDao.getChannelById(channelId))?.lastMessageId;
+    String? newest = fallback;
+    for (final String? candidate in <String?>[
+      stored,
+      channelLastMessageIndex?.lastMessageIdFor(channelId),
+    ]) {
+      if (candidate != null &&
+          candidate.isNotEmpty &&
+          compareSnowflakeIds(candidate, newest) > 0) {
+        newest = candidate;
+      }
+    }
+    return newest;
+  }
+
   Future<bool> _isDmMuted(String channelId) async {
     final settingsRow = await database.userGuildSettingsDao.getByGuildId('@me');
     final settings = settingsRow == null
@@ -2175,15 +2231,30 @@ class GatewayEventHandler {
     if (event.message.webhookId == null) {
       unawaited(upsertMessageUsersFromSdk(database, event.message));
     }
-    final db.MessagesCompanion companion = msg
+    db.MessagesCompanion companion = msg
         .copyWith(isMentioned: mentionsCurrentUser)
         .toCompanion()
         .copyWith(reactionsJson: const Value.absent());
-    await database.messageDao.upsertMessage(
-      msg.threadJson == null
-          ? companion.copyWith(threadJson: const Value.absent())
-          : companion,
-    );
+    if (msg.replyToId == null) {
+      companion = companion.copyWith(replyToId: const Value.absent());
+    }
+    if (msg.messageReference == null) {
+      companion = companion.copyWith(
+        messageReferenceJson: const Value.absent(),
+      );
+    }
+    if (msg.call == null) {
+      companion = companion.copyWith(callJson: const Value.absent());
+    }
+    if (msg.editedTimestamp == null) {
+      companion = companion.copyWith(editedTimestamp: const Value.absent());
+    }
+    final db.MessagesCompanion stored = msg.threadJson == null
+        ? companion.copyWith(threadJson: const Value.absent())
+        : companion;
+    if (!(messageWriteBatcher?.mergePendingUpdate(stored) ?? false)) {
+      await database.messageDao.upsertMessage(stored);
+    }
     final db.DmChannel? dm = event.guildId == null
         ? await database.dmChannelDao.getDmChannelById(msg.channelId)
         : null;
@@ -2202,6 +2273,22 @@ class GatewayEventHandler {
         mentionsCurrentUser: mentionsCurrentUser,
       ),
     );
+  }
+
+  List<String> _idsNotDroppedFromBatcher(
+    String channelId,
+    List<String> messageIds,
+  ) {
+    final Set<String> dropped =
+        messageWriteBatcher?.dropPending(channelId, messageIds) ??
+        const <String>{};
+    if (dropped.isEmpty) {
+      return messageIds;
+    }
+    return <String>[
+      for (final String id in messageIds)
+        if (!dropped.contains(id)) id,
+    ];
   }
 
   Future<void> _lowerThreadMessageCount({
@@ -2228,7 +2315,9 @@ class GatewayEventHandler {
     await _lowerThreadMessageCount(
       guildId: event.guildId,
       channelId: event.channelId,
-      messageIds: <String>[event.messageId],
+      messageIds: _idsNotDroppedFromBatcher(event.channelId, <String>[
+        event.messageId,
+      ]),
     );
     await _deleteMessages(
       channelId: event.channelId,
@@ -2244,6 +2333,8 @@ class GatewayEventHandler {
     if (messageIds.isEmpty) {
       return;
     }
+    messageWriteBatcher?.dropPending(channelId, messageIds);
+    await messageWriteBatcher?.settle(channelId, messageIds);
 
     unawaited(
       PushNotificationClear.removeMessages(channelId, messageIds).catchError(
@@ -2697,7 +2788,7 @@ class GatewayEventHandler {
     await _lowerThreadMessageCount(
       guildId: event.guildId,
       channelId: event.channelId,
-      messageIds: event.ids,
+      messageIds: _idsNotDroppedFromBatcher(event.channelId, event.ids),
     );
     await _deleteMessages(channelId: event.channelId, messageIds: event.ids);
     _emit(() => onMessageDeleteBulk?.call(event));
@@ -3147,6 +3238,7 @@ class GatewayEventHandler {
       );
       return;
     }
+    await messageWriteBatcher?.settle(channelId, <String>[messageId]);
     await _modifyReaction(
       channelId,
       messageId,
@@ -3159,6 +3251,9 @@ class GatewayEventHandler {
   Future<void> _handleReactionRemoveAll(
     MessageReactionRemoveAllEvent event,
   ) async {
+    await messageWriteBatcher?.settle(event.channelId, <String>[
+      event.messageId,
+    ]);
     await reactionWriteBatcher?.flush(event.channelId, event.messageId);
     await database.messageDao.updateReactions(
       event.channelId,
@@ -3173,6 +3268,9 @@ class GatewayEventHandler {
   Future<void> _handleReactionRemoveEmoji(
     MessageReactionRemoveEmojiEvent event,
   ) async {
+    await messageWriteBatcher?.settle(event.channelId, <String>[
+      event.messageId,
+    ]);
     await reactionWriteBatcher?.flush(event.channelId, event.messageId);
     await _removeEmojiReaction(
       event.channelId,

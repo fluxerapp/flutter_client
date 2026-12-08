@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/members/data/member_repository.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 import '../../../../helpers/open_test_database.dart';
@@ -409,8 +410,7 @@ void main() {
 
   group('channelMessagePermissionsFromBits', () {
     test('maps send and attach flags from effective bits', () {
-      final int bits =
-          Permission.sendMessages.value | Permission.attachFiles.value;
+      const int bits = PermissionBits.sendMessages | PermissionBits.attachFiles;
       final ChannelMessagePermissions perms = channelMessagePermissionsFromBits(
         bits: bits,
         channelType: ChannelType.guildText,
@@ -500,7 +500,7 @@ void main() {
             id: guildId,
             guildId: guildId,
             name: '@everyone',
-            permissions: Value(Permission.viewChannel.value.toString()),
+            permissions: Value(PermissionBits.viewChannel.toString()),
           ),
         ]);
 
@@ -600,7 +600,7 @@ void main() {
             id: guildId,
             guildId: guildId,
             name: '@everyone',
-            permissions: Value(Permission.sendMessages.value.toString()),
+            permissions: Value(PermissionBits.sendMessages.toString()),
           ),
         ]);
         await db.memberDao.upsertMember(
@@ -632,7 +632,10 @@ void main() {
         );
 
         expect(outcome.shouldCache, isTrue);
-        expect(hasPermission(outcome.value, Permission.sendMessages), isTrue);
+        expect(
+          hasPermission(outcome.value, PermissionBits.sendMessages),
+          isTrue,
+        );
       },
     );
 
@@ -652,7 +655,7 @@ void main() {
           id: guildId,
           guildId: guildId,
           name: '@everyone',
-          permissions: Value(Permission.sendMessages.value.toString()),
+          permissions: Value(PermissionBits.sendMessages.toString()),
         ),
       ]);
       await db.memberDao.upsertMember(
@@ -679,7 +682,7 @@ void main() {
             ),
           ).future,
         );
-        return hasPermission(outcome.value, Permission.sendMessages);
+        return hasPermission(outcome.value, PermissionBits.sendMessages);
       }
 
       expect(await canSend(), isTrue);
@@ -695,7 +698,7 @@ void main() {
           id: 'speaker',
           guildId: guildId,
           name: 'speaker',
-          permissions: Value(Permission.sendMessages.value.toString()),
+          permissions: Value(PermissionBits.sendMessages.toString()),
         ),
       ]);
       expect(await canSend(), isFalse);
@@ -732,7 +735,7 @@ void main() {
             id: guildId,
             guildId: guildId,
             name: '@everyone',
-            permissions: Value(Permission.viewChannel.value.toString()),
+            permissions: Value(PermissionBits.viewChannel.toString()),
           ),
         ]);
         await db.memberDao.upsertMember(
@@ -762,8 +765,14 @@ void main() {
         );
 
         expect(outcome.shouldCache, isTrue);
-        expect(hasPermission(outcome.value, Permission.viewChannel), isTrue);
-        expect(hasPermission(outcome.value, Permission.sendMessages), isFalse);
+        expect(
+          hasPermission(outcome.value, PermissionBits.viewChannel),
+          isTrue,
+        );
+        expect(
+          hasPermission(outcome.value, PermissionBits.sendMessages),
+          isFalse,
+        );
       },
     );
 
@@ -787,7 +796,7 @@ void main() {
           id: guildId,
           guildId: guildId,
           name: '@everyone',
-          permissions: Value(Permission.viewChannel.value.toString()),
+          permissions: Value(PermissionBits.viewChannel.toString()),
         ),
       ]);
 
@@ -865,8 +874,14 @@ void main() {
         );
 
         expect(outcome.shouldCache, isTrue);
-        expect(hasPermission(outcome.value, Permission.sendMessages), isTrue);
-        expect(hasPermission(outcome.value, Permission.viewChannel), isTrue);
+        expect(
+          hasPermission(outcome.value, PermissionBits.sendMessages),
+          isTrue,
+        );
+        expect(
+          hasPermission(outcome.value, PermissionBits.viewChannel),
+          isTrue,
+        );
       },
     );
   });
@@ -878,8 +893,8 @@ void main() {
       const String channelId = 'channel_1';
       const String userId = 'user_1';
       const String ownerId = 'owner_1';
-      final int sendBits =
-          Permission.viewChannel.value | Permission.sendMessages.value;
+      const int sendBits =
+          PermissionBits.viewChannel | PermissionBits.sendMessages;
       await db.guildDao.upsertServer(
         ServersCompanion.insert(id: guildId, name: 'Guild'),
       );
@@ -951,8 +966,8 @@ void main() {
       const String guildId = 'guild_1';
       const String channelId = 'channel_1';
       const String userId = 'user_1';
-      final int sendBits =
-          Permission.viewChannel.value | Permission.sendMessages.value;
+      const int sendBits =
+          PermissionBits.viewChannel | PermissionBits.sendMessages;
       final ProviderContainer container = ProviderContainer(
         overrides: [
           fluxerDatabaseProvider.overrideWithValue(db),
@@ -1046,7 +1061,7 @@ void main() {
           id: guildId,
           guildId: guildId,
           name: '@everyone',
-          permissions: Value(Permission.viewChannel.value.toString()),
+          permissions: Value(PermissionBits.viewChannel.toString()),
         ),
       ]);
       await db.memberDao.upsertMember(
@@ -1117,7 +1132,7 @@ void main() {
             id: guildId,
             guildId: guildId,
             name: '@everyone',
-            permissions: Value(Permission.viewChannel.value.toString()),
+            permissions: Value(PermissionBits.viewChannel.toString()),
           ),
         ]);
         await db.memberDao.upsertMember(
@@ -1177,7 +1192,7 @@ void main() {
                 'id': guildId,
                 'type': 0,
                 'allow': '0',
-                'deny': Permission.sendMessages.value.toString(),
+                'deny': PermissionBits.sendMessages.toString(),
               },
             ]),
           ),
@@ -1189,7 +1204,7 @@ void main() {
           guildId: guildId,
           name: '@everyone',
           permissions: Value(
-            (Permission.viewChannel.value | Permission.sendMessages.value)
+            (PermissionBits.viewChannel | PermissionBits.sendMessages)
                 .toString(),
           ),
         ),
@@ -1224,8 +1239,7 @@ void main() {
           .cacheEffectiveBits(
             channelId: channelId,
             outcome: (
-              value:
-                  Permission.viewChannel.value | Permission.sendMessages.value,
+              value: PermissionBits.viewChannel | PermissionBits.sendMessages,
               shouldCache: true,
             ),
           );
@@ -1268,7 +1282,7 @@ void main() {
                 'id': mutedRoleId,
                 'type': 0,
                 'allow': '0',
-                'deny': Permission.sendMessages.value.toString(),
+                'deny': PermissionBits.sendMessages.toString(),
               },
             ]),
           ),
@@ -1280,7 +1294,7 @@ void main() {
           guildId: guildId,
           name: '@everyone',
           permissions: Value(
-            (Permission.viewChannel.value | Permission.sendMessages.value)
+            (PermissionBits.viewChannel | PermissionBits.sendMessages)
                 .toString(),
           ),
         ),
@@ -1381,7 +1395,7 @@ void main() {
           id: guildId,
           guildId: guildId,
           name: '@everyone',
-          permissions: Value(Permission.viewChannel.value.toString()),
+          permissions: Value(PermissionBits.viewChannel.toString()),
         ),
       ]);
       if (withMember) {
@@ -1442,10 +1456,7 @@ void main() {
             )
             .cacheEffectiveBits(
               channelId: 'channel_other',
-              outcome: (
-                value: Permission.sendMessages.value,
-                shouldCache: true,
-              ),
+              outcome: (value: PermissionBits.sendMessages, shouldCache: true),
             );
 
         expect(
@@ -1510,7 +1521,7 @@ void main() {
             guildId: guildId,
             name: 'Member',
             permissions: Value(
-              (Permission.viewChannel.value | Permission.sendMessages.value)
+              (PermissionBits.viewChannel | PermissionBits.sendMessages)
                   .toString(),
             ),
           ),

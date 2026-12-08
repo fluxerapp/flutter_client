@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/channel_menu_data.dart';
 import 'package:fluxer_app/features/channels/utils/channel_invite_capability.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
+import 'package:fluxer_dart/constants.dart';
+
 import '../../../helpers/test_l10n.dart';
 
 List<ChannelMenuAction> _flattenChannelMenuActions(
@@ -63,7 +64,7 @@ void main() {
   group('resolveChannelInviteCapability', () {
     test('allows invite with createInstantInvite permission', () {
       final ChannelInviteCapability capability = resolveChannelInviteCapability(
-        permissionBits: Permission.createInstantInvite.value,
+        permissionBits: PermissionBits.createInstantInvite,
         channel: textChannel,
         guildId: guild.id,
       );
@@ -76,7 +77,7 @@ void main() {
       () {
         final ChannelInviteCapability capability =
             resolveChannelInviteCapability(
-              permissionBits: Permission.viewChannel.value,
+              permissionBits: PermissionBits.viewChannel,
               channel: textChannel,
               guildId: guild.id,
               vanityUrlCode: 'fluxer',
@@ -89,7 +90,7 @@ void main() {
 
     test('denies invite without permission or vanity URL', () {
       final ChannelInviteCapability capability = resolveChannelInviteCapability(
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         channel: textChannel,
         guildId: guild.id,
       );
@@ -103,7 +104,7 @@ void main() {
         channel: textChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -123,7 +124,7 @@ void main() {
           channel: voiceChannel,
           guild: guild,
           parentCategory: null,
-          permissionBits: Permission.updateRtcRegion.value,
+          permissionBits: PermissionBits.updateRtcRegion,
           hasUnread: false,
           showFavorites: false,
           isFavorite: false,
@@ -154,9 +155,7 @@ void main() {
         hasAgreedToMatureContent: false,
         voiceChannelJoinRequiresDoubleClick: false,
       );
-      final ChannelMenuState manager = stateFor(
-        Permission.manageChannels.value,
-      );
+      final ChannelMenuState manager = stateFor(PermissionBits.manageChannels);
       expect(manager.showMoveToCategory, isTrue);
       final List<ChannelMenuGroup> groups = buildChannelMenuGroups(
         l10n: l10n,
@@ -172,7 +171,7 @@ void main() {
       expect(_flattenChannelMenuLabels(groups), contains('Move to category'));
 
       final ChannelMenuState member = stateFor(
-        Permission.viewChannel.value | Permission.manageRoles.value,
+        PermissionBits.viewChannel | PermissionBits.manageRoles,
       );
       expect(member.showMoveToCategory, isFalse);
       expect(
@@ -194,7 +193,7 @@ void main() {
         channel: nsfwChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.manageChannels.value,
+        permissionBits: PermissionBits.manageChannels,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -214,7 +213,7 @@ void main() {
         channel: voiceChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -239,8 +238,8 @@ void main() {
         parentCategory: null,
         permissionBits:
             permissionBits ??
-            (Permission.manageChannels.value |
-                Permission.createInstantInvite.value),
+            (PermissionBits.manageChannels |
+                PermissionBits.createInstantInvite),
         hasUnread: hasUnread,
         showFavorites: true,
         isFavorite: false,
@@ -268,7 +267,7 @@ void main() {
         channel: linkChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -300,7 +299,7 @@ void main() {
         channel: textChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -348,7 +347,7 @@ void main() {
         channel: textChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -370,7 +369,7 @@ void main() {
         channel: textChannel,
         guild: guild,
         parentCategory: null,
-        permissionBits: Permission.viewChannel.value,
+        permissionBits: PermissionBits.viewChannel,
         hasUnread: false,
         showFavorites: false,
         isFavorite: false,
@@ -408,8 +407,8 @@ void main() {
           guild: guild,
           parentCategory: null,
           permissionBits:
-              Permission.manageChannels.value |
-              Permission.createInstantInvite.value,
+              PermissionBits.manageChannels |
+              PermissionBits.createInstantInvite,
           hasUnread: true,
           showFavorites: true,
           isFavorite: false,

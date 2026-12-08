@@ -1,13 +1,11 @@
-const int kUserFlagFriendlyBot = 1 << 4;
-const int kUserFlagFriendlyBotManualApproval = 1 << 5;
-const int kUserFlagSpammer = 1 << 6;
+import 'package:fluxer_dart/constants.dart';
 
 bool isFriendlyBot(int userFlags) {
-  return (userFlags & kUserFlagFriendlyBot) != 0;
+  return (userFlags & UserFlagBits.friendlyBot) != 0;
 }
 
 bool isFriendlyBotManualApproval(int userFlags) {
-  return (userFlags & kUserFlagFriendlyBotManualApproval) != 0;
+  return (userFlags & UserFlagBits.friendlyBotManualApproval) != 0;
 }
 
 int applyFriendlyBotFlags({
@@ -17,18 +15,18 @@ int applyFriendlyBotFlags({
 }) {
   var next = flags;
   if (friendlyBot) {
-    next |= kUserFlagFriendlyBot;
+    next |= UserFlagBits.friendlyBot;
   } else {
-    next &= ~kUserFlagFriendlyBot;
+    next &= ~UserFlagBits.friendlyBot;
   }
   if (manualApproval && friendlyBot) {
-    next |= kUserFlagFriendlyBotManualApproval;
+    next |= UserFlagBits.friendlyBotManualApproval;
   } else {
-    next &= ~kUserFlagFriendlyBotManualApproval;
+    next &= ~UserFlagBits.friendlyBotManualApproval;
   }
   return next;
 }
 
 bool isServerSpammer(int userFlags) {
-  return (userFlags & kUserFlagSpammer) != 0;
+  return (userFlags & UserFlagBits.spammer) != 0;
 }

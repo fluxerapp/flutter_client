@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_reads.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
@@ -126,6 +125,7 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 const double _kComposerDisabledOpacity = 0.6;
@@ -2623,6 +2623,15 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           channelId,
         ).canUseExternalEmojis;
     final String? activeGuildId = ref.read(contextualGuildIdProvider);
+    final Map<String, String> displayNames = buildCustomEmojiDisplayNames(
+      emojis: allEmojis,
+      guildIds: [
+        for (final Guild guild in ref.read(guildListViewModelProvider).guilds)
+          guild.id,
+      ],
+      activeGuildId: activeGuildId,
+      reservedNamesLower: EmojiRegistry.reservedNamesLower,
+    );
     final Map<String, String> markdownByName = <String, String>{};
     final Set<String> knownIds = <String>{};
     final Set<String> usableIds = <String>{};
@@ -2635,7 +2644,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         activeGuildId: activeGuildId,
       )) {
         usableIds.add(emoji.id);
-        markdownByName.putIfAbsent(emoji.nameLower, () => emoji.markdown);
+        markdownByName.putIfAbsent(
+          customEmojiDisplayName(emoji, displayNames).toLowerCase(),
+          () => emoji.markdown,
+        );
       }
     }
     return _CustomEmojiSendContext(
@@ -2676,7 +2688,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     );
     final bool canMentionEveryone = hasPermission(
       bits,
-      Permission.mentionEveryone,
+      PermissionBits.mentionEveryone,
     );
     final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
     final List<db.Member> members = await database.memberDao.getMembers(

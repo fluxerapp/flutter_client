@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role_control.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/hand_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/role_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/options_menu.dart';
@@ -382,6 +383,37 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
         ];
       }
       final Channel? channel = stageChannel;
+      Widget stageRoleButton(BuildContext context, StageRoleControl control) {
+        final bool? moveUp = control.moveUp;
+        return _VoiceControlCircle(
+          size: buttonSize,
+          semanticEnabled: !control.disabled && !control.pending,
+          semanticHint: control.disabled
+              ? l10n.voiceA11yStageMediaBlocked
+              : null,
+          color: control.active
+              ? context.colors.statusOnline
+              : context.colors.backgroundTertiary,
+          tooltip: control.label,
+          icon: moveUp == null
+              ? PhosphorIconsFill.handPalm
+              : PhosphorIconsFill.user,
+          badge: moveUp == null
+              ? null
+              : moveUp
+              ? PhosphorIconsBold.arrowUp
+              : PhosphorIconsBold.arrowDown,
+          toggled: control.active,
+          onPressed: control.pending
+              ? null
+              : () {
+                  if (!control.disabled) {
+                    onControlPressed(control.onPressed);
+                  }
+                },
+        );
+      }
+
       return <Widget>[
         VoiceStageControlSlot(shown: stageSpeaker, child: muteButton),
         VoiceStageControlSlot(shown: !stageSpeaker, child: deafenButton),
@@ -397,38 +429,11 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
             child: screenShareButton,
           ),
         gap,
-        VoiceStageRoleControls(
+        VoiceStageRoleControls(stage: stage, builder: stageRoleButton),
+        VoiceStageHandControls(
           stage: stage,
-          builder: (BuildContext context, StageRoleControl control) {
-            final bool? moveUp = control.moveUp;
-            return _VoiceControlCircle(
-              size: buttonSize,
-              semanticEnabled: !control.disabled && !control.pending,
-              semanticHint: control.disabled
-                  ? l10n.voiceA11yStageMediaBlocked
-                  : null,
-              color: control.active
-                  ? context.colors.statusOnline
-                  : context.colors.backgroundTertiary,
-              tooltip: control.label,
-              icon: moveUp == null
-                  ? PhosphorIconsFill.handPalm
-                  : PhosphorIconsFill.user,
-              badge: moveUp == null
-                  ? null
-                  : moveUp
-                  ? PhosphorIconsBold.arrowUp
-                  : PhosphorIconsBold.arrowDown,
-              toggled: control.active,
-              onPressed: control.pending
-                  ? null
-                  : () {
-                      if (!control.disabled) {
-                        onControlPressed(control.onPressed);
-                      }
-                    },
-            );
-          },
+          leadingGap: spacing,
+          builder: stageRoleButton,
         ),
         gap,
         if (channel == null)

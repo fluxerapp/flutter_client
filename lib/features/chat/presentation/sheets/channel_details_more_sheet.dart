@@ -55,7 +55,7 @@ Future<void> _showDetailsMoreSheet(
 
       final canManageChannel =
           channel != null &&
-          hasPermission(channelPermissionBits, Permission.manageChannels);
+          hasPermission(channelPermissionBits, PermissionBits.manageChannels);
       ChannelInviteCapability inviteCapability = const ChannelInviteCapability(
         canInvite: false,
       );
@@ -498,8 +498,8 @@ Future<bool> _canUnpinMessage(
       container: ref.container,
       channelId: channelId,
     );
-    return hasPermission(bits, Permission.pinMessages) ||
-        hasPermission(bits, Permission.manageMessages);
+    return hasPermission(bits, PermissionBits.pinMessages) ||
+        hasPermission(bits, PermissionBits.manageMessages);
   } on Object {
     return false;
   }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
+import 'package:fluxer_dart/constants.dart';
 
 MemberRole _role(String id, int position, {int permissions = 0}) {
   return MemberRole(
@@ -13,10 +14,10 @@ MemberRole _role(String id, int position, {int permissions = 0}) {
   );
 }
 
-int _perms(List<Permission> perms) {
+int _perms(List<int> perms) {
   var value = 0;
-  for (final Permission permission in perms) {
-    value |= permission.value;
+  for (final int permission in perms) {
+    value |= permission;
   }
   return value;
 }
@@ -152,10 +153,10 @@ void main() {
         targetIsTimedOut: false,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[
-          Permission.kickMembers,
-          Permission.banMembers,
-          Permission.moderateMembers,
+        viewerPermissions: _perms(<int>[
+          PermissionBits.kickMembers,
+          PermissionBits.banMembers,
+          PermissionBits.moderateMembers,
         ]),
         canManageTarget: false,
         targetHasAdministrator: false,
@@ -216,7 +217,7 @@ void main() {
         targetIsTimedOut: false,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[Permission.moderateMembers]),
+        viewerPermissions: _perms(<int>[PermissionBits.moderateMembers]),
         canManageTarget: true,
         targetHasAdministrator: false,
         hasAssignableRoles: false,
@@ -227,7 +228,7 @@ void main() {
         targetIsTimedOut: true,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[Permission.moderateMembers]),
+        viewerPermissions: _perms(<int>[PermissionBits.moderateMembers]),
         canManageTarget: true,
         targetHasAdministrator: false,
         hasAssignableRoles: false,
@@ -245,10 +246,10 @@ void main() {
         targetIsTimedOut: false,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[
-          Permission.kickMembers,
-          Permission.banMembers,
-          Permission.moderateMembers,
+        viewerPermissions: _perms(<int>[
+          PermissionBits.kickMembers,
+          PermissionBits.banMembers,
+          PermissionBits.moderateMembers,
         ]),
         canManageTarget: true,
         targetHasAdministrator: false,
@@ -266,7 +267,7 @@ void main() {
         targetIsTimedOut: false,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[Permission.changeNickname]),
+        viewerPermissions: _perms(<int>[PermissionBits.changeNickname]),
         canManageTarget: false,
         targetHasAdministrator: false,
         hasAssignableRoles: false,
@@ -277,7 +278,7 @@ void main() {
         targetIsTimedOut: true,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[Permission.changeNickname]),
+        viewerPermissions: _perms(<int>[PermissionBits.changeNickname]),
         canManageTarget: false,
         targetHasAdministrator: false,
         hasAssignableRoles: false,
@@ -293,7 +294,7 @@ void main() {
         targetIsTimedOut: false,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[Permission.manageNicknames]),
+        viewerPermissions: _perms(<int>[PermissionBits.manageNicknames]),
         canManageTarget: true,
         targetHasAdministrator: false,
         hasAssignableRoles: false,
@@ -306,7 +307,7 @@ void main() {
         targetIsTimedOut: false,
         targetIsBot: false,
         viewerIsOwner: false,
-        viewerPermissions: _perms(<Permission>[Permission.manageNicknames]),
+        viewerPermissions: _perms(<int>[PermissionBits.manageNicknames]),
         canManageTarget: false,
         targetHasAdministrator: false,
         hasAssignableRoles: false,
@@ -351,7 +352,7 @@ void main() {
           targetIsTimedOut: false,
           targetIsBot: false,
           viewerIsOwner: false,
-          viewerPermissions: _perms(<Permission>[Permission.kickMembers]),
+          viewerPermissions: _perms(<int>[PermissionBits.kickMembers]),
           canManageTarget: true,
           targetHasAdministrator: false,
           hasAssignableRoles: true,
@@ -364,7 +365,7 @@ void main() {
           targetIsTimedOut: false,
           targetIsBot: false,
           viewerIsOwner: false,
-          viewerPermissions: _perms(<Permission>[Permission.manageRoles]),
+          viewerPermissions: _perms(<int>[PermissionBits.manageRoles]),
           canManageTarget: true,
           targetHasAdministrator: false,
           hasAssignableRoles: true,
@@ -377,7 +378,7 @@ void main() {
           targetIsTimedOut: false,
           targetIsBot: false,
           viewerIsOwner: false,
-          viewerPermissions: _perms(<Permission>[Permission.manageRoles]),
+          viewerPermissions: _perms(<int>[PermissionBits.manageRoles]),
           canManageTarget: true,
           targetHasAdministrator: false,
           hasAssignableRoles: false,

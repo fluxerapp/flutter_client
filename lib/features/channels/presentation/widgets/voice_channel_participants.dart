@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class VoiceChannelParticipantsList extends ConsumerWidget {
   const VoiceChannelParticipantsList({
@@ -219,7 +220,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
           accountUserId,
         ).select((Map<String, int> permissions) => permissions[guildId] ?? 0),
       ),
-      Permission.moveMembers,
+      PermissionBits.moveMembers,
     );
     final Object? activeDrag = SidebarDragScope.activeItemOf(context);
     final bool isDragSource =

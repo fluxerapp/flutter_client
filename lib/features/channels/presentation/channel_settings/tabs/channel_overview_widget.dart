@@ -34,6 +34,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 class ChannelOverviewWidget extends ConsumerStatefulWidget {
@@ -139,11 +140,11 @@ class _ChannelOverviewWidgetState extends ConsumerState<ChannelOverviewWidget> {
   bool get _isDirty => _current.isDirtyComparedTo(_original);
 
   bool get _canManageChannel =>
-      hasPermission(widget.permissions, Permission.manageChannels);
+      hasPermission(widget.permissions, PermissionBits.manageChannels);
 
   bool get _canUpdateRtcRegion =>
       widget.channel.type.isVoiceLike &&
-      hasPermission(widget.permissions, Permission.updateRtcRegion);
+      hasPermission(widget.permissions, PermissionBits.updateRtcRegion);
 
   void _updateCurrent(ChannelOverviewFormState next) {
     setState(() => _current = next);

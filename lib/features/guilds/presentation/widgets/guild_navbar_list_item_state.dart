@@ -336,7 +336,7 @@ class _GuildListItemState extends State<_GuildListItem>
         : widget.permissions;
     final bool canInvite = widget.resolveCanInvite != null
         ? await widget.resolveCanInvite!()
-        : hasPermission(permissions, Permission.createInstantInvite);
+        : hasPermission(permissions, PermissionBits.createInstantInvite);
     if (!context.mounted) {
       return;
     }
@@ -371,7 +371,7 @@ class _GuildListItemState extends State<_GuildListItem>
         : widget.permissions;
     final bool canInvite = widget.resolveCanInvite != null
         ? await widget.resolveCanInvite!()
-        : hasPermission(permissions, Permission.createInstantInvite);
+        : hasPermission(permissions, PermissionBits.createInstantInvite);
     if (!mounted) {
       return;
     }

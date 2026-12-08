@@ -136,6 +136,7 @@ import 'package:fluxer_app/shared/utils/navigation_item_semantics.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 import 'package:fluxer_app/shared/widgets/debug_bottom_sheet.dart';
 import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -911,7 +912,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
         );
         final invitesPaused =
             guild.features.contains('INVITES_DISABLED') &&
-            hasPermission(permissions, Permission.manageGuild);
+            hasPermission(permissions, PermissionBits.manageGuild);
         final currentUserId = ref.watch(currentUserIdProvider);
         final developerMode = ref.watch(
           userSettingsViewModelProvider.select((s) => s.developerMode),

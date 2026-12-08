@@ -1,7 +1,7 @@
 import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart';
-import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 class MessageNotificationSfxDeduper {
@@ -155,7 +155,7 @@ bool passesMessageNotificationRules({
   if (selfIsDnd) {
     return false;
   }
-  if ((message.flags & messageFlagSuppressNotifications) != 0) {
+  if ((message.flags & MessageFlagBits.suppressNotifications) != 0) {
     return false;
   }
   if (snapshot.isChannelMuted) {

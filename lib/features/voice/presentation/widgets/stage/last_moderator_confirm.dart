@@ -43,7 +43,7 @@ Future<void> leaveVoiceStageOrConfirm(
       stage.channelId,
       disconnectAll: ref
           .read(stagePermissionsProvider(stage.channelId))
-          .canEndForEveryone,
+          .canModerate,
     );
   }
   if (context.mounted) {

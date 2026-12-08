@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channe
 import 'package:fluxer_app/features/voice/utils/participant/participant_moderation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 Future<void> moveVoiceParticipantToChannel(
@@ -71,7 +72,7 @@ Future<List<Channel>> loadVoiceMoveTargets(
         return bits == null ||
             hasPermission(
               bits,
-              isSelf ? Permission.connect : Permission.moveMembers,
+              isSelf ? PermissionBits.connect : PermissionBits.moveMembers,
             );
       })
       .toList()

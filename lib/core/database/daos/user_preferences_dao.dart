@@ -141,6 +141,49 @@ class UserPreferencesDao extends DatabaseAccessor<FluxerDatabase>
         ),
       );
 
+  Future<Map<String, UsageEntry>> getEmojiReactionUsage(String userId) async =>
+      decodeUsageMapJson(
+        (await getPreferences(userId))?.emojiReactionUsageJson,
+      );
+
+  Future<void> setEmojiReactionUsage(
+    String userId,
+    Map<String, UsageEntry> usage,
+  ) => savePreferences(
+    UserPreferencesTableCompanion(
+      userId: Value(userId),
+      emojiReactionUsageJson: Value(encodeUsageMapJson(usage)),
+    ),
+  );
+
+  Future<List<PendingUse>> getPendingExpressionUses(
+    String userId,
+    String kind,
+  ) async =>
+      decodePendingUsesByKindJson(
+        (await getPreferences(userId))?.pendingExpressionUsesJson,
+      )[kind] ??
+      const [];
+
+  Future<void> setPendingExpressionUses(
+    String userId,
+    String kind,
+    List<PendingUse> pending,
+  ) => transaction(() async {
+    final Map<String, List<PendingUse>> byKind = {
+      ...decodePendingUsesByKindJson(
+        (await getPreferences(userId))?.pendingExpressionUsesJson,
+      ),
+      kind: pending,
+    };
+    await savePreferences(
+      UserPreferencesTableCompanion(
+        userId: Value(userId),
+        pendingExpressionUsesJson: Value(encodePendingUsesByKindJson(byKind)),
+      ),
+    );
+  });
+
   Future<List<String>> getFavoriteMemeIds(String userId) async =>
       _decodeStringList((await getPreferences(userId))?.favoriteMemeIdsJson);
 

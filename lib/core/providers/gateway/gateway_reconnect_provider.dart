@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
@@ -176,6 +178,22 @@ bool shouldKeepGatewayConnectedForVoice(Ref ref) {
     pendingIncomingChannelIds: ref.read(pendingIncomingVoiceChannelIdsProvider),
     hasCallKitIncoming: ref.read(callKitIncomingHoldProvider),
   );
+}
+
+final Provider<bool> gatewayHeldInBackgroundProvider = Provider<bool>(
+  (Ref ref) => switch (defaultTargetPlatform) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.fuchsia => false,
+  },
+);
+
+bool shouldHoldGatewayInBackground(Ref ref) {
+  return ref.read(gatewayHeldInBackgroundProvider) ||
+      shouldKeepGatewayConnectedForVoice(ref);
 }
 
 Future<bool> waitUntilGatewayConnected(
@@ -485,10 +503,12 @@ void gatewayForegroundListener(Ref ref) {
           kBackgroundGatewayDisconnectGrace,
           () {
             backgroundDisconnectTimer = null;
-            if (ref.read(appUiForegroundProvider)) {
+            if (ref.read(appUiForegroundProvider) ||
+                WidgetsBinding.instance.lifecycleState ==
+                    AppLifecycleState.resumed) {
               return;
             }
-            if (shouldKeepGatewayConnectedForVoice(ref)) {
+            if (shouldHoldGatewayInBackground(ref)) {
               return;
             }
             final GatewayConnection connection = ref.read(
@@ -690,11 +710,20 @@ Raw<StreamSubscription<List<ConnectivityResult>>?> connectivityListener(
     if (hasConnection) {
       ref.read(gatewayDeviceOfflineProvider.notifier).setOffline(value: false);
     }
-    if (!hasConnection || connection.state == GatewayState.connected) {
+    if (!hasConnection) {
       clearDebounce();
       return;
     }
-    if (!ref.read(appUiForegroundProvider) || connection.isReconnectSuspended) {
+    if (connection.state == GatewayState.connected) {
+      clearDebounce();
+      if (ref.read(appUiForegroundProvider)) {
+        unawaited(connection.verifyLiveness());
+      }
+      return;
+    }
+    if ((!ref.read(appUiForegroundProvider) &&
+            !ref.read(gatewayHeldInBackgroundProvider)) ||
+        connection.isReconnectSuspended) {
       clearDebounce();
       return;
     }

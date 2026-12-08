@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -19,12 +18,14 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_sear
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/fluxer_emoji_picker_sheet.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/sheet_corner_pixels.dart';
@@ -70,9 +71,9 @@ Widget _buildTestApp() {
       allGuildEmojisForPickerProvider.overrideWith(
         (ref) => Stream<List<GuildEmojiEntry>>.value(const []),
       ),
-      rankedEmojiUsageKeysProvider.overrideWithValue(
-        const AsyncData<List<String>>(<String>[]),
-      ),
+      rankedEmojiUsageKeysProvider(
+        EmojiUsageHistory.general,
+      ).overrideWithValue(const AsyncData<List<String>>(<String>[])),
       favoriteEmojiKeysProvider.overrideWith(_FakeFavoriteEmojiKeys.new),
       collapsedEmojiPickerCategoriesProvider.overrideWith(
         _FakeCollapsedCategories.new,

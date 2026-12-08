@@ -23,15 +23,15 @@ abstract final class MessageContentPatterns {
     multiLine: true,
   );
   static final RegExp collapsedWhitespace = RegExp(r'\s+');
-  static final RegExp boldAsterisk = RegExp(r'\*\*(.+?)\*\*');
-  static final RegExp boldUnderscore = RegExp('__(.+?)__');
+  static final RegExp boldAsterisk = RegExp(r'\*\*([\s\S]+?)\*\*');
+  static final RegExp boldUnderscore = RegExp(r'__([\s\S]+?)__');
   static final RegExp italicAsterisk = RegExp(
-    r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)',
+    r'(?<!\*)\*(?!\*)([\s\S]+?)(?<!\*)\*(?!\*)',
   );
   static final RegExp italicUnderscore = RegExp(
     '(?<!_)_(?!_)(.+?)(?<!_)_(?!_)',
   );
-  static final RegExp strikethrough = RegExp('~~(.+?)~~');
+  static final RegExp strikethrough = RegExp(r'~~([\s\S]+?)~~');
 }
 
 String stripMessageMarkdownEmphasis(String text) {

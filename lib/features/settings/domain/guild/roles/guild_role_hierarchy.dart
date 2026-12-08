@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
+import 'package:fluxer_dart/constants.dart';
 
 bool isGuildRoleLocked({
   required MemberRole role,
@@ -39,7 +40,7 @@ bool wouldRemoveOwnGuildRolePermission({
   required Set<String> currentUserRoleIds,
   required Map<String, MemberRole> rolesById,
   required String roleId,
-  required Permission permission,
+  required int permission,
 }) {
   if (isGuildOwner) {
     return false;
@@ -66,7 +67,7 @@ bool wouldRemoveOwnGuildRolePermission({
       permissionsWithoutThisRole |= memberRole.permissions;
     }
   }
-  if (hasPermission(permissionsWithoutThisRole, Permission.administrator)) {
+  if (hasPermission(permissionsWithoutThisRole, PermissionBits.administrator)) {
     return false;
   }
   return !hasPermission(permissionsWithoutThisRole, permission);
@@ -116,7 +117,7 @@ int computeCurrentUserGuildPermissions({
       permissions |= role.permissions;
     }
   }
-  if (hasPermission(permissions, Permission.administrator)) {
+  if (hasPermission(permissions, PermissionBits.administrator)) {
     return allPermissions;
   }
   return permissions;
@@ -125,7 +126,7 @@ int computeCurrentUserGuildPermissions({
 bool canGrantGuildRolePermission({
   required bool isGuildOwner,
   required int currentUserPermissions,
-  required Permission permission,
+  required int permission,
 }) {
   if (isGuildOwner) {
     return true;

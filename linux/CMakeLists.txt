@@ -119,6 +119,15 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop"
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
+# install(TARGETS), unlike install(FILES), replaces the build-tree RUNPATH
+# with INSTALL_RPATH.
+foreach(plugin ${FLUTTER_PLUGIN_LIST})
+  list(REMOVE_ITEM PLUGIN_BUNDLED_LIBRARIES "$<TARGET_FILE:${plugin}_plugin>")
+  set_target_properties(${plugin}_plugin PROPERTIES INSTALL_RPATH "$ORIGIN")
+  install(TARGETS ${plugin}_plugin LIBRARY DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+endforeach(plugin)
+
 foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
   install(FILES "${bundled_library}"
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

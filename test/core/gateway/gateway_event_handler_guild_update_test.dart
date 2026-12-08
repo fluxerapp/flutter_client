@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart'
 import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show FluxerClient;
 import 'package:fluxer_dart/gateway.dart';
 
@@ -84,7 +85,7 @@ void main() {
           id: _guildId,
           guildId: _guildId,
           name: '@everyone',
-          permissions: Value<String>('${Permission.viewChannel.value}'),
+          permissions: const Value<String>('${PermissionBits.viewChannel}'),
         ),
       ]);
       await db.memberDao.upsertMember(

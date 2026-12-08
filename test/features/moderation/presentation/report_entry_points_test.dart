@@ -8,7 +8,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -25,6 +24,7 @@ import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_act
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/instance_runtime_config_override.dart';
@@ -35,7 +35,7 @@ import '../../../helpers/test_l10n.dart';
 const String _otherUserId = '123456789012345678';
 
 const int _sourceDeletedCrosspostFlags =
-    messageFlagIsCrosspost | messageFlagSourceMessageDeleted;
+    MessageFlagBits.isCrosspost | MessageFlagBits.sourceMessageDeleted;
 
 Message _message({
   String? webhookId,
@@ -297,7 +297,7 @@ void main() {
       expect(_message(type: messageTypeReply).isReportable, isTrue);
       expect(_message(authorIsBot: true).isReportable, isTrue);
       expect(_message(webhookId: '987654321098765432').isReportable, isTrue);
-      expect(_message(flags: messageFlagIsCrosspost).isReportable, isTrue);
+      expect(_message(flags: MessageFlagBits.isCrosspost).isReportable, isTrue);
     });
 
     test('system-authored messages are not reportable', () {
@@ -334,7 +334,7 @@ void main() {
         isFalse,
       );
       expect(
-        _message(flags: messageFlagSourceMessageDeleted).isReportable,
+        _message(flags: MessageFlagBits.sourceMessageDeleted).isReportable,
         isTrue,
       );
     });

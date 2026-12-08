@@ -312,6 +312,11 @@ class MessageRepository {
           pageUsersById[user.id] = userFromPartialSdk(user);
         }
       }
+      final bool emptyLatestConfirmed =
+          isLatestPage &&
+          messages.isEmpty &&
+          localTailBeforeFetch != null &&
+          await _serverConfirmsMessageGone(channelId, localTailBeforeFetch);
       late final List<Message> persisted;
       await _db.transaction(() async {
         if (pageUsersById.isNotEmpty) {
@@ -324,6 +329,13 @@ class MessageRepository {
           persisted,
           isLatestPage: isLatestPage,
           localTailBeforeFetch: localTailBeforeFetch,
+          emptyLatestConfirmed: emptyLatestConfirmed,
+        );
+        await _recordPageSegment(
+          channelId,
+          persisted,
+          before: before,
+          after: after,
         );
         mark('persist');
 
@@ -341,10 +353,14 @@ class MessageRepository {
       });
 
       if (persisted.any((m) => m.isMentioned)) {
-        await ReadStateRepository(_client, _db).recomputeMentionsAfterBackfill(
+        final ReadStateRepository readStates = ReadStateRepository(
+          _client,
+          _db,
+        );
+        await readStates.recomputeMentionsAfterBackfill(
           channelId: channelId,
           currentUserId: _currentUserId,
-          allowDecrease: true,
+          allowDecrease: await readStates.cacheCoversAckToTail(channelId),
         );
         mark('mentions');
       }
@@ -526,14 +542,6 @@ class MessageRepository {
     );
     final data = response.data;
     if (data == null) {
-      if (isLatestPage) {
-        await _pruneStaleMessagesForNetworkPage(
-          channelId,
-          const <Message>[],
-          isLatestPage: true,
-          localTailBeforeFetch: localTailBeforeFetch,
-        );
-      }
       return [];
     }
 
@@ -637,16 +645,25 @@ class MessageRepository {
       }
     }
 
+    final bool parsedWholePage = messages.length == data.length;
     if (messages.isNotEmpty) {
       final List<Message> persisted = await _upsertKeepingTranslations(
         messages,
       );
-      await _pruneStaleMessagesForNetworkPage(
-        channelId,
-        persisted,
-        isLatestPage: isLatestPage,
-        localTailBeforeFetch: localTailBeforeFetch,
-      );
+      if (parsedWholePage) {
+        await _pruneStaleMessagesForNetworkPage(
+          channelId,
+          persisted,
+          isLatestPage: isLatestPage,
+          localTailBeforeFetch: localTailBeforeFetch,
+        );
+        await _recordPageSegment(
+          channelId,
+          persisted,
+          before: before,
+          after: after,
+        );
+      }
 
       final last = persisted.last;
       await _db.dmChannelDao.updateLastMessage(
@@ -657,24 +674,74 @@ class MessageRepository {
         last.timestamp,
       );
       if (persisted.any((m) => m.isMentioned)) {
-        await ReadStateRepository(_client, _db).recomputeMentionsAfterBackfill(
+        final ReadStateRepository readStates = ReadStateRepository(
+          _client,
+          _db,
+        );
+        await readStates.recomputeMentionsAfterBackfill(
           channelId: channelId,
           currentUserId: _currentUserId,
-          allowDecrease: true,
+          allowDecrease: await readStates.cacheCoversAckToTail(channelId),
         );
       }
       return persisted;
     }
 
-    if (isLatestPage) {
+    if (isLatestPage &&
+        data.isEmpty &&
+        localTailBeforeFetch != null &&
+        await _serverConfirmsMessageGone(channelId, localTailBeforeFetch)) {
       await _pruneStaleMessagesForNetworkPage(
         channelId,
         messages,
         isLatestPage: true,
         localTailBeforeFetch: localTailBeforeFetch,
+        emptyLatestConfirmed: true,
       );
     }
     return messages;
+  }
+
+  Future<bool> _serverConfirmsMessageGone(
+    String channelId,
+    String messageId,
+  ) async {
+    try {
+      await _client.channels.getMessage(
+        channelId: channelId,
+        messageId: messageId,
+      );
+      return false;
+    } on DioException catch (e) {
+      return e.response?.statusCode == 404;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<void> _recordPageSegment(
+    String channelId,
+    List<Message> page, {
+    String? before,
+    String? after,
+  }) async {
+    if (page.isEmpty) {
+      return;
+    }
+    int? oldest = int.tryParse(page.first.id);
+    int? newest = int.tryParse(page.last.id);
+    if (oldest == null || newest == null) {
+      return;
+    }
+    final int? beforeCursor = int.tryParse(before ?? '');
+    if (beforeCursor != null && beforeCursor > newest) {
+      newest = beforeCursor;
+    }
+    final int? afterCursor = int.tryParse(after ?? '');
+    if (afterCursor != null && afterCursor < oldest) {
+      oldest = afterCursor;
+    }
+    await _db.messageSegmentDao.addRange(channelId, oldest, newest);
   }
 
   Future<Set<String>> _composerDraftReplyMessageIds(String channelId) async {
@@ -692,9 +759,12 @@ class MessageRepository {
     List<Message> networkPage, {
     required bool isLatestPage,
     String? localTailBeforeFetch,
+    bool emptyLatestConfirmed = false,
   }) async {
     if (networkPage.isEmpty) {
-      if (isLatestPage && localTailBeforeFetch != null) {
+      if (isLatestPage &&
+          emptyLatestConfirmed &&
+          localTailBeforeFetch != null) {
         final Set<String> preserveMessageIds =
             await _composerDraftReplyMessageIds(channelId);
         await _db.messageDao.deleteSentMessagesForChannel(

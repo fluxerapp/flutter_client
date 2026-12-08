@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
+import 'package:fluxer_dart/constants.dart';
 
-int _bits(List<Permission> permissions) =>
-    permissions.fold<int>(0, (acc, p) => acc | p.value);
+int _bits(List<int> permissions) =>
+    permissions.fold<int>(0, (acc, p) => acc | p);
 
 Message _domainMessage({
   String id = 'm-1',
@@ -54,7 +54,7 @@ void main() {
       expect(
         canManageMessagesInChannel(
           isDmChannel: true,
-          channelPermissionBits: _bits([Permission.manageMessages]),
+          channelPermissionBits: _bits([PermissionBits.manageMessages]),
         ),
         isFalse,
       );
@@ -68,7 +68,7 @@ void main() {
       expect(
         canManageMessagesInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.sendMessages]),
+          channelPermissionBits: _bits([PermissionBits.sendMessages]),
         ),
         isFalse,
       );
@@ -78,7 +78,7 @@ void main() {
       expect(
         canManageMessagesInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.manageMessages]),
+          channelPermissionBits: _bits([PermissionBits.manageMessages]),
         ),
         isTrue,
       );
@@ -94,7 +94,7 @@ void main() {
       expect(
         canPinMessageInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.pinMessages]),
+          channelPermissionBits: _bits([PermissionBits.pinMessages]),
         ),
         isTrue,
       );
@@ -104,7 +104,7 @@ void main() {
       expect(
         canPinMessageInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.manageMessages]),
+          channelPermissionBits: _bits([PermissionBits.manageMessages]),
         ),
         isTrue,
       );
@@ -114,7 +114,7 @@ void main() {
       expect(
         canPinMessageInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.sendMessages]),
+          channelPermissionBits: _bits([PermissionBits.sendMessages]),
         ),
         isFalse,
       );
@@ -134,7 +134,7 @@ void main() {
       expect(
         canAddReactionsInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.addReactions]),
+          channelPermissionBits: _bits([PermissionBits.addReactions]),
         ),
         isTrue,
       );
@@ -144,7 +144,7 @@ void main() {
       expect(
         canAddReactionsInChannel(
           isDmChannel: false,
-          channelPermissionBits: _bits([Permission.sendMessages]),
+          channelPermissionBits: _bits([PermissionBits.sendMessages]),
         ),
         isFalse,
       );
@@ -170,7 +170,7 @@ void main() {
     });
 
     test('own user message already suppressed and no embeds: still true', () {
-      final m = _domainMessage(flags: messageFlagSuppressEmbeds);
+      final m = _domainMessage(flags: MessageFlagBits.suppressEmbeds);
       expect(
         canSuppressEmbedsOnMessage(
           message: m,

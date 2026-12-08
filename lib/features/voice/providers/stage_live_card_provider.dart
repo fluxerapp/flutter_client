@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/listener_count.dart';
 import 'package:fluxer_app/features/voice/utils/stage/live_card_pick.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'stage_live_card_provider.g.dart';
@@ -30,7 +31,7 @@ bool stageLiveCardCanView(Ref ref, String channelId) {
       watchAccountUserId(ref),
     ).select((ChannelPermissionCaches caches) => caches[channelId]),
   );
-  return bits == null || hasPermission(bits, Permission.viewChannel);
+  return bits == null || hasPermission(bits, PermissionBits.viewChannel);
 }
 
 @riverpod

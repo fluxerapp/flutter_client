@@ -1,13 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_context.dart';
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_evaluator.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('LimitEvaluator', () {
@@ -46,7 +43,10 @@ void main() {
         buildUserLimitContext(traits: const <String>[]),
         LimitKeys.maxAttachmentFileSize,
       );
-      expect(actual, kDefaultFreeLimits[LimitKeys.maxAttachmentFileSize]);
+      expect(
+        actual,
+        RestrictedLimitDefaults.values[LimitKeys.maxAttachmentFileSize],
+      );
     });
 
     test(
@@ -57,7 +57,7 @@ void main() {
             LimitRule(
               limits: <String, int>{
                 LimitKeys.featureGlobalExpressions: 1,
-                LimitKeys.maxMessageLength: kMaxMessageLengthPremium,
+                LimitKeys.maxMessageLength: StockLimitDefaults.maxMessageLength,
               },
             ),
           ],
@@ -72,7 +72,7 @@ void main() {
         );
         expect(
           evaluator.resolveOne(context, LimitKeys.maxMessageLength),
-          kMaxMessageLengthPremium,
+          StockLimitDefaults.maxMessageLength,
         );
       },
     );
@@ -111,23 +111,6 @@ void main() {
         ),
         3000,
       );
-    });
-
-    test('built-in tables match the server defaults', () {
-      final Map<String, Object?> server =
-          jsonDecode(
-                File(
-                  'test/fixtures/limits/server_defaults.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, Object?>;
-      expect(kAllLimitKeys, unorderedEquals(server['keys']! as List<Object?>));
-      expect(kDefaultFreeLimits, server['free']);
-      expect(<String, String>{
-        for (final MapEntry<String, LimitScope> entry
-            in kLimitKeyScopes.entries)
-          entry.key: entry.value.name,
-      }, server['scopes']);
     });
   });
 }

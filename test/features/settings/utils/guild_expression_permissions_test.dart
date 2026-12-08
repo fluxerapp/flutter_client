@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_emoji_settings_entry.dart';
 import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_expression_uploader.dart';
 import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_sticker_settings_entry.dart';
 import 'package:fluxer_app/features/settings/utils/guild/guild_expression_permissions.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   const GuildExpressionUploader ownerUploader = GuildExpressionUploader(
@@ -26,7 +26,7 @@ void main() {
   );
 
   test('manage expressions can modify any emoji or sticker', () {
-    final int permissions = Permission.manageExpressions.value;
+    const int permissions = PermissionBits.manageExpressions;
     expect(
       canModifyGuildEmoji(
         emoji: emoji,
@@ -46,7 +46,7 @@ void main() {
   });
 
   test('create expressions can modify own expressions only', () {
-    final int permissions = Permission.createExpressions.value;
+    const int permissions = PermissionBits.createExpressions;
     expect(
       canModifyGuildEmoji(
         emoji: emoji,
@@ -82,9 +82,9 @@ void main() {
   });
 
   test('clone settings require manage guild permission', () {
-    expect(canManageGuildCloneSettings(Permission.manageGuild.value), isTrue);
+    expect(canManageGuildCloneSettings(PermissionBits.manageGuild), isTrue);
     expect(
-      canManageGuildCloneSettings(Permission.createExpressions.value),
+      canManageGuildCloneSettings(PermissionBits.createExpressions),
       isFalse,
     );
   });

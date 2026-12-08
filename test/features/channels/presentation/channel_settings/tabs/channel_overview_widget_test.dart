@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -16,6 +15,7 @@ import 'package:fluxer_app/features/channels/providers/channel_settings_provider
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -60,9 +60,9 @@ void main() {
   testWidgets('text channel shows messaging fields', (tester) async {
     await _pumpTestApp(
       tester,
-      child: ChannelOverviewWidget(
+      child: const ChannelOverviewWidget(
         channel: textChannel,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
       ),
     );
     await tester.pumpAndSettle();
@@ -87,9 +87,9 @@ void main() {
           ],
         ),
       ],
-      child: ChannelOverviewWidget(
+      child: const ChannelOverviewWidget(
         channel: voiceChannel,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
       ),
     );
     await tester.pumpAndSettle();
@@ -100,9 +100,9 @@ void main() {
   testWidgets('link channel shows URL field', (tester) async {
     await _pumpTestApp(
       tester,
-      child: ChannelOverviewWidget(
+      child: const ChannelOverviewWidget(
         channel: linkChannel,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
       ),
     );
     await tester.pumpAndSettle();
@@ -119,9 +119,9 @@ void main() {
       overrides: <Override>[
         guildByIdProvider(guildId).overrideWith((Ref ref) => guild),
       ],
-      child: ChannelOverviewWidget(
+      child: const ChannelOverviewWidget(
         channel: categoryChannel,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
       ),
     );
     await tester.pumpAndSettle();

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
@@ -16,6 +15,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
+import 'package:fluxer_dart/constants.dart';
 
 enum GuildCloneAllowedKind { emoji, sticker }
 
@@ -92,7 +92,7 @@ class _GuildCloneAllowedToggleState
             SizedBox(height: desktop ? 8 : context.layout.s2),
             Text(
               l10n.guildSettingsClonePermissionHint(
-                permissionTitle(l10n, Permission.manageGuild),
+                permissionTitle(l10n, PermissionBits.manageGuild),
               ),
               style: desktop
                   ? context.textStyles.bodySmall.copyWith(

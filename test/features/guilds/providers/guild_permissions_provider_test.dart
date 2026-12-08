@@ -4,11 +4,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/open_test_database.dart';
 
@@ -92,7 +92,7 @@ void main() {
     'caches the pending 0 when the current user member row is not loaded',
     () async {
       final db = openTestDatabase();
-      await _seedEveryoneRole(db, permissions: Permission.viewChannel.value);
+      await _seedEveryoneRole(db, permissions: PermissionBits.viewChannel);
 
       final container = await _container(db);
       addTearDown(container.dispose);
@@ -116,7 +116,7 @@ void main() {
     'refreshPermissions replaces the cached pending 0 once membership loads',
     () async {
       final db = openTestDatabase();
-      await _seedEveryoneRole(db, permissions: Permission.viewChannel.value);
+      await _seedEveryoneRole(db, permissions: PermissionBits.viewChannel);
 
       final container = await _container(db);
       addTearDown(container.dispose);
@@ -139,7 +139,7 @@ void main() {
         container.read(
           guildPermissionsProvider(readAccountUserId(container)),
         )[_guildId],
-        Permission.viewChannel.value,
+        PermissionBits.viewChannel,
       );
     },
   );
@@ -148,7 +148,7 @@ void main() {
     'clearAll keeps last known values until stale guilds recompute',
     () async {
       final db = openTestDatabase();
-      await _seedEveryoneRole(db, permissions: Permission.viewChannel.value);
+      await _seedEveryoneRole(db, permissions: PermissionBits.viewChannel);
       await _seedMember(db);
 
       final container = await _container(db);
@@ -160,26 +160,23 @@ void main() {
 
       expect(
         await notifier.getPermissions(_guildId),
-        Permission.viewChannel.value,
+        PermissionBits.viewChannel,
       );
 
-      await _seedEveryoneRole(db, permissions: Permission.sendMessages.value);
+      await _seedEveryoneRole(db, permissions: PermissionBits.sendMessages);
       notifier.clearAll();
 
-      expect(
-        container.read(permissions)[_guildId],
-        Permission.viewChannel.value,
-      );
+      expect(container.read(permissions)[_guildId], PermissionBits.viewChannel);
 
       await notifier.prefetch(<String>[_guildId]);
 
       expect(
         container.read(permissions)[_guildId],
-        Permission.sendMessages.value,
+        PermissionBits.sendMessages,
       );
       expect(
         await notifier.getPermissions(_guildId),
-        Permission.sendMessages.value,
+        PermissionBits.sendMessages,
       );
     },
   );
@@ -240,7 +237,7 @@ void main() {
           id: id,
           guildId: id,
           name: '@everyone',
-          permissions: Value(Permission.viewChannel.value.toString()),
+          permissions: Value(PermissionBits.viewChannel.toString()),
         ),
       ]);
       await db.memberDao.upsertMember(
@@ -269,7 +266,7 @@ void main() {
 
     expect(writes, 1);
     expect(container.read(permissions), <String, int>{
-      for (final String id in guildIds) id: Permission.viewChannel.value,
+      for (final String id in guildIds) id: PermissionBits.viewChannel,
     });
 
     notifier.clearAll();
@@ -279,7 +276,7 @@ void main() {
 
     expect(writes, 1);
     expect(container.read(permissions), <String, int>{
-      for (final String id in guildIds) id: Permission.viewChannel.value,
+      for (final String id in guildIds) id: PermissionBits.viewChannel,
     });
 
     final Future<void> partlyEvicted = notifier.prefetch(guildIds);
@@ -288,7 +285,7 @@ void main() {
 
     expect(container.read(permissions), <String, int>{
       for (final String id in guildIds)
-        if (id != 'pg3') id: Permission.viewChannel.value,
+        if (id != 'pg3') id: PermissionBits.viewChannel,
     });
   });
 }

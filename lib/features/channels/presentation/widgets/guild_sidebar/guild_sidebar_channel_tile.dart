@@ -47,7 +47,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         ? ref.watch(
             stageInstanceProvider(
               channel.id,
-            ).select((StageInstance? instance) => instance?.topic),
+            ).select((StageInstance? instance) => instance?.topic.trim()),
           )
         : null;
     final unread = ref.watch(channelUnreadOrLastKnownProvider(channel.id));
@@ -176,11 +176,11 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     final Object? activeDrag = desktopPointer
         ? SidebarDragScope.activeItemOf(context)
         : null;
-    bool hasChannelPermission(Permission permission) =>
+    bool hasChannelPermission(int permission) =>
         effectivePermissionBits != null &&
         hasPermission(effectivePermissionBits, permission);
     final bool canManageChannels = hasChannelPermission(
-      Permission.manageChannels,
+      PermissionBits.manageChannels,
     );
     final bool isDragSource =
         activeDrag is ChannelReorderDragItem && activeDrag.id == channel.id;
@@ -197,7 +197,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     final bool showEditAction =
         desktopPointer &&
         (canManageChannels ||
-            (isVoice && hasChannelPermission(Permission.updateRtcRegion)));
+            (isVoice && hasChannelPermission(PermissionBits.updateRtcRegion)));
     final bool hasRowActions =
         activeDrag == null &&
         (showOpenChatAction || inviteCapability.canInvite || showEditAction);
@@ -573,6 +573,7 @@ class _StageNameColumn extends StatelessWidget {
       height: height,
       child: OverflowBox(
         alignment: AlignmentDirectional.centerStart,
+        minHeight: 0,
         maxHeight: double.infinity,
         child: column,
       ),

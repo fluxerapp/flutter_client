@@ -543,7 +543,7 @@
     "@forgotPasswordBackToLogin": {
         "description": "Link to go back to login from forgot password."
     },
-    "verificationResendEmail": "আবার ইমেইল পাঠান",
+    "verificationResendEmail": "আবার ই-মেইল পাঠান",
     "@verificationResendEmail": {
         "description": "Button that sends the email verification link again. Shown in the verify email bar, the add friend screen and \"Security & login\"."
     },
@@ -679,6 +679,40 @@
         "description": "Text under the channel title at the top of a community channel, shown above its oldest message and when the channel is empty. {channelName} already includes the leading # (e.g. #general).",
         "placeholders": {
             "channelName": {
+                "type": "String"
+            }
+        }
+    },
+    "userSettingsNavWhatsNew": "নতুন কী আছে দেখুন",
+    "@userSettingsNavWhatsNew": {
+        "description": "User settings navigation item for release notes."
+    },
+    "chatViewingOlderMessages": "আপনি পুরোনো মেসেজগুলো দেখছেন",
+    "@chatViewingOlderMessages": {
+        "description": "Bottom bar text shown while the message list is detached from the present."
+    },
+    "gatewayReconnectTryAgain": "আবার চেষ্টা করুন",
+    "@gatewayReconnectTryAgain": {
+        "description": "Screen reader hint on the reconnecting banner. Tapping the banner retries the connection right away."
+    },
+    "needAccountPrompt": "আপনি কি একটি নতুন অ্যাকাউন্ট খুলতে চান? ",
+    "@needAccountPrompt": {
+        "description": "Lead text before a register link; trailing space keeps spacing before the link."
+    },
+    "loginHeading": "{productName}-এ সাইন-ইন করুন",
+    "@loginHeading": {
+        "description": "Heading on the sign-in screen. {productName} is the name of the instance the user is signing in to, for example Fluxer.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "loginNewAccountPrompt": "আপনি কি {productName}-এ নতুন? ",
+    "@loginNewAccountPrompt": {
+        "description": "Lead text before the create account link on the sign-in screen. The trailing space keeps spacing before the link.",
+        "placeholders": {
+            "productName": {
                 "type": "String"
             }
         }

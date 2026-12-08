@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/voice/utils/connection/channel_permissions.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('resolveVoiceChannelPermissions', () {
     test('includes priority speaker when bit is set', () {
       final VoiceChannelPermissions permissions =
-          resolveVoiceChannelPermissions(Permission.prioritySpeaker.value);
+          resolveVoiceChannelPermissions(PermissionBits.prioritySpeaker);
 
       expect(permissions.canPrioritySpeaker, isTrue);
       expect(permissions.canSpeak, isFalse);
@@ -15,7 +15,7 @@ void main() {
     test('defaults canPrioritySpeaker to false without bit', () {
       final VoiceChannelPermissions permissions =
           resolveVoiceChannelPermissions(
-            Permission.speak.value | Permission.connect.value,
+            PermissionBits.speak | PermissionBits.connect,
           );
 
       expect(permissions.canPrioritySpeaker, isFalse);
@@ -29,7 +29,7 @@ void main() {
       expect(
         resolveVoiceChannelPermissionsForChannel(
           channelId: null,
-          permissionBits: Permission.speak.value,
+          permissionBits: PermissionBits.speak,
         ),
         isNull,
       );
@@ -57,8 +57,8 @@ void main() {
     );
 
     test('voice channels need the stream bit', () {
-      expect(resolve(bits: Permission.connect.value), isFalse);
-      expect(resolve(bits: Permission.stream.value), isTrue);
+      expect(resolve(bits: PermissionBits.connect), isFalse);
+      expect(resolve(bits: PermissionBits.stream), isTrue);
     });
 
     test('voice channels allow streaming while bits are loading', () {
@@ -66,14 +66,14 @@ void main() {
     });
 
     test('stages need a speaker with the stream bit under the video limit', () {
-      final int bits = Permission.stream.value;
+      const int bits = PermissionBits.stream;
       expect(resolve(isStage: true, bits: bits), isTrue);
       expect(resolve(isStage: true, bits: bits, stageSpeaker: false), isFalse);
       expect(
         resolve(isStage: true, bits: bits, stageVideoAllowed: false),
         isFalse,
       );
-      expect(resolve(isStage: true, bits: Permission.speak.value), isFalse);
+      expect(resolve(isStage: true, bits: PermissionBits.speak), isFalse);
       expect(resolve(isStage: true), isFalse);
     });
   });

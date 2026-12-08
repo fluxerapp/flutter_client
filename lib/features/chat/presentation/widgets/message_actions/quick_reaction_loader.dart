@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -10,22 +9,17 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'quick_reaction_loader.g.dart';
 
 const int kQuickReactionCount = 4;
-
-const List<String> kDefaultQuickReactionNames = [
-  'thumbsup',
-  'ok_hand',
-  'tada',
-  'heart',
-];
 
 typedef ResolvedQuickReactions = ({
   String? userId,
@@ -103,9 +97,14 @@ Future<List<QuickReactionItem>?> loadQuickReactionItems(
 }) async {
   try {
     final db = ref.read(fluxerDatabaseProvider);
-    final keysFuture = ref.read(rankedEmojiUsageKeysProvider.future);
+    final Future<List<String>> favoritesFuture = ref.read(
+      favoriteEmojiKeysProvider.future,
+    );
+    final Future<List<String>> rankedFuture = ref.read(
+      rankedEmojiUsageKeysProvider(EmojiUsageHistory.reaction).future,
+    );
     await EmojiRegistry.ensureLoaded();
-    final keys = await keysFuture;
+    final List<String> keys = [...await favoritesFuture, ...await rankedFuture];
     final hasGlobalEmojiAccess =
         ref.read(
           instanceFeatureEnabledProvider(LimitKeys.featureGlobalExpressions),
@@ -137,10 +136,13 @@ Future<List<QuickReactionItem>> resolveQuickReactionItems({
   int count = kQuickReactionCount,
 }) async {
   final result = <QuickReactionItem>[];
-  final seenKeys = <String>{};
+  final seenIdentities = <String>{};
 
   Future<void> add(String key) async {
-    if (result.length >= count || seenKeys.contains(key)) {
+    final String? identity = normalizeEmojiUsageKey(key)?.identity;
+    if (result.length >= count ||
+        identity == null ||
+        seenIdentities.contains(identity)) {
       return;
     }
     final QuickReactionItem? item = await _resolveUsageKey(
@@ -151,19 +153,15 @@ Future<List<QuickReactionItem>> resolveQuickReactionItems({
     if (item == null) {
       return;
     }
-    seenKeys.add(key);
+    seenIdentities.add(identity);
     result.add(item);
   }
 
-  for (final key in rankedUsageKeys) {
+  for (final key in [...rankedUsageKeys, ...kDefaultEmojiUsageKeys]) {
     await add(key);
     if (result.length >= count) {
-      return result;
+      break;
     }
-  }
-  final int needed = count - result.length;
-  for (final name in kDefaultQuickReactionNames.take(needed)) {
-    await add('$kUnicodeEmojiUsageKeyPrefix$name');
   }
   return result;
 }
@@ -290,9 +288,12 @@ class _MessageQuickReactionItemsState
   Widget build(BuildContext context) {
     final String? guildId =
         widget.guildId ?? resolveGuildIdForChannel(ref, widget.channelId);
-    ref.listen(rankedEmojiUsageKeysProvider, (_, _) {
-      unawaited(_load(guildId));
-    });
+    ref
+      ..listen(
+        rankedEmojiUsageKeysProvider(EmojiUsageHistory.reaction),
+        (_, _) => unawaited(_load(guildId)),
+      )
+      ..listen(favoriteEmojiKeysProvider, (_, _) => unawaited(_load(guildId)));
     final String scope = '${widget.channelId}:${guildId ?? ''}';
     if (scope != _requestedScope) {
       _requestedScope = scope;

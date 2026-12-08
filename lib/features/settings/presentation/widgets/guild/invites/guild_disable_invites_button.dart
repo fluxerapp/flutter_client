@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class GuildDisableInvitesButton extends ConsumerWidget {
   const GuildDisableInvitesButton({
@@ -32,7 +33,7 @@ class GuildDisableInvitesButton extends ConsumerWidget {
     final int permissions = ref.watch(
       guildSettingsPermissionsProvider(guildId),
     );
-    if (!hasPermission(permissions, Permission.manageGuild)) {
+    if (!hasPermission(permissions, PermissionBits.manageGuild)) {
       return const SizedBox.shrink();
     }
     final Guild? guild = ref.watch(guildByIdProvider(guildId)).value;

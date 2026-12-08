@@ -23,7 +23,9 @@ void main() {
       final local = ExpressionPickerSyncedLocalState(
         favoriteKeys: const ['unicode:heart'],
         collapsedCategoryIds: const ['people'],
-        usage: {'unicode:tada': UsageEntry(count: 2, lastUsedMs: now)},
+        usage: {
+          'unicode:tada': UsageEntry(count: 2, recentUsesMs: [now, now]),
+        },
       );
       final wireBase = pickers_pb.EmojiPickerState();
       wireBase.usage['unicode:thumbsup'] = pickers_pb.UsageStat(

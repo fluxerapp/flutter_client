@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/forum/presentation/widgets/forum_post_card.d
 import 'package:fluxer_app/features/forum/presentation/widgets/forum_tag_chip.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show ForumTagResponse;
 
 import '../../helpers/test_l10n.dart';
@@ -107,7 +108,7 @@ const Attachment _spoiler = Attachment(
   contentType: 'image/png',
   width: 800,
   height: 600,
-  flags: attachmentFlagIsSpoiler,
+  flags: MessageAttachmentFlagBits.isSpoiler,
 );
 
 ForumPostCardData _withAttachments(List<Attachment> attachments) {

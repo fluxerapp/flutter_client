@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 enum ChannelMenuAction {
   openChat,
@@ -144,9 +145,12 @@ ChannelMenuState resolveChannelMenuState({
   final bool isGuildChannel =
       isTextChannel || isVoiceChannel || isLinkChannel || isThreadOnlyChannel;
   final int bits = permissionBits ?? 0;
-  final bool canManageChannels = hasPermission(bits, Permission.manageChannels);
+  final bool canManageChannels = hasPermission(
+    bits,
+    PermissionBits.manageChannels,
+  );
   final bool canUpdateRtcRegion =
-      isVoiceChannel && hasPermission(bits, Permission.updateRtcRegion);
+      isVoiceChannel && hasPermission(bits, PermissionBits.updateRtcRegion);
   final bool canEditChannel = canManageChannels || canUpdateRtcRegion;
   final bool channelIsNsfw =
       isGuildChannel &&
@@ -178,7 +182,7 @@ ChannelMenuState resolveChannelMenuState({
         isVoiceChannel &&
         canOfferP2pCall &&
         !channel.rtcP2p &&
-        hasPermission(bits, Permission.connect),
+        hasPermission(bits, PermissionBits.connect),
     showMarkAsRead: isGuildChannel && hasUnread,
     showFavorites: showFavorites && !isThreadOnlyChannel,
     isFavorite: isFavorite,

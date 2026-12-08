@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart'
     show forumNewPostsUnreadEnabled;
 import 'package:fluxer_app/features/guilds/providers/user_guild_settings_data_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:fluxer_app/features/channels/domain/unread_state.dart';
@@ -103,7 +104,7 @@ bool? channelUnreadCanView(Ref ref, String channelId) {
         .requestChannelBits(channelId);
     return null;
   }
-  return hasPermission(bits, Permission.viewChannel);
+  return hasPermission(bits, PermissionBits.viewChannel);
 }
 
 @riverpod

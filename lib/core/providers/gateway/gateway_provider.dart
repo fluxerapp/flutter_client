@@ -91,8 +91,7 @@ void gatewayConnectBinding(Ref ref) {
   ref.onDispose(() => unawaited(backgroundDropGuard?.cancel()));
 
   bool mayHoldGateway() =>
-      ref.read(appUiForegroundProvider) ||
-      shouldKeepGatewayConnectedForVoice(ref);
+      ref.read(appUiForegroundProvider) || shouldHoldGatewayInBackground(ref);
 
   ref.listen<GatewayConnection>(gatewayConnectionProvider, (
     GatewayConnection? previous,
@@ -141,8 +140,12 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
   final Set<String> pendingPermissionGuildIds = <String>{};
   Timer? permissionRecomputeTimer;
   DateTime? lastSessionInvalidation;
+  Timer? deferredSessionInvalidation;
   int? lastOperatorPassCount;
-  ref.onDispose(() => permissionRecomputeTimer?.cancel());
+  ref.onDispose(() {
+    permissionRecomputeTimer?.cancel();
+    deferredSessionInvalidation?.cancel();
+  });
 
   void ifMounted(void Function() action) {
     if (!ref.mounted) {
@@ -208,6 +211,18 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     final DateTime now = DateTime.now();
     final DateTime? last = lastSessionInvalidation;
     if (last != null && now.difference(last) < _kSessionInvalidationCooldown) {
+      deferredSessionInvalidation ??= Timer(
+        _kSessionInvalidationCooldown - now.difference(last),
+        () {
+          deferredSessionInvalidation = null;
+          if (!ref.mounted) {
+            return;
+          }
+          lastSessionInvalidation = DateTime.now();
+          talker.warning('[Gateway] Invalidating session to resync state');
+          connection.invalidateSession();
+        },
+      );
       return;
     }
     lastSessionInvalidation = now;
@@ -298,6 +313,20 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     currentUserId: currentUserId,
     isAtLiveTail: (channelId) => _ackPlacement(ref, channelId).live,
     isAutoAckActive: (channelId) => _ackPlacement(ref, channelId).auto,
+    loadedTailBehindServer:
+        ({
+          required String channelId,
+          required String messageId,
+          required String? previousChannelLastMessageId,
+        }) =>
+            ref.mounted &&
+            ref
+                .read(chatViewModelProvider.notifier)
+                .loadedTailBehindServer(
+                  channelId: channelId,
+                  messageId: messageId,
+                  previousChannelLastMessageId: previousChannelLastMessageId,
+                ),
     onReady: () => ifMounted(() {
       talker.info('[Gateway] Setting gatewayReady = true');
       if (!kReleaseMode) {
@@ -959,7 +988,11 @@ bool _userHasPremium(UserPrivateResponse user) {
     hasMoreNewerMessages: chat.hasMoreNewerMessages,
     currentTailId: newestServerBackedMessageId(chat.messages),
   );
-  return (live: live, auto: live && viewport.canAutoAck);
+  final bool windowSettled =
+      !chat.isLoading &&
+      !chat.isSyncingMessages &&
+      !ref.read(chatViewModelProvider.notifier).resyncPending;
+  return (live: live, auto: live && windowSettled && viewport.canAutoAck);
 }
 
 bool _sameTraits(List<String> previous, List<String> next) {

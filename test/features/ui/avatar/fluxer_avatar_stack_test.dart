@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_stack.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -8,17 +9,22 @@ void main() {
   ) async {
     const Color ring = Color(0xFF112233);
     await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: FluxerAvatarStack(
-          size: 12,
-          overlap: -4,
-          outlineWidth: 1,
-          outlineColor: ring,
-          avatars: <Widget>[
-            SizedBox.square(dimension: 12),
-            SizedBox.square(dimension: 12),
-          ],
+      Theme(
+        data: ThemeData(
+          extensions: <ThemeExtension<dynamic>>[buildDarkColorTheme()],
+        ),
+        child: const Directionality(
+          textDirection: TextDirection.ltr,
+          child: FluxerAvatarStack(
+            size: 12,
+            overlap: -4,
+            outlineWidth: 1,
+            outlineColor: ring,
+            avatars: <Widget>[
+              SizedBox.square(dimension: 12),
+              SizedBox.square(dimension: 12),
+            ],
+          ),
         ),
       ),
     );
@@ -39,6 +45,19 @@ void main() {
     expect(
       rings.every((SizedBox box) => box.width == 14 && box.height == 14),
       isTrue,
+    );
+    expect(
+      tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((DecoratedBox box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .where(
+            (BoxDecoration decoration) =>
+                decoration.color ==
+                buildDarkColorTheme().backgroundModifierAccent,
+          )
+          .length,
+      2,
     );
   });
 

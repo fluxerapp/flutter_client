@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_dart/constants.dart';
 
 enum MemberListUnavailableReason { permissionDenied, updatesDisabled }
 
@@ -22,7 +23,7 @@ MemberListAccess resolveMemberListAccess({
       currentUserId.isNotEmpty &&
       permissionBitsResolved &&
       permissionBits != null &&
-      !hasPermission(permissionBits, Permission.viewChannelMembers);
+      !hasPermission(permissionBits, PermissionBits.viewChannelMembers);
 
   if (lacksMemberViewPermission) {
     return const MemberListAccess(

@@ -2,9 +2,9 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/voice_message_constants.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_accessibility_summary.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide Locale;
 
 FluxerLocalizations _l10n() =>
@@ -107,7 +107,7 @@ void main() {
         authorName: 'Alice',
         content: '',
         timestamp: DateTime.utc(2026),
-        flags: kMessageFlagVoiceMessage,
+        flags: MessageFlagBits.voiceMessage,
         attachments: const [
           Attachment(
             id: 'att1',

@@ -591,18 +591,28 @@ class ChannelChatComposerBoundary extends ConsumerWidget {
             constraints: const BoxConstraints(
               minHeight: WideComposerLayout.statusLineHeight,
             ),
-            child: Row(
-              spacing: WideComposerLayout.statusRailGap,
-              children: <Widget>[
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    heightFactor: 1,
-                    child: leadingStatus,
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                return ComposerStatusRowScope(
+                  width: constraints.maxWidth,
+                  child: Row(
+                    spacing: WideComposerLayout.statusRailGap,
+                    children: <Widget>[
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          heightFactor: 1,
+                          child: leadingStatus,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: trailingStatuses,
+                      ),
+                    ],
                   ),
-                ),
-                Row(mainAxisSize: MainAxisSize.min, children: trailingStatuses),
-              ],
+                );
+              },
             ),
           ),
         ),

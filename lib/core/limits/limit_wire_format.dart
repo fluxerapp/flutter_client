@@ -1,11 +1,13 @@
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
 import 'package:fluxer_dart/export.dart';
 
 LimitConfigSnapshot expandLimitWireFormat(
   WellKnownFluxerResponseLimits wireFormat,
 ) {
-  final Map<String, int> defaults = Map<String, int>.from(kDefaultFreeLimits);
+  final Map<String, int> defaults = Map<String, int>.from(
+    RestrictedLimitDefaults.values,
+  );
   final List<LimitRule> rules = <LimitRule>[
     for (final WellKnownFluxerResponseLimitsRules rule in wireFormat.rules)
       LimitRule(

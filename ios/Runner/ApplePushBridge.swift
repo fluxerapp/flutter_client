@@ -315,13 +315,11 @@ final class ApplePushBridge: NSObject, FlutterStreamHandler {
     from userInfo: [AnyHashable: Any],
     completion: @escaping () -> Void
   ) {
-    let raw = userInfo["badge_count"] ?? (userInfo["data"] as? [AnyHashable: Any])?["badge_count"]
-    let count = PushNotificationPayload.parseBadgeCount(raw)
-    guard let count else {
+    guard let count = PushNotificationPayload.resolveBadgeCount(from: userInfo) else {
       completion()
       return
     }
-    UNUserNotificationCenter.current().setBadgeCount(max(count, 0)) { _ in
+    UNUserNotificationCenter.current().setBadgeCount(count) { _ in
       DispatchQueue.main.async(execute: completion)
     }
   }

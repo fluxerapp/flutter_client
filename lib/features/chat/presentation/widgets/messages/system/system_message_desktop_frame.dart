@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/qu
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_action_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -411,6 +412,7 @@ class _SystemMessageDesktopFrameState
           key: _pickerKey,
           visibleTabs: const <ExpressionPickerTab>[ExpressionPickerTab.emojis],
           channelId: message.channelId,
+          usageHistory: EmojiUsageHistory.reaction,
           placement: FluxerEmojiPickerPlacement.leftStart,
           onOpenChanged: (bool open) {
             _pickerOpen.value = open;

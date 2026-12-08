@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_hierarchy.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('isGuildRoleLocked', () {
@@ -162,11 +163,11 @@ void main() {
     const String userId = 'user-1';
     final Map<String, MemberRole> rolesById = <String, MemberRole>{
       guildId: const MemberRole(id: guildId, name: '@everyone', color: 0),
-      'role-1': MemberRole(
+      'role-1': const MemberRole(
         id: 'role-1',
         name: 'Mod',
         color: 0,
-        permissions: Permission.manageMessages.value,
+        permissions: PermissionBits.manageMessages,
       ),
     };
 
@@ -179,7 +180,7 @@ void main() {
           currentUserRoleIds: <String>{'role-1'},
           rolesById: rolesById,
           roleId: 'role-1',
-          permission: Permission.manageMessages,
+          permission: PermissionBits.manageMessages,
         ),
         isFalse,
       );
@@ -194,7 +195,7 @@ void main() {
           currentUserRoleIds: <String>{'role-1'},
           rolesById: rolesById,
           roleId: 'role-1',
-          permission: Permission.manageMessages,
+          permission: PermissionBits.manageMessages,
         ),
         isTrue,
       );
@@ -205,11 +206,11 @@ void main() {
     const String guildId = 'guild-1';
     final Map<String, MemberRole> rolesById = <String, MemberRole>{
       guildId: const MemberRole(id: guildId, name: '@everyone', color: 0),
-      'admin-role': MemberRole(
+      'admin-role': const MemberRole(
         id: 'admin-role',
         name: 'Admin',
         color: 0,
-        permissions: Permission.administrator.value,
+        permissions: PermissionBits.administrator,
       ),
     };
 
@@ -231,7 +232,7 @@ void main() {
         canGrantGuildRolePermission(
           isGuildOwner: true,
           currentUserPermissions: 0,
-          permission: Permission.administrator,
+          permission: PermissionBits.administrator,
         ),
         isTrue,
       );
@@ -241,8 +242,8 @@ void main() {
       expect(
         canGrantGuildRolePermission(
           isGuildOwner: false,
-          currentUserPermissions: Permission.manageMessages.value,
-          permission: Permission.manageMessages,
+          currentUserPermissions: PermissionBits.manageMessages,
+          permission: PermissionBits.manageMessages,
         ),
         isTrue,
       );
@@ -250,7 +251,7 @@ void main() {
         canGrantGuildRolePermission(
           isGuildOwner: false,
           currentUserPermissions: 0,
-          permission: Permission.administrator,
+          permission: PermissionBits.administrator,
         ),
         isFalse,
       );
@@ -261,7 +262,7 @@ void main() {
         canGrantGuildRolePermission(
           isGuildOwner: false,
           currentUserPermissions: allPermissions,
-          permission: Permission.manageMessages,
+          permission: PermissionBits.manageMessages,
         ),
         isTrue,
       );

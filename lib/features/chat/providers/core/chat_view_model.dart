@@ -11,6 +11,8 @@ import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/retry_after.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
+import 'package:fluxer_app/core/api/service_unavailable.dart';
+import 'package:fluxer_app/core/database/daos/message_segment_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
@@ -65,6 +67,7 @@ import 'package:fluxer_app/features/chat/providers/messages/message_realtime_pro
 import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/typing_sender.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/sent_expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_indicator_shake_provider.dart';
@@ -107,6 +110,7 @@ import 'package:fluxer_app/shared/utils/emoji/emoticon_conversion.dart';
 import 'package:fluxer_app/shared/utils/guild_member_prefetch.dart';
 import 'package:fluxer_app/shared/utils/message_member_load_utils.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
@@ -126,6 +130,8 @@ const _kDraftSaveDebounce = Duration(milliseconds: 400);
 const _kJumpHighlightDuration = Duration(milliseconds: 2000);
 const int _kMaxAutomaticSendRetries = 2;
 const int _kMaxAutomaticSendRetryDelayMs = 30000;
+
+const int _kRecentlyDeletedIdLimit = 512;
 
 Future<Message> _sendWithRateLimitRetry(
   Future<Message> Function() send, {
@@ -425,6 +431,11 @@ class _WindowContiguity {
   }
 }
 
+typedef _ReconcilePages = ({
+  MessageListLoadResult merged,
+  List<List<Message>> pages,
+});
+
 class _RealtimeWrite {
   _RealtimeWrite(this.ordinal, this.events);
 
@@ -698,6 +709,7 @@ class _ParkedChannelWindow {
     required this.hasMoreNewerMessages,
     this.scrollAnchor,
     this.verifiedAt,
+    this.fromCache = false,
   });
 
   final List<Message> messages;
@@ -705,6 +717,7 @@ class _ParkedChannelWindow {
   final bool hasMoreNewerMessages;
   final ChannelScrollAnchor? scrollAnchor;
   final _ResyncGenerations? verifiedAt;
+  final bool fromCache;
 }
 
 @Riverpod(keepAlive: true)
@@ -730,6 +743,9 @@ class ChatViewModel extends _$ChatViewModel {
   bool _contiguityTrusted = false;
   bool _userScrollActive = false;
   bool _pendingSessionResync = false;
+  bool _tailBehindScheduled = false;
+  final LinkedHashSet<String> _recentlyDeletedIds = LinkedHashSet<String>();
+  bool _reconcileInFlight = false;
   void Function()? _removeReadAckStateListener;
   bool _autoAckEligible = false;
   bool _followingLiveTail = false;
@@ -867,6 +883,10 @@ class ChatViewModel extends _$ChatViewModel {
         if (previous != next) {
           _resendSendsAwaitingReconnect();
           _resumePendingSyncRetry();
+          if (state.channelId.isNotEmpty &&
+              _messagesNeedResync(state.channelId)) {
+            _onSessionNeedsMessageResync();
+          }
         }
       })
       ..listen<int>(gatewayFullRecoveryProvider, (int? previous, int next) {
@@ -884,6 +904,9 @@ class ChatViewModel extends _$ChatViewModel {
           }
           _foregroundResyncGeneration++;
           _invalidateMessageCacheTrust();
+          if (_gatewayAwaitsFreshSession()) {
+            return;
+          }
           _onSessionNeedsMessageResync();
         }
       })
@@ -962,6 +985,7 @@ class ChatViewModel extends _$ChatViewModel {
     }
     for (final MessageRealtimeEvent event in events) {
       _forwardRealtimeToMessageReferences(event);
+      _rememberDeletedIds(event);
     }
     _realtimeQueue.add(_RealtimeWrite(++_ingressOrdinal, events));
     _pumpRealtimeQueue();
@@ -1545,6 +1569,7 @@ class ChatViewModel extends _$ChatViewModel {
       if (event is! MessageCreated) {
         continue;
       }
+      _appendCreatedToParkedWindow(event);
       _settleDeliveredLocalSend(event);
       final List<Message>? next = _nextMessagesForSync(
         event,
@@ -1619,6 +1644,7 @@ class ChatViewModel extends _$ChatViewModel {
   ) {
     _dropDeletedFromParkedWindow(ev);
     _appendCreatedToParkedWindow(ev);
+    _applyChangeToParkedWindow(ev);
     _settleDeliveredLocalSend(ev);
     final List<Message>? next = _nextMessagesForSync(
       ev,
@@ -1858,6 +1884,69 @@ class ChatViewModel extends _$ChatViewModel {
       hasMoreNewerMessages: false,
       scrollAnchor: parked.scrollAnchor,
       verifiedAt: parked.verifiedAt,
+      fromCache: parked.fromCache,
+    );
+  }
+
+  void _applyChangeToParkedWindow(MessageRealtimeEvent ev) {
+    final String channelId;
+    final String messageId;
+    switch (ev) {
+      case MessageUpdated(:final event):
+        channelId = event.message.channelId;
+        messageId = event.message.id;
+      case MessageReactionsChanged(
+        channelId: final String reactionChannelId,
+        messageId: final String reactionMessageId,
+        :final reactionsJson,
+      ):
+        if (reactionsJson == null) {
+          return;
+        }
+        channelId = reactionChannelId;
+        messageId = reactionMessageId;
+      case MessageCreated():
+      case MessageDeleted():
+      case MessagesDeletedBulk():
+        return;
+    }
+    if (channelId == state.channelId) {
+      return;
+    }
+    final _ParkedChannelWindow? parked = _parkedWindows[channelId];
+    if (parked == null) {
+      return;
+    }
+    final int index = parked.messages.indexWhere(
+      (Message message) => message.id == messageId,
+    );
+    if (index == -1) {
+      return;
+    }
+    final Message existing = parked.messages[index];
+    final Message next = switch (ev) {
+      MessageUpdated(:final event, :final mentionsCurrentUser) =>
+        existing.applyGatewayUpdate(
+          event.message,
+          isMentioned: mentionsCurrentUser,
+        ),
+      MessageReactionsChanged(:final reactionsJson) => existing.copyWith(
+        reactions: Message.reactionsFromStorageJson(reactionsJson!),
+      ),
+      _ => existing,
+    };
+    if (identical(next, existing)) {
+      return;
+    }
+    final List<Message> messages = List<Message>.of(parked.messages);
+    messages[index] = next;
+    _parkedWindows[channelId] = _ParkedChannelWindow(
+      messages: List<Message>.unmodifiable(messages),
+      hasMoreMessages: parked.hasMoreMessages,
+      hasMoreNewerMessages: parked.hasMoreNewerMessages,
+      scrollAnchor: parked.scrollAnchor,
+      verifiedAt: parked.verifiedAt,
+      fromCache: parked.fromCache,
     );
   }
 
@@ -1895,6 +1984,7 @@ class ChatViewModel extends _$ChatViewModel {
       hasMoreNewerMessages: parked.hasMoreNewerMessages,
       scrollAnchor: parked.scrollAnchor,
       verifiedAt: parked.verifiedAt,
+      fromCache: parked.fromCache,
     );
   }
 
@@ -1973,6 +2063,15 @@ class ChatViewModel extends _$ChatViewModel {
         if (state.hasMoreNewerMessages) {
           return null;
         }
+        if (_liveCreateSkipsMessages(
+          channelId: state.channelId,
+          messageId: msg.id,
+          previousChannelLastMessageId: snapshot.previousChannelLastMessageId,
+          messages: messages,
+        )) {
+          _markLoadedTailBehind();
+          return null;
+        }
         _contiguity.extendNewer(state.channelId, msg.id);
         return <Message>[...messages, msg];
       case MessageUpdated(:final event, :final mentionsCurrentUser):
@@ -2027,6 +2126,74 @@ class ChatViewModel extends _$ChatViewModel {
         }
         return _replaceById(messages, Message.fromRow(prefetchedRow));
     }
+  }
+
+  void _rememberDeletedIds(MessageRealtimeEvent event) {
+    final (String channelId, Iterable<String> ids) = switch (event) {
+      MessageDeleted(:final event) => (
+        event.channelId,
+        <String>[event.messageId],
+      ),
+      MessagesDeletedBulk(:final event) => (event.channelId, event.ids),
+      _ => ('', const <String>[]),
+    };
+    for (final String id in ids) {
+      _recentlyDeletedIds
+        ..remove('$channelId:$id')
+        ..add('$channelId:$id');
+    }
+    while (_recentlyDeletedIds.length > _kRecentlyDeletedIdLimit) {
+      _recentlyDeletedIds.remove(_recentlyDeletedIds.first);
+    }
+  }
+
+  bool _liveCreateSkipsMessages({
+    required String channelId,
+    required String messageId,
+    required String? previousChannelLastMessageId,
+    required List<Message> messages,
+  }) =>
+      !_recentlyDeletedIds.contains(
+        '$channelId:$previousChannelLastMessageId',
+      ) &&
+      liveCreateSkipsMessages(
+        messageId: messageId,
+        previousChannelLastMessageId: previousChannelLastMessageId,
+        loadedTailId: newestServerBackedMessageId(messages),
+      );
+
+  bool loadedTailBehindServer({
+    required String channelId,
+    required String messageId,
+    required String? previousChannelLastMessageId,
+  }) =>
+      state.channelId == channelId &&
+      _liveCreateSkipsMessages(
+        channelId: channelId,
+        messageId: messageId,
+        previousChannelLastMessageId: previousChannelLastMessageId,
+        messages: state.messages,
+      );
+
+  void _markLoadedTailBehind() {
+    if (_tailBehindScheduled) {
+      return;
+    }
+    _tailBehindScheduled = true;
+    final String channelId = state.channelId;
+    scheduleMicrotask(() {
+      _tailBehindScheduled = false;
+      if (!ref.mounted ||
+          state.channelId != channelId ||
+          state.hasMoreNewerMessages) {
+        return;
+      }
+      talker.debug(
+        '[ChatPagination] loaded tail behind server channel=$channelId',
+      );
+      state = state.copyWith(hasMoreNewerMessages: true);
+      unawaited(loadNewer());
+    });
   }
 
   Message _toDomain(MessageResponseSchema schema) =>
@@ -2586,7 +2753,10 @@ class ChatViewModel extends _$ChatViewModel {
       final (List<Message> cachedRows, bool hasUnread) = await (
         ref
             .read(messageRepositoryProvider)
-            .getCachedMessages(channelId, limit: _kInitialPageSize),
+            .getCachedMessages(channelId, limit: _kInitialPageSize)
+            .then(
+              (List<Message> rows) => _contiguousCachedTail(channelId, rows),
+            ),
         _channelHasNewUnreadMessages(channelId),
       ).wait;
       if (!ref.mounted || hasUnread || cachedRows.isEmpty) {
@@ -2618,6 +2788,7 @@ class ChatViewModel extends _$ChatViewModel {
         hasMoreMessages: cached.first.type != messageTypeThreadStarterMessage,
         hasMoreNewerMessages: false,
         verifiedAt: verifiedAt,
+        fromCache: true,
       );
       while (_parkedWindows.length > _kMaxParkedWindows) {
         _dropParkedWindow(_parkedWindows.keys.first);
@@ -2703,6 +2874,7 @@ class ChatViewModel extends _$ChatViewModel {
     final int switchGeneration = ++_channelSwitchGeneration;
     bool isCurrentSwitch() => switchGeneration == _channelSwitchGeneration;
     int? cacheFetchOrdinal;
+    int? cacheSwapToken;
     try {
       final String? currentUserId = ref.read(currentUserIdProvider);
       if (isPersonalNotesChannelRoute(
@@ -2885,11 +3057,11 @@ class ChatViewModel extends _$ChatViewModel {
       final repo = ref.read(messageRepositoryProvider);
       final int cacheOrdinal = _beginPageFetch();
       cacheFetchOrdinal = cacheOrdinal;
+      cacheSwapToken = _armWindowSwap(channelId);
       final Future<bool> unreadFuture = _channelHasNewUnreadMessages(channelId);
-      final Future<List<Message>> cacheFuture = repo.getCachedMessages(
-        channelId,
-        limit: _kInitialPageSize,
-      );
+      final Future<List<Message>> cacheFuture = repo
+          .getCachedMessages(channelId, limit: _kInitialPageSize)
+          .then((List<Message> rows) => _contiguousCachedTail(channelId, rows));
       final Future<db.Channel?> channelRowFuture = ref
           .read(fluxerDatabaseProvider)
           .channelDao
@@ -2917,9 +3089,13 @@ class ChatViewModel extends _$ChatViewModel {
             if (!isCurrentSwitch()) {
               return;
             }
-            final bool willRefresh = _shouldRefreshChannelFromNetwork(
-              channelId,
-            );
+            final bool proveTailFromLatestPage =
+                parked.fromCache &&
+                !parked.hasMoreNewerMessages &&
+                _messagesNeedResync(channelId);
+            final bool willRefresh =
+                proveTailFromLatestPage ||
+                _shouldRefreshChannelFromNetwork(channelId);
             if (state.messages.isEmpty ||
                 chatWindowMismatchesChannel(
                   expectedChannelId: channelId,
@@ -2951,8 +3127,8 @@ class ChatViewModel extends _$ChatViewModel {
               unawaited(
                 _refreshMessagesFromNetwork(
                   channelId,
-                  isDirectLatestLoad: false,
-                  preserveLoadedWindow: true,
+                  isDirectLatestLoad: proveTailFromLatestPage,
+                  preserveLoadedWindow: !proveTailFromLatestPage,
                   shouldApplyResult: isCurrentSwitch,
                 ),
               );
@@ -3089,6 +3265,9 @@ class ChatViewModel extends _$ChatViewModel {
       if (cacheFetchOrdinal != null) {
         _endPageFetch(cacheFetchOrdinal);
       }
+      if (cacheSwapToken != null) {
+        await _disarmWindowSwap(cacheSwapToken);
+      }
       if (isCurrentSwitch()) {
         _resendSendsAwaitingReconnect();
       }
@@ -3149,6 +3328,7 @@ class ChatViewModel extends _$ChatViewModel {
         switchGeneration == _channelSwitchGeneration &&
         state.channelId == channelId;
     _lastNetworkRefreshByChannel.remove(channelId);
+    _reconcileInFlight = true;
     state = state.copyWith(isSyncingMessages: true);
     final bool loadLatestTail =
         ref.read(chatReadViewportProvider).nearLoadedTail &&
@@ -3168,12 +3348,15 @@ class ChatViewModel extends _$ChatViewModel {
         );
       }
     } finally {
+      _reconcileInFlight = false;
       if (stillOurs() && state.isSyncingMessages) {
         state = state.copyWith(isSyncingMessages: false);
       }
       if (_pendingSessionResync) {
         _pendingSessionResync = false;
-        unawaited(_reconcileCurrentChannelFromNetwork());
+        if (_messagesNeedResync(channelId)) {
+          unawaited(_reconcileCurrentChannelFromNetwork());
+        }
       }
     }
   }
@@ -3224,6 +3407,14 @@ class ChatViewModel extends _$ChatViewModel {
     _syncRetryTimer?.cancel();
     _syncRetryTimer = null;
     _syncRetryAttempt = 0;
+  }
+
+  bool _gatewayAwaitsFreshSession() {
+    try {
+      return ref.read(gatewayConnectionProvider).isReconnectSuspended;
+    } on Object {
+      return false;
+    }
   }
 
   bool _shouldResyncAfterForegroundReturn() {
@@ -3303,8 +3494,17 @@ class ChatViewModel extends _$ChatViewModel {
         messageLoadFailed: false,
       );
     }
+    final _ResyncGenerations fetchGenerations = _currentResyncGenerations();
+    final bool resyncRequested = _messagesNeedResync(channelId);
     final int swapToken = _armWindowSwap(channelId);
-    bool ownsSwap() => _armedSwap?.token == swapToken;
+    bool ownsSwap() {
+      final bool owns = _armedSwap?.token == swapToken;
+      if (!owns && resyncRequested && targetMessageId == null) {
+        _pendingSessionResync = true;
+      }
+      return owns;
+    }
+
     final int fetchOrdinal = _beginPageFetch();
     try {
       final String? effectiveAroundMessageId =
@@ -3312,6 +3512,7 @@ class ChatViewModel extends _$ChatViewModel {
       final int effectiveLimit = limit;
       final repo = ref.read(messageRepositoryProvider);
       MessageListLoadResult page;
+      List<List<Message>>? reconcilePages;
       bool isLatestPage = false;
       if (preserveLoadedWindow &&
           state.messages.isNotEmpty &&
@@ -3319,12 +3520,15 @@ class ChatViewModel extends _$ChatViewModel {
         final List<VisibleWindowReconcileParams> windowParamsList =
             reconcileParamsListForVisibleWindow(window: state.messages);
         if (windowParamsList.isNotEmpty) {
-          page = await _loadReconcilePages(
+          final _ReconcilePages loaded = await _loadReconcilePages(
             repo: repo,
             channelId: channelId,
             paramsList: windowParamsList,
           );
+          page = loaded.merged;
+          reconcilePages = loaded.pages;
           if (page.messages.isEmpty) {
+            reconcilePages = null;
             page = await repo.loadMessagePage(
               channelId: channelId,
               limit: effectiveLimit,
@@ -3394,7 +3598,7 @@ class ChatViewModel extends _$ChatViewModel {
             preserveLoadedWindow && current.isNotEmpty
             ? reconcileStaleDeletionsInLoadedWindow(
                 current: current,
-                networkPage: page.messages,
+                networkPages: reconcilePages ?? <List<Message>>[page.messages],
                 isLatestPage: isLatestPage,
               )
             : reconcileMessagesWithNetworkPage(
@@ -3423,6 +3627,7 @@ class ChatViewModel extends _$ChatViewModel {
           ? const (hasMoreNewer: false, needsTailProbe: false)
           : await _hasNewerMessagesThanChannel(
               mergedServerTailId,
+              channelId: channelId,
               detachedWindow:
                   effectiveAroundMessageId != null &&
                   !aroundPageReachesLiveTail(
@@ -3506,7 +3711,7 @@ class ChatViewModel extends _$ChatViewModel {
         await _onMessagesLoaded(channelId);
       } else {
         _markChannelNetworkRefresh(channelId);
-        _markMessagesReconciled(channelId);
+        _markMessagesReconciled(channelId, asOf: fetchGenerations);
         await _onMessagesLoaded(channelId);
         if (isDirectLatestLoad &&
             !emptyLatestRescued &&
@@ -3516,7 +3721,7 @@ class ChatViewModel extends _$ChatViewModel {
       }
     } on Exception catch (e) {
       final bool retryQuietly =
-          targetMessageId == null && isTransientNetworkError(e);
+          targetMessageId == null && _isRetryableSyncError(e);
       if (retryQuietly) {
         talker.warning('[ChatViewModel] Message sync failed, will retry: $e');
       } else {
@@ -3532,6 +3737,9 @@ class ChatViewModel extends _$ChatViewModel {
       state = state.copyWith(
         isLoading: false,
         isSyncingMessages: false,
+        hasMoreNewerMessages:
+            state.hasMoreNewerMessages ||
+            (resyncRequested && hasCachedMessages),
         messageLoadFailed: !hasCachedMessages,
         errorMessage: hasCachedMessages && !retryQuietly
             ? 'Failed to sync messages'
@@ -3540,31 +3748,62 @@ class ChatViewModel extends _$ChatViewModel {
     } finally {
       _endPageFetch(fetchOrdinal);
       await _disarmWindowSwap(swapToken);
+      if (_pendingSessionResync &&
+          !_reconcileInFlight &&
+          ref.mounted &&
+          state.channelId == channelId) {
+        _pendingSessionResync = false;
+        if (_messagesNeedResync(channelId)) {
+          unawaited(_reconcileCurrentChannelFromNetwork());
+        }
+      }
     }
   }
 
-  Future<MessageListLoadResult> _loadReconcilePages({
+  bool _isRetryableSyncError(Exception error) {
+    if (isTransientNetworkError(error)) {
+      return true;
+    }
+    final int? status = httpErrorStatusCode(error);
+    return status == 502 || status == 503 || status == 504;
+  }
+
+  Future<_ReconcilePages> _loadReconcilePages({
     required MessageRepository repo,
     required String channelId,
     required List<VisibleWindowReconcileParams> paramsList,
   }) async {
     List<Message> networkMessages = const <Message>[];
     List<Message> embeddedReplyParents = const <Message>[];
-    for (final VisibleWindowReconcileParams params in paramsList) {
-      final MessageListLoadResult result = await repo.loadMessagePage(
-        channelId: channelId,
-        around: params.aroundId,
-        limit: params.limit,
+    final List<List<Message>> pages = <List<Message>>[];
+    final List<MessageListLoadResult> results = <MessageListLoadResult>[];
+    for (int start = 0; start < paramsList.length; start += 2) {
+      results.addAll(
+        await Future.wait(<Future<MessageListLoadResult>>[
+          for (final VisibleWindowReconcileParams params
+              in paramsList.skip(start).take(2))
+            repo.loadMessagePage(
+              channelId: channelId,
+              around: params.aroundId,
+              limit: params.limit,
+            ),
+        ]),
       );
+    }
+    for (final MessageListLoadResult result in results) {
+      pages.add(result.messages);
       networkMessages = mergeMessagesSorted(networkMessages, result.messages);
       embeddedReplyParents = mergeMessagesSorted(
         embeddedReplyParents,
         result.embeddedReplyParents,
       );
     }
-    return MessageListLoadResult(
-      messages: networkMessages,
-      embeddedReplyParents: embeddedReplyParents,
+    return (
+      merged: MessageListLoadResult(
+        messages: networkMessages,
+        embeddedReplyParents: embeddedReplyParents,
+      ),
+      pages: pages,
     );
   }
 
@@ -3687,14 +3926,16 @@ class ChatViewModel extends _$ChatViewModel {
     try {
       final repo = ref.read(messageRepositoryProvider);
       talker.debug('[ChatPagination] older request oldest=$requestedBeforeId');
-      if (_contiguityTrusted &&
-          !_messagesNeedResync(channelId) &&
-          _contiguity.verified &&
-          _contiguity.channelId == channelId &&
-          canServeOlderFromCache(
-            windowOldestId: requestedBeforeId,
-            contigOldestId: _contiguity.oldestId,
-          )) {
+      final String? segmentOldestId = _messagesNeedResync(channelId)
+          ? null
+          : (await _storedSegmentContaining(
+              channelId,
+              requestedBeforeId,
+            ))?.oldest;
+      if (canServeOlderFromCache(
+        windowOldestId: requestedBeforeId,
+        contigOldestId: segmentOldestId,
+      )) {
         final cachedPage = await repo.getCachedMessagesBefore(
           channelId,
           requestedBeforeId,
@@ -3708,7 +3949,7 @@ class ChatViewModel extends _$ChatViewModel {
           );
         }
         final olderInRange = cachedPage
-            .where((m) => compareSnowflakeIds(m.id, _contiguity.oldestId) >= 0)
+            .where((m) => compareSnowflakeIds(m.id, segmentOldestId) >= 0)
             .toList();
         if (olderInRange.isNotEmpty) {
           final WindowPageResult result = applyOlderPage(
@@ -3910,14 +4151,16 @@ class ChatViewModel extends _$ChatViewModel {
     try {
       final repo = ref.read(messageRepositoryProvider);
       talker.debug('[ChatPagination] newer request newest=$requestedAfterId');
-      if (_contiguityTrusted &&
-          !_messagesNeedResync(channelId) &&
-          _contiguity.verified &&
-          _contiguity.channelId == channelId &&
-          canServeNewerFromCache(
-            windowNewestId: requestedAfterId,
-            contigNewestId: _contiguity.newestId,
-          )) {
+      final String? segmentNewestId = _messagesNeedResync(channelId)
+          ? null
+          : (await _storedSegmentContaining(
+              channelId,
+              requestedAfterId,
+            ))?.newest;
+      if (canServeNewerFromCache(
+        windowNewestId: requestedAfterId,
+        contigNewestId: segmentNewestId,
+      )) {
         final cachedPage = await repo.getCachedMessagesAfter(
           channelId,
           requestedAfterId,
@@ -3931,7 +4174,7 @@ class ChatViewModel extends _$ChatViewModel {
           );
         }
         final newerInRange = cachedPage
-            .where((m) => compareSnowflakeIds(m.id, _contiguity.newestId) <= 0)
+            .where((m) => compareSnowflakeIds(m.id, segmentNewestId) <= 0)
             .toList();
         if (newerInRange.isNotEmpty &&
             newerInRange.length == cachedPage.length) {
@@ -4288,6 +4531,55 @@ class ChatViewModel extends _$ChatViewModel {
     return dmChannel?.lastMessageId;
   }
 
+  Future<({String oldest, String newest})?> _storedSegmentContaining(
+    String channelId,
+    String? messageId,
+  ) async {
+    final int? id = int.tryParse(messageId ?? '');
+    if (id == null || !ref.mounted) {
+      return null;
+    }
+    final MessageSegmentRange? segment = await ref
+        .read(fluxerDatabaseProvider)
+        .messageSegmentDao
+        .segmentContaining(channelId, id);
+    if (segment == null) {
+      return null;
+    }
+    return (
+      oldest: segment.oldest.toString(),
+      newest: segment.newest.toString(),
+    );
+  }
+
+  Future<List<Message>> _contiguousCachedTail(
+    String channelId,
+    List<Message> cached,
+  ) async {
+    final List<Message> serverBacked = <Message>[
+      for (final Message message in cached)
+        if (!isLocalOnlyMessage(message)) message,
+    ];
+    if (serverBacked.isEmpty) {
+      return cached;
+    }
+    final ({String oldest, String newest})? segment =
+        await _storedSegmentContaining(channelId, serverBacked.last.id);
+    if (segment == null) {
+      return const <Message>[];
+    }
+    return <Message>[
+      for (final Message message in cached)
+        if (isLocalOnlyMessage(message) ||
+            compareSnowflakeIds(message.id, segment.oldest) >= 0)
+          message,
+    ];
+  }
+
+  bool get resyncPending =>
+      _pendingSessionResync ||
+      (state.channelId.isNotEmpty && _messagesNeedResync(state.channelId));
+
   bool _canRestoreParkedWindow(_ParkedChannelWindow parked, String channelId) {
     return parked.hasMoreNewerMessages ||
         !_messagesNeedResync(channelId) ||
@@ -4313,11 +4605,12 @@ class ChatViewModel extends _$ChatViewModel {
   Future<({bool hasMoreNewer, bool needsTailProbe})>
   _hasNewerMessagesThanChannel(
     String messageId, {
+    String? channelId,
     bool detachedWindow = false,
     Set<String>? knownLoadedMessageIds,
   }) async {
     final String? lastMessageId = await _channelLastMessagePointer(
-      state.channelId,
+      channelId ?? state.channelId,
     );
     if (lastMessageId == null || lastMessageId.isEmpty) {
       if (detachedWindow) {
@@ -4446,7 +4739,7 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
-  ({String channelId, String pointer, String? tailId, Future<bool> deleted})?
+  ({String channelId, String pointer, String? tailId, Future<bool?> deleted})?
   _pointerDeletionProbe;
 
   Future<String?> _deletedPointerPastTail(
@@ -4460,7 +4753,7 @@ class ChatViewModel extends _$ChatViewModel {
       return null;
     }
     final probe = _pointerDeletionProbe;
-    final Future<bool> deleted;
+    final Future<bool?> deleted;
     if (probe != null &&
         probe.channelId == channelId &&
         probe.pointer == pointer &&
@@ -4475,9 +4768,18 @@ class ChatViewModel extends _$ChatViewModel {
         deleted: deleted,
       );
     }
-    if (!await deleted) {
+    final bool? nothingPastTail = await deleted;
+    if (nothingPastTail == null) {
       if (identical(_pointerDeletionProbe?.deleted, deleted)) {
         _pointerDeletionProbe = null;
+      }
+      return null;
+    }
+    if (!nothingPastTail) {
+      if (ref.mounted &&
+          state.channelId == channelId &&
+          newestServerBackedMessageId(state.messages) == tailId) {
+        _markLoadedTailBehind();
       }
       return null;
     }
@@ -4488,7 +4790,7 @@ class ChatViewModel extends _$ChatViewModel {
     return current == pointer ? pointer : null;
   }
 
-  Future<bool> _serverHasNothingPastTail(
+  Future<bool?> _serverHasNothingPastTail(
     String channelId,
     String? tailId,
   ) async {
@@ -4501,7 +4803,7 @@ class ChatViewModel extends _$ChatViewModel {
           (tailId != null && compareSnowflakeIds(newestId, tailId) <= 0);
     } on Exception catch (e) {
       talker.warning('[ChatViewModel] pointer deletion probe failed', e);
-      return false;
+      return null;
     }
   }
 
@@ -5537,7 +5839,7 @@ class ChatViewModel extends _$ChatViewModel {
       mentionedUserIds: replyMention && state.replyingTo != null
           ? <String>[state.replyingTo!.authorId]
           : const <String>[],
-      flags: kMessageFlagVoiceMessage,
+      flags: MessageFlagBits.voiceMessage,
     );
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
       replyMention: replyMention,
@@ -5567,7 +5869,7 @@ class ChatViewModel extends _$ChatViewModel {
         favoriteMemeId: null,
         optimisticMessageId: optimisticMessage.id,
         uploadNotifier: uploadNotifier,
-        messageFlags: kMessageFlagVoiceMessage,
+        messageFlags: MessageFlagBits.voiceMessage,
       ),
     );
   }
@@ -5648,7 +5950,7 @@ class ChatViewModel extends _$ChatViewModel {
             );
         final bool canSendMessages = hasPermission(
           permissionOutcome.value,
-          Permission.sendMessages,
+          PermissionBits.sendMessages,
         );
         final bool lockedThread =
             channelRow != null &&
@@ -5805,6 +6107,22 @@ class ChatViewModel extends _$ChatViewModel {
     return true;
   }
 
+  void _recordSentExpressions({
+    required String content,
+    required List<String> stickerIds,
+    required String? favoriteMemeId,
+  }) {
+    unawaited(
+      ref
+          .read(sentExpressionUsageProvider)
+          .recordMessage(
+            content: content,
+            stickerIds: stickerIds,
+            favoriteMemeId: favoriteMemeId,
+          ),
+    );
+  }
+
   Future<void> _completeSendWithoutAttachments({
     required String channelId,
     required String outgoingText,
@@ -5835,6 +6153,11 @@ class ChatViewModel extends _$ChatViewModel {
             ),
       );
       _retrySendOptions.remove(optimisticMessageId);
+      _recordSentExpressions(
+        content: outgoingText,
+        stickerIds: stickerIds,
+        favoriteMemeId: favoriteMemeId,
+      );
       unawaited(
         _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
       );
@@ -5980,6 +6303,11 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _retrySendOptions.remove(optimisticMessageId);
+      _recordSentExpressions(
+        content: outgoingText,
+        stickerIds: stickerIds,
+        favoriteMemeId: favoriteMemeId,
+      );
       _finishAttachmentUploadSession(clientNonce, uploadNotifier);
       unawaited(
         _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
@@ -6711,6 +7039,13 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _retrySendOptions.remove(message.id);
+      if (forward == null) {
+        _recordSentExpressions(
+          content: message.content,
+          stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
+          favoriteMemeId: options?.favoriteMemeId,
+        );
+      }
       _commitDeliveredOptimisticSend(
         channelId: message.channelId,
         optimisticMessageId: message.id,
@@ -7880,6 +8215,13 @@ class ChatViewModel extends _$ChatViewModel {
     );
     final hasReacted =
         existingIdx != -1 && msg.reactions[existingIdx].hasReacted;
+    if (!hasReacted) {
+      unawaited(
+        ref
+            .read(sentExpressionUsageProvider)
+            .recordReaction(name: emoji, emojiId: emojiId),
+      );
+    }
 
     final updatedReactions = List<Reaction>.from(msg.reactions);
     if (hasReacted) {
@@ -8170,14 +8512,13 @@ class ChatViewModel extends _$ChatViewModel {
     return false;
   }
 
-  void _markMessagesReconciled(String channelId) {
-    _lastReconciledGatewayGenerationByChannel[channelId] = ref.read(
-      gatewayFullRecoveryProvider,
-    );
+  void _markMessagesReconciled(String channelId, {_ResyncGenerations? asOf}) {
+    final _ResyncGenerations generations = asOf ?? _currentResyncGenerations();
+    _lastReconciledGatewayGenerationByChannel[channelId] = generations.gateway;
     _lastReconciledForegroundGenerationByChannel[channelId] =
-        _foregroundResyncGeneration;
+        generations.foreground;
     _lastReconciledConnectivityGapGenerationByChannel[channelId] =
-        _connectivityGapGeneration;
+        generations.connectivity;
   }
 
   void _invalidateMessageCacheTrust() {

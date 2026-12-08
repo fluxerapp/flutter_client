@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class ProfileMenuCapabilities {
   const ProfileMenuCapabilities({
@@ -103,21 +104,21 @@ ProfileMenuCapabilities resolveProfileMenuCapabilities({
   final bool canKick =
       mod &&
       hasGuildMember &&
-      hasPermission(viewerPermissions, Permission.kickMembers);
+      hasPermission(viewerPermissions, PermissionBits.kickMembers);
   final bool canBan =
-      mod && hasPermission(viewerPermissions, Permission.banMembers);
+      mod && hasPermission(viewerPermissions, PermissionBits.banMembers);
   final bool canTimeout =
       mod &&
       hasGuildMember &&
-      hasPermission(viewerPermissions, Permission.moderateMembers) &&
+      hasPermission(viewerPermissions, PermissionBits.moderateMembers) &&
       !targetHasAdministrator;
 
   final bool canChangeNickname =
       hasGuildMember &&
       ((isCurrentUser &&
-              hasPermission(viewerPermissions, Permission.changeNickname) &&
+              hasPermission(viewerPermissions, PermissionBits.changeNickname) &&
               !targetIsTimedOut) ||
-          (hasPermission(viewerPermissions, Permission.manageNicknames) &&
+          (hasPermission(viewerPermissions, PermissionBits.manageNicknames) &&
               canManageTarget));
 
   final bool canTransfer =
@@ -125,11 +126,11 @@ ProfileMenuCapabilities resolveProfileMenuCapabilities({
   final bool canVoiceModerate =
       mod &&
       hasGuildMember &&
-      hasPermission(viewerPermissions, Permission.muteMembers);
+      hasPermission(viewerPermissions, PermissionBits.muteMembers);
   final bool canDisconnectFromVoice =
       mod &&
       hasGuildMember &&
-      hasPermission(viewerPermissions, Permission.moveMembers);
+      hasPermission(viewerPermissions, PermissionBits.moveMembers);
 
   return ProfileMenuCapabilities(
     canChangeNickname: canChangeNickname,
@@ -141,7 +142,7 @@ ProfileMenuCapabilities resolveProfileMenuCapabilities({
     showManageRoles:
         hasGuildMember &&
         hasAssignableRoles &&
-        hasPermission(viewerPermissions, Permission.manageRoles),
+        hasPermission(viewerPermissions, PermissionBits.manageRoles),
     showCommunityMute: canVoiceModerate,
     showCommunityDeafen: canVoiceModerate,
     showDisconnectFromVoice: canDisconnectFromVoice,

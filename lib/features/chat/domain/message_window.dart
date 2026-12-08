@@ -161,7 +161,7 @@ WindowPageResult applyOlderPage({
       ),
     );
   }
-  final List<Message> merged = <Message>[...page, ...window.messages];
+  final List<Message> merged = mergeMessagesSorted(window.messages, page);
   return WindowPageApplied(
     MessageWindowSnapshot(
       messages: merged,

@@ -81,6 +81,9 @@ final class NotificationService: UNNotificationServiceExtension {
         if let preview = PushNotificationPayload.localizedPreviewBody(from: userInfo) {
             content.body = preview
         }
+        if let badge = PushNotificationPayload.resolveBadgeCount(from: userInfo) {
+            content.badge = NSNumber(value: badge)
+        }
     }
 
     private func downloadMedia(messageImageUrl: URL?, imageIdentifier: String, avatarUrl: URL?) {
@@ -247,6 +250,7 @@ private extension NotificationService {
             return content
         }
         updated.userInfo = content.userInfo
+        updated.badge = content.badge
         updated.sound = content.sound
         updated.categoryIdentifier = content.categoryIdentifier
         if !threadId.isEmpty {

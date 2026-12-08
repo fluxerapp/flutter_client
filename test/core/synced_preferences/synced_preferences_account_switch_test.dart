@@ -263,7 +263,7 @@ void main() {
     );
     await container
         .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-        .track('unicode:fire');
+        .record(['unicode:fire']);
     await drainAsyncWork();
     expect(await dao.getSyncedPreferencesDirtyFields(_userA), ['emojiPicker']);
 

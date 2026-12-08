@@ -6,7 +6,6 @@ class StagePermissions {
     required this.canModerate,
     required this.canManageSpeakers,
     required this.canRequestToSpeak,
-    required this.canMoveMembers,
     required this.canMentionEveryone,
     required this.canConnect,
     required this.canStream,
@@ -17,7 +16,6 @@ class StagePermissions {
     canModerate: false,
     canManageSpeakers: false,
     canRequestToSpeak: false,
-    canMoveMembers: false,
     canMentionEveryone: false,
     canConnect: true,
     canStream: false,
@@ -26,7 +24,6 @@ class StagePermissions {
   final bool canModerate;
   final bool canManageSpeakers;
   final bool canRequestToSpeak;
-  final bool canMoveMembers;
   final bool canMentionEveryone;
   final bool canConnect;
   final bool canStream;
@@ -34,17 +31,12 @@ class StagePermissions {
 
   bool get handlesRequests => canModerate || canManageSpeakers;
 
-  bool get canRaiseHand => canRequestToSpeak && !canManageSpeakers;
-
-  bool get canEndForEveryone => canModerate && canMoveMembers;
-
   @override
   bool operator ==(Object other) =>
       other is StagePermissions &&
       other.canModerate == canModerate &&
       other.canManageSpeakers == canManageSpeakers &&
       other.canRequestToSpeak == canRequestToSpeak &&
-      other.canMoveMembers == canMoveMembers &&
       other.canMentionEveryone == canMentionEveryone &&
       other.canConnect == canConnect &&
       other.canStream == canStream &&
@@ -55,7 +47,6 @@ class StagePermissions {
     canModerate,
     canManageSpeakers,
     canRequestToSpeak,
-    canMoveMembers,
     canMentionEveryone,
     canConnect,
     canStream,

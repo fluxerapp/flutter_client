@@ -7,10 +7,14 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
+import 'package:fluxer_dart/gateway.dart';
 
 import '../../../../helpers/chat_view_model_pagination_test_harness.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/seed_contiguous_cache.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +45,7 @@ void main() {
       20,
       baseIndex: 100,
     );
-    await db.messageDao.upsertMessages([
+    await seedContiguousCache(db, [
       for (final Map<String, Object?> row in channel1)
         paginationCachedMessage(
           id: row['id']! as String,
@@ -219,5 +223,86 @@ void main() {
     expect(first.messages.last.id, createdId);
     await back;
     await paginationFlushAsync();
+  });
+
+  test(
+    'messages created in one frame while parked all show on return',
+    () async {
+      final (ProviderContainer container, ChatViewModel vm, _) =
+          await setUpTwoChannels();
+      await vm.switchChannel('channel-1');
+      await vm.switchChannel('channel-2');
+      final String firstId = paginationSnowflakeForIndex(50);
+      final String secondId = paginationSnowflakeForIndex(51);
+      paginationEmitCreatedMessage(container, id: firstId);
+      paginationEmitCreatedMessage(container, id: secondId);
+      await paginationFlushAsync();
+
+      final Future<void> back = vm.switchChannel('channel-1');
+      final List<String> ids = container
+          .read(chatViewModelProvider)
+          .messages
+          .map((Message m) => m.id)
+          .toList();
+      expect(ids.sublist(ids.length - 2), <String>[firstId, secondId]);
+      await back;
+      await paginationFlushAsync();
+    },
+  );
+
+  test('a live message past an unseen server tail is not appended', () async {
+    final (ProviderContainer container, ChatViewModel vm, _) =
+        await setUpTwoChannels();
+    await vm.switchChannel('channel-1');
+    await paginationFlushAsync();
+    final ChatViewState before = container.read(chatViewModelProvider);
+    expect(before.hasMoreNewerMessages, isFalse);
+
+    bool sawDetachedTail = false;
+    container.listen<ChatViewState>(chatViewModelProvider, (_, next) {
+      sawDetachedTail = sawDetachedTail || next.hasMoreNewerMessages;
+    });
+    final String createdId = paginationSnowflakeForIndex(60);
+    paginationEmitCreatedMessage(
+      container,
+      id: createdId,
+      previousChannelLastMessageId: paginationSnowflakeForIndex(40),
+    );
+    await paginationFlushAsync();
+
+    final ChatViewState after = container.read(chatViewModelProvider);
+    expect(after.messages.any((Message m) => m.id == createdId), isFalse);
+    expect(sawDetachedTail, isTrue);
+  });
+
+  test('a live message after a deleted tail is appended', () async {
+    final (ProviderContainer container, ChatViewModel vm, _) =
+        await setUpTwoChannels();
+    await vm.switchChannel('channel-1');
+    await paginationFlushAsync();
+    final String deletedTailId = paginationSnowflakeForIndex(19);
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          MessageDeleted(
+            MessageDeleteEvent(
+              channelId: 'channel-1',
+              messageId: deletedTailId,
+            ),
+          ),
+        );
+    await paginationFlushAsync();
+
+    final String createdId = paginationSnowflakeForIndex(60);
+    paginationEmitCreatedMessage(
+      container,
+      id: createdId,
+      previousChannelLastMessageId: deletedTailId,
+    );
+    await paginationFlushAsync();
+
+    final ChatViewState after = container.read(chatViewModelProvider);
+    expect(after.messages.last.id, createdId);
+    expect(after.hasMoreNewerMessages, isFalse);
   });
 }

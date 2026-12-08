@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/audio/system_voice_call_guard.dart';
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_output_route.dart';
@@ -34,7 +34,8 @@ class VoiceSettingsApplicator {
     required this.unavailableBackends,
     required this.videoQualityCaps,
     this.deviceCaps = VideoQualityCaps.full,
-    this.screenShareBitrateCeilingBps = kMaxScreenShareBitrateBps,
+    this.screenShareBitrateCeilingBps =
+        StockLimitDefaults.maxScreenShareBitrate,
     this.canChooseScreenShareBitrate = false,
   });
 

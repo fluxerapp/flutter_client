@@ -2,13 +2,14 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_emoji_settings_entry.dart';
 import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_sticker_settings_entry.dart';
+import 'package:fluxer_dart/constants.dart';
 
 bool canCreateGuildExpressions(int permissions) {
-  return hasPermission(permissions, Permission.createExpressions);
+  return hasPermission(permissions, PermissionBits.createExpressions);
 }
 
 bool canManageGuildExpressions(int permissions) {
-  return hasPermission(permissions, Permission.manageExpressions);
+  return hasPermission(permissions, PermissionBits.manageExpressions);
 }
 
 bool canModifyGuildEmoji({
@@ -40,7 +41,7 @@ bool canModifyGuildSticker({
 }
 
 bool canManageGuildCloneSettings(int permissions) {
-  return hasPermission(permissions, Permission.manageGuild);
+  return hasPermission(permissions, PermissionBits.manageGuild);
 }
 
 bool canPurgeGuildExpressions(List<String> features) {

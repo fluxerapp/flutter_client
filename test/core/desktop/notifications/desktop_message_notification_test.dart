@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 const String _messageId = '1234567890123456789';
@@ -108,7 +109,9 @@ void main() {
 
     test('skips suppressed, muted and system messages', () {
       expect(
-        _should(message: _message(flags: messageFlagSuppressNotifications)),
+        _should(
+          message: _message(flags: MessageFlagBits.suppressNotifications),
+        ),
         isFalse,
       );
       expect(

@@ -24,6 +24,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/channel_settings/channel_settings_nav_page.dart';
+import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_unread_indicator.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/guild_sidebar.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/guild_sidebar/guild_sidebar.dart'
@@ -56,6 +57,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show FluxerClient;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -466,7 +468,7 @@ void main() {
       await openHeaderSheet(
         tester,
         state: stateFor(),
-        guildPermissions: Permission.manageChannels.value,
+        guildPermissions: PermissionBits.manageChannels,
       );
 
       expectInOrder(tester, <String>[
@@ -608,8 +610,8 @@ void main() {
             channelListState: _state(),
             unread: const {'c1': UnreadState(), 'c2': UnreadState()},
             permissionBits: {
-              'c1': Permission.createInstantInvite.value,
-              'c2': Permission.viewChannel.value,
+              'c1': PermissionBits.createInstantInvite,
+              'c2': PermissionBits.viewChannel,
             },
           ),
         ),
@@ -685,7 +687,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
             ),
             effectiveGuildChannelPermissionBitsProvider(
               'cat1',
@@ -715,7 +717,7 @@ void main() {
             ),
             effectiveGuildChannelPermissionBitsProvider(
               'cat1',
-            ).overrideWith((ref) => Permission.manageChannels.value),
+            ).overrideWith((ref) => PermissionBits.manageChannels),
           ],
         ),
       );
@@ -787,7 +789,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
               database: database,
             ),
             ..._apiOverrides(adapter),
@@ -888,7 +890,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
               database: database,
             ),
             ..._apiOverrides(adapter),
@@ -928,7 +930,7 @@ void main() {
           overrides: _buildOverrides(
             channelListState: _state(),
             unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-            permissionBits: {'c1': Permission.manageChannels.value},
+            permissionBits: {'c1': PermissionBits.manageChannels},
           ),
         ),
       );
@@ -957,7 +959,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
             ),
             channelByIdProvider(
               'c1',
@@ -1160,7 +1162,7 @@ void main() {
           overrides: _buildOverrides(
             channelListState: _voiceChannelState(),
             unread: const {'voice-1': UnreadState()},
-            sidebarConnectBits: {voiceChannelId: Permission.viewChannel.value},
+            sidebarConnectBits: {voiceChannelId: PermissionBits.viewChannel},
           ),
         ),
       );
@@ -1219,7 +1221,7 @@ void main() {
             unread: const {'voice-1': UnreadState()},
             sidebarConnectBits: {
               voiceChannelId:
-                  Permission.viewChannel.value | Permission.connect.value,
+                  PermissionBits.viewChannel | PermissionBits.connect,
             },
           ),
         ),
@@ -1236,6 +1238,29 @@ void main() {
       final String asset = (svg.bytesLoader as SvgAssetLoader).assetName;
       expect(asset, contains('voice.svg'));
       expect(asset, isNot(contains('voice_locked')));
+      await releaseTestWidgetTree(tester);
+    });
+    testWidgets('a stage row without a subtitle centres its name on the icon', (
+      tester,
+    ) async {
+      _setMobileSurface(tester);
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: _buildOverrides(
+            channelListState: _stageChannelState(),
+            unread: const {'stage-1': UnreadState()},
+          ),
+        ),
+      );
+      await _pumpSidebar(tester);
+
+      final Finder name = findAppText('stage-room');
+      final Finder row = find.ancestor(of: name, matching: find.byType(Row));
+      final Finder icon = find.descendant(
+        of: row.first,
+        matching: find.byType(ChannelIcon),
+      );
+      expect(tester.getRect(name).center.dy, tester.getRect(icon).center.dy);
       await releaseTestWidgetTree(tester);
     });
   });
@@ -2394,6 +2419,27 @@ ChannelListState _voiceChannelState() => const ChannelListState(
           guildId: _guildId,
           name: 'locked-voice',
           type: ChannelType.guildVoice,
+          parentId: 'cat1',
+        ),
+      ],
+    ),
+  ],
+  selectedChannelId: null,
+  hasReceivedInitialChannelList: true,
+);
+
+ChannelListState _stageChannelState() => const ChannelListState(
+  guild: Guild(id: _guildId, name: 'Test Guild'),
+  categories: [
+    ChannelCategory(
+      id: 'cat1',
+      name: 'Stages',
+      channels: [
+        Channel(
+          id: 'stage-1',
+          guildId: _guildId,
+          name: 'stage-room',
+          type: ChannelType.guildStageVoice,
           parentId: 'cat1',
         ),
       ],

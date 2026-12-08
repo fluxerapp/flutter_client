@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_permission_spec.dart';
@@ -11,6 +10,7 @@ import 'package:fluxer_app/features/chat/utils/messages/message_action_permissio
 import 'package:fluxer_app/features/threads/presentation/create_thread_sheet.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const Channel _announcement = Channel(
   id: '100',
@@ -29,10 +29,10 @@ const Channel _announcementThread = Channel(
   parentId: '100',
 );
 
-final int _everyone =
-    Permission.viewChannel.value |
-    Permission.sendMessages.value |
-    Permission.readMessageHistory.value;
+const int _everyone =
+    PermissionBits.viewChannel |
+    PermissionBits.sendMessages |
+    PermissionBits.readMessageHistory;
 
 Message _message(String channelId) => Message(
   id: '400',
@@ -69,21 +69,21 @@ void main() {
   test('announcement channels never offer private threads', () {
     expect(allowsPrivateThreads(_announcement), isFalse);
     expect(allowsPrivateThreads(_text), isTrue);
-    final ThreadActor privateOnly = ThreadActor(
-      permissions: _everyone | Permission.createPrivateThreads.value,
+    const ThreadActor privateOnly = ThreadActor(
+      permissions: _everyone | ThreadPermissionBits.createPrivateThreads,
     );
     expect(canStartThreadIn(_text, privateOnly), isTrue);
     expect(canStartThreadIn(_announcement, privateOnly), isFalse);
-    final ThreadActor publicOnly = ThreadActor(
-      permissions: _everyone | Permission.createPublicThreads.value,
+    const ThreadActor publicOnly = ThreadActor(
+      permissions: _everyone | ThreadPermissionBits.createPublicThreads,
     );
     expect(canStartThreadIn(_announcement, publicOnly), isTrue);
     expect(canStartThreadIn(_announcementThread, publicOnly), isFalse);
   });
 
   test('threads start from messages in announcement channels', () {
-    final ThreadActor actor = ThreadActor(
-      permissions: _everyone | Permission.createPublicThreads.value,
+    const ThreadActor actor = ThreadActor(
+      permissions: _everyone | ThreadPermissionBits.createPublicThreads,
     );
     expect(
       canStartThreadFromMessage(
@@ -146,7 +146,7 @@ void main() {
     final FluxerLocalizations l10n = lookupFluxerLocalizations(
       const Locale('en'),
     );
-    Set<Permission> flags(ChannelType type) => <Permission>{
+    Set<int> flags(ChannelType type) => <int>{
       for (final category in generateChannelPermissionSpec(
         l10n,
         type,
@@ -154,14 +154,17 @@ void main() {
       ))
         for (final entry in category.permissions) entry.flag,
     };
-    final Set<Permission> announcement = flags(ChannelType.guildAnnouncement);
-    expect(announcement, contains(Permission.createPublicThreads));
-    expect(announcement, contains(Permission.sendMessagesInThreads));
-    expect(announcement, contains(Permission.manageThreads));
-    expect(announcement, isNot(contains(Permission.createPrivateThreads)));
+    final Set<int> announcement = flags(ChannelType.guildAnnouncement);
+    expect(announcement, contains(ThreadPermissionBits.createPublicThreads));
+    expect(announcement, contains(ThreadPermissionBits.sendMessagesInThreads));
+    expect(announcement, contains(ThreadPermissionBits.manageThreads));
+    expect(
+      announcement,
+      isNot(contains(ThreadPermissionBits.createPrivateThreads)),
+    );
     expect(
       flags(ChannelType.guildText),
-      contains(Permission.createPrivateThreads),
+      contains(ThreadPermissionBits.createPrivateThreads),
     );
   });
 }

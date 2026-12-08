@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel_permission_overwrite_update.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_permission_spec.dart';
@@ -23,7 +22,7 @@ class PermissionOverwriteToggle extends ConsumerWidget {
 
   final String title;
   final String? description;
-  final Permission permission;
+  final int permission;
   final BigInt allow;
   final BigInt deny;
   final bool disabled;
@@ -36,7 +35,7 @@ class PermissionOverwriteToggle extends ConsumerWidget {
     final bool isDense = layout.isDense;
     final bool showDescription = layout.isComfy && description != null;
     final ChannelPermissionState state = resolvePermissionState(
-      permissionBit: BigInt.from(permission.value),
+      permissionBit: BigInt.from(permission),
       allow: allow,
       deny: deny,
     );
@@ -112,9 +111,9 @@ class PermissionOverwriteCategory extends ConsumerWidget {
   final BigInt allow;
   final BigInt deny;
   final bool disabled;
-  final void Function(Permission permission, ChannelPermissionState state)
+  final void Function(int permission, ChannelPermissionState state)
   onPermissionChanged;
-  final String? Function(Permission permission) permissionDisabledReason;
+  final String? Function(int permission) permissionDisabledReason;
   final bool isFirst;
 
   @override

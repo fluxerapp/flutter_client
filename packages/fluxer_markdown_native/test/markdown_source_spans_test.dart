@@ -149,6 +149,64 @@ void main() {
       _expectCovers('- one\n- **two**\n  - nested');
     });
 
+    test('bold spans blank lines between paragraphs', () {
+      expect(_describe('**a\n\nb**'), <(String, bool, int)>[
+        ('**', true, MdSpanFormat.bold),
+        ('a\n\nb', false, MdSpanFormat.bold),
+        ('**', true, MdSpanFormat.bold),
+      ]);
+    });
+
+    test('outer bold wraps a heading and a list', () {
+      expect(_describe('**# Title\n- item**'), <(String, bool, int)>[
+        ('**', true, MdSpanFormat.bold),
+        ('# ', false, MdSpanFormat.none),
+        ('Title', false, MdSpanFormat.bold | MdSpanFormat.heading),
+        ('\n- ', false, MdSpanFormat.none),
+        ('item', false, MdSpanFormat.bold),
+        ('**', true, MdSpanFormat.bold),
+      ]);
+    });
+
+    test('outer strikethrough wraps a blockquote', () {
+      expect(_describe('~~quoted\n> inside\nafter~~'), <(String, bool, int)>[
+        ('~~', true, MdSpanFormat.strike),
+        ('quoted', false, MdSpanFormat.strike),
+        ('\n', false, MdSpanFormat.none),
+        ('> ', true, MdSpanFormat.blockquote | MdSpanFormat.blockquoteMarker),
+        ('inside', false, MdSpanFormat.strike | MdSpanFormat.blockquote),
+        ('\n', false, MdSpanFormat.none),
+        ('after', false, MdSpanFormat.strike),
+        ('~~', true, MdSpanFormat.strike),
+      ]);
+    });
+
+    test('outer markers combine runs and wrap code blocks', () {
+      expect(_describe('***one\n- two***'), <(String, bool, int)>[
+        ('***', true, MdSpanFormat.italic | MdSpanFormat.bold),
+        ('one', false, MdSpanFormat.italic | MdSpanFormat.bold),
+        ('\n- ', false, MdSpanFormat.none),
+        ('two', false, MdSpanFormat.italic | MdSpanFormat.bold),
+        ('***', true, MdSpanFormat.italic | MdSpanFormat.bold),
+      ]);
+      _expectCovers('__para\n```\ncode\n```\nend__');
+    });
+
+    test('outer markers need a tight closing marker', () {
+      for (final source in <String>[
+        '**# Title\n- item',
+        '**hello\n# Title\n- item **',
+      ]) {
+        expect(
+          computeMarkdownSourceSpans(source).every(
+            (span) => !span.isMarker && span.format & MdSpanFormat.bold == 0,
+          ),
+          isTrue,
+          reason: source,
+        );
+      }
+    });
+
     test('spans always cover the whole source', () {
       <String>[
         'a\n\nb',

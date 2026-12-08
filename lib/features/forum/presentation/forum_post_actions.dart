@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_mobile_fullscreen_video.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/sent_expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 import 'package:fluxer_app/features/forum/data/forum_repository.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
@@ -106,16 +107,25 @@ Future<void> toggleForumDefaultReaction(
   final ForumFirstMessages firstMessages = ref.read(
     forumFirstMessagesProvider(readAccountUserId(ref)).notifier,
   );
+  final String emojiName =
+      <String?>[reaction.emojiName, current?.emoji, storedName]
+          .whereType<String>()
+          .firstWhere((String name) => name.isNotEmpty, orElse: () => '');
   void apply({required bool value}) => firstMessages.applyOwnReaction(
     postId: data.post.id,
     emojiId: reaction.emojiId,
-    emojiName: <String?>[reaction.emojiName, current?.emoji, storedName]
-        .whereType<String>()
-        .firstWhere((String name) => name.isNotEmpty, orElse: () => ''),
+    emojiName: emojiName,
     add: value,
   );
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   apply(value: add);
+  if (add) {
+    unawaited(
+      ref
+          .read(sentExpressionUsageProvider)
+          .recordReaction(name: emojiName, emojiId: emojiId),
+    );
+  }
   try {
     await ref
         .read(forumRepositoryProvider)

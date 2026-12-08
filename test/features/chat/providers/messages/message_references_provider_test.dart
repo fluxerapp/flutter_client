@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../../helpers/open_test_database.dart';
@@ -52,7 +53,7 @@ Map<String, Object?> _crosspostCopyJson() => <String, Object?>{
     'flags': 0,
   },
   'type': 0,
-  'flags': messageFlagIsCrosspost,
+  'flags': MessageFlagBits.isCrosspost,
   'content': 'announcement',
   'timestamp': DateTime.utc(2026, 1, 4).toIso8601String(),
   'pinned': false,

@@ -1,10 +1,10 @@
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_evaluator.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
 import 'package:fluxer_app/core/limits/limit_wire_format.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 class GuildExpressionLimits {
@@ -41,7 +41,7 @@ GuildExpressionLimits resolveGuildExpressionLimits({
           evaluator: evaluator,
           context: context,
           key: LimitKeys.maxGuildEmojis,
-          fallback: kMaxGuildEmojisDefault,
+          fallback: StockLimitDefaults.maxGuildEmojis,
         );
   final int maxStickers =
       hasGuildFeature(guild.features, GuildFeatures.unlimitedStickers)
@@ -50,19 +50,19 @@ GuildExpressionLimits resolveGuildExpressionLimits({
           evaluator: evaluator,
           context: context,
           key: LimitKeys.maxGuildStickers,
-          fallback: kMaxGuildStickersDefault,
+          fallback: StockLimitDefaults.maxGuildStickers,
         );
   final int emojiMaxSizeBytes = _resolveGuildLimit(
     evaluator: evaluator,
     context: context,
     key: LimitKeys.emojiMaxSize,
-    fallback: kEmojiMaxSizeBytes,
+    fallback: StockLimitDefaults.emojiMaxSize,
   );
   final int stickerMaxSizeBytes = _resolveGuildLimit(
     evaluator: evaluator,
     context: context,
     key: LimitKeys.stickerMaxSize,
-    fallback: kStickerMaxSizeBytes,
+    fallback: StockLimitDefaults.stickerMaxSize,
   );
   return GuildExpressionLimits(
     maxEmojis: maxEmojis,
@@ -82,7 +82,7 @@ int _resolveGuildLimit({
     context,
     key,
     evaluationContext: LimitEvaluationContext.guild,
-    baseLimits: kDefaultFreeLimits,
+    baseLimits: RestrictedLimitDefaults.values,
   );
   if (resolved < 0) {
     return fallback;

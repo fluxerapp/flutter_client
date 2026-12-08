@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_icon_peek_menu.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_long_press_menu_host.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -143,7 +144,7 @@ void main() {
     expect(find.text(_sheetTitle), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 1));
-    expect(haptics, hasLength(1));
+    expect(haptics, hasLength(isFluxerNativeMobileOs ? 1 : 0));
     expect(menu.opened, 1);
     expect(find.text(_sheetTitle, skipOffstage: false), findsOneWidget);
 

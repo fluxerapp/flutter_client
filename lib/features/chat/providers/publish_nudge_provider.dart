@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:path_provider/path_provider.dart';
 
 class PublishNudgeState {
@@ -108,8 +109,8 @@ final Provider<String?> publishNudgeMessageIdProvider = Provider<String?>((
   if (bits == null) {
     return null;
   }
-  final bool canSend = hasPermission(bits, Permission.sendMessages);
-  final bool canManage = hasPermission(bits, Permission.manageMessages);
+  final bool canSend = hasPermission(bits, PermissionBits.sendMessages);
+  final bool canManage = hasPermission(bits, PermissionBits.manageMessages);
   Message? newest;
   for (final Message message in messages) {
     if (message.authorId != userId || message.isCrossposted) {

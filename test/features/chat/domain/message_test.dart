@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 Message _message({
@@ -327,7 +328,7 @@ void main() {
         _message(
           content: 'https://cdn.fluxer.app/attachments/1/2/clip.mp4',
           embeds: const [videoEmbed],
-          flags: messageFlagSuppressEmbeds,
+          flags: MessageFlagBits.suppressEmbeds,
         ).shouldHideContent(renderEmbeds: true),
         isFalse,
       );
@@ -367,7 +368,7 @@ void main() {
       expect(
         _message(
           embeds: const [richEmbed],
-          flags: messageFlagSuppressEmbeds,
+          flags: MessageFlagBits.suppressEmbeds,
         ).embedsCopyableText,
         isEmpty,
       );

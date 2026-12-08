@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/favorite_m
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/gif_picker_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/sticker_picker_content.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -67,6 +68,7 @@ class ExpressionPicker extends ConsumerStatefulWidget {
     this.autofocusSearch = false,
     this.desktopPopout = false,
     this.roleIconGuildId,
+    this.usageHistory = EmojiUsageHistory.general,
     super.key,
   });
 
@@ -98,6 +100,7 @@ class ExpressionPicker extends ConsumerStatefulWidget {
   final bool autofocusSearch;
   final bool desktopPopout;
   final String? roleIconGuildId;
+  final EmojiUsageHistory usageHistory;
 
   @override
   ConsumerState<ExpressionPicker> createState() => _ExpressionPickerState();
@@ -377,6 +380,7 @@ class _ExpressionPickerState extends ConsumerState<ExpressionPicker> {
         onSelect: widget.onEmojiSelect,
         channelId: widget.channelId,
         roleIconGuildId: widget.roleIconGuildId,
+        usageHistory: widget.usageHistory,
         onBackspace: widget.onEmojiBackspace,
         gridKeyboard: _contentGridKeyboard,
         columnsFromWidth: widget.desktopPopout,

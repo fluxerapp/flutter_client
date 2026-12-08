@@ -10,6 +10,8 @@ on:
       - ".github/workflows/dart-analyze.yml"
       - "fluxer"
       - "tool/generate_protos.sh"
+      - "tool/generate_limit_defaults.*"
+      - "tool/generate_color_themes.sh"
       - "tool/protoc_gen_dart.dart"
       - "pubspec.yaml"
       - "pubspec.lock"
@@ -63,6 +65,12 @@ jobs:
 
       - name: Verify generated protobuf code
         run: bash tool/generate_protos.sh --check
+
+      - name: Verify generated limit defaults
+        run: bash tool/generate_limit_defaults.sh --check
+
+      - name: Verify generated color themes
+        run: bash tool/generate_color_themes.sh --check
 
       - name: Verify generated localizations
         run: |

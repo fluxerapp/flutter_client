@@ -2057,6 +2057,10 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get aboutMeHelperText => '你可以使用链接、表情和 Markdown。';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => '表情';
 
   @override
@@ -3686,6 +3690,17 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get typingIndicatorMultiple => '多人正在输入…';
 
   @override
+  String typingIndicatorPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are typing...',
+      one: '$count person is typing...',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get typingIndicatorHandful => '一群键盘侠正在集结...';
 
   @override
@@ -3970,17 +3985,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get linkedDevicesUnknown => '未知';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration 慢速模式';
-  }
-
-  @override
-  String get slowmodeTooltipActive => '您处于慢速模式。请等待后再发送下一条消息。';
-
-  @override
-  String get slowmodeTooltipImmune => '慢速模式已启用，但您不受影响。';
-
-  @override
   String get slowmodeStatusEnabled => '慢速模式已启用';
 
   @override
@@ -4001,6 +4005,32 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return '此频道的慢速模式已设置为 $durationLabel。';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -17463,6 +17493,17 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get desktopBadgeUnreadMessagesNoCount => 'Unread messages';
 
   @override
+  String get notificationsInAppLabel => 'Show in-app notifications';
+
+  @override
+  String get notificationsInAppDescription =>
+      'Show a banner at the top of the app when a new message arrives while you\'re using it.';
+
+  @override
+  String get inAppNotificationSemanticsHint =>
+      'Double tap to open. Swipe left for the next notification.';
+
+  @override
   String get notificationsUnreadMessageBadgeLabel =>
       'Enable unread message badge';
 
@@ -19156,6 +19197,17 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get permissionRequestToSpeakChannelDescription =>
       'Ask to speak in this stage. Stage moderators decide who becomes a speaker.';
+
+  @override
+  String get permissionModerateStage => 'Moderate stage';
+
+  @override
+  String get permissionModerateStageDescription =>
+      'Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.';
+
+  @override
+  String get permissionModerateStageChannelDescription =>
+      'Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.';
 
   @override
   String get permissionCategoryStage => 'Stage';
@@ -24514,17 +24566,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get linkedDevicesUnknown => '不明';
-
-  @override
-  String slowmodeLabel(String duration) {
-    return '$duration 慢速模式';
-  }
-
-  @override
-  String get slowmodeTooltipActive => '您目前處於慢速模式。請稍後再傳送訊息。';
-
-  @override
-  String get slowmodeTooltipImmune => '慢速模式已啟用，但您不受影響。';
 
   @override
   String get slowmodeStatusEnabled => '慢速模式已啟用';

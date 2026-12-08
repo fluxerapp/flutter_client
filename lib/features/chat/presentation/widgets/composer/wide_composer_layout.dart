@@ -44,7 +44,6 @@ abstract final class WideComposerLayout {
   static const double statusRailPaddingInline = 10;
   static const double mobileStatusRailPaddingInline = 8;
   static const double statusRailGap = 8;
-  static const double typingMaxWidth = 384;
   static const double slowmodeMaxWidth = 224;
   static const double actionRowMinHeight = 36;
   static const double statusFadeHeight = statusSafeArea;

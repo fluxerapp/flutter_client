@@ -4,6 +4,10 @@ import 'package:drift/drift.dart';
   name: 'idx_messages_channel_timestamp',
   columns: {#channelId, #timestamp},
 )
+@TableIndex.sql(
+  'CREATE INDEX idx_messages_channel_snowflake '
+  'ON messages (channel_id, CAST(id AS INTEGER))',
+)
 class Messages extends Table {
   TextColumn get id => text()();
   TextColumn get channelId => text()();

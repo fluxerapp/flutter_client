@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class ChannelPermissionsSettingsWidget extends ConsumerStatefulWidget {
   const ChannelPermissionsSettingsWidget({
@@ -56,10 +57,10 @@ class _ChannelPermissionsSettingsWidgetState
   String? _loadedChannelId;
 
   bool get _canManageChannels =>
-      hasPermission(widget.permissions, Permission.manageChannels);
+      hasPermission(widget.permissions, PermissionBits.manageChannels);
 
   bool get _canManageRoles =>
-      hasPermission(widget.permissions, Permission.manageRoles);
+      hasPermission(widget.permissions, PermissionBits.manageRoles);
 
   bool get _canEdit => _canManageChannels && _canManageRoles;
 

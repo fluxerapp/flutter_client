@@ -1,160 +1,293 @@
-import 'dart:math' as math;
-
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/pickers.pb.dart'
+    as pickers_pb;
 import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 
 const int _day = 24 * 60 * 60 * 1000;
 const int _now = 1_800_000_000_000;
 
+UsageEntry _entry(int count, List<int> uses) =>
+    UsageEntry(count: count, recentUsesMs: uses);
+
+UsageIdentity? _byId(String key) => isValidUsageKey(key)
+    ? (key: key, identity: key.substring(key.lastIndexOf(':') + 1))
+    : null;
+
 void main() {
-  group('usageFrecencyScore', () {
-    test('is log2(count + 1) with a seven day half-life', () {
+  group('usageScore', () {
+    test('weights each recent use by how many days old it is', () {
+      expect(usageScore(_entry(1, [_now]), _now), 100);
+      expect(usageScore(_entry(1, [_now - 3 * _day]), _now), 100);
+      expect(usageScore(_entry(1, [_now - 4 * _day]), _now), 70);
+      expect(usageScore(_entry(1, [_now - 15 * _day]), _now), 70);
+      expect(usageScore(_entry(1, [_now - 30 * _day]), _now), 50);
+      expect(usageScore(_entry(1, [_now - 45 * _day]), _now), 30);
+      expect(usageScore(_entry(1, [_now - 80 * _day]), _now), 10);
+      expect(usageScore(_entry(1, [_now - 81 * _day]), _now), 1);
       expect(
-        usageFrecencyScore(const UsageEntry(count: 3, lastUsedMs: _now), _now),
-        closeTo(2, 1e-12),
-      );
-      expect(
-        usageFrecencyScore(
-          const UsageEntry(count: 3, lastUsedMs: _now - 7 * _day),
-          _now,
-        ),
-        closeTo(1, 1e-12),
-      );
-      expect(
-        usageFrecencyScore(
-          const UsageEntry(count: 7, lastUsedMs: _now - 14 * _day),
-          _now,
-        ),
-        closeTo(3 * 0.25, 1e-12),
-      );
-    });
-
-    test('treats a future lastUsed as age zero', () {
-      expect(
-        usageFrecencyScore(
-          const UsageEntry(count: 1, lastUsedMs: _now + _day),
-          _now,
-        ),
-        closeTo(1, 1e-12),
+        usageScore(_entry(3, [_now - 20 * _day, _now - _day, _now]), _now),
+        250,
       );
     });
   });
 
-  group('bumpUsageEntry', () {
-    test('increments the count and stamps now', () {
-      expect(
-        bumpUsageEntry(const UsageEntry(count: 4, lastUsedMs: 1), _now),
-        const UsageEntry(count: 5, lastUsedMs: _now),
-      );
-      expect(
-        bumpUsageEntry(null, _now),
-        const UsageEntry(count: 1, lastUsedMs: _now),
-      );
+  group('recordUses', () {
+    test('counts every use, keeps the 10 newest times and logs pending', () {
+      var usage = <String, UsageEntry>{};
+      var pending = <PendingUse>[];
+      for (var i = 0; i < 12; i++) {
+        final RecordedUses recorded = recordUses(
+          usage,
+          pending,
+          ['a'],
+          _now + i,
+          normalizePlainUsageKey,
+        );
+        usage = recorded.usage;
+        pending = recorded.pending;
+      }
+      expect(usage['a']!.count, 12);
+      expect(usage['a']!.recentUsesMs, [for (var i = 2; i < 12; i++) _now + i]);
+      expect(pending.length, 12);
     });
 
-    test('caps the count at 100000', () {
-      expect(
-        bumpUsageEntry(const UsageEntry(count: 100000, lastUsedMs: 1), _now),
-        const UsageEntry(count: 100000, lastUsedMs: _now),
+    test('records repeated keys in one call as separate uses', () {
+      final RecordedUses recorded = recordUses(
+        const {},
+        const [],
+        ['a', 'a', 'b'],
+        _now,
+        normalizePlainUsageKey,
       );
-    });
-  });
-
-  group('rankUsageKeys', () {
-    test('orders by score, then lastUsed, then count, then key', () {
-      final ranked = rankUsageKeys({
-        'unicode:b': const UsageEntry(count: 1, lastUsedMs: _now),
-        'unicode:a': const UsageEntry(count: 1, lastUsedMs: _now),
-        'unicode:old_heavy': const UsageEntry(
-          count: 63,
-          lastUsedMs: _now - 35 * _day,
-        ),
-        'unicode:top': const UsageEntry(count: 15, lastUsedMs: _now),
-        'unicode:same_score_newer': const UsageEntry(
-          count: 3,
-          lastUsedMs: _now - 7 * _day + 1,
-        ),
-      }, _now);
-      expect(ranked, [
-        'unicode:top',
-        'unicode:same_score_newer',
-        'unicode:a',
-        'unicode:b',
-        'unicode:old_heavy',
+      expect(recorded.usage, {
+        'a': _entry(2, [_now, _now]),
+        'b': _entry(1, [_now]),
+      });
+      expect(recorded.pending, const [
+        PendingUse('a', _now),
+        PendingUse('a', _now),
+        PendingUse('b', _now),
       ]);
     });
+
+    test(
+      'reuses the stored key for the same identity and reports invalid keys',
+      () {
+        final RecordedUses recorded = recordUses(
+          {
+            'g1:5': _entry(1, [_now - _day]),
+          },
+          const [],
+          ['g2:5', ''],
+          _now,
+          _byId,
+        );
+        expect(recorded.usage, {
+          'g1:5': _entry(2, [_now - _day, _now]),
+        });
+        expect(recorded.invalidKeys, ['']);
+      },
+    );
   });
 
-  group('sanitizeUsageMap', () {
-    test('drops invalid keys and entries and clamps values', () {
-      final sanitized = sanitizeUsageMap({
-        '': const UsageEntry(count: 2, lastUsedMs: _now),
-        'x' * 257: const UsageEntry(count: 2, lastUsedMs: _now),
-        'zero': const UsageEntry(count: 0, lastUsedMs: _now),
-        'future': const UsageEntry(count: 2, lastUsedMs: _now + _day),
-        'negative': const UsageEntry(count: 2, lastUsedMs: -5),
-        'huge': const UsageEntry(count: 200000, lastUsedMs: _now),
-      }, _now);
-      expect(sanitized, {
-        'future': const UsageEntry(count: 2, lastUsedMs: _now),
-        'negative': const UsageEntry(count: 2, lastUsedMs: 0),
-        'huge': const UsageEntry(count: 100000, lastUsedMs: _now),
-      });
-    });
-
-    test('keeps the 200 best scored keys when over the cap', () {
-      final input = <String, UsageEntry>{
-        for (var i = 0; i < 250; i++)
-          'unicode:e$i': UsageEntry(count: i + 1, lastUsedMs: _now),
-      };
-      final sanitized = sanitizeUsageMap(input, _now);
-      expect(sanitized.length, kMaxTrackedUsageKeys);
-      expect(sanitized.containsKey('unicode:e249'), isTrue);
-      expect(sanitized.containsKey('unicode:e50'), isTrue);
-      expect(sanitized.containsKey('unicode:e49'), isFalse);
-    });
-  });
-
-  group('mergeUsageMaps', () {
-    test('takes the max count and max lastUsed per key', () {
-      final merged = mergeUsageMaps(
+  group('rankUsageMap', () {
+    test('general rank is count times score over recent use count', () {
+      final UsageRanking ranking = rankUsageMap(
         {
-          'unicode:heart': const UsageEntry(count: 5, lastUsedMs: _now - _day),
-          'unicode:local_only': const UsageEntry(count: 1, lastUsedMs: _now),
-        },
-        {
-          'unicode:heart': const UsageEntry(count: 2, lastUsedMs: _now),
-          'unicode:remote_only': const UsageEntry(
-            count: 3,
-            lastUsedMs: _now - 2 * _day,
-          ),
+          'heavy_old': _entry(200, [_now - 60 * _day]),
+          'light_new': _entry(2, [_now, _now]),
+          'stale': _entry(1, [_now - 100 * _day]),
         },
         _now,
+        UsageRankFormula.general,
+        normalizePlainUsageKey,
       );
-      expect(merged, {
-        'unicode:heart': const UsageEntry(count: 5, lastUsedMs: _now),
-        'unicode:local_only': const UsageEntry(count: 1, lastUsedMs: _now),
-        'unicode:remote_only': const UsageEntry(
-          count: 3,
-          lastUsedMs: _now - 2 * _day,
-        ),
+      expect(ranking.rankedKeys, ['heavy_old', 'light_new', 'stale']);
+      expect(ranking.rankByIdentity, {
+        'heavy_old': 2000,
+        'light_new': 200,
+        'stale': 1,
+      });
+      expect(ranking.scoreByIdentity['light_new'], 200);
+    });
+
+    test('reaction rank weighs recent score above lifetime count', () {
+      final UsageRanking ranking = rankUsageMap(
+        {
+          'heavy_old': _entry(200, [_now - 60 * _day]),
+          'light_new': _entry(2, [_now, _now]),
+        },
+        _now,
+        UsageRankFormula.reaction,
+        normalizePlainUsageKey,
+      );
+      expect(ranking.rankedKeys, ['heavy_old', 'light_new']);
+      expect(ranking.rankByIdentity, {'heavy_old': 208, 'light_new': 162});
+    });
+
+    test('skips entries without uses', () {
+      expect(
+        rankUsageMap(
+          {'empty': _entry(3, const [])},
+          _now,
+          UsageRankFormula.general,
+          normalizePlainUsageKey,
+        ).rankedKeys,
+        isEmpty,
+      );
+    });
+  });
+
+  group('wire codec', () {
+    test('reads recent uses and falls back to last_used_ms', () {
+      final usage = readUsageMap(
+        {
+          'new': pickers_pb.UsageStat(
+            count: 4,
+            lastUsedMs: Int64(_now),
+            recentUsesMs: [Int64(_now - _day), Int64(_now)],
+          ),
+          'old': pickers_pb.UsageStat(count: 3, lastUsedMs: Int64(_now - _day)),
+          'future': pickers_pb.UsageStat(
+            count: 1,
+            recentUsesMs: [Int64(_now + _day)],
+          ),
+          'zero': pickers_pb.UsageStat(lastUsedMs: Int64(_now)),
+          'never': pickers_pb.UsageStat(count: 2),
+        },
+        _now,
+        normalizePlainUsageKey,
+      );
+      expect(usage, {
+        'new': _entry(4, [_now - _day, _now]),
+        'old': _entry(3, [_now - _day, _now - _day, _now - _day]),
+        'future': _entry(1, [_now]),
       });
     });
 
-    test('is commutative', () {
-      final random = math.Random(7);
-      Map<String, UsageEntry> randomMap() => {
-        for (var i = 0; i < 40; i++)
-          'unicode:k${random.nextInt(60)}': UsageEntry(
-            count: random.nextInt(9) + 1,
-            lastUsedMs: _now - random.nextInt(30) * _day,
-          ),
+    test('merges keys that share an identity, keeping the longer key', () {
+      expect(
+        readUsageMap(
+          {
+            '5': pickers_pb.UsageStat(count: 1, recentUsesMs: [Int64(_now)]),
+            'g1:5': pickers_pb.UsageStat(
+              count: 2,
+              recentUsesMs: [Int64(_now - _day)],
+            ),
+          },
+          _now,
+          _byId,
+        ),
+        {
+          'g1:5': _entry(3, [_now - _day, _now]),
+        },
+      );
+    });
+
+    test('writes count, last use, rounded score and recent uses', () {
+      final wire = <String, pickers_pb.UsageStat>{};
+      writeUsageMapToWire(wire, {
+        'a': _entry(5, [_now - 20 * _day, _now]),
+      });
+      expect(wire['a']!.count, 5);
+      expect(wire['a']!.lastUsedMs, Int64(_now));
+      expect(wire['a']!.score, 150);
+      expect(wire['a']!.recentUsesMs, [Int64(_now - 20 * _day), Int64(_now)]);
+    });
+
+    test('keeps the 100 most recently used keys', () {
+      final wire = <String, pickers_pb.UsageStat>{};
+      writeUsageMapToWire(wire, {
+        for (var i = 0; i < 120; i++) 'k$i': _entry(1, [_now + i]),
+      });
+      expect(wire.length, kMaxSavedUsageKeys);
+      expect(wire.containsKey('k119'), isTrue);
+      expect(wire.containsKey('k20'), isTrue);
+      expect(wire.containsKey('k19'), isFalse);
+    });
+  });
+
+  group('pending uses', () {
+    test('replays only uses the incoming usage does not cover', () {
+      const pending = [
+        PendingUse('a', _now - 2),
+        PendingUse('a', _now - 1),
+        PendingUse('b', _now),
+      ];
+      final Map<String, UsageEntry> incoming = {
+        'a': _entry(9, [_now - 2, _now - 1]),
       };
-      for (var round = 0; round < 20; round++) {
-        final a = randomMap();
-        final b = randomMap();
-        expect(mergeUsageMaps(a, b, _now), mergeUsageMaps(b, a, _now));
-      }
+      expect(replayPendingUses(incoming, pending, normalizePlainUsageKey), {
+        'a': _entry(9, [_now - 2, _now - 1]),
+        'b': _entry(1, [_now]),
+      });
+      expect(prunePushedUses(pending, incoming, normalizePlainUsageKey), const [
+        PendingUse('b', _now),
+      ]);
+    });
+
+    test('replays uses another device has not seen on top of its counts', () {
+      expect(
+        replayPendingUses(
+          {
+            'a': _entry(7, [_now - _day]),
+          },
+          const [PendingUse('a', _now)],
+          normalizePlainUsageKey,
+        ),
+        {
+          'a': _entry(8, [_now - _day, _now]),
+        },
+      );
+    });
+
+    test('treats uses recorded alongside a saved one as saved', () {
+      expect(
+        prunePushedUses(
+          const [PendingUse('a', _now), PendingUse('b', _now)],
+          {
+            'a': _entry(1, [_now]),
+          },
+          normalizePlainUsageKey,
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('mergeSavedUsage', () {
+    test('takes the larger count and unions use times', () {
+      final Map<String, UsageEntry> merged = mergeSavedUsage(
+        {
+          'a': _entry(5, [_now - 2, _now - 1]),
+          'local_only': _entry(1, [_now]),
+        },
+        {
+          'a': _entry(3, [_now - 1, _now]),
+          'remote_only': _entry(2, [_now - _day]),
+        },
+        normalizePlainUsageKey,
+      );
+      expect(merged, {
+        'a': _entry(5, [_now - 2, _now - 1, _now]),
+        'remote_only': _entry(2, [_now - _day]),
+        'local_only': _entry(1, [_now]),
+      });
+    });
+
+    test('keeps the incoming entry when local is already covered', () {
+      final Map<String, UsageEntry> remote = {
+        'a': _entry(5, [_now - 1, _now]),
+      };
+      final Map<String, UsageEntry> merged = mergeSavedUsage(
+        {
+          'a': _entry(4, [_now]),
+        },
+        remote,
+        normalizePlainUsageKey,
+      );
+      expect(merged, remote);
     });
   });
 
@@ -166,25 +299,51 @@ void main() {
         'c',
       ]);
     });
-
-    test('keeps ids verbatim without trimming', () {
-      expect(dedupeBoundedIds([' a'], 5), [' a']);
-    });
   });
 
   group('usage JSON codec', () {
     test('round trips a usage map', () {
-      const usage = {
-        'unicode:heart': UsageEntry(count: 3, lastUsedMs: _now),
-        'custom:1:2': UsageEntry(count: 1, lastUsedMs: 5),
+      final usage = {
+        'unicode:heart': _entry(3, [1000, 2000]),
+        'custom:1:2': _entry(1, [5]),
       };
       expect(decodeUsageMapJson(encodeUsageMapJson(usage)), usage);
+    });
+
+    test('reads entries stored before recent uses were kept', () {
+      expect(decodeUsageMapJson('{"a": [3, 5], "b": [40, 5, 2.5]}'), {
+        'a': _entry(3, [5, 5, 5]),
+        'b': _entry(40, List<int>.filled(10, 5)),
+      });
     });
 
     test('decodes malformed input as empty', () {
       expect(decodeUsageMapJson(''), isEmpty);
       expect(decodeUsageMapJson('[1]'), isEmpty);
       expect(decodeUsageMapJson('{"a": "b"}'), isEmpty);
+    });
+
+    test('round trips pending uses by kind and drops malformed ones', () {
+      expect(
+        decodePendingUsesByKindJson(
+          encodePendingUsesByKindJson({
+            'emoji': const [PendingUse('a', 5)],
+            'meme': const [],
+          }),
+        ),
+        {
+          'emoji': const [PendingUse('a', 5)],
+        },
+      );
+      expect(
+        decodePendingUsesByKindJson(
+          '{"emoji": [["a", 5], ["", 5], ["b", 0], "x"], "meme": 3}',
+        ),
+        {
+          'emoji': const [PendingUse('a', 5)],
+          'meme': const <PendingUse>[],
+        },
+      );
     });
   });
 }

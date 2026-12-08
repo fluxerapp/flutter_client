@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/guild_sidebar_entries_provider.dart';
@@ -7,6 +6,7 @@ import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_app/features/threads/presentation/thread_composer_gate.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const Channel _general = Channel(
   id: '100',
@@ -66,8 +66,8 @@ ThreadActorContext _actor({
   bool isMember = false,
 }) => ThreadActorContext(
   permissions:
-      Permission.viewChannel.value |
-      Permission.readMessageHistory.value |
+      PermissionBits.viewChannel |
+      PermissionBits.readMessageHistory |
       permissions,
   thread: ThreadFacts(type: 11, archived: archived, locked: locked),
   isMember: isMember,
@@ -146,7 +146,7 @@ void main() {
         resolveThreadComposerState(
           thread: _thread('101').copyWith(threadLocked: true),
           actor: _actor(
-            permissions: Permission.manageThreads.value,
+            permissions: ThreadPermissionBits.manageThreads,
             locked: true,
             isMember: true,
           ),

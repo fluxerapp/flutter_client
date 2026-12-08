@@ -98,6 +98,16 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(PushNotificationPayload.parseBadgeCount(nil))
   }
 
+  func testResolveBadgeCountReadsTopLevelAndNestedData() {
+    XCTAssertEqual(PushNotificationPayload.resolveBadgeCount(from: ["badge_count": 4]), 4)
+    XCTAssertEqual(
+      PushNotificationPayload.resolveBadgeCount(from: ["data": ["badge_count": 9]]),
+      9
+    )
+    XCTAssertEqual(PushNotificationPayload.resolveBadgeCount(from: ["badge_count": "-2"]), 0)
+    XCTAssertNil(PushNotificationPayload.resolveBadgeCount(from: ["data": ["channel_id": "1"]]))
+  }
+
   func testIsClearPayloadDetectsNestedNotificationData() {
     let nested: [AnyHashable: Any] = [
       "notification": [

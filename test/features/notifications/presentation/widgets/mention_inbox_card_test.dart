@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -14,6 +13,7 @@ import 'package:fluxer_app/features/chat/providers/channel/channel_message_permi
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mention_inbox_card.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../../helpers/message_item_test_overrides.dart';
 import '../../../../helpers/open_test_database.dart';
@@ -84,8 +84,7 @@ void main() {
   ) async {
     final List<Message> replies = await _pumpCard(
       tester,
-      permissionBits:
-          Permission.viewChannel.value | Permission.sendMessages.value,
+      permissionBits: PermissionBits.viewChannel | PermissionBits.sendMessages,
     );
 
     await tester.tap(findTestText(_l10n.notificationsSendReply));
@@ -97,7 +96,7 @@ void main() {
   testWidgets('hides the reply when the composer is read-only', (
     WidgetTester tester,
   ) async {
-    await _pumpCard(tester, permissionBits: Permission.viewChannel.value);
+    await _pumpCard(tester, permissionBits: PermissionBits.viewChannel);
 
     expect(findTestText(_l10n.notificationsSendReply), findsNothing);
 

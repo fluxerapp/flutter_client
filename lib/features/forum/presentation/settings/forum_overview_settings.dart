@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_overview_update.dart';
@@ -30,6 +29,7 @@ import 'package:fluxer_app/features/ui/toggle_switch/fluxer_toggle_switch.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 class ForumOverviewSettings extends ConsumerStatefulWidget {
@@ -195,7 +195,7 @@ class _ForumOverviewSettingsState extends ConsumerState<ForumOverviewSettings> {
     final bool hasReaction =
         _current.reactionEmojiId != null ||
         (_current.reactionEmojiName ?? '').isNotEmpty;
-    final String bypass = permissionTitle(l10n, Permission.bypassSlowmode);
+    final String bypass = permissionTitle(l10n, PermissionBits.bypassSlowmode);
     return FluxerSettingsSheet(
       hasUnsavedChanges: _dirty,
       isSaving: _saving,
