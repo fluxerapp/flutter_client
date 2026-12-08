@@ -24,6 +24,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/channel_settings/channel_settings_nav_page.dart';
+import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_unread_indicator.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/guild_sidebar.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/guild_sidebar/guild_sidebar.dart'
@@ -1239,6 +1240,29 @@ void main() {
       expect(asset, isNot(contains('voice_locked')));
       await releaseTestWidgetTree(tester);
     });
+    testWidgets('a stage row without a subtitle centres its name on the icon', (
+      tester,
+    ) async {
+      _setMobileSurface(tester);
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: _buildOverrides(
+            channelListState: _stageChannelState(),
+            unread: const {'stage-1': UnreadState()},
+          ),
+        ),
+      );
+      await _pumpSidebar(tester);
+
+      final Finder name = findAppText('stage-room');
+      final Finder row = find.ancestor(of: name, matching: find.byType(Row));
+      final Finder icon = find.descendant(
+        of: row.first,
+        matching: find.byType(ChannelIcon),
+      );
+      expect(tester.getRect(name).center.dy, tester.getRect(icon).center.dy);
+      await releaseTestWidgetTree(tester);
+    });
   });
 
   group('GuildSidebar scroll indicator', () {
@@ -2395,6 +2419,27 @@ ChannelListState _voiceChannelState() => const ChannelListState(
           guildId: _guildId,
           name: 'locked-voice',
           type: ChannelType.guildVoice,
+          parentId: 'cat1',
+        ),
+      ],
+    ),
+  ],
+  selectedChannelId: null,
+  hasReceivedInitialChannelList: true,
+);
+
+ChannelListState _stageChannelState() => const ChannelListState(
+  guild: Guild(id: _guildId, name: 'Test Guild'),
+  categories: [
+    ChannelCategory(
+      id: 'cat1',
+      name: 'Stages',
+      channels: [
+        Channel(
+          id: 'stage-1',
+          guildId: _guildId,
+          name: 'stage-room',
+          type: ChannelType.guildStageVoice,
           parentId: 'cat1',
         ),
       ],

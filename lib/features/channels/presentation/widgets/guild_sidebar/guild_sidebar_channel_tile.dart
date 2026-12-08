@@ -573,6 +573,7 @@ class _StageNameColumn extends StatelessWidget {
       height: height,
       child: OverflowBox(
         alignment: AlignmentDirectional.centerStart,
+        minHeight: 0,
         maxHeight: double.infinity,
         child: column,
       ),
