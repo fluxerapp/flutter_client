@@ -4217,19 +4217,6 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Onbekend';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration langzaam';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Je zit in slowmode. Wacht even voordat je weer een bericht stuurt.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Slowmode is ingeschakeld, maar jij bent immuun.';
-
-  @override
   String get slowmodeStatusEnabled => 'Slowmodus is ingeschakeld';
 
   @override
@@ -4250,6 +4237,32 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Slowmodus is ingesteld op $durationLabel voor dit kanaal.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

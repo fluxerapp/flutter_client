@@ -4046,17 +4046,6 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get linkedDevicesUnknown => '不明';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration スローモード';
-  }
-
-  @override
-  String get slowmodeTooltipActive => 'スローモード中です。メッセージを送信する前にしばらくお待ちください。';
-
-  @override
-  String get slowmodeTooltipImmune => 'スローモードが有効ですが、あなたは対象外です。';
-
-  @override
   String get slowmodeStatusEnabled => 'スローモードがオンです';
 
   @override
@@ -4077,6 +4066,32 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'このチャンネルではスローモードが$durationLabelに設定されています。';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

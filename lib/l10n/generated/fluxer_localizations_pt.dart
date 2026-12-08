@@ -4224,19 +4224,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Desconhecido';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration modo lento';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Estás em modo lento. Por favor, espera antes de enviar outra mensagem.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'O modo lento está ativado, mas tu és imune.';
-
-  @override
   String get slowmodeStatusEnabled => 'O modo lento está ativado';
 
   @override
@@ -4257,6 +4244,32 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'O modo lento está definido para $durationLabel neste canal.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -26028,19 +26041,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get linkedDevicesUnknown => 'Desconhecido';
-
-  @override
-  String slowmodeLabel(String duration) {
-    return '$duration modo lento';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Você está em modo lento. Por favor, espere antes de enviar outra mensagem.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'O modo lento está ativado, mas você é imune.';
 
   @override
   String get slowmodeStatusEnabled => 'Modo lento ativado';

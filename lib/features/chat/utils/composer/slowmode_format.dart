@@ -1,5 +1,10 @@
+import 'dart:math' as math;
+
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+
 const int _kSecondsPerMinute = 60;
 const int _kSecondsPerHour = 3600;
+const int _kSecondsPerDay = 86400;
 
 String formatSlowmodeCountdown(Duration remaining) {
   final int totalSeconds = (remaining.inMilliseconds / 1000).ceil();
@@ -15,22 +20,29 @@ String formatSlowmodeCountdown(Duration remaining) {
   return '$mm:$ss';
 }
 
-String formatSlowmodeDurationLabel(int totalSeconds) {
-  final int seconds = totalSeconds.clamp(1, totalSeconds);
-  if (seconds >= _kSecondsPerHour) {
-    final double hours = seconds / _kSecondsPerHour;
-    return '${_trimSlowmodeUnit(hours)}h';
+String formatSlowmodeDurationLabel(FluxerLocalizations l10n, int seconds) {
+  final int totalSeconds = math.max(1, seconds);
+  if (totalSeconds < _kSecondsPerMinute) {
+    return l10n.slowmodeDurationSeconds(totalSeconds);
   }
-  if (seconds >= _kSecondsPerMinute) {
-    final double minutes = seconds / _kSecondsPerMinute;
-    return '${_trimSlowmodeUnit(minutes)}m';
+  if (totalSeconds < _kSecondsPerHour) {
+    final int minutes = totalSeconds ~/ _kSecondsPerMinute;
+    final int remainingSeconds = totalSeconds % _kSecondsPerMinute;
+    final String minutePart = l10n.slowmodeDurationMinutes(minutes);
+    if (remainingSeconds == 0) {
+      return minutePart;
+    }
+    return '$minutePart ${l10n.slowmodeDurationSeconds(remainingSeconds)}';
   }
-  return '${seconds}s';
-}
-
-String _trimSlowmodeUnit(double value) {
-  if (value == value.roundToDouble()) {
-    return value.toInt().toString();
+  if (totalSeconds < _kSecondsPerDay) {
+    final int hours = totalSeconds ~/ _kSecondsPerHour;
+    final int minutes = ((totalSeconds % _kSecondsPerHour) / _kSecondsPerMinute)
+        .round();
+    final String hourPart = l10n.slowmodeDurationHours(hours);
+    if (minutes == 0) {
+      return hourPart;
+    }
+    return '$hourPart ${l10n.slowmodeDurationMinutes(minutes)}';
   }
-  return value.toStringAsFixed(1);
+  return l10n.slowmodeDurationDays((totalSeconds / _kSecondsPerDay).round());
 }

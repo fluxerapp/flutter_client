@@ -4221,19 +4221,6 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Nepoznato';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration spora poruka';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Usporen je način rada. Pričekajte prije slanja nove poruke.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Usporeni način rada je omogućen, ali ste imuni.';
-
-  @override
   String get slowmodeStatusEnabled => 'Usporeni način rada je omogućen';
 
   @override
@@ -4254,6 +4241,32 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Usporeni način rada je postavljen na $durationLabel za ovaj kanal.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

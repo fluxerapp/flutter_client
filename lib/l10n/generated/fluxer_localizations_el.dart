@@ -4253,19 +4253,6 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Άγνωστο';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration αργή λειτουργία';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Είστε σε αργή λειτουργία. Παρακαλώ περιμένετε πριν στείλετε άλλο μήνυμα.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Η αργή λειτουργία είναι ενεργή, αλλά είστε άνοσος.';
-
-  @override
   String get slowmodeStatusEnabled => 'Η αργή λειτουργία είναι ενεργοποιημένη';
 
   @override
@@ -4286,6 +4273,32 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Η αργή λειτουργία έχει οριστεί σε $durationLabel για αυτό το κανάλι.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

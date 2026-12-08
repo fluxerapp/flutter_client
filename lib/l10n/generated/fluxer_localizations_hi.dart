@@ -4192,18 +4192,6 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'अज्ञात';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration स्लोमोड';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'आप स्लोमोड में हैं। कृपया अगला संदेश भेजने से पहले प्रतीक्षा करें।';
-
-  @override
-  String get slowmodeTooltipImmune => 'स्लोमोड चालू है, लेकिन आप इम्यून हैं।';
-
-  @override
   String get slowmodeStatusEnabled => 'स्लोमोड चालू है';
 
   @override
@@ -4224,6 +4212,32 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'इस चैनल के लिए स्लोमोड $durationLabel पर सेट है।';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

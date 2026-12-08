@@ -4162,19 +4162,6 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'ไม่ทราบ';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration โหมดหน่วงเวลา';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'คุณอยู่ในโหมดหน่วงเวลา โปรดรอสักครู่ก่อนส่งข้อความอื่น';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'เปิดใช้งานโหมดหน่วงเวลาแล้ว แต่คุณได้รับการยกเว้น';
-
-  @override
   String get slowmodeStatusEnabled => 'โหมดจำกัดเวลาเปิดอยู่';
 
   @override
@@ -4195,6 +4182,32 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'โหมดจำกัดเวลาถูกตั้งเป็น $durationLabel สำหรับช่องนี้';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

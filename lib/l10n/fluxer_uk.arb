@@ -3555,24 +3555,6 @@
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
     },
-    "slowmodeLabel": "{duration} режим сповільнення",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "Ви перебуваєте в режимі сповільнення. Будь ласка, зачекайте перед надсиланням наступного повідомлення.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "Режим сповільнення увімкнено, але ви захищені від нього.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
-    },
     "channelNoSendPermissionHint": "Ви не можете надсилати повідомлення в цьому каналі.",
     "@channelNoSendPermissionHint": {
         "description": "Placeholder text in the channel message input when the user lacks Send Messages permission."

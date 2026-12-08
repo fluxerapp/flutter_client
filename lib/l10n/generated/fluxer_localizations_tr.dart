@@ -4198,18 +4198,6 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Bilinmiyor';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration yavaş mod';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Yavaş moddasın. Lütfen başka bir mesaj göndermeden önce bekle.';
-
-  @override
-  String get slowmodeTooltipImmune => 'Yavaş mod etkin, ancak muafiyetin var.';
-
-  @override
   String get slowmodeStatusEnabled => 'Yavaş mod etkin';
 
   @override
@@ -4230,6 +4218,32 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Bu kanal için yavaş mod $durationLabel olarak ayarlandı.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

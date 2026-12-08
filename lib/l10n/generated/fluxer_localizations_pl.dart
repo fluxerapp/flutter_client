@@ -4248,19 +4248,6 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Nieznany';
 
   @override
-  String slowmodeLabel(String duration) {
-    return 'Tryb spowolnienia $duration';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Jesteś w trybie spowolnienia. Poczekaj przed wysłaniem kolejnej wiadomości.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Tryb spowolnienia jest włączony, ale jesteś zwolniony/a.';
-
-  @override
   String get slowmodeStatusEnabled => 'Tryb wolny jest włączony';
 
   @override
@@ -4281,6 +4268,32 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Tryb wolny jest ustawiony na $durationLabel dla tego kanału.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

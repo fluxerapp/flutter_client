@@ -4226,19 +4226,6 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Неизвестен';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration бавен режим';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Вие сте в режим на забавяне. Моля, изчакайте, преди да изпратите друго съобщение.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Бавният режим е включен, но вие сте имунизирани.';
-
-  @override
   String get slowmodeStatusEnabled => 'Бавният режим е включен';
 
   @override
@@ -4259,6 +4246,32 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Бавният режим е зададен на $durationLabel за този канал.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

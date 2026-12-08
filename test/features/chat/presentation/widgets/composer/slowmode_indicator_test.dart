@@ -120,7 +120,7 @@ void main() {
     await tester.longPress(find.byIcon(PhosphorIconsFill.clock));
     await tester.pumpAndSettle();
     expect(
-      find.text('Slowmode is set to 30s for this channel.'),
+      find.text('Slowmode is set to 30 sec for this channel.'),
       findsOneWidget,
     );
     expect(find.textContaining('immune'), findsNothing);
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Slowmode is enabled'), findsNothing);
-    expect(find.text('30s'), findsOneWidget);
+    expect(find.text('30 sec'), findsOneWidget);
     expect(find.bySemanticsLabel('Slowmode is enabled'), findsOneWidget);
     expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
     expect(
@@ -153,10 +153,10 @@ void main() {
       findsNothing,
     );
     expect(find.byType(FluxerTooltip), findsOneWidget);
-    await tester.longPress(find.text('30s'));
+    await tester.longPress(find.text('30 sec'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Slowmode is set to 30s for this channel.'),
+      find.text('Slowmode is set to 30 sec for this channel.'),
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());
@@ -200,26 +200,50 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
-      expect(find.text('30s'), findsNothing);
+      expect(find.text('30 sec'), findsNothing);
       expect(find.text('Slowmode is enabled'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     },
   );
 
-  testWidgets('compact slowmode indicator keeps duration label format', (
+  testWidgets('wide slowmode indicator puts the clock before the label', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = _makeSlowmodeContainer();
     await tester.pumpWidget(
-      _slowmodeTestApp(
-        container: container,
-        child: const SlowmodeIndicator(compact: true),
-      ),
+      _slowmodeTestApp(container: container, child: const SlowmodeIndicator()),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('30s slowmode'), findsOneWidget);
+    final Rect icon = tester.getRect(find.byIcon(PhosphorIconsFill.clock));
+    final Rect label = tester.getRect(find.text('30 sec'));
+    expect(label.left - icon.right, 4);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('touch tap shows and hides the slowmode tooltip', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = _makeSlowmodeContainer();
+    await tester.pumpWidget(
+      _slowmodeTestApp(container: container, child: const SlowmodeIndicator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(PhosphorIconsFill.clock));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Slowmode is set to 30 sec for this channel.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byIcon(PhosphorIconsFill.clock));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Slowmode is set to 30 sec for this channel.'),
+      findsNothing,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });

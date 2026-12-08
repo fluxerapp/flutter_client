@@ -4241,19 +4241,6 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Nežinoma';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration lėtasis režimas';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Esate lėtajame režime. Prašome palaukti prieš siunčiant kitą žinutę.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Lėtasis režimas įjungtas, bet esate nuo jo apsaugotas.';
-
-  @override
   String get slowmodeStatusEnabled => 'Lėtasis režimas įjungtas';
 
   @override
@@ -4274,6 +4261,32 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Šiame kanale nustatytas lėtasis režimas – $durationLabel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

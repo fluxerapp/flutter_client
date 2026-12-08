@@ -4230,19 +4230,6 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Ismeretlen';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration lassú mód';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Lassú módban vagy. Kérlek, várj, mielőtt újabb üzenetet küldesz.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'A lassú mód engedélyezve van, de immunis vagy rá.';
-
-  @override
   String get slowmodeStatusEnabled => 'A lassú mód be van kapcsolva';
 
   @override
@@ -4263,6 +4250,32 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'A lassú mód $durationLabel értékre van állítva ezen a csatornán.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/theme/fluxer_color_override_scope.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_status_row.dart';
@@ -19,20 +18,11 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 const Duration _kTickInterval = Duration(seconds: 1);
 const Duration _kShakeDuration = Duration(milliseconds: 300);
-const int _kSecondsPerMinute = 60;
-const int _kSecondsPerHour = 3600;
 
 class SlowmodeIndicator extends ConsumerStatefulWidget {
-  const SlowmodeIndicator({
-    this.channelId,
-    this.leadingSpacing = 0,
-    this.compact = false,
-    super.key,
-  });
+  const SlowmodeIndicator({this.channelId, super.key});
 
   final String? channelId;
-  final double leadingSpacing;
-  final bool compact;
 
   @override
   ConsumerState<SlowmodeIndicator> createState() => _SlowmodeIndicatorState();
@@ -129,143 +119,127 @@ class _SlowmodeIndicatorState extends ConsumerState<SlowmodeIndicator>
         .remainingFor(channelId, rateLimit);
     final showCountdown = remaining > Duration.zero && !isImmune;
     _ensureTicker(showCountdown);
-    return Padding(
-      padding: EdgeInsetsDirectional.only(start: widget.leadingSpacing),
-      child: AnimatedBuilder(
-        animation: _shakeOffset,
-        builder: (BuildContext context, Widget? child) {
-          return Transform.translate(
-            offset: Offset(_shakeOffset.value, 0),
-            child: child,
-          );
-        },
-        child: _SlowmodePill(
-          remaining: showCountdown ? remaining : null,
-          rateLimitSeconds: rateLimit,
-          isImmune: isImmune,
-          compact: widget.compact,
-        ),
+    return AnimatedBuilder(
+      animation: _shakeOffset,
+      builder: (BuildContext context, Widget? child) {
+        return Transform.translate(
+          offset: Offset(_shakeOffset.value, 0),
+          child: child,
+        );
+      },
+      child: _SlowmodeStatus(
+        remaining: showCountdown ? remaining : null,
+        rateLimitSeconds: rateLimit,
+        isImmune: isImmune,
       ),
     );
   }
 }
 
-class _SlowmodePill extends StatelessWidget {
-  const _SlowmodePill({
+class _SlowmodeStatus extends StatelessWidget {
+  const _SlowmodeStatus({
     required this.remaining,
     required this.rateLimitSeconds,
     required this.isImmune,
-    required this.compact,
   });
 
   static const double _kIconSize = 12;
-  static const double _kIconGap = 3;
-  static const double _kCompactIconGap = 6;
+  static const double _kIconGap = 4;
+  static const double _kFontSize = 12;
+  static const double _kLineHeight = 16;
   static const double _kMaxViewportFraction = 0.35;
+  static const Duration _kColorTransition = Duration(milliseconds: 150);
 
   final Duration? remaining;
   final int rateLimitSeconds;
   final bool isImmune;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = FluxerLocalizations.of(context);
-    final isActive = remaining != null;
-    final foreground = isActive ? colors.textDanger : colors.textSecondary;
-    final Color surfaceColor = composerStatusSurfaceColor(context);
-    final bool wallpaperText = FluxerColorOverrideScope.isActiveOf(context);
-    final List<Shadow>? shadows = compact || wallpaperText
-        ? null
-        : wideComposerStatusTextShadows(surfaceColor);
-    final textStyle = context.textStyles.timestamp.copyWith(
-      color: compact ? foreground : colors.textPrimaryMuted,
-      fontWeight: FontWeight.w600,
-      fontSize: 12,
-      fontFeatures: const [FontFeature.tabularFigures()],
-      shadows: shadows,
+    final Duration? countdown = remaining;
+    final bool onCooldown = countdown != null;
+    final String durationLabel = formatSlowmodeDurationLabel(
+      l10n,
+      rateLimitSeconds,
     );
-    final String durationLabel = formatSlowmodeDurationLabel(rateLimitSeconds);
-    final String label = compact
-        ? (isActive
-              ? formatSlowmodeCountdown(remaining!)
-              : l10n.slowmodeLabel(_formatRateLimit(rateLimitSeconds)))
-        : (isActive
-              ? l10n.slowmodeStatusActive(formatSlowmodeCountdown(remaining!))
-              : l10n.slowmodeStatusEnabled);
-    final String tooltip = compact
-        ? (isImmune && !isActive
-              ? l10n.slowmodeTooltipImmune
-              : l10n.slowmodeTooltipActive)
-        : (isImmune
-              ? l10n.slowmodeTooltipSetImmune(durationLabel)
-              : isActive
-              ? l10n.slowmodeTooltipSetWait(durationLabel)
-              : l10n.slowmodeTooltipSetChannel(durationLabel));
-    final Color iconColor = compact
-        ? foreground
-        : (isActive ? colors.textDanger : colors.textPrimaryMuted);
-    final TextStyle labelStyle = textStyle.copyWith(color: iconColor);
+    final String tooltip = isImmune
+        ? l10n.slowmodeTooltipSetImmune(durationLabel)
+        : onCooldown
+        ? l10n.slowmodeTooltipSetWait(durationLabel)
+        : l10n.slowmodeTooltipSetChannel(durationLabel);
+    final String statusLabel = onCooldown
+        ? l10n.slowmodeStatusActive(formatSlowmodeCountdown(countdown))
+        : l10n.slowmodeStatusEnabled;
+    final String compactLabel = onCooldown
+        ? formatSlowmodeCountdown(countdown)
+        : durationLabel;
+    final TextStyle labelStyle = context.textStyles.timestamp.copyWith(
+      fontSize: _kFontSize,
+      fontWeight: FontWeight.w500,
+      height: _kLineHeight / _kFontSize,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    );
     final double maxWidth = math.min(
       WideComposerLayout.slowmodeMaxWidth,
       MediaQuery.sizeOf(context).width * _kMaxViewportFraction,
     );
-    final String compactLabel = isActive
-        ? formatSlowmodeCountdown(remaining!)
-        : durationLabel;
-    final String? visibleLabel = compact
-        ? label
-        : _visibleLabel(
-            context: context,
-            style: labelStyle,
-            fullLabel: label,
-            compactLabel: compactLabel,
-            fullMaxWidth: ComposerStatusRowScope.isNarrowOf(context)
-                ? 0
-                : maxWidth,
-            maxWidth: maxWidth,
-          );
-    final Widget content = AnimatedDefaultTextStyle(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeInOut,
+    final String? visibleLabel = _visibleLabel(
+      context: context,
       style: labelStyle,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (visibleLabel != null) ...[
-            Flexible(
-              child: Text(
-                visibleLabel,
-                style: labelStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textScaler: TextScaler.noScaling,
-              ),
-            ),
-            SizedBox(width: compact ? _kCompactIconGap : _kIconGap),
-          ],
-          Icon(PhosphorIconsFill.clock, size: _kIconSize, color: iconColor),
-        ],
-      ),
+      fullLabel: statusLabel,
+      compactLabel: compactLabel,
+      fullMaxWidth: ComposerStatusRowScope.isNarrowOf(context) ? 0 : maxWidth,
+      maxWidth: maxWidth,
     );
+    final Color foreground = onCooldown
+        ? colors.statusDanger
+        : colors.textPrimaryMuted;
     return FluxerTooltip(
       message: tooltip,
       excludeFromSemantics: true,
+      showOnTouchTap: true,
       child: Semantics(
         container: true,
-        label: label,
+        label: statusLabel,
         hint: tooltip,
         excludeSemantics: true,
-        child: compact
-            ? content
-            : ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: SizedBox(
-                  height: WideComposerLayout.statusLineHeight,
-                  child: content,
-                ),
-              ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: SizedBox(
+            height: WideComposerLayout.statusLineHeight,
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: foreground),
+              duration: _kColorTransition,
+              curve: Curves.ease,
+              builder: (BuildContext context, Color? color, Widget? _) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      PhosphorIconsFill.clock,
+                      size: _kIconSize,
+                      color: color,
+                    ),
+                    if (visibleLabel != null) ...<Widget>[
+                      const SizedBox(width: _kIconGap),
+                      Flexible(
+                        child: Text(
+                          visibleLabel,
+                          style: labelStyle.copyWith(color: color),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: TextScaler.noScaling,
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -302,24 +276,5 @@ class _SlowmodePill extends StatelessWidget {
       return compactLabel;
     }
     return null;
-  }
-
-  String _formatRateLimit(int totalSeconds) {
-    if (totalSeconds >= _kSecondsPerHour) {
-      final hours = totalSeconds / _kSecondsPerHour;
-      return '${_trim(hours)}h';
-    }
-    if (totalSeconds >= _kSecondsPerMinute) {
-      final minutes = totalSeconds / _kSecondsPerMinute;
-      return '${_trim(minutes)}m';
-    }
-    return '${totalSeconds}s';
-  }
-
-  String _trim(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toInt().toString();
-    }
-    return value.toStringAsFixed(1);
   }
 }

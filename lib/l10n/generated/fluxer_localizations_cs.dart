@@ -4225,19 +4225,6 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Neznámý';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration režim zpoždění';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Jste v režimu zpoždění. Pošlete další zprávu později.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Režim zpoždění je zapnutý, ale vy jste imunní.';
-
-  @override
   String get slowmodeStatusEnabled => 'Pomalý režim je zapnutý';
 
   @override
@@ -4258,6 +4245,32 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Pomalý režim je v tomto kanálu nastaven na $durationLabel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

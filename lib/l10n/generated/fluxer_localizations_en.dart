@@ -4186,19 +4186,6 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Unknown';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration slowmode';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'You are in slowmode. Please wait before sending another message.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Slowmode is enabled, but you are immune.';
-
-  @override
   String get slowmodeStatusEnabled => 'Slowmode is enabled';
 
   @override
@@ -4219,6 +4206,32 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Slowmode is set to $durationLabel for this channel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -25742,19 +25755,6 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get linkedDevicesUnknown => 'Unknown';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration slowmode';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'You are in slowmode. Please wait before sending another message.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Slowmode is enabled, but you are immune.';
-
-  @override
   String get slowmodeStatusEnabled => 'Slowmode is enabled';
 
   @override
@@ -42517,19 +42517,6 @@ class FluxerLocalizationsEnUs extends FluxerLocalizationsEn {
 
   @override
   String get linkedDevicesUnknown => 'Unknown';
-
-  @override
-  String slowmodeLabel(String duration) {
-    return '$duration slowmode';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'You are in slowmode. Please wait before sending another message.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Slowmode is enabled, but you are immune.';
 
   @override
   String get slowmodeStatusEnabled => 'Slowmode is enabled';

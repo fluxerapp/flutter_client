@@ -4235,19 +4235,6 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Невідомо';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration режим сповільнення';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Ви перебуваєте в режимі сповільнення. Будь ласка, зачекайте перед надсиланням наступного повідомлення.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Режим сповільнення увімкнено, але ви захищені від нього.';
-
-  @override
   String get slowmodeStatusEnabled => 'Увімкнено повільний режим';
 
   @override
@@ -4268,6 +4255,32 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Для цього каналу встановлено повільний режим на $durationLabel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

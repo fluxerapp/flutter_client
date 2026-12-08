@@ -4214,19 +4214,6 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Tuntematon';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration hidastettu';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Olet hidastetussa tilassa. Odota ennen kuin lähetät uuden viestin.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Hidastettu tila on käytössä, mutta olet immuuni sille.';
-
-  @override
   String get slowmodeStatusEnabled => 'Hidas tila käytössä';
 
   @override
@@ -4247,6 +4234,32 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Tämän kanavan hitaan tilan viive on $durationLabel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

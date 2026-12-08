@@ -4226,19 +4226,6 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Sconosciuto';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration modalità lenta';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Sei in modalità lenta. Attendi prima di inviare un altro messaggio.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'La modalità lenta è attiva, ma sei immune.';
-
-  @override
   String get slowmodeStatusEnabled => 'Modalità lenta abilitata';
 
   @override
@@ -4259,6 +4246,32 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'La modalità lenta è impostata a $durationLabel per questo canale.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

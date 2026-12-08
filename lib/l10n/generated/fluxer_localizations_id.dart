@@ -4188,19 +4188,6 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Tidak diketahui';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration mode lambat';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Anda sedang dalam mode lambat. Harap tunggu sebelum mengirim pesan lain.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Mode lambat diaktifkan, tetapi Anda kebal.';
-
-  @override
   String get slowmodeStatusEnabled => 'Mode lambat diaktifkan';
 
   @override
@@ -4221,6 +4208,32 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Mode lambat diatur ke $durationLabel untuk saluran ini.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -4205,18 +4205,6 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'غير معروف';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration وضع بطيء';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'أنت في وضع الإبطاء. يرجى الانتظار قبل إرسال رسالة أخرى.';
-
-  @override
-  String get slowmodeTooltipImmune => 'وضع الإبطاء ممكّن، لكنك معفي منه.';
-
-  @override
   String get slowmodeStatusEnabled => 'الوضع البطيء مُفعّل';
 
   @override
@@ -4237,6 +4225,32 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'الوضع البطيء مضبوط على $durationLabel لهذه القناة.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

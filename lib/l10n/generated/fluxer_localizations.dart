@@ -6737,24 +6737,6 @@ abstract class FluxerLocalizations {
   /// **'Unknown'**
   String get linkedDevicesUnknown;
 
-  /// Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} slowmode'**
-  String slowmodeLabel(String duration);
-
-  /// Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown.
-  ///
-  /// In en, this message translates to:
-  /// **'You are in slowmode. Please wait before sending another message.'**
-  String get slowmodeTooltipActive;
-
-  /// Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it.
-  ///
-  /// In en, this message translates to:
-  /// **'Slowmode is enabled, but you are immune.'**
-  String get slowmodeTooltipImmune;
-
   /// Short label in the wide composer slowmode indicator when the reader is free to send.
   ///
   /// In en, this message translates to:
@@ -6784,6 +6766,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Slowmode is set to {durationLabel} for this channel.'**
   String slowmodeTooltipSetChannel(String durationLabel);
+
+  /// Abbreviated seconds part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sec'**
+  String slowmodeDurationSeconds(int count);
+
+  /// Abbreviated minutes part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String slowmodeDurationMinutes(int count);
+
+  /// Abbreviated hours part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr'**
+  String slowmodeDurationHours(int count);
+
+  /// Days part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String slowmodeDurationDays(int count);
 
   /// Placeholder text in the channel message input when the user lacks Send Messages permission.
   ///

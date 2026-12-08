@@ -3985,17 +3985,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get linkedDevicesUnknown => '未知';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration 慢速模式';
-  }
-
-  @override
-  String get slowmodeTooltipActive => '您处于慢速模式。请等待后再发送下一条消息。';
-
-  @override
-  String get slowmodeTooltipImmune => '慢速模式已启用，但您不受影响。';
-
-  @override
   String get slowmodeStatusEnabled => '慢速模式已启用';
 
   @override
@@ -4016,6 +4005,32 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return '此频道的慢速模式已设置为 $durationLabel。';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -24551,17 +24566,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get linkedDevicesUnknown => '不明';
-
-  @override
-  String slowmodeLabel(String duration) {
-    return '$duration 慢速模式';
-  }
-
-  @override
-  String get slowmodeTooltipActive => '您目前處於慢速模式。請稍後再傳送訊息。';
-
-  @override
-  String get slowmodeTooltipImmune => '慢速模式已啟用，但您不受影響。';
 
   @override
   String get slowmodeStatusEnabled => '慢速模式已啟用';

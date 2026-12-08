@@ -4237,18 +4237,6 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Necunoscut';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration mod lent';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Ești în modul lent. Te rugăm să aștepți înainte de a trimite alt mesaj.';
-
-  @override
-  String get slowmodeTooltipImmune => 'Modul lent este activat, dar ești imun.';
-
-  @override
   String get slowmodeStatusEnabled => 'Modul lent este activat';
 
   @override
@@ -4269,6 +4257,32 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Modul lent este setat la $durationLabel pentru acest canal.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override

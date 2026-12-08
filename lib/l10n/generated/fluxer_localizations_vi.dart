@@ -4184,19 +4184,6 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String get linkedDevicesUnknown => 'Không rõ';
 
   @override
-  String slowmodeLabel(String duration) {
-    return '$duration chế độ chậm';
-  }
-
-  @override
-  String get slowmodeTooltipActive =>
-      'Bạn đang ở chế độ chậm. Vui lòng đợi trước khi gửi tin nhắn khác.';
-
-  @override
-  String get slowmodeTooltipImmune =>
-      'Chế độ làm chậm đã bật, nhưng bạn được miễn trừ.';
-
-  @override
   String get slowmodeStatusEnabled => 'Chế độ chậm đang bật';
 
   @override
@@ -4217,6 +4204,32 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Chế độ chậm được đặt thành $durationLabel cho kênh này.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
