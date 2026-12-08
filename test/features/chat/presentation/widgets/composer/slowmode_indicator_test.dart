@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -16,7 +17,6 @@ import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_pr
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 import '../../../../../helpers/test_l10n.dart';
 
@@ -116,8 +116,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
-    await tester.longPress(find.byIcon(PhosphorIconsFill.clock));
+    expect(find.byType(SvgPicture), findsOneWidget);
+    await tester.longPress(find.byType(SvgPicture));
     await tester.pumpAndSettle();
     expect(
       find.text('Slowmode is set to 30 sec for this channel.'),
@@ -141,7 +141,7 @@ void main() {
     expect(find.text('Slowmode is enabled'), findsNothing);
     expect(find.text('30 sec'), findsOneWidget);
     expect(find.bySemanticsLabel('Slowmode is enabled'), findsOneWidget);
-    expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
+    expect(find.byType(SvgPicture), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (Widget widget) =>
@@ -199,7 +199,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(PhosphorIconsFill.clock), findsOneWidget);
+      expect(find.byType(SvgPicture), findsOneWidget);
       expect(find.text('30 sec'), findsNothing);
       expect(find.text('Slowmode is enabled'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -216,9 +216,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final Rect icon = tester.getRect(find.byIcon(PhosphorIconsFill.clock));
+    final Rect icon = tester.getRect(find.byType(SvgPicture));
     final Rect label = tester.getRect(find.text('30 sec'));
     expect(label.left - icon.right, 4);
+    expect(icon.size, const Size(12, 12));
+    expect(icon.center.dy - label.center.dy, 0.5);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
@@ -232,13 +234,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(PhosphorIconsFill.clock));
+    await tester.tap(find.byType(SvgPicture));
     await tester.pumpAndSettle();
     expect(
       find.text('Slowmode is set to 30 sec for this channel.'),
       findsOneWidget,
     );
-    await tester.tap(find.byIcon(PhosphorIconsFill.clock));
+    await tester.tap(find.byType(SvgPicture));
     await tester.pumpAndSettle();
     expect(
       find.text('Slowmode is set to 30 sec for this channel.'),

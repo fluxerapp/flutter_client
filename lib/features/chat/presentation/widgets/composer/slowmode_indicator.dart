@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_status_row.dart';
@@ -14,7 +15,6 @@ import 'package:fluxer_app/features/chat/utils/composer/slowmode_format.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 const Duration _kTickInterval = Duration(seconds: 1);
 const Duration _kShakeDuration = Duration(milliseconds: 300);
@@ -145,6 +145,10 @@ class _SlowmodeStatus extends StatelessWidget {
 
   static const double _kIconSize = 12;
   static const double _kIconGap = 4;
+  static const Offset _kIconOpticalOffset = Offset(0, 0.5);
+  // Font icons snap their baseline to device pixels and drift relative to the label, a vector path does not
+  static const String _kClockSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></svg>';
   static const double _kFontSize = 12;
   static const double _kLineHeight = 16;
   static const double _kMaxViewportFraction = 0.35;
@@ -178,7 +182,9 @@ class _SlowmodeStatus extends StatelessWidget {
     final TextStyle labelStyle = context.textStyles.timestamp.copyWith(
       fontSize: _kFontSize,
       fontWeight: FontWeight.w500,
+      letterSpacing: 0,
       height: _kLineHeight / _kFontSize,
+      leadingDistribution: TextLeadingDistribution.even,
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
     final double maxWidth = math.min(
@@ -217,10 +223,16 @@ class _SlowmodeStatus extends StatelessWidget {
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(
-                      PhosphorIconsFill.clock,
-                      size: _kIconSize,
-                      color: color,
+                    Transform.translate(
+                      offset: _kIconOpticalOffset,
+                      child: SvgPicture.string(
+                        _kClockSvg,
+                        width: _kIconSize,
+                        height: _kIconSize,
+                        colorFilter: color == null
+                            ? null
+                            : ColorFilter.mode(color, BlendMode.srcIn),
+                      ),
                     ),
                     if (visibleLabel != null) ...<Widget>[
                       const SizedBox(width: _kIconGap),
