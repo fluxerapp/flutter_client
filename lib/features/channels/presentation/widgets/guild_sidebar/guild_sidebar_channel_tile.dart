@@ -47,7 +47,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         ? ref.watch(
             stageInstanceProvider(
               channel.id,
-            ).select((StageInstance? instance) => instance?.topic),
+            ).select((StageInstance? instance) => instance?.topic.trim()),
           )
         : null;
     final unread = ref.watch(channelUnreadOrLastKnownProvider(channel.id));
