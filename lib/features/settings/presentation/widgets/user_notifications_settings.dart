@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
@@ -110,6 +111,17 @@ class UserNotificationsSettings extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (isFluxerNativeMobileOs)
+                FluxerSettingsSwitchItem(
+                  label: l10n.notificationsInAppLabel,
+                  description: l10n.notificationsInAppDescription,
+                  value: notificationPrefs.inAppNotificationsEnabled,
+                  onChanged: (bool value) => unawaited(
+                    notificationNotifier.setInAppNotificationsEnabled(
+                      value: value,
+                    ),
+                  ),
+                ),
               if (isDesktopOs)
                 FluxerSettingsSwitchItem(
                   label: l10n.notificationsUnreadMessageBadgeLabel,

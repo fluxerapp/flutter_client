@@ -22197,6 +22197,18 @@
   "@desktopBadgeUnreadMessagesNoCount": {
     "description": "Accessible description of the taskbar badge dot shown when there are unread messages but no mentions."
   },
+  "notificationsInAppLabel": "Show in-app notifications",
+  "@notificationsInAppLabel": {
+    "description": "Notification setting toggle on mobile. Shows a banner at the top of the app when a message arrives while the app is open."
+  },
+  "notificationsInAppDescription": "Show a banner at the top of the app when a new message arrives while you're using it.",
+  "@notificationsInAppDescription": {
+    "description": "Description for the in-app notifications toggle on mobile."
+  },
+  "inAppNotificationSemanticsHint": "Double tap to open. Swipe left for the next notification.",
+  "@inAppNotificationSemanticsHint": {
+    "description": "Screen reader hint for the in-app message notification banner shown at the top of the app."
+  },
   "notificationsUnreadMessageBadgeLabel": "Enable unread message badge",
   "@notificationsUnreadMessageBadgeLabel": {
     "description": "Notification setting toggle on desktop. Shows a dot on the app icon when there are unread messages without mentions."

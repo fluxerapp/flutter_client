@@ -59,6 +59,10 @@ abstract final class LocalSettingKeys {
     'notification_prefs_enabled',
     defaultValue: true,
   );
+  static const DeviceFlag inAppNotificationsEnabled = DeviceFlag(
+    'notification_prefs_in_app_enabled',
+    defaultValue: true,
+  );
   static const DeviceSettingKey<int> ttsNotificationMode =
       DeviceSettingKey<int>(
         'notification_prefs_tts_mode',

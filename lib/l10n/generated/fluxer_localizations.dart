@@ -30357,6 +30357,24 @@ abstract class FluxerLocalizations {
   /// **'Unread messages'**
   String get desktopBadgeUnreadMessagesNoCount;
 
+  /// Notification setting toggle on mobile. Shows a banner at the top of the app when a message arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in-app notifications'**
+  String get notificationsInAppLabel;
+
+  /// Description for the in-app notifications toggle on mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a banner at the top of the app when a new message arrives while you\'re using it.'**
+  String get notificationsInAppDescription;
+
+  /// Screen reader hint for the in-app message notification banner shown at the top of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to open. Swipe left for the next notification.'**
+  String get inAppNotificationSemanticsHint;
+
   /// Notification setting toggle on desktop. Shows a dot on the app icon when there are unread messages without mentions.
   ///
   /// In en, this message translates to:

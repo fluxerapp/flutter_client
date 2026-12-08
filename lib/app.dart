@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/accessibility/presentation/reduced_motion_sc
 import 'package:fluxer_app/features/accessibility/providers/effective_motion_preferences_provider.dart';
 import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_gate.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/overlay.dart';
 import 'package:fluxer_app/features/recovery_kit/presentation/recovery_kit_gate.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_app_background.dart';
@@ -167,8 +168,10 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
             );
             Widget overlayStack(Widget child) {
               return FluxerToastOverlay(
-                child: InstanceCompatibilityGate(
-                  child: GatewayReconnectBannerOverlay(child: child),
+                child: InAppNotificationOverlay(
+                  child: InstanceCompatibilityGate(
+                    child: GatewayReconnectBannerOverlay(child: child),
+                  ),
                 ),
               );
             }
