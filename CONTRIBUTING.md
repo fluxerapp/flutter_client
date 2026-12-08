@@ -136,6 +136,12 @@ The upstream limit defaults in `lib/core/generated/` are committed too. Regenera
 bash tool/generate_limit_defaults.sh
 ```
 
+The color themes in `lib/core/theme/themes/` are committed too. Regenerate them the same way (needs Node.js):
+
+```text
+bash tool/generate_color_themes.sh
+```
+
 ## Native markdown parser
 
 The `fluxer/` submodule vendors the canonical Rust markdown parser. A Dart

@@ -16,7 +16,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_mode.dart';
 import 'package:fluxer_app/core/theme/system_dynamic_colors.dart';
 import 'package:fluxer_app/core/theme/theme_color_editor.dart';
-import 'package:fluxer_app/core/theme/theme_variable_mapping.dart';
+import 'package:fluxer_app/core/theme/theme_variable_resolution.dart';
 import 'package:fluxer_app/core/theme/themes/coal.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/core/theme/themes/dark_legacy.dart';

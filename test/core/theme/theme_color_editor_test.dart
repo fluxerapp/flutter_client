@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_mode.dart';
 import 'package:fluxer_app/core/theme/theme_color_editor.dart';
 import 'package:fluxer_app/core/theme/theme_variable_mapping.dart';
+import 'package:fluxer_app/core/theme/theme_variable_resolution.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 void main() {
