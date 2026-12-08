@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
@@ -423,6 +424,22 @@ void main() {
     );
   });
 
+  testWidgets(
+    'gatewayHeldInBackgroundProvider holds only on desktop platforms',
+    (WidgetTester tester) async {
+      final ProviderContainer container = ProviderContainer();
+      addTearDown(container.dispose);
+      final bool desktop = switch (defaultTargetPlatform) {
+        TargetPlatform.linux ||
+        TargetPlatform.macOS ||
+        TargetPlatform.windows => true,
+        _ => false,
+      };
+      expect(container.read(gatewayHeldInBackgroundProvider), desktop);
+    },
+    variant: TargetPlatformVariant.all(),
+  );
+
   group('isPendingNavigationReady', () {
     test('requires auth, gateway ready, and no connection failure', () {
       expect(
@@ -659,6 +676,30 @@ void main() {
 
         async.elapse(kBackgroundGatewayDisconnectGrace);
         expect(connection.suspendCalls, 1);
+
+        container.dispose();
+      });
+    });
+
+    test('keeps the desktop gateway connected after background grace', () {
+      fakeAsync((FakeAsync async) {
+        final _SuspendTrackingGatewayConnection connection =
+            _SuspendTrackingGatewayConnection()..emit(GatewayState.connected);
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            gatewayConnectionProvider.overrideWithValue(connection),
+            appUiForegroundProvider.overrideWith(AppUiForeground.new),
+            gatewayHeldInBackgroundProvider.overrideWithValue(true),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        container.read(gatewayForegroundListenerProvider);
+        container.read(appUiForegroundProvider.notifier).setResumed(true);
+        container.read(appUiForegroundProvider.notifier).setResumed(false);
+
+        async.elapse(kBackgroundGatewayDisconnectGrace);
+        expect(connection.suspendCalls, 0);
 
         container.dispose();
       });

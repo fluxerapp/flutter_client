@@ -91,8 +91,7 @@ void gatewayConnectBinding(Ref ref) {
   ref.onDispose(() => unawaited(backgroundDropGuard?.cancel()));
 
   bool mayHoldGateway() =>
-      ref.read(appUiForegroundProvider) ||
-      shouldKeepGatewayConnectedForVoice(ref);
+      ref.read(appUiForegroundProvider) || shouldHoldGatewayInBackground(ref);
 
   ref.listen<GatewayConnection>(gatewayConnectionProvider, (
     GatewayConnection? previous,

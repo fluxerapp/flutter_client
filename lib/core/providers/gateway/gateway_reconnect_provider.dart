@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -177,6 +178,22 @@ bool shouldKeepGatewayConnectedForVoice(Ref ref) {
     pendingIncomingChannelIds: ref.read(pendingIncomingVoiceChannelIdsProvider),
     hasCallKitIncoming: ref.read(callKitIncomingHoldProvider),
   );
+}
+
+final Provider<bool> gatewayHeldInBackgroundProvider = Provider<bool>(
+  (Ref ref) => switch (defaultTargetPlatform) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.fuchsia => false,
+  },
+);
+
+bool shouldHoldGatewayInBackground(Ref ref) {
+  return ref.read(gatewayHeldInBackgroundProvider) ||
+      shouldKeepGatewayConnectedForVoice(ref);
 }
 
 Future<bool> waitUntilGatewayConnected(
@@ -491,7 +508,7 @@ void gatewayForegroundListener(Ref ref) {
                     AppLifecycleState.resumed) {
               return;
             }
-            if (shouldKeepGatewayConnectedForVoice(ref)) {
+            if (shouldHoldGatewayInBackground(ref)) {
               return;
             }
             final GatewayConnection connection = ref.read(
@@ -704,7 +721,9 @@ Raw<StreamSubscription<List<ConnectivityResult>>?> connectivityListener(
       }
       return;
     }
-    if (!ref.read(appUiForegroundProvider) || connection.isReconnectSuspended) {
+    if ((!ref.read(appUiForegroundProvider) &&
+            !ref.read(gatewayHeldInBackgroundProvider)) ||
+        connection.isReconnectSuspended) {
       clearDebounce();
       return;
     }
