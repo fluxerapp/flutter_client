@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/settings/utils/commerce/open_user_billing_settings.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
+import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
 import 'package:fluxer_app/features/ui/input/emoji_text_editing_controller.dart';
 import 'package:fluxer_app/features/ui/input/inline_token_text_editing_controller.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -818,6 +819,22 @@ class _UserProfileState extends ConsumerState<UserProfile> {
     );
   }
 
+  String _bioPlaceholder(
+    UserSettingsViewState state,
+    FluxerLocalizations l10n,
+  ) {
+    final String? bio = state.bio;
+    if (state.isPerGuildProfile && bio != null && bio.isNotEmpty) {
+      return substituteEmojiTokens(
+        bio,
+        (token) => token.wireText.startsWith('<')
+            ? ':${token.displayName}:'
+            : token.wireText,
+      );
+    }
+    return l10n.aboutMePlaceholder;
+  }
+
   Widget _buildBioSection(
     UserSettingsViewState state,
     UserSettingsViewModel vm,
@@ -850,6 +867,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
           textCapitalization: TextCapitalization.sentences,
           focusNode: _bioFocusNode,
           label: l10n.aboutMeLabel,
+          hint: _bioPlaceholder(state, l10n),
           maxLines: 8,
           showCounter: true,
           counterLength: () => controller.actualTextLength,

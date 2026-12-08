@@ -2209,6 +2209,10 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
       'Можна використовувати посилання, емоджі та Markdown.';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => 'Емоджі';
 
   @override

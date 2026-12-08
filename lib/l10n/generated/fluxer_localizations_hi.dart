@@ -2173,6 +2173,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       'आप लिंक, इमोजी और मार्कडाउन का इस्तेमाल कर सकते हैं।';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => 'इमोजी';
 
   @override

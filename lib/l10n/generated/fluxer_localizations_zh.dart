@@ -2057,6 +2057,10 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get aboutMeHelperText => '你可以使用链接、表情和 Markdown。';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => '表情';
 
   @override

@@ -2093,6 +2093,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get aboutMeHelperText => '링크, 이모티콘, 마크다운을 사용할 수 있습니다.';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => '이모티콘';
 
   @override

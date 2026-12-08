@@ -2170,6 +2170,10 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
       'Bạn có thể dùng liên kết, biểu tượng cảm xúc và Markdown.';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => 'Biểu tượng cảm xúc';
 
   @override

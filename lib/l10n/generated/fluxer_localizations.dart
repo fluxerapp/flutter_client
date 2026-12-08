@@ -3695,6 +3695,12 @@ abstract class FluxerLocalizations {
   /// **'You can use links, emoji, and Markdown.'**
   String get aboutMeHelperText;
 
+  /// Placeholder for the bio text area.
+  ///
+  /// In en, this message translates to:
+  /// **'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.'**
+  String get aboutMePlaceholder;
+
   /// Title for the emoji picker sheet.
   ///
   /// In en, this message translates to:

@@ -2185,6 +2185,10 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   String get aboutMeHelperText => 'Du kan bruge links, emojis og Markdown.';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => 'Emoji';
 
   @override
