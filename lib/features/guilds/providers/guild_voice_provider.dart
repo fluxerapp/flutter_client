@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -26,7 +27,7 @@ bool _canViewChannel(Ref ref, String channelId) {
       watchAccountUserId(ref),
     ).select((ChannelPermissionCaches caches) => caches[channelId]),
   );
-  return bits == null || hasPermission(bits, Permission.viewChannel);
+  return bits == null || hasPermission(bits, PermissionBits.viewChannel);
 }
 
 Map<String, List<VoiceState>> _regularVoiceByUser(

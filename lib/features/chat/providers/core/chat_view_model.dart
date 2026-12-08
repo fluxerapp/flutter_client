@@ -110,6 +110,7 @@ import 'package:fluxer_app/shared/utils/emoji/emoticon_conversion.dart';
 import 'package:fluxer_app/shared/utils/guild_member_prefetch.dart';
 import 'package:fluxer_app/shared/utils/message_member_load_utils.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
@@ -5838,7 +5839,7 @@ class ChatViewModel extends _$ChatViewModel {
       mentionedUserIds: replyMention && state.replyingTo != null
           ? <String>[state.replyingTo!.authorId]
           : const <String>[],
-      flags: kMessageFlagVoiceMessage,
+      flags: MessageFlagBits.voiceMessage,
     );
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
       replyMention: replyMention,
@@ -5868,7 +5869,7 @@ class ChatViewModel extends _$ChatViewModel {
         favoriteMemeId: null,
         optimisticMessageId: optimisticMessage.id,
         uploadNotifier: uploadNotifier,
-        messageFlags: kMessageFlagVoiceMessage,
+        messageFlags: MessageFlagBits.voiceMessage,
       ),
     );
   }
@@ -5949,7 +5950,7 @@ class ChatViewModel extends _$ChatViewModel {
             );
         final bool canSendMessages = hasPermission(
           permissionOutcome.value,
-          Permission.sendMessages,
+          PermissionBits.sendMessages,
         );
         final bool lockedThread =
             channelRow != null &&

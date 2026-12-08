@@ -786,9 +786,7 @@ class ComposerAutocompleteFieldState
           : remoteSearchMemberIds,
     );
     final String? commandArgName = _liveCommandArgName();
-    final Permission? managePermission = managePermissionForCommand(
-      commandArgName,
-    );
+    final int? managePermission = managePermissionForCommand(commandArgName);
     final bool isCommandArg = commandArgName != null;
     if (managePermission != null && (guildId == null || guildId.isEmpty)) {
       ranked = const <Member>[];
@@ -855,7 +853,7 @@ class ComposerAutocompleteFieldState
         !isCommandArg &&
         guildId != null &&
         guildId.isNotEmpty &&
-        hasPermission(bits, Permission.mentionEveryone);
+        hasPermission(bits, PermissionBits.mentionEveryone);
     final String q = activeParsed.usernameQuery.trim().toLowerCase();
     final List<_ComposerRow> specialRows = <_ComposerRow>[];
     if (canMentionEveryone) {
@@ -950,7 +948,7 @@ class ComposerAutocompleteFieldState
     required String guildId,
     required List<Member> members,
     required List<Member> allMembers,
-    required Permission permission,
+    required int permission,
   }) async {
     final String? currentUserId = ref.read(currentUserIdProvider);
     if (currentUserId == null || currentUserId.isEmpty) {

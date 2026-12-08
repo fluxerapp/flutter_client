@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart'
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'channel_message_permissions_provider.g.dart';
@@ -88,11 +89,14 @@ ChannelMessagePermissions channelMessagePermissionsFromBits({
   return ChannelMessagePermissions(
     isResolved: true,
     canSendMessages:
-        !threadOnly && hasPermission(bits, Permission.sendMessages),
-    canAttachFiles: hasPermission(bits, Permission.attachFiles),
-    canEmbedLinks: hasPermission(bits, Permission.embedLinks),
-    canUseExternalEmojis: hasPermission(bits, Permission.useExternalEmojis),
-    canUseExternalStickers: hasPermission(bits, Permission.useExternalStickers),
+        !threadOnly && hasPermission(bits, PermissionBits.sendMessages),
+    canAttachFiles: hasPermission(bits, PermissionBits.attachFiles),
+    canEmbedLinks: hasPermission(bits, PermissionBits.embedLinks),
+    canUseExternalEmojis: hasPermission(bits, PermissionBits.useExternalEmojis),
+    canUseExternalStickers: hasPermission(
+      bits,
+      PermissionBits.useExternalStickers,
+    ),
   );
 }
 

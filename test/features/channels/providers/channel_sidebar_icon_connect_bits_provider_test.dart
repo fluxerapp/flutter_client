@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Channel;
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -13,6 +12,7 @@ import 'package:fluxer_app/features/channels/providers/channel_sidebar_icon_conn
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/open_test_database.dart';
 
@@ -22,7 +22,7 @@ void main() {
   group('channelSidebarIconConnectBitsProvider', () {
     test('returns cached bits without recomputing', () async {
       const String channelId = 'voice_1';
-      final int cachedBits = Permission.viewChannel.value;
+      const int cachedBits = PermissionBits.viewChannel;
       final ProviderContainer container = ProviderContainer(
         overrides: [
           currentUserIdProvider.overrideWithValue(_testAccountUserId),
@@ -84,8 +84,8 @@ void main() {
         const String guildId = 'guild_1';
         const String channelId = 'voice_1';
         const String userId = 'user_1';
-        final String everyoneDenyConnect =
-            '[{"id":"guild_1","type":0,"allow":"0","deny":"${Permission.connect.value}"}]';
+        const String everyoneDenyConnect =
+            '[{"id":"guild_1","type":0,"allow":"0","deny":"${PermissionBits.connect}"}]';
         await db.guildDao.upsertServer(
           ServersCompanion.insert(id: guildId, name: 'Guild'),
         );
@@ -95,7 +95,7 @@ void main() {
             guildId: guildId,
             name: 'locked',
             type: const Value(2),
-            permissionOverwritesJson: Value(everyoneDenyConnect),
+            permissionOverwritesJson: const Value(everyoneDenyConnect),
           ),
         );
         await db.roleDao.upsertRoles([
@@ -103,7 +103,7 @@ void main() {
             id: guildId,
             guildId: guildId,
             name: '@everyone',
-            permissions: Value(Permission.viewChannel.value.toString()),
+            permissions: Value(PermissionBits.viewChannel.toString()),
           ),
         ]);
         await db.memberDao.upsertMember(
@@ -137,10 +137,10 @@ void main() {
           channelSidebarIconConnectBitsProvider(channelId).future,
         );
 
-        expect(bits, Permission.viewChannel.value);
+        expect(bits, PermissionBits.viewChannel);
         expect(
           resolveChannelIconAccessOverlay(
-            channel: Channel(
+            channel: const Channel(
               id: channelId,
               guildId: guildId,
               name: 'locked',

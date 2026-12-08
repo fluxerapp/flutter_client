@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_grouping_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 Message _message({
@@ -88,7 +89,7 @@ void main() {
         authorName: 'Jiralite',
         authorAvatar: 'avatar_a',
         timestamp: DateTime.utc(2026, 1, 1, 12, 1),
-        flags: messageFlagSuppressNotifications,
+        flags: MessageFlagBits.suppressNotifications,
       );
       expect(shouldGroupMessages(second, first), isFalse);
     });
@@ -99,7 +100,7 @@ void main() {
         authorId: 'user',
         authorName: 'Jiralite',
         authorAvatar: 'avatar_a',
-        flags: messageFlagSuppressNotifications,
+        flags: MessageFlagBits.suppressNotifications,
       );
       final Message second = _message(
         id: '2',
@@ -107,7 +108,7 @@ void main() {
         authorName: 'Jiralite',
         authorAvatar: 'avatar_a',
         timestamp: DateTime.utc(2026, 1, 1, 12, 1),
-        flags: messageFlagSuppressNotifications,
+        flags: MessageFlagBits.suppressNotifications,
       );
       expect(shouldGroupMessages(second, first), isTrue);
     });
@@ -117,7 +118,7 @@ void main() {
         id: '1',
         authorId: 'user',
         authorName: 'Jiralite',
-        flags: messageFlagSuppressNotifications,
+        flags: MessageFlagBits.suppressNotifications,
       );
       final Message second = _message(
         id: '2',
@@ -134,7 +135,7 @@ void main() {
         id: '1',
         authorId: 'user',
         authorName: 'Jiralite',
-        flags: messageFlagSuppressNotifications,
+        flags: MessageFlagBits.suppressNotifications,
       );
       final Message second = _message(
         id: '2',

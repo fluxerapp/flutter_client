@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/shell/providers/drawer/drawer_providers.dart
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class DrawerNavigationCoordinator {
   const DrawerNavigationCoordinator._();
@@ -165,7 +166,7 @@ class DrawerNavigationCoordinator {
       final int? bits = container.read(
         channelPermissionCacheProvider(accountUserId),
       )[channelId];
-      if (bits != null && !hasPermission(bits, Permission.viewChannel)) {
+      if (bits != null && !hasPermission(bits, PermissionBits.viewChannel)) {
         return null;
       }
     }

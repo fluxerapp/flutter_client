@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dar
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
+import 'package:fluxer_dart/constants.dart';
 
 enum GuildAction {
   markAsRead,
@@ -154,8 +155,8 @@ List<GuildMenuGroup> buildGuildMenuGroups({
         );
   final p = permissions;
   final canInviteMembers =
-      canInvite ?? hasPermission(p, Permission.createInstantInvite);
-  final canManageChannels = hasPermission(p, Permission.manageChannels);
+      canInvite ?? hasPermission(p, PermissionBits.createInstantInvite);
+  final canManageChannels = hasPermission(p, PermissionBits.manageChannels);
   final canAccessSettings = canOpenGuildSettings(
     permissions: p,
     guild: guild,
@@ -279,8 +280,11 @@ List<GuildMenuGroup> buildGuildHeaderMenuGroups({
 }) {
   final int p = permissions;
   final bool canInviteMembers =
-      canInvite ?? hasPermission(p, Permission.createInstantInvite);
-  final bool canManageChannels = hasPermission(p, Permission.manageChannels);
+      canInvite ?? hasPermission(p, PermissionBits.createInstantInvite);
+  final bool canManageChannels = hasPermission(
+    p,
+    PermissionBits.manageChannels,
+  );
   final bool canAccessSettings = canOpenGuildSettings(
     permissions: p,
     guild: guild,
@@ -355,54 +359,54 @@ List<GuildMenuGroup> buildGuildHeaderMenuGroups({
 
 typedef _SettingsTabDef = ({
   GuildAction action,
-  List<Permission> perms,
+  List<int> perms,
   IconData icon,
 });
 
 const List<_SettingsTabDef> _settingsTabDefs = <_SettingsTabDef>[
   (
     action: GuildAction.settingsOverview,
-    perms: [Permission.manageGuild],
+    perms: [PermissionBits.manageGuild],
     icon: PhosphorIconsFill.gear,
   ),
   (
     action: GuildAction.settingsRoles,
-    perms: [Permission.manageRoles],
+    perms: [PermissionBits.manageRoles],
     icon: PhosphorIconsFill.shield,
   ),
   (
     action: GuildAction.settingsChannels,
-    perms: [Permission.manageChannels],
+    perms: [PermissionBits.manageChannels],
     icon: PhosphorIconsFill.hash,
   ),
   (
     action: GuildAction.settingsSafetyModeration,
-    perms: [Permission.manageGuild],
+    perms: [PermissionBits.manageGuild],
     icon: PhosphorIconsFill.hammer,
   ),
   (
     action: GuildAction.settingsActivityLog,
-    perms: [Permission.viewAuditLog],
+    perms: [PermissionBits.viewAuditLog],
     icon: PhosphorIconsFill.bookOpen,
   ),
   (
     action: GuildAction.settingsEmoji,
-    perms: [Permission.createExpressions, Permission.manageExpressions],
+    perms: [PermissionBits.createExpressions, PermissionBits.manageExpressions],
     icon: PhosphorIconsFill.smiley,
   ),
   (
     action: GuildAction.settingsStickers,
-    perms: [Permission.createExpressions, Permission.manageExpressions],
+    perms: [PermissionBits.createExpressions, PermissionBits.manageExpressions],
     icon: PhosphorIconsFill.sticker,
   ),
   (
     action: GuildAction.settingsWebhooks,
-    perms: [Permission.manageWebhooks],
+    perms: [PermissionBits.manageWebhooks],
     icon: PhosphorIconsFill.webhooksLogo,
   ),
   (
     action: GuildAction.settingsDiscovery,
-    perms: [Permission.manageGuild],
+    perms: [PermissionBits.manageGuild],
     icon: PhosphorIconsFill.compass,
   ),
   (
@@ -412,12 +416,12 @@ const List<_SettingsTabDef> _settingsTabDefs = <_SettingsTabDef>[
   ),
   (
     action: GuildAction.settingsInviteLinks,
-    perms: [Permission.manageGuild],
+    perms: [PermissionBits.manageGuild],
     icon: PhosphorIconsFill.ticket,
   ),
   (
     action: GuildAction.settingsBans,
-    perms: [Permission.banMembers],
+    perms: [PermissionBits.banMembers],
     icon: PhosphorIconsFill.prohibit,
   ),
 ];
@@ -445,7 +449,7 @@ bool canAccessGuildSettingsTab(GuildAction action, int permissions) {
   for (final _SettingsTabDef tab in _settingsTabDefs) {
     if (tab.action == action) {
       return tab.perms.any(
-        (Permission permission) => hasPermission(permissions, permission),
+        (int permission) => hasPermission(permissions, permission),
       );
     }
   }
@@ -458,7 +462,7 @@ List<GuildMenuEntry> _buildSettingsSubmenu(
 ) {
   return [
     for (final _SettingsTabDef tab in _settingsTabDefs)
-      if (tab.perms.any((Permission p) => hasPermission(permissions, p)))
+      if (tab.perms.any((int p) => hasPermission(permissions, p)))
         GuildMenuAction(
           label: _settingsTabLabel(tab.action, l10n),
           action: tab.action,

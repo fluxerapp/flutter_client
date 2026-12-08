@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show isThreadChannelType;
 import 'package:fluxer_app/features/members/domain/member.dart' show MemberRole;
+import 'package:fluxer_dart/constants.dart';
 
 class _PermissionBase {
   _PermissionBase.from({
@@ -111,6 +112,6 @@ class OwnGuildUnreadPermissions {
           channel.permissionOverwritesJson,
       ],
     );
-    return hasPermission(bits, Permission.viewChannel);
+    return hasPermission(bits, PermissionBits.viewChannel);
   }
 }

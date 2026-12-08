@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_permission_spec.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_permission_spec.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/test_l10n.dart';
 
@@ -15,7 +15,7 @@ List<GuildPermissionEntry> _entries(
     ...category.permissions,
 ];
 
-(String, String?) _label(ChannelType channelType, Permission permission) {
+(String, String?) _label(ChannelType channelType, int permission) {
   final GuildPermissionEntry entry = _entries(
     channelType,
     threads: true,
@@ -37,7 +37,7 @@ List<String> _messagesCategoryTitles(
 void main() {
   group('generateChannelPermissionSpec', () {
     test('forum channel labels send messages as Create posts', () {
-      expect(_label(ChannelType.guildForum, Permission.sendMessages), (
+      expect(_label(ChannelType.guildForum, PermissionBits.sendMessages), (
         'Create posts',
         'Allows members to create posts in this channel.',
       ));
@@ -47,7 +47,10 @@ void main() {
       'forum channel labels send messages in threads as Send messages in posts',
       () {
         expect(
-          _label(ChannelType.guildForum, Permission.sendMessagesInThreads),
+          _label(
+            ChannelType.guildForum,
+            ThreadPermissionBits.sendMessagesInThreads,
+          ),
           (
             'Send messages in posts',
             'Allows members to send messages in posts.',
@@ -57,11 +60,14 @@ void main() {
     );
 
     test('forum channel labels manage threads as Manage posts', () {
-      expect(_label(ChannelType.guildForum, Permission.manageThreads), (
-        'Manage posts',
-        'Allows members to rename, close, lock, pin and delete posts, '
-            'and to edit their tags.',
-      ));
+      expect(
+        _label(ChannelType.guildForum, ThreadPermissionBits.manageThreads),
+        (
+          'Manage posts',
+          'Allows members to rename, close, lock, pin and delete posts, '
+              'and to edit their tags.',
+        ),
+      );
     });
 
     test('forum channel lists no thread creation permissions', () {
@@ -72,8 +78,8 @@ void main() {
         ).map((GuildPermissionEntry e) => e.flag),
         isNot(
           anyOf(
-            contains(Permission.createPublicThreads),
-            contains(Permission.createPrivateThreads),
+            contains(ThreadPermissionBits.createPublicThreads),
+            contains(ThreadPermissionBits.createPrivateThreads),
           ),
         ),
       );
@@ -174,10 +180,10 @@ void main() {
         ).map((GuildPermissionEntry e) => e.flag),
         isNot(
           anyOf(
-            contains(Permission.createPublicThreads),
-            contains(Permission.createPrivateThreads),
-            contains(Permission.sendMessagesInThreads),
-            contains(Permission.manageThreads),
+            contains(ThreadPermissionBits.createPublicThreads),
+            contains(ThreadPermissionBits.createPrivateThreads),
+            contains(ThreadPermissionBits.sendMessagesInThreads),
+            contains(ThreadPermissionBits.manageThreads),
           ),
         ),
       );

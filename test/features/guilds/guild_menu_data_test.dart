@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_menu_data.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
+import 'package:fluxer_dart/constants.dart';
+
 import '../../helpers/test_l10n.dart';
 
 void main() {
@@ -11,7 +12,7 @@ void main() {
     test('returns true for manageGuild on non-touch', () {
       expect(
         canOpenGuildSettings(
-          permissions: Permission.manageGuild.value,
+          permissions: PermissionBits.manageGuild,
           guild: null,
           isTouchPrimary: false,
         ),
@@ -22,7 +23,7 @@ void main() {
     test('returns false for manageChannels only on non-touch', () {
       expect(
         canOpenGuildSettings(
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
           guild: null,
           isTouchPrimary: false,
         ),
@@ -33,7 +34,7 @@ void main() {
     test('returns true for manageChannels on touch', () {
       expect(
         canOpenGuildSettings(
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
           guild: null,
           isTouchPrimary: true,
         ),
@@ -64,7 +65,7 @@ void main() {
           hasUnread: false,
           isMuted: false,
           isOwner: false,
-          permissions: Permission.manageGuild.value,
+          permissions: PermissionBits.manageGuild,
           locale: 'en_US',
           use12Hour: true,
         );
@@ -79,7 +80,7 @@ void main() {
         hasUnread: false,
         isMuted: false,
         isOwner: false,
-        permissions: Permission.viewChannel.value,
+        permissions: PermissionBits.viewChannel,
         locale: 'en_US',
         use12Hour: true,
       );
@@ -93,7 +94,7 @@ void main() {
         hasUnread: false,
         isMuted: false,
         isOwner: false,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
         locale: 'en_US',
         use12Hour: true,
       );
@@ -107,7 +108,7 @@ void main() {
         hasUnread: false,
         isMuted: false,
         isOwner: false,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
         locale: 'en_US',
         use12Hour: true,
         isTouchPrimary: true,
@@ -122,7 +123,7 @@ void main() {
         hasUnread: false,
         isMuted: false,
         isOwner: false,
-        permissions: Permission.createExpressions.value,
+        permissions: PermissionBits.createExpressions,
         locale: 'en_US',
         use12Hour: true,
       );
@@ -136,7 +137,7 @@ void main() {
         hasUnread: false,
         isMuted: false,
         isOwner: false,
-        permissions: Permission.createInstantInvite.value,
+        permissions: PermissionBits.createInstantInvite,
         canInvite: false,
         locale: 'en_US',
         use12Hour: true,
@@ -159,7 +160,7 @@ void main() {
         hasUnread: false,
         isMuted: false,
         isOwner: false,
-        permissions: Permission.viewChannel.value,
+        permissions: PermissionBits.viewChannel,
         canInvite: true,
         locale: 'en_US',
         use12Hour: true,
@@ -243,7 +244,7 @@ void main() {
         buildGuildHeaderMenuGroups(
           l10n: l10n,
           isOwner: false,
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
           canInvite: true,
         ),
       );

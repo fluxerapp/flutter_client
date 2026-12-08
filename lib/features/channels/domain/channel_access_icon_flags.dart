@@ -1,6 +1,6 @@
 import 'package:fluxer_app/core/permissions/channel_permission_resolver.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_dart/constants.dart';
 
 bool isChannelEveryonePrivateForIcon({
   required ChannelType type,
@@ -23,11 +23,11 @@ bool isChannelEveryonePrivateForIcon({
     return false;
   }
   final BigInt deny = everyoneOverwrite.deny;
-  final BigInt viewMask = BigInt.from(Permission.viewChannel.value);
+  final BigInt viewMask = BigInt.from(PermissionBits.viewChannel);
   switch (type) {
     case ChannelType.guildVoice:
     case ChannelType.guildStageVoice:
-      final BigInt connectMask = BigInt.from(Permission.connect.value);
+      final BigInt connectMask = BigInt.from(PermissionBits.connect);
       return (deny & viewMask) == viewMask ||
           (deny & connectMask) == connectMask;
     case ChannelType.guildText:
@@ -35,7 +35,7 @@ bool isChannelEveryonePrivateForIcon({
     case ChannelType.guildLink:
     case ChannelType.guildForum:
     case ChannelType.guildMedia:
-      final BigInt mask = BigInt.from(Permission.viewChannel.value);
+      final BigInt mask = BigInt.from(PermissionBits.viewChannel);
       return (deny & mask) == mask;
     case ChannelType.guildCategory:
     case ChannelType.unknown:

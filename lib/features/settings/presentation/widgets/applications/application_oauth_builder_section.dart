@@ -1,4 +1,3 @@
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_permission_spec.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_read_only_input.dart';
@@ -25,13 +24,13 @@ class ApplicationOauthBuilderSection extends StatelessWidget {
   });
 
   final Set<String> selectedScopes;
-  final Set<Permission> selectedPermissions;
+  final Set<int> selectedPermissions;
   final List<String> redirectOptions;
   final String? selectedRedirectUri;
   final bool botRequireCodeGrant;
   final String authorizeUrl;
   final ValueChanged<String> onToggleScope;
-  final ValueChanged<Permission> onTogglePermission;
+  final ValueChanged<int> onTogglePermission;
   final ValueChanged<String> onRedirectChanged;
   final VoidCallback onCopyUrl;
   final bool isFirst;

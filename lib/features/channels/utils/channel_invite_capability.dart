@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/permissions/channel_permission_resolver.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class ChannelInviteCapability {
   const ChannelInviteCapability({
@@ -22,7 +23,7 @@ bool isChannelVisibleToEveryone({
       parseChannelPermissionOverwritesJson(channel.permissionOverwritesJson);
   for (final ChannelOverwriteEntry entry in overwrites) {
     if (entry.isRoleType && entry.id == guildId) {
-      final BigInt viewChannel = BigInt.from(Permission.viewChannel.value);
+      final BigInt viewChannel = BigInt.from(PermissionBits.viewChannel);
       return (entry.deny & viewChannel) == BigInt.zero;
     }
   }
@@ -39,7 +40,7 @@ ChannelInviteCapability resolveChannelInviteCapability({
     return const ChannelInviteCapability(canInvite: false);
   }
   final int bits = permissionBits ?? 0;
-  if (hasPermission(bits, Permission.createInstantInvite)) {
+  if (hasPermission(bits, PermissionBits.createInstantInvite)) {
     return const ChannelInviteCapability(canInvite: true);
   }
   if (vanityUrlCode != null &&

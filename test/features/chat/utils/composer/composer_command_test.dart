@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_command.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('parseComposerCommand', () {
@@ -161,7 +161,7 @@ void main() {
     test('@silent prefix is removed and sets the suppress flag', () {
       final result = stripSilentPrefix('@silent hi');
       expect(result.content, 'hi');
-      expect(result.flags, messageFlagSuppressNotifications);
+      expect(result.flags, MessageFlagBits.suppressNotifications);
     });
 
     test('content without the prefix is unchanged with no flags', () {

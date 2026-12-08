@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 import 'package:fluxer_app/features/chat/data/message_write_batcher.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -766,7 +766,9 @@ void main() {
       final _Harness h = _build(
         resolveParentThreadActor: (String guildId, String parentId) {
           asked.add((guildId, parentId));
-          return ThreadActor(permissions: Permission.manageThreads.value);
+          return const ThreadActor(
+            permissions: ThreadPermissionBits.manageThreads,
+          );
         },
       );
       await _ready(h.handler, withThreads: true);
@@ -798,7 +800,9 @@ void main() {
       () async {
         final _Harness h = _build(
           resolveParentThreadActor: (String guildId, String parentId) =>
-              ThreadActor(permissions: Permission.manageThreads.value),
+              const ThreadActor(
+                permissions: ThreadPermissionBits.manageThreads,
+              ),
         );
         await _ready(h.handler, withThreads: true);
         await h.handler.handle(

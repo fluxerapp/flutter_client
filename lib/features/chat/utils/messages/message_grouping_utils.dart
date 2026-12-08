@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const Duration messageGroupTimeout = Duration(minutes: 7);
 
@@ -6,7 +7,7 @@ bool isDisplaySystemMessage(Message message) =>
     message.type != messageTypeDefault && message.type != messageTypeReply;
 
 bool _isSuppressNotifications(Message message) =>
-    (message.flags & messageFlagSuppressNotifications) != 0;
+    (message.flags & MessageFlagBits.suppressNotifications) != 0;
 
 bool authorsShareGroupIdentity(Message current, Message previous) {
   if (current.authorIsBot || previous.authorIsBot) {

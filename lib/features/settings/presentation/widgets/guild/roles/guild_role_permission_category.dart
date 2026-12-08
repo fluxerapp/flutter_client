@@ -21,8 +21,8 @@ class GuildRolePermissionCategory extends ConsumerWidget {
   final GuildPermissionCategorySpec spec;
   final int rolePermissions;
   final bool disabled;
-  final ValueChanged<Permission> onPermissionToggle;
-  final String? Function(Permission permission) permissionDisabledReason;
+  final ValueChanged<int> onPermissionToggle;
+  final String? Function(int permission) permissionDisabledReason;
   final bool isFirst;
 
   @override

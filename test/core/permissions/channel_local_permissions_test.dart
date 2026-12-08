@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_resolver.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('Channel-local vs inherited permissions', () {
@@ -17,7 +18,7 @@ void main() {
         'id': everyoneRoleId,
         'type': 0,
         'allow': '0',
-        'deny': '${Permission.connect.value}',
+        'deny': '${PermissionBits.connect}',
       },
     ]);
 
@@ -33,7 +34,7 @@ void main() {
             guildOwnerId: 'owner',
             guildId: guildId,
             currentUserId: userId,
-            everyonePermissions: Permission.viewChannel.value,
+            everyonePermissions: PermissionBits.viewChannel,
             memberRoles: const [],
             memberRecordPresent: true,
             overwriteJsonLayersRootToLeaf: [
@@ -42,8 +43,8 @@ void main() {
             ],
           );
 
-          expect(hasPermission(result, Permission.viewChannel), isTrue);
-          expect(hasPermission(result, Permission.connect), isFalse);
+          expect(hasPermission(result, PermissionBits.viewChannel), isTrue);
+          expect(hasPermission(result, PermissionBits.connect), isFalse);
         },
       );
 
@@ -55,13 +56,13 @@ void main() {
             guildId: guildId,
             currentUserId: userId,
             everyonePermissions:
-                Permission.viewChannel.value | Permission.connect.value,
+                PermissionBits.viewChannel | PermissionBits.connect,
             memberRoles: const [],
             memberRecordPresent: true,
             overwriteJsonLayersRootToLeaf: [categoryNeutralOverwrites(), null],
           );
 
-          expect(hasPermission(result, Permission.connect), isTrue);
+          expect(hasPermission(result, PermissionBits.connect), isTrue);
         },
       );
     });
@@ -75,14 +76,14 @@ void main() {
             guildId: guildId,
             currentUserId: userId,
             everyonePermissions:
-                Permission.viewChannel.value | Permission.connect.value,
+                PermissionBits.viewChannel | PermissionBits.connect,
             memberRoles: const [],
             memberRecordPresent: true,
             overwriteJsonLayersRootToLeaf: [null],
           );
 
-          expect(hasPermission(result, Permission.viewChannel), isTrue);
-          expect(hasPermission(result, Permission.connect), isTrue);
+          expect(hasPermission(result, PermissionBits.viewChannel), isTrue);
+          expect(hasPermission(result, PermissionBits.connect), isTrue);
         },
       );
 
@@ -92,7 +93,7 @@ void main() {
             'id': everyoneRoleId,
             'type': 0,
             'allow': '0',
-            'deny': '${Permission.connect.value}',
+            'deny': '${PermissionBits.connect}',
           },
         ]);
 
@@ -101,7 +102,7 @@ void main() {
           guildId: guildId,
           currentUserId: userId,
           everyonePermissions:
-              Permission.viewChannel.value | Permission.connect.value,
+              PermissionBits.viewChannel | PermissionBits.connect,
           memberRoles: const [],
           memberRecordPresent: true,
           overwriteJsonLayersRootToLeaf: [channelDenyConnect()],
@@ -112,7 +113,7 @@ void main() {
           guildId: guildId,
           currentUserId: userId,
           everyonePermissions:
-              Permission.viewChannel.value | Permission.connect.value,
+              PermissionBits.viewChannel | PermissionBits.connect,
           memberRoles: const [],
           memberRecordPresent: true,
           overwriteJsonLayersRootToLeaf: [
@@ -122,12 +123,12 @@ void main() {
         );
 
         expect(
-          hasPermission(localResult, Permission.connect),
+          hasPermission(localResult, PermissionBits.connect),
           isFalse,
           reason: 'channel-local should deny CONNECT',
         );
         expect(
-          hasPermission(inheritedResult, Permission.connect),
+          hasPermission(inheritedResult, PermissionBits.connect),
           isFalse,
           reason: 'inherited should also deny CONNECT when channel denies',
         );
@@ -141,7 +142,7 @@ void main() {
               'id': everyoneRoleId,
               'type': 0,
               'allow': '0',
-              'deny': '${Permission.connect.value}',
+              'deny': '${PermissionBits.connect}',
             },
           ]);
 
@@ -149,7 +150,7 @@ void main() {
             {
               'id': roleAId,
               'type': 0,
-              'allow': '${Permission.connect.value}',
+              'allow': '${PermissionBits.connect}',
               'deny': '0',
             },
           ]);
@@ -158,7 +159,7 @@ void main() {
             guildOwnerId: 'owner',
             guildId: guildId,
             currentUserId: userId,
-            everyonePermissions: Permission.viewChannel.value,
+            everyonePermissions: PermissionBits.viewChannel,
             memberRoles: [
               const MemberRole(id: roleAId, name: 'Moderator', color: 0),
             ],
@@ -170,11 +171,11 @@ void main() {
           );
 
           expect(
-            hasPermission(result, Permission.connect),
+            hasPermission(result, PermissionBits.connect),
             isTrue,
             reason: 'role grant should override @everyone deny',
           );
-          expect(hasPermission(result, Permission.viewChannel), isTrue);
+          expect(hasPermission(result, PermissionBits.viewChannel), isTrue);
         },
       );
 
@@ -186,7 +187,7 @@ void main() {
               'id': everyoneRoleId,
               'type': 0,
               'allow': '0',
-              'deny': '${Permission.connect.value}',
+              'deny': '${PermissionBits.connect}',
             },
           ]);
 
@@ -194,7 +195,7 @@ void main() {
             {
               'id': roleAId,
               'type': 0,
-              'allow': '${Permission.connect.value}',
+              'allow': '${PermissionBits.connect}',
               'deny': '0',
             },
           ]);
@@ -203,7 +204,7 @@ void main() {
             guildOwnerId: 'owner',
             guildId: guildId,
             currentUserId: userId,
-            everyonePermissions: Permission.viewChannel.value,
+            everyonePermissions: PermissionBits.viewChannel,
             memberRoles: [
               const MemberRole(id: roleAId, name: 'Moderator', color: 0),
             ],
@@ -215,7 +216,7 @@ void main() {
           );
 
           expect(
-            hasPermission(result, Permission.connect),
+            hasPermission(result, PermissionBits.connect),
             isTrue,
             reason: 'user can connect via role override',
           );
@@ -232,13 +233,13 @@ void main() {
             guildId: guildId,
             currentUserId: userId,
             everyonePermissions:
-                Permission.viewChannel.value | Permission.connect.value,
+                PermissionBits.viewChannel | PermissionBits.connect,
             memberRoles: const [],
             memberRecordPresent: true,
             overwriteJsonLayersRootToLeaf: [null, null],
           );
 
-          expect(hasPermission(result, Permission.connect), isTrue);
+          expect(hasPermission(result, PermissionBits.connect), isTrue);
         },
       );
 
@@ -250,13 +251,13 @@ void main() {
             guildId: guildId,
             currentUserId: userId,
             everyonePermissions:
-                Permission.viewChannel.value | Permission.connect.value,
+                PermissionBits.viewChannel | PermissionBits.connect,
             memberRoles: const [],
             memberRecordPresent: true,
             overwriteJsonLayersRootToLeaf: ['', null],
           );
 
-          expect(hasPermission(result, Permission.connect), isTrue);
+          expect(hasPermission(result, PermissionBits.connect), isTrue);
         },
       );
 
@@ -267,7 +268,7 @@ void main() {
             {
               'id': roleAId,
               'type': 0,
-              'allow': '${Permission.administrator.value}',
+              'allow': '${PermissionBits.administrator}',
               'deny': '0',
             },
           ]);
@@ -275,7 +276,7 @@ void main() {
             guildOwnerId: 'owner',
             guildId: guildId,
             currentUserId: userId,
-            everyonePermissions: Permission.viewChannel.value,
+            everyonePermissions: PermissionBits.viewChannel,
             memberRoles: [
               const MemberRole(id: roleAId, name: 'Admin', color: 0),
             ],
@@ -285,11 +286,9 @@ void main() {
 
           expect(
             result,
-            equals(
-              Permission.viewChannel.value | Permission.administrator.value,
-            ),
+            equals(PermissionBits.viewChannel | PermissionBits.administrator),
           );
-          expect(hasPermission(result, Permission.sendMessages), isFalse);
+          expect(hasPermission(result, PermissionBits.sendMessages), isFalse);
           expect(bypassesSlowmode(result), isFalse);
         },
       );
@@ -301,7 +300,7 @@ void main() {
           {
             'id': roleAId,
             'type': '0',
-            'allow': '${Permission.connect.value}',
+            'allow': '${PermissionBits.connect}',
             'deny': 0,
           },
         ]);
@@ -310,7 +309,7 @@ void main() {
         expect(entries, hasLength(1));
         expect(entries.single.id, roleAId);
         expect(entries.single.isRoleType, isTrue);
-        expect(entries.single.allow, BigInt.from(Permission.connect.value));
+        expect(entries.single.allow, BigInt.from(PermissionBits.connect));
       });
     });
   });

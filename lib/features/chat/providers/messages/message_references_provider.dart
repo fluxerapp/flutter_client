@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -192,7 +193,7 @@ class MessageReferencesNotifier extends _$MessageReferencesNotifier {
     final reference = schema.messageReference;
     if (reference != null &&
         reference.type != MessageReferenceType.forward &&
-        (schema.flags & messageFlagIsCrosspost) == 0) {
+        (schema.flags & MessageFlagBits.isCrosspost) == 0) {
       final refChannelId = reference.channelId;
       final refMessageId = reference.messageId;
       if (refMessageId == null || refMessageId.isEmpty) {

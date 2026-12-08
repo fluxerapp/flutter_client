@@ -1,4 +1,5 @@
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String kVoiceSessionErrorCameraPermission = 'VOICE_ERR_CAMERA_PERM';
 
@@ -45,20 +46,26 @@ const String kVoiceSessionErrorStageClientUnsupported =
 const String kVoiceSessionErrorStageUnavailable = 'VOICE_ERR_STAGE_UNAVAILABLE';
 
 const Map<String, String> kVoiceGatewayJoinErrors = <String, String>{
-  'STAGE_FULL': kVoiceSessionErrorStageFull,
-  'STAGE_CLIENT_UNSUPPORTED': kVoiceSessionErrorStageClientUnsupported,
-  'STAGE_CHANNELS_UNAVAILABLE': kVoiceSessionErrorStageUnavailable,
-  'VOICE_E2EE_REQUIRED': kVoiceSessionErrorE2eeRequired,
-  'VOICE_P2P_CONSENT_REQUIRED': kVoiceSessionErrorP2pConsentRequired,
-  'VOICE_P2P_UNAVAILABLE': kVoiceSessionErrorP2pUnavailable,
-  'VOICE_CHANNEL_FULL': kVoiceSessionErrorChannelFull,
-  'VOICE_MEMBER_TIMED_OUT': kVoiceSessionErrorTimedOut,
-  'VOICE_CONNECTION_LIMIT_REACHED': kVoiceSessionErrorConnectionLimit,
-  'VOICE_UNCLAIMED_ACCOUNT': kVoiceSessionErrorUnclaimed,
-  'VOICE_PERMISSION_DENIED': kVoiceSessionErrorNoConnectPermission,
-  'VOICE_CHANNEL_NOT_FOUND': kVoiceSessionErrorChannelUnavailable,
-  'VOICE_INVALID_CHANNEL_TYPE': kVoiceSessionErrorChannelUnavailable,
-  'VOICE_GUILD_NOT_FOUND': kVoiceSessionErrorChannelUnavailable,
+  GatewayErrorCodes.stageFull: kVoiceSessionErrorStageFull,
+  GatewayErrorCodes.stageClientUnsupported:
+      kVoiceSessionErrorStageClientUnsupported,
+  GatewayErrorCodes.stageChannelsUnavailable:
+      kVoiceSessionErrorStageUnavailable,
+  GatewayErrorCodes.voiceE2eeRequired: kVoiceSessionErrorE2eeRequired,
+  GatewayErrorCodes.voiceP2pConsentRequired:
+      kVoiceSessionErrorP2pConsentRequired,
+  GatewayErrorCodes.voiceP2pUnavailable: kVoiceSessionErrorP2pUnavailable,
+  GatewayErrorCodes.voiceChannelFull: kVoiceSessionErrorChannelFull,
+  GatewayErrorCodes.voiceMemberTimedOut: kVoiceSessionErrorTimedOut,
+  GatewayErrorCodes.voiceConnectionLimitReached:
+      kVoiceSessionErrorConnectionLimit,
+  GatewayErrorCodes.voiceUnclaimedAccount: kVoiceSessionErrorUnclaimed,
+  GatewayErrorCodes.voicePermissionDenied:
+      kVoiceSessionErrorNoConnectPermission,
+  GatewayErrorCodes.voiceChannelNotFound: kVoiceSessionErrorChannelUnavailable,
+  GatewayErrorCodes.voiceInvalidChannelType:
+      kVoiceSessionErrorChannelUnavailable,
+  GatewayErrorCodes.voiceGuildNotFound: kVoiceSessionErrorChannelUnavailable,
 };
 
 const String kVoiceSessionErrorMicPublish = 'VOICE_ERR_MIC_PUBLISH';

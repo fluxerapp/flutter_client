@@ -56,6 +56,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show FluxerClient;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -466,7 +467,7 @@ void main() {
       await openHeaderSheet(
         tester,
         state: stateFor(),
-        guildPermissions: Permission.manageChannels.value,
+        guildPermissions: PermissionBits.manageChannels,
       );
 
       expectInOrder(tester, <String>[
@@ -608,8 +609,8 @@ void main() {
             channelListState: _state(),
             unread: const {'c1': UnreadState(), 'c2': UnreadState()},
             permissionBits: {
-              'c1': Permission.createInstantInvite.value,
-              'c2': Permission.viewChannel.value,
+              'c1': PermissionBits.createInstantInvite,
+              'c2': PermissionBits.viewChannel,
             },
           ),
         ),
@@ -685,7 +686,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
             ),
             effectiveGuildChannelPermissionBitsProvider(
               'cat1',
@@ -715,7 +716,7 @@ void main() {
             ),
             effectiveGuildChannelPermissionBitsProvider(
               'cat1',
-            ).overrideWith((ref) => Permission.manageChannels.value),
+            ).overrideWith((ref) => PermissionBits.manageChannels),
           ],
         ),
       );
@@ -787,7 +788,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
               database: database,
             ),
             ..._apiOverrides(adapter),
@@ -888,7 +889,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
               database: database,
             ),
             ..._apiOverrides(adapter),
@@ -928,7 +929,7 @@ void main() {
           overrides: _buildOverrides(
             channelListState: _state(),
             unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-            permissionBits: {'c1': Permission.manageChannels.value},
+            permissionBits: {'c1': PermissionBits.manageChannels},
           ),
         ),
       );
@@ -957,7 +958,7 @@ void main() {
             ..._buildOverrides(
               channelListState: _state(),
               unread: const {'c1': UnreadState(), 'c2': UnreadState()},
-              permissionBits: {'c1': Permission.manageChannels.value},
+              permissionBits: {'c1': PermissionBits.manageChannels},
             ),
             channelByIdProvider(
               'c1',
@@ -1160,7 +1161,7 @@ void main() {
           overrides: _buildOverrides(
             channelListState: _voiceChannelState(),
             unread: const {'voice-1': UnreadState()},
-            sidebarConnectBits: {voiceChannelId: Permission.viewChannel.value},
+            sidebarConnectBits: {voiceChannelId: PermissionBits.viewChannel},
           ),
         ),
       );
@@ -1219,7 +1220,7 @@ void main() {
             unread: const {'voice-1': UnreadState()},
             sidebarConnectBits: {
               voiceChannelId:
-                  Permission.viewChannel.value | Permission.connect.value,
+                  PermissionBits.viewChannel | PermissionBits.connect,
             },
           ),
         ),

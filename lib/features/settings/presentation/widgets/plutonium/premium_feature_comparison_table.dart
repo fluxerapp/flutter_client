@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_context.dart';
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/limits/limit_resolver.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
@@ -10,6 +9,7 @@ import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 class PremiumFeatureComparisonTable extends ConsumerWidget {
@@ -34,10 +34,10 @@ class PremiumFeatureComparisonTable extends ConsumerWidget {
         limits: response.limits,
         key: key,
         context: freeContext,
-        fallback: kDefaultFreeLimits[key] ?? -1,
+        fallback: RestrictedLimitDefaults.values[key] ?? -1,
       ),
-      loading: () => kDefaultFreeLimits[key] ?? -1,
-      error: (_, _) => kDefaultFreeLimits[key] ?? -1,
+      loading: () => RestrictedLimitDefaults.values[key] ?? -1,
+      error: (_, _) => RestrictedLimitDefaults.values[key] ?? -1,
     );
 
     int premiumLimit(String key) => wellKnown.when(
@@ -45,10 +45,10 @@ class PremiumFeatureComparisonTable extends ConsumerWidget {
         limits: response.limits,
         key: key,
         context: premiumContext,
-        fallback: kDefaultFreeLimits[key] ?? -1,
+        fallback: RestrictedLimitDefaults.values[key] ?? -1,
       ),
-      loading: () => kDefaultFreeLimits[key] ?? -1,
-      error: (_, _) => kDefaultFreeLimits[key] ?? -1,
+      loading: () => RestrictedLimitDefaults.values[key] ?? -1,
+      error: (_, _) => RestrictedLimitDefaults.values[key] ?? -1,
     );
 
     final List<({String label, String free, String premium})> rows = [

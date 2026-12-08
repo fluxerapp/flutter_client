@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -9,6 +8,7 @@ import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/features/ui/toggle_switch/fluxer_toggle_switch.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class AttachmentEditModal {
   AttachmentEditModal._();
@@ -64,7 +64,7 @@ class _AttachmentEditSheetBodyState
       text: widget.attachment.description ?? '',
     );
     _spoilerNotifier = ValueNotifier<bool>(
-      (widget.attachment.flags & attachmentFlagIsSpoiler) != 0,
+      (widget.attachment.flags & MessageAttachmentFlagBits.isSpoiler) != 0,
     );
   }
 
@@ -79,9 +79,9 @@ class _AttachmentEditSheetBodyState
   void _executeSaveAndClose() {
     final String name = _filenameController.text.trim();
     final String desc = _descriptionController.text.trim();
-    int flags = widget.attachment.flags & ~attachmentFlagIsSpoiler;
+    int flags = widget.attachment.flags & ~MessageAttachmentFlagBits.isSpoiler;
     if (_spoilerNotifier.value) {
-      flags |= attachmentFlagIsSpoiler;
+      flags |= MessageAttachmentFlagBits.isSpoiler;
     }
     ref
         .read(

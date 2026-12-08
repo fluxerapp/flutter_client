@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -31,6 +30,7 @@ import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart' show GatewayState;
 
@@ -235,8 +235,7 @@ class _ForumChannelViewState extends ConsumerState<ForumChannelView> {
     final bool canPost = mayCreateForumPost ?? false;
     final bool showNewPostFab = mayCreateForumPost ?? true;
     final bool canAddReactions =
-        actor != null &&
-        (actor.permissions & Permission.addReactions.value) != 0;
+        actor != null && (actor.permissions & PermissionBits.addReactions) != 0;
     final List<ForumTagResponse> tags = forumAvailableTags(forum);
     final ForumLayout layout = view.layout(forum);
     final ForumListKind kind = view.isSearching

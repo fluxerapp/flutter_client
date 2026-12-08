@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_attachment_update.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -212,20 +213,20 @@ void main() {
     final body = buildMessageCreateBody(
       content: 'hi',
       favoriteMemeId: 'meme-1',
-      messageFlags: messageFlagSuppressNotifications,
+      messageFlags: MessageFlagBits.suppressNotifications,
     );
 
     expect(body['favorite_meme_id'], 'meme-1');
-    expect(body['flags'], messageFlagSuppressNotifications);
+    expect(body['flags'], MessageFlagBits.suppressNotifications);
   });
 
   test('buildMessageCreateBody passes explicit message flags through', () {
     final body = buildMessageCreateBody(
       content: 'hi',
-      messageFlags: messageFlagSuppressNotifications,
+      messageFlags: MessageFlagBits.suppressNotifications,
     );
 
-    expect(body['flags'], messageFlagSuppressNotifications);
+    expect(body['flags'], MessageFlagBits.suppressNotifications);
     expect(body.containsKey('favorite_meme_id'), isFalse);
   });
 

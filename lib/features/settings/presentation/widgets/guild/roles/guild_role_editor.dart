@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
@@ -59,9 +58,9 @@ class GuildRoleEditor extends ConsumerStatefulWidget {
   onRoleUpdate;
   final VoidCallback onDeleteRole;
   final VoidCallback onClearPermissions;
-  final ValueChanged<Permission> onPermissionToggle;
+  final ValueChanged<int> onPermissionToggle;
   final ValueChanged<String> onPermissionSearchQueryChange;
-  final String? Function(Permission permission) permissionDisabledReason;
+  final String? Function(int permission) permissionDisabledReason;
   final String previewDisplayName;
   final String? previewAvatarUrl;
   final String previewUserId;

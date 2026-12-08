@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String kSystemMessageUsernamePlaceholder = '{username}';
 const String kSystemMessageMentionedUsernamePlaceholder = '{userName}';
@@ -338,7 +339,7 @@ String stageSystemMessageTemplate(
           : l10n.systemStageStarted(username);
     case messageTypeStageEnd:
       final bool automatic =
-          (message.flags & messageFlagStageEndedAutomatically) != 0;
+          (message.flags & MessageFlagBits.stageEndedAutomatically) != 0;
       if (automatic) {
         return hasTopic
             ? l10n.systemStageEndedAutomaticallyWithTopic(topic)

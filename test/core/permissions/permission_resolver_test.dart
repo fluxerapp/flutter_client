@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/permissions/channel_permission_resolver.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/permission_resolver.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('PermissionResolver', () {
@@ -33,26 +34,26 @@ void main() {
       final result = resolveGuildPermissions(
         guildOwnerId: 'owner',
         currentUserId: 'user1',
-        everyonePermissions: Permission.viewChannel.value,
+        everyonePermissions: PermissionBits.viewChannel,
         memberRoles: [
-          MemberRole(
+          const MemberRole(
             id: 'role1',
             name: 'Mod',
             color: 0,
-            permissions: Permission.manageMessages.value,
+            permissions: PermissionBits.manageMessages,
           ),
-          MemberRole(
+          const MemberRole(
             id: 'role2',
             name: 'Helper',
             color: 0,
-            permissions: Permission.kickMembers.value,
+            permissions: PermissionBits.kickMembers,
           ),
         ],
       );
-      expect(hasPermission(result, Permission.viewChannel), isTrue);
-      expect(hasPermission(result, Permission.manageMessages), isTrue);
-      expect(hasPermission(result, Permission.kickMembers), isTrue);
-      expect(hasPermission(result, Permission.manageGuild), isFalse);
+      expect(hasPermission(result, PermissionBits.viewChannel), isTrue);
+      expect(hasPermission(result, PermissionBits.manageMessages), isTrue);
+      expect(hasPermission(result, PermissionBits.kickMembers), isTrue);
+      expect(hasPermission(result, PermissionBits.manageGuild), isFalse);
     });
 
     test('everyone permissions are included as base', () {
@@ -60,12 +61,12 @@ void main() {
         guildOwnerId: 'owner',
         currentUserId: 'user1',
         everyonePermissions:
-            Permission.sendMessages.value | Permission.viewChannel.value,
+            PermissionBits.sendMessages | PermissionBits.viewChannel,
         memberRoles: const [],
       );
-      expect(hasPermission(result, Permission.sendMessages), isTrue);
-      expect(hasPermission(result, Permission.viewChannel), isTrue);
-      expect(hasPermission(result, Permission.manageGuild), isFalse);
+      expect(hasPermission(result, PermissionBits.sendMessages), isTrue);
+      expect(hasPermission(result, PermissionBits.viewChannel), isTrue);
+      expect(hasPermission(result, PermissionBits.manageGuild), isFalse);
     });
 
     test('non-owner non-admin gets only assigned permissions', () {
@@ -82,27 +83,27 @@ void main() {
           ),
         ],
       );
-      expect(hasPermission(result, Permission.manageGuild), isTrue);
-      expect(hasPermission(result, Permission.administrator), isFalse);
+      expect(hasPermission(result, PermissionBits.manageGuild), isTrue);
+      expect(hasPermission(result, PermissionBits.administrator), isFalse);
     });
 
     test('bypassesSlowmode needs the bypass slowmode bit', () {
-      expect(bypassesSlowmode(Permission.bypassSlowmode.value), isTrue);
+      expect(bypassesSlowmode(PermissionBits.bypassSlowmode), isTrue);
       expect(bypassesSlowmode(allPermissions), isTrue);
-      expect(bypassesSlowmode(Permission.administrator.value), isFalse);
-      expect(bypassesSlowmode(Permission.sendMessages.value), isFalse);
+      expect(bypassesSlowmode(PermissionBits.administrator), isFalse);
+      expect(bypassesSlowmode(PermissionBits.sendMessages), isFalse);
     });
   });
 
   group('guild MFA restriction', () {
-    final MemberRole modRole = MemberRole(
+    const MemberRole modRole = MemberRole(
       id: 'mod',
       name: 'Mod',
       color: 0,
       permissions:
-          Permission.manageRoles.value |
-          Permission.kickMembers.value |
-          Permission.sendMessages.value,
+          PermissionBits.manageRoles |
+          PermissionBits.kickMembers |
+          PermissionBits.sendMessages,
     );
 
     test('restricts only when elevated, not owner, and user lacks MFA', () {
@@ -144,14 +145,14 @@ void main() {
       final int result = resolveGuildPermissions(
         guildOwnerId: 'owner',
         currentUserId: 'user1',
-        everyonePermissions: Permission.viewChannel.value,
+        everyonePermissions: PermissionBits.viewChannel,
         memberRoles: <MemberRole>[modRole],
         guildMfaRestricted: true,
       );
-      expect(hasPermission(result, Permission.manageRoles), isFalse);
-      expect(hasPermission(result, Permission.kickMembers), isFalse);
-      expect(hasPermission(result, Permission.sendMessages), isTrue);
-      expect(hasPermission(result, Permission.viewChannel), isTrue);
+      expect(hasPermission(result, PermissionBits.manageRoles), isFalse);
+      expect(hasPermission(result, PermissionBits.kickMembers), isFalse);
+      expect(hasPermission(result, PermissionBits.sendMessages), isTrue);
+      expect(hasPermission(result, PermissionBits.viewChannel), isTrue);
     });
 
     test('strips elevated permissions from administrators', () {
@@ -160,17 +161,17 @@ void main() {
         currentUserId: 'user1',
         everyonePermissions: 0,
         memberRoles: <MemberRole>[
-          MemberRole(
+          const MemberRole(
             id: 'admin',
             name: 'Admin',
             color: 0,
-            permissions: Permission.administrator.value,
+            permissions: PermissionBits.administrator,
           ),
         ],
         guildMfaRestricted: true,
       );
       expect(result & elevatedPermissions, 0);
-      expect(hasPermission(result, Permission.sendMessages), isTrue);
+      expect(hasPermission(result, PermissionBits.sendMessages), isTrue);
     });
 
     test('owner keeps all permissions', () {
@@ -189,7 +190,7 @@ void main() {
         guildOwnerId: 'owner',
         guildId: 'guild',
         currentUserId: 'user1',
-        everyonePermissions: Permission.viewChannel.value,
+        everyonePermissions: PermissionBits.viewChannel,
         memberRoles: <MemberRole>[modRole],
         memberRecordPresent: true,
         overwriteLayersRootToLeaf: <List<ChannelOverwriteEntry>>[
@@ -197,16 +198,16 @@ void main() {
             ChannelOverwriteEntry(
               id: 'user1',
               isRoleType: false,
-              allow: BigInt.from(Permission.manageMessages.value),
+              allow: BigInt.from(PermissionBits.manageMessages),
               deny: BigInt.zero,
             ),
           ],
         ],
         guildMfaRestricted: true,
       );
-      expect(hasPermission(result, Permission.manageMessages), isFalse);
-      expect(hasPermission(result, Permission.manageRoles), isFalse);
-      expect(hasPermission(result, Permission.sendMessages), isTrue);
+      expect(hasPermission(result, PermissionBits.manageMessages), isFalse);
+      expect(hasPermission(result, PermissionBits.manageRoles), isFalse);
+      expect(hasPermission(result, PermissionBits.sendMessages), isTrue);
     });
   });
 }

@@ -1,6 +1,6 @@
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class LimitEvaluator {
   LimitEvaluator(LimitConfigSnapshot snapshot)
@@ -14,7 +14,7 @@ class LimitEvaluator {
     Map<String, int>? baseLimits,
   }) {
     final Map<String, int> resolvedLimits = Map<String, int>.from(
-      baseLimits ?? kDefaultFreeLimits,
+      baseLimits ?? RestrictedLimitDefaults.values,
     );
     for (final LimitRule rule in _sortedRules) {
       if (!_ruleMatches(rule.filters, context)) {
@@ -107,12 +107,12 @@ void _applyRuleToResolvedLimits(
 ) {
   final bool hasGuildFilters = (rule.filters?.guildFeatures?.length ?? 0) > 0;
   final bool hasTraitFilters = (rule.filters?.traits?.length ?? 0) > 0;
-  for (final String key in kAllLimitKeys) {
+  for (final String key in LimitKeys.values) {
     final int? value = rule.limits[key];
     if (value == null || value < 0) {
       continue;
     }
-    final LimitScope scope = kLimitKeyScopes[key] ?? LimitScope.user;
+    final LimitScope scope = LimitKeys.scopes[key] ?? LimitScope.user;
     if (!_shouldApplyLimitForContext(
       scope,
       evaluationContext,

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -64,7 +63,7 @@ class _ChannelPermissionEditorPanelState
     if (specs.isEmpty) {
       return null;
     }
-    final List<Permission> permissions = specs
+    final List<int> permissions = specs
         .expand((GuildPermissionCategorySpec spec) => spec.permissions)
         .map((GuildPermissionEntry entry) => entry.flag)
         .toList();
@@ -72,14 +71,14 @@ class _ChannelPermissionEditorPanelState
       return null;
     }
     final ChannelPermissionState firstState = resolvePermissionState(
-      permissionBit: BigInt.from(permissions.first.value),
+      permissionBit: BigInt.from(permissions.first),
       allow: widget.entry.allow,
       deny: widget.entry.deny,
     );
     final bool allSame = permissions.every(
-      (Permission permission) =>
+      (int permission) =>
           resolvePermissionState(
-            permissionBit: BigInt.from(permission.value),
+            permissionBit: BigInt.from(permission),
             allow: widget.entry.allow,
             deny: widget.entry.deny,
           ) ==
@@ -103,7 +102,7 @@ class _ChannelPermissionEditorPanelState
       for (final GuildPermissionEntry permission in spec.permissions) {
         next = setPermissionState(
           entry: next,
-          permissionBit: BigInt.from(permission.flag.value),
+          permissionBit: BigInt.from(permission.flag),
           state: state,
         );
       }
@@ -111,14 +110,11 @@ class _ChannelPermissionEditorPanelState
     widget.onEntryChanged(next);
   }
 
-  void _onPermissionChanged(
-    Permission permission,
-    ChannelPermissionState state,
-  ) {
+  void _onPermissionChanged(int permission, ChannelPermissionState state) {
     widget.onEntryChanged(
       setPermissionState(
         entry: widget.entry,
-        permissionBit: BigInt.from(permission.value),
+        permissionBit: BigInt.from(permission),
         state: state,
       ),
     );

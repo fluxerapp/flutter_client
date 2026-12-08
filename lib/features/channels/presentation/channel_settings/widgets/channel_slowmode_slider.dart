@@ -1,4 +1,3 @@
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel_overview_update.dart';
 import 'package:fluxer_app/features/channels/presentation/channel_settings/widgets/channel_settings_control_row.dart';
@@ -7,6 +6,7 @@ import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_permi
 import 'package:fluxer_app/features/ui/slider/fluxer_slider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class ChannelSlowmodeSlider extends StatelessWidget {
   const ChannelSlowmodeSlider({
@@ -34,7 +34,7 @@ class ChannelSlowmodeSlider extends StatelessWidget {
     final String slowmodeDescription =
         description ??
         l10n.channelSettingsSlowmodeDescription(
-          permissionTitle(l10n, Permission.bypassSlowmode),
+          permissionTitle(l10n, PermissionBits.bypassSlowmode),
         );
     final int snapped = snapSlowmodeSeconds(value);
     return ChannelSettingsControlRow(

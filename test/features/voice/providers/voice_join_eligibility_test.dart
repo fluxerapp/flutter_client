@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 
 VoiceJoinEligibility _resolve({
   bool channelExists = true,
@@ -41,7 +42,7 @@ void main() {
     });
 
     test('denies join without Connect on guild voice channels', () {
-      final int bitsWithoutConnect = allPermissions & ~Permission.connect.value;
+      const int bitsWithoutConnect = allPermissions & ~PermissionBits.connect;
       expect(
         canJoinGuildVoiceChannelFromBits(
           guildId: 'g1',
@@ -57,7 +58,7 @@ void main() {
         canJoinGuildVoiceChannelFromBits(
           guildId: 'g1',
           channelType: ChannelType.guildVoice,
-          permissionBits: Permission.connect.value,
+          permissionBits: PermissionBits.connect,
         ),
         isTrue,
       );
@@ -159,7 +160,7 @@ void main() {
     });
 
     test('lets move members and stage moderators past a full stage', () {
-      final int connect = Permission.connect.value;
+      const int connect = PermissionBits.connect;
       VoiceJoinEligibility full(ChannelType type, int bits) => _resolve(
         channelType: type,
         connectPermissionBits: connect | bits,
@@ -167,19 +168,16 @@ void main() {
         occupiedConnectionCount: 2,
       );
       expect(
-        full(ChannelType.guildStageVoice, Permission.moveMembers.value).canJoin,
+        full(ChannelType.guildStageVoice, PermissionBits.moveMembers).canJoin,
         isTrue,
       );
       expect(
-        full(
-          ChannelType.guildStageVoice,
-          Permission.moderateStage.value,
-        ).canJoin,
+        full(ChannelType.guildStageVoice, PermissionBits.moderateStage).canJoin,
         isTrue,
       );
       expect(full(ChannelType.guildStageVoice, 0).canJoin, isFalse);
       expect(
-        full(ChannelType.guildVoice, Permission.moveMembers.value).canJoin,
+        full(ChannelType.guildVoice, PermissionBits.moveMembers).canJoin,
         isFalse,
       );
     });

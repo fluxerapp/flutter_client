@@ -13,23 +13,15 @@ import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart
 import 'package:fluxer_app/features/themes/utils/shared_theme_links.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/sdk_converters.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 enum EmbedType { rich, image, gifv, link, video, audio }
 
 enum MessageDeliveryState { sending, sent, failed }
 
-const int messageFlagCrossposted = 1 << 0;
-const int messageFlagIsCrosspost = 1 << 1;
-const int messageFlagSuppressEmbeds = 1 << 2;
-const int messageFlagSourceMessageDeleted = 1 << 3;
-const int messageFlagSuppressNotifications = 1 << 12;
-const int messageFlagStageEndedAutomatically = 1 << 24;
 const int messageFlagHasThread = 1 << 5;
 const int messageFlagFailedToMentionSomeRolesInThread = 1 << 8;
-const int attachmentFlagIsSpoiler = 1 << 3;
-const int attachmentFlagContainsExplicitMedia = 1 << 4;
-const int attachmentFlagIsAnimated = 1 << 5;
 
 const int messageTypeDefault = 0;
 const int messageTypeRecipientAdd = 1;
@@ -521,7 +513,7 @@ class Attachment {
   bool get isAnimated =>
       contentType?.toLowerCase() == 'image/gif' ||
       filename.toLowerCase().endsWith('.gif') ||
-      ((flags & attachmentFlagIsAnimated) != 0 && !isVideo);
+      ((flags & MessageAttachmentFlagBits.isAnimated) != 0 && !isVideo);
 
   bool get isVideo {
     if (contentType?.startsWith('video/') ?? false) {
@@ -535,9 +527,10 @@ class Attachment {
   bool get hasRenderableDimensions => (width ?? 0) > 0 && (height ?? 0) > 0;
   bool get isInlineMedia => isPreviewMedia && hasRenderableDimensions;
   bool get isSavableMedia => isImage || isVideo || isAudio;
-  bool get isSpoiler => (flags & attachmentFlagIsSpoiler) != 0;
+  bool get isSpoiler => (flags & MessageAttachmentFlagBits.isSpoiler) != 0;
   bool get isMatureMedia =>
-      (nsfw ?? false) || (flags & attachmentFlagContainsExplicitMedia) != 0;
+      (nsfw ?? false) ||
+      (flags & MessageAttachmentFlagBits.containsExplicitMedia) != 0;
 }
 
 class MessageSticker {
@@ -1772,11 +1765,11 @@ class Message {
     );
   }
 
-  bool get suppressEmbeds => (flags & messageFlagSuppressEmbeds) != 0;
-  bool get isCrossposted => (flags & messageFlagCrossposted) != 0;
-  bool get isCrosspostCopy => (flags & messageFlagIsCrosspost) != 0;
+  bool get suppressEmbeds => (flags & MessageFlagBits.suppressEmbeds) != 0;
+  bool get isCrossposted => (flags & MessageFlagBits.crossposted) != 0;
+  bool get isCrosspostCopy => (flags & MessageFlagBits.isCrosspost) != 0;
   bool get isCrosspostSourceDeleted =>
-      isCrosspostCopy && (flags & messageFlagSourceMessageDeleted) != 0;
+      isCrosspostCopy && (flags & MessageFlagBits.sourceMessageDeleted) != 0;
 
   String get embedsCopyableText {
     if (suppressEmbeds) {

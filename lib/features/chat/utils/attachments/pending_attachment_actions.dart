@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
+import 'package:fluxer_dart/constants.dart';
 
 bool pendingAttachmentIsSpoiler(PendingAttachment attachment) =>
-    (attachment.flags & attachmentFlagIsSpoiler) != 0;
+    (attachment.flags & MessageAttachmentFlagBits.isSpoiler) != 0;
 
 CloudUploadController _uploads(WidgetRef ref, String channelId) => ref.read(
   cloudUploadControllerProvider(readAccountUserId(ref), channelId).notifier,
@@ -21,8 +21,8 @@ void togglePendingAttachmentSpoiler(
     filename: attachment.filename,
     description: attachment.description,
     flags: pendingAttachmentIsSpoiler(attachment)
-        ? attachment.flags & ~attachmentFlagIsSpoiler
-        : attachment.flags | attachmentFlagIsSpoiler,
+        ? attachment.flags & ~MessageAttachmentFlagBits.isSpoiler
+        : attachment.flags | MessageAttachmentFlagBits.isSpoiler,
   );
 }
 

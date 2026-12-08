@@ -95,7 +95,7 @@ class _CategoryHeader extends ConsumerWidget {
     );
     final bool canManageChannels =
         permissionBits != null &&
-        hasPermission(permissionBits, Permission.manageChannels);
+        hasPermission(permissionBits, PermissionBits.manageChannels);
     final Object? activeDrag = SidebarDragScope.activeItemOf(context);
     final bool isDragSource =
         activeDrag is ChannelReorderDragItem && activeDrag.id == category.id;
@@ -310,7 +310,7 @@ class _CategoryHeader extends ConsumerWidget {
       isMuted: isMuted,
       canManageChannels:
           permissionBits != null &&
-          hasPermission(permissionBits, Permission.manageChannels),
+          hasPermission(permissionBits, PermissionBits.manageChannels),
       developerMode: developerMode,
       hasAgreedToMatureContent: hasAgreedToMatureContent,
       mutedHint: mutedHint,

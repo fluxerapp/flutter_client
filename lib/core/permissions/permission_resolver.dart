@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 int resolveGuildPermissions({
   required String guildOwnerId,
@@ -18,7 +19,7 @@ int resolveGuildPermissions({
     permissions |= role.permissions;
   }
 
-  if (permissions & Permission.administrator.value != 0) {
+  if (permissions & PermissionBits.administrator != 0) {
     permissions = allPermissions;
   }
 

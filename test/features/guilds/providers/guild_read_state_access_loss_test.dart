@@ -4,13 +4,13 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/open_test_database.dart';
 
@@ -33,7 +33,7 @@ String _denyEveryoneView() => jsonEncode(<Object?>[
     'id': _guildId,
     'type': 0,
     'allow': '0',
-    'deny': '${Permission.viewChannel.value}',
+    'deny': '${PermissionBits.viewChannel}',
   },
 ]);
 
@@ -52,7 +52,7 @@ Future<FluxerDatabase> _seed() async {
       id: _guildId,
       guildId: _guildId,
       name: '@everyone',
-      permissions: Value(Permission.viewChannel.value.toString()),
+      permissions: Value(PermissionBits.viewChannel.toString()),
     ),
     RolesCompanion.insert(
       id: _roleId,
@@ -275,7 +275,7 @@ void main() {
         id: _roleId,
         guildId: _guildId,
         name: 'Member',
-        permissions: Value(Permission.viewChannel.value.toString()),
+        permissions: Value(PermissionBits.viewChannel.toString()),
       ),
     ]);
     final ProviderContainer container = await _mentionedContainer(db);

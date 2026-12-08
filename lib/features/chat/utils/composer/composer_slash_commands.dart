@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_dart/constants.dart';
 
 List<ComposerSlashCommand> composerSlashCommands(FluxerLocalizations l10n) {
   return <ComposerSlashCommand>[
@@ -48,7 +49,7 @@ List<ComposerSlashCommand> composerSlashCommands(FluxerLocalizations l10n) {
     ComposerActionSlashCommand(
       name: '/tts',
       description: l10n.composerCommandTtsDescription,
-      permission: Permission.sendTtsMessages,
+      permission: PermissionBits.sendTtsMessages,
       options: <ComposerCommandOption>[
         ComposerCommandOption(
           name: 'message',
@@ -61,7 +62,7 @@ List<ComposerSlashCommand> composerSlashCommands(FluxerLocalizations l10n) {
     ComposerActionSlashCommand(
       name: '/nick',
       description: l10n.composerCommandNickDescription,
-      permission: Permission.changeNickname,
+      permission: PermissionBits.changeNickname,
       requiresGuild: true,
       options: <ComposerCommandOption>[
         ComposerCommandOption(
@@ -76,7 +77,7 @@ List<ComposerSlashCommand> composerSlashCommands(FluxerLocalizations l10n) {
     ComposerActionSlashCommand(
       name: '/kick',
       description: l10n.composerCommandKickDescription,
-      permission: Permission.kickMembers,
+      permission: PermissionBits.kickMembers,
       requiresGuild: true,
       options: <ComposerCommandOption>[
         ComposerCommandOption(
@@ -96,7 +97,7 @@ List<ComposerSlashCommand> composerSlashCommands(FluxerLocalizations l10n) {
     ComposerActionSlashCommand(
       name: '/ban',
       description: l10n.composerCommandBanDescription,
-      permission: Permission.banMembers,
+      permission: PermissionBits.banMembers,
       requiresGuild: true,
       options: <ComposerCommandOption>[
         ComposerCommandOption(
@@ -241,7 +242,7 @@ bool canUseComposerCommand({
   if (command.requiresGuild && !isGuild) {
     return false;
   }
-  final Permission? permission = command.permission;
+  final int? permission = command.permission;
   if (permission != null) {
     return hasPermission(channelPermissionBits, permission);
   }
@@ -255,10 +256,10 @@ String normalizeComposerCommandName(String? commandName) {
   return commandName.startsWith('/') ? commandName.substring(1) : commandName;
 }
 
-Permission? managePermissionForCommand(String? commandName) {
+int? managePermissionForCommand(String? commandName) {
   return switch (normalizeComposerCommandName(commandName)) {
-    'kick' => Permission.kickMembers,
-    'ban' => Permission.banMembers,
+    'kick' => PermissionBits.kickMembers,
+    'ban' => PermissionBits.banMembers,
     _ => null,
   };
 }
@@ -266,7 +267,7 @@ Permission? managePermissionForCommand(String? commandName) {
 bool canManageUserForCommand({
   required String currentUserId,
   required String otherUserId,
-  required Permission permission,
+  required int permission,
   required int viewerPermissions,
   required String? ownerId,
   required bool targetIsOwner,

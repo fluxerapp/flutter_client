@@ -434,7 +434,7 @@ class _GuildTooltipContentState extends ConsumerState<_GuildTooltipContent> {
                 ),
               ),
             ],
-            if (hasPermission(widget.permissions, Permission.manageGuild) &&
+            if (hasPermission(widget.permissions, PermissionBits.manageGuild) &&
                 guild.features.contains('INVITES_DISABLED')) ...[
               const SizedBox(height: 6),
               Text(

@@ -4,8 +4,9 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_permission_overwrite_update.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
+import 'package:fluxer_dart/constants.dart';
 
-final BigInt _kRequestToSpeak = BigInt.from(Permission.requestToSpeak.value);
+final BigInt _kRequestToSpeak = BigInt.from(PermissionBits.requestToSpeak);
 
 List<StageAudienceRow> stageRequestRows(StageAudienceList? list) {
   return <StageAudienceRow>[
@@ -46,7 +47,7 @@ bool stageEveryoneCanRequest({
       return true;
     }
   }
-  return hasPermission(everyonePermissions, Permission.requestToSpeak);
+  return hasPermission(everyonePermissions, PermissionBits.requestToSpeak);
 }
 
 List<ChannelPermissionOverwriteEntry> stageEveryoneRequestOverwrites({

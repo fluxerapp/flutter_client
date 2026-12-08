@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
@@ -15,6 +14,7 @@ import 'package:fluxer_app/features/forum/data/forum_repository.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/providers/forum_posts_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../helpers/open_test_database.dart';
 
@@ -358,11 +358,10 @@ void main() {
 class _Access extends Notifier<ThreadActor?> {
   @override
   ThreadActor? build() =>
-      ThreadActor(permissions: Permission.viewChannel.value);
+      const ThreadActor(permissions: PermissionBits.viewChannel);
 
-  void grant() => state = ThreadActor(
-    permissions:
-        Permission.viewChannel.value | Permission.readMessageHistory.value,
+  void grant() => state = const ThreadActor(
+    permissions: PermissionBits.viewChannel | PermissionBits.readMessageHistory,
   );
 }
 

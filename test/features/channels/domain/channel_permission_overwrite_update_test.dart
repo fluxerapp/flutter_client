@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_overview_update.dart';
 import 'package:fluxer_app/features/channels/domain/channel_permission_overwrite_update.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 void main() {
-  final BigInt viewChannelBit = BigInt.from(Permission.viewChannel.value);
+  final BigInt viewChannelBit = BigInt.from(PermissionBits.viewChannel);
   final ChannelPermissionOverwriteEntry baseEntry =
       ChannelPermissionOverwriteEntry(
         id: 'role-1',

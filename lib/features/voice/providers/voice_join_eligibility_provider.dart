@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/voice/utils/stage/permissions.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -46,14 +47,14 @@ bool canJoinGuildVoiceChannelFromBits({
   if (permissionBits == null) {
     return true;
   }
-  return hasPermission(permissionBits, Permission.connect);
+  return hasPermission(permissionBits, PermissionBits.connect);
 }
 
 bool _bypassesStageCapacity(ChannelType channelType, int? permissionBits) {
   if (channelType != ChannelType.guildStageVoice || permissionBits == null) {
     return false;
   }
-  return hasPermission(permissionBits, Permission.moveMembers) ||
+  return hasPermission(permissionBits, PermissionBits.moveMembers) ||
       isStageModerator(permissionBits);
 }
 

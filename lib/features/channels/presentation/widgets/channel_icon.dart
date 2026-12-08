@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_access_icon_flags.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String _kAssetDir = 'assets/images/icons/channels';
 
@@ -26,7 +27,7 @@ ChannelIconAccessOverlay resolveChannelIconAccessOverlay({
   final int? connectBits = canConnectPermissionBits ?? effectivePermissionBits;
   if (isVoiceLike &&
       connectBits != null &&
-      !hasPermission(connectBits, Permission.connect)) {
+      !hasPermission(connectBits, PermissionBits.connect)) {
     return ChannelIconAccessOverlay.noConnect;
   }
   if (channel.nsfw) {

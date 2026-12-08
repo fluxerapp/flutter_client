@@ -111,6 +111,7 @@ import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/input_modality.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
@@ -1381,7 +1382,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         roleName: (String id) => input.roleNames[id],
         channelName: (String id) => input.channelNames[id],
         revealSpoilers: revealSpoilers,
-        isSilent: (msg.flags & messageFlagSuppressNotifications) != 0,
+        isSilent: (msg.flags & MessageFlagBits.suppressNotifications) != 0,
         currentUserId: widget.currentUserId,
       ),
     );
@@ -2440,7 +2441,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                         ),
                       ),
                     ),
-                    if ((msg.flags & messageFlagSuppressNotifications) !=
+                    if ((msg.flags & MessageFlagBits.suppressNotifications) !=
                         0) ...[
                       const SizedBox(width: 6),
                       _buildSilentIndicator(context),

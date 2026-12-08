@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/constants/user_flags.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/channel_message_stream.dart';
+import 'package:fluxer_dart/constants.dart';
 
 Message _message({
   required String id,
@@ -99,12 +100,12 @@ void main() {
         _message(
           id: '1',
           authorId: 'spam-user',
-          authorPublicFlags: kUserFlagSpammer,
+          authorPublicFlags: UserFlagBits.spammer,
         ),
         _message(
           id: '2',
           authorId: 'spam-user',
-          authorPublicFlags: kUserFlagSpammer,
+          authorPublicFlags: UserFlagBits.spammer,
         ),
       ];
       final List<ChannelStreamItem> stream = createChannelStream(
@@ -121,7 +122,11 @@ void main() {
 
     test('does not collapse own spammer messages', () {
       final List<Message> messages = <Message>[
-        _message(id: '1', authorId: 'me', authorPublicFlags: kUserFlagSpammer),
+        _message(
+          id: '1',
+          authorId: 'me',
+          authorPublicFlags: UserFlagBits.spammer,
+        ),
       ];
       final List<ChannelStreamItem> stream = createChannelStream(
         messages: messages,
@@ -136,7 +141,7 @@ void main() {
         _message(
           id: '1',
           authorId: 'blocked',
-          authorPublicFlags: kUserFlagSpammer,
+          authorPublicFlags: UserFlagBits.spammer,
         ),
       ];
       final List<ChannelStreamItem> stream = createChannelStream(
@@ -158,7 +163,7 @@ void main() {
         _message(
           id: '2',
           authorId: 'spam-user',
-          authorPublicFlags: kUserFlagSpammer,
+          authorPublicFlags: UserFlagBits.spammer,
         ),
       ];
       final List<ChannelStreamItem> stream = createChannelStream(

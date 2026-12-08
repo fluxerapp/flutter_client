@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_length_constants.dart';
 
 void main() {
@@ -7,14 +7,14 @@ void main() {
     test('returns non-premium fallback', () {
       expect(
         resolveMaxMessageLength(isPremium: false),
-        kMaxMessageLengthNonPremium,
+        RestrictedLimitDefaults.maxMessageLength,
       );
     });
 
     test('returns premium fallback', () {
       expect(
         resolveMaxMessageLength(isPremium: true),
-        kMaxMessageLengthPremium,
+        StockLimitDefaults.maxMessageLength,
       );
     });
   });

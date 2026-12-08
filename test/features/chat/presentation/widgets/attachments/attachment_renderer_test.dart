@@ -19,12 +19,12 @@ import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attach
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/voice_message_player.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/forwarded_message_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/spoiler_overlay.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/voice_message_constants.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_waveform.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 import '../../../../../helpers/test_l10n.dart';
@@ -137,7 +137,7 @@ void main() {
           inlineAttachmentMedia: true,
           dimensionSize: MediaDimensionSize.small,
           revealSpoilers: false,
-          messageFlags: kMessageFlagVoiceMessage,
+          messageFlags: MessageFlagBits.voiceMessage,
         ),
       ),
     );
@@ -210,7 +210,7 @@ void main() {
     final Attachment attachment = _buildAttachment(
       filename: 'secret.png',
       url: 'https://cdn.example/secret.png',
-      flags: attachmentFlagIsSpoiler,
+      flags: MessageAttachmentFlagBits.isSpoiler,
     );
     await tester.pumpWidget(
       _buildTestApp(
@@ -308,7 +308,7 @@ void main() {
           url: 'https://cdn.example/secret.png',
           width: 640,
           height: 360,
-          flags: attachmentFlagIsSpoiler,
+          flags: MessageAttachmentFlagBits.isSpoiler,
         ),
       ];
       await tester.pumpWidget(

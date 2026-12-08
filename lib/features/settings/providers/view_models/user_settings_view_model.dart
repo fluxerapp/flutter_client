@@ -28,6 +28,7 @@ import 'package:fluxer_app/shared/external_links/external_link_utils.dart'
 import 'package:fluxer_app/shared/providers/user_profile.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -427,7 +428,7 @@ class UserSettingsViewState {
   bool get isEditedGuildAccentColorSet => _editedGuildAccentColor != _unset;
 
   bool get canChangeNickname =>
-      hasPermission(guildPermissions, Permission.changeNickname);
+      hasPermission(guildPermissions, PermissionBits.changeNickname);
 
   String? get avatarUrl {
     return FluxerMediaUrl.userAvatar(userId: userId, hash: avatar);

@@ -1,9 +1,9 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('ChannelIcon tinting', () {
@@ -71,7 +71,7 @@ void main() {
       final String asset = await pumpAndReadAsset(
         tester,
         channel: channel,
-        connectBits: Permission.viewChannel.value,
+        connectBits: PermissionBits.viewChannel,
       );
       expect(asset, contains('voice_locked'));
     });
@@ -88,7 +88,7 @@ void main() {
       final String asset = await pumpAndReadAsset(
         tester,
         channel: channel,
-        connectBits: Permission.viewChannel.value | Permission.connect.value,
+        connectBits: PermissionBits.viewChannel | PermissionBits.connect,
       );
       expect(asset, contains('voice.svg'));
       expect(asset, isNot(contains('voice_locked')));

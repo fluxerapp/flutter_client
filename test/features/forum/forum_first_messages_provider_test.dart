@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -15,6 +14,7 @@ import 'package:fluxer_app/features/forum/data/forum_repository.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/providers/forum_first_messages_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../helpers/open_test_database.dart';
 
@@ -90,7 +90,7 @@ void main() {
         fluxerDatabaseProvider.overrideWithValue(database),
         forumRepositoryProvider.overrideWithValue(repository),
         parentThreadActorProvider('g1', 'f1').overrideWithValue(
-          ThreadActor(permissions: Permission.viewChannel.value),
+          const ThreadActor(permissions: PermissionBits.viewChannel),
         ),
       ],
     );

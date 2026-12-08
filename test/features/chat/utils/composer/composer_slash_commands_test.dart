@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
 import 'package:fluxer_app/features/chat/services/composer_autocomplete_trigger.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_command_insertion.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_slash_commands.dart';
 import 'package:fluxer_app/features/chat/utils/composer/slash_slot_validation.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('ComposerAutocompleteTrigger command kinds', () {
@@ -89,11 +89,11 @@ void main() {
             name: '/nick',
             description: 'd',
             requiresGuild: true,
-            permission: Permission.changeNickname,
+            permission: PermissionBits.changeNickname,
           ),
           hasChannel: true,
           isGuild: false,
-          channelPermissionBits: Permission.changeNickname.value,
+          channelPermissionBits: PermissionBits.changeNickname,
         ),
         isFalse,
       );
@@ -106,12 +106,12 @@ void main() {
             name: '/kick',
             description: 'd',
             requiresGuild: true,
-            permission: Permission.kickMembers,
+            permission: PermissionBits.kickMembers,
           ),
           hasChannel: true,
           isGuild: true,
           channelPermissionBits:
-              Permission.viewChannel.value | Permission.administrator.value,
+              PermissionBits.viewChannel | PermissionBits.administrator,
         ),
         isFalse,
       );
@@ -192,8 +192,8 @@ void main() {
         canManageUserForCommand(
           currentUserId: 'me',
           otherUserId: 'them',
-          permission: Permission.kickMembers,
-          viewerPermissions: Permission.administrator.value,
+          permission: PermissionBits.kickMembers,
+          viewerPermissions: PermissionBits.administrator,
           ownerId: 'owner',
           targetIsOwner: false,
           viewerHighest: highRole,
@@ -208,8 +208,8 @@ void main() {
         canManageUserForCommand(
           currentUserId: 'me',
           otherUserId: 'me',
-          permission: Permission.kickMembers,
-          viewerPermissions: Permission.kickMembers.value,
+          permission: PermissionBits.kickMembers,
+          viewerPermissions: PermissionBits.kickMembers,
           ownerId: 'owner',
           targetIsOwner: false,
           viewerHighest: highRole,
@@ -224,8 +224,8 @@ void main() {
         canManageUserForCommand(
           currentUserId: 'me',
           otherUserId: 'them',
-          permission: Permission.kickMembers,
-          viewerPermissions: Permission.kickMembers.value,
+          permission: PermissionBits.kickMembers,
+          viewerPermissions: PermissionBits.kickMembers,
           ownerId: 'owner',
           targetIsOwner: false,
           viewerHighest: lowRole,
@@ -240,8 +240,8 @@ void main() {
         canManageUserForCommand(
           currentUserId: 'me',
           otherUserId: 'them',
-          permission: Permission.kickMembers,
-          viewerPermissions: Permission.kickMembers.value,
+          permission: PermissionBits.kickMembers,
+          viewerPermissions: PermissionBits.kickMembers,
           ownerId: 'owner',
           targetIsOwner: false,
           viewerHighest: highRole,

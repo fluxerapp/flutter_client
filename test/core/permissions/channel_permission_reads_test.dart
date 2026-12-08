@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_reads.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String _testAccountUserId = 'test-user-id';
 
@@ -11,7 +11,7 @@ void main() {
   group('readEffectiveGuildChannelPermissionBits', () {
     test('returns cached effective bits without recomputing', () async {
       const String channelId = 'channel_1';
-      final int cachedBits = Permission.viewChannel.value;
+      const int cachedBits = PermissionBits.viewChannel;
       final ProviderContainer container = ProviderContainer(
         overrides: [
           currentUserIdProvider.overrideWithValue(_testAccountUserId),
@@ -36,7 +36,7 @@ void main() {
   group('readLocalGuildChannelPermissionBits', () {
     test('returns cached local bits without recomputing', () async {
       const String channelId = 'channel_1';
-      final int cachedBits = Permission.connect.value;
+      const int cachedBits = PermissionBits.connect;
       final ProviderContainer container = ProviderContainer(
         overrides: [
           currentUserIdProvider.overrideWithValue(_testAccountUserId),

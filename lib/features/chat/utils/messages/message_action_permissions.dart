@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const Map<int, bool> kMessageTypeDeletable = <int, bool>{
   messageTypeDefault: true,
@@ -49,7 +50,7 @@ bool canDeleteMessage({
   if (channelPermissionBits == null) {
     return false;
   }
-  return hasPermission(channelPermissionBits, Permission.manageMessages);
+  return hasPermission(channelPermissionBits, PermissionBits.manageMessages);
 }
 
 bool canManageMessagesInChannel({
@@ -62,7 +63,7 @@ bool canManageMessagesInChannel({
   if (channelPermissionBits == null) {
     return false;
   }
-  return hasPermission(channelPermissionBits, Permission.manageMessages);
+  return hasPermission(channelPermissionBits, PermissionBits.manageMessages);
 }
 
 bool canPinMessageInChannel({
@@ -79,8 +80,8 @@ bool canPinMessageInChannel({
   if (channelPermissionBits == null) {
     return false;
   }
-  return hasPermission(channelPermissionBits, Permission.pinMessages) ||
-      hasPermission(channelPermissionBits, Permission.manageMessages);
+  return hasPermission(channelPermissionBits, PermissionBits.pinMessages) ||
+      hasPermission(channelPermissionBits, PermissionBits.manageMessages);
 }
 
 bool canAddReactionsInChannel({
@@ -98,7 +99,7 @@ bool canAddReactionsInChannel({
   if (channelPermissionBits == null) {
     return false;
   }
-  return hasPermission(channelPermissionBits, Permission.addReactions);
+  return hasPermission(channelPermissionBits, PermissionBits.addReactions);
 }
 
 bool canSuppressEmbedsOnMessage({

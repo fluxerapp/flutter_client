@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const int kMentionConfirmThreshold = 50;
 
@@ -287,7 +287,7 @@ String executeReplace(String text, ComposerReplaceCommand cmd) {
   if (content.startsWith(prefix)) {
     return (
       content: content.substring(prefix.length),
-      flags: messageFlagSuppressNotifications,
+      flags: MessageFlagBits.suppressNotifications,
     );
   }
   return (content: content, flags: 0);

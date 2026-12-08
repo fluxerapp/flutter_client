@@ -92,6 +92,7 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_preset
 import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
@@ -804,7 +805,7 @@ class VoiceSession extends _$VoiceSession {
           .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
           .getChannelBits(channelId);
       if (permissionBits != null &&
-          !hasPermission(permissionBits, Permission.speak)) {
+          !hasPermission(permissionBits, PermissionBits.speak)) {
         resolvedSelfMute = true;
       }
     }
@@ -2868,11 +2869,7 @@ class VoiceSession extends _$VoiceSession {
     try {
       outcome = await requestSystemPermission(kind);
     } on Object catch (error, stackTrace) {
-      talker.warning(
-        '[Voice] Permission $kind failed: $error',
-        error,
-        stackTrace,
-      );
+      talker.warning('[Voice] int $kind failed: $error', error, stackTrace);
       return false;
     }
     if (outcome == SystemPermissionOutcome.granted) {
@@ -4874,7 +4871,7 @@ class VoiceSession extends _$VoiceSession {
     if (bits == null) {
       return true;
     }
-    return hasPermission(bits, Permission.speak);
+    return hasPermission(bits, PermissionBits.speak);
   }
 
   int? _channelPermissionBits(String channelId) => ref
