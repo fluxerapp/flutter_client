@@ -3,19 +3,19 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'in_app_queue_provider.g.dart';
 
-const int kInAppQueueLimit = 10;
-
 @Riverpod(keepAlive: true)
 class InAppQueue extends _$InAppQueue {
+  static const int kLimit = 10;
+
   @override
   List<InAppMessage> build() => const <InAppMessage>[];
 
-  void enqueue(InAppMessage notification) {
-    if (state.any((InAppMessage n) => n.messageId == notification.messageId)) {
+  void enqueue(InAppMessage message) {
+    if (state.any((InAppMessage n) => n.messageId == message.messageId)) {
       return;
     }
-    final List<InAppMessage> next = <InAppMessage>[...state, notification];
-    while (next.length > kInAppQueueLimit) {
+    final List<InAppMessage> next = <InAppMessage>[...state, message];
+    while (next.length > kLimit) {
       next.removeAt(1);
     }
     state = List<InAppMessage>.unmodifiable(next);

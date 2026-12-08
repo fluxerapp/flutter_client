@@ -17,7 +17,7 @@ import 'package:fluxer_app/material_ui.dart';
 class InAppNotificationDeck extends ConsumerStatefulWidget {
   const InAppNotificationDeck({this.onOpen, super.key});
 
-  static const Duration kDisplayDuration = Duration(seconds: 5);
+  static const Duration kDisplayDuration = Duration(seconds: 6);
 
   final void Function(InAppMessage message)? onOpen;
 
@@ -78,6 +78,7 @@ class _InAppNotificationDeckState extends ConsumerState<InAppNotificationDeck>
     _motion = InAppNotificationDeckMotion(
       drag: AnimationController.unbounded(vsync: this),
       shift: AnimationController(vsync: this, value: 1),
+      fade: AnimationController(vsync: this),
     );
     _deckAnimation = Listenable.merge(<Listenable>[_presenceCurve, _vertical]);
     ref.listenManual<List<InAppMessage>>(
@@ -102,10 +103,12 @@ class _InAppNotificationDeckState extends ConsumerState<InAppNotificationDeck>
     _timer.dispose();
     _motion.drag.dispose();
     _motion.shift.dispose();
+    _motion.fade.dispose();
     super.dispose();
   }
 
-  bool get _reduceMotion => context.motion.panel == Duration.zero;
+  bool get _reduceMotion =>
+      context.motion.panel <= FluxerMotionTheme.suppressedDuration;
 
   InAppQueue get _queue => ref.read(inAppQueueProvider.notifier);
 
@@ -155,63 +158,60 @@ class _InAppNotificationDeckState extends ConsumerState<InAppNotificationDeck>
     }
     final List<InAppMessage> items = ref.read(inAppQueueProvider);
     if (items.length > 1) {
-      unawaited(_flyOff(velocity: 0));
+      unawaited(_fadeOut());
     } else {
       unawaited(_exitDeck(_queue.advance));
     }
   }
 
-  Future<void> _flyOff({required double velocity}) async {
+  Future<void> _leave(
+    TickerFuture Function() animate,
+    VoidCallback onDone,
+  ) async {
     final String? id = _activeId;
-    if (id == null) {
+    if (id == null || _leaving) {
       return;
     }
     _leaving = true;
     _timer.stop();
-    final double target = -_motion.width * _kExitFactor;
-    final AnimationController drag = _motion.drag;
-    if (_reduceMotion) {
-      drag.value = target;
-    } else if (velocity == 0) {
-      await drag
-          .animateTo(
-            target,
-            duration: context.motion.slow,
-            curve: Curves.easeInCubic,
-          )
-          .orCancel
-          .catchError((Object _) {});
-    } else {
-      final double distance = (target - drag.value).abs();
-      final int millis = (distance / velocity.abs() * 1000).round().clamp(
-        _kMinFlyOffMillis,
-        _kMaxFlyOffMillis,
-      );
-      await drag
-          .animateTo(
-            target,
-            duration: Duration(milliseconds: millis),
-            curve: Curves.easeOutCubic,
-          )
-          .orCancel
-          .catchError((Object _) {});
-    }
-    if (mounted && _activeId == id) {
-      _queue.advance();
-    }
-  }
-
-  Future<void> _exitDeck(VoidCallback onDone) async {
-    final String? id = _activeId;
-    if (id == null) {
-      return;
-    }
-    _leaving = true;
-    _timer.stop();
-    await _presence.reverse().orCancel.catchError((Object _) {});
+    await animate().orCancel.catchError((Object _) {});
     if (mounted && _activeId == id) {
       onDone();
     }
+  }
+
+  Future<void> _flyOff({required double velocity}) {
+    final AnimationController drag = _motion.drag;
+    final double target = -_motion.width * _kExitFactor;
+    final int millis = _reduceMotion
+        ? 0
+        : ((target - drag.value).abs() / velocity.abs() * 1000).round().clamp(
+            _kMinFlyOffMillis,
+            _kMaxFlyOffMillis,
+          );
+    return _leave(
+      () => drag.animateTo(
+        target,
+        duration: Duration(milliseconds: millis),
+        curve: Curves.easeOutCubic,
+      ),
+      _queue.advance,
+    );
+  }
+
+  Future<void> _fadeOut() {
+    return _leave(
+      () => _motion.fade.animateTo(
+        1,
+        duration: context.motion.slow,
+        curve: Curves.easeOut,
+      ),
+      _queue.advance,
+    );
+  }
+
+  Future<void> _exitDeck(VoidCallback onDone) {
+    return _leave(_presence.reverse, onDone);
   }
 
   void _settle(AnimationController controller, double velocity) {
@@ -267,7 +267,7 @@ class _InAppNotificationDeckState extends ConsumerState<InAppNotificationDeck>
     final double offset = _motion.drag.value;
     if (offset < -_motion.width * _kSwipeThreshold ||
         (velocity < -_kFlingVelocity && offset < 0)) {
-      unawaited(_flyOff(velocity: velocity < 0 ? velocity : -1));
+      unawaited(_flyOff(velocity: math.min(velocity, -1)));
       return;
     }
     _settle(_motion.drag, velocity);
@@ -368,7 +368,7 @@ class _InAppNotificationDeckState extends ConsumerState<InAppNotificationDeck>
             ].join(', '),
             hint: l10n.inAppNotificationSemanticsHint,
             onTap: () => _open(active),
-            onDismiss: () => unawaited(_flyOff(velocity: 0)),
+            onDismiss: () => unawaited(_fadeOut()),
             child: Listener(
               onPointerDown: _onPointerDown,
               onPointerUp: _onPointerUp,

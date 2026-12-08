@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,7 +85,9 @@ void main() {
         ..enqueue(_n('1'))
         ..enqueue(_n('2'));
       await tester.pump();
-      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(
+        InAppNotificationDeck.kDisplayDuration - const Duration(seconds: 1),
+      );
       expect(_ids(tester), <String>['1', '2']);
       await tester.pump(const Duration(seconds: 1));
       await _animate(tester);
@@ -92,6 +96,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(_ids(tester), isEmpty);
       expect(find.byType(InAppNotificationSlot), findsNothing);
+    });
+
+    testWidgets('auto advance fades the card out in place', (tester) async {
+      await tester.pumpWidget(_app());
+      _queue(tester)
+        ..enqueue(_n('1'))
+        ..enqueue(_n('2'));
+      await _animate(tester);
+      final double startX = tester.getCenter(find.text('Body 1')).dx;
+      await tester.pump(InAppNotificationDeck.kDisplayDuration);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(tester.getCenter(find.text('Body 1')).dx, closeTo(startX, 0.5));
+      final Iterable<double> opacities = tester
+          .widgetList<Opacity>(
+            find.ancestor(
+              of: find.text('Body 1'),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .map((Opacity o) => o.opacity);
+      expect(opacities.reduce(math.min), lessThan(1));
+      await _animate(tester);
+      expect(_ids(tester), <String>['2']);
+      _queue(tester).clear();
+      await tester.pumpAndSettle();
     });
 
     testWidgets('renders at most four slots for a long queue', (tester) async {

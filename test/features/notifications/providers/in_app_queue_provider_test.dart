@@ -36,13 +36,13 @@ void main() {
   });
 
   test('caps the queue while keeping the active card', () {
-    for (int i = 0; i < kInAppQueueLimit + 3; i++) {
+    for (int i = 0; i < InAppQueue.kLimit + 3; i++) {
       queue.enqueue(_n('$i'));
     }
     final List<String> result = ids();
-    expect(result, hasLength(kInAppQueueLimit));
+    expect(result, hasLength(InAppQueue.kLimit));
     expect(result.first, '0');
-    expect(result.last, '${kInAppQueueLimit + 2}');
+    expect(result.last, '${InAppQueue.kLimit + 2}');
   });
 
   test('advance removes the active card', () {

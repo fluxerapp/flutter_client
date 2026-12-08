@@ -86,7 +86,9 @@ class _InAppNotificationSlotState extends State<InAppNotificationSlot>
                 ? _kMaxRotation * (drag / math.max(motion.width, 1))
                 : 0;
             final double cardOpacity =
-                ((1 + _kVisibleDepth - depth).clamp(0, 1) * _appear.value)
+                ((1 + _kVisibleDepth - depth).clamp(0, 1) *
+                        _appear.value *
+                        (front ? motion.frontOpacity : 1))
                     .clamp(0, 1);
             final double dim = _kDimStep * depth.clamp(0, _kVisibleDepth);
             final double contentOpacity = (1 - depth).clamp(0, 1);
