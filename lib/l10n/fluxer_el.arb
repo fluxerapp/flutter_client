@@ -8805,15 +8805,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Εγγραφείτε στην κοινότητα {communityName} για να συνομιλήσετε με την ομάδα και να μείνετε ενημερωμένοι.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "mentionConfirmRoleBody": "Αυτό θα ειδοποιήσει {count} μέλη με τον ρόλο {roleName}. Συνέχεια;",
     "@mentionConfirmRoleBody": {
         "description": "Body of the large role mention confirmation dialog.",
@@ -11051,15 +11042,6 @@
         "description": "Email verification nagbar body.",
         "placeholders": {
             "displayName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Συμμετοχή στο {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
                 "type": "String"
             }
         }

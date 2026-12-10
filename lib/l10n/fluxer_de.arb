@@ -10603,15 +10603,6 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Tritt {communityName} bei, um mit dem Team zu chatten und auf dem Laufenden zu bleiben.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Aktiviere Benachrichtigungen, damit du keine Nachrichten und Erwähnungen verpasst.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -10836,15 +10827,6 @@
     "nagbarEnableMfa": "2FA aktivieren",
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
-    },
-    "nagbarJoinCommunity": "{communityName} beitreten",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "channelDetailsSearchIn": "Suchen in",
     "@channelDetailsSearchIn": {

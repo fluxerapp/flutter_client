@@ -11133,24 +11133,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "加入「{communityName}」與團隊聊天，並隨時掌握最新資訊。",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "加入「{communityName}」",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "dmUnnamedGroup": "未命名群組",
     "@dmUnnamedGroup": {
         "description": "Fallback title for a group DM without a custom name."

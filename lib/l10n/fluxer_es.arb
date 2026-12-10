@@ -8443,15 +8443,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Únete a {communityName} para chatear con el equipo y mantenerte al día.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Activa las notificaciones para no perderte mensajes y menciones.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11351,15 +11342,6 @@
     "nagbarVisionaryMfa": "Activa la autenticación de dos factores para proteger tu cuenta de Visionary.",
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
-    },
-    "nagbarJoinCommunity": "Unirse a {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarEnableNotifications": "Activar notificaciones",
     "@nagbarEnableNotifications": {

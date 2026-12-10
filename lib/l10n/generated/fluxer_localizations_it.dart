@@ -297,18 +297,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   String get nagbarEnableMfa => 'Abilita l\'autenticazione a due fattori';
 
   @override
-  String nagbarGuildMembershipCta(String communityName) {
-    return 'Unisciti a $communityName per chattare con il team e rimanere sempre aggiornato.';
-  }
-
-  @override
   String nagbarGuildMfaRequirement(String communityName) {
     return 'Moderation actions in $communityName require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.';
-  }
-
-  @override
-  String nagbarJoinCommunity(String communityName) {
-    return 'Unisciti a $communityName';
   }
 
   @override

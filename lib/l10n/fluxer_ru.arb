@@ -10949,15 +10949,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Присоединяйтесь к {communityName}, чтобы общаться с командой и быть в курсе событий.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarViewGiftInventory": "Посмотреть подарки",
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
@@ -11153,15 +11144,6 @@
     "nagbarGiftInventoryOne": "У вас есть новый подарочный код в инвентаре подарков.",
     "@nagbarGiftInventoryOne": {
         "description": "Gift inventory nagbar when one unread gift exists."
-    },
-    "nagbarJoinCommunity": "Присоединиться к {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "Включите уведомления, чтобы не пропускать сообщения и упоминания.",
     "@nagbarPushNotification": {

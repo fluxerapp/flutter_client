@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Word lid van {communityName} om met het team te chatten en op de hoogte te blijven.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Word lid van {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Schakel meldingen in, zodat je geen berichten en vermeldingen mist.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."

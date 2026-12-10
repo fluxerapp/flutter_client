@@ -10635,15 +10635,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Приєднуйтеся до спільноти «{communityName}», щоб спілкуватися з командою та бути в курсі подій.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "addGuildCreateIconHint": "PNG, JPEG, WebP, AVIF, HEIC, HEIF, JXL, SVG. Макс. 10 МБ. Рекомендовано: 512×512 пікс.",
     "@addGuildCreateIconHint": {
         "description": "Helper text under the community icon upload buttons listing accepted formats and size guidance."
@@ -11134,15 +11125,6 @@
     "nagbarViewGiftInventory": "Переглянути інвентар подарунків",
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
-    },
-    "nagbarJoinCommunity": "Приєднатися до {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "Увімкніть сповіщення, щоб не пропускати повідомлення та згадки.",
     "@nagbarPushNotification": {

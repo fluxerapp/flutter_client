@@ -10417,15 +10417,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Liity yhteisöön {communityName}, niin voit jutella tiimin kanssa ja pysyä ajan tasalla.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "systemCallJoinTheCall": "Liity puheluun",
     "@systemCallJoinTheCall": {
         "description": "Call-to-action button label on an in-progress call system message."
@@ -10886,15 +10877,6 @@
         "placeholders": {
             "count": {
                 "type": "int"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Liity yhteisöön {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
             }
         }
     },

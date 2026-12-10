@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Alătură-te {communityName} pentru a discuta cu echipa și a fi la curent cu noutățile.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Alătură-te {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Activează notificările ca să nu ratezi mesaje și mențiuni.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."

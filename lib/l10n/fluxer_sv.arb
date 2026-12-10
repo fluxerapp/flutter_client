@@ -10757,24 +10757,6 @@
     "@nagbarOpenSettings": {
         "description": "Nagbar CTA that opens user settings."
     },
-    "nagbarGuildMembershipCta": "Gå med i {communityName} för att chatta med teamet och hålla dig uppdaterad.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Gå med i {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "addGuildCreateDescription": "Skapa en community där du och dina vänner kan chatta.",
     "@addGuildCreateDescription": {
         "description": "Body text on the create-community sub-view."

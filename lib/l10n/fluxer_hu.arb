@@ -10889,24 +10889,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Csatlakozz a(z) {communityName} közösséghez, hogy beszélgethess a csapattal és naprakész maradj.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Csatlakozás a(z) {communityName} közösséghez",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarEnableNotifications": "Értesítések engedélyezése",
     "@nagbarEnableNotifications": {
         "description": "Push notification permission nagbar CTA."

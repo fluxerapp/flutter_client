@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "הצטרף ל-{communityName} כדי לשוחח עם הצוות ולהישאר מעודכן.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "הצטרף ל-{communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "אפשר התראות כדי שלא תפספס הודעות ואזכורים.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."

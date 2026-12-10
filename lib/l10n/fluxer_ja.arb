@@ -10682,15 +10682,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "{communityName}に参加して、チームとチャットしながら最新情報をチェックしましょう。",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarGiftInventoryMany": "ギフトインベントリに {count} 件の新しいギフトコードがあります。",
     "@nagbarGiftInventoryMany": {
         "description": "Gift inventory nagbar when multiple unread gifts exist.",
@@ -11094,15 +11085,6 @@
     "nagbarGiftInventoryOne": "ギフトインベントリに新しいギフトコードが届いています。",
     "@nagbarGiftInventoryOne": {
         "description": "Gift inventory nagbar when one unread gift exists."
-    },
-    "nagbarJoinCommunity": "{communityName}に参加",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "addGuildCreateSubmit": "コミュニティを作成",
     "@addGuildCreateSubmit": {

@@ -10874,24 +10874,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "加入 {communityName}，与团队聊天并获取最新资讯。",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "加入 {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatReplyHiddenSpammerAuthor": "由于原作者被标记为垃圾信息发送者，回复已隐藏。",
     "@chatReplyHiddenSpammerAuthor": {
         "description": "Reply preview placeholder when the referenced author is marked as a spammer."

@@ -10920,15 +10920,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarJoinCommunity": "เข้าร่วม {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "เปิดการแจ้งเตือนเพื่อไม่ให้พลาดข้อความและการกล่าวถึง",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11048,15 +11039,6 @@
     "nagbarVisionaryMfa": "เปิดใช้งานการยืนยันตัวตนสองปัจจัยเพื่อปกป้องบัญชี Visionary ของคุณ",
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
-    },
-    "nagbarGuildMembershipCta": "เข้าร่วม {communityName} เพื่อแชทกับทีมและติดตามข่าวสารล่าสุด",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "systemCallDurationOneYear": "1 ปี",
     "@systemCallDurationOneYear": {

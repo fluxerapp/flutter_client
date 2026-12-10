@@ -8992,15 +8992,6 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Participe de {communityName} para conversar com a equipe e ficar por dentro das novidades.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Ative as notificações para não perder mensagens e menções.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11122,15 +11113,6 @@
         "placeholders": {
             "count": {
                 "type": "int"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Entrar em {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
             }
         }
     },

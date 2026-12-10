@@ -10536,15 +10536,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "انضم إلى {communityName} للدردشة مع الفريق والبقاء على اطلاع دائم.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarEnableNotifications": "تفعيل الإشعارات",
     "@nagbarEnableNotifications": {
         "description": "Push notification permission nagbar CTA."
@@ -10648,15 +10639,6 @@
     "nagbarManageSubscription": "إدارة الاشتراك",
     "@nagbarManageSubscription": {
         "description": "Nagbar CTA that opens the billing portal."
-    },
-    "nagbarJoinCommunity": "انضم إلى {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "فعّل الإشعارات حتى لا تفوتك الرسائل والإشارات.",
     "@nagbarPushNotification": {

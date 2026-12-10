@@ -10921,15 +10921,6 @@
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
     },
-    "nagbarGuildMembershipCta": "{communityName}에 참여하여 팀과 채팅하고 최신 소식을 받아보세요.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatSpammerMessagesCollapsed": "{count, plural, =1{스팸 의심 메시지 1개} other{{count}개의 스팸 의심 메시지}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
@@ -11059,15 +11050,6 @@
     "sessionExpiredToast": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "@sessionExpiredToast": {
         "description": "Toast shown when the stored session is rejected by the server and the user is signed out to the login screen."
-    },
-    "nagbarJoinCommunity": "{communityName}에 참여하기",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPremiumGracePeriod": "구독 갱신에 실패했지만 {productName} 혜택을 {graceDate}까지 계속 이용할 수 있습니다. 지금 조치를 취하지 않으면 모든 혜택을 잃게 됩니다.",
     "@nagbarPremiumGracePeriod": {

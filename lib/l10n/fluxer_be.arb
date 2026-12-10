@@ -356,27 +356,9 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Далучайцеся да {communityName}, каб размаўляць з камандай і сачыць за навінамі.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarGuildMfaRequirement": "Мадэрацыя ў {communityName} патрабуе двухфактарнай аўтэнтыфікацыі. Уключыце 2FA, каб выганяць, баніць, даваць тайм-аўт або выдаляць паведамленні тут.",
     "@nagbarGuildMfaRequirement": {
         "description": "Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Далучыцца да {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
         "placeholders": {
             "communityName": {
                 "type": "String"

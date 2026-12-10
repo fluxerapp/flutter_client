@@ -10360,15 +10360,6 @@
     "@addGuildCreateIconHint": {
         "description": "Helper text under the community icon upload buttons listing accepted formats and size guidance."
     },
-    "nagbarJoinCommunity": "Rejoindre {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "voiceParticipantMenuViewProfile": "Voir le profil",
     "@voiceParticipantMenuViewProfile": {
         "description": "Voice participant context menu item to open the user's profile."
@@ -10919,15 +10910,6 @@
     "nagbarEnableMfa": "Activer la validation en 2 étapes",
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
-    },
-    "nagbarGuildMembershipCta": "Rejoignez {communityName} pour discuter avec l'équipe et rester informé.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "Activez les notifications pour ne manquer aucun message ni aucune mention.",
     "@nagbarPushNotification": {

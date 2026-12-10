@@ -557,23 +557,11 @@ abstract class FluxerLocalizations {
   /// **'Enable 2FA'**
   String get nagbarEnableMfa;
 
-  /// Official community membership nagbar body.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {communityName} to chat with the team and stay up to date.'**
-  String nagbarGuildMembershipCta(String communityName);
-
   /// Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.
   ///
   /// In en, this message translates to:
   /// **'Moderation actions in {communityName} require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.'**
   String nagbarGuildMfaRequirement(String communityName);
-
-  /// Official community membership nagbar CTA.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {communityName}'**
-  String nagbarJoinCommunity(String communityName);
 
   /// Push notification permission nagbar body.
   ///

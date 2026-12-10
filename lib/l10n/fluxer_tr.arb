@@ -11144,24 +11144,6 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Ekiple sohbet etmek ve güncel kalmak için {communityName} topluluğuna katıl.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "{communityName} topluluğuna katıl",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "channelDetailsFallbackTitle": "Ayrıntılar",
     "@channelDetailsFallbackTitle": {
         "description": "Fallback title in channel details when no channel or DM name is available."

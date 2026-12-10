@@ -295,18 +295,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get nagbarEnableMfa => 'Engedélyezd a 2FA-t';
 
   @override
-  String nagbarGuildMembershipCta(String communityName) {
-    return 'Csatlakozz a(z) $communityName közösséghez, hogy beszélgethess a csapattal és naprakész maradj.';
-  }
-
-  @override
   String nagbarGuildMfaRequirement(String communityName) {
     return 'Moderation actions in $communityName require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.';
-  }
-
-  @override
-  String nagbarJoinCommunity(String communityName) {
-    return 'Csatlakozás a(z) $communityName közösséghez';
   }
 
   @override

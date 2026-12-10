@@ -395,27 +395,9 @@
   "@nagbarEnableMfa": {
     "description": "Visionary MFA nagbar CTA."
   },
-  "nagbarGuildMembershipCta": "Join {communityName} to chat with the team and stay up to date.",
-  "@nagbarGuildMembershipCta": {
-    "description": "Official community membership nagbar body.",
-    "placeholders": {
-      "communityName": {
-        "type": "String"
-      }
-    }
-  },
   "nagbarGuildMfaRequirement": "Moderation actions in {communityName} require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.",
   "@nagbarGuildMfaRequirement": {
     "description": "Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.",
-    "placeholders": {
-      "communityName": {
-        "type": "String"
-      }
-    }
-  },
-  "nagbarJoinCommunity": "Join {communityName}",
-  "@nagbarJoinCommunity": {
-    "description": "Official community membership nagbar CTA.",
     "placeholders": {
       "communityName": {
         "type": "String"

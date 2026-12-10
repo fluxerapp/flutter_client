@@ -10595,15 +10595,6 @@
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
     },
-    "nagbarJoinCommunity": "Dołącz do {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Włącz powiadomienia, aby nie przegapić wiadomości i wzmianek.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -10989,15 +10980,6 @@
     "nagbarEnableMfa": "Włącz 2FA",
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
-    },
-    "nagbarGuildMembershipCta": "Dołącz do {communityName}, aby rozmawiać z zespołem i być na bieżąco.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "channelDetailsMutedChannel": "Wyciszony kanał",
     "@channelDetailsMutedChannel": {

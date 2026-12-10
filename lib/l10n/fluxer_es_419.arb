@@ -8691,15 +8691,6 @@
     "@nagbarOpenSettings": {
         "description": "Nagbar CTA that opens user settings."
     },
-    "nagbarGuildMembershipCta": "Únete a {communityName} para chatear con el equipo y mantenerte al día.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatBlockedMessagesCollapsed": "{count, plural, =1{1 mensaje bloqueado} other{{count} mensajes bloqueados}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
@@ -10355,15 +10346,6 @@
     "savedMessagesRemoveTooltip": "Quitar de guardados",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
-    },
-    "nagbarJoinCommunity": "Unirse a {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarEnableNotifications": "Activar notificaciones",
     "@nagbarEnableNotifications": {

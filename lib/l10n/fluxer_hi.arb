@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "टीम के साथ चैट करने और अप-टू-डेट रहने के लिए {communityName} से जुड़ें।",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "{communityName} से जुड़ें",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "सूचनाएं चालू करें ताकि आप संदेश और उल्लेख न चूकें।",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
