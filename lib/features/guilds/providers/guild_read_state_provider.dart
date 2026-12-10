@@ -13,7 +13,6 @@ import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/data/channel_unread_presentation.dart';
-import 'package:fluxer_app/features/channels/data/read_state_effective.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/channels/data/read_state_write_batcher.dart';
 import 'package:fluxer_app/features/channels/data/unread_permission_utils.dart';
@@ -1000,33 +999,7 @@ class GuildReadState extends _$GuildReadState {
   ReadState? _effectiveReadState(
     String channelId,
     ReadStateWriteBatcher batcher,
-  ) {
-    final ReadState? persisted = _readStateSnapshot[channelId];
-    if (!batcher.hasOverlay(channelId)) {
-      return persisted;
-    }
-    final ReadStateEffectiveFields effective = batcher.effectiveFields(
-      channelId,
-      persisted,
-    );
-    if (persisted == null &&
-        effective.mentionCount == 0 &&
-        (effective.lastMessageId == null || effective.lastMessageId!.isEmpty)) {
-      return null;
-    }
-    if (persisted == null) {
-      return ReadState(
-        channelId: channelId,
-        lastMessageId: effective.lastMessageId,
-        mentionCount: effective.mentionCount,
-        manual: false,
-      );
-    }
-    return persisted.copyWith(
-      lastMessageId: Value(effective.lastMessageId),
-      mentionCount: effective.mentionCount,
-    );
-  }
+  ) => batcher.effectiveReadState(channelId, _readStateSnapshot[channelId]);
 
   ChannelGuildUnreadPresentation _computeChannelPresentation({
     required Channel channel,

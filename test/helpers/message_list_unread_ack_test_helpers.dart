@@ -1,5 +1,5 @@
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list.dart';
+import 'package:fluxer_app/features/chat/providers/core/message_list_read_state_provider.dart';
 
 MessageListUnreadAckFields messageListUnreadAckFromReadState(
   db.ReadState? row,

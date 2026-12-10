@@ -168,6 +168,42 @@ class ReadStateWriteBatcher {
     );
   }
 
+  ReadState? effectiveReadState(String channelId, ReadState? persisted) {
+    if (!hasOverlay(channelId)) {
+      return persisted;
+    }
+    final ReadStateEffectiveFields effective = effectiveFields(
+      channelId,
+      persisted,
+    );
+    if (persisted == null) {
+      if (effective.mentionCount == 0 &&
+          (effective.lastMessageId == null ||
+              effective.lastMessageId!.isEmpty)) {
+        return null;
+      }
+      return ReadState(
+        channelId: channelId,
+        lastMessageId: effective.lastMessageId,
+        mentionCount: effective.mentionCount,
+        manual: false,
+      );
+    }
+    final _PendingAck? ack = _pendingAcks[channelId];
+    final String? ackId = ack?.messageId;
+    final bool acked =
+        ackId != null &&
+        compareSnowflakeIds(ackId, persisted.lastMessageId) >= 0;
+    return persisted.copyWith(
+      lastMessageId: Value(effective.lastMessageId),
+      mentionCount: effective.mentionCount,
+      manual: !acked && persisted.manual,
+      stickyUnreadMessageId: acked && ack!.clearSticky
+          ? const Value(null)
+          : const Value.absent(),
+    );
+  }
+
   void enqueueUnread({
     required String channelId,
     required String messageId,
@@ -297,7 +333,8 @@ class ReadStateWriteBatcher {
     if (cursor == null || !cursor.seeded) {
       return;
     }
-    if (cursor.ackDirty &&
+    if (!manual &&
+        cursor.ackDirty &&
         compareSnowflakeIds(cursor.lastMessageId, lastMessageId) > 0) {
       return;
     }
@@ -316,7 +353,10 @@ class ReadStateWriteBatcher {
       ..persistedManual = manual
       ..persistedSticky = stickyUnreadMessageId
       ..ackDirty = false;
-    _pendingAcks.remove(channelId);
+    final _PendingAck? replaced = _pendingAcks.remove(channelId);
+    if (manual && replaced != null) {
+      _bumpOverlay(<String>[channelId]);
+    }
   }
 
   void enqueueAck({

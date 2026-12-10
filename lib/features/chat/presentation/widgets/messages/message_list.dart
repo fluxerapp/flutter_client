@@ -11,7 +11,6 @@ import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.da
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
-import 'package:fluxer_app/core/providers/keep_alive_for.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -75,6 +74,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/unread_di
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/message_list_read_state_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/message_pagination_coordinator.dart';
 import 'package:fluxer_app/features/chat/providers/messages/channel_spoiler_sync_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/spoiler_reveal_provider.dart';
@@ -137,33 +137,6 @@ const double _kMessageListStatusOverlayInsetWide =
     WideComposerLayout.messageListTrailingInset;
 
 const int _kPinnedRecenterTrailingThreshold = 60;
-
-@visibleForTesting
-const Duration kMessageListReadStateRetention = Duration(seconds: 60);
-
-typedef MessageListUnreadAckFields = ({
-  bool manual,
-  String? lastMessageId,
-  int mentionCount,
-});
-
-@visibleForTesting
-// Riverpod family type is not expressible without this ignore.
-// ignore: specify_nonobvious_property_types
-final messageListReadStateProvider = StreamProvider.autoDispose
-    .family<MessageListUnreadAckFields, String>((ref, channelId) {
-      keepAliveFor(ref, kMessageListReadStateRetention);
-      final db = ref.watch(fluxerDatabaseProvider);
-      return db.readStateDao.watchReadState(channelId).map((
-        drift_db.ReadState? row,
-      ) {
-        return (
-          manual: row?.manual ?? false,
-          lastMessageId: row?.lastMessageId,
-          mentionCount: row?.mentionCount ?? 0,
-        );
-      });
-    });
 
 // Riverpod does not export the concrete auto-dispose family type.
 // ignore: specify_nonobvious_property_types
@@ -705,7 +678,7 @@ class _MessageListState extends ConsumerState<MessageList> {
             lastMessageId: null,
             mentionCount: 0,
           ))
-        : ref.watch(messageListReadStateProvider(channelId));
+        : ref.watch(messageListEffectiveReadStateProvider(channelId));
     final MessageListUnreadAckFields readState =
         readStateAsync.asData?.value ??
         (manual: false, lastMessageId: null, mentionCount: 0);

@@ -3431,7 +3431,7 @@ void main() {
 
     final readState = await db.readStateDao.getReadState('channel-1');
     expect(readState?.lastMessageId, orphanedPointer);
-    expect(adapter.ackedMessageIds, <String>[orphanedPointer]);
+    expect(adapter.ackedMessageIds, <String>[visibleTailId, orphanedPointer]);
   });
 
   test('a failed pointer probe acks only the loaded tail', () async {
@@ -3831,7 +3831,7 @@ void main() {
       await _flushAsync();
 
       final readState = await db.readStateDao.getReadState('dm-1');
-      expect(adapter.ackedMessageIds, <String>[deletedId]);
+      expect(adapter.ackedMessageIds, <String>[priorId, deletedId]);
       expect(readState?.lastMessageId, deletedId);
       expect(readState?.mentionCount, 0);
     },
@@ -5497,6 +5497,285 @@ void main() {
       },
     );
   });
+
+  group('switching channels before an ack is saved', () {
+    const String secondChannelId = 'channel-2';
+    final String ackId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+    final String unreadId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+    final String latestId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 13));
+    final String secondId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 10));
+
+    Future<(FluxerDatabase, _ChatAdapter, ProviderContainer, ChatViewModel)>
+    setUpChannels({
+      String? pointer,
+      List<Map<String, Object?>>? around,
+      List<Map<String, Object?>> after = const <Map<String, Object?>>[],
+    }) async {
+      final FluxerDatabase db = openTestDatabase();
+      for (final (String id, String last, String ack)
+          in <(String, String, String)>[
+            ('channel-1', pointer ?? latestId, ackId),
+            (secondChannelId, secondId, secondId),
+          ]) {
+        await db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(
+            id: id,
+            guildId: 'guild-1',
+            name: id,
+            lastMessageId: Value(last),
+          ),
+        );
+        await db.readStateDao.upsertReadState(
+          ReadStatesCompanion(
+            channelId: Value(id),
+            lastMessageId: Value(ack),
+            mentionCount: const Value(0),
+          ),
+        );
+      }
+      final List<Map<String, Object?>> loaded = <Map<String, Object?>>[
+        for (final String id in <String>[latestId, unreadId, ackId])
+          _messageJson(id: id, channelId: 'channel-1', authorId: 'other'),
+      ];
+      final _ChatAdapter adapter = _ChatAdapter(
+        initialMessages: loaded,
+        aroundMessages: around,
+        messagesAfterAck: after,
+        messagesByChannel: <String, List<Map<String, Object?>>>{
+          'channel-1': loaded,
+          secondChannelId: <Map<String, Object?>>[
+            _messageJson(
+              id: secondId,
+              channelId: secondChannelId,
+              authorId: 'other',
+            ),
+          ],
+        },
+      );
+      final ProviderContainer container = _container(db, adapter);
+      addTearDown(container.dispose);
+      _releaseFlushContainer(container);
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.switchChannel('channel-1');
+      _setViewportActive(container, channelId: 'channel-1');
+      await _flushAsync();
+      return (db, adapter, container, notifier);
+    }
+
+    test('returning keeps the loaded window and the new position', () async {
+      final (db, adapter, container, notifier) = await setUpChannels();
+      _updateViewport(container, nearLoadedTail: true);
+      await _flushAsync();
+      expect(adapter.ackedMessageIds, <String>[latestId]);
+      expect(
+        (await db.readStateDao.getReadState('channel-1'))?.lastMessageId,
+        ackId,
+      );
+
+      await notifier.switchChannel(secondChannelId);
+      await _flushAsync();
+      adapter.aroundQueries.clear();
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+
+      expect(adapter.aroundQueries, isEmpty);
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.map((m) => m.id), <String>[
+        ackId,
+        unreadId,
+        latestId,
+      ]);
+      expect(state.stickyUnreadMessageId, null);
+    });
+
+    test('leaving during the deleted pointer check still acks', () async {
+      final String orphanedPointer = _snowflakeForUtc(
+        DateTime.utc(2026, 5, 6, 14),
+      );
+      final (_, adapter, container, notifier) = await setUpChannels(
+        pointer: orphanedPointer,
+      );
+      expect(await notifier.jumpToLatestMessages(), isTrue);
+      await _flushAsync();
+      expect(
+        container.read(chatViewModelProvider).hasMoreNewerMessages,
+        isFalse,
+      );
+
+      adapter.holdMessageFetch = true;
+      _updateViewport(container, nearLoadedTail: true);
+      await _flushAsync();
+      final Future<void> leaving = notifier.switchChannel(secondChannelId);
+      await _flushAsync();
+      adapter.releaseMessageFetch();
+      await leaving;
+      await _flushAsync();
+
+      expect(adapter.ackedMessageIds.last, orphanedPointer);
+    });
+
+    test('an unread mark made while the pointer check runs is kept', () async {
+      final String orphanedPointer = _snowflakeForUtc(
+        DateTime.utc(2026, 5, 6, 14),
+      );
+      final (db, adapter, container, notifier) = await setUpChannels(
+        pointer: orphanedPointer,
+      );
+      expect(await notifier.jumpToLatestMessages(), isTrue);
+      await _flushAsync();
+
+      adapter.holdMessageFetch = true;
+      _updateViewport(container, nearLoadedTail: true);
+      await _flushAsync();
+      await notifier.markMessageUnread(unreadId);
+      adapter.releaseMessageFetch();
+      await _flushAsync();
+      await container.read(readStateWriteBatcherProvider).flushAll();
+
+      final ReadState? readState = await db.readStateDao.getReadState(
+        'channel-1',
+      );
+      expect(readState?.lastMessageId, ackId);
+      expect(readState?.manual, isTrue);
+      expect(adapter.ackedMessageIds, isNot(contains(orphanedPointer)));
+    });
+
+    test(
+      'a channel marked unread right after an ack can be read again',
+      () async {
+        final (db, adapter, container, notifier) = await setUpChannels();
+        _updateViewport(container, nearLoadedTail: true);
+        await _flushAsync();
+        await notifier.markMessageUnread(unreadId);
+        await _flushAsync();
+
+        final ReadState? marked = container
+            .read(readStateWriteBatcherProvider)
+            .effectiveReadState(
+              'channel-1',
+              await db.readStateDao.getReadState('channel-1'),
+            );
+        expect(marked?.lastMessageId, ackId);
+        expect(marked?.manual, isTrue);
+
+        await notifier.switchChannel(secondChannelId);
+        await _flushAsync();
+        adapter.ackedMessageIds.clear();
+        await notifier.switchChannel('channel-1');
+        _setViewportActive(container, channelId: 'channel-1');
+        await _flushAsync();
+        _updateViewport(container, nearLoadedTail: true);
+        await _flushAsync();
+
+        expect(adapter.ackedMessageIds, <String>[latestId]);
+      },
+    );
+
+    test('leaving before a mark unread request finishes does not block later '
+        'acks', () async {
+      final (_, adapter, container, notifier) = await setUpChannels();
+      _updateViewport(container, nearLoadedTail: true);
+      await _flushAsync();
+      adapter.holdAck = true;
+      final Future<void> marking = notifier.markMessageUnread(unreadId);
+      await _flushAsync();
+      await notifier.switchChannel(secondChannelId);
+      await _flushAsync();
+      adapter.releaseAck(statusCode: 204);
+      await marking;
+      await _flushAsync();
+      adapter.ackedMessageIds.clear();
+
+      await notifier.switchChannel('channel-1');
+      _setViewportActive(container, channelId: 'channel-1');
+      await _flushAsync();
+      _updateViewport(container, nearLoadedTail: true);
+      await _flushAsync();
+
+      expect(adapter.ackedMessageIds, <String>[latestId]);
+    });
+
+    test('a refresh that loses its swap to a tail check does not block '
+        'acks', () async {
+      final String orphanedPointer = _snowflakeForUtc(
+        DateTime.utc(2026, 5, 6, 14),
+      );
+      final List<Map<String, Object?>> newer = <Map<String, Object?>>[
+        _messageJson(id: latestId, channelId: 'channel-1', authorId: 'other'),
+      ];
+      final (_, adapter, container, notifier) = await setUpChannels(
+        pointer: orphanedPointer,
+        around: <Map<String, Object?>>[
+          for (final String id in <String>[unreadId, ackId])
+            _messageJson(id: id, channelId: 'channel-1', authorId: 'other'),
+        ],
+        after: newer,
+      );
+      container
+          .read(readStateWriteBatcherProvider)
+          .enqueueAck(
+            channelId: 'channel-1',
+            messageId: orphanedPointer,
+            clearSticky: true,
+          );
+      await container.read(readStateWriteBatcherProvider).flushAll();
+      notifier.state = notifier.state.copyWith(hasMoreNewerMessages: true);
+      await notifier.switchChannel(secondChannelId);
+      await _flushAsync();
+      container.read(gatewayFullRecoveryProvider.notifier).bump();
+      await _flushAsync();
+
+      final Completer<void> hold = Completer<void>();
+      adapter.aroundFetchHold = hold;
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).isSyncingMessages, isTrue);
+      expect(
+        container.read(chatViewModelProvider).hasMoreNewerMessages,
+        isTrue,
+      );
+
+      await notifier.loadNewer();
+      await _flushAsync();
+      adapter.aroundFetchHold = null;
+      hold.complete();
+      await _flushAsync();
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).isSyncingMessages, isFalse);
+
+      newer.clear();
+      await notifier.loadNewer();
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.hasMoreNewerMessages, isFalse);
+      expect(state.messages.last.id, latestId);
+
+      final String arrivedId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 15));
+      adapter.ackedMessageIds.clear();
+      _setViewportActive(container, channelId: 'channel-1');
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            testMessageCreated(
+              MessageCreateEvent(
+                message: MessageResponseSchema.fromJson(
+                  _messageJson(
+                    id: arrivedId,
+                    channelId: 'channel-1',
+                    authorId: 'other',
+                  ),
+                ),
+              ),
+            ),
+          );
+      await _flushAsync();
+      _updateViewport(container, nearLoadedTail: true);
+      await _flushAsync();
+      expect(adapter.ackedMessageIds, <String>[arrivedId]);
+    });
+  });
 }
 
 ProviderContainer? _flushContainer;
@@ -5581,6 +5860,7 @@ class _ChatAdapter implements HttpClientAdapter {
   final List<String> aroundQueries = [];
   final List<String> ackedMessageIds = [];
   bool holdMessageFetch = false;
+  Completer<void>? aroundFetchHold;
   bool failMessageFetch = false;
   int transientMessageFetchFailures = 0;
   bool holdAck = false;
@@ -5628,6 +5908,7 @@ class _ChatAdapter implements HttpClientAdapter {
       }
       if (around != null) {
         aroundQueries.add(around);
+        await aroundFetchHold?.future;
       }
       if (holdMessageFetch) {
         _messageFetchCompleter ??= Completer<void>();

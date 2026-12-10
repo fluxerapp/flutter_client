@@ -32,6 +32,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/utils/message_mention_resolver.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
+import 'package:fluxer_app/features/channels/data/read_state_write_batcher.dart';
 import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart';
 import 'package:fluxer_app/features/channels/domain/announcement_follow.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
@@ -731,7 +732,7 @@ class ChatViewModel extends _$ChatViewModel {
   int _syncRetryAttempt = 0;
   final Random _syncRetryRandom = Random();
   bool _stickySnapshotArmed = false;
-  bool _ackRerunRequested = false;
+  String? _ackRerunChannelId;
   bool _viewportWasAtTail = false;
   String? _userComposerModeMessageId;
   Timer? _draftSaveTimer;
@@ -3239,10 +3240,9 @@ class ChatViewModel extends _$ChatViewModel {
       }
       String? aroundUnreadId;
       if (hasUnread) {
-        final db.ReadState? unreadReadState = await ref
-            .read(fluxerDatabaseProvider)
-            .readStateDao
-            .getReadState(channelId);
+        final db.ReadState? unreadReadState = await _effectiveReadState(
+          channelId,
+        );
         if (!isCurrentSwitch()) {
           return;
         }
@@ -3748,6 +3748,9 @@ class ChatViewModel extends _$ChatViewModel {
     } finally {
       _endPageFetch(fetchOrdinal);
       await _disarmWindowSwap(swapToken);
+      if (ref.mounted && stillCurrent() && state.isSyncingMessages) {
+        state = state.copyWith(isSyncingMessages: false);
+      }
       if (_pendingSessionResync &&
           !_reconcileInFlight &&
           ref.mounted &&
@@ -3807,11 +3810,22 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  Future<db.ReadState?> _effectiveReadState(String channelId) async {
+    final ReadStateWriteBatcher batcher = ref.read(
+      readStateWriteBatcherProvider,
+    );
+    final db.ReadState? stored = await ref
+        .read(fluxerDatabaseProvider)
+        .readStateDao
+        .getReadState(channelId);
+    return batcher.effectiveReadState(channelId, stored);
+  }
+
   Future<bool> _channelHasNewUnreadMessages(String channelId) async {
     final database = ref.read(fluxerDatabaseProvider);
     final (db.Channel? channel, db.ReadState? readState) = await (
       database.channelDao.getChannelById(channelId),
-      database.readStateDao.getReadState(channelId),
+      _effectiveReadState(channelId),
     ).wait;
     if (readState?.manual ?? false) {
       return true;
@@ -3862,10 +3876,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (state.channelId != channelId || state.stickyUnreadMessageId != null) {
       return;
     }
-    final readState = await ref
-        .read(fluxerDatabaseProvider)
-        .readStateDao
-        .getReadState(channelId);
+    final db.ReadState? readState = await _effectiveReadState(channelId);
     if (state.channelId != channelId || state.stickyUnreadMessageId != null) {
       return;
     }
@@ -4818,6 +4829,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (!force && state.hasMoreNewerMessages) {
       return;
     }
+    final String? currentUserId = ref.read(currentUserIdProvider);
     final String? visibleTailId = newestServerBackedMessageId(state.messages);
     final ChatReadViewportState viewport = ref.read(chatReadViewportProvider);
     final bool viewportCanAck = viewport.canAutoAck;
@@ -4851,10 +4863,9 @@ class ChatViewModel extends _$ChatViewModel {
         deletedPointer = await _deletedPointerPastTail(channelId, loadedTarget);
         if (deletedPointer == null ||
             !ref.mounted ||
-            state.channelId != channelId ||
-            state.hasMoreNewerMessages ||
-            newestServerBackedMessageId(state.messages) != visibleTailId ||
-            compareSnowflakeIds(peeked.lastMessageId, deletedPointer) >= 0) {
+            ref.read(currentUserIdProvider) != currentUserId ||
+            compareSnowflakeIds(peeked.lastMessageId, deletedPointer) >= 0 ||
+            _markedUnreadSince(channelId, peeked.lastMessageId)) {
           return;
         }
       }
@@ -4876,7 +4887,7 @@ class ChatViewModel extends _$ChatViewModel {
       if (retryDelay != null && retryDelay > Duration.zero) {
         _scheduleReadAckRetry(retryDelay);
       } else if (!force && _readAckGate.isAttemptInFlight(channelId)) {
-        _ackRerunRequested = true;
+        _ackRerunChannelId = channelId;
       }
       return;
     }
@@ -4886,10 +4897,11 @@ class ChatViewModel extends _$ChatViewModel {
     try {
       final batcher = ref.read(readStateWriteBatcherProvider);
       final cursor = await batcher.ensureCursor(channelId);
-      if (!ref.mounted || state.channelId != channelId) {
+      if (!ref.mounted || ref.read(currentUserIdProvider) != currentUserId) {
         return;
       }
       if (!force &&
+          state.channelId == channelId &&
           (state.hasMoreNewerMessages ||
               newestServerBackedMessageId(state.messages) != visibleTailId)) {
         return;
@@ -4905,7 +4917,6 @@ class ChatViewModel extends _$ChatViewModel {
         manual: cursor.manual,
         stickyUnreadMessageId: cursor.stickyUnreadMessageId,
       );
-      final bool hadMentions = cursor.mentionCount > 0;
       if (_stickySnapshotArmed &&
           _viewportWasAtTail &&
           state.channelId == channelId) {
@@ -4919,46 +4930,36 @@ class ChatViewModel extends _$ChatViewModel {
           }
         }
       }
-      if (!force) {
+      if (loadedTarget != null) {
+        _recordAck(channelId, loadedTarget, cursor: cursor, force: force);
+      }
+      if (force) {
+        if (loadedTarget == null) {
+          final String? latestId = await ref
+              .read(readStateRepositoryProvider)
+              .latestAckableMessageId(channelId);
+          if (latestId == null || latestId.isEmpty) {
+            return;
+          }
+          _recordAck(channelId, latestId, cursor: cursor, force: true);
+        }
+      } else {
+        final ReadStateAckCursor recorded =
+            batcher.peekCursor(channelId) ?? cursor;
         deletedPointer ??= await _deletedPointerPastTail(
           channelId,
           loadedTarget,
         );
         if (!ref.mounted ||
-            state.channelId != channelId ||
-            state.hasMoreNewerMessages ||
-            newestServerBackedMessageId(state.messages) != visibleTailId ||
-            (loadedTarget == null && deletedPointer == null)) {
+            ref.read(currentUserIdProvider) != currentUserId ||
+            _markedUnreadSince(channelId, recorded.lastMessageId)) {
           return;
         }
-      }
-      final String? ackTargetId =
-          deletedPointer ??
-          loadedTarget ??
-          await ref
-              .read(readStateRepositoryProvider)
-              .latestAckableMessageId(channelId);
-      if (ackTargetId == null || ackTargetId.isEmpty) {
-        return;
-      }
-      final bool alreadyCovered =
-          !cursor.manual &&
-          cursor.mentionCount == 0 &&
-          compareSnowflakeIds(cursor.lastMessageId, ackTargetId) >= 0;
-      if (!alreadyCovered || force) {
-        batcher.enqueueAck(
-          channelId: channelId,
-          messageId: ackTargetId,
-          clearSticky: force,
-        );
-        ref
-            .read(ackBatcherProvider)
-            .queue(
-              channelId: channelId,
-              messageId: ackTargetId,
-              immediate: force,
-              hadMentions: hadMentions,
-            );
+        if (deletedPointer != null) {
+          _recordAck(channelId, deletedPointer, cursor: recorded, force: false);
+        } else if (loadedTarget == null) {
+          return;
+        }
       }
       _readAckGate.clearManualUnread(channelId);
       if (!force) {
@@ -4968,8 +4969,10 @@ class ChatViewModel extends _$ChatViewModel {
       debugPrint('[ChatViewModel] Failed to ack channel: $e');
     } finally {
       _readAckGate.markAttemptFinished(channelId);
-      final bool rerunRequested = _ackRerunRequested;
-      _ackRerunRequested = false;
+      final bool rerunRequested = _ackRerunChannelId == channelId;
+      if (rerunRequested) {
+        _ackRerunChannelId = null;
+      }
       if (!force &&
           ref.mounted &&
           state.channelId == channelId &&
@@ -4979,6 +4982,45 @@ class ChatViewModel extends _$ChatViewModel {
         unawaited(ackCurrentChannel());
       }
     }
+  }
+
+  void _recordAck(
+    String channelId,
+    String messageId, {
+    required ReadStateAckCursor cursor,
+    required bool force,
+  }) {
+    final bool alreadyCovered =
+        !cursor.manual &&
+        cursor.mentionCount == 0 &&
+        compareSnowflakeIds(cursor.lastMessageId, messageId) >= 0;
+    if (alreadyCovered && !force) {
+      return;
+    }
+    ref
+        .read(readStateWriteBatcherProvider)
+        .enqueueAck(
+          channelId: channelId,
+          messageId: messageId,
+          clearSticky: force,
+        );
+    ref
+        .read(ackBatcherProvider)
+        .queue(
+          channelId: channelId,
+          messageId: messageId,
+          immediate: force,
+          hadMentions: cursor.mentionCount > 0,
+        );
+  }
+
+  bool _markedUnreadSince(String channelId, String? ackedMessageId) {
+    final ReadStateAckCursor? cursor = ref
+        .read(readStateWriteBatcherProvider)
+        .peekCursor(channelId);
+    return cursor != null &&
+        (cursor.manual ||
+            compareSnowflakeIds(cursor.lastMessageId, ackedMessageId) < 0);
   }
 
   void _scheduleReadAckRetry(Duration delay) {
@@ -5270,18 +5312,49 @@ class ChatViewModel extends _$ChatViewModel {
       return;
     }
     try {
-      ref.read(ackBatcherProvider).cancel(channelId);
-      await ReadStateRepository(
-        ref.read(fluxerClientProvider),
-        ref.read(fluxerDatabaseProvider),
-      ).markMessageUnread(
-        channelId: channelId,
-        messageId: messageId,
-        currentUserId: ref.read(currentUserIdProvider),
+      final ReadStateWriteBatcher batcher = ref.read(
+        readStateWriteBatcherProvider,
       );
+      ref.read(ackBatcherProvider).cancel(channelId);
+      await batcher.flushAck(channelId);
+      await batcher.ensureCursor(channelId);
+      if (!ref.mounted) {
+        return;
+      }
+      batcher.setCursorManual(channelId, manual: true);
       _readAckRetryTimer?.cancel();
       _readAckGate.markManualUnread(channelId);
-      clearStickyUnread();
+      final db.FluxerDatabase database = ref.read(fluxerDatabaseProvider);
+      try {
+        await ReadStateRepository(
+          ref.read(fluxerClientProvider),
+          database,
+        ).markMessageUnread(
+          channelId: channelId,
+          messageId: messageId,
+          currentUserId: ref.read(currentUserIdProvider),
+        );
+      } finally {
+        final db.ReadState? marked = await database.readStateDao.getReadState(
+          channelId,
+        );
+        final bool stillManual = marked?.manual ?? false;
+        if (marked == null) {
+          batcher.setCursorManual(channelId, manual: false);
+        } else {
+          batcher.adoptPersisted(
+            channelId: channelId,
+            lastMessageId: marked.lastMessageId,
+            mentionCount: marked.mentionCount,
+            manual: stillManual,
+            stickyUnreadMessageId: marked.stickyUnreadMessageId,
+          );
+        }
+        if (!stillManual) {
+          _readAckGate.clearManualUnread(channelId);
+        }
+      }
+      clearStickyUnreadFor(channelId);
     } on Exception catch (e) {
       debugPrint('[ChatViewModel] Failed to mark unread: $e');
     }
@@ -7579,10 +7652,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (channelId.isEmpty) {
       return;
     }
-    final readState = await ref
-        .read(fluxerDatabaseProvider)
-        .readStateDao
-        .getReadState(channelId);
+    final db.ReadState? readState = await _effectiveReadState(channelId);
     final String? inWindow = _firstUnreadForCurrentMessages(
       readState: readState,
     );

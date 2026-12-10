@@ -189,6 +189,46 @@ void main() {
     );
   });
 
+  test('effectiveReadState overlays an unsaved ack on the stored row', () {
+    const String channelId = 'guild-channel-effective';
+    const ReadState stored = ReadState(
+      channelId: channelId,
+      lastMessageId: '100',
+      mentionCount: 2,
+      manual: false,
+      lastPinTimestamp: 'pin',
+    );
+    expect(batcher.effectiveReadState(channelId, stored), stored);
+    expect(batcher.effectiveReadState(channelId, null), isNull);
+
+    batcher.enqueueAck(
+      channelId: channelId,
+      messageId: '300',
+      clearSticky: false,
+    );
+    final ReadState? effective = batcher.effectiveReadState(channelId, stored);
+    expect(effective?.lastMessageId, '300');
+    expect(effective?.mentionCount, 0);
+    expect(effective?.lastPinTimestamp, 'pin');
+    expect(batcher.effectiveReadState(channelId, null)?.lastMessageId, '300');
+  });
+
+  test('a manual unread replaces an unsaved newer ack', () async {
+    const String channelId = 'guild-channel-manual';
+    await batcher.ensureCursor(channelId);
+    batcher
+      ..enqueueAck(channelId: channelId, messageId: '300', clearSticky: false)
+      ..adoptPersisted(
+        channelId: channelId,
+        lastMessageId: '200',
+        mentionCount: 0,
+        manual: true,
+      );
+    expect(batcher.peekCursor(channelId)?.lastMessageId, '200');
+    expect(batcher.peekCursor(channelId)?.manual, isTrue);
+    expect(batcher.overlayChannelIds(), isEmpty);
+  });
+
   test('discard drops pending increments without writing', () async {
     const channelId = 'guild-channel-4';
     enqueue(channelId, '200', mention: true, seed: '100');
