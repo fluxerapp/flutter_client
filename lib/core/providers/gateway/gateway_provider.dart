@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/gateway/gateway_event_dispatcher.dart';
 import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/gateway/session_reset_scheduler.dart';
 import 'package:fluxer_app/core/observability/startup_timeline.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
@@ -83,8 +84,6 @@ part 'gateway_provider.g.dart';
 
 const Duration _kGuildPermissionsRecomputeDelay = Duration(milliseconds: 16);
 
-const Duration _kSessionInvalidationCooldown = Duration(seconds: 30);
-
 @Riverpod(keepAlive: true)
 void gatewayConnectBinding(Ref ref) {
   StreamSubscription<GatewayState>? backgroundDropGuard;
@@ -139,12 +138,13 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
   ({String? guildId})? pendingReadyHeavyWork;
   final Set<String> pendingPermissionGuildIds = <String>{};
   Timer? permissionRecomputeTimer;
-  DateTime? lastSessionInvalidation;
-  Timer? deferredSessionInvalidation;
+  final SessionResetScheduler sessionResetScheduler = SessionResetScheduler(
+    resetSession: connection.invalidateSession,
+  );
   int? lastOperatorPassCount;
   ref.onDispose(() {
     permissionRecomputeTimer?.cancel();
-    deferredSessionInvalidation?.cancel();
+    sessionResetScheduler.dispose();
   });
 
   void ifMounted(void Function() action) {
@@ -208,26 +208,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     if (!ref.mounted || event is TypingStartEvent) {
       return;
     }
-    final DateTime now = DateTime.now();
-    final DateTime? last = lastSessionInvalidation;
-    if (last != null && now.difference(last) < _kSessionInvalidationCooldown) {
-      deferredSessionInvalidation ??= Timer(
-        _kSessionInvalidationCooldown - now.difference(last),
-        () {
-          deferredSessionInvalidation = null;
-          if (!ref.mounted) {
-            return;
-          }
-          lastSessionInvalidation = DateTime.now();
-          talker.warning('[Gateway] Invalidating session to resync state');
-          connection.invalidateSession();
-        },
-      );
-      return;
-    }
-    lastSessionInvalidation = now;
-    talker.warning('[Gateway] Invalidating session to resync state');
-    connection.invalidateSession();
+    sessionResetScheduler.handleFailure();
   }
 
   void runReadyGuildSync(String? guildId) {
@@ -888,7 +869,12 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
   );
 
   final dispatcher = GatewayEventDispatcher(
-    onEvent: handler.handle,
+    onEvent: (GatewayEvent event) {
+      if (event is ReadyEvent) {
+        sessionResetScheduler.handleSessionStarted();
+      }
+      return handler.handle(event);
+    },
     onFlushWriteBatchers: ref.read(gatewayWriteBatcherFlushAllProvider),
     onEventFailed: handleEventFailure,
   );
