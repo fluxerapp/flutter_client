@@ -16,6 +16,7 @@ GeolocationResponse _response({
     longitude: null,
     ageRestrictedGeos: restricted,
     ageBlockedGeos: blocked,
+    ageBlurGeos: const <GeoEntry>[],
   );
 }
 

@@ -669,17 +669,6 @@ class MessageReference {
     );
   }
 
-  factory MessageReference.fromSearchSdk(
-    MessageSearchResultsResponseMessagesMessageReference sdk,
-  ) {
-    return MessageReference(
-      channelId: sdk.channelId,
-      messageId: sdk.messageId ?? '',
-      guildId: sdk.guildId,
-      type: sdk.type,
-    );
-  }
-
   factory MessageReference.fromJson(Map<String, dynamic> json) {
     return MessageReference(
       channelId: json['channel_id'] as String? ?? '',
@@ -916,18 +905,6 @@ MessageCall? messageCallFromPinSdk(ChannelPinResponseMessageCall? call) {
 
 MessageCall? messageCallFromReferencedSdk(
   MessageResponseSchemaReferencedMessageCall? call,
-) {
-  if (call == null) {
-    return null;
-  }
-  return MessageCall.fromSdk(
-    participants: call.participants,
-    endedTimestamp: call.endedTimestamp,
-  );
-}
-
-MessageCall? messageCallFromSearchSdk(
-  MessageSearchResultsResponseMessagesCall? call,
 ) {
   if (call == null) {
     return null;
@@ -1212,66 +1189,6 @@ class Message {
       flags: sdk.flags,
       clientNonce: sdk.nonce,
       call: messageCallFromPinSdk(sdk.call),
-      threadJson: _encodeThread(sdk.thread),
-    );
-  }
-
-  factory Message.fromSearchResult(
-    MessageSearchResultsResponseMessages sdk, {
-    String? currentUserId,
-  }) {
-    final isMentioned =
-        sdk.mentionEveryone ||
-        (currentUserId != null &&
-            (sdk.mentions.any((u) => u.id == currentUserId)));
-    final ({
-      bool mentionEveryone,
-      List<String> mentionedUserIds,
-      List<String> mentionRoles,
-    })
-    mentionMetadata = messageMentionMetadataFromSdk(
-      mentionEveryone: sdk.mentionEveryone,
-      mentionedUserIds: sdk.mentions.map((user) => user.id),
-      mentionRoles: sdk.mentionRoles,
-    );
-
-    return Message(
-      id: sdk.id,
-      channelId: sdk.channelId,
-      authorId: sdk.author.id,
-      authorName: resolveMessageAuthorName(sdk.author),
-      authorAvatar: sdk.author.avatar,
-      authorAvatarColor: sdk.author.avatarColor,
-      authorIsBot: sdk.author.bot ?? false,
-      authorIsSystem: sdk.author.system ?? false,
-      authorPublicFlags: sdk.author.flags,
-      webhookId: sdk.webhookId,
-      content: sdk.content,
-      timestamp: sdk.timestamp,
-      editedTimestamp: sdk.editedTimestamp,
-      embeds: sdk.embeds?.map(Embed.fromSdk).toList() ?? const [],
-      attachments:
-          sdk.attachments?.map(Attachment.fromSdk).toList() ?? const [],
-      stickers: sdk.stickers?.map(MessageSticker.fromSdk).toList() ?? const [],
-      reactions: sdk.reactions?.map(Reaction.fromSdk).toList() ?? const [],
-      replyToId: sdk.messageReference?.messageId,
-      messageReference: sdk.messageReference != null
-          ? MessageReference.fromSearchSdk(sdk.messageReference!)
-          : null,
-      messageSnapshots:
-          sdk.messageSnapshots?.map(MessageSnapshot.fromSdk).toList() ??
-          const [],
-      isPinned: sdk.pinned,
-      isMentioned: isMentioned,
-      mentionEveryone: mentionMetadata.mentionEveryone,
-      mentionedUserIds: mentionMetadata.mentionedUserIds,
-      mentionRoles: mentionMetadata.mentionRoles,
-      supplementalUserIds: supplementalUserIdsFromSdk(sdk.users),
-      mentionChannels: parseMessageChannelMentions(sdk.mentionChannels),
-      type: sdk.type.json ?? 0,
-      flags: sdk.flags,
-      clientNonce: sdk.nonce,
-      call: messageCallFromSearchSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
     );
   }
