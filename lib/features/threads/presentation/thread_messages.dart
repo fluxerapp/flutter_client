@@ -12,8 +12,8 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/blocked_a
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_skeleton.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
-import 'package:fluxer_app/features/threads/providers/thread_entered_from_parent_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
+import 'package:fluxer_app/features/threads/providers/entered_from_parent_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';

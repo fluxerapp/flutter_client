@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
-import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_wire_codec.dart';
+import 'package:fluxer_app/core/synced_preferences/engine/wire_codec.dart';
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/preferences.pb.dart'
     as pb;
 

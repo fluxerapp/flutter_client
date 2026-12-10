@@ -7,8 +7,8 @@ import 'package:fluxer_app/features/channels/providers/channel_list_view_model.d
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_code.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
-import 'package:fluxer_app/features/shell/utils/shell_popup_navigation.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/link_parser.dart';
+import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/export.dart';
 

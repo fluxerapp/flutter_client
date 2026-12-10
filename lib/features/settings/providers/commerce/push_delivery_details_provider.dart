@@ -4,11 +4,11 @@ import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/build/push_provider_kind.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/push/delivery/display.dart';
-import 'package:fluxer_app/core/push/relay_consent/push_relay_consent_provider.dart';
+import 'package:fluxer_app/core/push/relay_consent/relay_consent_provider.dart';
 import 'package:fluxer_app/core/push/services/unified_push_service.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_background_delivery.dart';
+import 'package:fluxer_app/core/push/unified_push/background_delivery.dart';
+import 'package:fluxer_app/core/push/unified_push/instance_id.dart';
 import 'package:fluxer_app/core/push/unified_push/unified_push_functions.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_instance_id.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:unifiedpush/unifiedpush.dart' as up;
 

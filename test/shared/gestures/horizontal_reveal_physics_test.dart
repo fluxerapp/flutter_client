@@ -1,7 +1,7 @@
 import 'dart:ui' show TextDirection;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_drawer_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/swipe_constants.dart';
 import 'package:fluxer_app/shared/gestures/horizontal_reveal_physics.dart';
 

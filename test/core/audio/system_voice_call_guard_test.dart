@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 import 'package:fluxer_app/core/audio/system_voice_call_guard.dart';
 
 void main() {

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/age/declared_age_range_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_platform_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/platform_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';

@@ -5,7 +5,7 @@ import 'package:fluxer_app/features/notifications/domain/in_app_message.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/card.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/content.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/deck_motion.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
+import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class InAppNotificationSlot extends StatefulWidget {

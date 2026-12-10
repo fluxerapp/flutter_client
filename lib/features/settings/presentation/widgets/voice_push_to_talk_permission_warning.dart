@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/features/ui/mac_permissions/mac_permission_labels.dart';
 import 'package:fluxer_app/features/ui/mac_permissions/mac_permission_modal.dart';
 import 'package:fluxer_app/features/ui/ui.dart';

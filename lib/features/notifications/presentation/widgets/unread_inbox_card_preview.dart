@@ -6,8 +6,8 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/blocked_m
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/providers/messages/channel_message_stream_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/channel_message_stream.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_grouping_utils.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/chat/utils/messages/grouping_utils.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';

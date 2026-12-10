@@ -6,8 +6,8 @@ import 'package:fluxer_app/features/settings/utils/audio_and_video/video_quality
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
-import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
-import 'package:fluxer_app/features/voice/utils/media/voice_media_device_label.dart';
+import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
+import 'package:fluxer_app/features/voice/utils/media/device_label.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 

@@ -1,7 +1,7 @@
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
-import 'package:fluxer_app/features/voice/domain/voice_output_route.dart';
+import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

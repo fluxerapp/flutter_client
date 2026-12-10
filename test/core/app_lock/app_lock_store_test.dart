@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_pin_hasher.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_store.dart';
+import 'package:fluxer_app/core/app_lock/pin_hasher.dart';
 
 class _MemorySecretStore implements AppLockSecretStore {
   final Map<String, String> values = <String, String>{};

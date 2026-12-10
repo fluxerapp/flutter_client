@@ -1,7 +1,7 @@
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_nonce.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 
 Message createClientSystemMessage({
   required String channelId,

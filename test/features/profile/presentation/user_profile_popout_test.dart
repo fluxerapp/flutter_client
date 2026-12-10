@@ -12,7 +12,7 @@ import 'package:fluxer_app/features/friends/data/friend_repository.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_popout_frame.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/popout_frame.dart';
 import 'package:fluxer_app/features/profile/providers/user_note_view_model.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';

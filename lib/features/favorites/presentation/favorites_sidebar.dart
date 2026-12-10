@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/domain/resolved_favorite_entry.dart';
-import 'package:fluxer_app/features/favorites/presentation/widgets/favorites_channel_list.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/channel_list.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/favorites_header.dart';
 import 'package:fluxer_app/features/favorites/utils/navigate_to_favorite_channel.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/sidebar_width_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class FavoritesSidebar extends ConsumerWidget {

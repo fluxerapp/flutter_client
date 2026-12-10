@@ -6,11 +6,11 @@ import 'package:fluxer_app/features/voice/domain/stage_music_signal.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_waiting_music.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_waiting_music_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 const GatewayStageInstance _instance = GatewayStageInstance(

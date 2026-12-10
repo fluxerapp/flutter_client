@@ -2,10 +2,10 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_thumb_hash_placeholder.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_double_tap_exemption.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_placeholder.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_media_reveal_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';

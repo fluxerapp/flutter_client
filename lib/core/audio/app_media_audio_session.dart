@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:audio_session/audio_session.dart' as audio_session;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 import 'package:fluxer_app/core/audio/system_voice_call_guard.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';

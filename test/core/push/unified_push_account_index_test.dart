@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_account_index.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_instance_id.dart';
+import 'package:fluxer_app/core/push/unified_push/account_index.dart';
+import 'package:fluxer_app/core/push/unified_push/instance_id.dart';
 
 void main() {
   group('unifiedPushInstanceIdForApiBase', () {

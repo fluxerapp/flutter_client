@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_inline_video_player.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_mobile_fullscreen_video.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network_image.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_thumb_hash_placeholder.dart';
-import 'package:fluxer_app/features/chat/utils/embeds/embed_youtube_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/chat_video_playback_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/inline_video_player.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/mobile_fullscreen_video.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_placeholder.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/youtube_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/video_playback_utils.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

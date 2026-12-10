@@ -7,7 +7,7 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
-import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_wire_codec.dart';
+import 'package:fluxer_app/core/synced_preferences/engine/wire_codec.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/guild_folders_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/pickers.pb.dart'
     as pickers_pb;

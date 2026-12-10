@@ -21,8 +21,8 @@ import 'package:fluxer_app/features/accessibility/providers/effective_motion_pre
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/friends/data/friend_repository.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
@@ -31,7 +31,7 @@ import 'package:fluxer_app/features/moderation/data/report_flow_repository.dart'
 import 'package:fluxer_app/features/moderation/domain/iar_context.dart';
 import 'package:fluxer_app/features/moderation/domain/report_flow.dart';
 import 'package:fluxer_app/features/moderation/presentation/report_flow/open_report_flow.dart';
-import 'package:fluxer_app/features/moderation/presentation/report_flow/report_flow_option_list.dart';
+import 'package:fluxer_app/features/moderation/presentation/report_flow/option_list.dart';
 import 'package:fluxer_app/features/moderation/providers/report_flow_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_security_login.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
@@ -42,7 +42,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/webauthn_cred
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/external_links/external_link_warning_sheet.dart';
+import 'package:fluxer_app/shared/external_links/warning_sheet.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/constants.dart';
 

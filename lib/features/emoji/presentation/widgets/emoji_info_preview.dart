@@ -1,7 +1,7 @@
 import 'package:fluxer_app/features/emoji/domain/emoji_info_data.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
 
 class EmojiInfoPreview extends StatelessWidget {

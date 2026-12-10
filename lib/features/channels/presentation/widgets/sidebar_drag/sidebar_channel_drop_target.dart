@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/channels/domain/channel_reorder_drop.dart';
+import 'package:fluxer_app/features/channels/domain/reorder_drop.dart';
 import 'package:fluxer_app/features/channels/domain/voice_participant_drag_item.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/sidebar_drag/sidebar_drop_indicator.dart';
 import 'package:fluxer_app/material_ui.dart';

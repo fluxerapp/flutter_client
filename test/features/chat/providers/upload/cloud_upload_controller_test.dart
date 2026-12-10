@@ -13,13 +13,13 @@ import 'package:fluxer_app/features/chat/data/attachment_upload_client.dart';
 import 'package:fluxer_app/features/chat/data/prepared_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_session.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/uploading_attachment_utils.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
+import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import '../../../../helpers/instance_runtime_config_override.dart';

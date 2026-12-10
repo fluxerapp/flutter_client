@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_attachment_area.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_autocomplete_panel.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/attachment_area.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_panel.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_composer_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_preview.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/chat_composer_column.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/composer_column.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/material_ui.dart';
 

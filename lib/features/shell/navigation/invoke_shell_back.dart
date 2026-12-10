@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_drawer_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_panel.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_back_handler.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_back_resolver.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
+import 'package:fluxer_app/features/shell/navigation/back_handler.dart';
+import 'package:fluxer_app/features/shell/navigation/back_resolver.dart';
+import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_manual_gesture_block_provider.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_popup_overlay_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/manual_gesture_block_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/popup_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/utils/pip/phone_call_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
 

@@ -4,7 +4,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/tit
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/profile/domain/user_profile_mutual_community.dart';
+import 'package:fluxer_app/features/profile/domain/mutual_community.dart';
 import 'package:fluxer_app/features/profile/presentation/menus/mutual_community_menu.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/mutual_empty_state.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/mutual_row.dart';

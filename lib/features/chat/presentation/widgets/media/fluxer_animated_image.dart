@@ -1,7 +1,7 @@
 import 'package:fluxer_app/features/accessibility/presentation/allow_image_frame_animation.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_thumb_hash_placeholder.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/retrying_network_image.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_placeholder.dart';
+import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_proxy_url.dart';
 import 'package:fluxer_app/material_ui.dart';
 

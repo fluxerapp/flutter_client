@@ -5,7 +5,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/light.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_header.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_info_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_secrets_section.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/applications/secrets_section.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 

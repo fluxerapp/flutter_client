@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_banner_menu_region.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/banner_menu_region.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class UserProfileModalFrame extends StatelessWidget {

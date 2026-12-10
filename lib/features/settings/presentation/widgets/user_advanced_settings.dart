@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/observability/observability_reporting_provider.dart';
+import 'package:fluxer_app/core/observability/reporting_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/interface_extra_switch.dart';
@@ -13,7 +13,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/synced_extras
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/advanced_setting_visibility.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_domain_actions.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/domain_actions.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

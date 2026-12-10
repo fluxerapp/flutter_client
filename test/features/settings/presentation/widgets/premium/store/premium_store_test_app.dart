@@ -4,9 +4,9 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/core/theme/themes/light.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_backdrop.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_comparison.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_showcase.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/store_backdrop.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/store_comparison.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/store_showcase.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../../helpers/instance_runtime_config_override.dart';

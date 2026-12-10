@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_pin_hasher.dart';
+import 'package:fluxer_app/core/app_lock/pin_hasher.dart';
 import 'package:fluxer_app/core/platform/fluxer_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

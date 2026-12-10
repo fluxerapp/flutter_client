@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/channels/presentation/sheets/channel_follow_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_barrier_layout.dart';
+import 'package:fluxer_app/features/channels/presentation/sheets/follow_sheet.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/barrier_layout.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

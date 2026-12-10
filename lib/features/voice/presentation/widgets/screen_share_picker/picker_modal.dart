@@ -16,7 +16,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_pick
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_tabs.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_sources_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';

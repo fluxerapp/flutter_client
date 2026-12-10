@@ -2,10 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/channels/domain/channel_move_operation.dart';
-import 'package:fluxer_app/features/channels/domain/channel_move_payload.dart';
-import 'package:fluxer_app/features/channels/domain/channel_overview_update.dart';
-import 'package:fluxer_app/features/channels/domain/channel_permission_overwrite_update.dart';
+import 'package:fluxer_app/features/channels/domain/move_operation.dart';
+import 'package:fluxer_app/features/channels/domain/move_payload.dart';
+import 'package:fluxer_app/features/channels/domain/overview_update.dart';
+import 'package:fluxer_app/features/channels/domain/permission_overwrite_update.dart';
 import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 

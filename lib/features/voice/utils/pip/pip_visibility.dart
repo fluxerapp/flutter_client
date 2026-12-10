@@ -1,5 +1,5 @@
 import 'package:fluxer_app/core/router/route_kind.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 
 typedef VoicePipVisibilityInputs = ({
   bool isConnecting,

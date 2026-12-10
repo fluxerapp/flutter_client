@@ -4,10 +4,10 @@ import 'dart:math';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_biometric_authenticator.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_pin_hasher.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_store.dart';
+import 'package:fluxer_app/core/app_lock/biometric_authenticator.dart';
+import 'package:fluxer_app/core/app_lock/pin_hasher.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

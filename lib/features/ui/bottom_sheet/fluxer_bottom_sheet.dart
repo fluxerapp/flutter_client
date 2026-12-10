@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/foldable/crease_overlay_layout.dart';
 import 'package:fluxer_app/features/shell/foldable/device_fold_posture.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/shell/utils/shell_popup_presentation.dart';
+import 'package:fluxer_app/features/shell/utils/popup_presentation.dart';
 import 'package:fluxer_app/features/ui/action_menu/sidebar_peek_menu_constants.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_settings_status_badge.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet_drag.dart';

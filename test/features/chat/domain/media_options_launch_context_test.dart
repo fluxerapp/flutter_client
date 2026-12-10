@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
-import 'package:fluxer_app/features/chat/domain/chat_video_source.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/video_source.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
 
 const String _testAttachmentImageUrl =

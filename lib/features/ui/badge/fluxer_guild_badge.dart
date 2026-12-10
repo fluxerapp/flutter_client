@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/instance/instance_guild_badges_provider.dart';
+import 'package:fluxer_app/core/instance/guild_badges_provider.dart';
 import 'package:fluxer_app/core/premium/external_purchase_links_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/profile/utils/profile_badge_media.dart';
+import 'package:fluxer_app/features/profile/utils/badge_media.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_guild_seal_icon.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/material_ui.dart';

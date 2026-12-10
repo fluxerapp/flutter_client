@@ -7,7 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fluxer_app/core/badge/push_badge_count_parser.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/desktop/notifications/linux_notification_details.dart';
-import 'package:fluxer_app/core/desktop/windows/windows_app_identity.dart';
+import 'package:fluxer_app/core/desktop/windows/app_identity.dart';
 import 'package:fluxer_app/core/push/android/channels.dart';
 import 'package:fluxer_app/core/push/android/conversation/history.dart';
 import 'package:fluxer_app/core/push/android/conversation/identity.dart';

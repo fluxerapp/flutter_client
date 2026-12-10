@@ -2,10 +2,10 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/settings/data/guild_settings_repository.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_bans_state.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_bans_provider.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_settings_repository_provider.dart';
+import 'package:fluxer_app/features/settings/domain/guild/bans_state.dart';
+import 'package:fluxer_app/features/settings/providers/guild/bans_provider.dart';
 import 'package:fluxer_app/features/settings/providers/guild/known_guild_bans_provider.dart';
+import 'package:fluxer_app/features/settings/providers/guild/settings_repository_provider.dart';
 import 'package:fluxer_dart/export.dart';
 
 class _CountingGuildSettingsRepository implements GuildSettingsRepository {

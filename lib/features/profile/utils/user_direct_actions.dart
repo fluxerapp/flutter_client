@@ -4,7 +4,7 @@ import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
-import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_confirmation_sheet.dart';
+import 'package:fluxer_app/features/profile/presentation/sheets/confirmation_sheet.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

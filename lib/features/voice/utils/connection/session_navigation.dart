@@ -5,16 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
-import 'package:fluxer_app/features/favorites/utils/favorites_shell_navigation.dart';
+import 'package:fluxer_app/features/favorites/utils/shell_navigation.dart';
+import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/shell/navigation/handheld_voice_overlay.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/shell/utils/shell_popup_navigation.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
+import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
+import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:go_router/go_router.dart';
 
 void navigateToActiveVoiceSession(

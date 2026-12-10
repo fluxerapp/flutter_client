@@ -1,5 +1,5 @@
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 
 final class PushMediaInstanceUrls {

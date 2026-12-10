@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/theme/color_editor.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_mode.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
-import 'package:fluxer_app/core/theme/theme_color_editor.dart';
-import 'package:fluxer_app/core/theme/theme_variable_resolution.dart';
+import 'package:fluxer_app/core/theme/variable_resolution.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/theme_colors/theme_colors_app_preview.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/theme_colors/theme_colors_group_preview.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/theme_colors/theme_colors_preview_theme.dart';

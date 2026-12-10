@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_back_button.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/back_button.dart';
 import 'package:fluxer_app/main.dart' as app;
 
 import 'test_config.dart';

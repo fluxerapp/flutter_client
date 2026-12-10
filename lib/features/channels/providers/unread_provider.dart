@@ -6,13 +6,13 @@ import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.da
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/channels/data/channel_unread_sources.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart';
+import 'package:fluxer_app/features/channels/data/unread_sources.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show isThreadChannelType, isThreadOnlyChannelType;
 import 'package:fluxer_app/features/channels/domain/unread_state.dart';
@@ -24,7 +24,7 @@ import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:fluxer_app/features/channels/domain/unread_state.dart';
-export 'package:fluxer_app/features/channels/providers/channel_unread_or_last_known_provider.dart';
+export 'package:fluxer_app/features/channels/providers/unread_or_last_known_provider.dart';
 
 part 'unread_provider.g.dart';
 

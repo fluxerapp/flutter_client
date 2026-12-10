@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
-import 'package:fluxer_app/features/members/domain/member_role_management.dart';
-import 'package:fluxer_app/features/members/presentation/widgets/member_role_checkbox_item.dart';
+import 'package:fluxer_app/features/members/domain/role_management.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/role_checkbox_item.dart';
 import 'package:fluxer_app/features/members/utils/guild_settings_path.dart';
-import 'package:fluxer_app/features/members/utils/member_role_actions.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
+import 'package:fluxer_app/features/members/utils/role_actions.dart';
+import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/guild_settings_modal.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

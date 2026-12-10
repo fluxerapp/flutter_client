@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 const List<int> kVoiceStreamResolutionHeights = <int>[

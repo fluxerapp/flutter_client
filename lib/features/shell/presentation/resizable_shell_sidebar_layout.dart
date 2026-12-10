@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/shell/presentation/shell_sidebar_resize_handle.dart';
-import 'package:fluxer_app/features/shell/presentation/shell_sidebar_width.dart';
+import 'package:fluxer_app/features/shell/presentation/sidebar_resize_handle.dart';
+import 'package:fluxer_app/features/shell/presentation/sidebar_width.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/sidebar_width_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 

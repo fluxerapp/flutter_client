@@ -3,7 +3,7 @@ import 'package:fluxer_app/features/voice/domain/stage_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/media_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_filmstrip.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_config.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/material_ui.dart';

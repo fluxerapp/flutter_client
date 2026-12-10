@@ -20,13 +20,13 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_card/l
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_card/meta_line.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_card/speakers_line.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/topic.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_card_dismissals_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_card_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 import 'package:fluxer_app/features/voice/utils/stage/live_card_pick.dart';

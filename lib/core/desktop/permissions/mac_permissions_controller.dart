@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_state.dart';
-import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/desktop/window/main_window.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 
