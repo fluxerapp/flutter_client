@@ -54,7 +54,7 @@ Join here: [Join Link](https://fluxer.gg/fluxer-labs)
 | Android | Accrescent | Waiting for Accrescent submissions to be open | — |
 | macOS (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/macos) - [Portable](https://pkgs.fluxer.com/oxygen/latest/macos-portable) |
 | Windows (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/windows) - [Portable](https://pkgs.fluxer.com/oxygen/latest/windows-portable) |
-| Linux (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | AppImage: https://pkgs.fluxer.com/oxygen/latest/linux-appimage - Flatpak: `flatpak install --from https://pkgs.fluxer.com/oxygen/latest/linux-flatpakref` |
+| Linux (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | AppImage: [Download](https://pkgs.fluxer.com/oxygen/latest/linux-appimage) - Flatpak: `flatpak install --from https://pkgs.fluxer.com/oxygen/latest/linux-flatpakref` |
 
 ### Android (APK)
 
