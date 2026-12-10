@@ -7966,6 +7966,15 @@
       }
     }
   },
+  "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other{You're already using all {limit} allowed connections for this voice channel. Switch to this device or cancel.}}",
+  "@voiceConnectionConfirmLimitDescription": {
+    "description": "Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "voiceConnectionConfirmSwitch": "Switch to this device",
   "@voiceConnectionConfirmSwitch": {
     "description": "Primary action: disconnect other devices and use this one."
@@ -24911,6 +24920,15 @@
       }
     }
   },
+  "stageOtherDevicesLimitPrompt": "{limit, plural, =1{You're already in this stage on another device. Switch to this device or cancel.} other{You're already using all {limit} allowed connections for this stage. Switch to this device or cancel.}}",
+  "@stageOtherDevicesLimitPrompt": {
+    "description": "Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "a11yRecording": "recording",
   "@a11yRecording": {
     "description": "Spoken after a button's name while it is recording, e.g. 'Voice message, recording'."
@@ -26222,6 +26240,10 @@
   "stageMusicTurnOn": "Turn on music",
   "@stageMusicTurnOn": {
     "description": "Button that turns on the stage waiting music."
+  },
+  "stageMusicLive": "Music is off while the stage is live",
+  "@stageMusicLive": {
+    "description": "Tooltip shown when the stage waiting music is blocked because the stage is live."
   },
   "stageMusicDeafened": "Music is off while you are deafened",
   "@stageMusicDeafened": {

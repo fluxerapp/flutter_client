@@ -7,17 +7,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
@@ -26,6 +29,8 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
+
+import '../../../../helpers/open_test_database.dart';
 
 const String _userId = 'self';
 const String _guildId = 'g1';
@@ -287,6 +292,38 @@ void main() {
       expect(voiceSession.lastForceJoin, isTrue);
     });
 
+    testWidgets('a stage only offers the switch, even with alerts suppressed', (
+      WidgetTester tester,
+    ) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession();
+      addTearDown(gateway.dispose);
+
+      final VoiceJoinResult? result = await _runJoinFromHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+        storedChannel: const Channel(
+          id: _channelId,
+          guildId: _guildId,
+          name: 'Stage',
+          type: ChannelType.guildStageVoice,
+          voiceConnectionLimit: 1,
+        ),
+        suppressNewDeviceAlerts: true,
+        initialVoiceStates: _otherDeviceVoiceStates(),
+        afterModalOpens: (WidgetTester tester) async {
+          expect(find.text('Switch to this device'), findsOneWidget);
+          expect(find.text('Just join (keep other connections)'), findsNothing);
+          await tester.tap(find.text("Do nothing, I don't want to join"));
+          await tester.pumpAndSettle();
+        },
+      );
+
+      expect(result, VoiceJoinResult.cancelled);
+      expect(voiceSession.connectCallCount, 0);
+    });
+
     testWidgets('still joins after caller context unmounts post modal', (
       WidgetTester tester,
     ) async {
@@ -355,6 +392,8 @@ Future<VoiceJoinResult?> _runJoinFromHarness(
   void Function(WidgetRef ref, GatewayVoiceStateUpdate update)?
   onVoiceStateUpdate,
   bool popBranchAfterModalOpens = false,
+  bool suppressNewDeviceAlerts = false,
+  Channel? storedChannel,
   MatureContentGateReason gateReason = MatureContentGateReason.none,
 }) async {
   final GlobalKey<NavigatorState> branchNavigatorKey =
@@ -387,6 +426,19 @@ Future<VoiceJoinResult?> _runJoinFromHarness(
       );
     },
   );
+
+  if (storedChannel != null) {
+    await capturedRef!
+        .read(fluxerDatabaseProvider)
+        .channelDao
+        .upsertChannel(storedChannel.toCompanion());
+  }
+
+  if (suppressNewDeviceAlerts) {
+    await capturedRef!
+        .read(voiceSettingsProvider.notifier)
+        .setSuppressNewDeviceAlerts(value: true);
+  }
 
   if (initialVoiceStates != null && capturedRef != null) {
     for (final VoiceState vs in initialVoiceStates.values) {
@@ -428,6 +480,7 @@ Future<void> _pumpJoinHarness(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         gatewayConnectionProvider.overrideWithValue(gateway),
         currentUserIdProvider.overrideWithValue(_userId),
         voiceSessionProvider.overrideWith(() => voiceSession),

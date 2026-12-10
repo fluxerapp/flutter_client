@@ -9990,6 +9990,12 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, =1{You\'re already connected to this voice channel from 1 other device. What would you like to do?} other{You\'re already connected to this voice channel from {count} other devices. What would you like to do?}}'**
   String voiceConnectionConfirmDescription(int count);
 
+  /// Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You\'re already using the one allowed connection for this voice channel. Switch to this device or cancel.} other{You\'re already using all {limit} allowed connections for this voice channel. Switch to this device or cancel.}}'**
+  String voiceConnectionConfirmLimitDescription(int limit);
+
   /// Primary action: disconnect other devices and use this one.
   ///
   /// In en, this message translates to:
@@ -33604,6 +33610,12 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, one {You\'re already in this stage on {count} other device. What would you like to do?} other {You\'re already in this stage on {count} other devices. What would you like to do?}}'**
   String stageOtherDevicesPrompt(int count);
 
+  /// Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You\'re already in this stage on another device. Switch to this device or cancel.} other{You\'re already using all {limit} allowed connections for this stage. Switch to this device or cancel.}}'**
+  String stageOtherDevicesLimitPrompt(int limit);
+
   /// Spoken after a button's name while it is recording, e.g. 'Voice message, recording'.
   ///
   /// In en, this message translates to:
@@ -34903,6 +34915,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Turn on music'**
   String get stageMusicTurnOn;
+
+  /// Tooltip shown when the stage waiting music is blocked because the stage is live.
+  ///
+  /// In en, this message translates to:
+  /// **'Music is off while the stage is live'**
+  String get stageMusicLive;
 
   /// Tooltip shown when the stage waiting music is blocked because you are deafened.
   ///

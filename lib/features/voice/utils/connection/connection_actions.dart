@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -19,6 +21,7 @@ import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provi
 import 'package:fluxer_app/features/voice/providers/voice_p2p_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/utils/connection/connection_limit.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_status.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
@@ -236,6 +239,17 @@ Future<bool?> _resolveJoinP2p({
   return agreed ? true : null;
 }
 
+Future<Channel?> _storedGuildChannel(
+  ProviderContainer container,
+  String channelId,
+) async {
+  final db.Channel? row = await container
+      .read(fluxerDatabaseProvider)
+      .channelDao
+      .getChannelById(channelId);
+  return row == null ? null : Channel.fromRow(row);
+}
+
 Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   required WidgetRef ref,
   required String? guildId,
@@ -359,6 +373,12 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       p2p: p2p,
     );
   }
+  final Channel? target =
+      channel ??
+      (guildId == null
+          ? null
+          : await _storedGuildChannel(container, channelId));
+  final int connectionLimit = resolveVoiceConnectionLimit(target);
   if (context == null || !context.mounted) {
     return VoiceJoinResult.failed;
   }
@@ -374,7 +394,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     voiceSettingsProvider.select((state) => state.suppressNewDeviceAlerts),
   );
   VoiceConnectionConfirmResult? choice;
-  if (suppressNewDeviceAlerts) {
+  if (suppressNewDeviceAlerts && others.length < connectionLimit) {
     choice = VoiceConnectionConfirmResult.justJoin;
   } else {
     if (!modalContext.mounted) {
@@ -383,7 +403,8 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     choice = await showVoiceConnectionConfirmModal(
       modalContext,
       otherDeviceCount: others.length,
-      stage: channel?.type.isStage ?? false,
+      connectionLimit: connectionLimit,
+      stage: target?.type.isStage ?? false,
     );
   }
   if (choice == null) {

@@ -35,6 +35,8 @@ Widget buildTestApp({
 Future<Completer<VoiceConnectionConfirmResult?>> pumpNestedNavModalOpener(
   WidgetTester tester, {
   required int otherDeviceCount,
+  int connectionLimit = 5,
+  bool stage = false,
 }) async {
   final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -59,6 +61,8 @@ Future<Completer<VoiceConnectionConfirmResult?>> pumpNestedNavModalOpener(
                         showVoiceConnectionConfirmModal(
                           branchContext,
                           otherDeviceCount: otherDeviceCount,
+                          connectionLimit: connectionLimit,
+                          stage: stage,
                         ).then(resultCompleter.complete),
                       );
                     },
@@ -144,6 +148,47 @@ void main() {
 
       expect(await resultCompleter.future, isNull);
       expect(find.text('Voice connection confirmation'), findsNothing);
+    });
+
+    testWidgets('offers only the switch in a stage at its limit', (
+      tester,
+    ) async {
+      await pumpNestedNavModalOpener(
+        tester,
+        otherDeviceCount: 1,
+        connectionLimit: 1,
+        stage: true,
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          "You're already in this stage on another device. "
+          'Switch to this device or cancel.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Switch to this device'), findsOneWidget);
+      expect(find.text('Just join (keep other connections)'), findsNothing);
+    });
+
+    testWidgets('offers only the switch in a voice channel at its limit', (
+      tester,
+    ) async {
+      await pumpNestedNavModalOpener(
+        tester,
+        otherDeviceCount: 2,
+        connectionLimit: 2,
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('all 2 allowed connections'), findsOneWidget);
+      expect(find.text('Switch to this device'), findsOneWidget);
+      expect(find.text('Just join (keep other connections)'), findsNothing);
     });
 
     testWidgets('header close button returns null and closes modal', (

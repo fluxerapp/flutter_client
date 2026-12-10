@@ -12,12 +12,19 @@ enum VoiceConnectionConfirmResult { switchToThisDevice, justJoin }
 Future<VoiceConnectionConfirmResult?> showVoiceConnectionConfirmModal(
   BuildContext context, {
   required int otherDeviceCount,
+  required int connectionLimit,
   bool stage = false,
 }) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-  final String description = stage
-      ? l10n.stageOtherDevicesPrompt(otherDeviceCount)
-      : l10n.voiceConnectionConfirmDescription(otherDeviceCount);
+  final bool allowJustJoin = otherDeviceCount < connectionLimit;
+  final String description = switch ((stage, allowJustJoin)) {
+    (true, true) => l10n.stageOtherDevicesPrompt(otherDeviceCount),
+    (true, false) => l10n.stageOtherDevicesLimitPrompt(connectionLimit),
+    (false, true) => l10n.voiceConnectionConfirmDescription(otherDeviceCount),
+    (false, false) => l10n.voiceConnectionConfirmLimitDescription(
+      connectionLimit,
+    ),
+  };
 
   List<Widget> buildActions(
     void Function([VoiceConnectionConfirmResult? result]) pop,
@@ -27,11 +34,13 @@ Future<VoiceConnectionConfirmResult?> showVoiceConnectionConfirmModal(
         onPressed: () => pop(VoiceConnectionConfirmResult.switchToThisDevice),
         label: l10n.voiceConnectionConfirmSwitch,
       ),
-      const SizedBox(height: 8),
-      FluxerButton.secondary(
-        onPressed: () => pop(VoiceConnectionConfirmResult.justJoin),
-        label: l10n.voiceConnectionConfirmJustJoin,
-      ),
+      if (allowJustJoin) ...<Widget>[
+        const SizedBox(height: 8),
+        FluxerButton.secondary(
+          onPressed: () => pop(VoiceConnectionConfirmResult.justJoin),
+          label: l10n.voiceConnectionConfirmJustJoin,
+        ),
+      ],
       const SizedBox(height: 8),
       FluxerButton.secondary(
         onPressed: () => pop(),
