@@ -159,8 +159,13 @@ ChannelMenuState resolveChannelMenuState({
         guild: guild,
         parentCategory: parentCategory,
       );
+  final bool guildClosedToMinor =
+      isGuildChannel &&
+      (guild?.nsfw ?? false) &&
+      matureAccess == MatureAccess.minor;
   final bool nsfwBlockedForMinor =
-      channelIsNsfw && matureAccess != MatureAccess.allowed;
+      guildClosedToMinor ||
+      (channelIsNsfw && matureAccess != MatureAccess.allowed);
   final ChannelInviteCapability inviteCapability =
       resolveChannelInviteCapability(
         permissionBits: permissionBits,

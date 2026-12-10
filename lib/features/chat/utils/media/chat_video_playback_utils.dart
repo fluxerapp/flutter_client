@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
 import 'package:fluxer_app/features/chat/domain/chat_video_source.dart';
+import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 
 enum ChatInlineVideoOffscreenAction { none, pause, resume }
 
@@ -61,4 +65,20 @@ String? _resolveYouTubePageUrl(ChatVideoSource source) {
     return directMediaUrl;
   }
   return null;
+}
+
+Size chatVideoDisplaySize({
+  required FluxerMediaDimensions dimensions,
+  required int? width,
+  required int? height,
+}) {
+  final double aspectRatio = resolveChatVideoAspectRatio(
+    width: width,
+    height: height,
+  );
+  final double displayWidth = math.min(
+    dimensions.maxWidth,
+    dimensions.maxHeight * aspectRatio,
+  );
+  return Size(displayWidth, displayWidth / aspectRatio);
 }

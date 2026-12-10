@@ -19,7 +19,6 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
-import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_app/features/ui/voice/voice_call_avatar.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_expandable_sheet.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_join_button.dart';
@@ -385,8 +384,8 @@ List<Override> _voicePageOverrides({
   );
   return <Override>[
     fluxerDatabaseProvider.overrideWithValue(db),
-    matureGeoStatusProvider.overrideWith(
-      (Ref ref) => Future<MatureGeoStatus>.value(MatureGeoStatus.none),
+    inMatureBlurRegionProvider.overrideWith(
+      (Ref ref) => Future<bool>.value(false),
     ),
     voiceSessionProvider.overrideWith(() => session),
     guildListViewModelProvider.overrideWith(_FakeGuildListViewModel.new),

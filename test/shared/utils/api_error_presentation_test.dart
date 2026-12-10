@@ -411,6 +411,10 @@ void main() {
           'Invite not found',
           'This invite may have expired or been deleted.',
         ),
+        'GUILD_VISIT_AGE_RESTRICTED': (
+          "Couldn't join community",
+          'This community is for adults only.',
+        ),
         'FEATURE_TEMPORARILY_DISABLED': (
           'Feature temporarily disabled',
           'This feature is paused. Try again later.',

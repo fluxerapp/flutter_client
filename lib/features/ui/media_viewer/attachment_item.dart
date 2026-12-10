@@ -21,6 +21,7 @@ class AttachmentMediaViewerItem {
     this.description,
     this.animated = false,
     this.localPath,
+    this.thumbHash,
   });
 
   factory AttachmentMediaViewerItem.fromAttachment(Attachment attachment) {
@@ -42,6 +43,7 @@ class AttachmentMediaViewerItem {
       contentHash: attachment.contentHash,
       description: attachment.description,
       animated: attachment.isAnimated,
+      thumbHash: attachment.placeholder,
     );
   }
 
@@ -67,6 +69,12 @@ class AttachmentMediaViewerItem {
   final String? description;
   final bool animated;
   final String? localPath;
+  final String? thumbHash;
+
+  String get effectiveUrl {
+    final String proxy = proxyUrl?.trim() ?? '';
+    return proxy.isNotEmpty ? proxy : url.trim();
+  }
 
   bool get mayBeAnimated {
     final String? type = contentType?.toLowerCase();

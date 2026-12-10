@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_share
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_youtube.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_inline_video_player.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/embed_media_viewer_utils.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_youtube_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
@@ -85,6 +86,10 @@ class EmbedVideo extends StatelessWidget {
         final Widget media = MatureMediaOverlay(
           channelId: channelId,
           isMatureMedia: embed.isMatureMedia,
+          mediaUrl: embedVideoRevealUrl(embed),
+          isVisual: youtubeLaunchContext == null,
+          placeholderSize: embedVideoPlaceholderSize(embed, dimensions),
+          thumbHash: embed.thumbnail?.placeholder ?? embed.video?.placeholder,
           borderRadius: BorderRadius.circular(mediaRadius),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(mediaRadius),

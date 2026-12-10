@@ -101,6 +101,9 @@ class EmbedImage extends ConsumerWidget {
         child: MatureMediaOverlay(
           channelId: channelId,
           isMatureMedia: embed.isMatureMedia,
+          mediaUrl: embedMediaEffectiveUrl(media),
+          placeholderSize: displaySize,
+          thumbHash: media.placeholder,
           borderRadius: BorderRadius.circular(4),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),

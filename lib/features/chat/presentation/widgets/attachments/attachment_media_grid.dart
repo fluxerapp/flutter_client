@@ -326,6 +326,10 @@ class AttachmentMediaGrid extends ConsumerWidget {
           child: MatureMediaOverlay(
             channelId: channelId,
             isMatureMedia: attachment.isMatureMedia,
+            mediaUrl: attachmentEffectiveUrl(attachment),
+            isTile: true,
+            placeholderSize: Size(cellWidth, cellHeight),
+            thumbHash: attachment.placeholder,
             borderRadius: BorderRadius.circular(8),
             child: MessageDoubleTapExempt(
               child: Semantics(

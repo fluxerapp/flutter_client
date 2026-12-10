@@ -27,6 +27,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
+import '../../../../../helpers/mature_region_blur_override.dart';
 import '../../../../../helpers/test_l10n.dart';
 
 Finder _mediaTapTarget(Finder image) => find
@@ -465,6 +466,7 @@ void main() {
 Widget _buildTestApp({required Widget child}) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
+    overrides: [matureRegionBlurOverride()],
     child: MaterialApp(
       locale: kTestLocale,
       localizationsDelegates: fluxerLocalizationsDelegates,

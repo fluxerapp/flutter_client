@@ -1136,6 +1136,15 @@ class _AttachmentMediaViewerShellState
     );
   }
 
+  Size? _itemSize(AttachmentMediaViewerItem item) {
+    final int? width = item.width;
+    final int? height = item.height;
+    if (width == null || height == null || width <= 0 || height <= 0) {
+      return null;
+    }
+    return Size(width.toDouble(), height.toDouble());
+  }
+
   String? _buildDimensionsLabel(AttachmentMediaViewerItem item) {
     final int? width = item.width;
     final int? height = item.height;
@@ -1195,6 +1204,9 @@ class _AttachmentMediaViewerShellState
     final Widget media = MatureMediaOverlay(
       channelId: widget.channelId,
       isMatureMedia: item.isMatureMedia,
+      mediaUrl: item.effectiveUrl,
+      placeholderSize: _itemSize(item),
+      thumbHash: item.thumbHash,
       child: image,
     );
     if (useTouchGestures) {

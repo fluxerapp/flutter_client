@@ -92,6 +92,38 @@ void main() {
     expect(find.textContaining('fluxer.com'), findsNothing);
   });
 
+  testWidgets('a minor sees the community gate in an 18+ community', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        overrides: [
+          matureContentGateReasonProvider(
+            'channel-1',
+          ).overrideWith((ref) => MatureContentGateReason.minorBlocked),
+          matureGateContextProvider('channel-1').overrideWith(
+            (ref) => const ResolvedMatureGateContext(
+              channelId: 'channel-1',
+              categoryId: null,
+              guildId: 'guild-1',
+              effectiveMatureContent: false,
+              effectiveWarningLevel: contentWarningLevelInherit,
+              effectiveWarningText: null,
+              scope: MatureContentAgreementScope.channel,
+              scopeId: 'channel-1',
+              guildMatureContent: true,
+            ),
+          ),
+        ],
+        child: const MatureContentChannelGate(channelId: 'channel-1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.matureCommunityTitle), findsOneWidget);
+    expect(find.text(testL10n.matureCommunityUnavailableBody), findsOneWidget);
+    expect(find.text('Proceed'), findsNothing);
+  });
+
   testWidgets('shows mature channel copy when consent is required', (
     tester,
   ) async {

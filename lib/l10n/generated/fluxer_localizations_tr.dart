@@ -4599,10 +4599,6 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'iPhone ve iPad\'de 18+ içerik kapalı. 18+ olarak işaretlenmiş toplulukları ve kanalları burada görüntülemek için Fluxer\'ı web\'de veya masaüstünde açın, ayarlarınızda “Gizlilik” bölümüne gidin ve “iPhone ve iPad\'de 18+ içeriğe izin ver” seçeneğini açın.';
 
   @override
-  String get matureContentRegionLockedBody =>
-      'Bulunduğunuz yerdeki yetişkin içerik yasaları nedeniyle yetişkinlere uygun içerik buradan kullanılamıyor.';
-
-  @override
   String get matureMessageHiddenPreview => '18+ kanalındaki mesaj';
 
   @override
@@ -4617,21 +4613,6 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Google Hesabının paylaştığı yaş aralığı 13\'ün altında. Fluxer yalnızca 13 yaş ve üzeri kişiler içindir.';
 
   @override
-  String get ageRangeUnlockBody =>
-      'Bulunduğun yerdeki yasalar gereği uygulamaya girdiğin doğum tarihi yetişkinlere yönelik içerikler için yeterli değil ve bu içeriklerin kilidini açmak için Apple Hesabındaki yaş aralığını kullanabilirsin. Fluxer yaş aralığını yalnızca 18 veya üzerindeyse alır. 18\'in altındaki bir yaş aralığı bu cihazda kalır.';
-
-  @override
-  String get ageRangeUnlockBodyGoogle =>
-      'Bulunduğun yerde yasalar gereği uygulamaya girdiğin doğum tarihi yetişkinlere yönelik içerikler için yeterli değil ve bu içeriklerin kilidini açmak için Google Hesabındaki yaş aralığını kullanabilirsin. Fluxer yaş aralığını yalnızca 18 veya üzerindeyse alır. 18\'in altındaki bir yaş aralığı bu cihazda kalır.';
-
-  @override
-  String get ageRangeUnlockHelpLink =>
-      'Yetişkin içeriklerinin kilidinin açılması nasıl çalışır';
-
-  @override
-  String get ageRangeUnlockButton => 'Yetişkin içleriklerin kilidini aç';
-
-  @override
   String get ageRangeUnlockUnderAdult =>
       'Apple Hesabındaki yaş aralığı 18\'in altında olduğu için yetişkin içerikleri kapalı kalır. Yaş aralığı bu cihazda kalır ve Fluxer\'a gönderilmez.';
 
@@ -4640,8 +4621,41 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Google Hesabındaki yaş aralığı 18\'in altında olduğu için yetişkin içerikleri kapalı kalır. Yaş aralığı bu cihazda kalır ve Fluxer\'a gönderilmez.';
 
   @override
-  String get ageRangeUnlockFailed =>
-      'Fluxer yetişkin içeriklerin kilidini açamadı. Lütfen daha sonra tekrar dene.';
+  String get matureMediaBlurSkipTitle =>
+      'Show images and videos in 18+ channels without the blur';
+
+  @override
+  String get matureMediaBlurSkipBody =>
+      'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Apple Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+
+  @override
+  String get matureMediaBlurSkipBodyGoogle =>
+      'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Google Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+
+  @override
+  String get matureMediaBlurSkipHelpLink => 'Learn more about 18+ content';
+
+  @override
+  String get matureMediaBlurSkipButton => 'Share age range';
+
+  @override
+  String get matureMediaBlurSkipFailed =>
+      'Fluxer couldn\'t use your age range. Please try again later.';
+
+  @override
+  String get matureMediaBlurSkipSourceNotVerified =>
+      'Google hasn\'t verified the age on your Google Account, so Fluxer can\'t use it to skip the blur. You can still tap each image or video to show it.';
+
+  @override
+  String get matureMediaBlurSkipInstallFromPlayHint =>
+      'Sharing the age range on your Google Account needs the copy of Fluxer from Google Play.';
+
+  @override
+  String get matureMediaBlurSkipFinishInPlayHint =>
+      'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Share age range\" again.';
+
+  @override
+  String get communityAdultsOnlyMessage => 'This community is for adults only.';
 
   @override
   String get ageRangeUnlockDateOfBirthRequired =>
@@ -4685,14 +4699,6 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   @override
   String get sensitiveContentAppLockedHint =>
       'Burada “Göster” seçeneğini seçmek için Fluxer\'ı web\'de veya masaüstünde açın, ayarlarınızda “Gizlilik” bölümüne gidin ve “iPhone ve iPad\'de 18+ içeriğe izin ver” seçeneğini açın.';
-
-  @override
-  String get sensitiveContentInstallFromPlayHint =>
-      'Google Hesabıyla yetişkin içeriklerinin kilidini açmak için Fluxer\'ın Google Play kopyası gerekir.';
-
-  @override
-  String get sensitiveContentFinishInPlayHint =>
-      'Google Play\'in yaş aralığını paylaşabilmesi için bir adıma daha ihtiyacı var. Bitirmek için Play Store\'u aç, ardından geri gel ve tekrar \"Yetişkin içeriklerin kilidini aç\" düğmesine tıkla.';
 
   @override
   String chatUploadingAttachmentsSummary(int count) {

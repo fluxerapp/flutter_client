@@ -651,6 +651,10 @@ _ErrorCopy _acceptInviteCopy(FluxerLocalizations l10n, String? code) {
       title: l10n.inviteAcceptNotFoundTitle,
       body: l10n.inviteAcceptNotFoundDescription,
     ),
+    'GUILD_VISIT_AGE_RESTRICTED' => (
+      title: l10n.inviteJoinFailedTitle,
+      body: l10n.communityAdultsOnlyMessage,
+    ),
     _ => (
       title: l10n.inviteJoinFailedTitle,
       body: l10n.guildSettingsRolesTryAgainInAMoment,
@@ -681,6 +685,10 @@ _ErrorCopy _joinDiscoveryCopy(FluxerLocalizations l10n, String? code) {
     'RATE_LIMITED' => (
       title: l10n.discoveryJoinErrorRateLimitTitle,
       body: l10n.discoveryJoinErrorRateLimitMessage,
+    ),
+    'GUILD_VISIT_AGE_RESTRICTED' => (
+      title: l10n.discoveryJoinErrorGenericTitle,
+      body: l10n.communityAdultsOnlyMessage,
     ),
     _ => (
       title: l10n.discoveryJoinErrorGenericTitle,

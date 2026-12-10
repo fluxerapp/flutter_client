@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/daos/user_preferences_dao.dart'
     as preferences_dao;
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
@@ -13,11 +14,14 @@ import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
+import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/mature_media_reveal_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/mature_content/utils/content_warning_utils.dart';
 import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_app/features/mature_content/utils/mature_media_policy_utils.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -304,7 +308,8 @@ Future<bool> matureChannelLocked(Ref ref, String channelId) async {
     matureGateContextProvider(channelId).future,
   );
   if (context != null) {
-    return context.effectiveMatureContent;
+    return context.effectiveMatureContent ||
+        isMatureGuildClosed(context: context, access: access);
   }
   return await ref.watch(matureGroupDmProvider(channelId).future);
 }
@@ -315,6 +320,40 @@ Future<bool> shouldShowMatureContentGate(Ref ref, String channelId) async {
     matureContentGateReasonProvider(channelId).future,
   );
   return reason != MatureContentGateReason.none;
+}
+
+@riverpod
+MatureRegionBlur matureRegionBlur(Ref ref, String channelId) {
+  final String? userId = accountUserIdOrNull(ref, watch: true);
+  final bool unlocked =
+      userId != null &&
+      ref.watch(
+        currentUserPrivateReadProvider(
+          userId,
+        ).select((user) => user?.matureContentUnlocked ?? false),
+      );
+  if (unlocked) {
+    return MatureRegionBlur.none;
+  }
+  final bool? inBlurRegion = ref.watch(inMatureBlurRegionProvider).value;
+  if (inBlurRegion == false) {
+    return MatureRegionBlur.none;
+  }
+  final AsyncValue<ResolvedMatureGateContext?> context = ref.watch(
+    matureGateContextProvider(channelId),
+  );
+  if (!context.hasValue) {
+    return MatureRegionBlur.pending;
+  }
+  final ResolvedMatureGateContext? gate = context.value;
+  final bool inMatureChannel =
+      gate != null && (gate.guildMatureContent || gate.effectiveMatureContent);
+  if (!inMatureChannel) {
+    return MatureRegionBlur.none;
+  }
+  return inBlurRegion == null
+      ? MatureRegionBlur.pending
+      : MatureRegionBlur.blur;
 }
 
 @immutable
@@ -347,6 +386,16 @@ Future<MatureMediaPolicy> matureMediaPolicy(
     return MatureMediaPolicy.none;
   }
   final SensitiveContentState settings = ref.watch(sensitiveContentProvider);
+  final MatureRegionBlur regionBlur = ref.watch(
+    matureRegionBlurProvider(request.channelId),
+  );
+  if (regionBlur == MatureRegionBlur.pending) {
+    return const MatureMediaPolicy(
+      shouldBlur: true,
+      shouldBlock: false,
+      canReveal: false,
+    );
+  }
   final ClientSensitiveMediaFilterLevel filterLevel = await ref.watch(
     sensitiveMediaFilterForChannelProvider(request.channelId).future,
   );
@@ -386,6 +435,7 @@ Future<MatureMediaPolicy> matureMediaPolicy(
     filterLevel: filterLevel,
     mediaGateReason: mediaGateReason,
     showLocked: settings.showLocked,
+    regionBlur: regionBlur == MatureRegionBlur.blur,
   );
 }
 
@@ -424,4 +474,63 @@ bool watchMatureMediaHidden(
   return policy == null ||
       policy.shouldBlock ||
       (policy.shouldBlur && !policy.canReveal);
+}
+
+MatureMediaPolicy? watchMatureMediaPolicy(
+  WidgetRef ref, {
+  required String channelId,
+  required bool isMatureMedia,
+}) {
+  if (isMatureMedia) {
+    return ref
+        .watch(
+          matureMediaPolicyProvider(
+            MatureMediaPolicyRequest(channelId: channelId, isMatureMedia: true),
+          ),
+        )
+        .when(
+          data: (MatureMediaPolicy policy) => policy,
+          loading: () => null,
+          error: (_, _) => null,
+        );
+  }
+  switch (ref.watch(matureRegionBlurProvider(channelId))) {
+    case MatureRegionBlur.none:
+      return MatureMediaPolicy.none;
+    case MatureRegionBlur.pending:
+      return null;
+    case MatureRegionBlur.blur:
+      final (MatureAccess access, bool showLocked) = ref.watch(
+        sensitiveContentProvider.select(
+          (SensitiveContentState state) => (state.access, state.showLocked),
+        ),
+      );
+      return resolveMatureMediaPolicy(
+        isMatureMedia: true,
+        filterLevel: ClientSensitiveMediaFilterLevel.show,
+        mediaGateReason: matureGateReasonForAccess(access),
+        showLocked: showLocked,
+        regionBlur: true,
+      );
+  }
+}
+
+bool watchMatureMediaConcealed(
+  WidgetRef ref, {
+  required String channelId,
+  required bool isMatureMedia,
+  required String mediaUrl,
+}) {
+  final MatureMediaPolicy? policy = watchMatureMediaPolicy(
+    ref,
+    channelId: channelId,
+    isMatureMedia: isMatureMedia,
+  );
+  if (policy == null || policy.shouldBlock) {
+    return true;
+  }
+  if (!policy.shouldBlur) {
+    return false;
+  }
+  return !(policy.canReveal && watchMatureMediaRevealed(ref, mediaUrl));
 }

@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_platform_provider.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
 import 'package:fluxer_app/features/mature_content/utils/content_warning_utils.dart';
 import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
@@ -56,8 +55,6 @@ class SensitiveContent extends _$SensitiveContent {
     final UserPrivateResponse? user = accountUserId == null
         ? null
         : ref.watch(currentUserPrivateReadProvider(accountUserId));
-    final MatureGeoStatus geo =
-        ref.watch(matureGeoStatusProvider).value ?? MatureGeoStatus.none;
     final DeclaredAgeFloor floor = ref.watch(declaredAgeFloorProvider);
     final bool appStorePolicy = ref.watch(matureContentAppStorePolicyProvider);
     final bool serverAllowsMature = user?.nsfwAllowed ?? false;
@@ -68,8 +65,6 @@ class SensitiveContent extends _$SensitiveContent {
         : resolveMatureAccess(
             serverAllowsMature: serverAllowsMature,
             deviceDeclaredMinor: deviceDeclaredMinor,
-            geo: geo,
-            matureContentUnlocked: user.matureContentUnlocked ?? false,
             appStorePolicy: appStorePolicy,
             iosOptIn: iosOptIn,
           );

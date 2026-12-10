@@ -3,20 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/age/declared_age_range_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
-import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
-const String ageRangeUnlockHelpUrl =
-    'https://fluxer.com/help/unlock-mature-content';
+const String ageRangeUnlockHelpUrl = 'https://fluxer.com/help/mature-content';
 
 bool _offered(WidgetRef ref) {
-  if (!ref.watch(declaredAgeReportingSupportedProvider) ||
-      ref.watch(matureGeoStatusProvider).value != MatureGeoStatus.restricted) {
+  if (!ref.watch(declaredAgeReportingSupportedProvider)) {
     return false;
   }
   final String? userId = accountUserIdOrNull(ref, watch: true);
@@ -26,7 +22,9 @@ bool _offered(WidgetRef ref) {
   final UserPrivateResponse? user = ref.watch(
     currentUserPrivateReadProvider(userId),
   );
-  if (user == null || (user.matureContentUnlocked ?? false)) {
+  if (user == null ||
+      !user.nsfwAllowed ||
+      (user.matureContentUnlocked ?? false)) {
     return false;
   }
   return ref.watch(declaredAgeRequirementProvider).value?.available ?? false;
@@ -55,14 +53,17 @@ class PrivacyAgeRangeUnlock extends ConsumerWidget {
         style: style,
       );
     }
-    final String? hint = switch (ref
-        .watch(declaredAgeUnlockProvider)
-        ?.outcome) {
+    final DeclaredAgeUnlockResult? result = ref.watch(
+      declaredAgeUnlockProvider,
+    );
+    final String? hint = switch (result?.outcome) {
       DeclaredAgeUnlockOutcome.notInstalledFromPlay =>
-        l10n.sensitiveContentInstallFromPlayHint,
+        l10n.matureMediaBlurSkipInstallFromPlayHint,
       DeclaredAgeUnlockOutcome.playStoreActionRequired =>
-        l10n.sensitiveContentFinishInPlayHint,
-      DeclaredAgeUnlockOutcome.failed => l10n.ageRangeUnlockFailed,
+        l10n.matureMediaBlurSkipFinishInPlayHint,
+      DeclaredAgeUnlockOutcome.failed => l10n.matureMediaBlurSkipFailed,
+      DeclaredAgeUnlockOutcome.sourceNotVerified =>
+        result?.serverMessage ?? l10n.matureMediaBlurSkipSourceNotVerified,
       DeclaredAgeUnlockOutcome.dateOfBirthRequired =>
         l10n.ageRangeUnlockDateOfBirthRequired,
       _ => null,
@@ -71,18 +72,28 @@ class PrivacyAgeRangeUnlock extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          google ? l10n.ageRangeUnlockBodyGoogle : l10n.ageRangeUnlockBody,
+          l10n.matureMediaBlurSkipTitle,
+          style: context.textStyles.bodyMedium.copyWith(
+            color: context.colors.textPrimary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        SizedBox(height: context.layout.s1),
+        Text(
+          google
+              ? l10n.matureMediaBlurSkipBodyGoogle
+              : l10n.matureMediaBlurSkipBody,
           style: style,
         ),
         SizedBox(height: context.layout.s2),
         FluxerTextLink(
-          text: l10n.ageRangeUnlockHelpLink,
+          text: l10n.matureMediaBlurSkipHelpLink,
           url: ageRangeUnlockHelpUrl,
           style: context.textStyles.bodySmall,
         ),
         SizedBox(height: context.layout.s3),
         FluxerButton.secondary(
-          label: l10n.ageRangeUnlockButton,
+          label: l10n.matureMediaBlurSkipButton,
           onPressedAsync: () =>
               ref.read(declaredAgeUnlockProvider.notifier).unlock(),
         ),

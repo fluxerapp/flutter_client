@@ -4,6 +4,8 @@ import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_con
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/forward_message_sheet.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_animated_image_url.dart';
+import 'package:fluxer_app/features/chat/utils/media/chat_video_playback_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -24,6 +26,20 @@ String embedMediaShareableUrl({
     return mediaUrl;
   }
   return embedMediaEffectiveUrl(media);
+}
+
+String embedVideoRevealUrl(Embed embed) {
+  final EmbedMedia? media = embed.video ?? embed.thumbnail;
+  return media == null ? embed.url ?? '' : embedMediaEffectiveUrl(media);
+}
+
+Size embedVideoPlaceholderSize(Embed embed, FluxerMediaDimensions dimensions) {
+  final EmbedMedia? media = embed.video ?? embed.thumbnail;
+  return chatVideoDisplaySize(
+    dimensions: dimensions,
+    width: media?.width,
+    height: media?.height,
+  );
 }
 
 bool canOpenEmbedMediaViewer(EmbedMedia media) {

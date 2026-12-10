@@ -14,14 +14,12 @@ import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/build/push_provider_kind.dart';
 import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
-import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_dart/export.dart';
 
 const Map<String, Object> _adult = <String, Object>{
   'status': 'sharing',
   'lowerBound': 18,
-  'ageRangeSource': 'tier_a',
+  'ageRangeSource': 'tier_d',
 };
 const Map<String, Object> _minor = <String, Object>{
   'status': 'sharing',
@@ -117,7 +115,6 @@ class _Harness {
   _Harness({
     required TargetPlatform platform,
     bool official = true,
-    MatureGeoStatus geo = MatureGeoStatus.restricted,
     bool appleRequired = false,
     Map<String, Object>? payload = _adult,
   }) {
@@ -158,9 +155,6 @@ class _Harness {
           isActiveInstanceOfficialProvider.overrideWithValue(official),
         fluxerBaseUrlProvider.overrideWithValue('https://api.test'),
         fluxerClientProvider.overrideWithValue(_Client(api)),
-        matureGeoStatusProvider.overrideWith(
-          (Ref ref) => Future<MatureGeoStatus>.value(geo),
-        ),
         appRuntimeInfoProvider.overrideWith(
           (Ref ref) => Future<AppRuntimeInfo>.value(
             const AppRuntimeInfo(
@@ -198,7 +192,6 @@ class _Harness {
     container
       ..listen(declaredAgeFloorProvider, (_, _) {})
       ..listen(declaredAgeUnlockProvider, (_, _) {});
-    await container.read(matureGeoStatusProvider.future);
     await container.read(declaredAgeRequiredPayloadProvider.future);
     return await container.read(declaredAgeFloorProvider);
   }
@@ -387,17 +380,6 @@ void main() {
     expect(harness.api.calls, isEmpty);
   });
 
-  test('the button does nothing outside a restricted region', () async {
-    final _Harness harness = _Harness(
-      platform: TargetPlatform.iOS,
-      geo: MatureGeoStatus.none,
-    );
-
-    expect(await harness.unlock(), isFalse);
-    expect(harness.nativeCalls, <String>['age:requirement']);
-    expect(harness.api.calls, isEmpty);
-  });
-
   test('when Apple needs the age range, it stays on the device', () async {
     final _Harness harness = _Harness(
       platform: TargetPlatform.iOS,
@@ -484,6 +466,77 @@ void main() {
     }
   });
 
+  test('a self-declared Google age is never submitted', () async {
+    final _Harness harness = _Harness(
+      platform: TargetPlatform.android,
+      payload: <String, Object>{..._adult, 'ageRangeSource': 'tier_a'},
+    );
+
+    expect(await harness.unlock(), isFalse);
+    expect(harness.outcome, DeclaredAgeUnlockOutcome.sourceNotVerified);
+    expect(
+      harness.container.read(declaredAgeFloorProvider),
+      DeclaredAgeFloor.none,
+    );
+    expect(harness.api.calls, isEmpty);
+    expect(harness.nativeCalls, <String>['age:request']);
+  });
+
+  test('an unverified source keeps the message from the server', () async {
+    final _Harness harness = _Harness(platform: TargetPlatform.android);
+    harness.api.playSubmitError = _refusal(
+      'AGE_RANGE_SOURCE_NOT_VERIFIED',
+      message: 'Verify your age with Google first.',
+    );
+
+    expect(await harness.unlock(), isFalse);
+    expect(harness.outcome, DeclaredAgeUnlockOutcome.sourceNotVerified);
+    expect(
+      harness.container.read(declaredAgeUnlockProvider)?.serverMessage,
+      'Verify your age with Google first.',
+    );
+  });
+
+  test('iOS says how the age range was declared when Apple does', () async {
+    for (final String declaration in <String>[
+      'confirmed',
+      'self_declared',
+      'guardian_declared',
+    ]) {
+      final _Harness harness = _Harness(
+        platform: TargetPlatform.iOS,
+        payload: <String, Object>{
+          ..._adult,
+          'ageRangeDeclaration': declaration,
+        },
+      );
+
+      expect(await harness.unlock(), isTrue);
+      expect(
+        harness.api.sentClientData.single['age_range_declaration'],
+        declaration,
+      );
+    }
+  });
+
+  test('iOS leaves an unknown declaration out', () async {
+    for (final Map<String, Object> payload in <Map<String, Object>>[
+      _adult,
+      <String, Object>{..._adult, 'ageRangeDeclaration': 'something_new'},
+    ]) {
+      final _Harness harness = _Harness(
+        platform: TargetPlatform.iOS,
+        payload: payload,
+      );
+
+      expect(await harness.unlock(), isTrue);
+      expect(
+        harness.api.sentClientData.single.containsKey('age_range_declaration'),
+        isFalse,
+      );
+    }
+  });
+
   test('a copy not from Google Play is told so after the send', () async {
     final _Harness harness = _Harness(platform: TargetPlatform.android);
     harness.api.playSubmitError = _refusal(
@@ -518,14 +571,14 @@ void main() {
   });
 }
 
-DioException _refusal(String code, {int status = 400}) {
+DioException _refusal(String code, {int status = 400, String? message}) {
   final RequestOptions options = RequestOptions(path: '/');
   return DioException(
     requestOptions: options,
     response: Response<Map<String, dynamic>>(
       requestOptions: options,
       statusCode: status,
-      data: <String, dynamic>{'code': code},
+      data: <String, dynamic>{'code': code, 'message': ?message},
     ),
   );
 }

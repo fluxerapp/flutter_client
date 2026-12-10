@@ -11,8 +11,11 @@ import 'package:fluxer_app/features/chat/presentation/widgets/attachments/voice_
 import 'package:fluxer_app/features/chat/presentation/widgets/media/menu_target/message_media_menu_region.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_upload_progress.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/spoiler_overlay.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/uploading_attachment_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_attachment.dart';
+import 'package:fluxer_app/features/chat/utils/media/chat_video_playback_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
@@ -83,7 +86,7 @@ class AttachmentRenderer extends ConsumerWidget {
             initiallyRevealed: revealSpoilers,
             spoilerSyncController: spoilerSyncController,
             syncKeys: spoilerSyncKeys,
-            child: _wrapMatureMedia(content),
+            child: _wrapMatureMedia(content, renderState),
           ),
           if (expiryFootnoteText != null &&
               advanced.showAttachmentExpiryIndicator)
@@ -93,14 +96,40 @@ class AttachmentRenderer extends ConsumerWidget {
     );
   }
 
-  Widget _wrapMatureMedia(Widget child) {
-    if (!attachment.isMatureMedia || channelId == null) {
-      return child;
-    }
+  Widget _wrapMatureMedia(Widget child, AttachmentRenderState renderState) {
+    final bool isVisual =
+        !renderState.shouldRenderAsFile &&
+        !isUploadingPlaceholderAttachment(attachment) &&
+        attachment.isPreviewMedia;
     return MatureMediaOverlay(
       channelId: channelId,
-      isMatureMedia: true,
+      isMatureMedia: attachment.isMatureMedia,
+      mediaUrl: attachmentEffectiveUrl(attachment),
+      isVisual: isVisual,
+      placeholderSize: isVisual ? _placeholderSize() : null,
+      placeholderPadding: isVisual
+          ? const EdgeInsets.only(top: 4, bottom: 3)
+          : EdgeInsets.zero,
+      thumbHash: attachment.placeholder,
       child: child,
+    );
+  }
+
+  Size? _placeholderSize() {
+    final FluxerMediaDimensions dimensions = mediaDimensionsForSize(
+      dimensionSize,
+    );
+    if (attachment.isVideo) {
+      return chatVideoDisplaySize(
+        dimensions: dimensions,
+        width: attachment.width,
+        height: attachment.height,
+      );
+    }
+    return constrainMediaSize(
+      dimensions: dimensions,
+      width: attachment.width,
+      height: attachment.height,
     );
   }
 

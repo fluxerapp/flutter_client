@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/chat/utils/embeds/embed_gallery_utils.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_media_viewer_utils.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_youtube_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -116,37 +117,49 @@ class EmbedLink extends StatelessWidget {
                 else if (isValidEmbedMedia(embed.thumbnail))
                   Padding(
                     padding: const EdgeInsets.only(top: 4, bottom: 4),
-                    child: EmbedMediaSemantics(
-                      title: embed.title,
-                      canOpen: canOpenEmbedMediaViewer(embed.thumbnail!),
-                      child: FluxerGestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: canOpenEmbedMediaViewer(embed.thumbnail!)
-                            ? () => openEmbedMediaViewer(
-                                context,
-                                media: embed.thumbnail!,
-                                title: embed.title,
-                                embedPageUrl: embed.url,
-                                embedIndex: embedIndex,
-                                channelId: channelId,
-                                messageId: messageId,
-                              )
-                            : null,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LayoutBuilder(
-                            builder:
-                                (
-                                  BuildContext context,
-                                  BoxConstraints constraints,
-                                ) => _thumbnailBox(
-                                  context: context,
-                                  thumbnail: embed.thumbnail!,
-                                  dimensions: mediaDimensionsWithinWidth(
-                                    dimensions,
-                                    constraints.maxWidth,
+                    child: MatureMediaOverlay(
+                      channelId: channelId,
+                      isMatureMedia: embed.isMatureMedia,
+                      mediaUrl: embedMediaEffectiveUrl(embed.thumbnail!),
+                      borderRadius: BorderRadius.circular(4),
+                      placeholderSize: constrainMediaSize(
+                        dimensions: dimensions,
+                        width: embed.thumbnail!.width,
+                        height: embed.thumbnail!.height,
+                      ),
+                      thumbHash: embed.thumbnail!.placeholder,
+                      child: EmbedMediaSemantics(
+                        title: embed.title,
+                        canOpen: canOpenEmbedMediaViewer(embed.thumbnail!),
+                        child: FluxerGestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: canOpenEmbedMediaViewer(embed.thumbnail!)
+                              ? () => openEmbedMediaViewer(
+                                  context,
+                                  media: embed.thumbnail!,
+                                  title: embed.title,
+                                  embedPageUrl: embed.url,
+                                  embedIndex: embedIndex,
+                                  channelId: channelId,
+                                  messageId: messageId,
+                                )
+                              : null,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LayoutBuilder(
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    BoxConstraints constraints,
+                                  ) => _thumbnailBox(
+                                    context: context,
+                                    thumbnail: embed.thumbnail!,
+                                    dimensions: mediaDimensionsWithinWidth(
+                                      dimensions,
+                                      constraints.maxWidth,
+                                    ),
                                   ),
-                                ),
+                            ),
                           ),
                         ),
                       ),

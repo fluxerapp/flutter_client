@@ -7319,12 +7319,6 @@ abstract class FluxerLocalizations {
   /// **'18+ content is off on iPhone and iPad. To view communities and channels marked 18+ here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
   String get matureContentAppLockedBody;
 
-  /// Body of the gate shown in place of an 18+ community or channel when local law blocks it.
-  ///
-  /// In en, this message translates to:
-  /// **'Due to mature content laws where you are, mature content is not available from here.'**
-  String get matureContentRegionLockedBody;
-
   /// Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device.
   ///
   /// In en, this message translates to:
@@ -7349,30 +7343,6 @@ abstract class FluxerLocalizations {
   /// **'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.'**
   String get ageRangeUnderMinimumBodyGoogle;
 
-  /// Text above the "Unlock mature content" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
-  String get ageRangeUnlockBody;
-
-  /// Text above the "Unlock mature content" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
-  String get ageRangeUnlockBodyGoogle;
-
-  /// Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings.
-  ///
-  /// In en, this message translates to:
-  /// **'How unlocking mature content works'**
-  String get ageRangeUnlockHelpLink;
-
-  /// Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock mature content'**
-  String get ageRangeUnlockButton;
-
   /// Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it.
   ///
   /// In en, this message translates to:
@@ -7385,11 +7355,65 @@ abstract class FluxerLocalizations {
   /// **'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.'**
   String get ageRangeUnlockUnderAdultGoogle;
 
-  /// Shown under the "Unlock mature content" button when sending an age range of 18 or over to Fluxer failed.
+  /// Title of the optional setting in the sensitive content settings that stops images and videos in 18+ channels from starting blurred.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer couldn\'t unlock mature content. Please try again later.'**
-  String get ageRangeUnlockFailed;
+  /// **'Show images and videos in 18+ channels without the blur'**
+  String get matureMediaBlurSkipTitle;
+
+  /// Helper text under "Show images and videos in 18+ channels without the blur" in the sensitive content settings on iPhone and iPad.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Apple Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
+  String get matureMediaBlurSkipBody;
+
+  /// Helper text under "Show images and videos in 18+ channels without the blur" in the sensitive content settings on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Google Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
+  String get matureMediaBlurSkipBodyGoogle;
+
+  /// Link to the help article about 18+ content, shown in the sensitive content settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more about 18+ content'**
+  String get matureMediaBlurSkipHelpLink;
+
+  /// Button under "Show images and videos in 18+ channels without the blur" that asks Apple or Google for the age range on the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Share age range'**
+  String get matureMediaBlurSkipButton;
+
+  /// Hint under the "Share age range" button when sending the age range failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t use your age range. Please try again later.'**
+  String get matureMediaBlurSkipFailed;
+
+  /// Hint under the "Share age range" button on Android when the age on the Google Account was only typed in by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Google hasn\'t verified the age on your Google Account, so Fluxer can\'t use it to skip the blur. You can still tap each image or video to show it.'**
+  String get matureMediaBlurSkipSourceNotVerified;
+
+  /// Hint under the "Share age range" button on Android when the app was not installed from Google Play.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing the age range on your Google Account needs the copy of Fluxer from Google Play.'**
+  String get matureMediaBlurSkipInstallFromPlayHint;
+
+  /// Hint under the "Share age range" button on Android when Google Play needs the user to finish a step in the Play Store first. The quoted label must match the "Share age range" button.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Share age range\" again.'**
+  String get matureMediaBlurSkipFinishInPlayHint;
+
+  /// Error dialog text when someone who is not an adult tries to join a community marked 18+.
+  ///
+  /// In en, this message translates to:
+  /// **'This community is for adults only.'**
+  String get communityAdultsOnlyMessage;
 
   /// Shown under the "Unlock mature content" button when the account has no date of birth, which Fluxer needs before it accepts an age range.
   ///
@@ -7468,18 +7492,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'To choose \"Show\" here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
   String get sensitiveContentAppLockedHint;
-
-  /// Hint under the "Unlock mature content" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.'**
-  String get sensitiveContentInstallFromPlayHint;
-
-  /// Hint under the "Unlock mature content" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.'**
-  String get sensitiveContentFinishInPlayHint;
 
   /// Filename-like progress label for a temporary message attachment while multiple selected files are uploading.
   ///

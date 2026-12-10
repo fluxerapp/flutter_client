@@ -67,7 +67,6 @@ void openForumPostMedia(
       context,
       items: images.map(AttachmentMediaViewerItem.fromAttachment).toList(),
       initialIndex: index < 0 ? 0 : index,
-      channelId: post.id,
       downloadsHidden: forumHidesMediaDownloads(forum),
       onViewPost: onViewPost,
     ),
