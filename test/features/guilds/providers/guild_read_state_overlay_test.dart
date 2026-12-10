@@ -251,6 +251,57 @@ void main() {
     expect(stream?.hasUnread, isTrue, reason: 'stream unread');
   });
 
+  test(
+    'a mention badge stays up through its flush and later chatter',
+    () async {
+      await db.readStateDao.upsertReadState(
+        ReadStatesCompanion(
+          channelId: const Value(_channelId),
+          lastMessageId: Value(mentionId),
+          mentionCount: const Value(0),
+        ),
+      );
+      await start();
+      await batcher.ensureCursor(_channelId);
+      final List<int?> badges = <int?>[];
+      final sub = container.listen(
+        guildReadStateProvider,
+        (_, next) => badges.add(next[_guildId]?.mentionCount),
+      );
+      addTearDown(sub.close);
+
+      final String pingId = _snowflake(ago: const Duration(hours: 1));
+      await _advanceChannel(db, pingId);
+      batcher.enqueueUnread(
+        channelId: _channelId,
+        messageId: pingId,
+        shouldMention: true,
+        isDm: false,
+        seedAckCandidate: null,
+      );
+      await _waitFor(() => guild()?.mentionCount == 1);
+      badges.clear();
+      await batcher.flush(_channelId);
+      await _settle();
+
+      final String chatterId = _snowflake(ago: const Duration(minutes: 30));
+      await _advanceChannel(db, chatterId);
+      batcher.enqueueUnread(
+        channelId: _channelId,
+        messageId: chatterId,
+        shouldMention: false,
+        isDm: false,
+        seedAckCandidate: null,
+      );
+      await batcher.flush(_channelId);
+      await _settle();
+
+      expect(badges, everyElement(1));
+      expect(guild()?.mentionCount, 1);
+      expect(snapshot()?.mentionCount, 1);
+    },
+  );
+
   test('a READY that drops pending overlays recomputes the snapshot', () async {
     await db.readStateDao.upsertReadState(
       ReadStatesCompanion(

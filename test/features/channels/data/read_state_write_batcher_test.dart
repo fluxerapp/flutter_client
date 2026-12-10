@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' show VoidCallback;
+
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:fake_async/fake_async.dart';
@@ -380,6 +383,136 @@ void main() {
       (await counted.readStateDao.getReadState(channelId))?.lastMessageId,
       '300',
     );
+  });
+
+  test('the cursor keeps a mention saved by an unread flush', () async {
+    const String channelId = 'guild-channel-cursor-sync';
+    await db.readStateDao.upsertReadState(
+      const ReadStatesCompanion(
+        channelId: Value(channelId),
+        lastMessageId: Value('100'),
+        mentionCount: Value(0),
+      ),
+    );
+    await batcher.ensureCursor(channelId);
+
+    enqueue(channelId, '200', mention: true);
+    await batcher.flush(channelId);
+    expect(batcher.persistedReadState(channelId)?.mentionCount, 1);
+    expect(batcher.peekCursor(channelId)?.mentionCount, 1);
+
+    enqueue(channelId, '300', mention: false);
+    await batcher.flush(channelId);
+    expect(batcher.persistedReadState(channelId)?.mentionCount, 1);
+    expect(batcher.peekCursor(channelId)?.mentionCount, 1);
+  });
+
+  test('a flush that writes nothing picks up a read saved elsewhere', () async {
+    const String channelId = 'guild-channel-cursor-external-read';
+    await db.readStateDao.upsertReadState(
+      const ReadStatesCompanion(
+        channelId: Value(channelId),
+        lastMessageId: Value('100'),
+        mentionCount: Value(2),
+      ),
+    );
+    await batcher.ensureCursor(channelId);
+    await db.readStateDao.upsertReadState(
+      const ReadStatesCompanion(
+        channelId: Value(channelId),
+        lastMessageId: Value('200'),
+        mentionCount: Value(0),
+      ),
+    );
+
+    enqueue(channelId, '300', mention: false);
+    await batcher.flush(channelId);
+
+    expect(batcher.persistedReadState(channelId)?.lastMessageId, '200');
+    expect(batcher.persistedReadState(channelId)?.mentionCount, 0);
+    expect(batcher.peekCursor(channelId)?.lastMessageId, '200');
+    expect(batcher.peekCursor(channelId)?.mentionCount, 0);
+  });
+
+  test('a mention arriving during a flush stays counted', () async {
+    const String channelId = 'guild-channel-mention-during-flush';
+    await db.readStateDao.upsertReadState(
+      const ReadStatesCompanion(
+        channelId: Value(channelId),
+        lastMessageId: Value('100'),
+        mentionCount: Value(0),
+      ),
+    );
+    await batcher.ensureCursor(channelId);
+
+    enqueue(channelId, '200', mention: true);
+    final Future<void> flushing = batcher.flush(channelId);
+    enqueue(channelId, '300', mention: true);
+    await flushing;
+    expect(batcher.persistedReadState(channelId)?.mentionCount, 1);
+    expect(batcher.peekCursor(channelId)?.mentionCount, 2);
+
+    await batcher.flush(channelId);
+    expect(batcher.persistedReadState(channelId)?.mentionCount, 2);
+    expect(batcher.peekCursor(channelId)?.mentionCount, 2);
+  });
+
+  test('a flush requested while another is saving saves the rest', () async {
+    const String channelId = 'guild-channel-overlapping-flush';
+    await db.readStateDao.upsertReadState(
+      const ReadStatesCompanion(
+        channelId: Value(channelId),
+        lastMessageId: Value('100'),
+        mentionCount: Value(0),
+      ),
+    );
+    enqueue(channelId, '200', mention: true);
+    final Completer<void> saving = Completer<void>();
+    final VoidCallback stopListening = batcher.listenOverlay(channelId, () {
+      if (!saving.isCompleted && !batcher.hasPendingUnread(channelId)) {
+        saving.complete();
+      }
+    });
+    addTearDown(stopListening);
+
+    final Future<void> first = batcher.flush(channelId);
+    await saving.future;
+    enqueue(channelId, '300', mention: true);
+    await batcher.flush(channelId);
+    await first;
+
+    expect(batcher.hasPendingUnread(channelId), isFalse);
+    final ReadState? stored = await db.readStateDao.getReadState(channelId);
+    expect(stored?.mentionCount, 2);
+  });
+
+  test('an ack made during an unread flush still wins', () async {
+    const String channelId = 'guild-channel-ack-during-flush';
+    await db.readStateDao.upsertReadState(
+      const ReadStatesCompanion(
+        channelId: Value(channelId),
+        lastMessageId: Value('100'),
+        mentionCount: Value(0),
+      ),
+    );
+    await batcher.ensureCursor(channelId);
+
+    enqueue(channelId, '200', mention: true);
+    final Future<void> flushing = batcher.flush(channelId);
+    batcher.enqueueAck(
+      channelId: channelId,
+      messageId: '200',
+      clearSticky: false,
+    );
+    await flushing;
+    expect(batcher.peekCursor(channelId)?.lastMessageId, '200');
+    expect(batcher.peekCursor(channelId)?.mentionCount, 0);
+
+    await batcher.flushAck(channelId);
+    final ReadState? stored = await db.readStateDao.getReadState(channelId);
+    expect(stored?.lastMessageId, '200');
+    expect(stored?.mentionCount, 0);
+    expect(batcher.persistedReadState(channelId)?.mentionCount, 0);
   });
 
   test('badge helpers follow the ack cursor', () async {
