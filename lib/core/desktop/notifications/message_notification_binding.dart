@@ -55,7 +55,8 @@ bool shouldShowDesktopMessageNotification({
     return false;
   }
   if (message.type != MessageType.valueDefault &&
-      message.type != MessageType.reply) {
+      message.type != MessageType.reply &&
+      message.type != MessageType.pollResult) {
     return false;
   }
   return passesMessageNotificationRules(

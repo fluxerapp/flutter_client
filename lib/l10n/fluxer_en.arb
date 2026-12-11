@@ -26401,5 +26401,371 @@
   "navA11yTyping": "typing",
   "@navA11yTyping": {
     "description": "Spoken after a person's or conversation's name while they are typing, e.g. 'Alice, typing'."
+  },
+  "composerPlusCreatePoll": "Create poll",
+  "@composerPlusCreatePoll": {
+    "description": "Menu item that opens the form for creating a poll in the current channel."
+  },
+  "pollCreateTitle": "Create a poll",
+  "@pollCreateTitle": {
+    "description": "Title of the dialog for creating a poll."
+  },
+  "pollCreatePost": "Post",
+  "@pollCreatePost": {
+    "description": "Button that posts a new poll in the channel."
+  },
+  "pollCreateQuestionLabel": "Question",
+  "@pollCreateQuestionLabel": {
+    "description": "Label of the question field when creating a poll."
+  },
+  "pollCreateQuestionHint": "What do you want to ask?",
+  "@pollCreateQuestionHint": {
+    "description": "Placeholder of the question field when creating a poll."
+  },
+  "pollCreateQuestionRequired": "Enter a question.",
+  "@pollCreateQuestionRequired": {
+    "description": "Error shown when someone tries to post a poll without a question."
+  },
+  "pollCreateAnswersLabel": "Answers",
+  "@pollCreateAnswersLabel": {
+    "description": "Label of the answer fields when creating a poll."
+  },
+  "pollCreateAnswerHint": "Answer {number}",
+  "@pollCreateAnswerHint": {
+    "description": "Placeholder of one answer field when creating a poll. number is the position of the answer.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollCreateAnswerRequired": "Add at least one answer.",
+  "@pollCreateAnswerRequired": {
+    "description": "Error shown when someone tries to post a poll without any answers."
+  },
+  "pollCreateAddAnswer": "Add answer",
+  "@pollCreateAddAnswer": {
+    "description": "Button that adds another answer field when creating a poll."
+  },
+  "pollCreateRemoveAnswer": "Remove answer {number}",
+  "@pollCreateRemoveAnswer": {
+    "description": "Accessible label of the button that removes an answer field. number is the position of the answer.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollCreateAddEmoji": "Add emoji",
+  "@pollCreateAddEmoji": {
+    "description": "Button that picks an emoji for a poll answer."
+  },
+  "pollCreateChangeEmoji": "Change emoji",
+  "@pollCreateChangeEmoji": {
+    "description": "Button that picks a different emoji for a poll answer."
+  },
+  "pollCreateRemoveEmoji": "Remove emoji",
+  "@pollCreateRemoveEmoji": {
+    "description": "Button that removes the emoji from a poll answer."
+  },
+  "pollCreateDurationLabel": "Duration",
+  "@pollCreateDurationLabel": {
+    "description": "Label of the field that sets how long a poll stays open."
+  },
+  "pollCreateAllowMultiple": "Allow multiple answers",
+  "@pollCreateAllowMultiple": {
+    "description": "Switch that lets voters pick more than one answer on a poll."
+  },
+  "pollCreateAnonymous": "Anonymous voting",
+  "@pollCreateAnonymous": {
+    "description": "Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can."
+  },
+  "pollDurationHours": "{count, plural, =1{{count} hour} other{{count} hours}}",
+  "@pollDurationHours": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDurationDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@pollDurationDays": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDurationWeeks": "{count, plural, =1{{count} week} other{{count} weeks}}",
+  "@pollDurationWeeks": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollSelectOneAnswer": "Select one answer",
+  "@pollSelectOneAnswer": {
+    "description": "Hint under a poll question when only one answer can be picked."
+  },
+  "pollSelectMultipleAnswers": "Select one or more answers",
+  "@pollSelectMultipleAnswers": {
+    "description": "Hint under a poll question when more than one answer can be picked."
+  },
+  "pollAnonymousNotice": "This poll is anonymous.",
+  "@pollAnonymousNotice": {
+    "description": "Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts."
+  },
+  "pollAnonymousModeratorsNotice": "This poll is anonymous. Moderators can still see who voted.",
+  "@pollAnonymousModeratorsNotice": {
+    "description": "Note on an anonymous poll in a community, shown to members who cannot see who voted."
+  },
+  "pollAnonymousVisibleNotice": "This poll is anonymous, but you can see who voted.",
+  "@pollAnonymousVisibleNotice": {
+    "description": "Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it."
+  },
+  "pollClosed": "Poll closed",
+  "@pollClosed": {
+    "description": "Footer text on a poll that no longer takes votes."
+  },
+  "pollVote": "Vote",
+  "@pollVote": {
+    "description": "Button that sends the selected poll answers."
+  },
+  "pollRemoveVote": "Remove vote",
+  "@pollRemoveVote": {
+    "description": "Button that removes your vote from a poll so you can vote again."
+  },
+  "pollShowResults": "Show results",
+  "@pollShowResults": {
+    "description": "Button that shows the poll results before you vote."
+  },
+  "pollGoBack": "Go back",
+  "@pollGoBack": {
+    "description": "Button that leaves the poll results and returns to voting."
+  },
+  "pollShowVoters": "Show voters for {answer}",
+  "@pollShowVoters": {
+    "description": "Accessible label of the vote count button on a poll answer. answer is the answer text.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "pollYourVote": "Your vote",
+  "@pollYourVote": {
+    "description": "Accessible label for the check mark on the poll answer you voted for."
+  },
+  "pollWinningAnswer": "Winning answer",
+  "@pollWinningAnswer": {
+    "description": "Label for the answer that got the most votes when the poll closed."
+  },
+  "pollTiedForMostVotes": "Tied for most votes",
+  "@pollTiedForMostVotes": {
+    "description": "Accessible label for an answer that shares the most votes with another answer when the poll closed."
+  },
+  "pollVoteCount": "{count, plural, =1{{count} vote} other{{count} votes}}",
+  "@pollVoteCount": {
+    "description": "Number of votes on a poll or on one answer of a poll.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollNoVotesYet": "No votes yet",
+  "@pollNoVotesYet": {
+    "description": "Empty state in the list of people who voted for a poll answer."
+  },
+  "pollAnswerVotes": "{answer}, {votes}",
+  "@pollAnswerVotes": {
+    "description": "Accessible label of a poll answer in the votes list. answer is the answer text, votes is how many votes it has.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "String"
+      }
+    }
+  },
+  "pollLessThanAMinuteLeft": "Less than a minute left",
+  "@pollLessThanAMinuteLeft": {
+    "description": "Time left before a poll closes, when it closes within a minute."
+  },
+  "pollMinutesLeft": "{count, plural, =1{{count} minute left} other{{count} minutes left}}",
+  "@pollMinutesLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollHoursLeft": "{count, plural, =1{{count} hour left} other{{count} hours left}}",
+  "@pollHoursLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDaysLeft": "{count, plural, =1{{count} day left} other{{count} days left}}",
+  "@pollDaysLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollEnd": "End poll now",
+  "@pollEnd": {
+    "description": "Message menu item that closes your poll before its set end time."
+  },
+  "pollEndTitle": "End poll now?",
+  "@pollEndTitle": {
+    "description": "Title of the dialog that asks the poll author to confirm ending their poll early."
+  },
+  "pollEndBody": "Voting stops right away and everyone sees the final results.",
+  "@pollEndBody": {
+    "description": "Body of the dialog that asks the poll author to confirm ending their poll early."
+  },
+  "pollEndConfirm": "End poll",
+  "@pollEndConfirm": {
+    "description": "Confirm button in the dialog that ends a poll early."
+  },
+  "pollEndFailed": "The poll couldn't be ended. Try again.",
+  "@pollEndFailed": {
+    "description": "Toast shown when ending a poll early fails."
+  },
+  "pollVoteTimedOut": "You can't vote in polls while you're timed out.",
+  "@pollVoteTimedOut": {
+    "description": "Toast shown when someone who is timed out tries to vote in a poll."
+  },
+  "pollVoteEnded": "This poll has ended.",
+  "@pollVoteEnded": {
+    "description": "Toast shown when someone votes on a poll that closed before the server got the vote."
+  },
+  "pollVoteUnknownAnswer": "That answer isn't part of this poll.",
+  "@pollVoteUnknownAnswer": {
+    "description": "Toast shown when a vote is for an answer the poll does not have."
+  },
+  "pollVoteSingleAnswer": "This poll only allows one answer.",
+  "@pollVoteSingleAnswer": {
+    "description": "Toast shown when someone picks more than one answer on a poll that allows one."
+  },
+  "pollVoteLimitReached": "That answer already has the most votes it can get.",
+  "@pollVoteLimitReached": {
+    "description": "Toast shown when an answer already has the most votes a poll answer can hold."
+  },
+  "pollVoteFailed": "Your vote didn't go through. Try again.",
+  "@pollVoteFailed": {
+    "description": "Toast shown when a poll vote fails for an unexpected reason."
+  },
+  "pollVoteAddEmail": "Add an email to vote in polls.",
+  "@pollVoteAddEmail": {
+    "description": "Toast shown when someone without an email tries to vote in a poll."
+  },
+  "pollVoteConfirmEmail": "Confirm your email to vote in polls.",
+  "@pollVoteConfirmEmail": {
+    "description": "Toast shown when someone with an unconfirmed email tries to vote in a poll."
+  },
+  "pollsUnavailable": "Polls aren't available for your account.",
+  "@pollsUnavailable": {
+    "description": "Shown when the server refuses to send a poll because polls are not turned on for this account."
+  },
+  "pollResultTied": "The results were tied",
+  "@pollResultTied": {
+    "description": "Shown in the message posted when a poll ends and more than one answer got the most votes."
+  },
+  "pollResultTiedAnswers": "Tied answers",
+  "@pollResultTiedAnswers": {
+    "description": "Label under \"The results were tied\" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it."
+  },
+  "pollResultTiedPercent": "{percent} each",
+  "@pollResultTiedPercent": {
+    "description": "Shown next to \"Tied answers\" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "pollResultNoVotes": "There were no votes",
+  "@pollResultNoVotes": {
+    "description": "Shown in the message posted when a poll ends without any votes."
+  },
+  "pollResultViewPoll": "View poll",
+  "@pollResultViewPoll": {
+    "description": "Button that jumps to the poll from the message posted when the poll ends."
+  },
+  "systemPollClosed": "{username}'s poll {question} has closed.",
+  "@systemPollClosed": {
+    "description": "System message posted when a poll ends. question is the poll question.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollPreview": "Poll: {question}",
+  "@notificationPollPreview": {
+    "description": "Notification body shown for a message that is a poll. question is the poll question.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollClosedPreview": "Poll closed: {question}",
+  "@notificationPollClosedPreview": {
+    "description": "Notification body shown when a poll ends. question is the poll question.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCreatePolls": "Create polls",
+  "@permissionCreatePolls": {
+    "description": "Permission name: allows posting polls in text channels."
+  },
+  "permissionCreatePollsDescription": "Post polls that members can vote on.",
+  "@permissionCreatePollsDescription": {
+    "description": "Permission description for the Create polls permission at community scope."
+  },
+  "permissionCreatePollsChannelDescription": "Post polls in this channel.",
+  "@permissionCreatePollsChannelDescription": {
+    "description": "Permission description in the channel permissions editor for the Create polls permission."
+  },
+  "permissionSeeVotesOnAnonymousPolls": "See votes on anonymous polls",
+  "@permissionSeeVotesOnAnonymousPolls": {
+    "description": "Permission name: allows seeing who voted for each answer on anonymous polls."
+  },
+  "permissionSeeVotesOnAnonymousPollsDescription": "See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.",
+  "@permissionSeeVotesOnAnonymousPollsDescription": {
+    "description": "Permission description at community scope. The quoted name \"Manage messages\" is a permission name. Reuse its translation."
+  },
+  "permissionSeeVotesOnAnonymousPollsChannelDescription": "See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.",
+  "@permissionSeeVotesOnAnonymousPollsChannelDescription": {
+    "description": "Permission description in the channel permissions editor. The quoted name \"Manage messages\" is a permission name. Reuse its translation."
   }
 }

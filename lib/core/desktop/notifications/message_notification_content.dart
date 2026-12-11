@@ -3,6 +3,8 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/name_resolvers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -124,6 +126,14 @@ String buildDesktopNotificationBody({
       channelNames: channelNames,
     );
     return _truncate(rendered);
+  }
+  final MessagePoll? poll = message.poll;
+  if (poll != null) {
+    return _truncate(l10n.notificationPollPreview(poll.question));
+  }
+  final PollResult? pollResult = PollResult.fromEmbeds(message.embeds);
+  if (pollResult != null) {
+    return _truncate(l10n.notificationPollClosedPreview(pollResult.question));
   }
   if (message.stickers.isNotEmpty) {
     return l10n.notificationStickerPreview(

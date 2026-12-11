@@ -33,6 +33,7 @@ const List<int> threadPermissionOrder = <int>[
 List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
   FluxerLocalizations l10n, {
   bool stages = false,
+  bool polls = false,
 }) {
   return <GuildPermissionCategorySpec>[
     GuildPermissionCategorySpec(
@@ -74,6 +75,10 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
         _entry(l10n, PermissionBits.useExternalEmojis),
         _entry(l10n, PermissionBits.useExternalStickers),
         _entry(l10n, PermissionBits.addReactions),
+        if (polls) ...<GuildPermissionEntry>[
+          _entry(l10n, PermissionBits.sendPolls),
+          _entry(l10n, PermissionBits.seeVotesOnAnonymousPolls),
+        ],
         _entry(l10n, PermissionBits.bypassSlowmode),
         for (final int permission in threadPermissionOrder)
           _entry(l10n, permission),
@@ -144,6 +149,9 @@ String permissionTitle(FluxerLocalizations l10n, int permission) {
     PermissionBits.useExternalEmojis => l10n.permissionUseExternalEmoji,
     PermissionBits.useExternalStickers => l10n.permissionUseExternalStickers,
     PermissionBits.addReactions => l10n.permissionAddReactions,
+    PermissionBits.sendPolls => l10n.permissionCreatePolls,
+    PermissionBits.seeVotesOnAnonymousPolls =>
+      l10n.permissionSeeVotesOnAnonymousPolls,
     PermissionBits.bypassSlowmode => l10n.permissionBypassSlowmode,
     PermissionBits.moderateMembers => l10n.permissionTimeOutMembers,
     PermissionBits.viewChannel => l10n.permissionViewChannel,
@@ -191,6 +199,9 @@ String? permissionDescription(FluxerLocalizations l10n, int permission) {
     PermissionBits.useExternalEmojis =>
       l10n.permissionUseExternalEmojiDescription,
     PermissionBits.addReactions => l10n.permissionAddReactionsDescription,
+    PermissionBits.sendPolls => l10n.permissionCreatePollsDescription,
+    PermissionBits.seeVotesOnAnonymousPolls =>
+      l10n.permissionSeeVotesOnAnonymousPollsDescription,
     PermissionBits.bypassSlowmode => l10n.permissionBypassSlowmodeDescription,
     PermissionBits.moderateMembers => l10n.permissionTimeOutMembersDescription,
     PermissionBits.viewChannelMembers =>

@@ -391,12 +391,18 @@ class _MessageContextMenuItems extends ConsumerWidget {
       <Widget>[
         if (permissions.isOwnMessage &&
             isUserMessage &&
-            message.messageSnapshots.isEmpty)
+            message.hasEditableContent)
           item(
             label: l10n.chatMessageEdit,
             icon: PhosphorIconsFill.pencilSimple,
             action: MessageAction.edit,
             keybind: KeybindAction.messageEdit,
+          ),
+        if (canEndPoll(message, isOwnMessage: permissions.isOwnMessage))
+          item(
+            label: l10n.pollEnd,
+            icon: PhosphorIconsFill.chartBarHorizontal,
+            action: MessageAction.endPoll,
           ),
         if (isUserMessage && interactive && permissions.canSendMessages)
           item(
@@ -405,7 +411,7 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.reply,
             keybind: KeybindAction.messageReply,
           ),
-        if (isUserMessage && interactive)
+        if (isUserMessage && interactive && !message.isPoll)
           item(
             label: l10n.chatMessageForward,
             icon: PhosphorIconsFill.arrowBendUpRight,

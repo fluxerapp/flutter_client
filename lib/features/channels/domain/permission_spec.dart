@@ -8,9 +8,10 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
   ChannelType channelType, {
   required bool threads,
   bool stages = false,
+  bool polls = false,
 }) {
   if (channelType == ChannelType.guildStageVoice) {
-    return _stageChannelPermissionSpec(l10n);
+    return _stageChannelPermissionSpec(l10n, polls: polls);
   }
   final bool isPostChannel =
       threads &&
@@ -71,6 +72,7 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
         _channelEntry(l10n, PermissionBits.useExternalEmojis),
         _channelEntry(l10n, PermissionBits.useExternalStickers),
         _channelEntry(l10n, PermissionBits.addReactions),
+        if (polls) ..._pollEntries(l10n),
         _channelEntry(l10n, PermissionBits.bypassSlowmode),
         if (includeThreadPermissions)
           for (final int permission in threadPermissionOrder)
@@ -106,8 +108,9 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
 }
 
 List<GuildPermissionCategorySpec> _stageChannelPermissionSpec(
-  FluxerLocalizations l10n,
-) {
+  FluxerLocalizations l10n, {
+  required bool polls,
+}) {
   return <GuildPermissionCategorySpec>[
     GuildPermissionCategorySpec(
       title: l10n.permissionCategoryChannelAccess,
@@ -138,6 +141,7 @@ List<GuildPermissionCategorySpec> _stageChannelPermissionSpec(
         _channelEntry(l10n, PermissionBits.useExternalEmojis),
         _channelEntry(l10n, PermissionBits.useExternalStickers),
         _channelEntry(l10n, PermissionBits.addReactions),
+        if (polls) ..._pollEntries(l10n),
         _channelEntry(l10n, PermissionBits.bypassSlowmode),
       ],
     ),
@@ -155,6 +159,12 @@ List<GuildPermissionCategorySpec> _stageChannelPermissionSpec(
     ),
   ];
 }
+
+List<GuildPermissionEntry> _pollEntries(FluxerLocalizations l10n) =>
+    <GuildPermissionEntry>[
+      _channelEntry(l10n, PermissionBits.sendPolls),
+      _channelEntry(l10n, PermissionBits.seeVotesOnAnonymousPolls),
+    ];
 
 GuildPermissionEntry _channelEntry(FluxerLocalizations l10n, int permission) {
   return GuildPermissionEntry(
@@ -186,6 +196,9 @@ String? channelPermissionDescription(FluxerLocalizations l10n, int permission) {
       l10n.permissionRequestToSpeakChannelDescription,
     PermissionBits.moderateStage =>
       l10n.permissionModerateStageChannelDescription,
+    PermissionBits.sendPolls => l10n.permissionCreatePollsChannelDescription,
+    PermissionBits.seeVotesOnAnonymousPolls =>
+      l10n.permissionSeeVotesOnAnonymousPollsChannelDescription,
     _ => permissionDescription(l10n, permission),
   };
 }

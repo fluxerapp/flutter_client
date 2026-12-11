@@ -182,6 +182,7 @@ void handleSystemMessageAction(
     case MessageAction.retry:
     case MessageAction.deleteFailed:
     case MessageAction.createThread:
+    case MessageAction.endPoll:
       break;
   }
 }

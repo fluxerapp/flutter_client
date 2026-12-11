@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 117;
+const int _expectedSchemaVersion = 118;
 
 const int _guardedBaselineVersion = 67;
 
@@ -615,6 +615,28 @@ void main() {
         await db.userPreferencesDao.getPendingExpressionUses('u1', 'emoji'),
         isEmpty,
       );
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 117 adds the poll column and keeps messages', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 117);
+      raw
+        ..execute('ALTER TABLE messages DROP COLUMN poll_json')
+        ..execute(
+          'INSERT INTO messages (id, channel_id, author_id, content, '
+          "timestamp) VALUES ('500', 'c1', 'u1', 'kept', 1700000000)",
+        );
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+
+      final Message? kept = await db.messageDao.getMessage('c1', '500');
+      expect(kept?.content, 'kept');
+      expect(kept?.pollJson, isNull);
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 

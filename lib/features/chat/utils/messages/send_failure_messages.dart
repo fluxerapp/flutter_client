@@ -11,6 +11,7 @@ const String apiErrorCodeContentBlocked = 'CONTENT_BLOCKED';
 const String apiErrorCodeNsfwEmojiStickerBlocked = 'NSFW_EMOJI_STICKER_BLOCKED';
 const String apiErrorCodeNewConversationsLimited = 'NEW_CONVERSATIONS_LIMITED';
 const String apiErrorCodeAccountLimited = 'ACCOUNT_LIMITED';
+const String apiErrorCodePollsUnavailable = 'POLLS_UNAVAILABLE';
 
 String formatPrivacyCommunicationSettingsPath(FluxerLocalizations l10n) {
   return '${l10n.quickSwitcherUserSettingsLabel} > '
@@ -39,6 +40,8 @@ String? clientSystemMessageForSendError({
           : l10n.chatSendFailureContentBlocked;
     case apiErrorCodeNsfwEmojiStickerBlocked:
       return l10n.chatSendFailureNsfwEmojiSticker;
+    case apiErrorCodePollsUnavailable:
+      return l10n.pollsUnavailable;
     case 'THREAD_LOCKED':
     case 'THREAD_ARCHIVED':
     case 'MAX_ACTIVE_THREADS':

@@ -35119,6 +35119,420 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'typing'**
   String get navA11yTyping;
+
+  /// Menu item that opens the form for creating a poll in the current channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create poll'**
+  String get composerPlusCreatePoll;
+
+  /// Title of the dialog for creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a poll'**
+  String get pollCreateTitle;
+
+  /// Button that posts a new poll in the channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get pollCreatePost;
+
+  /// Label of the question field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get pollCreateQuestionLabel;
+
+  /// Placeholder of the question field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to ask?'**
+  String get pollCreateQuestionHint;
+
+  /// Error shown when someone tries to post a poll without a question.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a question.'**
+  String get pollCreateQuestionRequired;
+
+  /// Label of the answer fields when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get pollCreateAnswersLabel;
+
+  /// Placeholder of one answer field when creating a poll. number is the position of the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {number}'**
+  String pollCreateAnswerHint(int number);
+
+  /// Error shown when someone tries to post a poll without any answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one answer.'**
+  String get pollCreateAnswerRequired;
+
+  /// Button that adds another answer field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add answer'**
+  String get pollCreateAddAnswer;
+
+  /// Accessible label of the button that removes an answer field. number is the position of the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove answer {number}'**
+  String pollCreateRemoveAnswer(int number);
+
+  /// Button that picks an emoji for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji'**
+  String get pollCreateAddEmoji;
+
+  /// Button that picks a different emoji for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change emoji'**
+  String get pollCreateChangeEmoji;
+
+  /// Button that removes the emoji from a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove emoji'**
+  String get pollCreateRemoveEmoji;
+
+  /// Label of the field that sets how long a poll stays open.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get pollCreateDurationLabel;
+
+  /// Switch that lets voters pick more than one answer on a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow multiple answers'**
+  String get pollCreateAllowMultiple;
+
+  /// Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous voting'**
+  String get pollCreateAnonymous;
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour} other{{count} hours}}'**
+  String pollDurationHours(int count);
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day} other{{count} days}}'**
+  String pollDurationDays(int count);
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} week} other{{count} weeks}}'**
+  String pollDurationWeeks(int count);
+
+  /// Hint under a poll question when only one answer can be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one answer'**
+  String get pollSelectOneAnswer;
+
+  /// Hint under a poll question when more than one answer can be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more answers'**
+  String get pollSelectMultipleAnswers;
+
+  /// Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll is anonymous.'**
+  String get pollAnonymousNotice;
+
+  /// Note on an anonymous poll in a community, shown to members who cannot see who voted.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll is anonymous. Moderators can still see who voted.'**
+  String get pollAnonymousModeratorsNotice;
+
+  /// Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll is anonymous, but you can see who voted.'**
+  String get pollAnonymousVisibleNotice;
+
+  /// Footer text on a poll that no longer takes votes.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll closed'**
+  String get pollClosed;
+
+  /// Button that sends the selected poll answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get pollVote;
+
+  /// Button that removes your vote from a poll so you can vote again.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vote'**
+  String get pollRemoveVote;
+
+  /// Button that shows the poll results before you vote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get pollShowResults;
+
+  /// Button that leaves the poll results and returns to voting.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get pollGoBack;
+
+  /// Accessible label of the vote count button on a poll answer. answer is the answer text.
+  ///
+  /// In en, this message translates to:
+  /// **'Show voters for {answer}'**
+  String pollShowVoters(String answer);
+
+  /// Accessible label for the check mark on the poll answer you voted for.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote'**
+  String get pollYourVote;
+
+  /// Label for the answer that got the most votes when the poll closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Winning answer'**
+  String get pollWinningAnswer;
+
+  /// Accessible label for an answer that shares the most votes with another answer when the poll closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tied for most votes'**
+  String get pollTiedForMostVotes;
+
+  /// Number of votes on a poll or on one answer of a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} vote} other{{count} votes}}'**
+  String pollVoteCount(int count);
+
+  /// Empty state in the list of people who voted for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'No votes yet'**
+  String get pollNoVotesYet;
+
+  /// Accessible label of a poll answer in the votes list. answer is the answer text, votes is how many votes it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{answer}, {votes}'**
+  String pollAnswerVotes(String answer, String votes);
+
+  /// Time left before a poll closes, when it closes within a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute left'**
+  String get pollLessThanAMinuteLeft;
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} minute left} other{{count} minutes left}}'**
+  String pollMinutesLeft(int count);
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour left} other{{count} hours left}}'**
+  String pollHoursLeft(int count);
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day left} other{{count} days left}}'**
+  String pollDaysLeft(int count);
+
+  /// Message menu item that closes your poll before its set end time.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll now'**
+  String get pollEnd;
+
+  /// Title of the dialog that asks the poll author to confirm ending their poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll now?'**
+  String get pollEndTitle;
+
+  /// Body of the dialog that asks the poll author to confirm ending their poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting stops right away and everyone sees the final results.'**
+  String get pollEndBody;
+
+  /// Confirm button in the dialog that ends a poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll'**
+  String get pollEndConfirm;
+
+  /// Toast shown when ending a poll early fails.
+  ///
+  /// In en, this message translates to:
+  /// **'The poll couldn\'t be ended. Try again.'**
+  String get pollEndFailed;
+
+  /// Toast shown when someone who is timed out tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t vote in polls while you\'re timed out.'**
+  String get pollVoteTimedOut;
+
+  /// Toast shown when someone votes on a poll that closed before the server got the vote.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll has ended.'**
+  String get pollVoteEnded;
+
+  /// Toast shown when a vote is for an answer the poll does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer isn\'t part of this poll.'**
+  String get pollVoteUnknownAnswer;
+
+  /// Toast shown when someone picks more than one answer on a poll that allows one.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll only allows one answer.'**
+  String get pollVoteSingleAnswer;
+
+  /// Toast shown when an answer already has the most votes a poll answer can hold.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer already has the most votes it can get.'**
+  String get pollVoteLimitReached;
+
+  /// Toast shown when a poll vote fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote didn\'t go through. Try again.'**
+  String get pollVoteFailed;
+
+  /// Toast shown when someone without an email tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an email to vote in polls.'**
+  String get pollVoteAddEmail;
+
+  /// Toast shown when someone with an unconfirmed email tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email to vote in polls.'**
+  String get pollVoteConfirmEmail;
+
+  /// Shown when the server refuses to send a poll because polls are not turned on for this account.
+  ///
+  /// In en, this message translates to:
+  /// **'Polls aren\'t available for your account.'**
+  String get pollsUnavailable;
+
+  /// Shown in the message posted when a poll ends and more than one answer got the most votes.
+  ///
+  /// In en, this message translates to:
+  /// **'The results were tied'**
+  String get pollResultTied;
+
+  /// Label under "The results were tied" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tied answers'**
+  String get pollResultTiedAnswers;
+
+  /// Shown next to "Tied answers" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} each'**
+  String pollResultTiedPercent(String percent);
+
+  /// Shown in the message posted when a poll ends without any votes.
+  ///
+  /// In en, this message translates to:
+  /// **'There were no votes'**
+  String get pollResultNoVotes;
+
+  /// Button that jumps to the poll from the message posted when the poll ends.
+  ///
+  /// In en, this message translates to:
+  /// **'View poll'**
+  String get pollResultViewPoll;
+
+  /// System message posted when a poll ends. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'{username}\'s poll {question} has closed.'**
+  String systemPollClosed(String username, String question);
+
+  /// Notification body shown for a message that is a poll. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll: {question}'**
+  String notificationPollPreview(String question);
+
+  /// Notification body shown when a poll ends. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll closed: {question}'**
+  String notificationPollClosedPreview(String question);
+
+  /// Permission name: allows posting polls in text channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Create polls'**
+  String get permissionCreatePolls;
+
+  /// Permission description for the Create polls permission at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Post polls that members can vote on.'**
+  String get permissionCreatePollsDescription;
+
+  /// Permission description in the channel permissions editor for the Create polls permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Post polls in this channel.'**
+  String get permissionCreatePollsChannelDescription;
+
+  /// Permission name: allows seeing who voted for each answer on anonymous polls.
+  ///
+  /// In en, this message translates to:
+  /// **'See votes on anonymous polls'**
+  String get permissionSeeVotesOnAnonymousPolls;
+
+  /// Permission description at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.'**
+  String get permissionSeeVotesOnAnonymousPollsDescription;
+
+  /// Permission description in the channel permissions editor. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.'**
+  String get permissionSeeVotesOnAnonymousPollsChannelDescription;
 }
 
 class _FluxerLocalizationsDelegate

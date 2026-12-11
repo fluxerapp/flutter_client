@@ -54,6 +54,11 @@ class ForumFirstMessages extends _$ForumFirstMessages {
         if (channelId == messageId && state[messageId] != null) {
           unawaited(_reloadStored(messageId));
         }
+      case MessagePollChanged(:final messageId, :final poll):
+        final Message? current = state[messageId];
+        if (current != null) {
+          put(current.copyWith(poll: poll));
+        }
       case MessageCreated() || MessagesDeletedBulk():
         break;
     }

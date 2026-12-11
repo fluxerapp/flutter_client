@@ -26,6 +26,7 @@ import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/menus/composer_attach_source_menu.dart';
 import 'package:fluxer_app/features/chat/presentation/menus/composer_plus_menu.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/create_poll_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/attachment_area.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/announcement_follow_barrier.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_field.dart';
@@ -45,6 +46,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_comp
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_preview.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/composer/watch_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/guild/composer_access_provider.dart';
@@ -1636,7 +1638,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         ? l10n.channelNoSendPermissionHint
         : _resolveHintText();
     final bool plusAvailable = touchActions
-        ? perms.canShowAttachControls
+        ? perms.canShowAttachControls || _watchCanCreatePoll(channelId, perms)
         : perms.isComposerEnabled;
     final InputDecoration inputDecoration = _composerDesktopInputDecoration(
       context: context,
@@ -1717,9 +1719,11 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                                   context: context,
                                   icon: PhosphorIconsBold.plus,
                                   iconSize: 20,
-                                  tooltip: touchActions
+                                  tooltip: !touchActions
+                                      ? l10n.composerPlusMenuOpen
+                                      : perms.isAttachEnabled
                                       ? l10n.chatAttachmentSourceBrowse
-                                      : l10n.composerPlusMenuOpen,
+                                      : l10n.composerPlusCreatePoll,
                                   onPressed: plusAvailable
                                       ? () => unawaited(
                                           _onAttachPressed(attachContext),
@@ -2056,6 +2060,8 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       ).select((CloudComposerAttachments a) => a.items.length),
     );
     final bool isAttachmentPanelOpen = ref.watch(attachmentPanelProvider);
+    final bool plusAvailable =
+        _watchCanCreatePoll(channelId, perms) || perms.isAttachEnabled;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
 
     final int maxMessageLength = ref.watch(maxMessageLengthProvider);
@@ -2118,7 +2124,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                     children: <Widget>[
                       _composerSlot(
                         context: context,
-                        visible: perms.canShowAttachControls,
+                        visible: plusAvailable,
                         alignment: AlignmentDirectional.centerStart,
                         child: Padding(
                           padding: const EdgeInsetsDirectional.only(
@@ -2127,7 +2133,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                           child: _mobileComposerButtonCell(
                             _composerOpacity(
                               context: context,
-                              enabled: perms.isAttachEnabled,
+                              enabled: plusAvailable,
                               child: MobileComposerIconButton(
                                 key: const ValueKey<String>(
                                   'mobile-composer-attach',
@@ -2138,8 +2144,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
                                     : 0,
                                 semanticLabel: isAttachmentPanelOpen
                                     ? l10n.composerCloseAttachmentPanel
-                                    : l10n.chatAttachmentSourceBrowse,
-                                onPressed: perms.isAttachEnabled
+                                    : perms.isAttachEnabled
+                                    ? l10n.chatAttachmentSourceBrowse
+                                    : l10n.composerPlusCreatePoll,
+                                onPressed: plusAvailable
                                     ? () => unawaited(_onAttachPressed(context))
                                     : null,
                               ),
@@ -2775,11 +2783,26 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     _keyboardSession.preparePanelFromKeyboard();
   }
 
+  bool _watchCanCreatePoll(String channelId, ChannelMessagePermissions perms) {
+    final bool canCreatePoll = ref.watch(canCreatePollProvider(channelId));
+    return canCreatePoll && perms.isComposerEnabled;
+  }
+
   Future<void> _onAttachPressed(BuildContext context) async {
-    if (usesInlineAttachmentPanel(
+    final String channelId = ref.read(chatViewModelProvider).channelId;
+    final bool usesInlinePanel = usesInlineAttachmentPanel(
       isNativeMobileOs: isFluxerNativeMobileOs,
       isMobileLayout: isMobileLayout(context),
-    )) {
+    );
+    if ((usesInlinePanel || isTouchPrimaryInput(ref)) &&
+        !readChannelMessagePermissionsForComposer(
+          ref,
+          channelId,
+        ).isAttachEnabled) {
+      await showCreatePollSheet(context, ref, channelId: channelId);
+      return;
+    }
+    if (usesInlinePanel) {
       if (ref.read(attachmentPanelProvider)) {
         _closeComposerPanelsAndFocusComposer();
         return;
@@ -2797,6 +2820,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     }
     final ComposerAttachSource? source = await showComposerAttachSourceMenu(
       context,
+      canCreatePoll: ref.read(canCreatePollProvider(channelId)),
     );
     if (source == null || !mounted) {
       return;
@@ -2834,6 +2858,11 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         onCreateThread: canCreateThread
             ? () => unawaited(
                 showCreateThreadSheet(context, ref, parent: channel),
+              )
+            : null,
+        onCreatePoll: ref.read(canCreatePollProvider(channelId))
+            ? () => unawaited(
+                showCreatePollSheet(context, ref, channelId: channelId),
               )
             : null,
         onSendGift: canSendGift
@@ -2987,6 +3016,12 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         }
       case ComposerAttachSource.files:
         await _addPickedFiles(await pickNativeFileUploads());
+      case ComposerAttachSource.poll:
+        await showCreatePollSheet(
+          context,
+          ref,
+          channelId: ref.read(chatViewModelProvider).channelId,
+        );
     }
   }
 

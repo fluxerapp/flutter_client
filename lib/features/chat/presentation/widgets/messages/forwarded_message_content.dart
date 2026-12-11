@@ -290,7 +290,7 @@ class _ForwardedEmbed extends StatelessWidget {
         channelId: channelId,
         embedIndex: embedIndex,
       ),
-      EmbedType.audio => const SizedBox.shrink(),
+      EmbedType.audio || EmbedType.pollResult => const SizedBox.shrink(),
     };
 
     return wrapEmbedSpoiler(

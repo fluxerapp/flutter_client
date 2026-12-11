@@ -14,6 +14,7 @@ import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/api/service_unavailable.dart';
 import 'package:fluxer_app/core/database/daos/message_segment_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
@@ -46,6 +47,7 @@ import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/inline_message_edit.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_attachment_update.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_exception.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_session.dart';
@@ -459,12 +461,14 @@ class _RetrySendOptions {
     this.favoriteMemeId,
     this.tts = false,
     this.forward,
+    this.poll,
   });
 
   final bool replyMention;
   final String? favoriteMemeId;
   final bool tts;
   final _ForwardSource? forward;
+  final PollCreateRequest? poll;
 }
 
 class _ForwardSource {
@@ -531,6 +535,7 @@ String _encodeLocalSend(
       'reply_mention': options.replyMention,
       'favorite_meme_id': options.favoriteMemeId,
       'tts': options.tts,
+      'poll_request': options.poll?.toJson(),
     },
     if (forward != null)
       'forward': <String, Object?>{
@@ -588,12 +593,18 @@ _StoredLocalSend? _decodeLocalSend(
       sendError: sendError,
       clientNonce: row.clientNonce,
     );
+    final Map<String, dynamic>? pollJson =
+        json['poll_request'] as Map<String, dynamic>?;
+    final PollCreateRequest? poll = pollJson == null
+        ? null
+        : PollCreateRequest.fromJson(pollJson);
     final _RetrySendOptions? options =
         json.containsKey('reply_mention') || forward != null
         ? _RetrySendOptions(
             replyMention: json['reply_mention'] as bool? ?? true,
             favoriteMemeId: json['favorite_meme_id'] as String?,
             tts: json['tts'] as bool? ?? false,
+            poll: poll,
             forward: forward == null
                 ? null
                 : _ForwardSource(
@@ -608,7 +619,11 @@ _StoredLocalSend? _decodeLocalSend(
           )
         : null;
     return (
-      message: message,
+      message: poll == null
+          ? message
+          : message.copyWith(
+              poll: MessagePoll.fromRequest(poll, createdAt: message.timestamp),
+            ),
       options: options,
       maybeCreated: json['maybe_created'] as bool? ?? true,
     );
@@ -1597,7 +1612,7 @@ class ChatViewModel extends _$ChatViewModel {
       } else {
         shouldAck = true;
       }
-      if (event.event.message.author.id == ref.read(currentUserIdProvider)) {
+      if (_isOwnCreate(event)) {
         clearSticky = true;
       }
     }
@@ -1697,7 +1712,7 @@ class ChatViewModel extends _$ChatViewModel {
         unawaited(_flushComposerDraftSave());
       }
       if (ev is MessageCreated) {
-        if (ev.event.message.author.id == ref.read(currentUserIdProvider)) {
+        if (_isOwnCreate(ev)) {
           clearStickyUnread();
         } else {
           announceIncomingMessageIfEnabled(
@@ -1739,6 +1754,12 @@ class ChatViewModel extends _$ChatViewModel {
         notifier.onMessagesDeletedBulk(
           channelId: event.channelId,
           messageIds: event.ids,
+        );
+      case MessagePollChanged(:final channelId, :final messageId, :final poll):
+        notifier.onPollChanged(
+          channelId: channelId,
+          messageId: messageId,
+          poll: poll,
         );
       case MessageReactionsChanged():
         break;
@@ -1849,6 +1870,12 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  bool _isOwnCreate(MessageCreated event) => countsAsOwnMessage(
+    authorId: event.event.message.author.id,
+    type: event.event.message.type.json,
+    currentUserId: ref.read(currentUserIdProvider),
+  );
+
   Set<String> _deletedMessageIdsFor(MessageRealtimeEvent ev) {
     return switch (ev) {
       MessageDeleted(:final event) => {event.messageId},
@@ -1906,6 +1933,12 @@ class ChatViewModel extends _$ChatViewModel {
         }
         channelId = reactionChannelId;
         messageId = reactionMessageId;
+      case MessagePollChanged(
+        channelId: final String pollChannelId,
+        messageId: final String pollMessageId,
+      ):
+        channelId = pollChannelId;
+        messageId = pollMessageId;
       case MessageCreated():
       case MessageDeleted():
       case MessagesDeletedBulk():
@@ -1934,6 +1967,7 @@ class ChatViewModel extends _$ChatViewModel {
       MessageReactionsChanged(:final reactionsJson) => existing.copyWith(
         reactions: Message.reactionsFromStorageJson(reactionsJson!),
       ),
+      MessagePollChanged(:final poll) => existing.copyWith(poll: poll),
       _ => existing,
     };
     if (identical(next, existing)) {
@@ -2012,6 +2046,7 @@ class ChatViewModel extends _$ChatViewModel {
           return null;
         }
         return await dao.getMessage(channelId, messageId);
+      case MessagePollChanged():
       case MessageCreated():
       case MessageDeleted():
       case MessagesDeletedBulk():
@@ -2126,6 +2161,14 @@ class ChatViewModel extends _$ChatViewModel {
           return null;
         }
         return _replaceById(messages, Message.fromRow(prefetchedRow));
+      case MessagePollChanged(:final channelId, :final messageId, :final poll):
+        if (channelId != state.channelId) {
+          return null;
+        }
+        final int idx = messages.indexWhere((Message m) => m.id == messageId);
+        return idx == -1 || messages[idx].poll == poll
+            ? null
+            : _replaceById(messages, messages[idx].copyWith(poll: poll));
     }
   }
 
@@ -5136,7 +5179,11 @@ class ChatViewModel extends _$ChatViewModel {
     for (final Message message in state.messages) {
       if (isLocalOnlyMessage(message) ||
           compareSnowflakeIds(message.id, ack) <= 0 ||
-          (currentUserId != null && message.authorId == currentUserId)) {
+          countsAsOwnMessage(
+            authorId: message.authorId,
+            type: message.type,
+            currentUserId: currentUserId,
+          )) {
         continue;
       }
       return message.id;
@@ -5384,6 +5431,25 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<void> sendStandaloneMessage(String content) =>
       _sendContent(content.trim(), clearMessageText: false);
+
+  Future<void> sendPoll({
+    required String channelId,
+    required PollCreateRequest poll,
+  }) => _afterPreparingSends(() async {
+    if (state.channelId != channelId) {
+      _notifySendBlocked(_SendBlockReason.channelNotReady);
+      return;
+    }
+    final bool sent = await _sendContentInner(
+      '',
+      claimNonce: null,
+      clearMessageText: false,
+      poll: poll,
+    );
+    if (sent) {
+      unawaited(_askForPushPermissionAfterSend());
+    }
+  });
 
   Future<void> forwardMessage({
     required String sourceChannelId,
@@ -5954,6 +6020,7 @@ class ChatViewModel extends _$ChatViewModel {
     List<String> stickerIds = const [],
     String? favoriteMemeId,
     bool tts = false,
+    PollCreateRequest? poll,
   }) async {
     final String channelId = state.channelId;
     if (channelId.isEmpty) {
@@ -5992,6 +6059,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (!hasVisibleContent(text) &&
         stickerIds.isEmpty &&
         favoriteMemeId == null &&
+        poll == null &&
         pendingAttachments.isEmpty) {
       talker.debug('[ChatViewModel] send blocked: empty channelId=$channelId');
       _notifySendBlocked(_SendBlockReason.empty);
@@ -6108,11 +6176,13 @@ class ChatViewModel extends _$ChatViewModel {
           ? <String>[state.replyingTo!.authorId]
           : const <String>[],
       flags: messageFlags,
+      poll: poll,
     );
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
       replyMention: replyMention,
       favoriteMemeId: favoriteMemeId,
       tts: tts,
+      poll: poll,
     );
 
     talker.debug('[ChatViewModel] send optimistic channelId=$channelId');
@@ -6156,6 +6226,7 @@ class ChatViewModel extends _$ChatViewModel {
           optimisticMessageId: optimisticMessage.id,
           messageFlags: messageFlags,
           tts: tts,
+          poll: poll,
         ),
       );
       return true;
@@ -6207,6 +6278,7 @@ class ChatViewModel extends _$ChatViewModel {
     required String optimisticMessageId,
     int? messageFlags,
     bool tts = false,
+    PollCreateRequest? poll,
   }) async {
     final DateTime sendStartedAt = DateTime.now();
     try {
@@ -6223,6 +6295,7 @@ class ChatViewModel extends _$ChatViewModel {
               favoriteMemeId: favoriteMemeId,
               messageFlags: messageFlags,
               tts: tts,
+              poll: poll,
             ),
       );
       _retrySendOptions.remove(optimisticMessageId);
@@ -6621,6 +6694,9 @@ class ChatViewModel extends _$ChatViewModel {
         ? apiErrorCodeFromDioException(error)
         : null;
     _syncSlowmodeFromSendError(error, state.channelId);
+    if (apiErrorCode == apiErrorCodePollsUnavailable) {
+      ref.read(experimentsProvider.notifier).refreshNow();
+    }
     final String? systemMessageContent = clientSystemMessageForSendError(
       apiErrorCode: apiErrorCode,
       apiMessage: error is DioException
@@ -7106,6 +7182,7 @@ class ChatViewModel extends _$ChatViewModel {
                     favoriteMemeId: options?.favoriteMemeId,
                     messageFlags: message.flags,
                     tts: options?.tts ?? false,
+                    poll: options?.poll,
                   ),
             );
       if (!ref.mounted) {
@@ -8455,6 +8532,7 @@ class ChatViewModel extends _$ChatViewModel {
     List<Attachment> attachments = const <Attachment>[],
     List<String> mentionedUserIds = const <String>[],
     int flags = 0,
+    PollCreateRequest? poll,
   }) {
     final DateTime now = DateTime.now();
     return Message(
@@ -8480,6 +8558,7 @@ class ChatViewModel extends _$ChatViewModel {
       deliveryState: MessageDeliveryState.sending,
       clientNonce: clientNonce,
       flags: flags,
+      poll: poll == null ? null : MessagePoll.fromRequest(poll, createdAt: now),
     );
   }
 

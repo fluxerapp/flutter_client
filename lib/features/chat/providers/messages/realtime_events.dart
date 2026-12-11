@@ -1,3 +1,4 @@
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -66,4 +67,16 @@ class MessageReactionsChanged extends MessageRealtimeEvent {
     required this.messageId,
     this.reactionsJson,
   });
+}
+
+class MessagePollChanged extends MessageRealtimeEvent {
+  const MessagePollChanged({
+    required this.channelId,
+    required this.messageId,
+    required this.poll,
+  });
+
+  final String channelId;
+  final String messageId;
+  final MessagePoll poll;
 }

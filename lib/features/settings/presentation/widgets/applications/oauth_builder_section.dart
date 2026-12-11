@@ -41,6 +41,7 @@ class ApplicationOauthBuilderSection extends StatelessWidget {
     final layout = context.layout;
     final List<GuildPermissionEntry> permissions = generateGuildPermissionSpec(
       l10n,
+      polls: true,
     ).expand((category) => category.permissions).toList();
     final List<String> scopes = selectedScopes.toList();
     final bool isBotOnly = scopes.length == 1 && scopes.first == 'bot';

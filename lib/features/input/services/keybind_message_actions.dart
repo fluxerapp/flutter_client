@@ -85,7 +85,7 @@ bool stepAdjacentEdit(WidgetRef ref, {required int direction}) {
     predicate: (Message message) =>
         _isSentUserMessage(message) &&
         message.authorId == currentUserId &&
-        message.messageSnapshots.isEmpty,
+        message.hasEditableContent,
   );
   if (target == null) {
     if (editingId == null) {

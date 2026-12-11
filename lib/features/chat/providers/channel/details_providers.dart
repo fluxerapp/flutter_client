@@ -132,6 +132,24 @@ class ChannelPins extends _$ChannelPins {
           return;
         }
         _removePinnedMessages(current, event.ids.toSet());
+      case MessagePollChanged():
+        final int index = current.items.indexWhere(
+          (PinnedMessageEntry entry) => entry.message.id == event.messageId,
+        );
+        if (event.channelId != channelId || index == -1) {
+          return;
+        }
+        state = AsyncData(
+          current.copyWith(
+            items: List<PinnedMessageEntry>.of(current.items)
+              ..[index] = PinnedMessageEntry(
+                message: current.items[index].message.copyWith(
+                  poll: event.poll,
+                ),
+                pinnedAt: current.items[index].pinnedAt,
+              ),
+          ),
+        );
       case MessageCreated():
       case MessageReactionsChanged():
         return;

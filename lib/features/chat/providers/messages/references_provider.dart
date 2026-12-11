@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/database/daos/message_dao.dart' show MessageKey;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
@@ -229,6 +230,18 @@ class MessageReferencesNotifier extends _$MessageReferencesNotifier {
     }
   }
 
+  void onPollChanged({
+    required String channelId,
+    required String messageId,
+    required MessagePoll poll,
+  }) {
+    final Message? cached =
+        state.cachedMessages[MessageReferencesState.key(channelId, messageId)];
+    if (cached != null && cached.poll != poll) {
+      _setCachedMessage(cached.copyWith(poll: poll));
+    }
+  }
+
   void onMessageDeleted({
     required String channelId,
     required String messageId,
@@ -425,6 +438,7 @@ class MessageReferencesNotifier extends _$MessageReferencesNotifier {
       a.content == b.content &&
       a.authorId == b.authorId &&
       a.editedTimestamp == b.editedTimestamp &&
+      a.poll == b.poll &&
       a.embeds.length == b.embeds.length &&
       a.attachments.length == b.attachments.length &&
       a.stickers.length == b.stickers.length &&

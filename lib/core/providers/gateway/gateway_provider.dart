@@ -37,6 +37,7 @@ import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/abandoned_message_sends_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/poll_votes_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_sync_provider.dart';
@@ -695,6 +696,26 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
             ),
           );
         }),
+    onMessagePollChange: (channelId, messageId, poll) => ifMounted(() {
+      messageBus.emit(
+        MessagePollChanged(
+          channelId: channelId,
+          messageId: messageId,
+          poll: poll,
+        ),
+      );
+    }),
+    onPollOwnVotes: (channelId, messageId, answerIds) => ifMounted(() {
+      unawaited(
+        ref
+            .read(pollVotesProvider)
+            .handleOwnVotes(
+              channelId: channelId,
+              messageId: messageId,
+              answerIds: answerIds,
+            ),
+      );
+    }),
     onOwnMessageCreated: (channelId, sentAt) => ifMounted(() {
       ref.read(chatViewModelProvider.notifier).clearStickyUnreadFor(channelId);
       ref

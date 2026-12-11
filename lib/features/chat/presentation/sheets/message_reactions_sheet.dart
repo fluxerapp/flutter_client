@@ -8,26 +8,19 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/reaction_chip_colors.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions/reactor_row.dart';
 import 'package:fluxer_app/features/chat/providers/messages/reactors_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
-import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
-import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
-import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
-import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
-import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
-import 'package:fluxer_dart/export.dart';
 
 const double _kReactionTabEmojiSize = 18;
-const double _kAvatarSize = 36;
 
 String reactionEmojiName(Reaction reaction) {
   if (reaction.isCustom) {
@@ -202,7 +195,10 @@ class _MessageReactionsSheetBodyState
                       child: Center(child: FluxerLoadingSpinner()),
                     );
                   }
-                  return _ReactorRow(user: data.users[index], guildId: guildId);
+                  return MessageReactorRow(
+                    user: data.users[index],
+                    guildId: guildId,
+                  );
                 },
               );
             },
@@ -338,82 +334,6 @@ class _ReactionTab extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ReactorRow extends ConsumerWidget {
-  const _ReactorRow({required this.user, required this.guildId});
-
-  final UserPartialResponse user;
-  final String? guildId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hasGlobalName = user.globalName?.isNotEmpty ?? false;
-    final String? resolvedGuildId = guildId;
-    final GuildUserDisplay? resolved =
-        resolvedGuildId == null || resolvedGuildId.isEmpty
-        ? null
-        : ref
-              .watch(guildUserDisplayFromDbProvider((user.id, resolvedGuildId)))
-              .value;
-    final displayName =
-        resolved?.displayName ??
-        resolveDisplayName(
-          friendNickname: ref.watch(friendNicknameProvider(user.id)).value,
-          globalName: user.globalName,
-          username: user.username,
-        );
-
-    return FluxerGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => unawaited(
-        FluxerUserProfileSheet.show(context, userId: user.id, guildId: guildId),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            FluxerAvatar.user(
-              userId: user.id,
-              fallbackText: displayName,
-              imageUrl: FluxerMediaUrl.userAvatar(
-                userId: user.id,
-                hash: user.avatar,
-              ),
-              avatarColor: user.avatarColor,
-              showStatus: false,
-              size: _kAvatarSize,
-            ),
-            SizedBox(width: context.layout.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    displayName,
-                    style: context.textStyles.label.copyWith(
-                      color: context.colors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (hasGlobalName)
-                    Text(
-                      user.username,
-                      style: context.textStyles.bodySmall.copyWith(
-                        color: context.colors.textTertiary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

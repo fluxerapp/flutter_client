@@ -111,6 +111,7 @@ class MessageWriteBatcher {
         threadJson: update.threadJson.present
             ? update.threadJson
             : queued.threadJson,
+        pollJson: update.pollJson.present ? update.pollJson : queued.pollJson,
         replyToId: update.replyToId.present
             ? update.replyToId
             : queued.replyToId,

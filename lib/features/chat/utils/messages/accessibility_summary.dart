@@ -108,6 +108,11 @@ String? _resolveAccessibilitySummary(
     }
   }
 
+  final String? pollQuestion = message.poll?.question;
+  if (pollQuestion != null && message.displayedContent.trim().isEmpty) {
+    return l10n.notificationPollPreview(pollQuestion);
+  }
+
   return _summaryFromParts(
     l10n: l10n,
     content: message.displayedContent,
@@ -248,6 +253,10 @@ String messageAccessibilityDescription(
     ).trim();
     if (content.isNotEmpty) {
       parts.add(content);
+    }
+    final String? pollQuestion = message.poll?.question;
+    if (pollQuestion != null) {
+      parts.add(l10n.notificationPollPreview(pollQuestion));
     }
     for (final MessageSticker sticker in message.stickers) {
       parts.add(l10n.messageAccessibilityStickerSummary(sticker.name));

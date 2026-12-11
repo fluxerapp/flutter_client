@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.
 import 'package:fluxer_app/features/chat/domain/inline_message_edit.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/crosspost_community_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
@@ -51,6 +52,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/long_pres
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_action_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_list_selection_area.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/sticker_image.dart';
@@ -1002,7 +1004,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         widget.onEdit != null &&
         msg.authorId == widget.currentUserId &&
         msg.isUserMessage &&
-        msg.messageSnapshots.isEmpty;
+        msg.hasEditableContent;
     final doubleTapAction = ref.watch(
       doubleTapActionPreferencesProvider.select(
         (state) => state.effectiveAction,
@@ -1735,6 +1737,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           const Padding(padding: EdgeInsets.only(top: 4), child: EmbedTheme()),
         ),
       ),
+      if (msg.poll case final MessagePoll poll)
+        wrapPart(PollCard(message: msg, poll: poll)),
       if (msg.attachments.isNotEmpty)
         AttachmentListRenderer(
           attachments: msg.attachments,
@@ -2664,7 +2668,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         channelId: channelId,
         embedIndex: embedIndex,
       ),
-      EmbedType.audio => const SizedBox.shrink(),
+      EmbedType.audio || EmbedType.pollResult => const SizedBox.shrink(),
     };
 
     return Padding(
@@ -2795,7 +2799,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         widget.onEdit != null &&
         isOwnMessage &&
         msg.isUserMessage &&
-        msg.messageSnapshots.isEmpty;
+        msg.hasEditableContent;
     final bool canReply =
         widget.onReply != null &&
         msg.isUserMessage &&
@@ -2902,7 +2906,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         )
       else
         ?replyButton,
-      if (msg.isUserMessage && interactive && widget.onForward != null)
+      if (msg.isUserMessage &&
+          interactive &&
+          !msg.isPoll &&
+          widget.onForward != null)
         MessageActionBarButton(
           label: l10n.chatMessageForward,
           onTap: widget.onForward,

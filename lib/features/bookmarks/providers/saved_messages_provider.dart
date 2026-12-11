@@ -207,6 +207,7 @@ class SavedMessagesNotifier extends Notifier<SavedMessagesState> {
           handleMessageDelete(id);
         }
       case MessageReactionsChanged(:final channelId, :final messageId):
+      case MessagePollChanged(:final channelId, :final messageId):
         unawaited(_reloadMessage(channelId, messageId));
       case MessageCreated():
         break;

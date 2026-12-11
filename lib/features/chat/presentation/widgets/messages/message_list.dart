@@ -3241,7 +3241,11 @@ class _MessageListState extends ConsumerState<MessageList> {
           .map(
             (Message message) => ChatUnreadMessageRef(
               id: message.id,
-              isOwn: currentUserId != null && message.authorId == currentUserId,
+              isOwn: countsAsOwnMessage(
+                authorId: message.authorId,
+                type: message.type,
+                currentUserId: currentUserId,
+              ),
             ),
           ),
       ackLastMessageId: ackLastMessageId,
@@ -3761,12 +3765,13 @@ class _MessageListState extends ConsumerState<MessageList> {
         final bool useTouchMessageActions = isMobile || touchPrimary;
         final bool isPinSystemMessage =
             message.type == messageTypeChannelPinnedMessage;
+        final bool isPollResult = message.type == messageTypePollResult;
         final bool isThreadCreated = message.type == messageTypeThreadCreated;
         final Widget systemMessage = SystemMessage(
           key: ValueKey(message.id),
           message: message,
           guildId: guildId,
-          onJumpToPinnedMessage: isPinSystemMessage
+          onJumpToPinnedMessage: isPinSystemMessage || isPollResult
               ? () =>
                     unawaited(jumpToPinnedSystemMessage(ref, message: message))
               : isThreadCreated && guildId != null

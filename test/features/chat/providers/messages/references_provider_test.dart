@@ -5,12 +5,14 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/poll_fixtures.dart';
 
 Message _domainMessage({
   required String id,
@@ -246,6 +248,47 @@ void main() {
       );
       expect(resolution.state, MessageReferenceState.loaded);
       expect(resolution.message?.content, 'parent text');
+    });
+
+    test('a cached parent follows its poll votes', () {
+      final notifier = container.read(messageReferencesProvider.notifier);
+      final parent = testPollMessage(testPoll());
+      notifier.onMessagesLoaded(
+        channelId: kPollChannelId,
+        messages: <Message>[
+          _domainMessage(id: '600', channelId: kPollChannelId).copyWith(
+            messageReference: _replyReference(
+              channelId: kPollChannelId,
+              messageId: kPollMessageId,
+            ),
+            replyToId: kPollMessageId,
+          ),
+        ],
+        embeddedReplyParents: <Message>[parent],
+      );
+      final MessagePoll voted = testPoll(
+        counts: const <int, PollAnswerCount>{
+          1: PollAnswerCount(count: 1, voted: true),
+        },
+      );
+
+      notifier.onPollChanged(
+        channelId: kPollChannelId,
+        messageId: kPollMessageId,
+        poll: voted,
+      );
+
+      expect(
+        notifier
+            .resolveSync(
+              channelId: kPollChannelId,
+              messageId: kPollMessageId,
+              channelMessages: const <Message>[],
+            )
+            .message
+            ?.poll,
+        voted,
+      );
     });
 
     test('returns notLoaded when parent is unresolved', () {

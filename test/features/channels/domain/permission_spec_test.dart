@@ -188,5 +188,33 @@ void main() {
         ),
       );
     });
+
+    for (final ChannelType type in <ChannelType>[
+      ChannelType.guildText,
+      ChannelType.guildStageVoice,
+    ]) {
+      test('${type.name} lists poll permissions only when polls are on', () {
+        Iterable<int> flags({required bool polls}) =>
+            generateChannelPermissionSpec(
+                  testL10n,
+                  type,
+                  threads: true,
+                  polls: polls,
+                )
+                .expand((GuildPermissionCategorySpec c) => c.permissions)
+                .map((GuildPermissionEntry e) => e.flag);
+
+        expect(
+          flags(polls: true),
+          containsAllInOrder(<int>[
+            PermissionBits.addReactions,
+            PermissionBits.sendPolls,
+            PermissionBits.seeVotesOnAnonymousPolls,
+            PermissionBits.bypassSlowmode,
+          ]),
+        );
+        expect(flags(polls: false), isNot(contains(PermissionBits.sendPolls)));
+      });
+    }
   });
 }

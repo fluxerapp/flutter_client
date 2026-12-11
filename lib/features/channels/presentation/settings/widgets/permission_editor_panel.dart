@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/permission_overwrite_update.dart';
 import 'package:fluxer_app/features/channels/domain/permission_spec.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/permission_spec.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/permissions/overwrite_category.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/permissions/permission_state_buttons.dart';
@@ -97,6 +98,7 @@ class _ChannelPermissionEditorPanelState
               .read(threadGuildsProvider(readAccountUserId(ref)))
               .contains(widget.channel.guildId),
           stages: ref.read(stageGuildEnabledProvider(widget.channel.guildId)),
+          polls: ref.read(pollsActiveProvider(widget.channel.guildId)),
         );
     for (final GuildPermissionCategorySpec spec in specs) {
       for (final GuildPermissionEntry permission in spec.permissions) {
@@ -235,6 +237,7 @@ class _ChannelPermissionEditorPanelState
         widget.channel.type,
         threads: threads,
         stages: ref.watch(stageGuildEnabledProvider(widget.channel.guildId)),
+        polls: ref.watch(pollsActiveProvider(widget.channel.guildId)),
       ),
       query: _searchQuery,
     );

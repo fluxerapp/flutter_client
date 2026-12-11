@@ -1,0 +1,108 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/chat/data/message_repository.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/services/poll_draft_controller.dart';
+import 'package:fluxer_dart/export.dart';
+
+PollDraftController _draft({int answers = 10, int hours = 768}) {
+  final PollDraftController draft = PollDraftController(
+    limits: (
+      questionLength: 300,
+      answers: answers,
+      answerLength: 55,
+      durationHours: hours,
+    ),
+  );
+  addTearDown(draft.dispose);
+  return draft;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('an empty draft reports what is missing and clears it on typing', () {
+    final PollDraftController draft = _draft();
+
+    expect(draft.buildRequest(), isNull);
+    expect(draft.questionMissing, isTrue);
+    expect(draft.answersMissing, isTrue);
+
+    draft.question.text = 'Q';
+    draft.answers.first.text.text = 'A';
+    expect(draft.questionMissing, isFalse);
+    expect(draft.answersMissing, isFalse);
+  });
+
+  test('builds the request body without blank answers', () {
+    final PollDraftController draft = _draft()
+      ..addAnswer()
+      ..setAllowMultiselect(value: true)
+      ..setDuration(72);
+    draft.question.text = '  Lunch?  ';
+    draft.answers[0].text.text = ' Pizza ';
+    draft.answers[2].text.text = 'Sushi';
+    draft
+      ..setEmoji(draft.answers[0], const PollEmoji(name: '🍕'))
+      ..setEmoji(
+        draft.answers[2],
+        const PollEmoji(id: '9', name: 'sushi', animated: true),
+      );
+    final PollCreateRequest request = draft.buildRequest()!;
+
+    expect(buildMessageCreateBody(content: '', poll: request), <String, Object>{
+      'poll': <String, Object>{
+        'question': <String, Object>{'text': 'Lunch?'},
+        'answers': <Object>[
+          <String, Object>{
+            'poll_media': <String, Object>{
+              'text': 'Pizza',
+              'emoji': <String, Object>{'name': '🍕'},
+            },
+          },
+          <String, Object>{
+            'poll_media': <String, Object>{
+              'text': 'Sushi',
+              'emoji': <String, Object>{
+                'id': '9',
+                'name': 'sushi',
+                'animated': true,
+              },
+            },
+          },
+        ],
+        'duration': 72,
+        'allow_multiselect': true,
+        'anonymous_voting': false,
+        'layout_type': 1,
+      },
+    });
+
+    final MessagePoll optimistic = MessagePoll.fromRequest(
+      request,
+      createdAt: DateTime.utc(2026),
+    );
+    expect(optimistic.answers.map((PollAnswer a) => a.id), <int>[1, 2]);
+    expect(optimistic.answers.first.emoji?.name, '🍕');
+    expect(optimistic.expiry, DateTime.utc(2026, 1, 4));
+  });
+
+  test('respects the instance limits', () {
+    final PollDraftController draft = _draft(answers: 3, hours: 8);
+
+    expect(draft.durationOptions, <int>[1, 4, 8]);
+    expect(draft.durationHours, 8);
+    expect(draft.addAnswer(), isNotNull);
+    expect(draft.addAnswer(), isNull);
+  });
+
+  testWidgets('keeps at least one answer', (WidgetTester tester) async {
+    final PollDraftController draft = _draft();
+    draft
+      ..removeAnswer(draft.answers.first)
+      ..removeAnswer(draft.answers.first);
+    await tester.pump();
+
+    expect(draft.answers, hasLength(1));
+    expect(draft.canRemoveAnswer, isFalse);
+  });
+}

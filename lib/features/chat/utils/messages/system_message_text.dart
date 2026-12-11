@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/utils/messages/call_duration_format.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -150,6 +151,11 @@ String? stringifySystemMessage({
         username: authorName,
         topic: message.content.trim(),
       );
+    case messageTypePollResult:
+      return l10n.systemPollClosed(
+        authorName,
+        PollResult.fromEmbeds(message.embeds)?.question ?? '',
+      );
     default:
       if (message.isSystemMessage) {
         return l10n.systemUnknownMessage(kFluxerProductName);
@@ -244,6 +250,20 @@ List<InlineSpan> buildSystemMessageTextSpans({
       sourceStyle: linkStyle ?? usernameStyle,
       onAuthorTap: onAuthorTap,
       onSourceTap: onSourceTap,
+    );
+  }
+  if (message.type == messageTypePollResult) {
+    return expandSystemMessageTemplate(
+      l10n.systemPollClosed(
+        kSystemMessageUsernamePlaceholder,
+        kSystemMessageNewNamePlaceholder,
+      ),
+      authorName: authorName,
+      newName: PollResult.fromEmbeds(message.embeds)?.question ?? '',
+      textStyle: textStyle,
+      usernameStyle: usernameStyle,
+      newNameStyle: linkStyle ?? usernameStyle,
+      onAuthorTap: onAuthorTap,
     );
   }
   if (message.type == messageTypeThreadCreated) {

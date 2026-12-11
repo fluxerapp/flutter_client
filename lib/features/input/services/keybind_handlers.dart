@@ -573,7 +573,7 @@ void registerKeybindHandlers({
     })
     ..register(KeybindAction.messageForward, () {
       return withFocusedMessage((Message message) async {
-        if (!context.mounted) {
+        if (message.isPoll || !context.mounted) {
           return false;
         }
         await showForwardMessageSheet(context, message: message);

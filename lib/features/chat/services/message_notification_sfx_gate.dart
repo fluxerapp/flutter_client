@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart';
+import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_dart/constants.dart';
@@ -141,7 +142,11 @@ bool isNotifiableMessageAuthor({
   required String currentUserId,
   required Set<String> blockedUserIds,
 }) {
-  if (message.author.id == currentUserId) {
+  if (countsAsOwnMessage(
+    authorId: message.author.id,
+    type: message.type.json,
+    currentUserId: currentUserId,
+  )) {
     return false;
   }
   return !blockedUserIds.contains(message.author.id);

@@ -78,7 +78,7 @@ Message? lastEditableComposerMessage(
         message.deliveryState == MessageDeliveryState.sent &&
         message.isUserMessage &&
         !message.isClientSystemMessage &&
-        message.messageSnapshots.isEmpty) {
+        message.hasEditableContent) {
       return message;
     }
   }

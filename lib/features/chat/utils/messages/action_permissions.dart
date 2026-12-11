@@ -1,6 +1,8 @@
+import 'package:clock/clock.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_dart/constants.dart';
 
 const Map<int, bool> kMessageTypeDeletable = <int, bool>{
@@ -19,6 +21,7 @@ const Map<int, bool> kMessageTypeDeletable = <int, bool>{
   messageTypeStageSpeaker: true,
   messageTypeStageRaiseHand: true,
   messageTypeStageTopic: true,
+  messageTypePollResult: true,
   messageTypeClientSystem: false,
 };
 
@@ -159,6 +162,14 @@ bool canEditAttachmentAltText({
   return canManageMessages;
 }
 
+bool canEndPoll(Message message, {required bool isOwnMessage}) {
+  final MessagePoll? poll = message.poll;
+  return poll != null &&
+      isOwnMessage &&
+      message.deliveryState == MessageDeliveryState.sent &&
+      !poll.isClosedAt(clock.now());
+}
+
 bool canPublishMessage({
   required Message message,
   required ChannelType? channelType,
@@ -181,6 +192,7 @@ bool canPublishMessage({
     return false;
   }
   if (message.hasForwardSnapshots ||
+      message.isPoll ||
       message.isForwarded ||
       message.isCrosspostCopy) {
     return false;

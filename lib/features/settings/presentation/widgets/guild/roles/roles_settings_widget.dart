@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
@@ -207,6 +208,7 @@ class _GuildRolesSettingsWidgetState
             generateGuildPermissionSpec(
               l10n,
               stages: ref.watch(stageGuildEnabledProvider(widget.guildId)),
+              polls: ref.watch(pollsActiveProvider(widget.guildId)),
             );
         final List<GuildPermissionCategorySpec> filteredPermissionSpecs =
             filterGuildPermissionSpec(

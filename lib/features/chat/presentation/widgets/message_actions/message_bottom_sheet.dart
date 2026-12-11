@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/presentation/modals/pin_message_confirm_modal.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/end_poll_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_debug_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/publish_message_sheets.dart';
@@ -71,6 +72,7 @@ enum MessageAction {
   speak,
   translate,
   createThread,
+  endPoll,
 }
 
 Future<MessageAction?> showMessageBottomSheet(
@@ -161,6 +163,12 @@ Future<void> dispatchMessageAction({
       callbacks.onEdit?.call();
     case MessageAction.delete:
       _runAfterModalSettles(context, () => callbacks.onDelete?.call());
+    case MessageAction.endPoll:
+      _runAfterModalSettles(
+        context,
+        () =>
+            unawaited(showEndPollConfirmSheet(context, ref, message: message)),
+      );
     case MessageAction.retry:
       callbacks.onRetry?.call();
     case MessageAction.deleteFailed:
@@ -470,11 +478,10 @@ List<Widget> buildMessageActionMenuGroups({
       isUserMessage &&
       supportsInteractiveActions &&
       permissions.canSendMessages;
-  final bool canShowForward = isUserMessage && supportsInteractiveActions;
+  final bool canShowForward =
+      isUserMessage && supportsInteractiveActions && !message.isPoll;
   final bool canShowEdit =
-      permissions.isOwnMessage &&
-      isUserMessage &&
-      message.messageSnapshots.isEmpty;
+      permissions.isOwnMessage && isUserMessage && message.hasEditableContent;
   final bool canShowPin = isUserMessage && permissions.canPinMessage;
   final bool canShowPublish = permissions.canPublish && !message.isCrossposted;
   final bool canShowBookmark = isUserMessage && supportsInteractiveActions;
@@ -493,6 +500,12 @@ List<Widget> buildMessageActionMenuGroups({
         icon: PhosphorIconsFill.pencilSimple,
         label: l10n.chatMessageEdit,
         onTap: () => onAction(MessageAction.edit),
+      ),
+    if (canEndPoll(message, isOwnMessage: permissions.isOwnMessage))
+      FluxerBottomSheetMenuItem(
+        icon: PhosphorIconsFill.chartBarHorizontal,
+        label: l10n.pollEnd,
+        onTap: () => onAction(MessageAction.endPoll),
       ),
     if (canShowReply)
       FluxerBottomSheetMenuItem(

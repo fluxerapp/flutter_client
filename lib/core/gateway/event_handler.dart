@@ -29,6 +29,7 @@ import 'package:fluxer_app/features/chat/data/message_write_batcher.dart';
 import 'package:fluxer_app/features/chat/data/reaction_delta_utils.dart';
 import 'package:fluxer_app/features/chat/data/reaction_write_batcher.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/guilds/data/local_cleanup.dart';
@@ -78,6 +79,10 @@ typedef MessageUpdateCallback =
     });
 typedef MessageDeleteCallback = void Function(MessageDeleteEvent event);
 typedef MessageDeleteBulkCallback = void Function(MessageDeleteBulkEvent event);
+typedef MessagePollChangeCallback =
+    void Function(String channelId, String messageId, MessagePoll poll);
+typedef PollOwnVotesCallback =
+    void Function(String channelId, String messageId, List<int> answerIds);
 typedef MessageReactionChangeCallback =
     void Function(String channelId, String messageId, {String? reactionsJson});
 typedef ConnectionsUpdateCallback =
@@ -231,6 +236,8 @@ class GatewayEventHandler {
     this.onMessageDelete,
     this.onMessageDeleteBulk,
     this.onMessageReactionChange,
+    this.onMessagePollChange,
+    this.onPollOwnVotes,
     this.onOwnMessageCreated,
     this.onMessageAcked,
     this.onRelationshipsChanged,
@@ -345,6 +352,8 @@ class GatewayEventHandler {
   final MessageDeleteCallback? onMessageDelete;
   final MessageDeleteBulkCallback? onMessageDeleteBulk;
   final MessageReactionChangeCallback? onMessageReactionChange;
+  final MessagePollChangeCallback? onMessagePollChange;
+  final PollOwnVotesCallback? onPollOwnVotes;
   final void Function(String channelId, DateTime sentAt)? onOwnMessageCreated;
   final void Function(String channelId, {required bool manual})? onMessageAcked;
   final void Function()? onRelationshipsChanged;
@@ -575,6 +584,40 @@ class GatewayEventHandler {
           ),
         );
         await _handleReactionAddMany(event);
+      case MessagePollVoteAddEvent(
+        :final channelId,
+        :final messageId,
+        :final vote,
+      ):
+        await _handlePollVotes(channelId, messageId, <GatewayPollVote>[
+          vote,
+        ], isAdd: true);
+      case MessagePollVoteRemoveEvent(
+        :final channelId,
+        :final messageId,
+        :final vote,
+      ):
+        await _handlePollVotes(channelId, messageId, <GatewayPollVote>[
+          vote,
+        ], isAdd: false);
+      case MessagePollVoteAddManyEvent(
+        :final channelId,
+        :final messageId,
+        :final votes,
+      ):
+        await _handlePollVotes(channelId, messageId, votes, isAdd: true);
+      case MessagePollVoteRemoveManyEvent(
+        :final channelId,
+        :final messageId,
+        :final votes,
+      ):
+        await _handlePollVotes(channelId, messageId, votes, isAdd: false);
+      case MessagePollOwnVotesUpdateEvent(
+        :final channelId,
+        :final messageId,
+        :final answerIds,
+      ):
+        _emit(() => onPollOwnVotes?.call(channelId, messageId, answerIds));
       case ChannelUpdateBulkEvent():
         _logGatewayDebug(
           () => talker.debug(
@@ -1902,10 +1945,12 @@ class GatewayEventHandler {
   }
 
   void _notifyOwnMessageCreated(MessageCreateEvent event) {
-    final String? selfUserId = _selfUserId;
-    if (selfUserId == null ||
-        event.message.author.id != selfUserId ||
-        event.message.webhookId != null) {
+    if (event.message.webhookId != null ||
+        !countsAsOwnMessage(
+          authorId: event.message.author.id,
+          type: event.message.type.json,
+          currentUserId: _selfUserId,
+        )) {
       return;
     }
     _emit(
@@ -1936,7 +1981,11 @@ class GatewayEventHandler {
     required String? liveTailPredecessorId,
     required MessageMentionContext mentionCtx,
   }) async {
-    final isOwnMessage = _selfUserId != null && msg.authorId == _selfUserId;
+    final bool isOwnMessage = countsAsOwnMessage(
+      authorId: msg.authorId,
+      type: msg.type,
+      currentUserId: _selfUserId,
+    );
     final ReadStateWriteBatcher? batcher = readStateWriteBatcher;
     final ReadStateAckCursor? cursor = batcher == null
         ? null
@@ -2249,6 +2298,17 @@ class GatewayEventHandler {
     if (msg.editedTimestamp == null) {
       companion = companion.copyWith(editedTimestamp: const Value.absent());
     }
+    final MessagePoll? incomingPoll = msg.poll;
+    final MessagePoll? mergedPoll = incomingPoll == null
+        ? null
+        : await _writePoll(
+            msg.channelId,
+            msg.id,
+            (MessagePoll current) => current.mergeUpdate(incomingPoll),
+          );
+    if (incomingPoll == null || mergedPoll != null) {
+      companion = companion.copyWith(pollJson: const Value.absent());
+    }
     final db.MessagesCompanion stored = msg.threadJson == null
         ? companion.copyWith(threadJson: const Value.absent())
         : companion;
@@ -2273,6 +2333,10 @@ class GatewayEventHandler {
         mentionsCurrentUser: mentionsCurrentUser,
       ),
     );
+    final MessagePoll? poll = mergedPoll ?? incomingPoll;
+    if (poll != null) {
+      _emit(() => onMessagePollChange?.call(msg.channelId, msg.id, poll));
+    }
   }
 
   List<String> _idsNotDroppedFromBatcher(
@@ -3343,6 +3407,45 @@ class GatewayEventHandler {
       messageId,
       jsonEncode(reactions),
     );
+  }
+
+  Future<void> _handlePollVotes(
+    String channelId,
+    String messageId,
+    List<GatewayPollVote> votes, {
+    required bool isAdd,
+  }) async {
+    _logGatewayDebug(
+      () => talker.debug(
+        '[Gateway] MESSAGE_POLL_VOTE_${isAdd ? 'ADD' : 'REMOVE'}: '
+        '$messageId (${votes.length})',
+      ),
+    );
+    final String? selfUserId = _selfUserId;
+    final MessagePoll? poll = await _writePoll(
+      channelId,
+      messageId,
+      (MessagePoll current) => current.applyVotes(<PollVoteDelta>[
+        for (final GatewayPollVote vote in votes)
+          PollVoteDelta(
+            answerId: vote.answerId,
+            isAdd: isAdd,
+            isCurrentUser: selfUserId != null && vote.userId == selfUserId,
+          ),
+      ]),
+    );
+    if (poll != null) {
+      _emit(() => onMessagePollChange?.call(channelId, messageId, poll));
+    }
+  }
+
+  Future<MessagePoll?> _writePoll(
+    String channelId,
+    String messageId,
+    MessagePoll Function(MessagePoll current) update,
+  ) async {
+    await messageWriteBatcher?.settle(channelId, <String>[messageId]);
+    return await database.messageDao.updatePoll(channelId, messageId, update);
   }
 
   Future<void> _handleMessageAck(MessageAckEvent event) async {
