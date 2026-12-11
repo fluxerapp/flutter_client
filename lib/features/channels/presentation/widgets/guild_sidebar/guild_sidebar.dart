@@ -89,6 +89,8 @@ import 'package:fluxer_app/features/guilds/providers/availability_provider.dart'
 import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/read_state_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/route_guild_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/open_self_assignable_roles.dart';
 import 'package:fluxer_app/features/guilds/utils/outage_availability.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
@@ -143,9 +145,9 @@ part 'category_header.dart';
 part 'channel_list.dart';
 part 'channel_menu.dart';
 part 'channel_tile.dart';
+part 'guild_page_tile.dart';
 part 'guild_sidebar_header.dart';
 part 'guild_sidebar_helpers.dart';
-part 'members_tile.dart';
 part 'row_action.dart';
 
 class GuildSidebar extends ConsumerStatefulWidget {

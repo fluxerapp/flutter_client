@@ -14,7 +14,7 @@ final RegExp _emojiTokenRe = RegExp(
 final RegExp _timestampTokenRe = RegExp(r'<t:-?\d+(?::[tTdDfFsSR])?>');
 final RegExp _mentionTokenRe = RegExp(
   r'(?:<@!?\d+>|<@&\d+>|<#\d+>|<\/[^:>\n]+:\d+>'
-  r'|<id:(?:customize|browse|guide|linked-roles(?::[^:>\n]*)?)>'
+  '|<id:roles>'
   '|@everyone|@here)',
 );
 

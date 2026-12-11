@@ -1,13 +1,20 @@
 part of 'guild_sidebar.dart';
 
-class _MembersSidebarTile extends ConsumerWidget {
-  const _MembersSidebarTile({required this.guildId, required this.isSelected});
+class _GuildPageSidebarTile extends StatelessWidget {
+  const _GuildPageSidebarTile({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
 
-  final String guildId;
+  final IconData icon;
+  final String label;
   final bool isSelected;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     if (usesDesktopPointerUi(context)) {
       return _buildDesktop(context, l10n);
@@ -21,18 +28,15 @@ class _MembersSidebarTile extends ConsumerWidget {
       borderRadius: BorderRadius.circular(4),
       margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      semanticLabel: navigationItemSemanticLabel(
-        l10n: l10n,
-        name: l10n.guildMembersChannelListLabel,
-      ),
-      onTap: () => context.go(RoutePaths.guildMembers(guildId)),
+      semanticLabel: navigationItemSemanticLabel(l10n: l10n, name: label),
+      onTap: onTap,
       child: Row(
         children: <Widget>[
-          PhosphorIcon(PhosphorIconsFill.users, size: 20, color: textColor),
+          PhosphorIcon(icon, size: 20, color: textColor),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              l10n.guildMembersChannelListLabel,
+              label,
               style: context.textStyles.channelName.copyWith(
                 color: textColor,
                 fontWeight: FontWeight.w500,
@@ -57,11 +61,8 @@ class _MembersSidebarTile extends ConsumerWidget {
         selectedColor: context.colors.surfaceInteractiveSelectedBg,
         borderRadius: context.layout.radiusMd,
         desktopSidebar: true,
-        semanticLabel: navigationItemSemanticLabel(
-          l10n: l10n,
-          name: l10n.guildMembersChannelListLabel,
-        ),
-        onTap: () => context.go(RoutePaths.guildMembers(guildId)),
+        semanticLabel: navigationItemSemanticLabel(l10n: l10n, name: label),
+        onTap: onTap,
         childBuilder: (BuildContext context, Set<WidgetState> states) {
           final Color textColor = _desktopSidebarRowTextColor(
             context,
@@ -70,11 +71,11 @@ class _MembersSidebarTile extends ConsumerWidget {
           );
           return Row(
             children: <Widget>[
-              PhosphorIcon(PhosphorIconsFill.users, size: 20, color: idle),
+              PhosphorIcon(icon, size: 20, color: idle),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  l10n.guildMembersChannelListLabel,
+                  label,
                   style: context.textStyles.channelName.copyWith(
                     color: textColor,
                     fontWeight: FontWeight.w500,

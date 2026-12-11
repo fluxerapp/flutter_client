@@ -89,13 +89,16 @@ bool _isNavigableChannelsPath(String path) {
   if (path.startsWith('/channels/@')) {
     return false;
   }
-  if (kGuildMembersAppPath.hasMatch(path)) {
+  if (kGuildMembersAppPath.hasMatch(path) ||
+      kGuildRolesAppPath.hasMatch(path)) {
     return true;
   }
   if (kGuildRootAppPath.hasMatch(path)) {
     return true;
   }
-  if (kGuildChannelAppPath.hasMatch(path) && !path.endsWith('/members')) {
+  if (kGuildChannelAppPath.hasMatch(path) &&
+      !path.endsWith('/members') &&
+      !path.endsWith('/roles')) {
     return true;
   }
   if (kGuildMessageAppPath.hasMatch(path)) {
@@ -182,7 +185,8 @@ Future<String?> _resolveValidAppLocation(
       path,
       currentUserId: currentUserId,
     ),
-    RouteKind.guildMembers => await _resolveValidGuildMembers(db, path),
+    RouteKind.guildMembers ||
+    RouteKind.guildRoles => await _resolveValidGuildMembers(db, path),
     RouteKind.chat || RouteKind.dmCall => await _resolveValidChatLocation(
       db,
       path,

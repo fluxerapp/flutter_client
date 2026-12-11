@@ -19,6 +19,7 @@ class GuildAuditLogEntryOptions {
   final num? maxAge;
   final bool? temporary;
   final num? uses;
+  final bool? selfAssignable;
 
   const GuildAuditLogEntryOptions({
     this.channelId,
@@ -30,6 +31,7 @@ class GuildAuditLogEntryOptions {
     this.maxAge,
     this.temporary,
     this.uses,
+    this.selfAssignable,
   });
 }
 

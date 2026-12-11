@@ -250,7 +250,7 @@ class GuildAuditLogEntryCard extends StatelessWidget {
   }
 
   List<String> _buildChangeLines() {
-    final List<String> lines = <String>[];
+    final Set<String> lines = <String>{};
     for (final GuildAuditLogChange change in entry.changes) {
       if (change.key.isEmpty) {
         continue;
@@ -266,7 +266,7 @@ class GuildAuditLogEntryCard extends StatelessWidget {
         ),
       );
     }
-    return lines;
+    return lines.toList();
   }
 
   List<String> _buildOptionLines(List<String> changeLines) {

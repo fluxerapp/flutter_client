@@ -82,6 +82,9 @@ String? normalizeMeasureScreenName(String? raw) {
   if (kGuildMembersAppPath.hasMatch(path)) {
     return RouteNames.guildMembers;
   }
+  if (kGuildRolesAppPath.hasMatch(path)) {
+    return RouteNames.guildRoles;
+  }
   if (kGuildMessageAppPath.hasMatch(path)) {
     return RouteNames.message;
   }

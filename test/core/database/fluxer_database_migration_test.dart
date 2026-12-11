@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 118;
+const int _expectedSchemaVersion = 119;
 
 const int _guardedBaselineVersion = 67;
 
@@ -615,6 +615,27 @@ void main() {
         await db.userPreferencesDao.getPendingExpressionUses('u1', 'emoji'),
         isEmpty,
       );
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 118 adds self-assignable role sections', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 118);
+      raw
+        ..execute(
+          'ALTER TABLE servers DROP COLUMN self_assignable_role_sections_json',
+        )
+        ..execute("INSERT INTO servers (id, name) VALUES ('g1', 'Guild')");
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+
+      final Server? kept = await db.guildDao.getServerById('g1');
+      expect(kept?.name, 'Guild');
+      expect(kept?.selfAssignableRoleSectionsJson, '[]');
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 

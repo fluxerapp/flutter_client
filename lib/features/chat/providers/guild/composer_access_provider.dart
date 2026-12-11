@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
@@ -75,6 +76,18 @@ AsyncValue<GuildComposerAccess> guildComposerAccess(Ref ref, String channelId) {
 Future<GuildComposerAccess> guildMemberComposerAccess(
   Ref ref,
   String guildId,
+) => _watchGuildAccess(ref, guildId, evaluateGuildComposerAccess);
+
+@riverpod
+Future<GuildComposerAccess> guildVerificationLevelAccess(
+  Ref ref,
+  String guildId,
+) => _watchGuildAccess(ref, guildId, evaluateGuildVerificationLevelAccess);
+
+Future<GuildComposerAccess> _watchGuildAccess(
+  Ref ref,
+  String guildId,
+  GuildComposerAccess Function(GuildVerificationInput input) evaluate,
 ) async {
   final String? currentUserId = ref.watch(currentUserIdProvider);
   if (currentUserId == null || currentUserId.isEmpty) {
@@ -118,7 +131,7 @@ Future<GuildComposerAccess> guildMemberComposerAccess(
   final CurrentUserMemberIdentity? memberIdentity = await ref.watch(
     currentUserMemberIdentityProvider(guildId).future,
   );
-  final GuildComposerAccess access = evaluateGuildComposerAccess(
+  final GuildComposerAccess access = evaluate(
     GuildVerificationInput(
       currentUserId: currentUserId,
       guildOwnerId: guild.ownerId,
@@ -132,6 +145,9 @@ Future<GuildComposerAccess> guildMemberComposerAccess(
       isEmailVerified: userSettings.isVerified,
       accountCreatedAt: userSettings.memberSince,
       now: DateTime.now(),
+      selfAssignableRoleIds: selfAssignableRoleIds(
+        guild.selfAssignableRoleSections,
+      ),
     ),
   );
   final Duration? remaining = access.timeRemaining;

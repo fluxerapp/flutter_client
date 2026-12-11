@@ -484,7 +484,35 @@ class _GuildSidebarChannelListState
             routeState.guildId == widget.guildId,
       ),
     );
-    final int membersOffset = showMembersEntry ? 2 : 0;
+    final bool showRolesEntry = ref.watch(
+      selfAssignableRolesEntryVisibleProvider(widget.guildId),
+    );
+    final bool isRolesSelected =
+        !isMobileLayout(context) &&
+        ref.watch(
+          routeStateProvider.select(
+            (RouteState routeState) =>
+                routeState.kind == RouteKind.guildRoles &&
+                routeState.guildId == widget.guildId,
+          ),
+        );
+    final List<Widget> pageRows = <Widget>[
+      if (showMembersEntry)
+        _GuildPageSidebarTile(
+          icon: PhosphorIconsFill.users,
+          label: FluxerLocalizations.of(context).guildMembersChannelListLabel,
+          isSelected: isMembersSelected,
+          onTap: () => context.go(RoutePaths.guildMembers(widget.guildId)),
+        ),
+      if (showRolesEntry)
+        _GuildPageSidebarTile(
+          icon: PhosphorIconsFill.shield,
+          label: FluxerLocalizations.of(context).selfAssignableRolesPageTitle,
+          isSelected: isRolesSelected,
+          onTap: () => openSelfAssignableRolesPage(context, widget.guildId),
+        ),
+    ];
+    final int membersOffset = pageRows.isEmpty ? 0 : pageRows.length + 1;
     final bool desktopPointer = usesDesktopPointerUi(context);
     final Size viewport = MediaQuery.sizeOf(context);
     final Widget channelListView = LayoutBuilder(
@@ -527,20 +555,11 @@ class _GuildSidebarChannelListState
                   BuildContext context,
                   int index,
                 ) {
-                  final int entryIndex =
-                      showMembersEntry && index >= membersOffset
-                      ? index - membersOffset
-                      : index;
-                  if (showMembersEntry) {
-                    if (index == 0) {
-                      return FluxerRovingFocusItem(
-                        child: _MembersSidebarTile(
-                          guildId: widget.guildId,
-                          isSelected: isMembersSelected,
-                        ),
-                      );
+                  if (index < membersOffset) {
+                    if (index < pageRows.length) {
+                      return FluxerRovingFocusItem(child: pageRows[index]);
                     }
-                    if (index == 1 && desktopPointer) {
+                    if (desktopPointer) {
                       return Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           12,
@@ -554,16 +573,15 @@ class _GuildSidebarChannelListState
                         ),
                       );
                     }
-                    if (index == 1) {
-                      return Divider(
-                        height: 1,
-                        indent: 12,
-                        endIndent: 12,
-                        color: context.colors.borderColor,
-                      );
-                    }
+                    return Divider(
+                      height: 1,
+                      indent: 12,
+                      endIndent: 12,
+                      color: context.colors.borderColor,
+                    );
                   }
-                  final GuildSidebarEntry entry = sidebarEntries[entryIndex];
+                  final GuildSidebarEntry entry =
+                      sidebarEntries[index - membersOffset];
                   switch (entry.kind) {
                     case GuildSidebarEntryKind.categoryHeader:
                       return FluxerRovingFocusItem(

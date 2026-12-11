@@ -50,6 +50,12 @@ void main() {
     final role = parseFluxerMarkdownBinary('<@&42>').single as MdMention;
     expect((role.kind as MdRoleMention).id, '42');
 
+    final roles = parseFluxerMarkdownBinary('<id:roles>').single as MdMention;
+    expect(
+      (roles.kind as MdGuildNavigationMention).navigationType,
+      MdGuildNavigationType.roles,
+    );
+
     final timestamp =
         parseFluxerMarkdownBinary('<t:1234567890:F>').single as MdTimestamp;
     expect(timestamp.timestamp, 1234567890);
@@ -75,7 +81,7 @@ void main() {
       '> [!NOTE]\n> body\n\n1. a\n2. b\n\n| x | y |\n|---|---|\n| 1 | 2 |',
       '>>> multi\nline quote with <@1> <#2> <@&3> </cmd:4>',
       '```\nraw\n```\ntrailing [t](https://e.com/a) https://e.com/b',
-      '-# subtext\n<t:1:R> <id:guide> @everyone',
+      '-# subtext\n<t:1:R> <id:roles> @everyone',
       '',
     ];
     for (final input in corpus) {
@@ -157,8 +163,7 @@ String _describeMention(MdMentionKind kind) => switch (kind) {
     :final id,
   ) =>
     'cmd:$name/$subcommandGroup/$subcommand/$id',
-  MdGuildNavigationMention(:final navigationType, :final id) =>
-    'nav:$navigationType/$id',
+  MdGuildNavigationMention(:final navigationType) => 'nav:$navigationType',
   MdEveryoneMention() => 'everyone',
   MdHereMention() => 'here',
 };

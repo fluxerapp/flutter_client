@@ -34,6 +34,7 @@ import 'package:fluxer_app/features/dm/presentation/dm_layout.dart';
 import 'package:fluxer_app/features/favorites/presentation/favorites_layout.dart';
 import 'package:fluxer_app/features/gifts/presentation/pages/accept_page.dart';
 import 'package:fluxer_app/features/guilds/presentation/pages/invite_accept_page.dart';
+import 'package:fluxer_app/features/guilds/presentation/pages/roles_page.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/root_placeholder.dart';
 import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:fluxer_app/features/members/presentation/pages/guild_members_page.dart';
@@ -853,6 +854,18 @@ GoRouter fluxerRouter(Ref ref) {
                       key: state.pageKey,
                       name: state.name,
                       child: GuildMembersPage(
+                        guildId: state.pathParameters['guildId'] ?? '',
+                      ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'roles',
+                    name: RouteNames.guildRoles,
+                    pageBuilder: (context, state) => shellSlideTransitionPage(
+                      context: context,
+                      key: state.pageKey,
+                      name: state.name,
+                      child: GuildRolesPage(
                         guildId: state.pathParameters['guildId'] ?? '',
                       ),
                     ),

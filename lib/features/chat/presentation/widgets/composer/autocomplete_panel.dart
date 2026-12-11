@@ -83,6 +83,7 @@ class ComposerAutocompletePanelRow {
     this.subtitle,
     this.titleColor,
     this.channelRowType,
+    this.leadingIcon,
     this.userAvatarUserId,
     this.userAvatarImageUrl,
     this.userAvatarFallbackText,
@@ -101,6 +102,7 @@ class ComposerAutocompletePanelRow {
   final Color? titleColor;
   final VoidCallback onTap;
   final ChannelType? channelRowType;
+  final IconData? leadingIcon;
   final String? userAvatarUserId;
   final String? userAvatarImageUrl;
   final String? userAvatarFallbackText;
@@ -345,6 +347,7 @@ class ComposerAutocompletePanelBody extends StatelessWidget {
                             subtitle: row.subtitle,
                             titleColor: row.titleColor,
                             channelRowType: row.channelRowType,
+                            leadingIcon: row.leadingIcon,
                             userAvatarUserId: row.userAvatarUserId,
                             userAvatarImageUrl: row.userAvatarImageUrl,
                             userAvatarFallbackText: row.userAvatarFallbackText,
@@ -384,6 +387,7 @@ class ComposerAutocompletePanelListTile extends StatelessWidget {
     this.subtitle,
     this.titleColor,
     this.channelRowType,
+    this.leadingIcon,
     this.userAvatarUserId,
     this.userAvatarImageUrl,
     this.userAvatarFallbackText,
@@ -404,6 +408,7 @@ class ComposerAutocompletePanelListTile extends StatelessWidget {
   final double radius;
   final VoidCallback onTap;
   final ChannelType? channelRowType;
+  final IconData? leadingIcon;
   final String? userAvatarUserId;
   final String? userAvatarImageUrl;
   final String? userAvatarFallbackText;
@@ -476,6 +481,14 @@ class ComposerAutocompletePanelListTile extends StatelessWidget {
                   if (_showsChannelGlyph) ...<Widget>[
                     ChannelIcon(
                       type: channelRowType!,
+                      size: 16,
+                      color: context.colors.textTertiary,
+                    ),
+                    const SizedBox(width: _kAutocompleteAvatarGap),
+                  ],
+                  if (leadingIcon case final IconData icon) ...<Widget>[
+                    PhosphorIcon(
+                      icon,
                       size: 16,
                       color: context.colors.textTertiary,
                     ),

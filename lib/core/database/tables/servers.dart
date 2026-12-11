@@ -29,6 +29,8 @@ class Servers extends Table {
   IntColumn get defaultMessageNotifications =>
       integer().withDefault(const Constant(0))();
   TextColumn get vanityUrlCode => text().nullable()();
+  TextColumn get selfAssignableRoleSectionsJson =>
+      text().withDefault(const Constant('[]'))();
 
   @override
   Set<Column> get primaryKey => {id};

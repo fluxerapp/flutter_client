@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/roles_switch.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/presentation/menus/role_context_menu.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/roles/role_reorderable_list.dart';
@@ -82,6 +83,10 @@ class GuildMobileRoleList extends StatelessWidget {
             ],
           ),
           SizedBox(height: context.layout.s3),
+          SelfAssignableRolesSwitch(
+            guildId: guildId,
+            padding: EdgeInsets.only(bottom: context.layout.s3),
+          ),
           Expanded(
             child: GuildRoleReorderableList(
               guildId: guildId,

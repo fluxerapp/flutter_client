@@ -7,6 +7,7 @@ ShellLayoutMode shellLayoutModeForLocation(String location) {
   final RouteKind kind = classifyRoute(location);
   if (kind == RouteKind.chat ||
       kind == RouteKind.guildMembers ||
+      kind == RouteKind.guildRoles ||
       kind == RouteKind.dmCall ||
       kind == RouteKind.channelsRoot) {
     return ShellLayoutMode.channelDrawer;

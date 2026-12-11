@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/gateway/presence_store.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     as app_channel;
+import 'package:fluxer_app/features/guilds/domain/self_assignable_role_section.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -74,6 +75,9 @@ db.ServersCompanion guildFromSdk(
       sdk.defaultMessageNotifications.json ?? 0,
     ),
     vanityUrlCode: Value(sdk.vanityUrlCode),
+    selfAssignableRoleSectionsJson: Value(
+      encodeSelfAssignableRoleSections(sdk.selfAssignableRoleSections),
+    ),
   );
 }
 

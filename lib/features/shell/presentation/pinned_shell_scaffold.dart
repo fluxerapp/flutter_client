@@ -140,6 +140,7 @@ class PinnedMobileShellScaffold extends ConsumerWidget {
     final RouteKind kind = classifyRoute(location);
     return kind == RouteKind.chat ||
         kind == RouteKind.guildMembers ||
+        kind == RouteKind.guildRoles ||
         kind == RouteKind.dmCall;
   }
 }

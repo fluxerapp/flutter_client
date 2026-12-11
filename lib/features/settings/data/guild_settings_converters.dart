@@ -79,6 +79,7 @@ GuildAuditLogEntryOptions? guildAuditLogEntryOptionsFromSdk(
     maxAge: sdk.maxAge,
     temporary: sdk.temporary,
     uses: sdk.uses,
+    selfAssignable: sdk.selfAssignable,
   );
 }
 

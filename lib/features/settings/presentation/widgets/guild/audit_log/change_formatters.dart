@@ -1,3 +1,4 @@
+import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
 import 'package:fluxer_app/features/settings/domain/guild/audit_log_entry.dart';
 import 'package:fluxer_app/features/settings/utils/guild/audit_log_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -17,6 +18,10 @@ class GuildAuditLogChangeFormatters {
     if (change.key == 'features' &&
         actionType == AuditLogActionType.guildUpdate) {
       return _formatFeatureChanges(change, l10n);
+    }
+    if (actionType == AuditLogActionType.guildUpdate &&
+        kSelfAssignableRoleSectionAuditKeys.contains(change.key)) {
+      return <String>[l10n.auditLogGuildSelfAssignableRoleSectionsChanged];
     }
     return <String>[
       _formatChange(
@@ -222,6 +227,11 @@ class GuildAuditLogChangeFormatters {
         cloningAllowed('CLONE_STICKER_ENABLED', 'CLONE_STICKER_DISABLED'),
         l10n.auditLogChangeAllowedStickerCloning,
         l10n.auditLogChangeStoppedStickerCloning,
+      ),
+      (
+        added('SELF_ASSIGNABLE_ROLES_ENABLED'),
+        l10n.auditLogGuildSelfAssignableRolesTurnedOn,
+        l10n.auditLogGuildSelfAssignableRolesTurnedOff,
       ),
     ];
     final List<String> lines = <String>[];

@@ -1658,24 +1658,15 @@ class _MarkdownInlineRenderer {
     final FluxerGuildNavigationType? navType = parseFluxerGuildNavigationType(
       navTypeRaw,
     );
-    final String? navigationId = element.attributes['nav-id'];
     if (config.guildNavigationMentionBuilder != null && navType != null) {
       return FluxerLineBoundedWidgetSpan(
         child: MediaQuery.withNoTextScaling(
-          child: config.guildNavigationMentionBuilder!(
-            context,
-            navType,
-            navigationId,
-            style,
-          ),
+          child: config.guildNavigationMentionBuilder!(context, navType, style),
         ),
       );
     }
-    final String label = navigationId == null
-        ? '<id:$navTypeRaw>'
-        : '<id:$navTypeRaw:$navigationId>';
     return TextSpan(
-      text: label,
+      text: '<id:$navTypeRaw>',
       style: style.copyWith(fontWeight: FontWeight.w500),
     );
   }

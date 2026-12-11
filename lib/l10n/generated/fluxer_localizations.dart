@@ -35533,6 +35533,348 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.'**
   String get permissionSeeVotesOnAnonymousPollsChannelDescription;
+
+  /// Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get selfAssignableRolesPageTitle;
+
+  /// Title of the Roles page when the community has turned off self-assignable roles or has none set up for members.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s nothing to pick here'**
+  String get selfAssignableRolesNotAvailableTitle;
+
+  /// Description of the Roles page when there are no self-assignable roles for the current member.
+  ///
+  /// In en, this message translates to:
+  /// **'This community doesn\'t have any roles you can pick.'**
+  String get selfAssignableRolesNotAvailableBody;
+
+  /// Intro text at the top of the Roles page, where members give themselves self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick roles for yourself. You can change them at any time.'**
+  String get selfAssignableRolesIntro;
+
+  /// Shown on the Roles page under a self-assignable role section whose roles were all deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can\'t see this section until it has a role.'**
+  String get selfAssignableRolesEmptySectionHint;
+
+  /// Hint on the Roles page above the roles of a self-assignable role section where members can only have one role. Picking another role swaps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one'**
+  String get selfAssignableRolesPickOne;
+
+  /// Hint on the Roles page above the roles of a self-assignable role section that limits how many of its roles a member can have. count is the limit and is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to {count}'**
+  String selfAssignableRolesPickUpTo(int count);
+
+  /// Shown on the Roles page under a self-assignable role section that only members with certain roles can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members with a required role can see this section.'**
+  String get selfAssignableRolesLockedSectionHint;
+
+  /// Empty state of the Roles page for community managers when no self-assignable role sections exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a section with some text and roles, and members can pick those roles here.'**
+  String get selfAssignableRolesNoSectionsForEditors;
+
+  /// Empty state of the Roles page for members when the community has no self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no roles to pick right now.'**
+  String get selfAssignableRolesNoRolesToPick;
+
+  /// Button that adds a new section to the self-assignable role editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add section'**
+  String get selfAssignableRolesAddSection;
+
+  /// Label of the pencil button on the Roles page, and of the button in the community roles settings, that opens the editor for self-assignable role sections.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sections'**
+  String get selfAssignableRolesEditSections;
+
+  /// Title of the notice on the Roles page when the member doesn't meet the community's verification level yet. The roles are shown but can't be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t pick roles yet'**
+  String get selfAssignableRolesCantPickYetTitle;
+
+  /// Notice on the Roles page when the community requires accounts to be a few minutes old. A countdown next to it shows when the member can pick roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is too new to pick roles in this community.'**
+  String get selfAssignableRolesAccountTooNew;
+
+  /// Notice on the Roles page when the community requires members to have joined a few minutes ago. A countdown next to it shows when the member can pick roles.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t been a member of this community long enough to pick roles.'**
+  String get selfAssignableRolesNotMemberLongEnough;
+
+  /// Notice on the Roles page when a moderator has timed out the member. A countdown next to it shows when the timeout ends.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t pick roles while you\'re timed out.'**
+  String get selfAssignableRolesTimedOut;
+
+  /// Notice on the Roles page when the community requires a finished account. A button next to it starts the missing step, such as adding or confirming an email.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setting up your account to pick roles in this community.'**
+  String get selfAssignableRolesFinishAccount;
+
+  /// Error under a self-assignable role section in the editor when one of its roles has moderation or admin permissions, in the community or in a channel. The section cannot be saved until that role is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles with moderation or admin permissions can\'t be self-assignable.'**
+  String get selfAssignableRolesRoleElevated;
+
+  /// Error under a self-assignable role section in the editor when one of its roles is not below every role with moderation permissions in the role list. The section cannot be saved until that role is moved down or removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assignable roles must be below every role with moderation permissions.'**
+  String get selfAssignableRolesRoleAboveModerators;
+
+  /// Heading of one section card in the self-assignable role section editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Section {sectionNumber}'**
+  String selfAssignableRolesSectionNumber(int sectionNumber);
+
+  /// Accessible label of the button that moves a section one place up in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Move section {sectionNumber} up'**
+  String selfAssignableRolesMoveSectionUp(int sectionNumber);
+
+  /// Accessible label of the button that moves a section one place down in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Move section {sectionNumber} down'**
+  String selfAssignableRolesMoveSectionDown(int sectionNumber);
+
+  /// Accessible label of the button that removes a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete section {sectionNumber}'**
+  String selfAssignableRolesDeleteSection(int sectionNumber);
+
+  /// Accessible label of the Add role button under the roles of a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role to section {sectionNumber}'**
+  String selfAssignableRolesAddRoleToSection(int sectionNumber);
+
+  /// Accessible label of the Add role button under the required roles of a section in the self-assignable role editor. Members need one of the required roles to use the section. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role to the required roles of section {sectionNumber}'**
+  String selfAssignableRolesAddRequiredRoleToSection(int sectionNumber);
+
+  /// Shown under the required roles of a section in the self-assignable role editor when the section has roles the editor cannot manage. They cannot add required roles or remove the last one.
+  ///
+  /// In en, this message translates to:
+  /// **'Some roles in this section are above your highest role. You can\'t open it to more members.'**
+  String get selfAssignableRolesCantOpenSection;
+
+  /// Placeholder of the text box in a self-assignable role section in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell members what these roles are for'**
+  String get selfAssignableRolesSectionTextPlaceholder;
+
+  /// Accessible label of the button that takes a role out of a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {roleName} from this section'**
+  String selfAssignableRolesRemoveRoleFromSection(String roleName);
+
+  /// Accessible label of the drag handle that moves a role up or down in a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {roleName}'**
+  String selfAssignableRolesMoveRole(String roleName);
+
+  /// Accessible label of the text box next to a role in the self-assignable role section editor. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Description for {roleName}'**
+  String selfAssignableRolesRoleDescriptionLabel(String roleName);
+
+  /// Placeholder of the text box next to a role in the self-assignable role section editor. Members see the text with the role when they choose it.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get selfAssignableRolesRoleDescriptionPlaceholder;
+
+  /// Error under a self-assignable role section that has no roles. The section cannot be saved like this.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one role.'**
+  String get selfAssignableRolesAddAtLeastOneRole;
+
+  /// Label of the slider in a self-assignable role section that sets how many of its roles each member can choose. The chosen value shows next to it, for example "Only one role".
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick'**
+  String get selfAssignableRolesRoleLimitLabel;
+
+  /// Value of the self-assignable role section slider at its lowest point, meaning no limit on how many of its roles a member can choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Any number of roles'**
+  String get selfAssignableRolesRoleLimitAny;
+
+  /// Value of the self-assignable role section slider that limits each member to one role from the section. Choosing another role swaps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one role'**
+  String get selfAssignableRolesRoleLimitOne;
+
+  /// Value of the self-assignable role section slider that limits how many of its roles each member can choose. count is the limit and is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count, plural, =1{{count} role} other{{count} roles}}'**
+  String selfAssignableRolesRoleLimitUpTo(int count);
+
+  /// Label above the roles a member needs one of to see a self-assignable role section and choose its roles. Leave it empty to show the section to everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only show to members with'**
+  String get selfAssignableRolesRequiredRolesLabel;
+
+  /// Shown under the required roles of a self-assignable role section in the editor when none are set.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see this section.'**
+  String get selfAssignableRolesEveryoneCanSee;
+
+  /// Accessible label of the button that removes a role from the roles members need to see a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop requiring {roleName}'**
+  String selfAssignableRolesStopRequiringRole(String roleName);
+
+  /// Shown in the self-assignable role editor when there are no sections.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections yet. Add one to let members pick roles for themselves.'**
+  String get selfAssignableRolesNoSectionsYet;
+
+  /// Shown in the role picker of the self-assignable role section editor when every role is already used or none exist.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles to add'**
+  String get selfAssignableRolesNoRolesToAdd;
+
+  /// Switch label in the community roles settings. When on, members can give themselves the roles that managers list on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assignable roles'**
+  String get selfAssignableRolesSwitchLabel;
+
+  /// Help text under the self-assignable roles switch in the community roles settings. "Roles page" is the page where members give themselves self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick roles for themselves on the Roles page.'**
+  String get selfAssignableRolesSwitchDescription;
+
+  /// Info note at the top of the role editor in community settings, shown when the role is listed as a self-assignable role.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick this role on the Roles page.'**
+  String get selfAssignableRolesRoleIsSelfAssignable;
+
+  /// Warning at the top of the role editor in community settings when a self-assignable role has moderation or admin permissions, in the community or in a channel. Members no longer see the role on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is on the Roles page, but members can\'t pick it while it has moderation permissions.'**
+  String get selfAssignableRolesRoleBlockedElevated;
+
+  /// Warning at the top of the role editor in community settings when a self-assignable role is above a role with moderation permissions in the role list. Members no longer see the role on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is on the Roles page, but members can\'t pick it until it\'s below every role with moderation permissions.'**
+  String get selfAssignableRolesRoleBlockedAboveModerators;
+
+  /// Screen reader hint of a clickable mention in a message that opens the community Roles page, where members pick roles for themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the Roles page'**
+  String get selfAssignableRolesPageLinkHint;
+
+  /// Activity log detail line under a community settings update, shown when self-assignable roles were turned on and members can give themselves the roles on the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on self-assignable roles'**
+  String get auditLogGuildSelfAssignableRolesTurnedOn;
+
+  /// Activity log detail line under a community settings update, shown when self-assignable roles were turned off and members can no longer give themselves roles from the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off self-assignable roles'**
+  String get auditLogGuildSelfAssignableRolesTurnedOff;
+
+  /// Activity log detail line under a community settings update, shown when the sections of roles that members can give themselves were edited (text, roles or order). It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed the self-assignable role sections'**
+  String get auditLogGuildSelfAssignableRoleSectionsChanged;
+
+  /// Label of the text box in a self-assignable role section in the editor. Members see the text above the roles of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get selfAssignableRolesSectionDescriptionLabel;
+
+  /// Button under the roles of a self-assignable role section in the editor that adds a role to the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get selfAssignableRolesAddRole;
+
+  /// Label above the roles of a self-assignable role section in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get selfAssignableRolesRolesLabel;
+
+  /// Activity log entry summary for a member who changed their own roles outside the Roles page, for example a moderator who can manage roles. "Their" means the same member as actor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated their roles.'**
+  String auditLogSummaryMemberOwnRolesUpdate(String actor);
+
+  /// Activity log entry summary for a member who gave themselves or took away roles on the Roles page, where members pick roles for themselves. "Their" means the same member as actor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated their self-assigned roles.'**
+  String auditLogSummaryMemberSelfAssignedRolesUpdate(String actor);
+
+  /// Accessible label of the button that opens the move and delete options of a section in the self-assignable role editor on touch screens. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for section {sectionNumber}'**
+  String selfAssignableRolesSectionOptions(int sectionNumber);
+
+  /// Screen reader hint on a role in a self-assignable role section in the editor on touch screens. Tapping it opens a sheet to edit the role's description or remove it from the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit description or remove'**
+  String get selfAssignableRolesEditRoleHint;
 }
 
 class _FluxerLocalizationsDelegate

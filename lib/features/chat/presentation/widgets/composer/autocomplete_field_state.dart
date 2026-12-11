@@ -28,6 +28,7 @@ class _ComposerRow {
     this.mentionAvatarUrl,
     this.titleColor,
     this.channelRowType,
+    this.leadingIcon,
     this.emojiSurrogates,
     this.emojiImageUrl,
     this.emojiCacheKey,
@@ -44,6 +45,7 @@ class _ComposerRow {
   final String? mentionAvatarUrl;
   final Color? titleColor;
   final ChannelType? channelRowType;
+  final IconData? leadingIcon;
   final String? emojiSurrogates;
   final String? emojiImageUrl;
   final String? emojiCacheKey;
@@ -629,18 +631,31 @@ class ComposerAutocompleteFieldState
           .toList();
     }
     filtered.sort((Channel a, Channel b) => a.position.compareTo(b.position));
-    if (filtered.length > _kChannelLimit) {
-      filtered = filtered.sublist(0, _kChannelLimit);
+    final String rolesLabel = FluxerLocalizations.of(
+      context,
+    ).selfAssignableRolesPageTitle;
+    final bool showRoles =
+        widget.slashSession?.isActive != true &&
+        ref.read(selfAssignableRolesEntryVisibleProvider(guildId)) &&
+        (q.isEmpty || rolesLabel.toLowerCase().contains(q));
+    final int limit = showRoles ? _kChannelLimit - 1 : _kChannelLimit;
+    if (filtered.length > limit) {
+      filtered = filtered.sublist(0, limit);
     }
-    _setRows(
-      filtered.map((Channel c) {
-        return _ComposerRow(
+    _setRows(<_ComposerRow>[
+      for (final Channel c in filtered)
+        _ComposerRow(
           title: c.name,
           onApply: () => _applyChannel(c),
           channelRowType: c.type,
-        );
-      }).toList(),
-    );
+        ),
+      if (showRoles)
+        _ComposerRow(
+          title: rolesLabel,
+          onApply: () => _applyRolesPage(rolesLabel),
+          leadingIcon: PhosphorIconsFill.shield,
+        ),
+    ]);
   }
 
   Future<void> _syncMention(
@@ -1643,6 +1658,7 @@ class ComposerAutocompleteFieldState
           titleColor: r.titleColor,
           onTap: r.onApply,
           channelRowType: r.channelRowType,
+          leadingIcon: r.leadingIcon,
           userAvatarUserId: m?.id,
           userAvatarImageUrl: m == null
               ? null
@@ -1926,6 +1942,27 @@ class ComposerAutocompleteFieldState
       return;
     }
     _replaceTrigger(trigger, '<#${c.id}>');
+    _afterApply();
+  }
+
+  void _applyRolesPage(String label) {
+    final ComposerAutocompleteTrigger? trigger = _autocompleteTriggerForApply(
+      ComposerAutocompleteTriggerKind.channel,
+    );
+    if (trigger == null) {
+      return;
+    }
+    if (widget.controller is ComposerMentionController) {
+      (widget.controller as ComposerMentionController)
+          .insertRolesPageMentionPlaceholder(
+            matchStart: trigger.matchStart,
+            matchEnd: trigger.matchEnd,
+            displayName: label,
+          );
+      _afterApply();
+      return;
+    }
+    _replaceTrigger(trigger, kRolesPageMentionToken);
     _afterApply();
   }
 

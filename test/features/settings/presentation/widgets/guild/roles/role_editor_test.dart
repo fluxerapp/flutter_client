@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/role_icon_field_update.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/role_update.dart';
@@ -72,6 +73,9 @@ void main() {
   Widget buildTestApp(Widget child) {
     final colorTheme = buildDarkColorTheme();
     return ProviderScope(
+      overrides: [
+        selfAssignableRolesProvider.overrideWith((ref, guildId) => null),
+      ],
       child: MaterialApp(
         locale: kTestLocale,
         localizationsDelegates: fluxerLocalizationsDelegates,

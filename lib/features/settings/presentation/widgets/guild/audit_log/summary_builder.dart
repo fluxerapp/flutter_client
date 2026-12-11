@@ -112,6 +112,11 @@ class GuildAuditLogSummaryBuilder {
         actor,
         target,
       ),
+      AuditLogActionType.memberRoleUpdate
+          when entry.userId != null && entry.userId == entry.targetId =>
+        entry.options?.selfAssignable ?? false
+            ? l10n.auditLogSummaryMemberSelfAssignedRolesUpdate(actor)
+            : l10n.auditLogSummaryMemberOwnRolesUpdate(actor),
       AuditLogActionType.memberRoleUpdate =>
         l10n.auditLogSummaryMemberRoleUpdate(actor, target),
       AuditLogActionType.memberPrune =>

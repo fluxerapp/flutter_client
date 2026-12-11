@@ -159,7 +159,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 118;
+  int get schemaVersion => 119;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1789,6 +1789,14 @@ class FluxerDatabase extends _$FluxerDatabase {
             columnName: messages.pollJson.name,
           )) {
         await m.addColumn(messages, messages.pollJson);
+      }
+      if (from < 119 &&
+          !await _tableHasColumn(
+            m.database,
+            tableName: 'servers',
+            columnName: servers.selfAssignableRoleSectionsJson.name,
+          )) {
+        await m.addColumn(servers, servers.selfAssignableRoleSectionsJson);
       }
     },
     beforeOpen: (OpeningDetails details) async {

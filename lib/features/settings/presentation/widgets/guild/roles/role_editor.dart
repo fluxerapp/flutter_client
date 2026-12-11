@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/role_notice.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/permission_spec.dart';
 import 'package:fluxer_app/features/settings/domain/guild/roles/role_icon_field_update.dart';
@@ -143,6 +144,11 @@ class _GuildRoleEditorState extends ConsumerState<GuildRoleEditor> {
                   icon: PhosphorIconsFill.trash,
                 ),
             ],
+          ),
+          SelfAssignableRoleNotice(
+            guildId: widget.guildId,
+            role: widget.role,
+            padding: const EdgeInsets.only(top: 16),
           ),
           const SizedBox(height: 24),
           Semantics(

@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/roles_switch.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/presentation/menus/role_context_menu.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/desktop_settings_text.dart';
@@ -72,6 +73,10 @@ class GuildRoleSidebar extends StatelessWidget {
               onPressed: onCreateRole,
             ),
           ),
+          SelfAssignableRolesSwitch(
+            guildId: guildId,
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          ),
           Expanded(
             child: GuildRoleReorderableList(
               guildId: guildId,
@@ -106,6 +111,10 @@ class GuildRoleSidebar extends StatelessWidget {
             isLoading: isCreatingRole,
             onPressed: onCreateRole,
           ),
+        ),
+        SelfAssignableRolesSwitch(
+          guildId: guildId,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
         ),
         Expanded(
           child: GuildRoleReorderableList(

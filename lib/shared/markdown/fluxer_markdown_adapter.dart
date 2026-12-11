@@ -109,12 +109,10 @@ Widget _fluxerCommandMentionBuilder(
 Widget _fluxerGuildNavigationMentionBuilder(
   BuildContext context,
   FluxerGuildNavigationType type,
-  String? navigationId,
   TextStyle style,
 ) {
   return GuildNavigationMention(
-    type: type,
-    navigationId: navigationId,
+    guildId: MessageMarkdownBinding.maybeOf(context)?.guildId,
     baseStyle: style,
   );
 }

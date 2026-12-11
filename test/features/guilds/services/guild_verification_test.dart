@@ -15,6 +15,7 @@ GuildVerificationInput _input({
   DateTime? accountCreatedAt,
   bool hasVerifiedPhone = true,
   DateTime? now,
+  Set<String> selfAssignableRoleIds = const <String>{},
 }) {
   final DateTime resolvedNow = now ?? DateTime(2026, 6, 8, 12);
   return GuildVerificationInput(
@@ -31,6 +32,7 @@ GuildVerificationInput _input({
     accountCreatedAt:
         accountCreatedAt ?? resolvedNow.subtract(const Duration(days: 30)),
     now: resolvedNow,
+    selfAssignableRoleIds: selfAssignableRoleIds,
   );
 }
 
@@ -131,6 +133,48 @@ void main() {
       );
       expect(access.canAccess, isFalse);
       expect(access.reason, GuildComposerBlockReason.unverifiedEmail);
+    });
+  });
+
+  group('self-assignable roles', () {
+    test('do not bypass verification', () {
+      final DateTime now = DateTime(2026, 6, 8, 12);
+      final GuildComposerAccess access = evaluateGuildComposerAccess(
+        _input(
+          now: now,
+          verificationLevel: GuildVerificationLevel.medium,
+          accountCreatedAt: now.subtract(const Duration(minutes: 1)),
+          memberRoleIdsJson: '["self-1"]',
+          selfAssignableRoleIds: <String>{'self-1'},
+        ),
+      );
+      expect(access.reason, GuildComposerBlockReason.accountTooNew);
+    });
+
+    test('other roles still bypass verification', () {
+      final DateTime now = DateTime(2026, 6, 8, 12);
+      final GuildComposerAccess access = evaluateGuildComposerAccess(
+        _input(
+          now: now,
+          verificationLevel: GuildVerificationLevel.medium,
+          accountCreatedAt: now.subtract(const Duration(minutes: 1)),
+          memberRoleIdsJson: '["self-1","mod-1"]',
+          selfAssignableRoleIds: <String>{'self-1'},
+        ),
+      );
+      expect(access.canAccess, isTrue);
+    });
+
+    test('the level check ignores timeouts and disabled sending', () {
+      final DateTime now = DateTime(2026, 6, 8, 12);
+      final GuildComposerAccess access = evaluateGuildVerificationLevelAccess(
+        _input(
+          now: now,
+          isSendDisabled: true,
+          communicationDisabledUntil: now.add(const Duration(minutes: 5)),
+        ),
+      );
+      expect(access.canAccess, isTrue);
     });
   });
 
