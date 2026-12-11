@@ -38,9 +38,7 @@ class PollColors {
     final bool light = brightness == Brightness.light;
     final bool flatBackgrounds =
         colors.backgroundPrimary == colors.backgroundSecondary;
-    final Color card = light
-        ? colors.backgroundSecondary
-        : colors.backgroundSecondaryAlt;
+    final Color card = colors.backgroundSecondaryAlt;
     final Color row = light
         ? colors.backgroundPrimary
         : flatBackgrounds
