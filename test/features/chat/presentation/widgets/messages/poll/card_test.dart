@@ -192,6 +192,42 @@ void main() {
     expect(votes.votes.single, unorderedEquals(<int>[2, 3]));
   });
 
+  testWidgets('single choice answers announce as radio choices', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pumpCard(tester, testPoll());
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Pizza')),
+      isSemantics(
+        label: 'Pizza',
+        hasCheckedState: true,
+        isInMutuallyExclusiveGroup: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('multiple choice answers announce as checkboxes', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pumpCard(tester, testPoll(multiselect: true));
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Pizza')),
+      isSemantics(
+        label: 'Pizza',
+        hasCheckedState: true,
+        isInMutuallyExclusiveGroup: false,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
   testWidgets('arrow keys move through the answers and wrap around', (
     WidgetTester tester,
   ) async {

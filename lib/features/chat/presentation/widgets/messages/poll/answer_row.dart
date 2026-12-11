@@ -77,19 +77,17 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
               excludeSemantics: true,
               child: _buildSurface(context, const <WidgetState>{}),
             )
-          : Semantics(
+          : FluxerTappable(
+              onTap: onChoose,
+              button: false,
+              container: true,
+              checked: widget.selected,
               inMutuallyExclusiveGroup: !widget.multiselect,
-              child: FluxerTappable(
-                onTap: onChoose,
-                button: false,
-                container: true,
-                checked: widget.selected,
-                semanticLabel: widget.answer.text,
-                excludeChildSemantics: true,
-                focusNode: widget.focusNode,
-                focusRingRadius: context.layout.radiusLg,
-                builder: _buildSurface,
-              ),
+              semanticLabel: widget.answer.text,
+              excludeChildSemantics: true,
+              focusNode: widget.focusNode,
+              focusRingRadius: context.layout.radiusLg,
+              builder: _buildSurface,
             ),
     );
   }
