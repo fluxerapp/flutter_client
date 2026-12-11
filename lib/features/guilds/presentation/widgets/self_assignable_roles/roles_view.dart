@@ -187,16 +187,17 @@ class _SelfAssignableRolesViewState
             ),
           );
         }
+        final bool touch = !usesDesktopPointerUi(context);
         return ListView(
           controller: widget.scrollController,
           padding: EdgeInsets.symmetric(
             horizontal:
-                _kPagePaddingX +
+                (touch ? context.layout.pageGutter : _kPagePaddingX) +
                 ((constraints.maxWidth -
                             SelfAssignableRolesView.kPageMaxWidth) /
                         2)
                     .clamp(0, double.infinity),
-            vertical: _kPagePaddingY,
+            vertical: touch ? context.layout.pageGutter : _kPagePaddingY,
           ),
           children: _spaced(roles, gap),
         );

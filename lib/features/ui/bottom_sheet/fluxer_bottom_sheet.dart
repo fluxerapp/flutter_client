@@ -1940,6 +1940,123 @@ class _FluxerMenuGroupScope extends InheritedWidget {
   bool updateShouldNotify(_FluxerMenuGroupScope oldWidget) => false;
 }
 
+class FluxerReorderableMenuGroup extends StatelessWidget {
+  const FluxerReorderableMenuGroup({
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.onReorderItem,
+    this.footer = const <Widget>[],
+    super.key,
+  });
+
+  static const double _kDragElevation = 6;
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final void Function(int oldIndex, int newIndex) onReorderItem;
+  final List<Widget> footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = context.layout;
+    final Color cardColor = FluxerBottomSheet.cardColorOf(context);
+    final Widget divider = _FluxerReorderableMenuDivider(
+      color: context.colors.backgroundModifierAccent,
+      inset: layout.groupRowInset,
+    );
+    return Material(
+      color: cardColor,
+      surfaceTintColor: Colors.transparent,
+      borderRadius: layout.radiusXxl,
+      clipBehavior: Clip.antiAlias,
+      child: _FluxerMenuGroupScope(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (itemCount > 0)
+              ReorderableListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                buildDefaultDragHandles: false,
+                itemCount: itemCount,
+                onReorderItem: onReorderItem,
+                proxyDecorator:
+                    (Widget child, int index, Animation<double> animation) =>
+                        _FluxerReorderableMenuProxyScope(
+                          child: Material(
+                            color: cardColor,
+                            elevation: _kDragElevation,
+                            borderRadius: layout.radiusLg,
+                            clipBehavior: Clip.antiAlias,
+                            child: child,
+                          ),
+                        ),
+                itemBuilder: (BuildContext context, int index) {
+                  final Widget item = itemBuilder(context, index);
+                  assert(
+                    item.key != null,
+                    'FluxerReorderableMenuGroup items need a key.',
+                  );
+                  if (index == 0) {
+                    return item;
+                  }
+                  return KeyedSubtree(
+                    key: item.key,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[divider, item],
+                    ),
+                  );
+                },
+              ),
+            for (int i = 0; i < footer.length; i++) ...<Widget>[
+              if (i > 0 || itemCount > 0) divider,
+              footer[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FluxerReorderableMenuProxyScope extends InheritedWidget {
+  const _FluxerReorderableMenuProxyScope({required super.child});
+
+  static bool isProxy(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<
+            _FluxerReorderableMenuProxyScope
+          >() !=
+      null;
+
+  @override
+  bool updateShouldNotify(_FluxerReorderableMenuProxyScope oldWidget) => false;
+}
+
+class _FluxerReorderableMenuDivider extends StatelessWidget {
+  const _FluxerReorderableMenuDivider({
+    required this.color,
+    required this.inset,
+  });
+
+  final Color color;
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_FluxerReorderableMenuProxyScope.isProxy(context)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: inset),
+      child: Divider(height: 1, thickness: 1, color: color),
+    );
+  }
+}
+
 List<Widget> _intersperseDividers(
   List<Widget> items, {
   required Color dividerColor,
@@ -1975,6 +2092,7 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
   final Color? labelColor;
   final bool dense;
   final Widget? labelBadge;
+  final String? semanticLabel;
   final String? semanticValue;
   final FluxerSelectCallback? onSelect;
 
@@ -1995,10 +2113,12 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
     this.labelColor,
     this.dense = false,
     this.labelBadge,
+    this.semanticLabel,
     this.semanticValue,
   });
 
-  String get _spokenLabel => hint != null ? '$label. $hint' : label;
+  String get _spokenLabel =>
+      semanticLabel ?? (hint != null ? '$label. $hint' : label);
 
   @override
   Widget build(BuildContext context) {
@@ -2161,6 +2281,7 @@ class FluxerBottomSheetMenuItem extends StatelessWidget {
     return FluxerDesktopMenuRow(
       label: label,
       hint: hint,
+      semanticLabel: semanticLabel,
       semanticValue: semanticValue,
       onTap: onTap,
       onSelect: onSelect,

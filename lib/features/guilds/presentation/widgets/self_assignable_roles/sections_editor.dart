@@ -383,10 +383,14 @@ class _SelfAssignableRoleSectionsEditorState
             for (final SelfAssignableRoleDraftSection other in _draft)
               if (other.key != section.key) ...other.roleIds,
           };
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     unawaited(
       showSelfAssignableRolePicker(
         context,
         guildId: widget.guildId,
+        title: required
+            ? l10n.selfAssignableRolesRequiredRolesLabel
+            : l10n.selfAssignableRolesAddRole,
         anchorRect: anchor,
         unavailableRoleIds: unavailable,
         allowUnmanageable: required,
@@ -467,11 +471,12 @@ class _SelfAssignableRoleSectionsEditorState
           ),
         ),
     ];
+    final double gap = usesDesktopPointerUi(context) ? 16 : 32;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int i = 0; i < children.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 16),
+          if (i > 0) SizedBox(height: gap),
           children[i],
         ],
       ],

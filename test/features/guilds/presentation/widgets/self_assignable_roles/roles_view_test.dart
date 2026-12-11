@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/providers/guild/composer_access_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/domain/self_assignable_role_section.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/editor_role_row.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/grouped_role_row.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/role_toggle.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/roles_view.dart';
@@ -18,6 +19,7 @@ import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/members/data/guild_member_role_repository.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/presentation/widgets/role_checkbox_item.dart';
 import 'package:fluxer_app/features/members/providers/guild_member_role_repository_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -54,6 +56,7 @@ SelfAssignableRolesState _state({
     MemberRole(id: _guildId, name: '@everyone', color: 0),
     MemberRole(id: '201', name: 'Red', color: 0xFFFF0000, position: 1),
     MemberRole(id: '202', name: 'Blue', color: 0xFF0000FF, position: 2),
+    MemberRole(id: '203', name: 'Green', color: 0xFF00FF00, position: 3),
   ];
   return SelfAssignableRolesState(
     guild: Guild(
@@ -245,6 +248,90 @@ void main() {
       findsOneWidget,
     );
     handle.dispose();
+  });
+
+  testWidgets('touch editor adds roles from the picker sheet', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        _state(sections: <SelfAssignableRoleSection>[pickOne], canEdit: true),
+        touch: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(testL10n.selfAssignableRolesEditSections));
+    await tester.pumpAndSettle();
+    expect(find.byType(SelfAssignableTouchRoleRow), findsNWidgets(2));
+
+    await tester.tap(
+      find.bySemanticsLabel(testL10n.selfAssignableRolesAddRoleToSection(1)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(MemberRoleCheckboxItem), findsNWidgets(3));
+
+    await tester.tap(find.text('Green'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MemberRoleCheckboxItem), findsNothing);
+    expect(find.byType(SelfAssignableTouchRoleRow), findsNWidgets(3));
+  });
+
+  testWidgets('touch editor sets the role limit from a sheet', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        _state(sections: <SelfAssignableRoleSection>[pickOne], canEdit: true),
+        touch: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(testL10n.selfAssignableRolesEditSections));
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.selfAssignableRolesRoleLimitOne), findsOne);
+
+    await tester.tap(find.text(testL10n.selfAssignableRolesRoleLimitLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(testL10n.selfAssignableRolesRoleLimitAny));
+    await tester.pumpAndSettle();
+
+    expect(find.text(testL10n.selfAssignableRolesRoleLimitAny), findsOne);
+    expect(find.text(testL10n.selfAssignableRolesRoleLimitOne), findsNothing);
+  });
+
+  testWidgets('desktop editor adds roles from the picker menu', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        _state(sections: <SelfAssignableRoleSection>[pickOne], canEdit: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(PhosphorIconsFill.pencilSimple));
+    await tester.pumpAndSettle();
+    expect(find.byType(SelfAssignableEditorRoleRow), findsNWidgets(2));
+
+    await tester.tap(
+      find.bySemanticsLabel(testL10n.selfAssignableRolesAddRoleToSection(1)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Green'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SelfAssignableEditorRoleRow), findsNWidgets(3));
   });
 
   testWidgets('members without sections see the empty state', (

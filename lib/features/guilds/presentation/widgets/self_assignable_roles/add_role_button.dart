@@ -5,7 +5,6 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 class SelfAssignableAddRoleButton extends StatelessWidget {
   const SelfAssignableAddRoleButton({
@@ -35,7 +34,6 @@ class SelfAssignableAddRoleButton extends StatelessWidget {
     final String label = FluxerLocalizations.of(
       context,
     ).selfAssignableRolesAddRole;
-    final bool touch = !usesDesktopPointerUi(context);
     return Builder(
       builder: (BuildContext anchorContext) => FluxerTappable(
         onTap: () => _open(anchorContext),
@@ -58,29 +56,28 @@ class SelfAssignableAddRoleButton extends StatelessWidget {
                 color: active ? colors.ring : colors.outline,
                 shape: DashedBorderShape.roundedRectangle,
                 strokeWidth: 1,
-                borderRadius: touch ? 8 : 4,
+                borderRadius: 4,
               ),
               child: Container(
-                constraints: BoxConstraints(minHeight: touch ? 44 : 28),
+                constraints: const BoxConstraints(minHeight: 28),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   color: active ? colors.rowHover : Colors.transparent,
-                  borderRadius: BorderRadius.circular(touch ? 8 : 4),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
-                  mainAxisSize: touch ? MainAxisSize.max : MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     PhosphorIcon(
                       PhosphorIconsBold.plus,
-                      size: touch ? 16 : 14,
+                      size: 14,
                       color: foreground,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       label,
                       style: context.textStyles.bodySmall.copyWith(
-                        fontSize: touch ? 14 : 13,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: foreground,
                       ),

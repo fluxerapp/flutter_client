@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/core/theme/self_assignable_role_colors.dart';
 import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/role_swatch.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
@@ -11,6 +10,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 class SelfAssignableTouchRoleRow extends StatelessWidget {
   const SelfAssignableTouchRoleRow({
@@ -18,18 +18,20 @@ class SelfAssignableTouchRoleRow extends StatelessWidget {
     required this.index,
     required this.descriptionController,
     required this.reorderable,
-    required this.blocked,
+    required this.error,
     required this.onRemove,
     super.key,
   });
 
-  static const double _kMinHeight = 52;
+  static const double _kMinHeight = 56;
+  static const double _kHandleWidth = 40;
+  static const double _kGap = 12;
 
   final MemberRole role;
   final int index;
   final TextEditingController descriptionController;
   final bool reorderable;
-  final bool blocked;
+  final String? error;
   final VoidCallback onRemove;
 
   Future<void> _openDetails(BuildContext context) {
@@ -41,7 +43,12 @@ class SelfAssignableTouchRoleRow extends StatelessWidget {
       builder: (BuildContext sheetContext, VoidCallback close) => Padding(
         padding: FluxerBottomSheet.scrollViewPadding(
           sheetContext,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: EdgeInsets.fromLTRB(
+            sheetContext.layout.pageGutter,
+            8,
+            sheetContext.layout.pageGutter,
+            16,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -80,9 +87,6 @@ class SelfAssignableTouchRoleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final SelfAssignableRoleColors colors = SelfAssignableRoleColors.of(
-      context,
-    );
     return ReorderableDelayedDragStartListener(
       index: index,
       enabled: reorderable,
@@ -90,10 +94,16 @@ class SelfAssignableTouchRoleRow extends StatelessWidget {
         valueListenable: descriptionController,
         builder: (BuildContext context, TextEditingValue value, _) {
           final String description = value.text.trim();
+          final String? error = this.error;
           return FluxerTappable(
             onTap: () => unawaited(_openDetails(context)),
             semanticLabel: role.name,
-            semanticValue: description.isEmpty ? null : description,
+            semanticValue: description.isEmpty && error == null
+                ? null
+                : <String>[
+                    if (description.isNotEmpty) description,
+                    ?error,
+                  ].join('. '),
             semanticHint: l10n.selfAssignableRolesEditRoleHint,
             customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
               CustomSemanticsAction(
@@ -101,9 +111,8 @@ class SelfAssignableTouchRoleRow extends StatelessWidget {
               ): onRemove,
             },
             excludeChildSemantics: true,
-            focusRingRadius: context.layout.radiusLg,
             builder: (BuildContext context, Set<WidgetState> states) =>
-                _buildSurface(context, colors, states, description, l10n),
+                _buildSurface(context, states, description, l10n),
           );
         },
       ),
@@ -112,66 +121,99 @@ class SelfAssignableTouchRoleRow extends StatelessWidget {
 
   Widget _buildSurface(
     BuildContext context,
-    SelfAssignableRoleColors colors,
     Set<WidgetState> states,
     String description,
     FluxerLocalizations l10n,
   ) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: _kMinHeight),
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 12, 8),
-      decoration: BoxDecoration(
-        color: states.contains(WidgetState.pressed)
-            ? colors.rowPressed
-            : colors.row,
-        borderRadius: context.layout.radiusLg,
-        border: Border.all(
-          color: blocked ? context.colors.statusDanger : Colors.transparent,
-        ),
-      ),
-      child: Row(
+    final double inset = context.layout.groupRowInset;
+    return ColoredBox(
+      color: states.contains(WidgetState.pressed)
+          ? context.colors.listItemPressedBg
+          : Colors.transparent,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SizedBox(
-            width: 28,
-            child: Opacity(
-              opacity: reorderable ? 1 : 0.4,
-              child: PhosphorIcon(
-                PhosphorIconsBold.dotsSixVertical,
-                size: 16,
-                color: context.colors.textTertiary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _kMinHeight),
+            child: Row(
               children: <Widget>[
-                SelfAssignableRoleChipLabel(role: role, name: role.name),
-                const SizedBox(height: 2),
-                Text(
-                  description.isEmpty
-                      ? l10n.selfAssignableRolesRoleDescriptionPlaceholder
-                      : description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.bodySmall.copyWith(
-                    fontSize: 13,
-                    height: 18 / 13,
-                    color: description.isEmpty
-                        ? context.colors.textTertiaryMuted
-                        : colors.meta,
+                if (reorderable)
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: SizedBox(
+                      width: _kHandleWidth,
+                      height: _kMinHeight,
+                      child: Center(
+                        child: PhosphorIcon(
+                          PhosphorIconsBold.dotsSixVertical,
+                          size: 18,
+                          color: context.colors.textTertiary,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(width: inset),
+                SelfAssignableRoleSwatch(role: role),
+                const SizedBox(width: _kGap),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          role.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: firstStrongTextDirection(role.name),
+                          style: context.textStyles.username.copyWith(
+                            color: context.colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          description.isEmpty
+                              ? l10n.selfAssignableRolesRoleDescriptionPlaceholder
+                              : description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.bodySmall.copyWith(
+                            color: description.isEmpty
+                                ? context.colors.textTertiary
+                                : context.colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
+                if (error != null) ...<Widget>[
+                  const SizedBox(width: _kGap),
+                  PhosphorIcon(
+                    PhosphorIconsFill.warningCircle,
+                    size: 18,
+                    color: context.colors.statusDanger,
+                  ),
+                ],
+                const SizedBox(width: _kGap),
+                PhosphorIcon(
+                  PhosphorIconsBold.caretRight,
+                  size: 16,
+                  color: context.colors.textSecondary,
+                ),
+                SizedBox(width: inset),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          PhosphorIcon(
-            PhosphorIconsBold.caretRight,
-            size: 16,
-            color: context.colors.textTertiary,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: context.colors.backgroundModifierAccent,
+            ),
           ),
         ],
       ),

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
@@ -7,7 +5,7 @@ import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/editor_role_row.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/required_roles_field.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/roles_view.dart';
-import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/touch_role_row.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/touch_section_editor.dart';
 import 'package:fluxer_app/features/guilds/providers/self_assignable_role_editor_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/look_and_feel_step_slider.dart';
@@ -97,7 +95,13 @@ class SelfAssignableSectionEditorCard extends StatelessWidget {
       roles: section.roles,
     );
     final SelfAssignableRoleBlock? block = _sectionBlock(rows);
-    final bool touch = !usesDesktopPointerUi(context);
+    if (!usesDesktopPointerUi(context)) {
+      return SelfAssignableTouchSectionEditor(
+        card: this,
+        rows: rows,
+        block: block,
+      );
+    }
     final VoidCallback? moveUp = enabled && index > 0 ? () => onMove(-1) : null;
     final VoidCallback? moveDown = enabled && index < sectionCount - 1
         ? () => onMove(1)
@@ -126,33 +130,23 @@ class SelfAssignableSectionEditorCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            if (touch)
-              _SectionMenuButton(
-                sectionNumber: sectionNumber,
-                enabled: enabled,
-                onMoveUp: moveUp,
-                onMoveDown: moveDown,
-                onDelete: onDelete,
-              )
-            else ...<Widget>[
-              _SquareButton(
-                icon: PhosphorIconsBold.arrowUp,
-                label: l10n.selfAssignableRolesMoveSectionUp(sectionNumber),
-                onPressed: moveUp,
-              ),
-              const SizedBox(width: 4),
-              _SquareButton(
-                icon: PhosphorIconsBold.arrowDown,
-                label: l10n.selfAssignableRolesMoveSectionDown(sectionNumber),
-                onPressed: moveDown,
-              ),
-              const SizedBox(width: 4),
-              _SquareButton(
-                icon: PhosphorIconsFill.trash,
-                label: l10n.selfAssignableRolesDeleteSection(sectionNumber),
-                onPressed: enabled ? onDelete : null,
-              ),
-            ],
+            _SquareButton(
+              icon: PhosphorIconsBold.arrowUp,
+              label: l10n.selfAssignableRolesMoveSectionUp(sectionNumber),
+              onPressed: moveUp,
+            ),
+            const SizedBox(width: 4),
+            _SquareButton(
+              icon: PhosphorIconsBold.arrowDown,
+              label: l10n.selfAssignableRolesMoveSectionDown(sectionNumber),
+              onPressed: moveDown,
+            ),
+            const SizedBox(width: 4),
+            _SquareButton(
+              icon: PhosphorIconsFill.trash,
+              label: l10n.selfAssignableRolesDeleteSection(sectionNumber),
+              onPressed: enabled ? onDelete : null,
+            ),
           ],
         ),
         FluxerInput.multiline(
@@ -186,28 +180,17 @@ class SelfAssignableSectionEditorCard extends StatelessWidget {
                 final TextEditingController controller =
                     descriptionControllerFor(row.role.id);
                 final bool reorderable = enabled && rows.length > 1;
-                final bool blocked = state.blockFor(row.role) != null;
-                void remove() => onRemoveRole(row.role.id);
                 return Padding(
                   key: ValueKey<String>(row.role.id),
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: touch
-                      ? SelfAssignableTouchRoleRow(
-                          role: row.role,
-                          index: rowIndex,
-                          descriptionController: controller,
-                          reorderable: reorderable,
-                          blocked: blocked,
-                          onRemove: remove,
-                        )
-                      : SelfAssignableEditorRoleRow(
-                          role: row.role,
-                          index: rowIndex,
-                          descriptionController: controller,
-                          reorderable: reorderable,
-                          blocked: blocked,
-                          onRemove: remove,
-                        ),
+                  child: SelfAssignableEditorRoleRow(
+                    role: row.role,
+                    index: rowIndex,
+                    descriptionController: controller,
+                    reorderable: reorderable,
+                    blocked: state.blockFor(row.role) != null,
+                    onRemove: () => onRemoveRole(row.role.id),
+                  ),
                 );
               },
             ),
@@ -299,81 +282,6 @@ class _SquareButton extends StatelessWidget {
         isSquare: true,
         semanticLabel: label,
         onPressed: onPressed,
-      ),
-    );
-  }
-}
-
-class _SectionMenuButton extends StatelessWidget {
-  const _SectionMenuButton({
-    required this.sectionNumber,
-    required this.enabled,
-    required this.onMoveUp,
-    required this.onMoveDown,
-    required this.onDelete,
-  });
-
-  final int sectionNumber;
-  final bool enabled;
-  final VoidCallback? onMoveUp;
-  final VoidCallback? onMoveDown;
-  final VoidCallback onDelete;
-
-  void _open(BuildContext context) {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    final Offset position = box == null
-        ? Offset.zero
-        : box.localToGlobal(box.size.bottomRight(Offset.zero));
-    unawaited(
-      FluxerActionMenu.show(
-        context,
-        position: position,
-        sheetTitle: l10n.selfAssignableRolesSectionNumber(sectionNumber),
-        builder: (BuildContext menuContext, VoidCallback close) => <Widget>[
-          FluxerMenuItem(
-            label: l10n.selfAssignableRolesMoveSectionUp(sectionNumber),
-            icon: PhosphorIconsBold.arrowUp,
-            enabled: onMoveUp != null,
-            onPressed: () {
-              close();
-              onMoveUp?.call();
-            },
-          ),
-          FluxerMenuItem(
-            label: l10n.selfAssignableRolesMoveSectionDown(sectionNumber),
-            icon: PhosphorIconsBold.arrowDown,
-            enabled: onMoveDown != null,
-            onPressed: () {
-              close();
-              onMoveDown?.call();
-            },
-          ),
-          FluxerMenuItem(
-            label: l10n.selfAssignableRolesDeleteSection(sectionNumber),
-            icon: PhosphorIconsFill.trash,
-            isDanger: true,
-            onPressed: () {
-              close();
-              onDelete();
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Builder(
-      builder: (BuildContext anchorContext) => FluxerButton.secondary(
-        icon: PhosphorIconsBold.dotsThree,
-        size: FluxerButtonSize.small,
-        isSquare: true,
-        semanticLabel: FluxerLocalizations.of(
-          context,
-        ).selfAssignableRolesSectionOptions(sectionNumber),
-        onPressed: enabled ? () => _open(anchorContext) : null,
       ),
     );
   }

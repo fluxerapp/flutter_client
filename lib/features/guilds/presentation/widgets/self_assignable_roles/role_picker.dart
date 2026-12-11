@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
 import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
@@ -16,29 +17,55 @@ typedef SelfAssignableRolePickerChange =
 Future<void> showSelfAssignableRolePicker(
   BuildContext context, {
   required String guildId,
+  required String title,
   required Rect anchorRect,
   required Set<String> unavailableRoleIds,
   required List<String> selectedRoleIds,
   required SelfAssignableRolePickerChange onChange,
   bool allowUnmanageable = false,
 }) {
-  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  Widget content({required bool isBottomSheet}) =>
+      _SelfAssignableRolePickerContent(
+        guildId: guildId,
+        unavailableRoleIds: unavailableRoleIds,
+        initialSelectedRoleIds: selectedRoleIds,
+        allowUnmanageable: allowUnmanageable,
+        isBottomSheet: isBottomSheet,
+        onChange: onChange,
+      );
+  if (!usesDesktopPointerUi(context)) {
+    return FluxerBottomSheet.showScrollable<void>(
+      context,
+      title: title,
+      useRootNavigator: true,
+      initialChildSize: FluxerBottomSheet.scrollableSheetHalfSize,
+      minChildSize: 0.35,
+      builder:
+          (
+            BuildContext sheetContext,
+            ScrollController scrollController,
+            VoidCallback close,
+          ) => ListView(
+            controller: scrollController,
+            padding: FluxerBottomSheet.scrollViewPadding(
+              sheetContext,
+              padding: EdgeInsets.fromLTRB(
+                sheetContext.layout.pageGutter,
+                8,
+                sheetContext.layout.pageGutter,
+                16,
+              ),
+            ),
+            children: <Widget>[content(isBottomSheet: true)],
+          ),
+    );
+  }
   return FluxerActionMenu.showReactive(
     context,
     position: anchorRect.bottomLeft,
     anchorRect: anchorRect,
-    sheetTitle: l10n.selfAssignableRolesPageTitle,
     builder: (BuildContext menuContext, WidgetRef ref, VoidCallback close) =>
-        <Widget>[
-          _SelfAssignableRolePickerContent(
-            guildId: guildId,
-            unavailableRoleIds: unavailableRoleIds,
-            initialSelectedRoleIds: selectedRoleIds,
-            allowUnmanageable: allowUnmanageable,
-            isBottomSheet: !usesDesktopPointerUi(menuContext),
-            onChange: onChange,
-          ),
-        ],
+        <Widget>[content(isBottomSheet: false)],
   );
 }
 
@@ -107,10 +134,14 @@ class _SelfAssignableRolePickerContentState
     ];
     if (state == null || options.isEmpty) {
       return widget.isBottomSheet
-          ? FluxerBottomSheetMenuItem(
-              label: l10n.selfAssignableRolesNoRolesToAdd,
-              enabled: false,
-              onTap: () {},
+          ? FluxerMenuGroup(
+              children: <Widget>[
+                FluxerBottomSheetMenuItem(
+                  label: l10n.selfAssignableRolesNoRolesToAdd,
+                  enabled: false,
+                  onTap: () {},
+                ),
+              ],
             )
           : FluxerMenuItem(
               label: l10n.selfAssignableRolesNoRolesToAdd,
@@ -118,12 +149,16 @@ class _SelfAssignableRolePickerContentState
               onPressed: () {},
             );
     }
+    final List<Widget> rows = <Widget>[
+      for (final MemberRole role in options) _option(state, role),
+    ];
+    if (widget.isBottomSheet) {
+      return FluxerMenuGroup(children: rows);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (final MemberRole role in options) _option(state, role),
-      ],
+      children: rows,
     );
   }
 
