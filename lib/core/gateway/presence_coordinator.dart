@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/desktop/idle/away_provider.dart';
 import 'package:fluxer_app/core/gateway/lifecycle_presence.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
@@ -23,24 +24,34 @@ void gatewayPresenceCoordinator(Ref ref) {
 
 @visibleForTesting
 void bindGatewayPresenceCoordinator(Ref ref, {required bool mobileOs}) {
-  if (!mobileOs) {
-    return;
-  }
-
   GatewayPresence? lastSent;
   int ackFlushesBeforeAfk = 0;
+  bool hasReportedAway = false;
+
+  bool isActive() {
+    if (mobileOs) {
+      return ref.read(appUiForegroundProvider) || ackFlushesBeforeAfk > 0;
+    }
+    return !ref.read(desktopAwayProvider);
+  }
 
   void sync() {
     if (!ref.read(gatewayHasAuthTokenProvider)) {
       return;
     }
     final UserSettingsResponse? settings = ref.read(userSettingsStatusProvider);
+    final bool active = isActive();
+    if (!mobileOs) {
+      if (settings == null || (active && !hasReportedAway)) {
+        return;
+      }
+      hasReportedAway = true;
+    }
     final GatewayPresence presence = buildGatewayLifecyclePresence(
-      isForeground:
-          ref.read(appUiForegroundProvider) || ackFlushesBeforeAfk > 0,
+      isForeground: active,
       status: settings?.status ?? 'online',
       customStatus: gatewayCustomStatusFromSettings(settings?.customStatus),
-      mobile: isFluxerNativeMobileOs,
+      mobile: mobileOs,
       markAfkWhenBackgrounded: true,
     );
     final GatewayPresence? previous = lastSent;
@@ -66,20 +77,25 @@ void bindGatewayPresenceCoordinator(Ref ref, {required bool mobileOs}) {
     }
   }
 
-  ref
-    ..listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
+  if (mobileOs) {
+    ref.listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
       if ((previous ?? false) && !next) {
         unawaited(syncAfterAckFlush());
         return;
       }
       sync();
-    })
+    });
+  } else {
+    ref.listen<bool>(desktopAwayProvider, (_, _) => sync());
+  }
+  ref
     ..listen<UserSettingsResponse?>(
       userSettingsStatusProvider,
       (_, _) => sync(),
     )
     ..listen<GatewayConnection>(gatewayConnectionProvider, (_, _) {
       lastSent = null;
+      hasReportedAway = false;
       sync();
     })
     ..listen<int>(gatewaySessionRecoveryProvider, (_, _) {

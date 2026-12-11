@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/desktop/idle/away_provider.dart';
 import 'package:fluxer_app/core/gateway/presence_coordinator.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
@@ -15,6 +16,8 @@ import 'package:fluxer_app/features/profile/providers/user_settings_status_provi
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
+
+import '../../helpers/user_settings.dart';
 
 class _PresenceTrackingConnection extends GatewayConnection {
   _PresenceTrackingConnection([this._log]) : super(token: 'test', dio: Dio());
@@ -67,11 +70,14 @@ AckBatcher _ackBatcher(HttpClientAdapter adapter) {
 List<Override> _overrides(
   _PresenceTrackingConnection connection, {
   AckBatcher? ackBatcher,
+  UserSettingsResponse? settings,
 }) {
   return <Override>[
     gatewayConnectionProvider.overrideWithValue(connection),
     gatewayHasAuthTokenProvider.overrideWithValue(true),
-    userSettingsStatusProvider.overrideWithValue(_settings()),
+    userSettingsStatusProvider.overrideWithValue(
+      settings ?? testUserSettings(),
+    ),
     appUiForegroundProvider.overrideWith(AppUiForeground.new),
     ackBatcherProvider.overrideWithValue(
       ackBatcher ?? _ackBatcher(_HeldAckAdapter(<String>[])),
@@ -79,52 +85,41 @@ List<Override> _overrides(
   ];
 }
 
-UserSettingsResponse _settings({String status = 'online'}) {
-  return UserSettingsResponse.fromJson(<String, Object?>{
-    'status': status,
-    'theme': 'dark',
-    'locale': 'en-US',
-    'synced_preferences': '',
-    'render_embeds': true,
-    'profile_privacy': 0,
-    'privacy_setup_version': 0,
-    'restricted_guilds': <String>[],
-    'bot_restricted_guilds': <String>[],
-    'default_guilds_restricted': false,
-    'bot_default_guilds_restricted': false,
-    'inline_attachment_media': true,
-    'inline_embed_media': true,
-    'gif_auto_play': true,
-    'render_reactions': true,
-    'animate_emoji': true,
-    'animate_stickers': 0,
-    'render_spoilers': 0,
-    'message_display_compact': false,
-    'friend_source_flags': 0,
-    'incoming_call_flags': 0,
-    'group_dm_add_permission_flags': 0,
-    'guild_folders': <Map<String, Object?>>[],
-    'custom_status': null,
-    'afk_timeout': 600,
-    'default_share_voice_activity': false,
-    'developer_mode': false,
-    'trusted_domains': <String>[],
-    'default_hide_muted_channels': false,
-    'sensitive_content_friend_dm_filter': 0,
-    'sensitive_content_non_friend_dm_filter': 0,
-    'sensitive_content_guild_filter': 0,
-    'suppress_unprivileged_self_mentions': false,
-    'suppress_unprivileged_self_mentions_bypass_user_ids': <String>[],
-    'staff_dm_access_user_ids': <String>[],
-    'time_format': 0,
-  });
-}
-
 final Provider<void> _testGatewayPresenceCoordinatorBinding = Provider<void>((
   Ref ref,
 ) {
   bindGatewayPresenceCoordinator(ref, mobileOs: true);
 });
+
+final Provider<void> _testDesktopPresenceBinding = Provider<void>((Ref ref) {
+  bindGatewayPresenceCoordinator(ref, mobileOs: false);
+});
+
+class _FakeAway extends DesktopAway {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
+ProviderContainer _desktopContainer(
+  _PresenceTrackingConnection connection, {
+  String status = 'online',
+}) {
+  final ProviderContainer container = ProviderContainer(
+    overrides: <Override>[
+      ..._overrides(connection, settings: testUserSettings(status: status)),
+      desktopAwayProvider.overrideWith(_FakeAway.new),
+    ],
+  );
+  addTearDown(container.dispose);
+  container.read(_testDesktopPresenceBinding);
+  return container;
+}
+
+void _toggleAway(ProviderContainer container) {
+  (container.read(desktopAwayProvider.notifier) as _FakeAway).toggle();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -237,5 +232,50 @@ void main() {
       async.elapse(const Duration(seconds: 2));
       expect(log, <String>['ack sent', 'presence afk=true']);
     });
+  });
+
+  test('desktop sends nothing until the user goes away', () async {
+    final _PresenceTrackingConnection connection =
+        _PresenceTrackingConnection();
+    final ProviderContainer container = _desktopContainer(connection);
+    await pumpEventQueue();
+    expect(connection.presenceUpdates, isEmpty);
+
+    container.read(gatewaySessionRecoveryProvider.notifier).bump();
+    await pumpEventQueue();
+    expect(connection.presenceUpdates, isEmpty);
+  });
+
+  test('desktop reports away and back with the chosen status', () async {
+    final _PresenceTrackingConnection connection =
+        _PresenceTrackingConnection();
+    final ProviderContainer container = _desktopContainer(
+      connection,
+      status: 'invisible',
+    );
+
+    _toggleAway(container);
+    await pumpEventQueue();
+    expect(connection.presenceUpdates.single.afk, isTrue);
+    expect(connection.presenceUpdates.single.mobile, isFalse);
+    expect(connection.presenceUpdates.single.status, 'invisible');
+
+    _toggleAway(container);
+    await pumpEventQueue();
+    expect(connection.presenceUpdates, hasLength(2));
+    expect(connection.presenceUpdates.last.afk, isFalse);
+  });
+
+  test('desktop re-sends away after gateway session recovery', () async {
+    final _PresenceTrackingConnection connection =
+        _PresenceTrackingConnection();
+    final ProviderContainer container = _desktopContainer(connection);
+    _toggleAway(container);
+    await pumpEventQueue();
+
+    container.read(gatewaySessionRecoveryProvider.notifier).bump();
+    await pumpEventQueue();
+    expect(connection.presenceUpdates, hasLength(2));
+    expect(connection.presenceUpdates.last.afk, isTrue);
   });
 }
