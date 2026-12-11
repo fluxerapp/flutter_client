@@ -44,6 +44,11 @@ abstract final class RestrictedLimitDefaults {
   static const int maxGuildVisits = 10;
   static const int maxGuilds = 100;
   static const int maxMessageLength = 2000;
+  static const int maxPollAnswerLength = 55;
+  static const int maxPollAnswers = 10;
+  static const int maxPollDurationHours = 768;
+  static const int maxPollQuestionLength = 300;
+  static const int maxPollVotesPerAnswer = 1000000;
   static const int maxPrivateChannelsPerUser = 250;
   static const int maxReactionsPerMessage = 30;
   static const int maxRelationships = 1000;
@@ -97,6 +102,11 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxGuildVisits: maxGuildVisits,
     LimitKeys.maxGuilds: maxGuilds,
     LimitKeys.maxMessageLength: maxMessageLength,
+    LimitKeys.maxPollAnswerLength: maxPollAnswerLength,
+    LimitKeys.maxPollAnswers: maxPollAnswers,
+    LimitKeys.maxPollDurationHours: maxPollDurationHours,
+    LimitKeys.maxPollQuestionLength: maxPollQuestionLength,
+    LimitKeys.maxPollVotesPerAnswer: maxPollVotesPerAnswer,
     LimitKeys.maxPrivateChannelsPerUser: maxPrivateChannelsPerUser,
     LimitKeys.maxReactionsPerMessage: maxReactionsPerMessage,
     LimitKeys.maxRelationships: maxRelationships,
@@ -152,6 +162,11 @@ abstract final class StockLimitDefaults {
   static const int maxGuildVisits = 10;
   static const int maxGuilds = 200;
   static const int maxMessageLength = 4000;
+  static const int maxPollAnswerLength = 55;
+  static const int maxPollAnswers = 10;
+  static const int maxPollDurationHours = 768;
+  static const int maxPollQuestionLength = 300;
+  static const int maxPollVotesPerAnswer = 1000000;
   static const int maxPrivateChannelsPerUser = 250;
   static const int maxReactionsPerMessage = 30;
   static const int maxRelationships = 1000;
@@ -205,6 +220,11 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxGuildVisits: maxGuildVisits,
     LimitKeys.maxGuilds: maxGuilds,
     LimitKeys.maxMessageLength: maxMessageLength,
+    LimitKeys.maxPollAnswerLength: maxPollAnswerLength,
+    LimitKeys.maxPollAnswers: maxPollAnswers,
+    LimitKeys.maxPollDurationHours: maxPollDurationHours,
+    LimitKeys.maxPollQuestionLength: maxPollQuestionLength,
+    LimitKeys.maxPollVotesPerAnswer: maxPollVotesPerAnswer,
     LimitKeys.maxPrivateChannelsPerUser: maxPrivateChannelsPerUser,
     LimitKeys.maxReactionsPerMessage: maxReactionsPerMessage,
     LimitKeys.maxRelationships: maxRelationships,
