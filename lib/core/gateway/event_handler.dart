@@ -977,6 +977,7 @@ class GatewayEventHandler {
         'READY for ${event.user.id} does not match account $expectedUserId',
       );
     }
+    _presenceUpdateBatcher.discardPendingPresences();
     final Stopwatch readyStopwatch = Stopwatch()..start();
     final bool isSameUserReconnect =
         _hasCommittedReady &&
@@ -2876,7 +2877,7 @@ class GatewayEventHandler {
     final List<String> userIds = <String>[
       for (final GuildMemberResponse member in event.members) member.user.id,
     ];
-    final List<PresenceUpdateRecord> presenceUpdates =
+    final List<TransientPresenceRecord> presenceUpdates =
         _presenceUpdatesFromChunk(event.presences);
     if (event.members.isNotEmpty || presenceUpdates.isNotEmpty) {
       await upsertGuildMembersFromSdk(
@@ -2901,29 +2902,16 @@ class GatewayEventHandler {
     });
   }
 
-  List<PresenceUpdateRecord> _presenceUpdatesFromChunk(
+  List<TransientPresenceRecord> _presenceUpdatesFromChunk(
     List<Map<String, dynamic>>? presences,
-  ) {
-    if (presences == null || presences.isEmpty) {
-      return const <PresenceUpdateRecord>[];
-    }
-    final List<PresenceUpdateRecord> updates = <PresenceUpdateRecord>[];
-    for (final Map<String, dynamic> presence in presences) {
-      final String? userId =
-          (presence['user'] as Map<String, dynamic>?)?['id'] as String?;
-      final String? status = presence['status'] as String?;
-      if (userId == null || status == null) {
-        continue;
-      }
-      updates.add((
-        userId: userId,
-        status: status,
-        customStatus: _presenceCustomStatusFromMap(presence),
-        mobile: presence['mobile'] as bool? ?? false,
-      ));
-    }
-    return updates;
-  }
+  ) => <TransientPresenceRecord>[
+    for (final Map<String, dynamic> presence
+        in presences ?? const <Map<String, dynamic>>[])
+      if ((presence['user'] as Map<String, dynamic>?)?['id']
+          case final String userId)
+        if (presence['status'] case final String status)
+          (userId: userId, status: status),
+  ];
 
   void _handlePresenceUpdateBulk(PresenceUpdateBulkEvent event) {
     final users = <db.UsersCompanion>[];

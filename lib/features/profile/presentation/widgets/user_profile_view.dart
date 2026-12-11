@@ -5,9 +5,11 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/constants/media_proxy_sizes.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/gateway/member_presence_subscriptions.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/permission_resolver.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
@@ -121,11 +123,54 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
   bool _autoFocusTriggered = false;
   bool _showGlobalProfile = false;
   final ValueNotifier<bool> _popoutHovered = ValueNotifier<bool>(false);
+  MemberPresenceSubscriptions? _presenceSubscriptions;
+  ({String guildId, String userId})? _presenceTarget;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPresenceSubscription();
+  }
 
   @override
   void dispose() {
+    _releasePresenceSubscription();
     _popoutHovered.dispose();
     super.dispose();
+  }
+
+  void _syncPresenceSubscription() {
+    final String? guildId = widget.guildId;
+    final String? accountUserId = accountUserIdOrNull(ref);
+    final ({String guildId, String userId})? next =
+        guildId == null ||
+            guildId.isEmpty ||
+            widget.isWebhook ||
+            accountUserId == null ||
+            accountUserId == widget.userId
+        ? null
+        : (guildId: guildId, userId: widget.userId);
+    if (next == _presenceTarget) {
+      return;
+    }
+    _releasePresenceSubscription();
+    if (next == null || accountUserId == null) {
+      return;
+    }
+    final MemberPresenceSubscriptions subscriptions = ref.read(
+      memberPresenceSubscriptionsProvider(accountUserId),
+    )..subscribe(next.guildId, next.userId);
+    _presenceSubscriptions = subscriptions;
+    _presenceTarget = next;
+  }
+
+  void _releasePresenceSubscription() {
+    final ({String guildId, String userId})? target = _presenceTarget;
+    if (target != null) {
+      _presenceSubscriptions?.unsubscribe(target.guildId, target.userId);
+    }
+    _presenceSubscriptions = null;
+    _presenceTarget = null;
   }
 
   void _openNoteFromPopout(String userId, String? note) {
@@ -146,6 +191,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
         oldWidget.guildId != widget.guildId) {
       _showGlobalProfile = false;
     }
+    _syncPresenceSubscription();
   }
 
   void _requestClose() {

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 
@@ -39,12 +42,84 @@ class UserPresence {
   int get hashCode => Object.hash(status, customStatus, mobile);
 }
 
+const Duration kTransientPresenceTtl = Duration(minutes: 5);
+
+typedef TransientPresenceRecord = ({String userId, String status});
+
+bool _isOfflineStatus(String status) =>
+    status == 'offline' || status == 'invisible';
+
 class PresenceStore {
   final Map<String, UserPresence> _byUserId = <String, UserPresence>{};
+  final Map<String, ({String status, DateTime expiresAt})> _transientByUserId =
+      <String, ({String status, DateTime expiresAt})>{};
   final Map<String, Set<VoidCallback>> _listeners =
       <String, Set<VoidCallback>>{};
+  Timer? _transientExpiryTimer;
 
-  UserPresence? operator [](String userId) => _byUserId[userId];
+  UserPresence? operator [](String userId) {
+    final UserPresence? stored = _byUserId[userId];
+    if (stored != null && !_isOfflineStatus(stored.status)) {
+      return stored;
+    }
+    final String? transientStatus = _transientByUserId[userId]?.status;
+    if (transientStatus == null || _isOfflineStatus(transientStatus)) {
+      return stored;
+    }
+    return UserPresence(
+      status: transientStatus,
+      customStatus: stored?.customStatus,
+    );
+  }
+
+  void applyTransient(Iterable<TransientPresenceRecord> records) {
+    final DateTime expiresAt = clock.now().add(kTransientPresenceTtl);
+    final Set<String> changed = <String>{};
+    for (final TransientPresenceRecord record in records) {
+      final UserPresence? before = this[record.userId];
+      _transientByUserId
+        ..remove(record.userId)
+        ..[record.userId] = (status: record.status, expiresAt: expiresAt);
+      if (this[record.userId] != before) {
+        changed.add(record.userId);
+      }
+    }
+    _scheduleTransientExpiry();
+    _notify(changed);
+  }
+
+  void _scheduleTransientExpiry() {
+    if (_transientExpiryTimer != null || _transientByUserId.isEmpty) {
+      return;
+    }
+    final Duration delay = _transientByUserId.values.first.expiresAt.difference(
+      clock.now(),
+    );
+    _transientExpiryTimer = Timer(
+      delay.isNegative ? Duration.zero : delay,
+      _expireTransient,
+    );
+  }
+
+  void _expireTransient() {
+    _transientExpiryTimer = null;
+    final DateTime now = clock.now();
+    final Set<String> changed = <String>{};
+    while (_transientByUserId.isNotEmpty) {
+      final MapEntry<String, ({String status, DateTime expiresAt})> oldest =
+          _transientByUserId.entries.first;
+      if (oldest.value.expiresAt.isAfter(now)) {
+        break;
+      }
+      final UserPresence? before = this[oldest.key];
+      _transientByUserId.remove(oldest.key);
+      if (this[oldest.key] != before) {
+        changed.add(oldest.key);
+      }
+    }
+    _scheduleTransientExpiry();
+    _notify(changed);
+  }
 
   void set(
     String userId, {
@@ -64,16 +139,14 @@ class PresenceStore {
     final Set<String> changed = <String>{};
     for (final PresenceUpdateRecord record in records) {
       final UserPresence next = UserPresence.fromRecord(record);
-      final UserPresence? current = _byUserId[record.userId];
+      final UserPresence? before = this[record.userId];
+      _transientByUserId.remove(record.userId);
       if (next.isEmpty) {
-        if (current != null) {
-          _byUserId.remove(record.userId);
-          changed.add(record.userId);
-        }
-        continue;
-      }
-      if (current != next) {
+        _byUserId.remove(record.userId);
+      } else {
         _byUserId[record.userId] = next;
+      }
+      if (this[record.userId] != before) {
         changed.add(record.userId);
       }
     }
@@ -81,6 +154,10 @@ class PresenceStore {
   }
 
   void replaceAll(Iterable<PresenceUpdateRecord> records) {
+    final Set<String> transientUserIds = _transientByUserId.keys.toSet();
+    _transientByUserId.clear();
+    _transientExpiryTimer?.cancel();
+    _transientExpiryTimer = null;
     final Map<String, UserPresence> next = <String, UserPresence>{};
     for (final PresenceUpdateRecord record in records) {
       final UserPresence presence = UserPresence.fromRecord(record);
@@ -95,6 +172,7 @@ class PresenceStore {
         if (_byUserId[entry.key] != entry.value) entry.key,
       for (final String userId in _byUserId.keys)
         if (!next.containsKey(userId)) userId,
+      ...transientUserIds,
     };
     _byUserId
       ..clear()

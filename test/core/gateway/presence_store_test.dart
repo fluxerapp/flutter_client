@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/presence_store.dart';
 
@@ -63,5 +64,102 @@ void main() {
     expect(store['gone'], isNull);
     expect(store['changed']?.status, 'dnd');
     expect(store['new']?.mobile, isTrue);
+  });
+
+  test('transient presence expires and notifies listeners', () {
+    fakeAsync((FakeAsync async) {
+      final PresenceStore store = PresenceStore();
+      var notified = 0;
+      store
+        ..listen('a', () => notified++)
+        ..applyTransient(<({String userId, String status})>[
+          (userId: 'a', status: 'online'),
+        ]);
+      expect(store['a']?.status, 'online');
+      expect(notified, 1);
+
+      async.elapse(kTransientPresenceTtl - const Duration(seconds: 1));
+      expect(store['a']?.status, 'online');
+
+      async.elapse(const Duration(seconds: 1));
+      expect(store['a'], isNull);
+      expect(notified, 2);
+    });
+  });
+
+  test('refreshing a transient presence extends its lifetime', () {
+    fakeAsync((FakeAsync async) {
+      final PresenceStore store = PresenceStore()
+        ..applyTransient(<({String userId, String status})>[
+          (userId: 'a', status: 'idle'),
+        ]);
+      async.elapse(const Duration(minutes: 4));
+      store.applyTransient(<({String userId, String status})>[
+        (userId: 'a', status: 'idle'),
+      ]);
+      async.elapse(const Duration(minutes: 4));
+      expect(store['a']?.status, 'idle');
+      async.elapse(const Duration(minutes: 1));
+      expect(store['a'], isNull);
+    });
+  });
+
+  test('authoritative offline replaces a transient online presence', () {
+    fakeAsync((FakeAsync async) {
+      final PresenceStore store = PresenceStore()
+        ..applyTransient(<({String userId, String status})>[
+          (userId: 'a', status: 'online'),
+        ]);
+      var notified = 0;
+      store
+        ..listen('a', () => notified++)
+        ..set('a', status: 'offline');
+      expect(store['a'], isNull);
+      expect(notified, 1);
+      async.elapse(kTransientPresenceTtl);
+      expect(notified, 1);
+    });
+  });
+
+  test('authoritative online presence wins over a transient status', () {
+    fakeAsync((FakeAsync async) {
+      final PresenceStore store = PresenceStore()
+        ..set('a', status: 'dnd', mobile: true)
+        ..applyTransient(<({String userId, String status})>[
+          (userId: 'a', status: 'online'),
+        ]);
+      expect(store['a']?.status, 'dnd');
+      expect(store['a']?.mobile, isTrue);
+    });
+  });
+
+  test('transient status fills in only while the stored one is offline', () {
+    fakeAsync((FakeAsync async) {
+      final PresenceStore store = PresenceStore()
+        ..set('a', status: 'offline', customStatus: 'away')
+        ..applyTransient(<({String userId, String status})>[
+          (userId: 'a', status: 'idle'),
+        ]);
+      expect(store['a']?.status, 'idle');
+      expect(store['a']?.customStatus, 'away');
+      async.elapse(kTransientPresenceTtl);
+      expect(store['a']?.status, 'offline');
+      expect(store['a']?.customStatus, 'away');
+    });
+  });
+
+  test('READY replacement drops transient presences', () {
+    fakeAsync((FakeAsync async) {
+      final PresenceStore store = PresenceStore()
+        ..applyTransient(<({String userId, String status})>[
+          (userId: 'a', status: 'online'),
+        ]);
+      var notified = 0;
+      store
+        ..listen('a', () => notified++)
+        ..replaceAll(const <PresenceUpdateRecord>[]);
+      expect(store['a'], isNull);
+      expect(notified, 1);
+    });
   });
 }

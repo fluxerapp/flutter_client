@@ -280,7 +280,8 @@ Future<void> upsertGuildMembersFromSdk(
   db.FluxerDatabase database,
   String guildId,
   Iterable<GuildMemberResponse> members, {
-  List<PresenceUpdateRecord> presenceUpdates = const <PresenceUpdateRecord>[],
+  List<TransientPresenceRecord> presenceUpdates =
+      const <TransientPresenceRecord>[],
 }) async {
   final List<GuildMemberResponse> memberList = members.toList(growable: false);
   if (guildId.isEmpty || (memberList.isEmpty && presenceUpdates.isEmpty)) {
@@ -294,7 +295,7 @@ Future<void> upsertGuildMembersFromSdk(
     for (final GuildMemberResponse sdk in memberList)
       memberCompanionFromSdk(sdk, guildId: guildId),
   ];
-  presenceStoreFor(database).applyAll(presenceUpdates);
+  presenceStoreFor(database).applyTransient(presenceUpdates);
   await database.transaction(() async {
     await upsertUsersCompanions(database, userCompanions);
     if (memberCompanions.isNotEmpty) {
