@@ -14,6 +14,8 @@ import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart'
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/settings/page.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_nav.dart';
@@ -116,11 +118,19 @@ class UserSettingsModal extends ConsumerStatefulWidget {
     String? guildId,
     bool sectionOnly = false,
   }) {
+    final UserSettingsSection? section =
+        initialSection == UserSettingsSection.favorites &&
+            !ProviderScope.containerOf(
+              context,
+              listen: false,
+            ).read(favoritesEnabledProvider)
+        ? null
+        : initialSection;
     if (isMobileLayout(context)) {
-      if (sectionOnly && initialSection != null) {
+      if (sectionOnly && section != null) {
         return _showMobileSettingsSection(
           context,
-          section: initialSection,
+          section: section,
           initialFieldId: initialFieldId,
           presentation: FluxerPageSheetPresentation.root,
         );
@@ -129,7 +139,7 @@ class UserSettingsModal extends ConsumerStatefulWidget {
         context,
         openProfileSection: openProfileSection,
         openSecuritySection: openSecuritySection,
-        initialSection: initialSection,
+        initialSection: section,
         initialFieldId: initialFieldId,
         guildId: guildId,
       );
@@ -140,7 +150,7 @@ class UserSettingsModal extends ConsumerStatefulWidget {
       child: UserSettingsModal(
         openProfileSection: openProfileSection,
         openSecuritySection: openSecuritySection,
-        initialSection: initialSection,
+        initialSection: section,
         initialFieldId: initialFieldId,
         guildId: guildId,
       ),
@@ -225,6 +235,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
             showJoinFluxerLabs: showJoinFluxerLabs,
             isTouchPrimary: isTouchPrimary,
             showAppLogs: _showAppLogs(),
+            showFavorites: ref.read(favoritesEnabledProvider),
           );
     if (sectionIndex != null) {
       _selectedIndex = sectionIndex;
@@ -292,7 +303,11 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
               (instance) => instance.termsUrl != null,
             ),
           ),
+          showFavorites: ref.watch(favoritesEnabledProvider),
         );
+    if (_selectedIndex >= desktopNav.length) {
+      _selectedIndex = 1;
+    }
 
     return FluxerUnsavedChangesGuard(
       controller: _unsavedChanges,
@@ -326,6 +341,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
       showBilling: showBilling,
       showGifts: userSettingsShowGiftBillingNav(ref),
       isTouchPrimary: isTouchPrimaryInput(ref),
+      showFavorites: ref.watch(favoritesEnabledProvider),
       productName: ref.watch(
         instanceRuntimeConfigProvider.select((config) => config.productName),
       ),
@@ -739,6 +755,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
       showJoinFluxerLabs: showJoinFluxerLabs,
       isTouchPrimary: isTouchPrimary,
       showAppLogs: _showAppLogs(),
+      showFavorites: ref.read(favoritesEnabledProvider),
     );
     if (index == null) {
       return;
@@ -799,6 +816,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
           showJoinFluxerLabs: showJoinFluxerLabs,
           isTouchPrimary: isTouchPrimary,
           showAppLogs: _showAppLogs(),
+          showFavorites: ref.read(favoritesEnabledProvider),
         );
         if (index != null) {
           _selectIndex(index, fieldId: fieldId);
@@ -912,6 +930,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
       showBilling: showBilling,
       showGifts: userSettingsShowGiftBillingNav(ref),
       isTouchPrimary: isTouchPrimary,
+      showFavorites: ref.watch(favoritesEnabledProvider),
       productName: ref.watch(
         instanceRuntimeConfigProvider.select((config) => config.productName),
       ),
@@ -986,6 +1005,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
               showHelp: showHelp,
               showJoinFluxerLabs: showJoinFluxerLabs,
               isTouchPrimary: isTouchPrimary,
+              showFavorites: ref.watch(favoritesEnabledProvider),
             ),
       empty: isSettingsSearchActive
           ? Padding(
@@ -1018,6 +1038,10 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
     }
     if (section == UserSettingsSection.shortcuts &&
         ref.read(inputModalityProvider)) {
+      return;
+    }
+    if (section == UserSettingsSection.favorites &&
+        !ref.read(favoritesEnabledProvider)) {
       return;
     }
     unawaited(
@@ -1259,6 +1283,11 @@ Widget _buildUserSettingsSectionBody({
       return scrollController == null
           ? const UserMessagesMedia()
           : UserMessagesMedia(scrollController: scrollController);
+    case UserSettingsSection.favorites:
+      if (!ref.watch(favoritesEnabledProvider)) {
+        return const SizedBox.shrink();
+      }
+      return FavoritesSettingsPage(scrollController: scrollController);
     case UserSettingsSection.authorizedApps:
       return scrollController == null
           ? const UserAuthorizedApps()

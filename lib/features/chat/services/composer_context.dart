@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/chat/services/composer_slash_session.dart';
 import 'package:fluxer_app/features/chat/services/composer_text_session.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_panel.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_scroll.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
@@ -293,6 +294,28 @@ class ComposerContext {
 
   bool toggleExpressionPickerTab(ExpressionPickerTab tab) =>
       expressionPickerKey.currentState?.toggleTab(tab) ?? false;
+
+  void openFavoritesPickerFromRequest() {
+    if (!mounted ||
+        !lastComposerEnabled ||
+        !ref.read(favoritesEnabledProvider) ||
+        !composerFocus.isActiveComposer(requestComposerFocus)) {
+      return;
+    }
+    if (isMobileLayout(context)) {
+      ref
+          .read(expressionPanelTabProvider.notifier)
+          .setTab(ExpressionPickerTab.memes);
+      ref.read(expressionPanelProvider.notifier).open();
+      return;
+    }
+    final FluxerEmojiPickerPopoutState? picker =
+        expressionPickerKey.currentState;
+    if (picker != null &&
+        picker.widget.visibleTabs.contains(ExpressionPickerTab.memes)) {
+      picker.open(tab: ExpressionPickerTab.memes);
+    }
+  }
 
   bool toggleExpressionPickerFromKeybind(ExpressionPickerTab tab) =>
       mounted && lastComposerEnabled && toggleExpressionPickerTab(tab);

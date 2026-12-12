@@ -7,6 +7,8 @@ import 'package:fluxer_app/features/chat/presentation/widgets/composer/mobile_la
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/services/composer_context.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -52,6 +54,11 @@ class ChannelTextareaInput extends ConsumerWidget {
       onSelectMeme: (FavoriteMeme meme) {
         c.insert.handleFavoriteMemeSelection(
           FavoriteMemeSelection(meme: meme, autoSend: true),
+        );
+      },
+      onSelectFavoriteItem: (FavoriteItem item) {
+        c.insert.handleFavoriteItemSelection(
+          FavoriteItemSelection(item: item, autoSend: true),
         );
       },
       child: isMobileLayout(context)

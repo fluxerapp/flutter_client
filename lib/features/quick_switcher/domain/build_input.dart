@@ -17,6 +17,7 @@ class QuickSwitcherBuildInput {
     required this.hasFavorites,
     this.directMessagesDisabled = false,
     this.uniqueUsernames = false,
+    this.favoritesEnabled = false,
   });
 
   final FluxerLocalizations l10n;
@@ -29,4 +30,5 @@ class QuickSwitcherBuildInput {
   final bool hasFavorites;
   final bool directMessagesDisabled;
   final bool uniqueUsernames;
+  final bool favoritesEnabled;
 }

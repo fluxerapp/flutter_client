@@ -20,6 +20,7 @@ const Set<String> _userSettingsTabTypes = {
   'appearance',
   'accessibility',
   'chat_settings',
+  'favorites',
   'voice_video',
   'notifications',
   'desktop_settings',
@@ -205,6 +206,8 @@ UserSettingsSection? mapUserSettingsDeepLinkToSection(
       return UserSettingsSection.accessibility;
     case 'chat_settings':
       return UserSettingsSection.chat;
+    case 'favorites':
+      return UserSettingsSection.favorites;
     case 'voice_video':
       return UserSettingsSection.audioAndVideo;
     case 'notifications':

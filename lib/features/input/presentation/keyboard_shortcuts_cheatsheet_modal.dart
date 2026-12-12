@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/cheatsheet_section.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
@@ -44,14 +45,15 @@ class KeyboardShortcutsCheatsheetBody extends ConsumerWidget {
     final KeybindPreferencesState preferences = ref.watch(
       keybindPreferencesProvider,
     );
+    final bool favorites = ref.watch(favoritesEnabledProvider);
     final List<KeybindCheatsheetSectionData> sections =
         <KeybindCheatsheetSectionData>[];
     for (final ShortcutSectionRows group in groupShortcutRowsBySection(
-      visibleDefaultKeybinds(),
+      visibleDefaultKeybinds(favorites: favorites),
     )) {
       final List<KeybindCheatsheetRowData> rows = <KeybindCheatsheetRowData>[
         for (final List<DefaultKeybind> merged in group.rows)
-          ?_row(l10n, preferences, merged),
+          ?_row(l10n, preferences, merged, favorites: favorites),
       ];
       if (rows.isNotEmpty) {
         sections.add(
@@ -68,8 +70,9 @@ class KeyboardShortcutsCheatsheetBody extends ConsumerWidget {
   KeybindCheatsheetRowData? _row(
     FluxerLocalizations l10n,
     KeybindPreferencesState preferences,
-    List<DefaultKeybind> merged,
-  ) {
+    List<DefaultKeybind> merged, {
+    required bool favorites,
+  }) {
     final List<List<String>> groups = <List<String>>[
       for (final DefaultKeybind entry in merged)
         ...effectiveKeybindChipGroups(
@@ -82,7 +85,11 @@ class KeyboardShortcutsCheatsheetBody extends ConsumerWidget {
       return null;
     }
     return KeybindCheatsheetRowData(
-      label: keybindActionLabel(l10n, merged.first.action),
+      label: keybindActionLabel(
+        l10n,
+        merged.first.action,
+        favorites: favorites,
+      ),
       groups: groups,
     );
   }

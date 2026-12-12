@@ -6,13 +6,14 @@ import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.d
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_provider.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_state.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
+import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_binding.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_resolution.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dom_codes.dart';
 import 'package:fluxer_app/features/input/domain/mac_key_codes.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
+import 'package:fluxer_app/features/input/providers/default_keybinds_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -60,6 +61,10 @@ class GlobalShortcuts extends _$GlobalShortcuts {
         keybindPreferencesProvider,
         (_, KeybindPreferencesState next) => _applyPreferences(next),
       )
+      ..listen<List<DefaultKeybind>>(
+        defaultKeybindsProvider,
+        (_, _) => _applyPreferences(ref.read(keybindPreferencesProvider)),
+      )
       ..listen<bool>(
         macPermissionStatusesProvider.select(
           (MacPermissionsState state) =>
@@ -93,7 +98,7 @@ class GlobalShortcuts extends _$GlobalShortcuts {
 
   void _applyPreferences(KeybindPreferencesState preferences) {
     _bindings = resolveGlobalShortcutBindings(
-      defaults: buildDefaultKeybinds(),
+      defaults: ref.read(defaultKeybindsProvider),
       customKeybinds: preferences.customKeybinds,
       disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
       isMacOS: true,

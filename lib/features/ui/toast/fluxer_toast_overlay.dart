@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
@@ -251,8 +252,9 @@ class _ToastItemState extends State<_ToastItem>
                           SizedBox(width: layout.s3),
                         ],
                         Flexible(
-                          child: Text(
-                            message,
+                          child: _ToastMessage(
+                            message: message,
+                            liveMessage: widget.entry.toast.liveMessage,
                             textAlign: centerMessage ? TextAlign.center : null,
                             style: textStyles.bodyMedium.copyWith(
                               fontWeight: FontWeight.w600,
@@ -282,6 +284,33 @@ class _ToastItemState extends State<_ToastItem>
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ToastMessage extends StatelessWidget {
+  const _ToastMessage({
+    required this.message,
+    required this.liveMessage,
+    required this.textAlign,
+    required this.style,
+  });
+
+  final String message;
+  final ValueListenable<String>? liveMessage;
+  final TextAlign? textAlign;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final ValueListenable<String>? live = liveMessage;
+    if (live == null) {
+      return Text(message, textAlign: textAlign, style: style);
+    }
+    return ValueListenableBuilder<String>(
+      valueListenable: live,
+      builder: (BuildContext context, String value, Widget? _) =>
+          Text(value, textAlign: textAlign, style: style),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/observability/reporting_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/interface_extra_switch.dart';
@@ -245,18 +246,19 @@ class UserAdvancedSettings extends ConsumerWidget {
                     .read(chatPreferencesProvider.notifier)
                     .setAutoSendKlipyGifs(value: value),
               ),
-              FluxerSettingsSwitchItem(
-                label: l10n.advancedSettingSaveGifFavoritesLabel,
-                description: l10n.advancedSettingSaveGifFavoritesDescription,
-                value: ref.watch(
-                  advancedPreferencesProvider.select(
-                    (state) => state.saveGifFavoritesAsSavedMedia,
+              if (!ref.watch(favoritesEnabledProvider))
+                FluxerSettingsSwitchItem(
+                  label: l10n.advancedSettingSaveGifFavoritesLabel,
+                  description: l10n.advancedSettingSaveGifFavoritesDescription,
+                  value: ref.watch(
+                    advancedPreferencesProvider.select(
+                      (state) => state.saveGifFavoritesAsSavedMedia,
+                    ),
                   ),
+                  onChanged: (value) => ref
+                      .read(advancedPreferencesProvider.notifier)
+                      .setSaveGifFavoritesAsSavedMedia(value: value),
                 ),
-                onChanged: (value) => ref
-                    .read(advancedPreferencesProvider.notifier)
-                    .setSaveGifFavoritesAsSavedMedia(value: value),
-              ),
               InterfaceExtraSwitch(
                 flag: InterfaceExtraFlag.sequentialFileSend,
                 label: l10n.advancedSettingSequentialFileSendLabel,

@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'expression_panel_provider.g.dart';
@@ -158,6 +159,26 @@ class PendingFavoriteMemeSelection extends Notifier<FavoriteMemeSelection?> {
   FavoriteMemeSelection? build() => null;
 
   void setSelection(FavoriteMemeSelection selection) {
+    if (state == selection) {
+      return;
+    }
+    state = selection;
+  }
+
+  void consume() => state = null;
+}
+
+final NotifierProvider<PendingFavoriteItemSelection, FavoriteItemSelection?>
+pendingFavoriteItemSelectionProvider =
+    NotifierProvider<PendingFavoriteItemSelection, FavoriteItemSelection?>(
+      PendingFavoriteItemSelection.new,
+    );
+
+class PendingFavoriteItemSelection extends Notifier<FavoriteItemSelection?> {
+  @override
+  FavoriteItemSelection? build() => null;
+
+  void setSelection(FavoriteItemSelection selection) {
     if (state == selection) {
       return;
     }

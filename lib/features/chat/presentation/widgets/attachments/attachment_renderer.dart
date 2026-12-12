@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attach
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_render_state.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_video.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/attachments/audio_favorite_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/expiry_footnote.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/voice_message_player.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/menu_target/message_media_menu_region.dart';
@@ -180,7 +181,13 @@ class AttachmentRenderer extends ConsumerWidget {
             ? VoiceMessagePlayer(attachment: attachment)
             : MessageMediaMenuRegion(
                 target: messageMediaMenuTargetForAttachment(attachment),
-                child: AttachmentAudio(attachment: attachment),
+                child: AttachmentAudio(
+                  attachment: attachment,
+                  favoriteButton: AttachmentAudioFavoriteButton(
+                    attachment: attachment,
+                    actionScope: mediaActionScope,
+                  ),
+                ),
               ),
       AttachmentRenderType.file => MessageMediaMenuRegion(
         target: messageMediaMenuTargetForAttachment(attachment),

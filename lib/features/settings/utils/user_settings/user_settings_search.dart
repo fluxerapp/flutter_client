@@ -90,6 +90,7 @@ Set<UserSettingsSection> visibleUserSettingsSearchSections({
   required bool showBilling,
   required bool isTouchPrimary,
   bool showGifts = true,
+  bool showFavorites = false,
 }) {
   return {
     for (final UserSettingsSection section in UserSettingsSection.values)
@@ -104,7 +105,8 @@ Set<UserSettingsSection> visibleUserSettingsSearchSections({
           (section != UserSettingsSection.appIcon ||
               isAlternateAppIconSettingsAvailable) &&
           (section != UserSettingsSection.desktop || isFluxerDesktopOs) &&
-          (section != UserSettingsSection.shortcuts || !isTouchPrimary))
+          (section != UserSettingsSection.shortcuts || !isTouchPrimary) &&
+          (section != UserSettingsSection.favorites || showFavorites))
         section,
   };
 }
@@ -115,6 +117,7 @@ List<UserSettingsSearchHit> searchVisibleUserSettings({
   required bool showBilling,
   required bool isTouchPrimary,
   bool showGifts = true,
+  bool showFavorites = false,
   String productName = InstanceConstants.defaultProductName,
 }) {
   if (query.trim().isEmpty) {
@@ -127,9 +130,11 @@ List<UserSettingsSearchHit> searchVisibleUserSettings({
       showBilling: showBilling,
       showGifts: showGifts,
       isTouchPrimary: isTouchPrimary,
+      showFavorites: showFavorites,
     ),
     isTouchPrimary: isTouchPrimary,
     productName: productName,
+    favoritesEnabled: showFavorites,
   );
 }
 
@@ -139,6 +144,7 @@ List<UserSettingsSearchHit> searchUserSettings({
   required Set<UserSettingsSection> visibleSections,
   required bool isTouchPrimary,
   String productName = InstanceConstants.defaultProductName,
+  bool favoritesEnabled = false,
 }) {
   final List<String> queryWords = userSettingsSearchQueryWords(query);
   if (queryWords.isEmpty) {
@@ -149,6 +155,10 @@ List<UserSettingsSearchHit> searchUserSettings({
   for (final UserSettingsSearchDescriptor descriptor
       in userSettingsSearchDescriptors()) {
     if (!visibleSections.contains(descriptor.section)) {
+      continue;
+    }
+    final bool? favoritesOnly = descriptor.favoritesOnly;
+    if (favoritesOnly != null && favoritesOnly != favoritesEnabled) {
       continue;
     }
     final String? fieldId = descriptor.fieldId;

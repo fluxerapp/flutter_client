@@ -40,5 +40,27 @@ class SavedMessageDao extends DatabaseAccessor<FluxerDatabase>
     )..where((s) => s.messageId.isIn(messageIds))).go();
   }
 
+  Future<void> applySavedStates(Map<String, bool> states) {
+    if (states.isEmpty) {
+      return Future<void>.value();
+    }
+    final List<String> removed = <String>[
+      for (final MapEntry<String, bool> entry in states.entries)
+        if (!entry.value) entry.key,
+    ];
+    return batch((Batch b) {
+      b.insertAllOnConflictUpdate(savedMessages, <SavedMessagesCompanion>[
+        for (final MapEntry<String, bool> entry in states.entries)
+          if (entry.value) SavedMessagesCompanion.insert(messageId: entry.key),
+      ]);
+      if (removed.isNotEmpty) {
+        b.deleteWhere(
+          savedMessages,
+          (SavedMessages s) => s.messageId.isIn(removed),
+        );
+      }
+    });
+  }
+
   Future<void> clearAll() => delete(savedMessages).go();
 }

@@ -8,12 +8,17 @@ import 'package:fluxer_app/features/chat/presentation/widgets/composer/channel_t
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/pending_composer_sticker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/services/composer_context.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_scroll.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/export.dart' as sdk;
 import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 class ComposerExpressionInsert {
@@ -105,6 +110,57 @@ class ComposerExpressionInsert {
       _insertGifUrl(meme.url);
     }
 
+    ref.read(expressionPanelProvider.notifier).close();
+    _ctx.focusNode.requestFocus();
+  }
+
+  void handleFavoriteItemSelection(FavoriteItemSelection selection) {
+    unawaited(_processFavoriteItemSelection(selection));
+  }
+
+  Future<void> _processFavoriteItemSelection(
+    FavoriteItemSelection selection,
+  ) async {
+    final FavoriteItem item = selection.item;
+    if (selection.autoSend) {
+      clearSlashSession();
+      _ctx.controller.clear();
+      ref.read(chatViewModelProvider.notifier).updateMessageText('');
+    }
+    final bool asAttachment =
+        item.sendAs == sdk.FavoriteItemResponseSendAsSendAs.attachment &&
+        !item.optimistic &&
+        selection.autoSend &&
+        (await _currentPermissions()).canShowAttachControls;
+    if (!mounted) {
+      return;
+    }
+    if (asAttachment) {
+      await ref
+          .read(chatViewModelProvider.notifier)
+          .sendFavoriteItemMessage(item);
+    } else {
+      final String link = favoriteItemLink(item);
+      if (!item.optimistic) {
+        unawaited(
+          ref
+              .read(expressionUsageProvider(ExpressionUsageKind.meme).notifier)
+              .record(<String>[item.id]),
+        );
+      }
+      if (selection.autoSend) {
+        await ref
+            .read(chatViewModelProvider.notifier)
+            .sendStandaloneMessage(link);
+      } else {
+        _insertGifUrl(link);
+        _ctx.focusNode.requestFocus();
+        return;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     ref.read(expressionPanelProvider.notifier).close();
     _ctx.focusNode.requestFocus();
   }

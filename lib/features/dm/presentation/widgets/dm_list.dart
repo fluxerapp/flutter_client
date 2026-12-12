@@ -40,6 +40,8 @@ import 'package:fluxer_app/features/dm/providers/sorted_dm_conversations_provide
 import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_guild_id.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/friends/presentation/change_friend_nickname.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/scroll_indicator.dart';
@@ -1995,6 +1997,7 @@ class _DmBottomSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final layout = context.layout;
     final l10n = FluxerLocalizations.of(context);
+    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
     final hasUnread = convo.unreadCount > 0;
 
     final String? currentUserId = ref.watch(currentUserIdProvider);
@@ -2032,7 +2035,13 @@ class _DmBottomSheet extends ConsumerWidget {
           if (showFavorites)
             FluxerBottomSheetMenuItem(
               icon: PhosphorIconsFill.star,
-              label: convo.isGroup
+              label: favoritesEnabled
+                  ? toggleFavoriteChannelLabel(
+                      l10n,
+                      favorited: isFavorite,
+                      favoritesEnabled: true,
+                    )
+                  : convo.isGroup
                   ? (isFavorite
                         ? l10n.dmUnfavoriteGroupDm
                         : l10n.dmFavoriteGroupDm)

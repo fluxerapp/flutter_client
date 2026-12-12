@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_switcher/switcher_style.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
-import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/providers/default_keybinds_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/utils/effective_keybind_chips.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -20,7 +20,7 @@ class AccountSwitcherHeader extends ConsumerWidget {
   final bool showSlotHint;
 
   List<String> _openShortcut(FluxerLocalizations l10n, WidgetRef ref) {
-    for (final DefaultKeybind entry in buildDefaultKeybinds()) {
+    for (final DefaultKeybind entry in ref.watch(defaultKeybindsProvider)) {
       if (entry.action != KeybindAction.systemOpenAccountSwitcher) {
         continue;
       }

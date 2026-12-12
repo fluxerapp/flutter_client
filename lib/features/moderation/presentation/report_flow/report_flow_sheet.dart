@@ -164,10 +164,11 @@ class _ReportFlowSheetState extends ConsumerState<ReportFlowSheet> {
     );
     try {
       switch (widget.target) {
-        case IarMessageContext(:final message):
+        case IarMessageContext(:final message, :final savedItemId):
           await repository.submitMessage(
             channelId: message.channelId,
             messageId: message.id,
+            savedItemId: savedItemId,
             revisionHash: walk.flow.revisionHash,
             steps: walk.steps,
             locale: locale,

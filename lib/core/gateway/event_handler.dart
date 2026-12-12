@@ -117,6 +117,14 @@ class GatewayEventHandler {
     this.onForumUnreads,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
+    this.onFavoritesReady,
+    this.onFavoriteItemCreate,
+    this.onFavoriteItemsChange,
+    this.onFavoriteItemDelete,
+    this.onFavoritesStateUpdate,
+    this.onSavedMessageItemCreate,
+    this.onSavedMessageItemUpdate,
+    this.onSavedMessageItemDelete,
     this.resolveCurrentUserId,
     this.onGuildDegradedChanged,
   }) {
@@ -325,6 +333,22 @@ class GatewayEventHandler {
   final ChannelCallback? onGuildChannelUpdated;
 
   final OperatorPassUpdateCallback? onOperatorPassUpdate;
+
+  final FavoritesReadyCallback? onFavoritesReady;
+
+  final FavoriteItemCreateCallback? onFavoriteItemCreate;
+
+  final FavoriteItemsChangeCallback? onFavoriteItemsChange;
+
+  final FavoriteItemDeleteCallback? onFavoriteItemDelete;
+
+  final FavoritesStateUpdateCallback? onFavoritesStateUpdate;
+
+  final SavedMessageItemCallback? onSavedMessageItemCreate;
+
+  final SavedMessageItemCallback? onSavedMessageItemUpdate;
+
+  final SavedMessageItemDeleteCallback? onSavedMessageItemDelete;
 
   final String? Function()? resolveCurrentUserId;
 
@@ -863,6 +887,74 @@ class GatewayEventHandler {
           () => talker.debug('[Gateway] FAVORITE_MEME_DELETE: ${event.id}'),
         );
         await _ctx.user.handleFavoriteMemeDelete(event);
+      case FavoriteItemCreateEvent():
+        logGatewayDebug(
+          () =>
+              talker.debug('[Gateway] FAVORITE_ITEM_CREATE: ${event.item.id}'),
+        );
+        _ctx.emit(() => onFavoriteItemCreate?.call(event));
+      case FavoriteItemUpdateEvent():
+        logGatewayDebug(
+          () =>
+              talker.debug('[Gateway] FAVORITE_ITEM_UPDATE: ${event.item.id}'),
+        );
+        _ctx.emit(
+          () => onFavoriteItemsChange?.call(<FavoriteItemResponse>[
+            event.item,
+          ], event.version),
+        );
+      case FavoriteItemsUpdateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEMS_UPDATE: ${event.items.length}',
+          ),
+        );
+        _ctx.emit(
+          () => onFavoriteItemsChange?.call(event.items, event.version),
+        );
+      case FavoriteItemDeleteEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_DELETE: ${event.itemIds.length}',
+          ),
+        );
+        _ctx.emit(() => onFavoriteItemDelete?.call(event));
+      case FavoritesStateUpdateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITES_STATE_UPDATE: ${event.state.version}',
+          ),
+        );
+        _ctx.emit(() => onFavoritesStateUpdate?.call(event));
+      case SavedMessageItemCreateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_CREATE bookmark: ${event.item.id}',
+          ),
+        );
+        await database.savedMessageDao.addSavedMessage(
+          event.item.source.messageId,
+        );
+        _ctx.emit(() => onSavedMessageItemCreate?.call(event.item));
+      case SavedMessageItemUpdateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_UPDATE bookmark: ${event.item.id}',
+          ),
+        );
+        _ctx.emit(() => onSavedMessageItemUpdate?.call(event.item));
+      case SavedMessageItemDeleteEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_DELETE bookmarks: ${event.itemIds.length}',
+          ),
+        );
+        if (event.resync) {
+          await database.savedMessageDao.clearAll();
+        } else if (event.messageIds.isNotEmpty) {
+          await database.savedMessageDao.removeSavedMessages(event.messageIds);
+        }
+        _ctx.emit(() => onSavedMessageItemDelete?.call(event));
       case SessionsReplaceEvent():
         logGatewayDebug(() => talker.debug('[Gateway] SESSIONS_REPLACE'));
       case OperatorPassUpdateEvent():
@@ -907,30 +999,6 @@ class GatewayEventHandler {
             () => talker.debug('[Gateway] Unknown event: ${event.eventType}'),
           );
         }
-      case FavoriteItemCreateEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case FavoriteItemUpdateEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case FavoriteItemsUpdateEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case FavoriteItemDeleteEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case SavedMessageItemCreateEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case SavedMessageItemUpdateEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case SavedMessageItemDeleteEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
-      case FavoritesStateUpdateEvent():
-        // TODO: Handle this case.
-        throw UnimplementedError();
     }
   }
 

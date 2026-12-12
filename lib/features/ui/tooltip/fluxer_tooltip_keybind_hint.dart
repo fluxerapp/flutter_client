@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
-import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_format.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
+import 'package:fluxer_app/features/input/providers/default_keybinds_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
@@ -32,7 +32,7 @@ class FluxerTooltipKeybindHint extends ConsumerWidget {
       keybindPreferencesProvider,
     );
     final List<DefaultKeybind> entries = resolveEffectiveKeybinds(
-      defaults: buildDefaultKeybinds(),
+      defaults: ref.watch(defaultKeybindsProvider),
       customKeybinds: preferences.customKeybinds,
       disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
     );

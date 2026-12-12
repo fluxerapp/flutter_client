@@ -63,6 +63,7 @@ import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/send_failure_messages.dart';
 import 'package:fluxer_app/features/chat/utils/messages/url_sanitization_utils.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
@@ -117,6 +118,9 @@ class MessageSender {
 
   Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
       _sendContent('', clearMessageText: true, favoriteMemeId: meme.id);
+
+  Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
+      _sendContent('', clearMessageText: true, favoriteItemId: item.id);
 
   Future<void> sendStandaloneMessage(String content) =>
       _sendContent(content.trim(), clearMessageText: false);
@@ -452,6 +456,7 @@ class MessageSender {
     required bool clearMessageText,
     List<String> stickerIds = const [],
     String? favoriteMemeId,
+    String? favoriteItemId,
     bool tts = false,
   }) async {
     if (state.editingMessage != null) {
@@ -467,6 +472,7 @@ class MessageSender {
     final String key = <String?>[
       text,
       favoriteMemeId,
+      favoriteItemId,
       ...stickerIds,
     ].join('\u0000');
     if (claimNonce == null && _preparingSendKeys.contains(key)) {
@@ -483,6 +489,7 @@ class MessageSender {
             clearMessageText: clearMessageText,
             stickerIds: stickerIds,
             favoriteMemeId: favoriteMemeId,
+            favoriteItemId: favoriteItemId,
             tts: tts,
           );
           if (consumed) {
@@ -699,6 +706,7 @@ class MessageSender {
         clientNonce: clientNonce,
         stickerIds: const <String>[],
         favoriteMemeId: null,
+        favoriteItemId: null,
         optimisticMessageId: optimisticMessage.id,
         uploadNotifier: uploadNotifier,
         messageFlags: MessageFlagBits.voiceMessage,
@@ -712,6 +720,7 @@ class MessageSender {
     required bool clearMessageText,
     List<String> stickerIds = const [],
     String? favoriteMemeId,
+    String? favoriteItemId,
     bool tts = false,
     PollCreateRequest? poll,
   }) async {
@@ -751,6 +760,7 @@ class MessageSender {
     if (!hasVisibleContent(text) &&
         stickerIds.isEmpty &&
         favoriteMemeId == null &&
+        favoriteItemId == null &&
         poll == null &&
         pendingAttachments.isEmpty) {
       talker.debug('[ChatViewModel] send blocked: empty channelId=$channelId');
@@ -873,6 +883,7 @@ class MessageSender {
     _ctx.outbox.retrySendOptions[optimisticMessage.id] = RetrySendOptions(
       replyMention: replyMention,
       favoriteMemeId: favoriteMemeId,
+      favoriteItemId: favoriteItemId,
       tts: tts,
       poll: poll,
     );
@@ -917,6 +928,7 @@ class MessageSender {
           clientNonce: clientNonce,
           stickerIds: stickerIds,
           favoriteMemeId: favoriteMemeId,
+          favoriteItemId: favoriteItemId,
           optimisticMessageId: optimisticMessage.id,
           messageFlags: messageFlags,
           tts: tts,
@@ -936,6 +948,7 @@ class MessageSender {
         clientNonce: clientNonce,
         stickerIds: stickerIds,
         favoriteMemeId: favoriteMemeId,
+        favoriteItemId: favoriteItemId,
         optimisticMessageId: optimisticMessage.id,
         uploadNotifier: uploadNotifier,
         messageFlags: messageFlags,
@@ -969,6 +982,7 @@ class MessageSender {
     required String clientNonce,
     required List<String> stickerIds,
     required String? favoriteMemeId,
+    required String? favoriteItemId,
     required String optimisticMessageId,
     int? messageFlags,
     bool tts = false,
@@ -987,6 +1001,7 @@ class MessageSender {
               clientNonce: clientNonce,
               stickerIds: stickerIds,
               favoriteMemeId: favoriteMemeId,
+              favoriteItemId: favoriteItemId,
               messageFlags: messageFlags,
               tts: tts,
               poll: poll,
@@ -1061,6 +1076,7 @@ class MessageSender {
     required String clientNonce,
     required List<String> stickerIds,
     required String? favoriteMemeId,
+    required String? favoriteItemId,
     required String optimisticMessageId,
     required CloudUploadController uploadNotifier,
     int? messageFlags,
@@ -1085,7 +1101,7 @@ class MessageSender {
     try {
       final prepared = await uploadNotifier.prepareSessionForSend(
         nonce: clientNonce,
-        favoriteMemePayload: favoriteMemeId != null,
+        favoriteMemePayload: favoriteMemeId != null || favoriteItemId != null,
       );
       if (!_ctx.outbox.isMessageUploadSessionActive(clientNonce)) {
         _dropLocalSend(optimisticMessageId, clientNonce);
@@ -1094,7 +1110,8 @@ class MessageSender {
       if (prepared.isEmpty &&
           outgoingText.isEmpty &&
           stickerIds.isEmpty &&
-          favoriteMemeId == null) {
+          favoriteMemeId == null &&
+          favoriteItemId == null) {
         _ctx.outbox.finishAttachmentUploadSession(clientNonce, uploadNotifier);
         return;
       }
@@ -1116,6 +1133,7 @@ class MessageSender {
               clientNonce: clientNonce,
               stickerIds: stickerIds,
               favoriteMemeId: favoriteMemeId,
+              favoriteItemId: favoriteItemId,
               attachmentMetadata: prepared.attachmentMetadata,
               attachmentFiles: prepared.attachmentFiles,
               messageFlags: messageFlags,

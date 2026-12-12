@@ -29,6 +29,14 @@ import 'package:fluxer_app/features/chat/utils/media/gif_media_selection.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_preview_playback_policy.dart';
 import 'package:fluxer_app/features/chat/utils/media/klipy_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_proxy_url.dart';
+import 'package:fluxer_app/features/favorites/domain/collection.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/picker/tab.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/toggle_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/gif_targets.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
@@ -90,6 +98,7 @@ class _GifFavoriteLookup {
     required List<FavoriteMeme> memes,
     required Iterable<FavoriteGifEntry> urlFavorites,
     required this.saveAsSavedMedia,
+    this.favoriteItems,
   }) : _urlFavoriteUrls = urlFavorites.map((entry) => entry.url).toSet(),
        _klipyBySlug = <String, FavoriteMeme>{},
        _tenorBySlugId = <String, FavoriteMeme>{} {
@@ -107,11 +116,20 @@ class _GifFavoriteLookup {
   }
 
   final bool saveAsSavedMedia;
+  final FavoritesCollection? favoriteItems;
   final Set<String> _urlFavoriteUrls;
   final Map<String, FavoriteMeme> _klipyBySlug;
   final Map<String, FavoriteMeme> _tenorBySlugId;
 
+  bool get usesFavoriteItems => favoriteItems != null;
+
+  FavoriteItem? favoriteItemForGif(GifPickerGif gif) =>
+      favoriteItems?.findByKeys(gifPickerFavoriteTarget(gif).keys);
+
   bool isFavorite(GifPickerGif gif) {
+    if (usesFavoriteItems) {
+      return favoriteItemForGif(gif) != null;
+    }
     return isGifFavoriteActive(
       hasUrlOnlyFavorite: hasUrlFavorite(favoriteGifUrl(gif)),
       hasSavedMediaFavorite: favoriteMemeForGif(gif) != null,
@@ -144,9 +162,11 @@ class GifPickerContent extends ConsumerStatefulWidget {
     this.searchHeaderDecorator,
     this.desktopPopout = false,
     this.scrollController,
+    this.onFavoriteItemSelect,
     super.key,
   });
 
+  final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelect;
   final VoidCallback onClose;
   final VoidCallback? onShowSavedMedia;
   final ValueChanged<FluxerSelectedGif>? onGifSelect;
@@ -279,9 +299,9 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
   }
 
   void _onFavoritesTileTap() {
-    final bool saveAsSavedMedia = ref
-        .read(advancedPreferencesProvider)
-        .saveGifFavoritesAsSavedMedia;
+    final bool saveAsSavedMedia =
+        !ref.read(favoritesEnabledProvider) &&
+        ref.read(advancedPreferencesProvider).saveGifFavoritesAsSavedMedia;
     final bool hasUrlFavorites = ref
         .read(favoriteGifsProvider)
         .entries
@@ -368,7 +388,8 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
                   ),
                 ),
               ),
-              if (_view == _GifPickerView.favorites) ...<Widget>[
+              if (_view == _GifPickerView.favorites &&
+                  !ref.watch(favoritesEnabledProvider)) ...<Widget>[
                 WideComposerMouseButton(
                   icon: PhosphorIconsRegular.uploadSimple,
                   tooltip: l10n.gifPickerImportFavorites,
@@ -437,11 +458,33 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       ),
     );
     final urlFavorites = ref.watch(favoriteGifsProvider).entries;
+    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
+    final FavoritesCollection? favoriteItems = favoritesEnabled
+        ? ref.watch(favoriteItemsProvider)
+        : null;
+    final FavoriteItem? newestFavoriteGif = favoriteItems?.items
+        .where((FavoriteItem item) => item.kind == sdk.FavoriteKind.gif)
+        .firstOrNull;
     final favoriteLookup = _GifFavoriteLookup(
       memes: favoriteMemes,
       urlFavorites: urlFavorites,
       saveAsSavedMedia: saveAsSavedMedia,
+      favoriteItems: favoriteItems,
     );
+    if (_view == _GifPickerView.favorites && favoriteItems != null) {
+      return FavoritesPickerTab(
+        touch: !widget.desktopPopout,
+        fixedKind: sdk.FavoriteKind.gif,
+        showHeader: false,
+        scrollController: widget.scrollController,
+        onSelect: (FavoriteItemSelection selection) {
+          widget.onFavoriteItemSelect?.call(selection);
+          if (selection.autoSend) {
+            widget.onClose();
+          }
+        },
+      );
+    }
     if (_view == _GifPickerView.favorites) {
       if (urlFavorites.isEmpty) {
         final l10n = FluxerLocalizations.of(context);
@@ -499,7 +542,11 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       data: (data) => _FeaturedGifLanding(
         scrollController: widget.scrollController,
         featured: data,
-        favoritePreview: urlFavorites.isEmpty
+        favoritePreview: favoriteItems != null
+            ? (newestFavoriteGif == null
+                  ? null
+                  : gifPickerGifFromFavorite(newestFavoriteGif))
+            : urlFavorites.isEmpty
             ? null
             : _favoriteEntryToPickerGif(urlFavorites.last),
         onFavoritesTap: _onFavoritesTileTap,
@@ -586,6 +633,7 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
         builder: (sheetContext, close) => _GifActionsSheet(
           gif: gif,
           isFavorite: favoriteLookup.isFavorite(gif),
+          usesFavoriteItems: favoriteLookup.usesFavoriteItems,
           onToggleFavorite: () {
             close();
             unawaited(_toggleGifFavorite(gif, favoriteLookup));
@@ -603,6 +651,14 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
     GifPickerGif gif,
     _GifFavoriteLookup favoriteLookup,
   ) async {
+    if (favoriteLookup.usesFavoriteItems) {
+      toggleFavoriteTarget(
+        ref,
+        FluxerLocalizations.of(context),
+        gifPickerFavoriteTarget(gif),
+      );
+      return;
+    }
     try {
       final String url = favoriteGifUrl(gif);
       final notifier = ref.read(favoriteGifsProvider.notifier);
@@ -1694,12 +1750,14 @@ class _GifActionsSheet extends StatelessWidget {
     required this.isFavorite,
     required this.onToggleFavorite,
     required this.onCopyLink,
+    this.usesFavoriteItems = false,
   });
 
   final GifPickerGif gif;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
   final VoidCallback onCopyLink;
+  final bool usesFavoriteItems;
 
   @override
   Widget build(BuildContext context) {
@@ -1728,13 +1786,17 @@ class _GifActionsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           if (isFavorite)
             FluxerButton.secondary(
-              label: l10n.favoritesRemoveFromFavorites,
+              label: usesFavoriteItems
+                  ? l10n.favoriteItemsRemoveFromFavorites
+                  : l10n.favoritesRemoveFromFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             )
           else
             FluxerButton.primary(
-              label: l10n.favoritesAddToFavorites,
+              label: usesFavoriteItems
+                  ? l10n.favoriteItemsAddToFavorites
+                  : l10n.favoritesAddToFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),

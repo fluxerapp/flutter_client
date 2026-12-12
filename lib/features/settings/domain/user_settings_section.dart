@@ -13,6 +13,7 @@ enum UserSettingsSection {
   themeColors,
   accessibility,
   chat,
+  favorites,
   audioAndVideo,
   shortcuts,
   notifications,

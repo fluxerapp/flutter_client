@@ -626,6 +626,7 @@ class Outbox {
         clientNonce: uploadNonce,
         stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
         favoriteMemeId: options?.favoriteMemeId,
+        favoriteItemId: options?.favoriteItemId,
         optimisticMessageId: message.id,
         uploadNotifier: ref.read(
           cloudUploadControllerProvider(
@@ -668,6 +669,7 @@ class Outbox {
                         .map((MessageSticker s) => s.id)
                         .toList(),
                     favoriteMemeId: options?.favoriteMemeId,
+                    favoriteItemId: options?.favoriteItemId,
                     messageFlags: message.flags,
                     tts: options?.tts ?? false,
                     poll: options?.poll,

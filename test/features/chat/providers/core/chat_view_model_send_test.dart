@@ -38,6 +38,7 @@ import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/send_failure_messages.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -51,6 +52,7 @@ import 'package:riverpod/src/framework.dart' show Override;
 import '../../../../helpers/message_realtime_test_helpers.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../favorites/support/favorite_fixtures.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -1020,6 +1022,35 @@ void main() {
     await _flushAsync();
 
     expect(adapter.lastBody?['favorite_meme_id'], 'meme-1');
+  });
+
+  test('retrying a failed favorite item send resends the item id', () async {
+    final _SendAdapter adapter = _SendAdapter(
+      serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
+      failureCode: 'UNKNOWN_CHANNEL',
+    );
+    final (container, _, _) = await setUpChannel(adapter: adapter);
+    final notifier = container.read(chatViewModelProvider.notifier);
+
+    await notifier.sendFavoriteItemMessage(
+      FavoriteItem(favoriteWireFixture(id: 'item-1')),
+    );
+    await _flushAsync();
+
+    final Message failed = container
+        .read(chatViewModelProvider)
+        .messages
+        .firstWhere((Message m) => m.hasFailed);
+    expect(adapter.lastBody?['favorite_item_id'], 'item-1');
+    expect(adapter.lastBody?.containsKey('favorite_meme_id'), isFalse);
+    adapter
+      ..failureCode = null
+      ..lastBody = null;
+
+    await notifier.retryMessageSend(failed.id);
+    await _flushAsync();
+
+    expect(adapter.lastBody?['favorite_item_id'], 'item-1');
   });
 
   test(

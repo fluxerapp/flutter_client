@@ -323,6 +323,45 @@ void main() {
       expect(sets.guilds.first.title, 'Test Guild');
     });
 
+    for (final bool favoritesEnabled in <bool>[false, true]) {
+      test(
+        'names the favorites shortcut for favorites on: $favoritesEnabled',
+        () {
+          final FluxerLocalizations l10n = testL10n;
+          final QuickSwitcherCandidateSets sets =
+              buildQuickSwitcherCandidateSets(
+                QuickSwitcherBuildInput(
+                  l10n: l10n,
+                  currentUserId: '1',
+                  conversations: const [],
+                  friends: const [],
+                  guildChannels: const <Channel>[],
+                  guilds: const <Guild>[],
+                  guildMembers: const [],
+                  hasFavorites: true,
+                  favoritesEnabled: favoritesEnabled,
+                ),
+              );
+
+          final QuickSwitcherVirtualGuildCandidate favorites = sets
+              .virtualGuilds
+              .singleWhere(
+                (QuickSwitcherVirtualGuildCandidate candidate) =>
+                    candidate.id == 'favorites',
+              );
+          final String title = favoritesEnabled
+              ? l10n.favoritesChannelsTitle
+              : l10n.quickSwitcherFavoritesLabel;
+          expect(favorites.title, title);
+          expect(favorites.searchValues, contains(title));
+          expect(
+            favorites.searchValues,
+            contains(l10n.quickSwitcherFavoritesLabel),
+          );
+        },
+      );
+    }
+
     test('groups threads and forum posts under a threads header', () {
       final FluxerLocalizations l10n = testL10n;
       final QuickSwitcherCandidateSets sets = buildQuickSwitcherCandidateSets(

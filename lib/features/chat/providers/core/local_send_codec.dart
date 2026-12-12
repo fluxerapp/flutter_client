@@ -10,6 +10,7 @@ class RetrySendOptions {
   const RetrySendOptions({
     required this.replyMention,
     this.favoriteMemeId,
+    this.favoriteItemId,
     this.tts = false,
     this.forward,
     this.poll,
@@ -17,6 +18,7 @@ class RetrySendOptions {
 
   final bool replyMention;
   final String? favoriteMemeId;
+  final String? favoriteItemId;
   final bool tts;
   final ForwardSource? forward;
   final PollCreateRequest? poll;
@@ -73,6 +75,7 @@ String encodeLocalSend(
     if (options != null) ...<String, Object?>{
       'reply_mention': options.replyMention,
       'favorite_meme_id': options.favoriteMemeId,
+      'favorite_item_id': options.favoriteItemId,
       'tts': options.tts,
       'poll_request': options.poll?.toJson(),
     },
@@ -142,6 +145,7 @@ StoredLocalSend? decodeLocalSend(
         ? RetrySendOptions(
             replyMention: json['reply_mention'] as bool? ?? true,
             favoriteMemeId: json['favorite_meme_id'] as String?,
+            favoriteItemId: json['favorite_item_id'] as String?,
             tts: json['tts'] as bool? ?? false,
             poll: poll,
             forward: forward == null

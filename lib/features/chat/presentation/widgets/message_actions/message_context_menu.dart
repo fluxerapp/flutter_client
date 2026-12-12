@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -18,6 +19,10 @@ import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/context_menu_item.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
@@ -222,6 +227,7 @@ class _MessageContextMenuItems extends ConsumerWidget {
     final bool interactive = message.supportsInteractiveActions;
     final bool isSaved =
         ref.watch(isMessageSavedProvider(message.id)).value ?? false;
+    refreshSavedStateIfStale(ref, message);
     final bool canShowSuppressEmbeds = canSuppressEmbedsOnMessage(
       message: message,
       isOwnMessage: permissions.isOwnMessage,
@@ -248,6 +254,31 @@ class _MessageContextMenuItems extends ConsumerWidget {
     final bool hasSelection = selectedText.isNotEmpty;
     final MessageMediaMenuTarget? media = hostRef == null ? null : mediaTarget;
     final String? link = media == null ? linkUrl?.trim() : null;
+    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
+    final List<List<Widget>> mediaGroups = media != null
+        ? buildMessageMediaMenuGroups(
+            context: context,
+            ref: ref,
+            target: media,
+            message: message,
+            permissions: permissions,
+            callbacks: callbacks,
+            runOnHost: (action) => _runOnHost(context, action),
+          )
+        : <List<Widget>>[_buildAttachmentItems(context, showMediaDeleteButton)];
+    final bool mediaFirst = favoritesEnabled && media != null;
+    void closeMenu() => Navigator.of(context).pop();
+    final FavoriteTarget? linkFavorite =
+        favoritesEnabled && link != null && link.isNotEmpty
+        ? messageLinkFavoriteTarget(l10n, message: message, url: link)
+        : null;
+    final List<FavoriteTarget> stickerFavorites =
+        favoritesEnabled && media == null
+        ? <FavoriteTarget>[
+            for (final MessageSticker sticker in message.stickers)
+              ?messageStickerFavoriteTarget(message: message, sticker: sticker),
+          ]
+        : const <FavoriteTarget>[];
 
     Widget shortcutRow({
       required String label,
@@ -346,6 +377,11 @@ class _MessageContextMenuItems extends ConsumerWidget {
               action: MessageAction.viewReactions,
             ),
         ],
+      if (mediaFirst) ...mediaGroups,
+      <Widget>[
+        for (final FavoriteTarget target in stickerFavorites)
+          FavoriteToggleContextMenuItem(target: target, onClose: closeMenu),
+      ],
       if (hasSelection)
         <Widget>[
           shortcutRow(
@@ -431,20 +467,14 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.publish,
           ),
       ],
-      if (media != null)
-        ...buildMessageMediaMenuGroups(
-          context: context,
-          ref: ref,
-          target: media,
-          message: message,
-          permissions: permissions,
-          callbacks: callbacks,
-          runOnHost: (action) => _runOnHost(context, action),
-        )
-      else
-        _buildAttachmentItems(context, showMediaDeleteButton),
+      if (!mediaFirst) ...mediaGroups,
       if (link != null && link.isNotEmpty)
         <Widget>[
+          if (linkFavorite != null)
+            FavoriteToggleContextMenuItem(
+              target: linkFavorite,
+              onClose: closeMenu,
+            ),
           ContextMenuItem(
             label: l10n.chatMessageOpenLink,
             icon: PhosphorIconsFill.arrowSquareOut,

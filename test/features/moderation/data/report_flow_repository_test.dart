@@ -157,6 +157,26 @@ void main() {
     });
   });
 
+  test('a bookmark report sends the saved item id', () async {
+    adapter.body = jsonEncode(<String, String>{'report_id': '100'});
+
+    await repository.submitMessage(
+      channelId: '10',
+      messageId: '20',
+      savedItemId: '30',
+      revisionHash: '16781a19a797f23f',
+      steps: _spamSteps,
+      locale: 'en-US',
+    );
+
+    final Object? body = adapter.requests.single.body;
+    expect(body, isA<Map<String, dynamic>>());
+    final Map<String, dynamic> sent = body! as Map<String, dynamic>;
+    expect(sent['channel_id'], '10');
+    expect(sent['message_id'], '20');
+    expect(sent['saved_item_id'], '30');
+  });
+
   test('a user submission posts info and checklist steps', () async {
     adapter.body = jsonEncode(<String, String>{'report_id': '7'});
 

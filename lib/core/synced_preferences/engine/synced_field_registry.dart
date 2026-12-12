@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/synced_preferences/engine/synced_field_adapter.d
 import 'package:fluxer_app/core/synced_preferences/fields/accessibility_overrides_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/accessibility_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/channel_frecency_synced_field.dart';
+import 'package:fluxer_app/core/synced_preferences/fields/dismissed_upsells_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/double_tap_action_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/double_tap_reaction_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/emoji_skin_tone_synced_field.dart';
@@ -49,6 +50,7 @@ void registerDefaultSyncedFieldAdapters({
   registerAdapter(GuildFoldersSyncedField(ref));
   registerAdapter(LocalSpamOverridesSyncedField(ref));
   registerAdapter(NagbarDismissalsSyncedField(ref));
+  registerAdapter(DismissedUpsellsSyncedField(ref));
   registerAdapter(TextualPreviewSyncedField(ref));
   registerAdapter(EmojiPickerSyncedField(ref));
   registerAdapter(StickerPickerSyncedField(ref));

@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/database/daos/composer_draft_dao.dart';
 import 'package:fluxer_app/core/database/daos/dm_channel_dao.dart';
 import 'package:fluxer_app/core/database/daos/dm_folder_settings_dao.dart';
 import 'package:fluxer_app/core/database/daos/favorite_channels_dao.dart';
+import 'package:fluxer_app/core/database/daos/favorite_items_dao.dart';
 import 'package:fluxer_app/core/database/daos/favorite_memes_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_emoji_dao.dart';
@@ -41,6 +42,7 @@ import 'package:fluxer_app/core/database/tables/dm_channels.dart';
 import 'package:fluxer_app/core/database/tables/dm_folder_settings.dart';
 import 'package:fluxer_app/core/database/tables/favorite_categories.dart';
 import 'package:fluxer_app/core/database/tables/favorite_channels.dart';
+import 'package:fluxer_app/core/database/tables/favorite_items.dart';
 import 'package:fluxer_app/core/database/tables/favorite_memes.dart';
 import 'package:fluxer_app/core/database/tables/favorite_settings.dart';
 import 'package:fluxer_app/core/database/tables/guild_emojis.dart';
@@ -95,6 +97,8 @@ part 'fluxer_database.g.dart';
     UserNotesTable,
     PinnedDmsTable,
     FavoriteMemesTable,
+    FavoriteItemsTable,
+    FavoriteItemsVersionTable,
     RtcRegionsTable,
     GuildEmojis,
     GuildStickers,
@@ -134,6 +138,7 @@ part 'fluxer_database.g.dart';
     UserNotesDao,
     PinnedDmsDao,
     FavoriteMemesDao,
+    FavoriteItemsDao,
     RtcRegionsDao,
     GuildEmojiDao,
     GuildStickerDao,
@@ -159,7 +164,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 119;
+  int get schemaVersion => 120;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1798,6 +1803,10 @@ class FluxerDatabase extends _$FluxerDatabase {
           )) {
         await m.addColumn(servers, servers.selfAssignableRoleSectionsJson);
       }
+      if (from < 120) {
+        await _createTableIfNotExists(m, favoriteItemsTable);
+        await _createTableIfNotExists(m, favoriteItemsVersionTable);
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       _opened = true;
@@ -1837,6 +1846,7 @@ class FluxerDatabase extends _$FluxerDatabase {
       await userNotesDao.clearAll();
       await pinnedDmsDao.clearAll();
       await favoriteMemesDao.clearAll();
+      await favoriteItemsDao.clearAll();
       await rtcRegionsDao.clearAll();
       await guildEmojiDao.clearAll();
       await guildStickerDao.clearAll();

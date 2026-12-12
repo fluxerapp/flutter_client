@@ -78,9 +78,11 @@ Future<void> _showDetailsMoreSheet(
       final commonItems = <Widget>[
         if (showFavorite)
           FluxerBottomSheetMenuItem(
-            label: isFavorite
-                ? l10n.favoritesRemoveFromFavorites
-                : l10n.favoritesAddToFavorites,
+            label: toggleFavoriteChannelLabel(
+              l10n,
+              favorited: isFavorite,
+              favoritesEnabled: ref.read(favoritesEnabledProvider),
+            ),
             icon: isFavorite ? PhosphorIconsFill.star : PhosphorIconsBold.star,
             onTap: () => run(() => onToggleFavorite(isFavorite: isFavorite)),
           ),

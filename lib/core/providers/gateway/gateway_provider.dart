@@ -29,7 +29,9 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/current_auth_session_provider.dart';
+import 'package:fluxer_app/features/bookmarks/providers/bookmark_items_provider.dart';
 import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
+import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_repository_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
@@ -43,6 +45,8 @@ import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.da
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_sync_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
+import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/forum/providers/post_unreads_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
@@ -348,6 +352,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(gatewayFullRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
+      ref.read(favoritesCopiesProvider.notifier).start();
+      ref.read(bookmarkItemsProvider.notifier).invalidate();
+      forgetSavedStateChecks();
       unawaited(
         ref
             .read(messageRepositoryProvider)
@@ -367,6 +374,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       unawaited(markShellCacheLive());
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
+      forgetSavedStateChecks();
       ref.read(voiceSessionProvider.notifier).handleGatewayResumed();
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
@@ -606,6 +614,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onGuildRemove: (guildId) => ifMounted(() {
       forgetGuildSessionState(guildId);
+      ref.read(bookmarkItemsProvider.notifier).markGuildGone(guildId);
       DrawerNavigationCoordinator.leaveDeletedGuild(ref.container, guildId);
     }),
     onThreadGuildsReady: (active, unavailable) => ifMounted(() {
@@ -639,6 +648,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(chatViewModelProvider.notifier).forgetChannel(channelId);
       ref.read(slowmodeTrackerProvider.notifier).clearChannel(channelId);
       ref.read(savedMessagesProvider.notifier).handleChannelDelete(channelId);
+      ref.read(bookmarkItemsProvider.notifier).markChannelGone(channelId);
       DrawerNavigationCoordinator.leaveDeletedChannel(ref.container, channelId);
     }),
     onSavedMessageCreate: (message) => ifMounted(() {
@@ -677,6 +687,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(savedMessagesProvider.notifier)
           .handleMessageDelete(event.messageId);
+      ref.read(bookmarkItemsProvider.notifier).markMessagesGone(<String>[
+        event.messageId,
+      ]);
       messageBus.emit(MessageDeleted(event));
     }),
     onMessageDeleteBulk: (event) => ifMounted(() {
@@ -684,6 +697,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
         savedMessagesProvider.notifier,
       );
       event.ids.forEach(saved.handleMessageDelete);
+      ref.read(bookmarkItemsProvider.notifier).markMessagesGone(event.ids);
       messageBus.emit(MessagesDeletedBulk(event));
     }),
     onMessageReactionChange: (channelId, messageId, {reactionsJson}) =>
@@ -871,6 +885,46 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       unawaited(
         ref.read(voiceSessionProvider.notifier).handleChannelUpdated(channelId),
       );
+    }),
+    onFavoritesReady: (state) => ifMounted(() {
+      ref.read(favoriteItemsProvider.notifier).handleReady(state);
+    }),
+    onFavoriteItemCreate: (event) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleItemCreate(event.item, event.version, event.nonce);
+    }),
+    onFavoriteItemsChange: (items, version) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleItemsUpdate(items, version);
+    }),
+    onFavoriteItemDelete: (event) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleItemDelete(event.itemIds, event.version);
+    }),
+    onFavoritesStateUpdate: (event) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleStateUpdate(event.state, resync: event.resync);
+    }),
+    onSavedMessageItemCreate: (item) => ifMounted(() {
+      ref.read(bookmarkItemsProvider.notifier).upsert(item);
+    }),
+    onSavedMessageItemUpdate: (item) => ifMounted(() {
+      ref.read(bookmarkItemsProvider.notifier).replace(item);
+    }),
+    onSavedMessageItemDelete: (event) => ifMounted(() {
+      final BookmarkItemsNotifier bookmarks = ref.read(
+        bookmarkItemsProvider.notifier,
+      );
+      if (event.resync) {
+        bookmarks.invalidate();
+        forgetSavedStateChecks();
+      } else {
+        bookmarks.removeIds(event.itemIds);
+      }
     }),
     onOperatorPassUpdate: (passes) => ifMounted(() {
       final int? previousCount = lastOperatorPassCount;

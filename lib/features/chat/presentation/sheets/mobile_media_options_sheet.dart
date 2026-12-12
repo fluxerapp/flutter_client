@@ -130,6 +130,7 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     final MediaFavoriteState favoriteState = watchMediaFavoriteState(
       ref,
       target: favoriteTarget,
+      l10n: l10n,
     );
     final List<Widget> mediaItems = <Widget>[
       ...buildMediaFavoriteMenuItems(

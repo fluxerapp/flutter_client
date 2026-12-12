@@ -27142,5 +27142,1054 @@
   "selfAssignableRolesEditRoleHint": "Edit description or remove",
   "@selfAssignableRolesEditRoleHint": {
     "description": "Screen reader hint on a role in a self-assignable role section in the editor on touch screens. Tapping it opens a sheet to edit the role's description or remove it from the section."
+  },
+  "favoriteItemsAutoNameImageFrom": "Image from {name}",
+  "@favoriteItemsAutoNameImageFrom": {
+    "description": "Name given to a new favorite image when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameGifFrom": "GIF from {name}",
+  "@favoriteItemsAutoNameGifFrom": {
+    "description": "Name given to a new favorite GIF when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameVideoFrom": "Video from {name}",
+  "@favoriteItemsAutoNameVideoFrom": {
+    "description": "Name given to a new favorite video when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameAudioFrom": "Audio from {name}",
+  "@favoriteItemsAutoNameAudioFrom": {
+    "description": "Name given to a new favorite audio clip when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameStickerFrom": "Sticker from {name}",
+  "@favoriteItemsAutoNameStickerFrom": {
+    "description": "Name given to a new favorite sticker when it has no name. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameLinkFrom": "Link from {name}",
+  "@favoriteItemsAutoNameLinkFrom": {
+    "description": "Name given to a new favorite link when the page has no title. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsKindImage": "Image",
+  "@favoriteItemsKindImage": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite image."
+  },
+  "favoriteItemsKindGif": "GIF",
+  "@favoriteItemsKindGif": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite GIF."
+  },
+  "favoriteItemsKindVideo": "Video",
+  "@favoriteItemsKindVideo": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite video."
+  },
+  "favoriteItemsKindAudio": "Audio",
+  "@favoriteItemsKindAudio": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite audio clip."
+  },
+  "favoriteItemsKindSticker": "Sticker",
+  "@favoriteItemsKindSticker": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite sticker."
+  },
+  "favoriteItemsKindLink": "Link",
+  "@favoriteItemsKindLink": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite link."
+  },
+  "favoriteItemsAddedToast": "Added to Favorites",
+  "@favoriteItemsAddedToast": {
+    "description": "Toast shown after adding something to Favorites. Followed by an Open action."
+  },
+  "favoriteItemsOpenAction": "Open",
+  "@favoriteItemsOpenAction": {
+    "description": "Action in the Added to Favorites toast that opens the Favorites tab of the picker."
+  },
+  "favoriteItemsRemovedToast": "Removed from Favorites",
+  "@favoriteItemsRemovedToast": {
+    "description": "Toast shown after an item was removed from Favorites. Followed by an Undo action."
+  },
+  "favoriteItemsRemovedManyToast": "{count, plural, =1{Removed {count} favorite} other{Removed {count} favorites}}",
+  "@favoriteItemsRemovedManyToast": {
+    "description": "Toast shown after several items were removed from Favorites at once. Followed by an Undo action.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsUndo": "Undo",
+  "@favoriteItemsUndo": {
+    "description": "Action in the toast after removing favorites that puts them back."
+  },
+  "favoriteItemsCouldNotAdd": "Couldn't add that to Favorites. Try again.",
+  "@favoriteItemsCouldNotAdd": {
+    "description": "Toast shown when adding an image, GIF, video, sticker or link to Favorites failed."
+  },
+  "favoriteItemsCouldNotRemove": "Couldn't remove that from Favorites. Try again.",
+  "@favoriteItemsCouldNotRemove": {
+    "description": "Toast shown when removing an item from Favorites failed."
+  },
+  "favoriteItemsCouldNotRemoveMany": "{count, plural, =1{Couldn't remove {count} favorite. Try again.} other{Couldn't remove {count} favorites. Try again.}}",
+  "@favoriteItemsCouldNotRemoveMany": {
+    "description": "Toast shown when removing several selected favorites failed for some of them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsCouldNotSave": "Couldn't save your changes. Try again.",
+  "@favoriteItemsCouldNotSave": {
+    "description": "Toast shown when renaming or tagging a favorite failed."
+  },
+  "favoriteItemsRestoredToast": "Restored {name}",
+  "@favoriteItemsRestoredToast": {
+    "description": "Toast shown after a missing file of a favorite was uploaded again from this device. name is the favorite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreMismatch": "Couldn't restore {name}. The copy on this computer is a different file.",
+  "@favoriteItemsRestoreMismatch": {
+    "description": "Toast shown when the local copy of a favorite does not match the file it had. name is the favorite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreTooLarge": "{name} is too large to restore. The limit is {limit}.",
+  "@favoriteItemsRestoreTooLarge": {
+    "description": "Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreFailed": "Couldn't restore {name}. Try again.",
+  "@favoriteItemsRestoreFailed": {
+    "description": "Toast shown when restoring the missing file of a favorite failed. name is the favorite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsSizeUnitByte": "B",
+  "@favoriteItemsSizeUnitByte": {
+    "description": "Short unit for bytes in a file size such as 512 B."
+  },
+  "favoriteItemsSizeUnitKilobyte": "kB",
+  "@favoriteItemsSizeUnitKilobyte": {
+    "description": "Short unit for kilobytes in a file size such as 39.1 kB."
+  },
+  "favoriteItemsSizeUnitMegabyte": "MB",
+  "@favoriteItemsSizeUnitMegabyte": {
+    "description": "Short unit for megabytes in a file size such as 2.4 MB."
+  },
+  "favoriteItemsSizeUnitGigabyte": "GB",
+  "@favoriteItemsSizeUnitGigabyte": {
+    "description": "Short unit for gigabytes in a file size such as 1.2 GB."
+  },
+  "favoriteItemsSizeUnitTerabyte": "TB",
+  "@favoriteItemsSizeUnitTerabyte": {
+    "description": "Short unit for terabytes in a file size such as 1.0 TB."
+  },
+  "favoriteItemsAddToFavorites": "Add to Favorites",
+  "@favoriteItemsAddToFavorites": {
+    "description": "Menu item and button that adds an image, GIF, video, sticker or link to Favorites."
+  },
+  "favoriteItemsRemoveFromFavorites": "Remove from Favorites",
+  "@favoriteItemsRemoveFromFavorites": {
+    "description": "Menu item and button that removes an item from Favorites."
+  },
+  "favoritesChannelsTitle": "Favorite channels",
+  "@favoritesChannelsTitle": {
+    "description": "Name of the list of channels and DMs someone starred, shown in the community list and its header."
+  },
+  "favoritesAddToFavoriteChannels": "Add to Favorite channels",
+  "@favoritesAddToFavoriteChannels": {
+    "description": "Tooltip and menu item that adds the current channel or DM to the Favorite channels list in the community list."
+  },
+  "favoritesRemoveFromFavoriteChannels": "Remove from Favorite channels",
+  "@favoritesRemoveFromFavoriteChannels": {
+    "description": "Tooltip and menu item that removes the current channel or DM from the Favorite channels list."
+  },
+  "emojiMenuPinToTop": "Pin to top",
+  "@emojiMenuPinToTop": {
+    "description": "Emoji context menu action that keeps the emoji at the top of the emoji picker."
+  },
+  "emojiMenuUnpinFromTop": "Unpin from top",
+  "@emojiMenuUnpinFromTop": {
+    "description": "Emoji context menu action that stops keeping the emoji at the top of the emoji picker."
+  },
+  "stickerMenuPinToTop": "Pin to top",
+  "@stickerMenuPinToTop": {
+    "description": "Sticker context menu action that keeps the sticker at the top of the sticker picker."
+  },
+  "stickerMenuUnpinFromTop": "Unpin from top",
+  "@stickerMenuUnpinFromTop": {
+    "description": "Sticker context menu action that stops keeping the sticker at the top of the sticker picker."
+  },
+  "bookmarksSearchPlaceholder": "Search bookmarks",
+  "@bookmarksSearchPlaceholder": {
+    "description": "Placeholder and label of the search field above the list of bookmarked messages."
+  },
+  "bookmarksOnlyWithFiles": "Only with files",
+  "@bookmarksOnlyWithFiles": {
+    "description": "Tooltip and label of the toggle button next to the bookmark search field that hides bookmarks without attached files."
+  },
+  "bookmarksNoLongerAvailable": "No longer available",
+  "@bookmarksNoLongerAvailable": {
+    "description": "Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason."
+  },
+  "bookmarksEditedAfterSave": "Edited after you saved it",
+  "@bookmarksEditedAfterSave": {
+    "description": "Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text."
+  },
+  "bookmarksSavedOn": "Saved {date}",
+  "@bookmarksSavedOn": {
+    "description": "When a message was bookmarked. {date} is a date such as 9 Dec 2026.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksCopyTakenOn": "Copy taken {date}",
+  "@bookmarksCopyTakenOn": {
+    "description": "For an older bookmark whose copy of the message was taken later than the bookmark itself. {date} is a date such as 9 Dec 2026.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksPoll": "Poll",
+  "@bookmarksPoll": {
+    "description": "Shown before the question of a poll on a bookmarked message. The bookmark keeps only the question, not the answers or votes."
+  },
+  "bookmarksFromAdultChannel": "From an 18+ channel",
+  "@bookmarksFromAdultChannel": {
+    "description": "Shown in place of the message text of a bookmark from an 18+ channel that the person cannot see."
+  },
+  "bookmarksEditLabel": "Edit label",
+  "@bookmarksEditLabel": {
+    "description": "Action on a bookmarked message that lets the person give it a short label of their own."
+  },
+  "bookmarksAddALabel": "Add a label",
+  "@bookmarksAddALabel": {
+    "description": "Placeholder of the text field for the label of a bookmarked message."
+  },
+  "bookmarksPartialSearch": "Only your newest bookmarks were searched.",
+  "@bookmarksPartialSearch": {
+    "description": "Footer under bookmark search results when search is limited to the newest bookmarks."
+  },
+  "bookmarksLoadFailed": "Couldn't load bookmarks",
+  "@bookmarksLoadFailed": {
+    "description": "Shown when the list of bookmarked messages failed to load. A Try again button follows."
+  },
+  "bookmarksCouldNotChange": "Couldn't change the bookmark. Try again.",
+  "@bookmarksCouldNotChange": {
+    "description": "Error toast when removing or relabelling a bookmarked message failed."
+  },
+  "bookmarksEmptyTitle": "No bookmarks yet",
+  "@bookmarksEmptyTitle": {
+    "description": "Title of the empty state in the list of bookmarked messages."
+  },
+  "bookmarksEndTitle": "You're at the end",
+  "@bookmarksEndTitle": {
+    "description": "Title at the end of the list of bookmarked messages."
+  },
+  "bookmarksEndText": "That's all of them.",
+  "@bookmarksEndText": {
+    "description": "End-of-list line in the list of bookmarked messages after every bookmark has been shown."
+  },
+  "bookmarksCopyText": "Copy text",
+  "@bookmarksCopyText": {
+    "description": "Menu item that copies the text of a bookmarked message."
+  },
+  "bookmarksLostAccess": "You lost access to this saved message. Remove?",
+  "@bookmarksLostAccess": {
+    "description": "Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it."
+  },
+  "bookmarksRemove": "Remove",
+  "@bookmarksRemove": {
+    "description": "Button on a saved message card the user lost access to. Removes the bookmark."
+  },
+  "bookmarksJumpTo": "Jump to {name}",
+  "@bookmarksJumpTo": {
+    "description": "Screen reader label of the channel name above a group of bookmarked messages. Opens that channel. {name} is the channel or conversation name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksGroupMembers": "{count, plural, =1{{count} member} other{{count} members}}",
+  "@bookmarksGroupMembers": {
+    "description": "Member count of a group DM shown under its name above bookmarked messages from it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarksDirectMessage": "Direct message",
+  "@bookmarksDirectMessage": {
+    "description": "Fallback name of a direct message conversation above bookmarked messages from it."
+  },
+  "bookmarksLabel": "Label: {label}",
+  "@bookmarksLabel": {
+    "description": "Screen reader text for the label a person gave a bookmarked message. {label} is that label.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsTab": "Favorites",
+  "@favoriteItemsTab": {
+    "description": "Name of the Favorites tab of the expression picker, its button next to the message box, and the label of the Favorites category list."
+  },
+  "favoriteItemsSearchPlaceholder": "Search favorites",
+  "@favoriteItemsSearchPlaceholder": {
+    "description": "Placeholder of the search box in the Favorites tab and in Favorites settings."
+  },
+  "favoriteItemsOptions": "Favorites options",
+  "@favoriteItemsOptions": {
+    "description": "Tooltip and accessible label of the menu button next to the Favorites search box."
+  },
+  "favoriteItemsSend": "Send",
+  "@favoriteItemsSend": {
+    "description": "Menu item that sends a favorite in the current chat."
+  },
+  "favoriteItemsRename": "Rename",
+  "@favoriteItemsRename": {
+    "description": "Menu item that renames a favorite in place."
+  },
+  "favoriteItemsEditTags": "Edit tags",
+  "@favoriteItemsEditTags": {
+    "description": "Menu item that opens a small editor for the search tags of a favorite."
+  },
+  "favoriteItemsCopyLink": "Copy link",
+  "@favoriteItemsCopyLink": {
+    "description": "Menu item that copies the link of a favorite."
+  },
+  "favoriteItemsJumpToMessage": "Jump to message",
+  "@favoriteItemsJumpToMessage": {
+    "description": "Menu item that opens the message a favorite came from."
+  },
+  "favoriteItemsShowInFolder": "Show in folder",
+  "@favoriteItemsShowInFolder": {
+    "description": "Desktop app menu item that shows the copy of a favorite in the folder on this computer."
+  },
+  "favoriteItemsDownload": "Download",
+  "@favoriteItemsDownload": {
+    "description": "Menu item that downloads the file of a favorite."
+  },
+  "favoriteItemsDownloadFailed": "Couldn't download that. Try again.",
+  "@favoriteItemsDownloadFailed": {
+    "description": "Toast shown when downloading the file of a favorite failed."
+  },
+  "favoriteItemsRestore": "Restore",
+  "@favoriteItemsRestore": {
+    "description": "Button and menu item on a favorite whose original file is no longer available. It uploads the copy on this computer again."
+  },
+  "favoriteItemsFileMissing": "File missing",
+  "@favoriteItemsFileMissing": {
+    "description": "Shown on a favorite whose original file is no longer available, for example because its message was deleted. Used on tiles, in lists and in the details line."
+  },
+  "favoriteItemsNamedFileMissing": "{name}, file missing",
+  "@favoriteItemsNamedFileMissing": {
+    "description": "Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsMeta": "{kind}, {detail}",
+  "@favoriteItemsMeta": {
+    "description": "Details line of a favorite. kind is its type, such as Image or GIF. detail is its file size, such as 39.1 kB, or the website of a link.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAddedOn": "Added {date}",
+  "@favoriteItemsAddedOn": {
+    "description": "Shown in the favorite editor. date is the day it was added, such as Dec 8.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreItem": "Restore {name}",
+  "@favoriteItemsRestoreItem": {
+    "description": "Accessible label of a tile in the Favorites tab whose original file is no longer available. Activating it uploads the copy on this computer again. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsSendItem": "Send {name}",
+  "@favoriteItemsSendItem": {
+    "description": "Accessible label of a tile in the Favorites tab. Activating it sends the item. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsName": "Name",
+  "@favoriteItemsName": {
+    "description": "Label of the name field of a favorite."
+  },
+  "favoriteItemsTags": "Tags",
+  "@favoriteItemsTags": {
+    "description": "Label of the tags field of a favorite."
+  },
+  "favoriteItemsAltText": "Alt text",
+  "@favoriteItemsAltText": {
+    "description": "Label of the field that describes a favorite for people using screen readers."
+  },
+  "favoriteItemsAltTextPlaceholder": "Describe it for people using screen readers",
+  "@favoriteItemsAltTextPlaceholder": {
+    "description": "Placeholder of the alt text field of a favorite."
+  },
+  "favoriteItemsTagsPlaceholder": "Separate tags with commas",
+  "@favoriteItemsTagsPlaceholder": {
+    "description": "Placeholder of the tags field of a favorite. Tags are typed as one line with commas between them."
+  },
+  "favoriteItemsSortBy": "Sort by",
+  "@favoriteItemsSortBy": {
+    "description": "Menu that changes the order of favorites."
+  },
+  "favoriteItemsType": "Type",
+  "@favoriteItemsType": {
+    "description": "Menu that filters favorites by type, such as only GIFs. Used on phones."
+  },
+  "favoriteItemsExport": "Export favorites",
+  "@favoriteItemsExport": {
+    "description": "Menu item and button that saves every favorite with its file, name and tags in one .zip file."
+  },
+  "favoriteItemsImport": "Import favorites",
+  "@favoriteItemsImport": {
+    "description": "Button in the empty Favorites tab and in Favorites settings that adds favorites from an exported .zip file."
+  },
+  "favoriteItemsSettings": "Favorites settings",
+  "@favoriteItemsSettings": {
+    "description": "Menu item that opens the Favorites tab in settings."
+  },
+  "favoriteItemsOpenFavorites": "Open Favorites",
+  "@favoriteItemsOpenFavorites": {
+    "description": "Shown next to the keyboard shortcut that opens the Favorites tab."
+  },
+  "favoriteItemsEmptyTitle": "No favorites yet",
+  "@favoriteItemsEmptyTitle": {
+    "description": "Empty state title of the Favorites tab and settings."
+  },
+  "favoriteItemsEmptyHintDesktop": "Hover any media and select the star, or right-click it",
+  "@favoriteItemsEmptyHintDesktop": {
+    "description": "Text in the empty Favorites tab on computers. Media means an image, GIF or video in chat."
+  },
+  "favoriteItemsEmptyHintTouch": "Press and hold any media, then tap Add to Favorites",
+  "@favoriteItemsEmptyHintTouch": {
+    "description": "Text in the empty Favorites tab on phones and tablets. Media means an image, GIF or video in chat."
+  },
+  "favoriteItemsNoResults": "No results",
+  "@favoriteItemsNoResults": {
+    "description": "Title when a search or filter in Favorites or in bookmarked messages finds nothing."
+  },
+  "favoriteItemsTryAnotherSearch": "Try another word or show all types.",
+  "@favoriteItemsTryAnotherSearch": {
+    "description": "Text when a search in Favorites finds nothing while a type filter such as GIFs is on."
+  },
+  "favoriteItemsTryAnotherWord": "Try another word.",
+  "@favoriteItemsTryAnotherWord": {
+    "description": "Text when a search in Favorites or in bookmarked messages finds nothing and every type is shown."
+  },
+  "favoriteItemsCheckConnection": "Check your connection and try again.",
+  "@favoriteItemsCheckConnection": {
+    "description": "Shown under the title when favorites or bookmarks failed to load. A Try again button follows."
+  },
+  "favoriteItemsLoadFailed": "Couldn't load favorites",
+  "@favoriteItemsLoadFailed": {
+    "description": "Shown in the Favorites tab and in Favorites settings when the list of favorites failed to load."
+  },
+  "favoriteItemsLoadStale": "Couldn't refresh favorites. What you see may be out of date.",
+  "@favoriteItemsLoadStale": {
+    "description": "Note above favorites saved on this device when loading the latest list failed. Followed by Try again."
+  },
+  "favoriteItemsTryAgain": "Try again",
+  "@favoriteItemsTryAgain": {
+    "description": "Button shown after Favorites or bookmarked messages failed to load. It loads them again."
+  },
+  "favoriteItemsDone": "Done",
+  "@favoriteItemsDone": {
+    "description": "Button that closes the tags editor of a favorite and saves the tags."
+  },
+  "favoriteItemsResultsFor": "{count, plural, =1{{count} result for \"{query}\" in names and tags} other{{count} results for \"{query}\" in names and tags}}",
+  "@favoriteItemsResultsFor": {
+    "description": "Line above Favorites search results. query is what the person typed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsFirstTitle": "Your first favorite is here",
+  "@favoriteItemsFirstTitle": {
+    "description": "Title of the one-time hint shown after someone adds their first favorite."
+  },
+  "favoriteItemsFirstText": "Everything you add shows up in this tab. Select one to send it, or rename and tag it from its menu.",
+  "@favoriteItemsFirstText": {
+    "description": "Text of the one-time hint shown after someone adds their first favorite."
+  },
+  "favoriteItemsFirstTextTouch": "Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.",
+  "@favoriteItemsFirstTextTouch": {
+    "description": "Text of the one-time hint shown on touch devices after someone adds their first favorite."
+  },
+  "favoriteItemsGotIt": "Got it",
+  "@favoriteItemsGotIt": {
+    "description": "Button that closes the first favorite hint."
+  },
+  "favoriteItemsShowingNewest": "Showing results from your newest {count} favorites",
+  "@favoriteItemsShowingNewest": {
+    "description": "Note under search results when only part of a very large collection could be searched.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "favoriteItemsFilterAll": "All favorites",
+  "@favoriteItemsFilterAll": {
+    "description": "Filter that shows every favorite."
+  },
+  "favoriteItemsFilterImages": "Images",
+  "@favoriteItemsFilterImages": {
+    "description": "Filter that shows only image favorites."
+  },
+  "favoriteItemsFilterGifs": "GIFs",
+  "@favoriteItemsFilterGifs": {
+    "description": "Filter that shows only GIF favorites."
+  },
+  "favoriteItemsFilterVideos": "Videos",
+  "@favoriteItemsFilterVideos": {
+    "description": "Filter that shows only video favorites."
+  },
+  "favoriteItemsFilterStickers": "Stickers",
+  "@favoriteItemsFilterStickers": {
+    "description": "Filter that shows only sticker favorites."
+  },
+  "favoriteItemsFilterLinks": "Links",
+  "@favoriteItemsFilterLinks": {
+    "description": "Filter that shows only link favorites."
+  },
+  "favoriteItemsFilterAudio": "Audio",
+  "@favoriteItemsFilterAudio": {
+    "description": "Filter that shows only audio favorites."
+  },
+  "favoriteItemsRecentlyUsed": "Recently used",
+  "@favoriteItemsRecentlyUsed": {
+    "description": "Filter and sort option for favorites, the ones sent most recently first."
+  },
+  "favoriteItemsSortAdded": "Recently added",
+  "@favoriteItemsSortAdded": {
+    "description": "Sort option for favorites, newest first."
+  },
+  "favoriteItemsSortName": "Name",
+  "@favoriteItemsSortName": {
+    "description": "Sort option for favorites, by name A to Z."
+  },
+  "favoriteItemsSortSize": "Size",
+  "@favoriteItemsSortSize": {
+    "description": "Sort option for favorites, largest first."
+  },
+  "favoriteItemsToggleShortcut": "Toggle Favorites",
+  "@favoriteItemsToggleShortcut": {
+    "description": "Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case."
+  },
+  "favoriteItemsShowButton": "Show Favorites button",
+  "@favoriteItemsShowButton": {
+    "description": "Switch that shows the Favorites button next to the message box."
+  },
+  "favoriteItemsPinned": "Pinned",
+  "@favoriteItemsPinned": {
+    "description": "Heading of the emojis or stickers someone pinned to the top of the emoji or sticker picker."
+  },
+  "favoriteItemsCopiesOnThisComputer": "Copies on this computer",
+  "@favoriteItemsCopiesOnThisComputer": {
+    "description": "Heading of the desktop app feature that keeps a copy of every favorite in a folder."
+  },
+  "favoriteItemsCopiesOffTitle": "Copies on this computer are off",
+  "@favoriteItemsCopiesOffTitle": {
+    "description": "Status of the desktop app feature that keeps a copy of every favorite in a folder."
+  },
+  "favoriteItemsCopiesOffDetail": "Keep a copy of each favorite in a folder you choose.",
+  "@favoriteItemsCopiesOffDetail": {
+    "description": "Second line of the status when copies on this computer are off."
+  },
+  "favoriteItemsCopiesCopying": "Copying {done} of {total}",
+  "@favoriteItemsCopiesCopying": {
+    "description": "Status while favorites are being copied to this computer.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "favoriteItemsCopiesUpToDateTitle": "Copies on this computer are up to date",
+  "@favoriteItemsCopiesUpToDateTitle": {
+    "description": "Status when every favorite has a copy on this computer."
+  },
+  "favoriteItemsCopiesUpToDate": "Up to date",
+  "@favoriteItemsCopiesUpToDate": {
+    "description": "Short status when every favorite has a copy on this computer."
+  },
+  "favoriteItemsCopiesCountAndSize": "{count, plural, =1{{count} file, {size}} other{{count} files, {size}}}",
+  "@favoriteItemsCopiesCountAndSize": {
+    "description": "How many favorites have a copy on this computer and how much space they use, such as 26 files, 4.2 MB.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsCopiesUpToDateCopied": "Up to date, last copied {when}",
+  "@favoriteItemsCopiesUpToDateCopied": {
+    "description": "Short status when every favorite has a copy on this computer. when is a time such as 2 minutes ago.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsCopiesPausedTitle": "Copies paused",
+  "@favoriteItemsCopiesPausedTitle": {
+    "description": "Status when copying favorites is paused."
+  },
+  "favoriteItemsCopiesPausedDetail": "Resume from Favorites settings",
+  "@favoriteItemsCopiesPausedDetail": {
+    "description": "Second line when copying favorites was paused by the person."
+  },
+  "favoriteItemsCopiesOfflineTitle": "Waiting for a connection",
+  "@favoriteItemsCopiesOfflineTitle": {
+    "description": "Status when favorites cannot be copied because the computer is offline."
+  },
+  "favoriteItemsCopiesOfflineDetail": "Copying resumes when you're back online",
+  "@favoriteItemsCopiesOfflineDetail": {
+    "description": "Second line when favorites cannot be copied because the computer is offline."
+  },
+  "favoriteItemsCopiesDiskFull": "Your disk is full. Free up some space and try again.",
+  "@favoriteItemsCopiesDiskFull": {
+    "description": "Error when copies of favorites cannot be written because the disk is full."
+  },
+  "favoriteItemsCopiesMissingFolder": "Fluxer can't find the folder. Reconnect the drive or choose another folder.",
+  "@favoriteItemsCopiesMissingFolder": {
+    "description": "Error when the folder for copies of favorites is gone, for example an unplugged drive."
+  },
+  "favoriteItemsCopiesNoPermission": "Fluxer isn't allowed to write to this folder. Choose another folder or change its permissions.",
+  "@favoriteItemsCopiesNoPermission": {
+    "description": "Error when the folder for copies of favorites cannot be written to."
+  },
+  "favoriteItemsCopiesOtherAccount": "This folder has another account's favorites. Choose another folder.",
+  "@favoriteItemsCopiesOtherAccount": {
+    "description": "Error when the chosen folder already holds copies for a different account."
+  },
+  "favoriteItemsOpenFolder": "Open folder",
+  "@favoriteItemsOpenFolder": {
+    "description": "Button that opens the folder with copies of favorites."
+  },
+  "favoriteItemsChooseFolder": "Choose folder",
+  "@favoriteItemsChooseFolder": {
+    "description": "Button that picks the folder for copies of favorites."
+  },
+  "favoriteItemsCopiesPause": "Pause",
+  "@favoriteItemsCopiesPause": {
+    "description": "Button that pauses copying favorites to this computer."
+  },
+  "favoriteItemsCopiesResume": "Resume",
+  "@favoriteItemsCopiesResume": {
+    "description": "Button that resumes copying favorites to this computer."
+  },
+  "favoriteItemsKeepCopies": "Keep copies on this computer",
+  "@favoriteItemsKeepCopies": {
+    "description": "Switch in Favorites settings in the desktop app."
+  },
+  "favoriteItemsKeepCopiesText": "Fluxer saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+  "@favoriteItemsKeepCopiesText": {
+    "description": "Description of the switch that keeps copies of favorites on this computer."
+  },
+  "favoriteItemsCopiesTurnedOff": "Copying is off. Your folder and the files in it are still there.",
+  "@favoriteItemsCopiesTurnedOff": {
+    "description": "Shown under the copies switch while it is off and a folder exists."
+  },
+  "favoriteItemsCopiesRemovedNote": "When you remove a favorite, its copy moves to the Removed folder in this folder and is deleted after 30 days.",
+  "@favoriteItemsCopiesRemovedNote": {
+    "description": "Note under the copies folder in Favorites settings."
+  },
+  "favoriteItemsCopiesStatus": "Status",
+  "@favoriteItemsCopiesStatus": {
+    "description": "Label of the copies status in Favorites settings."
+  },
+  "favoriteItemsCopiesFiles": "Files",
+  "@favoriteItemsCopiesFiles": {
+    "description": "Label of how many copies are on this computer."
+  },
+  "favoriteItemsCopiesOnDisk": "On disk",
+  "@favoriteItemsCopiesOnDisk": {
+    "description": "Label of how much space the copies use."
+  },
+  "favoriteItemsCopiesLastCopied": "Last copied",
+  "@favoriteItemsCopiesLastCopied": {
+    "description": "Label of when the copies on this computer were last brought up to date."
+  },
+  "favoriteItemsCopiesNever": "Not yet",
+  "@favoriteItemsCopiesNever": {
+    "description": "Shown when the copies were never brought up to date."
+  },
+  "favoriteItemsRestoreBannerTitle": "Missing files",
+  "@favoriteItemsRestoreBannerTitle": {
+    "description": "Title of the banner in Favorites settings in the desktop app when original files of favorites are gone."
+  },
+  "favoriteItemsRestoreBanner": "{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this computer.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this computer.}}",
+  "@favoriteItemsRestoreBanner": {
+    "description": "Banner in Favorites settings in the desktop app when files are missing and local copies exist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsRestoreAll": "Restore all",
+  "@favoriteItemsRestoreAll": {
+    "description": "Button that uploads every missing favorite file again from this computer."
+  },
+  "favoriteItemsRestoring": "Restoring {done} of {total}",
+  "@favoriteItemsRestoring": {
+    "description": "Progress while missing favorite files are uploaded again.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsRestoredFiles": "{count, plural, =1{Restored {count} file} other{Restored {count} files}}",
+  "@favoriteItemsRestoredFiles": {
+    "description": "Toast after missing favorite files were uploaded again from this computer or from an imported file.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsRestoredFilesSentence": "{count, plural, =1{Restored {count} file.} other{Restored {count} files.}}",
+  "@favoriteItemsRestoredFilesSentence": {
+    "description": "Sentence in a longer toast after an import, saying how many missing favorite files were uploaded again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsTransferTitle": "Export and import",
+  "@favoriteItemsTransferTitle": {
+    "description": "Heading in Favorites settings."
+  },
+  "favoriteItemsTransferText": "An export is a single .zip with every file and a list of names, tags and where each one came from. Importing it doesn't need the original messages or links and skips anything you already have.",
+  "@favoriteItemsTransferText": {
+    "description": "Description of export and import in Favorites settings."
+  },
+  "favoriteItemsShowInSuggestions": "Show favorites in suggestions",
+  "@favoriteItemsShowInSuggestions": {
+    "description": "Switch that shows favorites next to emojis when typing a colon."
+  },
+  "favoriteItemsShowInSuggestionsText": "When you type a colon and a word in the message box, matching favorites show up next to emojis.",
+  "@favoriteItemsShowInSuggestionsText": {
+    "description": "Description of the switch Show favorites in suggestions."
+  },
+  "favoriteItemsShowButtonText": "Shows a star button next to the message box. Select it to open Favorites.",
+  "@favoriteItemsShowButtonText": {
+    "description": "Description of the switch Show Favorites button."
+  },
+  "favoriteItemsHowItWorks": "How Favorites works",
+  "@favoriteItemsHowItWorks": {
+    "description": "Link to the help article about Favorites."
+  },
+  "favoriteItemsLearnMore": "Learn more",
+  "@favoriteItemsLearnMore": {
+    "description": "Link to the section of the Favorites help article about this setting."
+  },
+  "favoriteItemsYourFavorites": "Your favorites",
+  "@favoriteItemsYourFavorites": {
+    "description": "Heading of the list of favorites in Favorites settings, also its entry in the settings sidebar."
+  },
+  "favoriteItemsExportPreparing": "Getting your favorites ready",
+  "@favoriteItemsExportPreparing": {
+    "description": "Shown while an export of favorites collects the list of favorites, before the progress count starts."
+  },
+  "favoriteItemsImportPreparing": "Reading the file",
+  "@favoriteItemsImportPreparing": {
+    "description": "Shown while an import of favorites reads the chosen file, before the progress count starts."
+  },
+  "favoriteItemsExportRunning": "Exporting favorites",
+  "@favoriteItemsExportRunning": {
+    "description": "Read out by screen readers when an export of favorites starts, in place of the count that keeps changing."
+  },
+  "favoriteItemsImportRunning": "Importing favorites",
+  "@favoriteItemsImportRunning": {
+    "description": "Read out by screen readers when an import of favorites starts, in place of the count that keeps changing."
+  },
+  "favoriteItemsExportProgress": "Exporting {done} of {total}",
+  "@favoriteItemsExportProgress": {
+    "description": "Progress of an export of favorites.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportProgress": "Importing {done} of {total}",
+  "@favoriteItemsImportProgress": {
+    "description": "Progress of an import of favorites.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsAllTypes": "All types",
+  "@favoriteItemsAllTypes": {
+    "description": "Type filter in Favorites settings that shows everything."
+  },
+  "favoriteItemsSelect": "Select",
+  "@favoriteItemsSelect": {
+    "description": "Button that turns on selecting several favorites at once."
+  },
+  "favoriteItemsListView": "List",
+  "@favoriteItemsListView": {
+    "description": "Shows favorites as a list in settings."
+  },
+  "favoriteItemsGridView": "Grid",
+  "@favoriteItemsGridView": {
+    "description": "Shows favorites as a grid in settings."
+  },
+  "favoriteItemsLayout": "Layout",
+  "@favoriteItemsLayout": {
+    "description": "Label of the List and Grid switch above the favorites in settings."
+  },
+  "favoriteItemsSelectedCount": "{count, plural, =1{{count} selected} other{{count} selected}}",
+  "@favoriteItemsSelectedCount": {
+    "description": "How many favorites are selected in settings.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsExportSelected": "Export",
+  "@favoriteItemsExportSelected": {
+    "description": "Button that exports the selected favorites to an archive."
+  },
+  "favoriteItemsMore": "More",
+  "@favoriteItemsMore": {
+    "description": "Accessible label of the button that opens the menu of a favorite."
+  },
+  "favoriteItemsSelectAll": "Select all",
+  "@favoriteItemsSelectAll": {
+    "description": "Checkbox that selects every visible favorite."
+  },
+  "favoriteItemsExported": "{count, plural, =1{Exported {count} favorite} other{Exported {count} favorites}}",
+  "@favoriteItemsExported": {
+    "description": "Toast after an export of favorites finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsExportedSentence": "{count, plural, =1{Exported {count} favorite.} other{Exported {count} favorites.}}",
+  "@favoriteItemsExportedSentence": {
+    "description": "First sentence of a toast after an export of favorites finished where some files could not be fetched.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsMissingFilesSentence": "{count, plural, =1{{count} file was no longer available.} other{{count} files were no longer available.}}",
+  "@favoriteItemsMissingFilesSentence": {
+    "description": "Second sentence of a toast after an export of favorites, saying how many files could not be fetched.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsExportFailed": "Couldn't export your favorites. Try again.",
+  "@favoriteItemsExportFailed": {
+    "description": "Toast when building the favorites archive failed."
+  },
+  "favoriteItemsNothingToExport": "There are no favorites to export yet",
+  "@favoriteItemsNothingToExport": {
+    "description": "Toast when someone exports favorites but has none."
+  },
+  "favoriteItemsImported": "{count, plural, =1{Imported {count} favorite} other{Imported {count} favorites}}",
+  "@favoriteItemsImported": {
+    "description": "Toast after an import of favorites finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportedSentence": "{count, plural, =1{Imported {count} favorite.} other{Imported {count} favorites.}}",
+  "@favoriteItemsImportedSentence": {
+    "description": "Part of a longer toast after an import of favorites finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsAlreadyHereSentence": "{count, plural, =1{{count} was already in your favorites.} other{{count} were already in your favorites.}}",
+  "@favoriteItemsAlreadyHereSentence": {
+    "description": "Part of a longer toast after an import of favorites, saying how many items were already favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsNothingNew": "{count, plural, =1{Nothing new to import. It is already in your favorites.} other{Nothing new to import. All {count} are already in your favorites.}}",
+  "@favoriteItemsNothingNew": {
+    "description": "Toast after an import of favorites where every item in the file was already a favorite.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportSkipped": "{count, plural, =1{{count} item couldn't be added} other{{count} items couldn't be added}}",
+  "@favoriteItemsImportSkipped": {
+    "description": "Second toast after an import when some items in the archive were damaged or refused.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportUnreadable": "That file can't be read. Choose a Fluxer favorites archive (.zip) or a list of links (.txt).",
+  "@favoriteItemsImportUnreadable": {
+    "description": "Toast when the chosen import file is not a favorites archive."
+  },
+  "favoriteItemsImportNewer": "This archive was made by a newer version of Fluxer. Update the app and try again.",
+  "@favoriteItemsImportNewer": {
+    "description": "Toast when the favorites archive has a newer format version."
+  },
+  "favoriteItemsExportCancelled": "Export cancelled",
+  "@favoriteItemsExportCancelled": {
+    "description": "Toast after someone cancelled an export of favorites."
+  },
+  "favoriteItemsImportCancelled": "Import cancelled",
+  "@favoriteItemsImportCancelled": {
+    "description": "Toast after someone cancelled an import of favorites."
+  },
+  "favoriteItemsImportCancelledSentence": "Import cancelled.",
+  "@favoriteItemsImportCancelledSentence": {
+    "description": "First sentence of a toast after someone cancelled an import of favorites, followed by how many were imported before that."
+  },
+  "favoriteItemsSentenceJoin": "{first} {second}",
+  "@favoriteItemsSentenceJoin": {
+    "description": "Joins two sentences in one toast. Leave out the space in languages that do not put one between sentences.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsTransferBusy": "An export or import is still running. Try again when it finishes.",
+  "@favoriteItemsTransferBusy": {
+    "description": "Toast when an export or import is started while another one runs."
+  },
+  "favoriteItemsKeywordExport": "Export",
+  "@favoriteItemsKeywordExport": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "favoriteItemsKeywordImport": "Import",
+  "@favoriteItemsKeywordImport": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "favoriteItemsKeywordFolder": "Folder",
+  "@favoriteItemsKeywordFolder": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "favoriteItemsKeywordRestore": "Restore",
+  "@favoriteItemsKeywordRestore": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
   }
 }

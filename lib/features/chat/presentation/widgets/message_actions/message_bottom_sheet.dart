@@ -29,6 +29,10 @@ import 'package:fluxer_app/features/chat/utils/messages/embed_suppression.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_link.dart';
 import 'package:fluxer_app/features/chat/utils/messages/translate_offer.dart';
 import 'package:fluxer_app/features/chat/utils/messages/web_translation.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/sheet_menu_item.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
@@ -464,6 +468,7 @@ List<Widget> buildMessageActionMenuGroups({
 
   final bool isSaved =
       ref.watch(isMessageSavedProvider(message.id)).value ?? false;
+  refreshSavedStateIfStale(ref, message);
   final bool hasReactions = message.reactions.isNotEmpty;
   final bool isEmbedsSuppressed = message.suppressEmbeds;
   final bool isUserMessage = message.isUserMessage;
@@ -708,11 +713,12 @@ List<Widget> _buildAttachmentMenuItems({
             channelId: message.channelId,
             isMatureMedia: attachment.isMatureMedia,
           )
-      ? MessageMediaFavoriteTarget.forAttachment(attachment)
+      ? MessageMediaFavoriteTarget.forAttachment(attachment, message: message)
       : null;
   final MediaFavoriteState favoriteState = watchMediaFavoriteState(
     ref,
     target: favoriteTarget,
+    l10n: l10n,
   );
 
   return <Widget>[
@@ -814,10 +820,22 @@ class _MessageBottomSheetBody extends ConsumerWidget {
     await copyToClipboard(context: hostContext, value: url);
   }
 
-  Widget _linkGroup(BuildContext context, String url) {
+  Widget _linkGroup(
+    BuildContext context,
+    String url, {
+    required bool favorites,
+  }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final FavoriteTarget? favorite = favorites
+        ? messageLinkFavoriteTarget(l10n, message: message, url: url)
+        : null;
     return FluxerMenuGroup(
       children: [
+        if (favorite != null)
+          FavoriteToggleSheetMenuItem(
+            target: favorite,
+            onClose: () => Navigator.of(context).pop(),
+          ),
         FluxerBottomSheetMenuItem(
           icon: PhosphorIconsFill.arrowSquareOut,
           label: l10n.chatMessageOpenLink,
@@ -889,11 +907,13 @@ class _MessageBottomSheetBody extends ConsumerWidget {
             },
           ),
     ];
+    final bool favoritesEnabled = entries.favoritesEnabled;
     return <Widget>[
       for (final List<Widget> items in <List<Widget>>[
+        if (favoritesEnabled) <Widget>[...entries.favorites.map(item)],
         <Widget>[...entries.primary.map(item), ...entries.links.map(item)],
         <Widget>[
-          ...entries.favorites.map(item),
+          if (!favoritesEnabled) ...entries.favorites.map(item),
           ...entries.manage.map(item),
           ...searchItems,
           ...entries.danger.map(item),
@@ -907,6 +927,14 @@ class _MessageBottomSheetBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final MessageMediaMenuTarget? media = hostRef == null ? null : mediaTarget;
     final String? url = media == null ? linkUrl : null;
+    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
+    final List<FavoriteTarget> stickerFavorites =
+        favoritesEnabled && media == null
+        ? <FavoriteTarget>[
+            for (final MessageSticker sticker in message.stickers)
+              ?messageStickerFavoriteTarget(message: message, sticker: sticker),
+          ]
+        : const <FavoriteTarget>[];
     final List<Widget> groups = buildMessageActionMenuGroups(
       context: context,
       ref: ref,
@@ -954,7 +982,18 @@ class _MessageBottomSheetBody extends ConsumerWidget {
           FluxerBottomSheetGroupColumn(
             children: [
               if (media != null) ..._mediaGroups(context, ref, media),
-              if (url != null) _linkGroup(context, url),
+              if (stickerFavorites.isNotEmpty)
+                FluxerMenuGroup(
+                  children: <Widget>[
+                    for (final FavoriteTarget target in stickerFavorites)
+                      FavoriteToggleSheetMenuItem(
+                        target: target,
+                        onClose: () => Navigator.of(context).pop(),
+                      ),
+                  ],
+                ),
+              if (url != null)
+                _linkGroup(context, url, favorites: favoritesEnabled),
               ...groups,
             ],
           ),

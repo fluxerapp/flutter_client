@@ -44,6 +44,8 @@ import 'package:fluxer_app/features/chat/services/composer_mention_controller.da
 import 'package:fluxer_app/features/chat/services/composer_text_session.dart';
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_panel.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
+import 'package:fluxer_app/features/favorites/providers/picker_request_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/gifts/domain/chat_send_offer.dart';
 import 'package:fluxer_app/features/gifts/presentation/widgets/chat_send_bar.dart';
@@ -288,6 +290,21 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         }
         ref.read(pendingFavoriteMemeSelectionProvider.notifier).consume();
         _ctx.insert.handleFavoriteMemeSelection(pending);
+      })
+      ..listen<int>(favoritesPickerRequestProvider, (int? previous, int next) {
+        if (previous != null && next != previous) {
+          _ctx.openFavoritesPickerFromRequest();
+        }
+      })
+      ..listen<FavoriteItemSelection?>(pendingFavoriteItemSelectionProvider, (
+        _,
+        pending,
+      ) {
+        if (pending == null) {
+          return;
+        }
+        ref.read(pendingFavoriteItemSelectionProvider.notifier).consume();
+        _ctx.insert.handleFavoriteItemSelection(pending);
       })
       ..listen<Message?>(
         chatViewModelProvider.select((ChatViewState state) => state.replyingTo),

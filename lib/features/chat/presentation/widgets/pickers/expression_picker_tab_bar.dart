@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -11,9 +13,11 @@ class ExpressionPickerTabBar extends StatefulWidget {
     required this.tabs,
     required this.selected,
     required this.onSelected,
+    this.favorites = false,
     super.key,
   });
 
+  final bool favorites;
   final List<ExpressionPickerTab> tabs;
   final ExpressionPickerTab selected;
   final void Function(ExpressionPickerTab tab, {required bool viaKeyboard})
@@ -80,6 +84,22 @@ class _ExpressionPickerTabBarState extends State<ExpressionPickerTabBar> {
     return KeyEventResult.handled;
   }
 
+  Widget _withFavoritesTooltip(
+    ExpressionPickerTab tab,
+    FluxerLocalizations l10n,
+    Widget child,
+  ) {
+    if (tab != ExpressionPickerTab.memes || !widget.favorites) {
+      return child;
+    }
+    return FluxerTooltip(
+      message: l10n.favoriteItemsTab,
+      keybindAction: KeybindAction.chatToggleSavedMedia,
+      excludeFromSemantics: true,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -88,12 +108,20 @@ class _ExpressionPickerTabBarState extends State<ExpressionPickerTabBar> {
         spacing: kExpressionPickerTabGap,
         children: <Widget>[
           for (final ExpressionPickerTab tab in widget.tabs)
-            _ExpressionPickerTabButton(
-              label: expressionTabLabel(tab, l10n),
-              selected: tab == widget.selected,
-              focusNode: _nodeFor(tab),
-              onTap: () => widget.onSelected(tab, viaKeyboard: false),
-              onKeyEvent: (KeyEvent event) => _handleKey(tab, event),
+            _withFavoritesTooltip(
+              tab,
+              l10n,
+              _ExpressionPickerTabButton(
+                label: expressionTabLabel(
+                  tab,
+                  l10n,
+                  favorites: widget.favorites,
+                ),
+                selected: tab == widget.selected,
+                focusNode: _nodeFor(tab),
+                onTap: () => widget.onSelected(tab, viaKeyboard: false),
+                onKeyEvent: (KeyEvent event) => _handleKey(tab, event),
+              ),
             ),
         ],
       ),

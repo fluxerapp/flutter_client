@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_pre
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_menu.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -373,6 +374,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         builder: (sheetContext, close) => _StickerActionsSheet(
           sticker: sticker,
           isFavorite: favoriteKeys.contains(key),
+          pinLabels: ref.read(favoritesEnabledProvider),
           onToggleFavorite: () {
             close();
             unawaited(
@@ -391,8 +393,11 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     setState(() => _hoveredSticker = sticker);
   }
 
+  bool get _pinnedFavorites => ref.read(favoritesEnabledProvider);
+
   @override
   Widget build(BuildContext context) {
+    ref.watch(favoritesEnabledProvider);
     final colors = context.colors;
     final data = _watchPickerData();
 
@@ -648,7 +653,9 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     final label =
         labelOverride ??
         (category == 'favorites'
-            ? FluxerLocalizations.of(context).favoritesTitle
+            ? (_pinnedFavorites
+                  ? FluxerLocalizations.of(context).favoriteItemsPinned
+                  : FluxerLocalizations.of(context).favoritesTitle)
             : FluxerLocalizations.of(context).emojiFrequentlyUsed);
     if (widget.isMobile) {
       return ExpressionSectionHeader(
@@ -666,7 +673,9 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         ? ExpressionGuildIcon(guild: guild, size: 16)
         : category == 'favorites'
         ? PhosphorIcon(
-            PhosphorIconsFill.star,
+            _pinnedFavorites
+                ? PhosphorIconsFill.pushPin
+                : PhosphorIconsFill.star,
             size: 16,
             color: colors.textPrimaryMuted,
           )
@@ -838,8 +847,12 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       children: [
         if (data.favoriteStickers.isNotEmpty)
           ExpressionCategoryRailIconButton(
-            icon: PhosphorIconsFill.star,
-            semanticLabel: FluxerLocalizations.of(context).favoritesTitle,
+            icon: _pinnedFavorites
+                ? PhosphorIconsFill.pushPin
+                : PhosphorIconsFill.star,
+            semanticLabel: _pinnedFavorites
+                ? FluxerLocalizations.of(context).favoriteItemsPinned
+                : FluxerLocalizations.of(context).favoritesTitle,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
@@ -872,8 +885,12 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       children: [
         if (data.favoriteStickers.isNotEmpty)
           ExpressionRailButton(
-            label: FluxerLocalizations.of(context).favoritesTitle,
-            icon: PhosphorIconsFill.star,
+            label: _pinnedFavorites
+                ? FluxerLocalizations.of(context).favoriteItemsPinned
+                : FluxerLocalizations.of(context).favoritesTitle,
+            icon: _pinnedFavorites
+                ? PhosphorIconsFill.pushPin
+                : PhosphorIconsFill.star,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
@@ -1020,11 +1037,13 @@ class _StickerActionsSheet extends StatelessWidget {
     required this.sticker,
     required this.isFavorite,
     required this.onToggleFavorite,
+    this.pinLabels = false,
   });
 
   final StickerEntry sticker;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
+  final bool pinLabels;
 
   @override
   Widget build(BuildContext context) {
@@ -1077,13 +1096,17 @@ class _StickerActionsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           if (isFavorite)
             FluxerButton.secondary(
-              label: l10n.favoritesRemoveFromFavorites,
+              label: pinLabels
+                  ? l10n.stickerMenuUnpinFromTop
+                  : l10n.favoritesRemoveFromFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             )
           else
             FluxerButton.primary(
-              label: l10n.favoritesAddToFavorites,
+              label: pinLabels
+                  ? l10n.stickerMenuPinToTop
+                  : l10n.favoritesAddToFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -19,6 +20,7 @@ class FluxerToast {
     this.duration,
     this.action,
     this.leading,
+    this.liveMessage,
   });
 
   final String message;
@@ -26,6 +28,7 @@ class FluxerToast {
   final Duration? duration;
   final FluxerToastAction? action;
   final Widget? leading;
+  final ValueListenable<String>? liveMessage;
 
   static const Duration minimumDuration = Duration(milliseconds: 1500);
 

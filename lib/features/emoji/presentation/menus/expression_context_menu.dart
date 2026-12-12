@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provid
 import 'package:fluxer_app/features/emoji/domain/emoji_info_data.dart';
 import 'package:fluxer_app/features/emoji/domain/expression_kind.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_info_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
@@ -227,9 +228,24 @@ class _FavoriteToggleItem extends ConsumerWidget {
             .value ??
         const <String>[];
     final bool isFavorite = favorites.contains(key);
+    final bool pinLabels = ref.watch(favoritesEnabledProvider);
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String label = switch ((pinLabels, sticker, isFavorite)) {
+      (false, _, true) => strings.unfavorite,
+      (false, _, false) => strings.favorite,
+      (true, true, true) => l10n.stickerMenuUnpinFromTop,
+      (true, true, false) => l10n.stickerMenuPinToTop,
+      (true, false, true) => l10n.emojiMenuUnpinFromTop,
+      (true, false, false) => l10n.emojiMenuPinToTop,
+    };
     return FluxerMenuItem(
-      label: isFavorite ? strings.unfavorite : strings.favorite,
-      icon: isFavorite ? PhosphorIconsFill.star : PhosphorIconsBold.star,
+      label: label,
+      icon: switch ((pinLabels, isFavorite)) {
+        (true, true) => PhosphorIconsFill.pushPin,
+        (true, false) => PhosphorIconsBold.pushPin,
+        (false, true) => PhosphorIconsFill.star,
+        (false, false) => PhosphorIconsBold.star,
+      },
       onPressed: () {
         close();
         unawaited(
