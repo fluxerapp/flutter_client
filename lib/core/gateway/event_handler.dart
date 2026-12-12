@@ -907,6 +907,30 @@ class GatewayEventHandler {
             () => talker.debug('[Gateway] Unknown event: ${event.eventType}'),
           );
         }
+      case FavoriteItemCreateEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case FavoriteItemUpdateEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case FavoriteItemsUpdateEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case FavoriteItemDeleteEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case SavedMessageItemCreateEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case SavedMessageItemUpdateEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case SavedMessageItemDeleteEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case FavoritesStateUpdateEvent():
+        // TODO: Handle this case.
+        throw UnimplementedError();
     }
   }
 
