@@ -93,9 +93,13 @@ db.MembersCompanion memberCompanionFromSdk(
     roleIdsJson: Value(jsonEncode(sdk.roles)),
     joinedAt: Value(sdk.joinedAt),
     communicationDisabledUntil: Value(sdk.communicationDisabledUntil),
-    mentionFlags: sdk.mentionFlags == null
-        ? const Value.absent()
-        : Value(sdk.mentionFlags!.json),
+    mentionFlags: switch (readMentionReplyFlags(
+      mentionReplyFlags: sdk.mentionReplyFlags,
+      mentionFlags: sdk.mentionFlags,
+    )) {
+      null => const Value.absent(),
+      final int flags => Value(flags),
+    },
     profileFlags: sdk.profileFlags == null
         ? const Value.absent()
         : Value(sdk.profileFlags),
@@ -233,6 +237,11 @@ db.RolesCompanion roleFromSdk(GuildRoleResponse sdk, String guildId) {
   );
 }
 
+int? readMentionReplyFlags({
+  required MentionReplyPreferences? mentionReplyFlags,
+  required LegacyMentionReplyPreferences? mentionFlags,
+}) => mentionReplyFlags?.json ?? mentionFlags?.json;
+
 db.UsersCompanion userFromPartialSdk(UserPartialResponse sdk) {
   final bot = sdk.bot;
   final system = sdk.system;
@@ -246,7 +255,12 @@ db.UsersCompanion userFromPartialSdk(UserPartialResponse sdk) {
     bot: bot == null ? const Value.absent() : Value(bot),
     system: system == null ? const Value.absent() : Value(system),
     memberSince: Value(dateTimeFromUserSnowflakeOrNull(sdk.id)),
-    mentionFlags: Value(sdk.mentionFlags?.json),
+    mentionFlags: Value(
+      readMentionReplyFlags(
+        mentionReplyFlags: sdk.mentionReplyFlags,
+        mentionFlags: sdk.mentionFlags,
+      ),
+    ),
   );
 }
 

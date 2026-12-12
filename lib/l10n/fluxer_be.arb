@@ -12928,25 +12928,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Паважаць намер адпраўніка, без папярэджання, калі ў паведамленні ўключана або выключана @згадванне",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Са згадваннем праз @",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Прадвызначана ўключаць у адказах згадванне праз @ і папярэджваць адпраўніка, калі яго выключаюць",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Без згадвання праз @",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Прадвызначана не ўключаць у адказах згадванне праз @ і папярэджваць адпраўніка, калі яго ўключаюць",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Апавяшчэнні з агучваннем тэксту",
     "@notificationsTtsSectionTitle": {

@@ -10998,25 +10998,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Tôn trọng ý định của người gửi, không cảnh báo khi họ bật/tắt nhắc đến @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Ưu tiên @nhắc đến",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Mặc định các trả lời sẽ @nhắc đến bạn, và cảnh báo người gửi nếu họ tắt tùy chọn này",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Ưu tiên không @nhắc đến",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Mặc định các trả lời sẽ bỏ @nhắc đến, và cảnh báo người gửi nếu họ bật tùy chọn này",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Thông báo chuyển văn bản thành giọng nói",
     "@notificationsTtsSectionTitle": {

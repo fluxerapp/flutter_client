@@ -7866,6 +7866,34 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get chatReplyMentionEnableTooltip => '답장하는 사용자에게 알림을 보내려면 클릭하세요.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel => '답장한 사용자 멘션';
 
   @override
@@ -11227,22 +11255,44 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => '설정 안 함';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      '보낸 사람의 의도를 존중하여 @멘션 토글 시 경고 없음';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName => '@멘션 받기 선호';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      '기본적으로 @멘션을 포함하고, 발신자가 멘션을 해제하면 경고합니다';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName => '@멘션 안 받기 선호';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      '기본적으로 @멘션을 생략하고, 발신자가 멘션을 사용하면 경고합니다';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle => '텍스트 음성 변환 알림';

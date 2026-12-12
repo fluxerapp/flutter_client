@@ -14416,25 +14416,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respeitar a intenção de quem envia, sem aviso quando ativar ou desativar a @menção",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Preferir @menção",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Respostas para você usam @menção por padrão, e quem envia é avisado se desativá-la",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferir sem @menção",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Respostas para você omitem a @menção por padrão, e quem envia é avisado se ativá-la",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Notificações de texto para fala",
     "@notificationsTtsSectionTitle": {

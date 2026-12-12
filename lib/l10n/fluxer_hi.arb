@@ -10998,25 +10998,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "भेजने वाले के इरादे का सम्मान करें, @मेंशन टॉगल करने पर कोई चेतावनी नहीं",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@मेंशन चाहिए",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "डिफ़ॉल्ट रूप से जवाब आपको @मेंशन करें, और अगर भेजने वाला इसे बंद करता है, तो उसे चेतावनी दें",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "@मेंशन नहीं चाहिए",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "डिफ़ॉल्ट रूप से @मेंशन को जवाबों से हटा दें, और अगर भेजने वाला इसे चालू करता है, तो उसे चेतावनी दें",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "टेक्स्ट-टू-स्पीच सूचनाएं",
     "@notificationsTtsSectionTitle": {

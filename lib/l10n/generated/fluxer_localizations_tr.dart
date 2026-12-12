@@ -8178,6 +8178,34 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Yanıtladığınız kullanıcıya bildirim göndermeyi etkinleştirmek için tıklayın.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel => 'Yanıtlanan kişiyi etiketle';
 
   @override
@@ -11668,23 +11696,45 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => 'Tercih yok';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Gönderenin amacına saygı duyulur, @ bahsetme özelliğini açtıklarında uyarı gösterilmez';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName => '@bahsedilmeyi tercih et';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'Yanıtlar varsayılan olarak sizden @bahseder, gönderen bunu kapatırsa uyarılır';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName =>
       '@bahsedilmemeyi tercih et';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'Yanıtlar varsayılan olarak @bahsetmeyi atlar, gönderen bunu açarsa uyarılır';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle => 'Metin okuma bildirimleri';

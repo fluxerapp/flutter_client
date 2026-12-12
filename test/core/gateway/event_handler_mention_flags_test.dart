@@ -42,6 +42,12 @@ void main() {
     expect((await database.userDao.getUserById('100'))?.mentionFlags, 1);
   });
 
+  test('READY prefers the full mention reply bitfield', () async {
+    await sendReady(_privateUser(mentionFlags: 2, mentionReplyFlags: 6));
+
+    expect((await database.userDao.getUserById('100'))?.mentionFlags, 6);
+  });
+
   test('READY keeps the own member when a mention preference is set', () async {
     final Map<String, dynamic> self = _privateUser(mentionFlags: 1);
     await sendReady(
@@ -169,7 +175,10 @@ Map<String, dynamic> _partialUser(String id, {int? mentionFlags}) =>
       'mention_flags': ?mentionFlags,
     };
 
-Map<String, dynamic> _privateUser({int? mentionFlags}) => <String, dynamic>{
+Map<String, dynamic> _privateUser({
+  int? mentionFlags,
+  int? mentionReplyFlags,
+}) => <String, dynamic>{
   'id': '100',
   'username': 'tester',
   'discriminator': '0001',
@@ -178,6 +187,7 @@ Map<String, dynamic> _privateUser({int? mentionFlags}) => <String, dynamic>{
   'avatar_color': null,
   'flags': 0,
   'mention_flags': ?mentionFlags,
+  'mention_reply_flags': ?mentionReplyFlags,
   'is_staff': false,
   'acls': <String>[],
   'traits': <String>[],

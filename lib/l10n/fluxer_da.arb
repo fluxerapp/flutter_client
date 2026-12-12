@@ -8831,17 +8831,9 @@
             }
         }
     },
-    "notificationsMentionPreferMentionDescription": "Inkluder som standard en @omtale af dig i svar, og advar afsenderen, hvis omtalen slås fra",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Foretræk ingen @omtaler",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Udelad som standard en @omtale af dig i svar, og advar afsenderen, hvis omtalen slås til",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Lyde",
     "@notificationsSoundsSectionTitle": {
@@ -11189,10 +11181,6 @@
     "notificationsMentionNoPreferenceName": "Ingen præference",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respekter afsenderens hensigt, uden advarsel når de slår @-omtaler til/fra",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "voiceControlFlipCamera": "Skift kamera",
     "@voiceControlFlipCamera": {

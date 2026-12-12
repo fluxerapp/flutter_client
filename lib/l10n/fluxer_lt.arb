@@ -9198,18 +9198,6 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Gerbti siuntėjo ketinimus, be įspėjimo, kai jis įjungia @ paminėjimą",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferMentionDescription": "Pagal numatymą atsakymai jus @pamini, o siuntėjas įspėjamas, jei jis tai išjungia",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Pagal numatymą atsakymai praleidžia @paminėjimą, o siuntėjas įspėjamas, jei jis tai įjungia",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Garsai",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."

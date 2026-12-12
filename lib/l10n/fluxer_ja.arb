@@ -8931,14 +8931,6 @@
     "@notificationsReplyMentionPreferenceAriaLabel": {
         "description": "Accessibility label for the reply mention preference radio group."
     },
-    "notificationsMentionPreferMentionDescription": "返信ではデフォルトであなたに@メンションが付き、送信者がオフにすると警告が表示されます",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "返信ではデフォルトで@メンションが付かず、送信者がオンにすると警告が表示されます",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "サウンド",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -10274,10 +10266,6 @@
     "notificationsMentionPreferenceSectionTitle": "メンション設定",
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "@メンションのオンオフに関わらず、送信者の意図を尊重する",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMentionPreferMentionName": "@メンションあり",
     "@notificationsMentionPreferMentionName": {

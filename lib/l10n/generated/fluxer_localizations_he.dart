@@ -8081,6 +8081,34 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
       'יש ללחוץ כדי לאפשר תיוג של המשתמש שאליו משיבים.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel => 'הזכר את המשתמש שהגיב';
 
   @override
@@ -11518,22 +11546,44 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => 'ללא העדפה';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'יש לכבד את כוונת השולח, ללא אזהרה כשהוא מחליף את אזכור ה-@';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName => 'העדפת אזכור ב-@';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'כברירת מחדל, תגובות יאזכרו אותך ב-@, והשולח יקבל אזהרה אם יבטל זאת';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName => 'העדפה ללא אזכור ב-@';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'כברירת מחדל, תגובות ישמיטו את האזכור ב-@, והשולח יקבל אזהרה אם יפעיל אותו';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle => 'התראות טקסט לדיבור';

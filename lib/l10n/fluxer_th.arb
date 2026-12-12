@@ -11533,25 +11533,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "เคารพการตั้งค่าของผู้ส่ง โดยไม่มีการแจ้งเตือนเมื่อผู้ส่งเปิด/ปิดการกล่าวถึง (@)",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "ต้องการ @mention",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "ให้การตอบกลับกล่าวถึง (@) คุณโดยค่าเริ่มต้น และเตือนผู้ส่งหากพวกเขาปิดไว้",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "ไม่ต้องการ @mention",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "ให้การตอบกลับไม่กล่าวถึง (@) โดยค่าเริ่มต้น และเตือนผู้ส่งหากพวกเขาเปิดใช้งาน",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "เสียง",
     "@notificationsSoundsSectionTitle": {

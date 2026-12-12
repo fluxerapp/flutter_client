@@ -7711,6 +7711,34 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get chatReplyMentionEnableTooltip => '点击即可提醒你回复的用户。';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel => '提及已回复用户';
 
   @override
@@ -11016,22 +11044,44 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => '无偏好';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      '尊重发送者意图，对方切换@提及设置时，不发出提醒';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName => '接收 @提及';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      '默认回复会 @提及你，如果发送者关闭此功能，会提醒对方';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName => '不接收 @提及';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      '默认回复不带 @提及，如果发送者开启此功能，会提醒对方';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle => '文本转语音通知';
@@ -31080,22 +31130,10 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get notificationsMentionNoPreferenceName => '無偏好';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      '尊重傳送者的意圖，當對方開啟或關閉提及功能時，不顯示警告';
-
-  @override
   String get notificationsMentionPreferMentionName => '偏好 @提及';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      '預設回覆會 @提及您，若傳送者關閉提及，會提醒對方';
-
-  @override
   String get notificationsMentionPreferNoMentionName => '偏好不要 @提及';
-
-  @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      '預設回覆會省略 @提及，若傳送者啟用提及，會提醒對方';
 
   @override
   String get notificationsTtsSectionTitle => '文字轉語音通知';

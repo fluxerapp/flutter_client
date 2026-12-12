@@ -229,13 +229,13 @@ void main() {
       'author_id': 'author',
     };
 
-    Future<MentionReplyPreferences> Function(String, String) preferring(
+    Future<int> Function(String, String) preferring(
       MentionReplyPreferences preference, {
       List<String>? calls,
     }) {
       return (String authorId, String guildId) async {
         calls?.add('$authorId@$guildId');
-        return preference;
+        return preference.json!;
       };
     }
 
@@ -269,6 +269,27 @@ void main() {
         ),
         isTrue,
       );
+      expect(
+        await resolvePushReplyMention(
+          guildPayload,
+          lookupPreference: preferring(
+            MentionReplyPreferences.preferMentionNoWarning,
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('does not mention authors who quietly prefer no mention', () async {
+      expect(
+        await resolvePushReplyMention(
+          guildPayload,
+          lookupPreference: preferring(
+            MentionReplyPreferences.preferNoMentionNoWarning,
+          ),
+        ),
+        isFalse,
+      );
     });
 
     test('falls back to mentioning when the lookup fails', () async {
@@ -276,7 +297,7 @@ void main() {
         await resolvePushReplyMention(
           guildPayload,
           lookupPreference: (String authorId, String guildId) =>
-              Future<MentionReplyPreferences>.error(StateError('no db')),
+              Future<int>.error(StateError('no db')),
         ),
         isTrue,
       );

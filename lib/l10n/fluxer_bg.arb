@@ -10998,25 +10998,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Зачитане на намерението на подателя, без предупреждение при включване/изключване на споменаването с @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Предпочитам @споменаване",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "По подразбиране отговорите те @споменават, а изпращачът получава предупреждение, ако изключи споменаването",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Предпочитам без @споменаване",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "По подразбиране отговорите пропускат @споменаването, а изпращачът получава предупреждение, ако го включи",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Известия с текст към говор",
     "@notificationsTtsSectionTitle": {

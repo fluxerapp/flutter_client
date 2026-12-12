@@ -8631,14 +8631,6 @@
     "@notificationsReplyMentionPreferenceAriaLabel": {
         "description": "Accessibility label for the reply mention preference radio group."
     },
-    "notificationsMentionNoPreferenceDescription": "尊重发送者意图，对方切换@提及设置时，不发出提醒",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "默认回复不带 @提及，如果发送者开启此功能，会提醒对方",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "声音",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -11524,10 +11516,6 @@
     "notificationsMentionPreferMentionName": "接收 @提及",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferMentionDescription": "默认回复会 @提及你，如果发送者关闭此功能，会提醒对方",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMentionPreferNoMentionName": "不接收 @提及",
     "@notificationsMentionPreferNoMentionName": {

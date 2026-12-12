@@ -8477,17 +8477,9 @@
     "@userSettingsNavNotifications": {
         "description": "User settings navigation item for notification settings."
     },
-    "notificationsMentionNoPreferenceDescription": "보낸 사람의 의도를 존중하여 @멘션 토글 시 경고 없음",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@멘션 받기 선호",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferMentionDescription": "기본적으로 @멘션을 포함하고, 발신자가 멘션을 해제하면 경고합니다",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsResetToDefaultVolume": "기본 볼륨으로 재설정",
     "@notificationsResetToDefaultVolume": {
@@ -11538,10 +11530,6 @@
     "notificationsPushInactiveTimeoutLabel": "푸시 알림 비활성 대기 시간",
     "@notificationsPushInactiveTimeoutLabel": {
         "description": "Label for push notification inactive timeout setting."
-    },
-    "notificationsMentionPreferNoMentionDescription": "기본적으로 @멘션을 생략하고, 발신자가 멘션을 사용하면 경고합니다",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "소리",
     "@notificationsSoundsSectionTitle": {

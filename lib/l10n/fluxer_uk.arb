@@ -8588,14 +8588,6 @@
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
     },
-    "notificationsMentionPreferMentionDescription": "За замовчуванням відповіді міститимуть згадку @, а відправник отримає попередження, якщо він її вимкне",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "За замовчуванням відповіді не міститимуть згадки @, а відправник отримає попередження, якщо він її ввімкне",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Звуки",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -8669,10 +8661,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionNoPreferenceDescription": "Враховувати намір відправника, без попередження, коли він вмикає згадку @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMentionPreferMentionName": "Зі згадкою @",
     "@notificationsMentionPreferMentionName": {

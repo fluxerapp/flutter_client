@@ -8207,6 +8207,34 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Kliknite za omogućavanje obavijesti korisniku kojem odgovarate.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel =>
       'Spomeni korisnika koji je odgovorio';
 
@@ -11702,22 +11730,44 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => 'Bez preferencija';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Poštujte namjeru pošiljatelja, bez upozorenja kada uključi/isključi spominjanje s @';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName => 'Uz @spominjanje';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'Zadani odgovori uključuju spominjanje s @, a pošiljatelja se upozorava ako ga isključi';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName => 'Bez @spominjanja';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'Zadani odgovori izostavljaju spominjanje s @, a pošiljatelja se upozorava ako ga omogući';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle => 'Obavijesti putem govora';

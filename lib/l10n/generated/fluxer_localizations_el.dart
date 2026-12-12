@@ -8270,6 +8270,34 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       'Κάντε κλικ για να ενεργοποιήσετε την ειδοποίηση του χρήστη στον οποίο απαντάτε.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel =>
       'Αναφορά χρήστη στον οποίο απαντάτε';
 
@@ -11797,23 +11825,45 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => 'Καμία προτίμηση';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Σεβαστείτε την πρόθεση του αποστολέα, χωρίς προειδοποίηση όταν ενεργοποιεί την αναφορά @';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName => 'Προτίμηση αναφοράς με @';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'Από προεπιλογή οι απαντήσεις σάς κάνουν αναφορά (@mention) και ο αποστολέας προειδοποιείται αν το απενεργοποιήσει';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName =>
       'Προτίμηση χωρίς αναφορά με @';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'Από προεπιλογή οι απαντήσεις παραλείπουν την αναφορά (@mention) και ο αποστολέας προειδοποιείται αν την ενεργοποιήσει';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle =>

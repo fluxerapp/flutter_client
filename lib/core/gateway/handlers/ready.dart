@@ -156,7 +156,12 @@ class ReadyHandler {
           globalName: Value(event.user.globalName),
           avatar: Value(event.user.avatar),
           avatarColor: Value(event.user.avatarColor),
-          mentionFlags: Value(event.user.mentionFlags?.json),
+          mentionFlags: Value(
+            readMentionReplyFlags(
+              mentionReplyFlags: event.user.mentionReplyFlags,
+              mentionFlags: event.user.mentionFlags,
+            ),
+          ),
           bot: Value(event.user.bot ?? false),
           system: Value(event.user.system ?? false),
           memberSince: Value(dateTimeFromUserSnowflakeOrNull(event.user.id)),

@@ -322,6 +322,11 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     section: UserSettingsSection.notifications,
     fieldId: 'mention-preference',
     label: _l((l10n) => l10n.notificationsReplyMentionPreferenceAriaLabel),
+    keywords: [
+      _l((l10n) => l10n.notificationsMentionPreferenceSectionTitle),
+      _l((l10n) => l10n.notificationsMentionPreferenceSearchWarning),
+      _l((l10n) => l10n.notificationsMentionPreferenceSearchLock),
+    ],
   ),
   _UserSettingsSearchOption(
     id: 'notifications:tts-command',

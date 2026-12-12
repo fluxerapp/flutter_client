@@ -8635,10 +8635,6 @@
     "@notificationsEnableNotificationsLabel": {
         "description": "Toggle label for enabling push or system notifications."
     },
-    "notificationsMentionNoPreferenceDescription": "Absenderabsicht respektieren, keine Warnung beim Umschalten der @-Erwähnung",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@-Erwähnung bevorzugen",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -9282,10 +9278,6 @@
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
     },
-    "notificationsMentionPreferNoMentionDescription": "Die @-Erwähnung in Antworten standardmäßig weglassen und den Absender warnen, wenn er sie aktiviert",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsMasterVolumeDescription": "Legt die Lautstärke für alle Soundeffekte fest. Einzelne Sound-Einstellungen ignorieren dies.",
     "@notificationsMasterVolumeDescription": {
         "description": "Description for the master volume slider."
@@ -9805,10 +9797,6 @@
     "notificationsMentionPreferenceSectionTitle": "Erwähnungspräferenz",
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
-    },
-    "notificationsMentionPreferMentionDescription": "Dich in Antworten standardmäßig mit @ erwähnen und den Absender warnen, wenn er die Erwähnung deaktiviert",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsDisableAllSoundsLabel": "Alle Benachrichtigungstöne deaktivieren",
     "@notificationsDisableAllSoundsLabel": {

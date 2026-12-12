@@ -13150,6 +13150,42 @@ abstract class FluxerLocalizations {
   /// **'Click to enable pinging the user you\'re replying to.'**
   String get chatReplyMentionEnableTooltip;
 
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for an @mention on replies and you are warned before turning it off. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} wants to be @mentioned on replies.'**
+  String chatReplyMentionWantsMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for no @mention on replies and you are warned before turning it on. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} doesn\'t want to be @mentioned on replies.'**
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes an @mention on replies, and turning it off shows no warning. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} prefers to be @mentioned on replies but is fine if you turn it off.'**
+  String chatReplyMentionLikesMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes replies without an @mention, and turning it on shows no warning. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} prefers replies without an @mention but is fine if you turn it on.'**
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname);
+
+  /// Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to wants an @mention. "it" is the @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to confirm before turning it off.'**
+  String get chatReplyMentionConfirmTurnOffTooltip;
+
+  /// Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to doesn't want an @mention. "it" is the @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to confirm before turning it on.'**
+  String get chatReplyMentionConfirmTurnOnTooltip;
+
   /// Accessibility label for the reply bar mention toggle.
   ///
   /// In en, this message translates to:
@@ -18867,35 +18903,71 @@ abstract class FluxerLocalizations {
   /// **'No preference'**
   String get notificationsMentionNoPreferenceName;
 
-  /// Description for the no preference mention option.
+  /// Description of the "No preference" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Respect the sender\'s intent, with no warning when they toggle the @ mention'**
-  String get notificationsMentionNoPreferenceDescription;
+  /// **'People choose whether to @mention you when they reply.'**
+  String get notificationsMentionNoPreferenceBody;
 
-  /// Mention preference option: prefer @mention.
+  /// Reply mention preference option. Replies @mention the user by default and people can turn it off without a warning. The @ is literal. Keep it concise.
   ///
   /// In en, this message translates to:
   /// **'Prefer @mention'**
   String get notificationsMentionPreferMentionName;
 
-  /// Description for the prefer @mention option.
+  /// Description of the "Prefer @mention" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Default replies to @mention you, and warn the sender if they disable it'**
-  String get notificationsMentionPreferMentionDescription;
+  /// **'Replies @mention you by default. People can turn it off without a warning.'**
+  String get notificationsMentionPreferMentionBody;
 
-  /// Mention preference option: prefer no @mention.
+  /// Reply mention preference option. Replies @mention the user by default and people are warned before turning it off. The @ is literal. Keep it concise.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer @mention, with a warning'**
+  String get notificationsMentionPreferMentionWarnName;
+
+  /// Description of the "Prefer @mention, with a warning" option. The @ button is the mention toggle above the message box. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.'**
+  String get notificationsMentionPreferMentionWarnBody;
+
+  /// Reply mention preference option. Replies do not @mention the user by default and people can turn it on without a warning. The @ is literal. Keep it concise.
   ///
   /// In en, this message translates to:
   /// **'Prefer no @mention'**
   String get notificationsMentionPreferNoMentionName;
 
-  /// Description for the prefer no @mention option.
+  /// Description of the "Prefer no @mention" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Default replies to omit the @mention, and warn the sender if they enable it'**
-  String get notificationsMentionPreferNoMentionDescription;
+  /// **'Replies don\'t @mention you by default. People can turn it on without a warning.'**
+  String get notificationsMentionPreferNoMentionBody;
+
+  /// Reply mention preference option. Replies do not @mention the user by default and people are warned before turning it on. The @ is literal. Keep it concise.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer no @mention, with a warning'**
+  String get notificationsMentionPreferNoMentionWarnName;
+
+  /// Description of the "Prefer no @mention, with a warning" option. The @ button is the mention toggle above the message box. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.'**
+  String get notificationsMentionPreferNoMentionWarnBody;
+
+  /// Settings search synonym for the reply mention preference. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get notificationsMentionPreferenceSearchWarning;
+
+  /// Settings search synonym for the lock shown on the reply @mention button. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get notificationsMentionPreferenceSearchLock;
 
   /// Notifications settings section title for TTS controls.
   ///

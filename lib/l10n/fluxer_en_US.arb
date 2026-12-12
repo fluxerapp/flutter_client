@@ -8927,17 +8927,9 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respect the sender's intent, with no warning when they toggle the @ mention",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Prefer @mention",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferMentionDescription": "Default replies to @mention you, and warn the sender if they disable it",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsSoundsSectionTitle": "Sounds",
     "@notificationsSoundsSectionTitle": {
@@ -11555,10 +11547,6 @@
     "notificationsMentionPreferNoMentionName": "Prefer no @mention",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Default replies to omit the @mention, and warn the sender if they enable it",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsMasterVolumeDescription": "Sets the level for every sound effect. Per-sound overrides ignore this.",
     "@notificationsMasterVolumeDescription": {

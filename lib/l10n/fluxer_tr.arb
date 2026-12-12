@@ -9064,10 +9064,6 @@
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
     },
-    "notificationsMentionPreferNoMentionDescription": "Yanıtlar varsayılan olarak @bahsetmeyi atlar, gönderen bunu açarsa uyarılır",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Sesler",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -11492,14 +11488,6 @@
     "notificationsMentionNoPreferenceName": "Tercih yok",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Gönderenin amacına saygı duyulur, @ bahsetme özelliğini açtıklarında uyarı gösterilmez",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferMentionDescription": "Yanıtlar varsayılan olarak sizden @bahseder, gönderen bunu kapatırsa uyarılır",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMasterVolumeDescription": "Tüm ses efektlerinin düzeyini ayarlar. Sese özel geçersiz kılmalar bunu yok sayar.",
     "@notificationsMasterVolumeDescription": {

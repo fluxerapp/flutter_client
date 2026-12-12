@@ -16,7 +16,6 @@ import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/chat/utils/composer/mention_reply_preference_utils.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
-import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 class MessageNavigation {
@@ -104,16 +103,15 @@ class MessageNavigation {
     final String? currentUserId = ref.read(currentUserIdProvider);
     final bool isOwnMessage =
         currentUserId != null && message.authorId == currentUserId;
-    final MentionReplyPreferences preference =
-        await resolveMentionReplyPreferenceFromDb(
-          database: database,
-          authorId: message.authorId,
-          guildId: guildId,
-        );
+    final int flags = await resolveMentionReplyFlagsFromDb(
+      database: database,
+      authorId: message.authorId,
+      guildId: guildId,
+    );
     return getDefaultReplyMention(
       isOwnMessage: isOwnMessage,
       guildId: guildId,
-      preference: preference,
+      flags: flags,
     );
   }
 

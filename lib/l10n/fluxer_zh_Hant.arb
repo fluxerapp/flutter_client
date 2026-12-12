@@ -8768,17 +8768,9 @@
             }
         }
     },
-    "notificationsMentionPreferMentionDescription": "預設回覆會 @提及您，若傳送者關閉提及，會提醒對方",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "偏好不要 @提及",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "預設回覆會省略 @提及，若傳送者啟用提及，會提醒對方",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "音效",
     "@notificationsSoundsSectionTitle": {
@@ -11498,10 +11490,6 @@
     "notificationsMentionNoPreferenceName": "無偏好",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "尊重傳送者的意圖，當對方開啟或關閉提及功能時，不顯示警告",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMentionPreferMentionName": "偏好 @提及",
     "@notificationsMentionPreferMentionName": {

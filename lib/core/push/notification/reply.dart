@@ -7,7 +7,6 @@ import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/utils/composer/mention_reply_preference_utils.dart';
-import 'package:fluxer_dart/export.dart' show MentionReplyPreferences;
 
 const String kPushReplyActionId = 'fluxer_reply';
 
@@ -88,8 +87,7 @@ String pushReplyFailedBody() {
 
 Future<bool> resolvePushReplyMention(
   Map<String, String> payload, {
-  Future<MentionReplyPreferences> Function(String authorId, String guildId)?
-  lookupPreference,
+  Future<int> Function(String authorId, String guildId)? lookupPreference,
 }) async {
   final String? guildId = isDmPushPayload(payload)
       ? null
@@ -97,31 +95,28 @@ Future<bool> resolvePushReplyMention(
   final String? authorId = _nonEmpty(payload['author_id']);
   final bool isOwnMessage =
       authorId != null && authorId == _nonEmpty(payload['target_user_id']);
-  MentionReplyPreferences preference = MentionReplyPreferences.noPreference;
+  int flags = 0;
   if (guildId != null && authorId != null && !isOwnMessage) {
     try {
-      preference = await (lookupPreference ?? _readPushReplyPreference)(
+      flags = await (lookupPreference ?? _readPushReplyPreference)(
         authorId,
         guildId,
       );
     } on Object {
-      preference = MentionReplyPreferences.noPreference;
+      flags = 0;
     }
   }
   return getDefaultReplyMention(
     isOwnMessage: isOwnMessage,
     guildId: guildId,
-    preference: preference,
+    flags: flags,
   );
 }
 
-Future<MentionReplyPreferences> _readPushReplyPreference(
-  String authorId,
-  String guildId,
-) async {
+Future<int> _readPushReplyPreference(String authorId, String guildId) async {
   final FluxerDatabase database = FluxerDatabase.shortLived();
   try {
-    return await resolveMentionReplyPreferenceFromDb(
+    return await resolveMentionReplyFlagsFromDb(
       database: database,
       authorId: authorId,
       guildId: guildId,

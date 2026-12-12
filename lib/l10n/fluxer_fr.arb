@@ -8667,10 +8667,6 @@
             }
         }
     },
-    "notificationsMentionNoPreferenceDescription": "Respecter l'intention de l'expéditeur, sans avertissement lorsqu'il active/désactive la mention @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Préférer être @mentionné",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -11298,17 +11294,9 @@
             }
         }
     },
-    "notificationsMentionPreferMentionDescription": "Vous @mentionner par défaut dans les réponses et avertir l’expéditeur s’il désactive la mention",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Préférer ne pas être @mentionné",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Omettre votre @mention par défaut dans les réponses et avertir l’expéditeur s’il l’active",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Sons",
     "@notificationsSoundsSectionTitle": {

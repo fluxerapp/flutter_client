@@ -235,20 +235,29 @@ class UserNotificationsSettings extends ConsumerWidget {
                     FluxerRadioItem(
                       value: MentionReplyPreferences.noPreference,
                       label: l10n.notificationsMentionNoPreferenceName,
-                      description:
-                          l10n.notificationsMentionNoPreferenceDescription,
+                      description: l10n.notificationsMentionNoPreferenceBody,
+                    ),
+                    FluxerRadioItem(
+                      value: MentionReplyPreferences.preferMentionNoWarning,
+                      label: l10n.notificationsMentionPreferMentionName,
+                      description: l10n.notificationsMentionPreferMentionBody,
                     ),
                     FluxerRadioItem(
                       value: MentionReplyPreferences.preferMention,
-                      label: l10n.notificationsMentionPreferMentionName,
+                      label: l10n.notificationsMentionPreferMentionWarnName,
                       description:
-                          l10n.notificationsMentionPreferMentionDescription,
+                          l10n.notificationsMentionPreferMentionWarnBody,
+                    ),
+                    FluxerRadioItem(
+                      value: MentionReplyPreferences.preferNoMentionNoWarning,
+                      label: l10n.notificationsMentionPreferNoMentionName,
+                      description: l10n.notificationsMentionPreferNoMentionBody,
                     ),
                     FluxerRadioItem(
                       value: MentionReplyPreferences.preferNoMention,
-                      label: l10n.notificationsMentionPreferNoMentionName,
+                      label: l10n.notificationsMentionPreferNoMentionWarnName,
                       description:
-                          l10n.notificationsMentionPreferNoMentionDescription,
+                          l10n.notificationsMentionPreferNoMentionWarnBody,
                     ),
                   ],
                 ),

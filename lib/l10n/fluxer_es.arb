@@ -9905,10 +9905,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Incluir la @mención de forma predeterminada al responderte y avisar al remitente si la desactiva",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferir no recibir menciones con @",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
@@ -11061,14 +11057,6 @@
     "notificationsMentionNoPreferenceName": "Sin preferencias",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respeta la intención del remitente, sin avisar cuando active o desactive la mención con @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Omitir la @mención de forma predeterminada al responderte y avisar al remitente si la activa",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Sonidos",
     "@notificationsSoundsSectionTitle": {

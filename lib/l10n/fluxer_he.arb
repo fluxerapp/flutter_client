@@ -10998,25 +10998,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "יש לכבד את כוונת השולח, ללא אזהרה כשהוא מחליף את אזכור ה-@",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "העדפת אזכור ב-@",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "כברירת מחדל, תגובות יאזכרו אותך ב-@, והשולח יקבל אזהרה אם יבטל זאת",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "העדפה ללא אזכור ב-@",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "כברירת מחדל, תגובות ישמיטו את האזכור ב-@, והשולח יקבל אזהרה אם יפעיל אותו",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "התראות טקסט לדיבור",
     "@notificationsTtsSectionTitle": {

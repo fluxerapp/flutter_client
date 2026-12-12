@@ -8687,10 +8687,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Vastaukset sisältävät oletuksena @maininnan sinusta, ja lähettäjää varoitetaan, jos hän poistaa sen käytöstä",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Mieluummin ilman @mainintaa",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
@@ -9782,10 +9778,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionPreferNoMentionDescription": "Vastaukset eivät oletuksena sisällä @mainintaa, ja lähettäjää varoitetaan, jos hän ottaa sen käyttöön",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundDirectMessage": "Yksityisviestien ilmoitukset",
     "@notificationsSoundDirectMessage": {
@@ -11334,10 +11326,6 @@
     "notificationsMentionNoPreferenceName": "Ei asetusta",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Kunnioita lähettäjän tarkoitusta, ei varoitusta, kun he vaihtavat @-maininnan tilaa",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsSoundsSectionTitle": "Äänet",
     "@notificationsSoundsSectionTitle": {

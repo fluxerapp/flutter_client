@@ -8451,10 +8451,6 @@
             }
         }
     },
-    "notificationsMentionNoPreferenceDescription": "Учитывать намерение отправителя, без предупреждения при переключении упоминания @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "С @упоминанием",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -8627,10 +8623,6 @@
     "notificationsMentionPreferenceSectionTitle": "Настройка упоминаний",
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
-    },
-    "notificationsMentionPreferNoMentionDescription": "По умолчанию ответы не будут упоминать вас через @, а отправитель получит предупреждение, если включит упоминание",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Звуки",
     "@notificationsSoundsSectionTitle": {
@@ -11318,10 +11310,6 @@
     "notificationsMentionNoPreferenceName": "Без предпочтений",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionPreferMentionDescription": "По умолчанию ответы будут упоминать вас через @, а отправитель получит предупреждение, если отключит упоминание",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMentionPreferNoMentionName": "Без @упоминания",
     "@notificationsMentionPreferNoMentionName": {

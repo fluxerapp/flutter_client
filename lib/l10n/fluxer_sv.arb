@@ -9434,10 +9434,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Låt svar @-omnämna dig som standard och varna avsändaren om omnämnandet tas bort",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsFollowingMasterVolume": "Följer huvudinställning • {effectiveValue}%",
     "@notificationsFollowingMasterVolume": {
         "description": "Status text when a sound follows the master volume.",
@@ -11370,10 +11366,6 @@
             }
         }
     },
-    "notificationsMentionPreferNoMentionDescription": "Låt svar utelämna @-omnämnandet som standard och varna avsändaren om det läggs till",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Ljud",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -11598,10 +11590,6 @@
     "notificationsMentionNoPreferenceName": "Ingen preferens",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respektera avsändarens avsikt, utan varning när de växlar @omnämnandet",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsSoundCameraOn": "Kameran på",
     "@notificationsSoundCameraOn": {

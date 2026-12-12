@@ -8782,10 +8782,6 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionPreferNoMentionDescription": "Ometti la @menzione dalle risposte per impostazione predefinita e avvisa il mittente se la attiva",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Suoni",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -11119,14 +11115,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionNoPreferenceDescription": "Rispetta l'intenzione del mittente, senza avvisi quando attiva o disattiva la menzione @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferMentionDescription": "Includi la @menzione nelle risposte per impostazione predefinita e avvisa il mittente se la disattiva",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsDisableAllSoundsDescription": "Le impostazioni audio delle notifiche esistenti verranno mantenute.",
     "@notificationsDisableAllSoundsDescription": {

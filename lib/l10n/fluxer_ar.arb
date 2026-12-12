@@ -8721,10 +8721,6 @@
             }
         }
     },
-    "notificationsMentionPreferMentionDescription": "جعل الردود تشير إليك افتراضيًا، وتنبيه المُرسِل إذا عطّل الإشارة",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "nagbarMaintenanceComplete": "اكتملت الصيانة.",
     "@nagbarMaintenanceComplete": {
         "description": "Maintenance nagbar after planned work finishes."
@@ -11051,10 +11047,6 @@
     "@notificationsReplyMentionPreferenceAriaLabel": {
         "description": "Accessibility label for the reply mention preference radio group."
     },
-    "notificationsMentionNoPreferenceDescription": "احترام نية المرسل، بدون تحذير عند تبديل إشارة @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "تفضيل الإشارة بـ @",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -11062,10 +11054,6 @@
     "notificationsMentionPreferNoMentionName": "تفضيل عدم الإشارة بـ @",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "جعل الردود بلا إشارة افتراضيًا، وتنبيه المُرسِل إذا فعّل الإشارة",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsDisableAllSoundsDescription": "سيتم الاحتفاظ بإعدادات صوت الإشعارات الحالية.",
     "@notificationsDisableAllSoundsDescription": {

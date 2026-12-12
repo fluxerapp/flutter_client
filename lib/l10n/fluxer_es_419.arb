@@ -14160,21 +14160,9 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respetar la intención del remitente, sin advertencia cuando desactive la mención @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferMentionDescription": "Incluir la @mención de forma predeterminada al responderte y avisar al remitente si la desactiva",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferir no recibir menciones con @",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Omitir la @mención de forma predeterminada al responderte y avisar al remitente si la activa",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsEnableCommandLabel": "Activar la reproducción de voz /tts",
     "@notificationsTtsEnableCommandLabel": {

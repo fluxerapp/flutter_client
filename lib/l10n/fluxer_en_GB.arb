@@ -8876,10 +8876,6 @@
     "@notificationsPushInactiveTimeoutLabel": {
         "description": "Label for push notification inactive timeout setting."
     },
-    "notificationsMentionPreferMentionDescription": "Default replies to @mention you, and warn the sender if they disable it",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsPerSoundVolumeTitle": "Per-sound volume",
     "@notificationsPerSoundVolumeTitle": {
         "description": "Accordion title for per-sound volume overrides."
@@ -9039,10 +9035,6 @@
     "notificationsMentionPreferNoMentionName": "Prefer no @mention",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Default replies to omit the @mention, and warn the sender if they enable it",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Sounds",
     "@notificationsSoundsSectionTitle": {
@@ -11559,10 +11551,6 @@
     "notificationsMentionNoPreferenceName": "No preference",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respect the sender's intent, with no warning when they toggle the @mention",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMasterVolumeLabel": "Master volume",
     "@notificationsMasterVolumeLabel": {

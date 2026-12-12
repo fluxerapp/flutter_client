@@ -8213,6 +8213,34 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
       'Klik om het pingen van de gebruiker op wie je reageert in te schakelen.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel =>
       'Genoemde gebruiker heeft gereageerd';
 
@@ -11721,24 +11749,46 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => 'Geen voorkeur';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Respecteer de intentie van de afzender, zonder waarschuwing wanneer die de @-vermelding aan- of uitzet';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName =>
       'Voorkeur voor @vermeldingen';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'Je standaard @vermelden in antwoorden en de afzender waarschuwen als die dit uitschakelt';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName =>
       'Voorkeur voor geen @vermelding';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'De @vermelding standaard weglaten uit antwoorden en de afzender waarschuwen als die deze inschakelt';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle => 'Tekst-naar-spraakmeldingen';

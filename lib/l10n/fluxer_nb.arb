@@ -8466,10 +8466,6 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respekter avsenderens intensjon, uten advarsel når de slår av/på @-omtaler",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsShowMoreSoundEffects": "Vis flere lydeffekter",
     "@notificationsShowMoreSoundEffects": {
         "description": "Button label to reveal additional sound effect toggles."
@@ -8576,10 +8572,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionPreferMentionDescription": "La svar @omtale deg som standard, og advar avsenderen hvis omtalen slås av",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMentionPreferNoMentionName": "Foretrekk ingen @omtale",
     "@notificationsMentionPreferNoMentionName": {
@@ -11358,10 +11350,6 @@
     "notificationsMentionPreferMentionName": "Foretrekk @omtale",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "La svar utelate @omtalen som standard, og advar avsenderen hvis den slås på",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Lyder",
     "@notificationsSoundsSectionTitle": {

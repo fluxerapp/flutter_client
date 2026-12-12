@@ -8270,6 +8270,34 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
       'Haz clic para habilitar la mención al usuario al que respondes.';
 
   @override
+  String chatReplyMentionWantsMentionTooltip(String authorNickname) {
+    return '$authorNickname wants to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname) {
+    return '$authorNickname doesn\'t want to be @mentioned on replies.';
+  }
+
+  @override
+  String chatReplyMentionLikesMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers to be @mentioned on replies but is fine if you turn it off.';
+  }
+
+  @override
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname) {
+    return '$authorNickname prefers replies without an @mention but is fine if you turn it on.';
+  }
+
+  @override
+  String get chatReplyMentionConfirmTurnOffTooltip =>
+      'You\'ll be asked to confirm before turning it off.';
+
+  @override
+  String get chatReplyMentionConfirmTurnOnTooltip =>
+      'You\'ll be asked to confirm before turning it on.';
+
+  @override
   String get chatReplyMentionAccessibilityLabel =>
       'Mencionar al usuario respondido';
 
@@ -11781,24 +11809,46 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   String get notificationsMentionNoPreferenceName => 'Sin preferencias';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Respeta la intención del remitente, sin avisar cuando active o desactive la mención con @';
+  String get notificationsMentionNoPreferenceBody =>
+      'People choose whether to @mention you when they reply.';
 
   @override
   String get notificationsMentionPreferMentionName =>
       'Preferir menciones con @';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'Incluir la @mención de forma predeterminada al responderte y avisar al remitente si la desactiva';
+  String get notificationsMentionPreferMentionBody =>
+      'Replies @mention you by default. People can turn it off without a warning.';
+
+  @override
+  String get notificationsMentionPreferMentionWarnName =>
+      'Prefer @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferMentionWarnBody =>
+      'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.';
 
   @override
   String get notificationsMentionPreferNoMentionName =>
       'Preferir no recibir menciones con @';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'Omitir la @mención de forma predeterminada al responderte y avisar al remitente si la activa';
+  String get notificationsMentionPreferNoMentionBody =>
+      'Replies don\'t @mention you by default. People can turn it on without a warning.';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnName =>
+      'Prefer no @mention, with a warning';
+
+  @override
+  String get notificationsMentionPreferNoMentionWarnBody =>
+      'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.';
+
+  @override
+  String get notificationsMentionPreferenceSearchWarning => 'Warning';
+
+  @override
+  String get notificationsMentionPreferenceSearchLock => 'Lock';
 
   @override
   String get notificationsTtsSectionTitle =>
@@ -33162,24 +33212,12 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get notificationsMentionNoPreferenceName => 'Sin preferencia';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Respetar la intención del remitente, sin advertencia cuando desactive la mención @';
-
-  @override
   String get notificationsMentionPreferMentionName =>
       'Preferir menciones con @';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'Incluir la @mención de forma predeterminada al responderte y avisar al remitente si la desactiva';
-
-  @override
   String get notificationsMentionPreferNoMentionName =>
       'Preferir no recibir menciones con @';
-
-  @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'Omitir la @mención de forma predeterminada al responderte y avisar al remitente si la activa';
 
   @override
   String get notificationsTtsSectionTitle =>

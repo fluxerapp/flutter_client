@@ -1,76 +1,84 @@
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_dart/export.dart';
 
-enum ReplyMentionPreferenceConflict { prefersMention, prefersNoMention }
-
-MentionReplyPreferences resolveMentionReplyPreference({
-  required MentionReplyPreferences? memberMentionFlags,
-  required MentionReplyPreferences? userMentionFlags,
-}) {
-  if (memberMentionFlags != null &&
-      memberMentionFlags != MentionReplyPreferences.noPreference) {
-    return memberMentionFlags;
-  }
-  return userMentionFlags ?? MentionReplyPreferences.noPreference;
+abstract final class MentionReplyFlags {
+  static const int preferMention = 1 << 0;
+  static const int preferNoMention = 1 << 1;
+  static const int noWarning = 1 << 2;
 }
 
-ReplyMentionPreferenceConflict? getReplyMentionPreferenceConflict({
-  required bool mentioning,
-  required MentionReplyPreferences preference,
+class MentionReplyRule {
+  const MentionReplyRule({required this.defaultMention, required this.strict});
+
+  factory MentionReplyRule.fromFlags(int flags) {
+    final bool? defaultMention = (flags & MentionReplyFlags.preferMention) != 0
+        ? true
+        : (flags & MentionReplyFlags.preferNoMention) != 0
+        ? false
+        : null;
+    return MentionReplyRule(
+      defaultMention: defaultMention,
+      strict:
+          defaultMention != null && (flags & MentionReplyFlags.noWarning) == 0,
+    );
+  }
+
+  final bool? defaultMention;
+  final bool strict;
+
+  bool conflictsWith({required bool mentioning}) =>
+      strict && mentioning != defaultMention;
+}
+
+int resolveMentionReplyFlags({
+  required int? memberMentionFlags,
+  required int? userMentionFlags,
 }) {
-  if (!mentioning && preference == MentionReplyPreferences.preferMention) {
-    return ReplyMentionPreferenceConflict.prefersMention;
+  if (memberMentionFlags != null && memberMentionFlags != 0) {
+    return memberMentionFlags;
   }
-  if (mentioning && preference == MentionReplyPreferences.preferNoMention) {
-    return ReplyMentionPreferenceConflict.prefersNoMention;
-  }
-  return null;
+  return userMentionFlags ?? 0;
 }
 
 bool getDefaultReplyMention({
   required bool isOwnMessage,
   required String? guildId,
-  required MentionReplyPreferences preference,
-  bool fallbackMention = true,
+  required int flags,
 }) {
   if (isOwnMessage || guildId == null || guildId.isEmpty) {
     return false;
   }
-  if (preference == MentionReplyPreferences.preferMention) {
-    return true;
-  }
-  if (preference == MentionReplyPreferences.preferNoMention) {
-    return false;
-  }
-  return fallbackMention;
+  return MentionReplyRule.fromFlags(flags).defaultMention ?? true;
 }
 
-MentionReplyPreferences? mentionFlagsFromDb(int? value) {
-  if (value == null) {
-    return null;
+MentionReplyPreferences mentionReplyPreferenceFromFlags(int? flags) {
+  if (flags == null) {
+    return MentionReplyPreferences.noPreference;
   }
-  return MentionReplyPreferences.fromJson(value);
+  final MentionReplyPreferences preference = MentionReplyPreferences.fromJson(
+    flags,
+  );
+  return preference == MentionReplyPreferences.$unknown
+      ? MentionReplyPreferences.noPreference
+      : preference;
 }
 
-Future<MentionReplyPreferences> resolveMentionReplyPreferenceFromDb({
+Future<int> resolveMentionReplyFlagsFromDb({
   required db.FluxerDatabase database,
   required String authorId,
   required String? guildId,
 }) async {
-  MentionReplyPreferences? memberMentionFlags;
+  int? memberMentionFlags;
   if (guildId != null && guildId.isNotEmpty) {
     final db.Member? member = await database.memberDao.getMemberByUserId(
       authorId,
       guildId,
     );
-    memberMentionFlags = mentionFlagsFromDb(member?.mentionFlags);
+    memberMentionFlags = member?.mentionFlags;
   }
   final db.User? user = await database.userDao.getUserById(authorId);
-  final MentionReplyPreferences? userMentionFlags = mentionFlagsFromDb(
-    user?.mentionFlags,
-  );
-  return resolveMentionReplyPreference(
+  return resolveMentionReplyFlags(
     memberMentionFlags: memberMentionFlags,
-    userMentionFlags: userMentionFlags,
+    userMentionFlags: user?.mentionFlags,
   );
 }

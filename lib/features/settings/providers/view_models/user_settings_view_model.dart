@@ -27,6 +27,7 @@ import 'package:fluxer_app/shared/external_links/external_link_utils.dart'
     as external_link_utils;
 import 'package:fluxer_app/shared/providers/user_profile.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
+import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
@@ -1305,7 +1306,12 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         UsersCompanion(
           id: Value(profile.id),
           username: Value(profile.username),
-          mentionFlags: Value(profile.mentionFlags?.json),
+          mentionFlags: Value(
+            readMentionReplyFlags(
+              mentionReplyFlags: profile.mentionReplyFlags,
+              mentionFlags: profile.mentionFlags,
+            ),
+          ),
           bio: Value(profile.bio),
           pronouns: Value(profile.pronouns),
           accentColor: Value(profile.accentColor),

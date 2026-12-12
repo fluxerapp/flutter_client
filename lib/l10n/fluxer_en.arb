@@ -10353,6 +10353,54 @@
   "@chatReplyMentionEnableTooltip": {
     "description": "Tooltip on the reply bar mention toggle when mention-on-reply is currently off."
   },
+  "chatReplyMentionWantsMentionTooltip": "{authorNickname} wants to be @mentioned on replies.",
+  "@chatReplyMentionWantsMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for an @mention on replies and you are warned before turning it off. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionWantsNoMentionTooltip": "{authorNickname} doesn't want to be @mentioned on replies.",
+  "@chatReplyMentionWantsNoMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for no @mention on replies and you are warned before turning it on. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionLikesMentionTooltip": "{authorNickname} prefers to be @mentioned on replies but is fine if you turn it off.",
+  "@chatReplyMentionLikesMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes an @mention on replies, and turning it off shows no warning. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionLikesNoMentionTooltip": "{authorNickname} prefers replies without an @mention but is fine if you turn it on.",
+  "@chatReplyMentionLikesNoMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes replies without an @mention, and turning it on shows no warning. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionConfirmTurnOffTooltip": "You'll be asked to confirm before turning it off.",
+  "@chatReplyMentionConfirmTurnOffTooltip": {
+    "description": "Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to wants an @mention. \"it\" is the @mention."
+  },
+  "chatReplyMentionConfirmTurnOnTooltip": "You'll be asked to confirm before turning it on.",
+  "@chatReplyMentionConfirmTurnOnTooltip": {
+    "description": "Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to doesn't want an @mention. \"it\" is the @mention."
+  },
   "chatReplyMentionAccessibilityLabel": "Mention replied user",
   "@chatReplyMentionAccessibilityLabel": {
     "description": "Accessibility label for the reply bar mention toggle."
@@ -14402,25 +14450,49 @@
   "@notificationsMentionNoPreferenceName": {
     "description": "Mention preference option: no preference."
   },
-  "notificationsMentionNoPreferenceDescription": "Respect the sender's intent, with no warning when they toggle the @ mention",
-  "@notificationsMentionNoPreferenceDescription": {
-    "description": "Description for the no preference mention option."
+  "notificationsMentionNoPreferenceBody": "People choose whether to @mention you when they reply.",
+  "@notificationsMentionNoPreferenceBody": {
+    "description": "Description of the \"No preference\" reply mention option. The @ character is literal."
   },
   "notificationsMentionPreferMentionName": "Prefer @mention",
   "@notificationsMentionPreferMentionName": {
-    "description": "Mention preference option: prefer @mention."
+    "description": "Reply mention preference option. Replies @mention the user by default and people can turn it off without a warning. The @ is literal. Keep it concise."
   },
-  "notificationsMentionPreferMentionDescription": "Default replies to @mention you, and warn the sender if they disable it",
-  "@notificationsMentionPreferMentionDescription": {
-    "description": "Description for the prefer @mention option."
+  "notificationsMentionPreferMentionBody": "Replies @mention you by default. People can turn it off without a warning.",
+  "@notificationsMentionPreferMentionBody": {
+    "description": "Description of the \"Prefer @mention\" reply mention option. The @ character is literal."
+  },
+  "notificationsMentionPreferMentionWarnName": "Prefer @mention, with a warning",
+  "@notificationsMentionPreferMentionWarnName": {
+    "description": "Reply mention preference option. Replies @mention the user by default and people are warned before turning it off. The @ is literal. Keep it concise."
+  },
+  "notificationsMentionPreferMentionWarnBody": "Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.",
+  "@notificationsMentionPreferMentionWarnBody": {
+    "description": "Description of the \"Prefer @mention, with a warning\" option. The @ button is the mention toggle above the message box. The @ character is literal."
   },
   "notificationsMentionPreferNoMentionName": "Prefer no @mention",
   "@notificationsMentionPreferNoMentionName": {
-    "description": "Mention preference option: prefer no @mention."
+    "description": "Reply mention preference option. Replies do not @mention the user by default and people can turn it on without a warning. The @ is literal. Keep it concise."
   },
-  "notificationsMentionPreferNoMentionDescription": "Default replies to omit the @mention, and warn the sender if they enable it",
-  "@notificationsMentionPreferNoMentionDescription": {
-    "description": "Description for the prefer no @mention option."
+  "notificationsMentionPreferNoMentionBody": "Replies don't @mention you by default. People can turn it on without a warning.",
+  "@notificationsMentionPreferNoMentionBody": {
+    "description": "Description of the \"Prefer no @mention\" reply mention option. The @ character is literal."
+  },
+  "notificationsMentionPreferNoMentionWarnName": "Prefer no @mention, with a warning",
+  "@notificationsMentionPreferNoMentionWarnName": {
+    "description": "Reply mention preference option. Replies do not @mention the user by default and people are warned before turning it on. The @ is literal. Keep it concise."
+  },
+  "notificationsMentionPreferNoMentionWarnBody": "Replies don't @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.",
+  "@notificationsMentionPreferNoMentionWarnBody": {
+    "description": "Description of the \"Prefer no @mention, with a warning\" option. The @ button is the mention toggle above the message box. The @ character is literal."
+  },
+  "notificationsMentionPreferenceSearchWarning": "Warning",
+  "@notificationsMentionPreferenceSearchWarning": {
+    "description": "Settings search synonym for the reply mention preference. Used to match this term when the user types it in the settings search bar."
+  },
+  "notificationsMentionPreferenceSearchLock": "Lock",
+  "@notificationsMentionPreferenceSearchLock": {
+    "description": "Settings search synonym for the lock shown on the reply @mention button. Used to match this term when the user types it in the settings search bar."
   },
   "notificationsTtsSectionTitle": "Text-to-speech notifications",
   "@notificationsTtsSectionTitle": {
