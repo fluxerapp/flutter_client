@@ -2148,9 +2148,11 @@ class NagbarDismissals extends $pb.GeneratedMessage {
 class DismissedUpsells extends $pb.GeneratedMessage {
   factory DismissedUpsells({
     $core.bool? pickerPremium,
+    $core.bool? favoritesIntro,
   }) {
     final result = DismissedUpsells._();
     if (pickerPremium != null) result.pickerPremium = pickerPremium;
+    if (favoritesIntro != null) result.favoritesIntro = favoritesIntro;
     return result;
   }
 
@@ -2169,6 +2171,7 @@ class DismissedUpsells extends $pb.GeneratedMessage {
           _omitMessageNames ? '' : 'fluxer.user.preferences.v1'),
       createEmptyInstance: DismissedUpsells.$_createMessage)
     ..aOB(1, _omitFieldNames ? '' : 'pickerPremium')
+    ..aOB(2, _omitFieldNames ? '' : 'favoritesIntro')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2201,6 +2204,15 @@ class DismissedUpsells extends $pb.GeneratedMessage {
   $core.bool hasPickerPremium() => $_has(0);
   @$pb.TagNumber(1)
   void clearPickerPremium() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get favoritesIntro => $_getBF(1);
+  @$pb.TagNumber(2)
+  set favoritesIntro($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasFavoritesIntro() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearFavoritesIntro() => $_clearField(2);
 }
 
 class GuildNsfwAgreements extends $pb.GeneratedMessage {

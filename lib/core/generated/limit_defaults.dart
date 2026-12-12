@@ -28,6 +28,7 @@ abstract final class RestrictedLimitDefaults {
   static const int maxEmbedsPerMessage = 10;
   static const int maxFavoriteMemeTags = 10;
   static const int maxFavoriteMemes = 50;
+  static const int maxFavoriteTags = 10;
   static const int maxGroupDmRecipients = 50;
   static const int maxGroupDmsPerUser = 150;
   static const int maxGuildChannels = 500;
@@ -86,6 +87,7 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxEmbedsPerMessage: maxEmbedsPerMessage,
     LimitKeys.maxFavoriteMemeTags: maxFavoriteMemeTags,
     LimitKeys.maxFavoriteMemes: maxFavoriteMemes,
+    LimitKeys.maxFavoriteTags: maxFavoriteTags,
     LimitKeys.maxGroupDmRecipients: maxGroupDmRecipients,
     LimitKeys.maxGroupDmsPerUser: maxGroupDmsPerUser,
     LimitKeys.maxGuildChannels: maxGuildChannels,
@@ -146,6 +148,7 @@ abstract final class StockLimitDefaults {
   static const int maxEmbedsPerMessage = 10;
   static const int maxFavoriteMemeTags = 10;
   static const int maxFavoriteMemes = 500;
+  static const int maxFavoriteTags = 10;
   static const int maxGroupDmRecipients = 50;
   static const int maxGroupDmsPerUser = 150;
   static const int maxGuildChannels = 500;
@@ -204,6 +207,7 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxEmbedsPerMessage: maxEmbedsPerMessage,
     LimitKeys.maxFavoriteMemeTags: maxFavoriteMemeTags,
     LimitKeys.maxFavoriteMemes: maxFavoriteMemes,
+    LimitKeys.maxFavoriteTags: maxFavoriteTags,
     LimitKeys.maxGroupDmRecipients: maxGroupDmRecipients,
     LimitKeys.maxGroupDmsPerUser: maxGroupDmsPerUser,
     LimitKeys.maxGuildChannels: maxGuildChannels,
