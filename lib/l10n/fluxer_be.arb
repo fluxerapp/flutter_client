@@ -108,11 +108,11 @@
     "@accountDeletionScheduledNoticeNoDate": {
         "description": "Notice on the sign-in screen after the person scheduled their account for deletion, when the instance did not say when the deletion runs."
     },
-    "accountDeletionImmediateNotice": "Мы выдаляем ваш уліковы запіс прама зараз. Калі ў вашага ўліковага запісу ёсць адрас электроннай пошты, мы напішам вам, калі ўсё будзе завершана.",
+    "accountDeletionImmediateNotice": "Мы выдаляем ваш уліковы запіс прама цяпер. Калі ў вашага ўліковага запісу ёсць адрас электроннай пошты, мы напішам вам, калі ўсё будзе завершана.",
     "@accountDeletionImmediateNotice": {
         "description": "Notice on the sign-in screen after the person chose \"Delete now\" for their account."
     },
-    "accountDeletionImmediateNoticeNoEmail": "Мы выдаляем ваш уліковы запіс прама зараз.",
+    "accountDeletionImmediateNoticeNoEmail": "Мы выдаляем ваш уліковы запіс прама цяпер.",
     "@accountDeletionImmediateNoticeNoEmail": {
         "description": "Notice on the sign-in screen after the person chose \"Delete now\" for their account, on an instance that does not send email."
     },
@@ -707,7 +707,7 @@
     "@customStatusPlaceholder": {
         "description": "Placeholder for the custom status text field."
     },
-    "customStatusChooseEmoji": "Выберыце эмоджы",
+    "customStatusChooseEmoji": "Выберыце эмодзі",
     "@customStatusChooseEmoji": {
         "description": "Button to pick an emoji for custom status."
     },
@@ -1011,7 +1011,7 @@
     "@recoveryKitSavedToPhotos": {
         "description": "Toast shown after the recovery kit image is saved to the photo library."
     },
-    "recoveryKitSaveFailed": "Не ўдалося захаваць набор для аднаўлення. Паспрабуйце яшчэ раз або скапіруйце ключ.",
+    "recoveryKitSaveFailed": "Не ўдалося захаваць набор для аднаўлення. Паспрабуйце яшчэ раз або скапіюйце ключ.",
     "@recoveryKitSaveFailed": {
         "description": "Toast shown when saving the recovery kit image fails."
     },
@@ -1156,7 +1156,7 @@
     "@registerPendingApproval": {
         "description": "Notice shown after registering on an instance that requires admin approval."
     },
-    "registerClosed": "Рэгістрацыя зараз закрыта. Каб стварыць уліковы запіс, выкарыстайце спасылку для рэгістрацыі ад адміністратара.",
+    "registerClosed": "Рэгістрацыя цяпер закрыта. Каб стварыць уліковы запіс, выкарыстайце спасылку для рэгістрацыі ад адміністратара.",
     "@registerClosed": {
         "description": "Notice shown on the register screen when the instance has registration closed."
     },
@@ -1269,7 +1269,7 @@
     "@embedInvitePaused": {
         "description": "Status message on a community invite embed when invites are paused by community admins."
     },
-    "embedInvitePausedRaid": "{productName} выявіў магчымы рэйд, таму новыя карыстальнікі зараз не могуць далучыцца.",
+    "embedInvitePausedRaid": "{productName} выявіў магчымы рэйд, таму новыя карыстальнікі цяпер не могуць далучыцца.",
     "@embedInvitePausedRaid": {
         "description": "Anti-raid status message on a community invite embed.",
         "placeholders": {
@@ -1282,7 +1282,7 @@
     "@inviteAcceptInvitesPausedTryAgain": {
         "description": "Invite modal notice when community admins have paused invites."
     },
-    "inviteAcceptRaidInvitesPaused": "{productName} выявіў магчымы рэйд у гэтай суполцы. Запрашэнні прыпынены, таму новыя карыстальнікі зараз не могуць далучыцца.",
+    "inviteAcceptRaidInvitesPaused": "{productName} выявіў магчымы рэйд у гэтай суполцы. Запрашэнні прыпынены, таму новыя карыстальнікі цяпер не могуць далучыцца.",
     "@inviteAcceptRaidInvitesPaused": {
         "description": "Invite modal notice when automated raid protection pauses invites.",
         "placeholders": {
@@ -1533,7 +1533,7 @@
     "@giftVisionaryCannotRedeemTitle": {
         "description": "Error modal title when a Visionary user cannot redeem Plutonium."
     },
-    "giftVisionaryCannotRedeemMessage": "Уліковыя запісы Visionary не могуць актываваць падарункі Plutonium. Замест гэтага скапіруйце спасылку і падзяліцеся ёю з сябрам.",
+    "giftVisionaryCannotRedeemMessage": "Уліковыя запісы Visionary не могуць актываваць падарункі Plutonium. Замест гэтага скапіюйце спасылку і падзяліцеся ёю з сябрам.",
     "@giftVisionaryCannotRedeemMessage": {
         "description": "Error modal body when a Visionary user cannot redeem Plutonium."
     },
@@ -1747,7 +1747,7 @@
     "@incomingVoiceCallIgnore": {
         "description": "Button to ignore ringing for the current account without rejecting for others."
     },
-    "directVoiceCallNotEligible": "Гэты выклік зараз нельга пачаць. Паспрабуйце яшчэ раз праз хвіліну.",
+    "directVoiceCallNotEligible": "Гэты выклік цяпер нельга пачаць. Паспрабуйце яшчэ раз праз хвіліну.",
     "@directVoiceCallNotEligible": {
         "description": "Shown when the server reports outbound DM voice call isn't allowed (not ringable)."
     },
@@ -2081,7 +2081,7 @@
     "@addFriendCancelRequestFailed": {
         "description": "Toast when canceling an outgoing friend request fails."
     },
-    "addFriendNotAcceptingRequests": "Гэты чалавек зараз не прымае запыты ў сябры.",
+    "addFriendNotAcceptingRequests": "Гэты чалавек цяпер не прымае запыты ў сябры.",
     "@addFriendNotAcceptingRequests": {
         "description": "Error when the target user has disabled friend requests."
     },
@@ -2129,19 +2129,19 @@
     "@userTagOp": {
         "description": "Tag next to the author of a forum post on their own messages in that post. Short for original poster, keep it to two or three letters."
     },
-    "emojiSearchPlaceholder": "Знайдзіце эмоджы сваёй мары",
+    "emojiSearchPlaceholder": "Знайдзіце эмодзі сваёй мары",
     "@emojiSearchPlaceholder": {
         "description": "Emoji picker search bar placeholder."
     },
-    "emojiSearchEmpty": "Па вашым запыце эмоджы не знойдзены",
+    "emojiSearchEmpty": "Па вашым запыце эмодзі не знойдзены",
     "@emojiSearchEmpty": {
         "description": "Emoji picker empty search state."
     },
-    "emojiAutocompleteDefaultLabel": "Стандартнае эмоджы",
+    "emojiAutocompleteDefaultLabel": "Стандартнае эмодзі",
     "@emojiAutocompleteDefaultLabel": {
         "description": "Short right-side label in the chat composer emoji autocomplete shown for built-in (unicode) emoji; custom emoji show their guild name instead. Keep it concise."
     },
-    "emojiInfoDefaultDescription": "Гэта стандартнае эмоджы ў {productName}.",
+    "emojiInfoDefaultDescription": "Гэта стандартнае эмодзі ў {productName}.",
     "@emojiInfoDefaultDescription": {
         "description": "Emoji info sheet description for built-in unicode emoji.",
         "placeholders": {
@@ -2150,19 +2150,19 @@
             }
         }
     },
-    "emojiInfoCustomGuildDescription": "Гэта эмоджы з гэтай суполкі. Вы можаце выкарыстоўваць яго паўсюль.",
+    "emojiInfoCustomGuildDescription": "Гэта эмодзі з гэтай суполкі. Вы можаце выкарыстоўваць яго паўсюль.",
     "@emojiInfoCustomGuildDescription": {
         "description": "Emoji info sheet description when the user can use a custom emoji from their community."
     },
-    "emojiInfoCustomUnknownDescription": "Гэта ўласнае эмоджы з суполкі.",
+    "emojiInfoCustomUnknownDescription": "Гэта ўласнае эмодзі з суполкі.",
     "@emojiInfoCustomUnknownDescription": {
         "description": "Emoji info sheet description when the source community is unknown."
     },
-    "emojiInfoCustomInviteRequiredDescription": "Гэта ўласнае эмоджы з суполкі. Каб выкарыстоўваць яго, папрасіце ў аўтара запрашэнне.",
+    "emojiInfoCustomInviteRequiredDescription": "Гэта ўласнае эмодзі з суполкі. Каб выкарыстоўваць яго, папрасіце ў аўтара запрашэнне.",
     "@emojiInfoCustomInviteRequiredDescription": {
         "description": "Emoji info sheet description when the user is not in the source community."
     },
-    "emojiInfoFromHeader": "Гэта эмоджы з",
+    "emojiInfoFromHeader": "Гэта эмодзі з",
     "@emojiInfoFromHeader": {
         "description": "Section header above the source community in the emoji info sheet."
     },
@@ -2298,7 +2298,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, one{{count} уласнае эмоджы} few{{count} уласныя эмоджы} many{{count} уласных эмоджы} other{{count} уласнага эмоджы}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, one{{count} уласнае эмодзі} few{{count} уласныя эмодзі} many{{count} уласных эмодзі} other{{count} уласнага эмодзі}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2703,7 +2703,7 @@
     "@aboutMeLabel": {
         "description": "Label for the bio text area."
     },
-    "aboutMeHelperText": "Можна выкарыстоўваць спасылкі, эмоджы і Markdown.",
+    "aboutMeHelperText": "Можна выкарыстоўваць спасылкі, эмодзі і Markdown.",
     "@aboutMeHelperText": {
         "description": "Helper text below the bio text area."
     },
@@ -3404,7 +3404,7 @@
     "@backupCodesTitle": {
         "description": "Title for backup codes sheet."
     },
-    "backupCodesWarning": "Калі вы страціце доступ да праграмы-аўтэнтыфікатара і ў вас не будзе гэтых кодаў, вы назаўсёды страціце доступ да ўліковага запісу. Спампуйце або скапіруйце іх зараз і захавайце ў надзейным месцы.",
+    "backupCodesWarning": "Калі вы страціце доступ да праграмы-аўтэнтыфікатара і ў вас не будзе гэтых кодаў, вы назаўсёды страціце доступ да ўліковага запісу. Спампуйце або скапіюйце іх зараз і захавайце ў надзейным месцы.",
     "@backupCodesWarning": {
         "description": "Warning about backup codes."
     },
@@ -3840,7 +3840,7 @@
     "@applicationsCopyId": {
         "description": "Button that copies the application ID."
     },
-    "applicationsSecretsTitle": "Сакрэты і токены",
+    "applicationsSecretsTitle": "Сакрэты і маркёры",
     "@applicationsSecretsTitle": {
         "description": "Section title for client secret and bot token."
     },
@@ -3864,7 +3864,7 @@
     "@applicationsRegenerateClientSecretTitle": {
         "description": "Confirmation title when regenerating the client secret."
     },
-    "applicationsRegenerateBotTokenTitle": "Стварыць токен бота нанава?",
+    "applicationsRegenerateBotTokenTitle": "Стварыць маркёр бота нанава?",
     "@applicationsRegenerateBotTokenTitle": {
         "description": "Confirmation title when regenerating the bot token."
     },
@@ -3872,7 +3872,7 @@
     "@applicationsRegenerateClientSecretDescription": {
         "description": "Confirmation body when regenerating the client secret."
     },
-    "applicationsRegenerateBotTokenDescription": "Калі стварыць нанава, цяперашні токен перастане дзейнічаць. Абнавіце ўвесь код, які выкарыстоўвае старое значэнне.",
+    "applicationsRegenerateBotTokenDescription": "Калі стварыць нанава, цяперашні маркёр перастане дзейнічаць. Абнавіце ўвесь код, які выкарыстоўвае старое значэнне.",
     "@applicationsRegenerateBotTokenDescription": {
         "description": "Confirmation body when regenerating the bot token."
     },
@@ -3880,7 +3880,7 @@
     "@applicationsClientSecretRegenerated": {
         "description": "Toast after a client secret is rotated."
     },
-    "applicationsBotTokenRegenerated": "Токен бота створаны нанава. Абнавіце ўвесь код, які выкарыстоўвае стары токен.",
+    "applicationsBotTokenRegenerated": "Токен бота створаны нанава. Абнавіце ўвесь код, які выкарыстоўвае стары маркёр.",
     "@applicationsBotTokenRegenerated": {
         "description": "Toast after a bot token is rotated."
     },
@@ -4089,7 +4089,7 @@
     "@applicationsSearchOauthDescription": {
         "description": "Settings search description for the OAuth2 URL builder."
     },
-    "applicationsSearchSecretsDescription": "Праглядаць і ствараць нанава сакрэты кліента і токены ботаў",
+    "applicationsSearchSecretsDescription": "Праглядаць і ствараць нанава сакрэты кліента і маркёры ботаў",
     "@applicationsSearchSecretsDescription": {
         "description": "Settings search description for secrets and tokens."
     },
@@ -5063,7 +5063,7 @@
             }
         }
     },
-    "relativeTimeShortNow": "зараз",
+    "relativeTimeShortNow": "цяпер",
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
@@ -5085,7 +5085,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, one{{count} дн} few{{count} дн} many{{count} дн} other{{count} дн}}",
+    "relativeTimeShortDays": "{count, plural, one{{count} дз} few{{count} дн} many{{count} дз} other{{count} дн}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -5103,7 +5103,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, one{{count} г} few{{count} г} many{{count} г} other{{count} г}}",
+    "relativeTimeShortYears": "{count, plural, one{{count} г.} few{{count} г.} many{{count} г.} other{{count} г.}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -5116,7 +5116,7 @@
     "@linkedDevicesTitle": {
         "description": "Heading for the Linked Devices settings page."
     },
-    "linkedDevicesDescription": "Тут паказаны ўсе прылады, з якіх зараз выкананы ўваход у ваш уліковы запіс. Адклічце сеансы, якіх вы не пазнаяце.",
+    "linkedDevicesDescription": "Тут паказаны ўсе прылады, з якіх цяпер выкананы ўваход у ваш уліковы запіс. Адклічце сеансы, якіх вы не пазнаяце.",
     "@linkedDevicesDescription": {
         "description": "Description shown under the Linked Devices heading."
     },
@@ -5161,7 +5161,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, one{Выйсці на {count} прыладзе} few{Выйсці на {count} прыладах} many{Выйсці на {count} прыладах} other{Выйсці на {count} прылады}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, one{Выхад на {count} прыладзе} few{Выхад на {count} прыладах} many{Выхад на {count} прыладах} other{Выхад на {count} прылады}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -5174,7 +5174,7 @@
     "@linkedDevicesSignOutAllSheetTitle": {
         "description": "Title of the confirmation bottom sheet when revoking all other devices."
     },
-    "linkedDevicesSignOutSheetDescription": "{count, plural, one{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} few{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} many{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} other{Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.}}",
+    "linkedDevicesSignOutSheetDescription": "{count, plural, one{На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} few{На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} many{На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.} other{На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.}}",
     "@linkedDevicesSignOutSheetDescription": {
         "description": "Body of the confirmation bottom sheet for selected devices.",
         "placeholders": {
@@ -5806,7 +5806,7 @@
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
     },
-    "chatUploadingAttachmentsSummary": "Загрузка: {count, plural, one{{count} файл} few{{count} файлы} many{{count} файлаў} other{{count} файла}}",
+    "chatUploadingAttachmentsSummary": "Запампоўванне {count, plural, one{{count} файла} few{{count} файлаў} many{{count} файлаў} other{{count} файла}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -5961,7 +5961,7 @@
     "@connectionCopied": {
         "description": "Short feedback text shown on copy buttons after successful copy."
     },
-    "connectionTokenFileTitle": "Размясціце файл токена",
+    "connectionTokenFileTitle": "Размясціце файл маркёра",
     "@connectionTokenFileTitle": {
         "description": "Title of the token-file section in the verify step."
     },
@@ -5973,7 +5973,7 @@
     "@connectionTokenFileDownload": {
         "description": "Label on the download button for the verification token file."
     },
-    "connectionTokenFileMeta": "У файле ёсць токен праверкі, які мы атрымаем з **{dnsUrl}**.",
+    "connectionTokenFileMeta": "У файле ёсць маркёр праверкі, які мы атрымаем з **{dnsUrl}**.",
     "@connectionTokenFileMeta": {
         "description": "Meta text below the download button with the fetch URL. **markers** indicate inline-code styling.",
         "placeholders": {
@@ -6403,7 +6403,7 @@
     "@lookAndFeelShowSelectedChannelTypingIndicatorLabel": {
         "description": "Toggle label — whether to also show the typing indicator on the currently viewed channel."
     },
-    "lookAndFeelShowSelectedChannelTypingIndicatorDescription": "Калі выключана (прадвызначана), індыкатары набору не паказваюцца ў канале, які вы зараз праглядаеце.",
+    "lookAndFeelShowSelectedChannelTypingIndicatorDescription": "Калі выключана (прадвызначана), індыкатары набору не паказваюцца ў канале, які вы цяпер праглядаеце.",
     "@lookAndFeelShowSelectedChannelTypingIndicatorDescription": {
         "description": "Toggle description for show-typing-on-selected-channel."
     },
@@ -6431,7 +6431,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for the community list settings."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, one{{count} суполка часова недаступная праз няспраўнасць патокавага кандэнсатара.} few{{count} суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.} many{{count} суполак часова недаступныя праз няспраўнасць патокавага кандэнсатара.} other{{count} суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, one{{count} суполка часова недаступная праз няспраўнасць «кандэнсатара патоку».} few{{count} суполкі часова недаступныя праз няспраўнасць «кандэнсатара патоку».} many{{count} суполак часова недаступныя праз няспраўнасць «кандэнсатара патоку».} other{{count} суполкі часова недаступныя праз няспраўнасць «кандэнсатара патоку».}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -6456,7 +6456,7 @@
     "@guildNotFoundDescription": {
         "description": "Body shown when the active community is missing."
     },
-    "guildStaffOnlyAccessibleNagbar": "Суполка {communityName} зараз даступная толькі супрацоўнікам {productName}",
+    "guildStaffOnlyAccessibleNagbar": "Суполка {communityName} цяпер даступная толькі супрацоўнікам {productName}",
     "@guildStaffOnlyAccessibleNagbar": {
         "description": "Nagbar shown when a community is only accessible to staff.",
         "placeholders": {
@@ -6906,11 +6906,11 @@
     "@messagesMediaReactionsSectionTitle": {
         "description": "Section title for reactions settings."
     },
-    "messagesMediaReactionsSectionDescription": "Наладзьце рэакцыі эмоджы на паведамленні",
+    "messagesMediaReactionsSectionDescription": "Наладзьце рэакцыі эмодзі на паведамленні",
     "@messagesMediaReactionsSectionDescription": {
         "description": "Section description for reactions settings."
     },
-    "messagesMediaReactionsToggleLabel": "Паказваць рэакцыі эмоджы на паведамленнях",
+    "messagesMediaReactionsToggleLabel": "Паказваць рэакцыі эмодзі на паведамленнях",
     "@messagesMediaReactionsToggleLabel": {
         "description": "Toggle label for displaying emoji reactions."
     },
@@ -7014,11 +7014,11 @@
     "@messagesMediaAutocompleteSectionDescription": {
         "description": "Section description for expression autocomplete settings."
     },
-    "messagesMediaAutocompleteDefaultEmojisLabel": "Паказваць стандартныя эмоджы ў аўтадапаўненні выразаў",
+    "messagesMediaAutocompleteDefaultEmojisLabel": "Паказваць стандартныя эмодзі ў аўтадапаўненні выразаў",
     "@messagesMediaAutocompleteDefaultEmojisLabel": {
         "description": "Toggle label for default emojis in expression autocomplete."
     },
-    "messagesMediaAutocompleteCustomEmojisLabel": "Паказваць уласныя эмоджы ў аўтадапаўненні выразаў",
+    "messagesMediaAutocompleteCustomEmojisLabel": "Паказваць уласныя эмодзі ў аўтадапаўненні выразаў",
     "@messagesMediaAutocompleteCustomEmojisLabel": {
         "description": "Toggle label for custom emojis in expression autocomplete."
     },
@@ -7172,7 +7172,7 @@
     "@accessibilityReducedMotionActiveNote": {
         "description": "Note shown above animation controls when reduced motion is active."
     },
-    "accessibilityPlayAnimatedEmojisLabel": "Прайграваць аніміраваныя эмоджы",
+    "accessibilityPlayAnimatedEmojisLabel": "Прайграваць аніміраваныя эмодзі",
     "@accessibilityPlayAnimatedEmojisLabel": {
         "description": "Toggle label for playing animated emojis."
     },
@@ -7193,7 +7193,7 @@
     "@accessibilityPlayingDespiteReducedMotion": {
         "description": "Description when an animation setting overrides reduced motion."
     },
-    "accessibilityPausedEmojiByReducedMotion": "Прыпынена праз памяншэнне руху. Уключыце, каб аніміраваныя эмоджы прайграваліся.",
+    "accessibilityPausedEmojiByReducedMotion": "Прыпынена праз памяншэнне руху. Уключыце, каб аніміраваныя эмодзі прайграваліся.",
     "@accessibilityPausedEmojiByReducedMotion": {
         "description": "Description for emoji toggle while reduced motion is active."
     },
@@ -7273,7 +7273,7 @@
     "@accessibilityReducedMotionOverrideManualDescription": {
         "description": "Reduce motion description when not synced with system."
     },
-    "accessibilityReducedMotionAnimationTabHint": "Аніміраванымі эмоджы, GIF і стыкерамі вы кіруеце на ўкладцы «Анімацыя».",
+    "accessibilityReducedMotionAnimationTabHint": "Аніміраванымі эмодзі, GIF і стыкерамі вы кіруеце на ўкладцы «Анімацыя».",
     "@accessibilityReducedMotionAnimationTabHint": {
         "description": "Extra hint under reduce motion while reduced motion is active."
     },
@@ -7325,7 +7325,7 @@
     "@ttsSubstitutionSpoiler": {
         "description": "TTS substitution for spoiler content."
     },
-    "ttsSubstitutionEmoji": "эмоджы {emojiName}",
+    "ttsSubstitutionEmoji": "эмодзі {emojiName}",
     "@ttsSubstitutionEmoji": {
         "description": "TTS substitution for custom emoji.",
         "placeholders": {
@@ -7650,7 +7650,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, one{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?} few{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} many{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} other{Вы ўжо падключыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, one{Вы ўжо падлучыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?} few{Вы ўжо падлучыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} many{Вы ўжо падлучыліся да гэтага галасавога канала з {count} іншых прылад. Што вы хочаце зрабіць?} other{Вы ўжо падлучыліся да гэтага галасавога канала з {count} іншай прылады. Што вы хочаце зрабіць?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -8538,7 +8538,7 @@
     "@chatSendFailureContentBlockedSelfHosted": {
         "description": "Fluxerbot system message on a self-hosted instance when message content is blocked by safety systems. Names no support mailbox."
     },
-    "chatSendFailureNsfwEmojiSticker": "Не ўдалося даставіць ваша паведамленне, бо ў ім ёсць эмоджы або стыкеры для дарослых, якія тут не дазволены.",
+    "chatSendFailureNsfwEmojiSticker": "Не ўдалося даставіць ваша паведамленне, бо ў ім ёсць эмодзі або стыкеры для дарослых, якія тут не дазволены.",
     "@chatSendFailureNsfwEmojiSticker": {
         "description": "Fluxerbot system message when mature emoji or stickers are blocked."
     },
@@ -9138,7 +9138,7 @@
     "@doubleTapReactionEditTitle": {
         "description": "Title of the double-tap default emoji picker sheet."
     },
-    "doubleTapReactionEditSubtitle": "Выберыце эмоджы для двайнога націскання",
+    "doubleTapReactionEditSubtitle": "Выберыце эмодзі для двайнога націскання",
     "@doubleTapReactionEditSubtitle": {
         "description": "Subtitle of the double-tap default emoji picker sheet."
     },
@@ -9166,7 +9166,7 @@
     "@messagesMediaGesturesDoubleTapActionReactName": {
         "description": "Double tap adds the default reaction emoji."
     },
-    "messagesMediaGesturesDoubleTapActionReactDescription": "Дадае ваша эмоджы для двайнога націскання як рэакцыю.",
+    "messagesMediaGesturesDoubleTapActionReactDescription": "Дадае ваша эмодзі для двайнога націскання як рэакцыю.",
     "@messagesMediaGesturesDoubleTapActionReactDescription": {
         "description": "Help text for the react double-tap action."
     },
@@ -9756,7 +9756,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, one{{count} заблакіраванае паведамленне} few{{count} заблакіраваныя паведамленні} many{{count} заблакіраваных паведамленняў} other{{count} заблакіраванага паведамлення}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, one{{count} заблакаванае паведамленне} few{{count} заблакаваныя паведамленні} many{{count} заблакаваных паведамленняў} other{{count} заблакаванага паведамлення}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -10622,7 +10622,7 @@
     "@channelSettingsTopicPlaceholder": {
         "description": "Placeholder for channel topic field."
     },
-    "channelSettingsInsertEmoji": "Уставіць эмоджы",
+    "channelSettingsInsertEmoji": "Уставіць эмодзі",
     "@channelSettingsInsertEmoji": {
         "description": "Accessibility label for the emoji button on the channel topic field."
     },
@@ -10738,7 +10738,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, one {{count} падключэнне} few {{count} падключэнні} many {{count} падключэнняў} other {{count} падключэння}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, one {{count} падлучэнне} few {{count} падлучэнні} many {{count} падлучэнняў} other {{count} падлучэння}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -11748,7 +11748,7 @@
     "@channelDetailsSearchScopeCurrentDmDescription": {
         "description": "Description for the current DM search scope."
     },
-    "channelDetailsSearchScopeAllCommunitiesDescription": "Ва ўсіх суполках, у якіх вы зараз ёсць",
+    "channelDetailsSearchScopeAllCommunitiesDescription": "Ва ўсіх суполках, у якіх вы цяпер ёсць",
     "@channelDetailsSearchScopeAllCommunitiesDescription": {
         "description": "Description for the all communities search scope."
     },
@@ -11760,19 +11760,19 @@
     "@channelDetailsSearchScopeAllDmsDescription": {
         "description": "Description for all DMs scope when searching from a DM."
     },
-    "channelDetailsSearchScopeOpenDmsOnlyGuildDescription": "Толькі ва ўсіх асабістых чатах, адкрытых зараз",
+    "channelDetailsSearchScopeOpenDmsOnlyGuildDescription": "Толькі ва ўсіх асабістых чатах, адкрытых цяпер",
     "@channelDetailsSearchScopeOpenDmsOnlyGuildDescription": {
         "description": "Description for open DMs scope when searching from a guild channel."
     },
-    "channelDetailsSearchScopeOpenDmsDescription": "Ва ўсіх асабістых чатах, адкрытых зараз",
+    "channelDetailsSearchScopeOpenDmsDescription": "Ва ўсіх асабістых чатах, адкрытых цяпер",
     "@channelDetailsSearchScopeOpenDmsDescription": {
         "description": "Description for open DMs scope when searching from a DM."
     },
-    "channelDetailsSearchScopeAllDmsAndCommunitiesDescription": "Ва ўсіх асабістых чатах, у якіх вы калі-небудзь былі, і ва ўсіх суполках, у якіх вы зараз ёсць",
+    "channelDetailsSearchScopeAllDmsAndCommunitiesDescription": "Ва ўсіх асабістых чатах, у якіх вы калі-небудзь былі, і ва ўсіх суполках, у якіх вы цяпер ёсць",
     "@channelDetailsSearchScopeAllDmsAndCommunitiesDescription": {
         "description": "Description for the all DMs and communities search scope."
     },
-    "channelDetailsSearchScopeOpenDmsAndCommunitiesDescription": "Ва ўсіх адкрытых зараз асабістых чатах і ва ўсіх суполках, у якіх вы зараз ёсць",
+    "channelDetailsSearchScopeOpenDmsAndCommunitiesDescription": "Ва ўсіх адкрытых цяпер асабістых чатах і ва ўсіх суполках, у якіх вы цяпер ёсць",
     "@channelDetailsSearchScopeOpenDmsAndCommunitiesDescription": {
         "description": "Description for the open DMs and communities search scope."
     },
@@ -12519,7 +12519,7 @@
     "premiumPerkMessageCharacterLimit": "Ліміт сімвалаў у паведамленні",
     "premiumPerkBookmarkedMessages": "Закладкі на паведамленні",
     "premiumPerkFileUploadSize": "Памер файла для загрузкі",
-    "premiumPerkUseAnimatedEmojis": "Выкарыстоўваць аніміраваныя эмоджы",
+    "premiumPerkUseAnimatedEmojis": "Выкарыстоўваць аніміраваныя эмодзі",
     "premiumPerkVideoQuality": "Якасць відэа",
     "premiumPerkAnimatedAvatarsBanners": "Аніміраваныя аватары і банеры профілю",
     "premiumPerkEarlyAccess": "Ранні доступ да новых функцый",
@@ -12539,8 +12539,8 @@
     "storePlutoniumMonthSuffix": "/мес",
     "storePlutoniumYearSuffix": "/год",
     "storePlutoniumPriceOr": "або",
-    "storePlutoniumEmojiTitle": "Вашы эмоджы — паўсюль",
-    "storePlutoniumEmojiBody": "Выкарыстоўвайце ўласныя эмоджы і стыкеры з любой сваёй суполкі ў кожным чаце і кожнай суполцы, дзе вы ёсць.",
+    "storePlutoniumEmojiTitle": "Вашы эмодзі — паўсюль",
+    "storePlutoniumEmojiBody": "Выкарыстоўвайце ўласныя эмодзі і стыкеры з любой сваёй суполкі ў кожным чаце і кожнай суполцы, дзе вы ёсць.",
     "storePlutoniumProfileTitle": "Профіль, які вылучаецца",
     "storePlutoniumProfileBody": "Аніміраваныя аватар і банер, бэйдж падпісчыка, жаданы чатырохзначны тэг пасля імя карыстальніка* і асобны профіль для кожнай суполкі.",
     "storePlutoniumFilesTitle": "Адпраўляйце файлы да 500 МБ",
@@ -12569,8 +12569,8 @@
     "storePlutoniumCompareBookmarks": "Паведамленні, якія можна дадаць у закладкі",
     "storePlutoniumCompareUpload": "Найбольшы файл, які можна загрузіць",
     "storePlutoniumCompareSavedMedia": "Медыя, якія можна захаваць на потым",
-    "storePlutoniumCompareAnimatedEmoji": "Выкарыстоўвайце аніміраваныя эмоджы ў паведамленнях",
-    "storePlutoniumCompareCustomEmoji": "Выкарыстоўвайце ўласныя эмоджы і стыкеры ў любой суполцы",
+    "storePlutoniumCompareAnimatedEmoji": "Выкарыстоўвайце аніміраваныя эмодзі ў паведамленнях",
+    "storePlutoniumCompareCustomEmoji": "Выкарыстоўвайце ўласныя эмодзі і стыкеры ў любой суполцы",
     "storePlutoniumCompareVideo": "Якасць відэавыклікаў і дэманстрацыі экрана",
     "storePlutoniumCompareAvatar": "Аніміраваныя аватар і банер профілю",
     "storePlutoniumCompareEarlyAccess": "Ранні доступ да новых функцый",
@@ -12590,7 +12590,7 @@
     "storePlutoniumDonatePrompt": "Хочаце проста падтрымаць распрацоўку Fluxer з адкрытым кодам? ",
     "storePlutoniumDonateLink": "Лепш зрабіце ахвяраванне.",
     "storePlutoniumHighlightsLead": "Падпіска фінансуе Fluxer і адкрывае",
-    "storePlutoniumHighlightEmoji": "Уласныя эмоджы і стыкеры ў любым чаце",
+    "storePlutoniumHighlightEmoji": "Уласныя эмодзі і стыкеры ў любым чаце",
     "storePlutoniumHighlightFiles": "Загрузка файлаў да 500 МБ",
     "storePlutoniumHighlightMessages": "Паведамленні да 4000 сімвалаў",
     "storePlutoniumHighlightCommunityProfile": "Асобны профіль для кожнай суполкі",
@@ -13580,14 +13580,14 @@
     "advancedSettingShowOnlyMoreButtonLabel": "Паказваць толькі кнопку «Яшчэ»",
     "advancedSettingShowQuickReactionsLabel": "Паказваць хуткія рэакцыі",
     "advancedSettingEnableShiftToExpandLabel": "Разгортванне па Shift",
-    "advancedSettingShowDefaultEmojisAutocompleteLabel": "Паказваць стандартныя эмоджы ў аўтадапаўненні выразаў",
-    "advancedSettingShowCustomEmojisAutocompleteLabel": "Паказваць уласныя эмоджы ў аўтадапаўненні выразаў",
+    "advancedSettingShowDefaultEmojisAutocompleteLabel": "Паказваць стандартныя эмодзі ў аўтадапаўненні выразаў",
+    "advancedSettingShowCustomEmojisAutocompleteLabel": "Паказваць уласныя эмодзі ў аўтадапаўненні выразаў",
     "advancedSettingShowStickersAutocompleteLabel": "Паказваць стыкеры ў аўтадапаўненні выразаў",
     "advancedSettingShowSavedMediaAutocompleteLabel": "Паказваць захаваныя медыя ў аўтадапаўненні выразаў",
     "advancedSettingShowGifsButtonLabel": "Паказваць кнопку GIF",
     "advancedSettingShowMediaButtonLabel": "Паказваць кнопку медыя",
     "advancedSettingShowStickersButtonLabel": "Паказваць кнопку стыкераў",
-    "advancedSettingShowEmojiButtonLabel": "Паказваць кнопку эмоджы",
+    "advancedSettingShowEmojiButtonLabel": "Паказваць кнопку эмодзі",
     "advancedSettingShowSendButtonLabel": "Паказваць кнопку адпраўкі",
     "advancedSettingNewDeviceAlertsLabel": "Паказваць абвесткі пра новыя прылады",
     "advancedSettingNewDeviceAlertsDescription": "Пытаць пра новыя аўдыяпрылады",
@@ -14041,7 +14041,7 @@
     "@mentionConfirmButton": {
         "description": "Confirm button label on the mention confirmation dialog."
     },
-    "composerEmojiUnavailable": "Тут нельга выкарыстоўваць гэта эмоджы.",
+    "composerEmojiUnavailable": "Тут нельга выкарыстоўваць гэта эмодзі.",
     "@composerEmojiUnavailable": {
         "description": "Toast shown when a message contains a custom emoji the user cannot use in this channel."
     },
@@ -14282,7 +14282,7 @@
     "@discoveryJoinErrorFullTitle": {
         "description": "Title when a community listed in Explore has reached its member limit."
     },
-    "discoveryJoinErrorFullMessage": "Суполка дасягнула ліміту ўдзельнікаў, таму зараз далучыцца нельга.",
+    "discoveryJoinErrorFullMessage": "Суполка дасягнула ліміту ўдзельнікаў, таму цяпер далучыцца нельга.",
     "@discoveryJoinErrorFullMessage": {
         "description": "Body when a community listed in Explore has reached its member limit."
     },
@@ -14351,7 +14351,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, one{{count} згадванне} few{{count} згадванні} many{{count} згадванняў} other{{count} згадвання}}",
+    "guildNavbarGuildMentions": "{count, plural, one{{count} упамін} few{{count} упаміны} many{{count} упамінаў} other{{count} упаміна}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -14640,7 +14640,7 @@
     "@guildNavbarTextChannel": {
         "description": "Label for the text channel type option."
     },
-    "guildNavbarTextChannelDescription": "Адпраўляйце паведамленні, выявы, GIF і эмоджы",
+    "guildNavbarTextChannelDescription": "Адпраўляйце паведамленні, выявы, GIF і эмодзі",
     "@guildNavbarTextChannelDescription": {
         "description": "Description for the text channel type option."
     },
@@ -14861,7 +14861,7 @@
             }
         }
     },
-    "guildNavbarInvitesPaused": "Запрашэнні ў гэту суполку зараз прыпынены",
+    "guildNavbarInvitesPaused": "Запрашэнні ў гэту суполку цяпер прыпынены",
     "@guildNavbarInvitesPaused": {
         "description": "Guild tooltip when invites are disabled."
     },
@@ -15118,7 +15118,7 @@
     "@guildSettingsRolesRoleIcon": {
         "description": "Label for the role icon field in role settings."
     },
-    "guildSettingsRolesRoleIconHelper": "Загрузіце выяву або выберыце эмоджы. Удзельнікі атрымліваюць значок сваёй найвышэйшай ролі, у якой ён ёсць.",
+    "guildSettingsRolesRoleIconHelper": "Загрузіце выяву або выберыце эмодзі. Удзельнікі атрымліваюць значок сваёй найвышэйшай ролі, у якой ён ёсць.",
     "@guildSettingsRolesRoleIconHelper": {
         "description": "Helper text under the role icon field."
     },
@@ -15154,7 +15154,7 @@
     "@guildSettingsRolesRoleIconCurrentImageAccessibility": {
         "description": "Accessibility label when role icon is an uploaded image."
     },
-    "guildSettingsRolesRoleIconChooseEmoji": "Выбраць эмоджы",
+    "guildSettingsRolesRoleIconChooseEmoji": "Выбраць эмодзі",
     "@guildSettingsRolesRoleIconChooseEmoji": {
         "description": "Button to pick a unicode or guild emoji as role icon."
     },
@@ -15495,19 +15495,19 @@
     "@permissionManageNicknamesDescription": {
         "description": "Permission description."
     },
-    "permissionCreateEmojiStickers": "Ствараць эмоджы і стыкеры",
+    "permissionCreateEmojiStickers": "Ствараць эмодзі і стыкеры",
     "@permissionCreateEmojiStickers": {
         "description": "Permission name."
     },
-    "permissionCreateEmojiStickersDescription": "Загружаць новыя эмоджы і стыкеры і кіраваць уласнымі.",
+    "permissionCreateEmojiStickersDescription": "Загружаць новыя эмодзі і стыкеры і кіраваць уласнымі.",
     "@permissionCreateEmojiStickersDescription": {
         "description": "Permission description."
     },
-    "permissionManageEmojiStickers": "Кіраваць эмоджы і стыкерамі",
+    "permissionManageEmojiStickers": "Кіраваць эмодзі і стыкерамі",
     "@permissionManageEmojiStickers": {
         "description": "Permission name."
     },
-    "permissionManageEmojiStickersDescription": "Рэдагаваць або выдаляць эмоджы і стыкеры, створаныя іншымі ўдзельнікамі.",
+    "permissionManageEmojiStickersDescription": "Рэдагаваць або выдаляць эмодзі і стыкеры, створаныя іншымі ўдзельнікамі.",
     "@permissionManageEmojiStickersDescription": {
         "description": "Permission description."
     },
@@ -15559,11 +15559,11 @@
     "@permissionMentionEveryoneDescription": {
         "description": "Permission description."
     },
-    "permissionUseExternalEmoji": "Выкарыстоўваць знешнія эмоджы",
+    "permissionUseExternalEmoji": "Выкарыстоўваць знешнія эмодзі",
     "@permissionUseExternalEmoji": {
         "description": "Permission name."
     },
-    "permissionUseExternalEmojiDescription": "Выкарыстоўваць эмоджы з іншых суполак.",
+    "permissionUseExternalEmojiDescription": "Выкарыстоўваць эмодзі з іншых суполак.",
     "@permissionUseExternalEmojiDescription": {
         "description": "Permission description."
     },
@@ -15771,7 +15771,7 @@
     "@threadStarterMessagePlaceholder": {
         "description": "Placeholder of the first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, one{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунду.} few{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунды.} many{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунд.} other{Стварыць яшчэ адну галіну можна будзе праз {seconds} секунды.}}",
+    "threadCreateCooldown": "{seconds, plural, one{Стварыць яшчэ адзін ланцужок можна будзе праз {seconds} секунду.} few{Стварыць яшчэ адзін ланцужок можна будзе праз {seconds} секунды.} many{Стварыць яшчэ адзін ланцужок можна будзе праз {seconds} секунд.} other{Стварыць яшчэ адзін ланцужок можна будзе праз {seconds} секунды.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -16078,7 +16078,7 @@
             }
         }
     },
-    "guildSettingsEmojiEmpty": "Уласных эмоджы пакуль няма.",
+    "guildSettingsEmojiEmpty": "Уласных эмодзі пакуль няма.",
     "@guildSettingsEmojiEmpty": {
         "description": "Empty state for emoji settings."
     },
@@ -16777,7 +16777,7 @@
             }
         }
     },
-    "auditLogSummaryEmojiCreate": "{actor} дадае эмоджы {target}.",
+    "auditLogSummaryEmojiCreate": "{actor} дадае эмодзі {target}.",
     "@auditLogSummaryEmojiCreate": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -16789,7 +16789,7 @@
             }
         }
     },
-    "auditLogSummaryEmojiUpdate": "{actor} абнаўляе эмоджы {target}.",
+    "auditLogSummaryEmojiUpdate": "{actor} абнаўляе эмодзі {target}.",
     "@auditLogSummaryEmojiUpdate": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -16801,7 +16801,7 @@
             }
         }
     },
-    "auditLogSummaryEmojiDelete": "{actor} выдаляе эмоджы {target}.",
+    "auditLogSummaryEmojiDelete": "{actor} выдаляе эмодзі {target}.",
     "@auditLogSummaryEmojiDelete": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -17065,11 +17065,11 @@
     "@auditLogChangeShowedOwnerCrown": {
         "description": "Guild change detail sentence shown when the crown next to the community owner was shown again."
     },
-    "auditLogChangeAllowedEmojiCloning": "Іншым дазволена кланіраваць эмоджы гэтай суполкі.",
+    "auditLogChangeAllowedEmojiCloning": "Іншым дазволена кланіраваць эмодзі гэтай суполкі.",
     "@auditLogChangeAllowedEmojiCloning": {
         "description": "Guild change detail sentence shown when other communities were allowed to clone this community's emojis."
     },
-    "auditLogChangeStoppedEmojiCloning": "Іншым больш не дазволена кланіраваць эмоджы гэтай суполкі.",
+    "auditLogChangeStoppedEmojiCloning": "Іншым больш не дазволена кланіраваць эмодзі гэтай суполкі.",
     "@auditLogChangeStoppedEmojiCloning": {
         "description": "Guild change detail sentence shown when cloning this community's emojis was no longer allowed."
     },
@@ -17785,7 +17785,7 @@
     "@guildSettingsInvitesPausedForCommunity": {
         "description": "Status message when invites are manually paused."
     },
-    "guildSettingsInvitesPausedBecauseRaid": "Запрашэнні прыпынены, бо {productName} выявіў магчымы рэйд. Новыя карыстальнікі зараз не могуць далучыцца.",
+    "guildSettingsInvitesPausedBecauseRaid": "Запрашэнні прыпынены, бо {productName} выявіў магчымы рэйд. Новыя карыстальнікі цяпер не могуць далучыцца.",
     "@guildSettingsInvitesPausedBecauseRaid": {
         "description": "Status message when invites are paused due to raid detection.",
         "placeholders": {
@@ -18182,14 +18182,14 @@
     "guildSettingsModeration2faDescription": "Патрабаваць ад мадэратараў двухфактарную аўтэнтыфікацыю, перш чым яны змогуць баніць, выганяць, даваць тайм-аўт або выдаляць паведамленні.",
     "guildSettingsModeration2faSwitchLabel": "Патрабаваць 2FA для дзеянняў мадэрацыі",
     "guildSettingsModeration2faEnableFirstTooltip": "Каб змяніць гэту наладу, уключыце 2FA у сваім уліковым запісе",
-    "guildSettingsEmojiSearchHint": "Пошук эмоджы",
-    "guildSettingsEmojiUploadTitle": "Загрузіць эмоджы",
-    "guildSettingsEmojiSlotsTitle": "Месцы для эмоджы",
-    "guildSettingsEmojiDropZone": "Перацягніце сюды файлы эмоджы",
-    "guildSettingsEmojiLoadFailed": "Не ўдалося загрузіць эмоджы. Паспрабуйце пазней.",
-    "guildSettingsEmojiSearchEmpty": "Па вашым запыце эмоджы не знойдзены.",
-    "guildSettingsEmojiSlotsFull": "Вы дасягнулі максімальнай колькасці эмоджы. Каб вызваліць месца, выдаліце некаторыя з іх.",
-    "guildSettingsEmojiUploadRequirements": "Назвы эмоджы мусяць змяшчаць не менш за 2 сімвалы і могуць складацца з літар, лічбаў і падкрэсліванняў. Памер эмоджы мусіць быць меншы за {maxSize}. Статычныя выявы аўтаматычна памяншаюцца да 128x128 пікселяў і сціскаюцца. Аніміраваныя эмоджы і SVG мусяць адразу ўкладвацца ў ліміт.",
+    "guildSettingsEmojiSearchHint": "Пошук эмодзі",
+    "guildSettingsEmojiUploadTitle": "Загрузіць эмодзі",
+    "guildSettingsEmojiSlotsTitle": "Месцы для эмодзі",
+    "guildSettingsEmojiDropZone": "Перацягніце сюды файлы эмодзі",
+    "guildSettingsEmojiLoadFailed": "Не ўдалося загрузіць эмодзі. Паспрабуйце пазней.",
+    "guildSettingsEmojiSearchEmpty": "Па вашым запыце эмодзі не знойдзены.",
+    "guildSettingsEmojiSlotsFull": "Вы дасягнулі максімальнай колькасці эмодзі. Каб вызваліць месца, выдаліце некаторыя з іх.",
+    "guildSettingsEmojiUploadRequirements": "Назвы эмодзі мусяць змяшчаць не менш за 2 сімвалы і могуць складацца з літар, лічбаў і падкрэсліванняў. Памер эмодзі мусіць быць меншы за {maxSize}. Статычныя выявы аўтаматычна памяншаюцца да 128x128 пікселяў і сціскаюцца. Аніміраваныя эмодзі і SVG мусяць адразу ўкладвацца ў ліміт.",
     "@guildSettingsEmojiUploadRequirements": {
         "placeholders": {
             "maxSize": {
@@ -18197,12 +18197,12 @@
             }
         }
     },
-    "guildSettingsEmojiSomeFailedTitle": "Некаторыя эмоджы не ўдалося дадаць",
-    "guildSettingsEmojiRenameTitle": "Перайменаваць эмоджы",
+    "guildSettingsEmojiSomeFailedTitle": "Некаторыя эмодзі не ўдалося дадаць",
+    "guildSettingsEmojiRenameTitle": "Перайменаваць эмодзі",
     "guildSettingsEmojiRenameHint": "2–32 сімвалы: літары, лічбы, знакі падкрэслівання.",
     "guildSettingsEmojiColumnName": "Імя",
     "guildSettingsEmojiColumnUploader": "Хто загрузіў",
-    "guildSettingsEmojiDeleteTitle": "Выдаліць эмоджы",
+    "guildSettingsEmojiDeleteTitle": "Выдаліць эмодзі",
     "guildSettingsEmojiDeleteBody": "Выдаліць :{name}:? Гэта нельга адмяніць.",
     "@guildSettingsEmojiDeleteBody": {
         "placeholders": {
@@ -18211,14 +18211,14 @@
             }
         }
     },
-    "guildSettingsEmojiPurgeLabel": "Выдаліць гэта эмоджы са сховішча і CDN",
-    "guildSettingsEmojiNameTooShort": "Назва эмоджы мусіць змяшчаць не менш за 2 сімвалы",
-    "guildSettingsEmojiNameTooLong": "Назва эмоджы мусіць змяшчаць не больш за 32 сімвалы",
-    "guildSettingsEmojiInvalidNameTitle": "Няправільная назва эмоджы",
-    "guildSettingsEmojiRenameFailedTitle": "Не ўдалося перайменаваць гэта эмоджы",
-    "guildSettingsEmojiDeleteFailedTitle": "Не ўдалося выдаліць гэта эмоджы",
-    "guildSettingsCloneEmojiTitle": "Дазволіць іншым кланіраваць вашы эмоджы",
-    "guildSettingsCloneEmojiDescription": "Калі ўключана, удзельнікі іншых суполак могуць кланіраваць вашы ўласныя эмоджы адным націсканнем кнопкі «Кланіраваць» у праграме. Гэта не перашкаджае ім захаваць выяву і загрузіць яе самастойна.",
+    "guildSettingsEmojiPurgeLabel": "Выдаліць гэта эмодзі са сховішча і CDN",
+    "guildSettingsEmojiNameTooShort": "Назва эмодзі мусіць змяшчаць не менш за 2 сімвалы",
+    "guildSettingsEmojiNameTooLong": "Назва эмодзі мусіць змяшчаць не больш за 32 сімвалы",
+    "guildSettingsEmojiInvalidNameTitle": "Няправільная назва эмодзі",
+    "guildSettingsEmojiRenameFailedTitle": "Не ўдалося перайменаваць гэта эмодзі",
+    "guildSettingsEmojiDeleteFailedTitle": "Не ўдалося выдаліць гэта эмодзі",
+    "guildSettingsCloneEmojiTitle": "Дазволіць іншым кланіраваць вашы эмодзі",
+    "guildSettingsCloneEmojiDescription": "Калі ўключана, удзельнікі іншых суполак могуць кланіраваць вашы ўласныя эмодзі адным націсканнем кнопкі «Кланіраваць» у праграме. Гэта не перашкаджае ім захаваць выяву і загрузіць яе самастойна.",
     "guildSettingsCloneStickerTitle": "Дазволіць іншым кланіраваць вашы стыкеры",
     "guildSettingsCloneStickerDescription": "Калі ўключана, удзельнікі іншых суполак могуць кланіраваць вашы ўласныя стыкеры адным націсканнем кнопкі «Кланіраваць» у праграме. Гэта не перашкаджае ім захаваць выяву і загрузіць яе самастойна.",
     "guildSettingsClonePermissionHint": "Змяніць гэта могуць толькі ўдзельнікі з дазволам «{permission}».",
@@ -18229,9 +18229,9 @@
             }
         }
     },
-    "guildSettingsCloneEmojiUpdateFailed": "Не ўдалося абнавіць кланіраванне эмоджы",
+    "guildSettingsCloneEmojiUpdateFailed": "Не ўдалося абнавіць кланіраванне эмодзі",
     "guildSettingsCloneStickerUpdateFailed": "Не ўдалося абнавіць кланіраванне стыкераў",
-    "guildSettingsNonAnimatedEmoji": "Неаніміраваныя эмоджы ({count})",
+    "guildSettingsNonAnimatedEmoji": "Неаніміраваныя эмодзі ({count})",
     "@guildSettingsNonAnimatedEmoji": {
         "placeholders": {
             "count": {
@@ -18239,7 +18239,7 @@
             }
         }
     },
-    "guildSettingsAnimatedEmoji": "Аніміраваныя эмоджы ({count})",
+    "guildSettingsAnimatedEmoji": "Аніміраваныя эмодзі ({count})",
     "@guildSettingsAnimatedEmoji": {
         "placeholders": {
             "count": {
@@ -18508,7 +18508,7 @@
     "keybindActionMarkTopInboxRead": "Пазначыць верхні канал ва ўваходных як прачытаны",
     "keybindActionMarkAllInboxRead": "Пазначыць усе каналы ва ўваходных як прачытаныя",
     "keybindActionToggleMemberList": "Паказаць або схаваць спіс удзельнікаў або галасавы чат",
-    "keybindActionToggleEmojiPicker": "Адкрыць або закрыць панэль эмоджы",
+    "keybindActionToggleEmojiPicker": "Адкрыць або закрыць панэль эмодзі",
     "keybindActionToggleGifPicker": "Адкрыць або закрыць панэль GIF",
     "keybindActionToggleStickerPicker": "Адкрыць або закрыць панэль стыкераў",
     "keybindActionScrollChatUp": "Пракруціць чат уверх",
@@ -18879,7 +18879,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, one{Выберыце не больш за {count} тэг.} few{Выберыце не больш за {count} тэгі.} many{Выберыце не больш за {count} тэгаў.} other{Выберыце не больш за {count} тэга.}}",
+    "forumTagsLimitHint": "{count, plural, one{Выберыце не больш за {count} цэтлік.} few{Выберыце не больш за {count} цэтлікі.} many{Выберыце не больш за {count} цэтлікаў.} other{Выберыце не больш за {count} цэтліка.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -19025,7 +19025,7 @@
     "@forumDefaultReaction": {
         "description": "Forum and media channel UI."
     },
-    "forumSetDefaultReaction": "Выбраць эмоджы",
+    "forumSetDefaultReaction": "Выбраць эмодзі",
     "@forumSetDefaultReaction": {
         "description": "Forum and media channel UI."
     },
@@ -19113,7 +19113,7 @@
     "@forumTagEmoji": {
         "description": "Forum and media channel UI."
     },
-    "forumTagRemoveEmoji": "Прыбраць эмоджы",
+    "forumTagRemoveEmoji": "Прыбраць эмодзі",
     "@forumTagRemoveEmoji": {
         "description": "Forum and media channel UI."
     },
@@ -19217,7 +19217,7 @@
     "@voiceP2pPeerFailedDescription": {
         "description": "Shown on a participant tile when a direct connection failed."
     },
-    "voiceP2pUnavailableError": "P2P-выклікі зараз недаступныя.",
+    "voiceP2pUnavailableError": "P2P-выклікі цяпер недаступныя.",
     "@voiceP2pUnavailableError": {
         "description": "Shown when the server rejects a P2P call."
     },
@@ -19424,7 +19424,7 @@
     "@inviteJoinFailedTitle": {
         "description": "Title of the dialog shown when accepting an invite fails for an unknown reason."
     },
-    "inviteErrorPausedMessage": "Адміністратары прыпынілі запрашэнні, таму зараз далучыцца нельга.",
+    "inviteErrorPausedMessage": "Адміністратары прыпынілі запрашэнні, таму цяпер далучыцца нельга.",
     "@inviteErrorPausedMessage": {
         "description": "Body of the invite error dialog when the community has paused invites."
     },
@@ -19432,7 +19432,7 @@
     "@inviteErrorAtCapacityTitle": {
         "description": "Title of the invite error dialog when the community is full."
     },
-    "inviteErrorAtCapacityMessage": "Суполка дасягнула максімальнай колькасці ўдзельнікаў і зараз не прымае новых.",
+    "inviteErrorAtCapacityMessage": "Суполка дасягнула максімальнай колькасці ўдзельнікаў і цяпер не прымае новых.",
     "@inviteErrorAtCapacityMessage": {
         "description": "Body of the invite error dialog when the community is full."
     },
@@ -19701,7 +19701,7 @@
     "@channelSettingsSaveFailedTitle": {
         "description": "Title of the dialog shown when saving channel settings fails."
     },
-    "emojiSlotsFullTitle": "Няма вольных месцаў для эмоджы",
+    "emojiSlotsFullTitle": "Няма вольных месцаў для эмодзі",
     "@emojiSlotsFullTitle": {
         "description": "Title of the dialog shown when a community has no free emoji slots."
     },
@@ -19713,11 +19713,11 @@
     "@emojiSomeFailedMessage": {
         "description": "Body of the dialog shown when some emoji files could not be added."
     },
-    "emojiNameInvalidCharacters": "Назвы эмоджы могуць змяшчаць толькі літары, лічбы і знакі падкрэслівання.",
+    "emojiNameInvalidCharacters": "Назвы эмодзі могуць змяшчаць толькі літары, лічбы і знакі падкрэслівання.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
     },
-    "emojiErrorGoneTitle": "Гэтага эмоджы больш няма",
+    "emojiErrorGoneTitle": "Гэтага эмодзі больш няма",
     "@emojiErrorGoneTitle": {
         "description": "Title of the emoji error dialog when the emoji was deleted."
     },
@@ -19725,11 +19725,11 @@
     "@emojiRenameGoneMessage": {
         "description": "Body of the rename emoji error dialog when the emoji was deleted."
     },
-    "emojiRenameNoPermissionTitle": "Вы не можаце перайменаваць гэта эмоджы",
+    "emojiRenameNoPermissionTitle": "Вы не можаце перайменаваць гэта эмодзі",
     "@emojiRenameNoPermissionTitle": {
         "description": "Title of the rename emoji error dialog when the user lacks permission."
     },
-    "emojiRenameNoPermissionMessage": "У вас няма дазволу пераймяноўваць гэта эмоджы. Назва вернута да ранейшай.",
+    "emojiRenameNoPermissionMessage": "У вас няма дазволу пераймяноўваць гэта эмодзі. Назва вернута да ранейшай.",
     "@emojiRenameNoPermissionMessage": {
         "description": "Body of the rename emoji error dialog when the user lacks permission."
     },
@@ -19745,11 +19745,11 @@
     "@emojiDeleteGoneMessage": {
         "description": "Body of the delete emoji error dialog when the emoji was already deleted."
     },
-    "emojiDeleteNoPermissionTitle": "Вы не можаце выдаліць гэта эмоджы",
+    "emojiDeleteNoPermissionTitle": "Вы не можаце выдаліць гэта эмодзі",
     "@emojiDeleteNoPermissionTitle": {
         "description": "Title of the delete emoji error dialog when the user lacks permission."
     },
-    "emojiDeleteNoPermissionMessage": "У вас няма дазволу выдаляць гэта эмоджы.",
+    "emojiDeleteNoPermissionMessage": "У вас няма дазволу выдаляць гэта эмодзі.",
     "@emojiDeleteNoPermissionMessage": {
         "description": "Body of the delete emoji error dialog when the user lacks permission."
     },
