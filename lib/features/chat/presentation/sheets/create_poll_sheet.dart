@@ -29,11 +29,13 @@ Future<void> showCreatePollSheet(
       durationHours: limit(LimitKeys.maxPollDurationHours),
     ),
   );
+  final GlobalKey formKey = GlobalKey();
   final PollCreateRequest? request = usesDesktopPointerUi(context)
       ? await FluxerModal.show<PollCreateRequest>(
           context,
           title: l10n.pollCreateTitle,
           builder: (_, _) => _PollDraftOwner(
+            key: formKey,
             draft: draft,
             child: PollForm(channelId: channelId, draft: draft),
           ),
@@ -45,6 +47,10 @@ Future<void> showCreatePollSheet(
                     final PollCreateRequest? request = draft.buildRequest();
                     if (request != null) {
                       pop(request);
+                      return;
+                    }
+                    if (formKey.currentContext case final BuildContext form) {
+                      Scrollable.maybeOf(form)?.position.jumpTo(0);
                     }
                   },
                 ),
@@ -74,7 +80,7 @@ Future<void> showCreatePollSheet(
 }
 
 class _PollDraftOwner extends StatefulWidget {
-  const _PollDraftOwner({required this.draft, required this.child});
+  const _PollDraftOwner({required this.draft, required this.child, super.key});
 
   final PollDraftController draft;
   final Widget child;

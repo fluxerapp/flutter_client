@@ -197,6 +197,53 @@ void main() {
     );
   });
 
+  testWidgets('scrolls the form above pinned buttons in a short window', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, touch: false, size: const Size(1100, 640));
+    for (int i = 0; i < 5; i++) {
+      await tester.ensureVisible(find.text(testL10n.pollCreateAddAnswer));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(testL10n.pollCreateAddAnswer));
+      await tester.pumpAndSettle();
+    }
+
+    final Rect dialog = tester.getRect(find.byType(Dialog));
+    expect(dialog.bottom, lessThanOrEqualTo(640));
+    for (final String label in <String>[
+      testL10n.pollCreatePost,
+      testL10n.cancel,
+    ]) {
+      final Rect button = tester.getRect(
+        find.widgetWithText(FluxerButton, label),
+      );
+      expect(button.bottom, lessThanOrEqualTo(dialog.bottom));
+    }
+    final Finder scroll = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(Scrollable),
+    );
+    final ScrollPosition position = tester
+        .state<ScrollableState>(scroll.first)
+        .position;
+    expect(position.maxScrollExtent, greaterThan(0));
+
+    await tester.drag(scroll.first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(testL10n.pollCreateAnonymous).hitTestable(),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text(testL10n.pollCreatePost));
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+    expect(
+      find.text(testL10n.pollCreateQuestionRequired).hitTestable(),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('hides anonymous voting in direct messages', (
     WidgetTester tester,
   ) async {

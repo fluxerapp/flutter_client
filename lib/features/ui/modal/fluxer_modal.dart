@@ -95,7 +95,7 @@ class FluxerModal {
           trailing: trailing ?? closeButton,
         );
 
-        Widget buildModalContent({required bool mobileFullscreen}) {
+        Widget buildModalContent() {
           final double dialogMaxHeight =
               mediaQuery.size.height -
               mediaQuery.viewPadding.top -
@@ -128,15 +128,7 @@ class FluxerModal {
                           )
                         : header,
                   ),
-                  if (mobileFullscreen)
-                    Flexible(child: body)
-                  else
-                    LimitedBox(
-                      maxHeight:
-                          (dialogMaxHeight - layout.headerHeight - layout.s16)
-                              .clamp(0.0, dialogMaxHeight),
-                      child: body,
-                    ),
+                  Flexible(child: body),
                   if (footerActions.isNotEmpty && desktop)
                     FluxerBottomSheetFooter(
                       child: Wrap(
@@ -173,7 +165,7 @@ class FluxerModal {
             borderRadius: desktop ? layout.radiusLg : layout.radiusXxl,
             side: themeShape?.side ?? BorderSide.none,
           ),
-          child: buildModalContent(mobileFullscreen: false),
+          child: buildModalContent(),
         );
 
         return _buildFluxerModalOverlay(
@@ -197,7 +189,7 @@ class FluxerModal {
                           side: themeShape?.side ?? BorderSide.none,
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: buildModalContent(mobileFullscreen: true),
+                        child: buildModalContent(),
                       ),
                     ),
                   ),
