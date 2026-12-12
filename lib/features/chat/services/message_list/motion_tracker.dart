@@ -143,7 +143,9 @@ class MessageListMotionTracker {
     final List<String> changedIds = <String>[];
     for (final Message message in next) {
       final Message? prior = previousById[message.id];
-      if (prior == null || prior.isRenderEquivalent(message)) {
+      if (prior == null ||
+          prior.isRenderEquivalent(message) ||
+          _onlyPollChanged(prior, message)) {
         continue;
       }
       changedIds.add(message.id);
@@ -161,6 +163,11 @@ class MessageListMotionTracker {
     }
     return tracked;
   }
+
+  bool _onlyPollChanged(Message prior, Message message) =>
+      prior.poll != null &&
+      message.poll != null &&
+      prior.copyWith(poll: message.poll).isRenderEquivalent(message);
 
   void _clearRowResizeMessageIds() {
     rowResizeMessageIds.clear();
