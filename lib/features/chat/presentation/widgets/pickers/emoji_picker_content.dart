@@ -1186,10 +1186,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
       EmojiPickerTopPaddingEntry(:final height) => SizedBox(height: height),
       EmojiPickerUpsellEntry() =>
         shouldBuildUpsell
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: _buildUpsellBanner(context, data),
-              )
+            ? _buildUpsellBanner(context, data)
             : const SizedBox.shrink(),
       EmojiPickerSectionGapEntry(:final height) => SizedBox(height: height),
       EmojiPickerSectionHeaderEntry(:final categoryKey, :final height) =>
