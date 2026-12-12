@@ -13,9 +13,9 @@ import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attach
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_file.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_list_renderer.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_media_grid.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_renderer.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attachment_video.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/attachments/media_grid.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/voice_message_player.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/forwarded_message_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/spoiler_overlay.dart';
@@ -27,6 +27,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
+import '../../../../../helpers/mature_region_blur_override.dart';
 import '../../../../../helpers/test_l10n.dart';
 
 Finder _mediaTapTarget(Finder image) => find
@@ -465,6 +466,7 @@ void main() {
 Widget _buildTestApp({required Widget child}) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
+    overrides: [matureRegionBlurOverride()],
     child: MaterialApp(
       locale: kTestLocale,
       localizationsDelegates: fluxerLocalizationsDelegates,

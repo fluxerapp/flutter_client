@@ -10,7 +10,6 @@ class NagbarConditions {
     required this.canShowVoiceSessionRestore,
     required this.canShowPremiumOnboarding,
     required this.canShowGiftInventory,
-    required this.canShowGuildMembershipCta,
     required this.canShowVisionaryMfa,
     required this.canShowPushNotification,
     required this.canShowLinuxInputAccess,
@@ -29,7 +28,6 @@ class NagbarConditions {
   final bool canShowVoiceSessionRestore;
   final bool canShowPremiumOnboarding;
   final bool canShowGiftInventory;
-  final bool canShowGuildMembershipCta;
   final bool canShowVisionaryMfa;
   final bool canShowPushNotification;
   final bool canShowLinuxInputAccess;

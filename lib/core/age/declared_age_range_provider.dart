@@ -6,12 +6,10 @@ import 'package:fluxer_app/core/age/app_attest_age_service.dart';
 import 'package:fluxer_app/core/age/play_integrity_age_service.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
-import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 
 enum DeclaredAgeFloor { none, minor, underMinimum }
@@ -144,6 +142,7 @@ enum DeclaredAgeUnlockOutcome {
   notInstalledFromPlay,
   playStoreActionRequired,
   dateOfBirthRequired,
+  sourceNotVerified,
   refused,
   failed,
 }
@@ -151,6 +150,12 @@ enum DeclaredAgeUnlockOutcome {
 typedef DeclaredAgeUnlockResult = ({
   DeclaredAgeReport? report,
   DeclaredAgeUnlockOutcome outcome,
+  String? serverMessage,
+});
+
+typedef _SendResult = ({
+  DeclaredAgeUnlockOutcome outcome,
+  String? serverMessage,
 });
 
 class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
@@ -163,14 +168,11 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
     return null;
   }
 
-  bool _allowed() {
-    return ref.read(declaredAgeReportingSupportedProvider) &&
-        ref.read(matureGeoStatusProvider).value == MatureGeoStatus.restricted;
-  }
-
   Future<bool> unlock() async {
     final String? userId = ref.read(currentUserIdProvider);
-    if (userId == null || userId.isEmpty || !_allowed()) {
+    if (userId == null ||
+        userId.isEmpty ||
+        !ref.read(declaredAgeReportingSupportedProvider)) {
       return false;
     }
     final String apiBaseUrl = ref.read(fluxerBaseUrlProvider);
@@ -178,7 +180,7 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
       return ref.mounted &&
           ref.read(currentUserIdProvider) == userId &&
           ref.read(fluxerBaseUrlProvider) == apiBaseUrl &&
-          _allowed();
+          ref.read(declaredAgeReportingSupportedProvider);
     }
 
     final Map<Object?, Object?>? payload = await _requestDeclaredAgeRange();
@@ -186,40 +188,59 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
       return false;
     }
     final DeclaredAgeReport? report = declaredAgeReportFromPayload(payload);
-    final DeclaredAgeUnlockOutcome outcome = switch (report) {
+    final _SendResult result = switch (report) {
       DeclaredAgeReport.adult => await _send(payload, userId, stillCurrent),
-      DeclaredAgeReport.minor ||
-      DeclaredAgeReport.underMinimum => DeclaredAgeUnlockOutcome.underAdult,
-      null => switch (payload?['status']) {
+      DeclaredAgeReport.minor || DeclaredAgeReport.underMinimum => _result(
+        DeclaredAgeUnlockOutcome.underAdult,
+      ),
+      null => _result(switch (payload?['status']) {
         'play_store_action_required' =>
           DeclaredAgeUnlockOutcome.playStoreActionRequired,
         'not_installed_from_play' =>
           DeclaredAgeUnlockOutcome.notInstalledFromPlay,
         _ => DeclaredAgeUnlockOutcome.declined,
-      },
+      }),
     };
     if (!stillCurrent()) {
       return false;
     }
-    state = (report: report, outcome: outcome);
-    if (outcome == DeclaredAgeUnlockOutcome.sent) {
+    state = (
+      report: report,
+      outcome: result.outcome,
+      serverMessage: result.serverMessage,
+    );
+    if (result.outcome == DeclaredAgeUnlockOutcome.sent) {
       await ref.read(currentUserPrivateReadProvider(userId).notifier).refresh();
     }
-    return outcome == DeclaredAgeUnlockOutcome.sent;
+    return result.outcome == DeclaredAgeUnlockOutcome.sent;
   }
 
-  Future<DeclaredAgeUnlockOutcome> _send(
+  _SendResult _result(
+    DeclaredAgeUnlockOutcome outcome, {
+    String? serverMessage,
+  }) {
+    return (outcome: outcome, serverMessage: serverMessage);
+  }
+
+  Future<_SendResult> _send(
     Map<Object?, Object?>? payload,
     String userId,
     bool Function() stillCurrent,
   ) async {
     try {
       if (defaultTargetPlatform == TargetPlatform.iOS) {
-        await sendAppAttestAdultAge(ref, stillCurrent: stillCurrent);
+        await sendAppAttestAdultAge(
+          ref,
+          ageRangeDeclaration: ageRangeDeclarationFromPayload(payload),
+          stillCurrent: stillCurrent,
+        );
       } else {
         final PlayAgeRange? range = PlayAgeRange.fromPayload(payload);
         if (range == null) {
-          return DeclaredAgeUnlockOutcome.failed;
+          return _result(DeclaredAgeUnlockOutcome.failed);
+        }
+        if (range.isSelfDeclared) {
+          return _result(DeclaredAgeUnlockOutcome.sourceNotVerified);
         }
         await sendPlayIntegrityAdultAge(
           ref,
@@ -228,23 +249,28 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
         );
       }
       talker.info('[DeclaredAge] adult age range sent');
-      return DeclaredAgeUnlockOutcome.sent;
+      return _result(DeclaredAgeUnlockOutcome.sent);
     } on PlayAppNotRecognized {
-      return DeclaredAgeUnlockOutcome.notInstalledFromPlay;
+      return _result(DeclaredAgeUnlockOutcome.notInstalledFromPlay);
     } on DioException catch (e) {
       final String? code = apiErrorCodeFromDioException(e);
       talker.warning('[DeclaredAge] the age range was not accepted: $code');
       return switch (code) {
-        'DATE_OF_BIRTH_REQUIRED' =>
+        'DATE_OF_BIRTH_REQUIRED' => _result(
           DeclaredAgeUnlockOutcome.dateOfBirthRequired,
+        ),
+        'AGE_RANGE_SOURCE_NOT_VERIFIED' => _result(
+          DeclaredAgeUnlockOutcome.sourceNotVerified,
+          serverMessage: apiMessageFromDioException(e),
+        ),
         'FEATURE_NOT_AVAILABLE_SELF_HOSTED' ||
         'AGE_RANGE_NOT_NEEDED' ||
-        'AGE_RANGE_NOT_ADULT' => DeclaredAgeUnlockOutcome.refused,
-        _ => DeclaredAgeUnlockOutcome.failed,
+        'AGE_RANGE_NOT_ADULT' => _result(DeclaredAgeUnlockOutcome.refused),
+        _ => _result(DeclaredAgeUnlockOutcome.failed),
       };
     } on Object catch (e) {
       talker.warning('[DeclaredAge] sending the age range failed: $e');
-      return DeclaredAgeUnlockOutcome.failed;
+      return _result(DeclaredAgeUnlockOutcome.failed);
     }
   }
 }

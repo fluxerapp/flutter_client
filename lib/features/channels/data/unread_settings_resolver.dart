@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/utils/bounded_lru_cache.dart';
-import 'package:fluxer_app/features/guilds/utils/guild_notification_resolution.dart';
+import 'package:fluxer_app/features/guilds/utils/notification_resolution.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_dart/export.dart';
 

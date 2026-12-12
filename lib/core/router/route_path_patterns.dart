@@ -28,6 +28,7 @@ final RegExp kFavoritesMessageAppPath = RegExp(
   r'^/channels/@favorites/[^/]+/[^/]+$',
 );
 final RegExp kGuildMembersAppPath = RegExp(r'^/channels/[^@/][^/]*/members$');
+final RegExp kGuildRolesAppPath = RegExp(r'^/channels/[^@/][^/]*/roles$');
 final RegExp kGuildRootAppPath = RegExp(r'^/channels/[^@/][^/]*$');
 final RegExp kGuildChannelAppPath = RegExp(r'^/channels/[^@/][^/]*/[^/]+$');
 final RegExp kGuildMessageAppPath = RegExp(

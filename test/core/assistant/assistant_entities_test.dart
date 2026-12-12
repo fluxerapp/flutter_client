@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/assistant/assistant_entities.dart';
-import 'package:fluxer_app/core/assistant/assistant_entity_index.dart';
+import 'package:fluxer_app/core/assistant/entity_index.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 
 void main() {

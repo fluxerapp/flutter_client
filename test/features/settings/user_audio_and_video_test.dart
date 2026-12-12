@@ -15,10 +15,10 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/ui/slider/fluxer_slider.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
-import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
-import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
+import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/constants.dart';
 

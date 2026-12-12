@@ -1,182 +1,213 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_placeholder.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/mature_media_reveal_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class MatureMediaOverlay extends ConsumerStatefulWidget {
+class MatureMediaOverlay extends ConsumerWidget {
   const MatureMediaOverlay({
     required this.child,
     required this.channelId,
     required this.isMatureMedia,
+    required this.mediaUrl,
+    this.isVisual = true,
+    this.isTile = false,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
     this.placeholderSize,
+    this.placeholderPadding = EdgeInsets.zero,
+    this.thumbHash,
     super.key,
   });
+
+  static const Size _kDefaultPlaceholderSize = Size(200, 120);
+  static const double _kBlurSigma = 40;
+  static const double _kTileBlurSigma = 12;
 
   final Widget child;
   final String? channelId;
   final bool isMatureMedia;
+  final String mediaUrl;
+  final bool isVisual;
+  final bool isTile;
   final BorderRadius borderRadius;
   final Size? placeholderSize;
+  final EdgeInsets placeholderPadding;
+  final String? thumbHash;
 
   @override
-  ConsumerState<MatureMediaOverlay> createState() => _MatureMediaOverlayState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? channelId = this.channelId;
+    if (channelId == null || (!isMatureMedia && !isVisual)) {
+      return child;
+    }
+    final MatureMediaPolicy? policy = watchMatureMediaPolicy(
+      ref,
+      channelId: channelId,
+      isMatureMedia: isMatureMedia,
+    );
+    if (policy == null || policy.shouldBlock) {
+      return _buildFrame(
+        ColoredBox(
+          color: context.colors.spoilerBackground,
+          child: const SizedBox.expand(),
+        ),
+      );
+    }
+    if (!policy.shouldBlur) {
+      return child;
+    }
+    if (policy.canReveal && watchMatureMediaRevealed(ref, mediaUrl)) {
+      return child;
+    }
+    final String? thumbHash = policy.canReveal ? this.thumbHash : null;
+    return _buildFrame(
+      ColoredBox(
+        color: thumbHash == null
+            ? context.colors.backgroundTertiary
+            : isTile
+            ? context.colors.backgroundSecondary
+            : Colors.transparent,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (thumbHash != null) _buildBlurredThumbHash(context, thumbHash),
+            if (policy.canReveal)
+              _RevealTarget(
+                borderRadius: borderRadius,
+                onReveal: () => ref
+                    .read(revealedMatureMediaProvider.notifier)
+                    .reveal(mediaUrl),
+              )
+            else if (policy.appLocked)
+              const _LockedLabel(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBlurredThumbHash(BuildContext context, String thumbHash) {
+    final double sigma = isTile ? _kTileBlurSigma : _kBlurSigma;
+    return RepaintBoundary(
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          color: isTile ? context.colors.spoilerBackground : null,
+        ),
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+            tileMode: isTile ? TileMode.mirror : TileMode.decal,
+          ),
+          child: MediaThumbHashPlaceholder(thumbHash: thumbHash),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFrame(Widget content) {
+    final Size size = placeholderSize ?? _kDefaultPlaceholderSize;
+    return Padding(
+      padding: placeholderPadding,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: size.width),
+        child: AspectRatio(
+          aspectRatio: size.aspectRatio,
+          child: ClipRRect(borderRadius: borderRadius, child: content),
+        ),
+      ),
+    );
+  }
 }
 
-class _MatureMediaOverlayState extends ConsumerState<MatureMediaOverlay> {
-  var _revealed = false;
+class _RevealTarget extends StatelessWidget {
+  const _RevealTarget({required this.borderRadius, required this.onReveal});
 
-  @override
-  void didUpdateWidget(covariant MatureMediaOverlay oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.channelId != widget.channelId ||
-        oldWidget.isMatureMedia != widget.isMatureMedia) {
-      _revealed = false;
-    }
-  }
+  static const double _kEdgeInset = 4;
+
+  final BorderRadius borderRadius;
+  final VoidCallback onReveal;
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.isMatureMedia || widget.channelId == null) {
-      return widget.child;
-    }
-    final AsyncValue<MatureMediaPolicy> policyAsync = ref.watch(
-      matureMediaPolicyProvider(
-        MatureMediaPolicyRequest(
-          channelId: widget.channelId!,
-          isMatureMedia: widget.isMatureMedia,
-        ),
-      ),
-    );
-    return policyAsync.when(
-      data: (MatureMediaPolicy policy) => _buildWithPolicy(context, policy),
-      loading: () => _buildPendingPlaceholder(context),
-      error: (_, _) => _buildPendingPlaceholder(context),
-    );
-  }
-
-  bool _shouldShowMedia(MatureMediaPolicy policy) {
-    if (policy.shouldBlock) {
-      return false;
-    }
-    if (!policy.shouldBlur) {
-      return true;
-    }
-    return _revealed && policy.canReveal;
-  }
-
-  Widget _buildWithPolicy(BuildContext context, MatureMediaPolicy policy) {
-    if (policy.shouldBlock) {
-      return _buildBlockedPlaceholder(context);
-    }
-    if (_shouldShowMedia(policy)) {
-      return widget.child;
-    }
-    return _buildBlurredOverlay(context, policy);
-  }
-
-  Widget _buildPendingPlaceholder(BuildContext context) {
-    final Size size = widget.placeholderSize ?? const Size(200, 120);
-    return SizedBox(
-      width: size.width,
-      height: size.height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.colors.spoilerBackground,
-          borderRadius: widget.borderRadius,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBlockedPlaceholder(BuildContext context) {
-    final Size size = widget.placeholderSize ?? const Size(200, 120);
-    return SizedBox(
-      width: size.width,
-      height: size.height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.colors.spoilerBackground,
-          borderRadius: widget.borderRadius,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBlurredOverlay(BuildContext context, MatureMediaPolicy policy) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String lockedLabel =
-        ref.watch(
-              sensitiveContentProvider.select(
-                (SensitiveContentState s) => s.access,
-              ),
-            ) ==
-            MatureAccess.minor
-        ? l10n.matureMediaMinorLockedLabel
-        : l10n.matureMediaAppLockedLabel;
-    return ClipRRect(
-      borderRadius: widget.borderRadius,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          _buildPendingPlaceholder(context),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: context.colors.backgroundTertiary,
-              ),
-              child: Center(
-                child: policy.canReveal
-                    ? Semantics(
-                        container: true,
-                        button: true,
-                        label: l10n.matureMediaRevealLabel,
-                        onTap: () => setState(() => _revealed = true),
-                        excludeSemantics: true,
-                        child: TextButton(
-                          onPressed: () => setState(() => _revealed = true),
-                          style: TextButton.styleFrom(
-                            backgroundColor: context.colors.backgroundSecondary,
-                            foregroundColor: context.colors.textPrimary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          child: Text(
-                            l10n.matureMediaRevealButton,
-                            style: context.textStyles.bodySmall.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      )
-                    : policy.appLocked
-                    ? Semantics(
-                        label: lockedLabel,
-                        excludeSemantics: true,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            lockedLabel,
-                            textAlign: TextAlign.center,
-                            style: context.textStyles.bodySmall.copyWith(
-                              color: context.colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+    return MessageDoubleTapExempt(
+      child: FluxerTappable(
+        container: true,
+        button: true,
+        semanticLabel: l10n.matureMediaRevealLabel,
+        excludeChildSemantics: true,
+        focusRingRadius: borderRadius,
+        onTap: onReveal,
+        builder: (BuildContext context, _) => Padding(
+          padding: const EdgeInsets.all(_kEdgeInset),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.colors.backgroundModifierAccent,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    l10n.matureMediaRevealButton,
+                    style: context.textStyles.smallText.copyWith(
+                      color: context.colors.textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LockedLabel extends ConsumerWidget {
+  const _LockedLabel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final MatureAccess access = ref.watch(
+      sensitiveContentProvider.select((SensitiveContentState s) => s.access),
+    );
+    final String label = access == MatureAccess.minor
+        ? l10n.matureMediaMinorLockedLabel
+        : l10n.matureMediaAppLockedLabel;
+    return Center(
+      child: Semantics(
+        label: label,
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: context.textStyles.bodySmall.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+        ),
       ),
     );
   }

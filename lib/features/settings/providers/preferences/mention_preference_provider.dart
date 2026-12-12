@@ -21,8 +21,7 @@ class MentionReplyPreference extends _$MentionReplyPreference {
     }
     final FluxerDatabase database = ref.watch(fluxerDatabaseProvider);
     await for (final User? user in database.userDao.watchUserById(userId)) {
-      yield mentionFlagsFromDb(user?.mentionFlags) ??
-          MentionReplyPreferences.noPreference;
+      yield mentionReplyPreferenceFromFlags(user?.mentionFlags);
     }
   }
 

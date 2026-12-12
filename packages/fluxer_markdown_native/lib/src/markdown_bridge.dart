@@ -289,10 +289,10 @@ md.Node _convertMention(MdMentionKind kind) => switch (kind) {
   MdEveryoneMention() => md.Element('mention-everyone', [md.Text('@everyone')]),
   MdHereMention() => md.Element('mention-everyone', [md.Text('@here')]),
   MdCommandMention() => _convertCommandMention(kind),
-  MdGuildNavigationMention(:final navigationType, :final id) => md.Element(
+  MdGuildNavigationMention(:final navigationType) => md.Element(
     'mention-guild-nav',
-    [md.Text(_guildNavigationName(navigationType))],
-  )..attributes.addAll({'nav-id': ?id}),
+    [md.Text(navigationType.name)],
+  ),
 };
 
 md.Element _convertCommandMention(MdCommandMention kind) {
@@ -304,11 +304,6 @@ md.Element _convertCommandMention(MdCommandMention kind) {
   return md.Element('mention-command', [md.Text(command)])
     ..attributes['id'] = kind.id;
 }
-
-String _guildNavigationName(MdGuildNavigationType type) => switch (type) {
-  MdGuildNavigationType.linkedRoles => 'linked-roles',
-  _ => type.name,
-};
 
 String _timestampFlag(MdTimestampStyle style) => switch (style) {
   MdTimestampStyle.shortTime => 't',

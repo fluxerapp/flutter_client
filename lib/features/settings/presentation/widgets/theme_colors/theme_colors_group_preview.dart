@@ -1,7 +1,7 @@
+import 'package:fluxer_app/core/theme/color_editor.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/core/theme/theme_color_editor.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_alert.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/guild/discovery/guild_discovery_banner.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/discovery/discovery_banner.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/theme_colors/theme_colors_app_preview.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/theme_colors/theme_colors_preview_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/theme_colors/theme_colors_preview_content.dart';

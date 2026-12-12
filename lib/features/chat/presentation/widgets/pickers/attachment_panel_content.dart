@@ -7,21 +7,24 @@ import 'package:fluxer_app/core/system_permissions/system_permission_service.dar
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/data/attachment_gallery_source.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/create_poll_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/attachment_gallery_grid.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/attachment_panel_source_bar.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/attachment_gallery_controller.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_native_pickers.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validation_l10n.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/gallery_attachment_selection.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/native_pickers.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
-import 'package:fluxer_app/features/ui/system_permissions/system_permission_settings_prompt.dart';
+import 'package:fluxer_app/features/ui/system_permissions/settings_prompt.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -143,6 +146,11 @@ class _AttachmentPanelContentState extends ConsumerState<AttachmentPanelContent>
     }
   }
 
+  void _onPollPressed() {
+    unawaited(showCreatePollSheet(context, ref, channelId: _channelId));
+    ref.read(attachmentPanelProvider.notifier).close();
+  }
+
   Future<void> _onOpenPhotoSettings() async {
     final AttachmentGalleryAccess? access = await ref
         .read(attachmentGalleryControllerProvider.notifier)
@@ -159,6 +167,11 @@ class _AttachmentPanelContentState extends ConsumerState<AttachmentPanelContent>
   @override
   Widget build(BuildContext context) {
     final layout = context.layout;
+    final bool canCreatePoll = ref.watch(
+      canCreatePollProvider(
+        ref.watch(chatViewModelProvider.select((s) => s.channelId)),
+      ),
+    );
     return ColoredBox(
       color: context.colors.backgroundSecondaryAlt,
       child: Column(
@@ -176,9 +189,13 @@ class _AttachmentPanelContentState extends ConsumerState<AttachmentPanelContent>
           ),
           Padding(
             padding: EdgeInsets.only(top: layout.s1, bottom: layout.s2),
-            child: AttachmentPanelSourceBar(
-              onPhotosPressed: () => unawaited(_onPhotosPressed()),
-              onFilesPressed: () => unawaited(_onFilesPressed()),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AttachmentPanelSourceBar(
+                onPhotosPressed: () => unawaited(_onPhotosPressed()),
+                onFilesPressed: () => unawaited(_onFilesPressed()),
+                onPollPressed: canCreatePoll ? _onPollPressed : null,
+              ),
             ),
           ),
         ],

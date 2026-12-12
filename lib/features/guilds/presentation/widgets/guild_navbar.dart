@@ -13,10 +13,10 @@ import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/providers/guild_last_channel_memory_provider.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -28,18 +28,18 @@ import 'package:fluxer_app/features/channels/presentation/sheets/create_category
 import 'package:fluxer_app/features/channels/presentation/sheets/create_channel_sheet.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_hover_preload.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/hover_preload.dart';
 import 'package:fluxer_app/features/chat/utils/messages/delete_my_messages_in_channel_action.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/dm_navbar_context_menu.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/dm_navbar_item.dart';
-import 'package:fluxer_app/features/dm/providers/dm_folder_view_model.dart';
 import 'package:fluxer_app/features/dm/providers/dm_mute_provider.dart';
-import 'package:fluxer_app/features/dm/providers/dm_pinned_provider.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/dm/providers/folder_view_model.dart';
+import 'package:fluxer_app/features/dm/providers/pinned_provider.dart';
 import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/favorites_unread_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/unread_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/data/guild_user_settings_repository.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
@@ -47,33 +47,31 @@ import 'package:fluxer_app/features/guilds/domain/invite_people_recipient.dart';
 import 'package:fluxer_app/features/guilds/presentation/invite_people_flow.dart';
 import 'package:fluxer_app/features/guilds/presentation/modals/add_guild_modal.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/drag_wrapper.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/folder_context_menu.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/folder_menu_data.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/folder_settings_modal.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/guild_bottom_sheet.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/guild_context_menu.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_drag_wrapper.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_folder_context_menu.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_folder_menu_data.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_folder_settings_modal.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_icon_peek_menu.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/guild_menu_data.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_navbar_dm_transition.dart';
+    'widgets/icon_peek_menu.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_navbar_scroll_targets.dart';
+    'widgets/navbar_dm_transition.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_rail_drag_auto_scroll.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_rail_item_semantics.dart';
-import 'package:fluxer_app/features/guilds/presentation/'
-    'widgets/guild_scroll_indicator.dart';
+    'widgets/navbar_scroll_targets.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/navbar_tooltip_stage_line.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/rail_drag_auto_scroll.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/rail_item_semantics.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/rail_menus/add_community.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
@@ -82,22 +80,24 @@ import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/rail_menus/help.dart';
 import 'package:fluxer_app/features/guilds/presentation/'
     'widgets/rail_menus/home.dart';
+import 'package:fluxer_app/features/guilds/presentation/'
+    'widgets/scroll_indicator.dart';
 import 'package:fluxer_app/features/guilds/providers/add_guild_enabled_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/channel_member_count_cache_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_navbar_scroll_store_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_read_state_ready_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_voice_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/navbar_scroll_store_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/read_state_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/read_state_ready_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/visible_unavailable_guild_count_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/voice_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/folder_icon.dart';
+import 'package:fluxer_app/features/guilds/utils/folder_menu_actions.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
-import 'package:fluxer_app/features/guilds/utils/guild_folder_icon.dart';
-import 'package:fluxer_app/features/guilds/utils/guild_folder_menu_actions.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_settings_actions.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_people_actions.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_people_recipients.dart';
@@ -109,7 +109,7 @@ import 'package:fluxer_app/features/input/domain/keybind_combo_format.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/moderation/domain/iar_context.dart';
 import 'package:fluxer_app/features/moderation/presentation/report_flow/open_report_flow.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
+import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/synced_extras_preferences_provider.dart';
@@ -141,13 +141,13 @@ import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
-part 'guild_navbar_dashed_icon.dart';
-part 'guild_navbar_folder.dart';
-part 'guild_navbar_home_buttons.dart';
-part 'guild_navbar_indicators.dart';
-part 'guild_navbar_list_item.dart';
-part 'guild_navbar_list_item_state.dart';
-part 'guild_navbar_tooltip.dart';
+part 'navbar_dashed_icon.dart';
+part 'navbar_folder.dart';
+part 'navbar_home_buttons.dart';
+part 'navbar_indicators.dart';
+part 'navbar_list_item.dart';
+part 'navbar_list_item_state.dart';
+part 'navbar_tooltip.dart';
 
 enum _NavbarListEntryKind {
   directMessages,

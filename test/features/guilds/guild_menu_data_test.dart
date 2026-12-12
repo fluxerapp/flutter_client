@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_menu_data.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
+import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_dart/constants.dart';
 
 import '../../helpers/test_l10n.dart';

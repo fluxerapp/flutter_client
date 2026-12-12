@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
 
 mixin VoiceStagePendingCommand<T extends ConsumerStatefulWidget>

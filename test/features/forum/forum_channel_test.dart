@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/domain/forum_settings.dart';
-import 'package:fluxer_app/features/forum/presentation/sheets/forum_post_composer_sheet.dart';
+import 'package:fluxer_app/features/forum/presentation/sheets/post_composer_sheet.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 Channel _forum({

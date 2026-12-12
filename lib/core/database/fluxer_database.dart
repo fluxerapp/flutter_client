@@ -159,7 +159,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 117;
+  int get schemaVersion => 119;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1578,7 +1578,9 @@ class FluxerDatabase extends _$FluxerDatabase {
         );
       }
       if (from < 98) {
-        await m.alterTable(TableMigration(messages));
+        await m.alterTable(
+          TableMigration(messages, newColumns: [messages.pollJson]),
+        );
       }
       if (from < 99 &&
           await _tableHasColumn(
@@ -1779,6 +1781,22 @@ class FluxerDatabase extends _$FluxerDatabase {
             await m.addColumn(userPreferencesTable, column);
           }
         }
+      }
+      if (from < 118 &&
+          !await _tableHasColumn(
+            m.database,
+            tableName: 'messages',
+            columnName: messages.pollJson.name,
+          )) {
+        await m.addColumn(messages, messages.pollJson);
+      }
+      if (from < 119 &&
+          !await _tableHasColumn(
+            m.database,
+            tableName: 'servers',
+            columnName: servers.selfAssignableRoleSectionsJson.name,
+          )) {
+        await m.addColumn(servers, servers.selfAssignableRoleSectionsJson);
       }
     },
     beforeOpen: (OpeningDetails details) async {

@@ -5,7 +5,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/channels/domain/channel_reorder_drop.dart';
+import 'package:fluxer_app/features/channels/domain/reorder_drop.dart';
 import 'package:fluxer_app/features/channels/domain/voice_participant_drag_item.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/sidebar_drag/sidebar_channel_drop_target.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/sidebar_drag/sidebar_drag_controller.dart';

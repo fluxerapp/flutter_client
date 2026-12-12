@@ -10,7 +10,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/status_disc.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
 import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/features/voice/utils/stage/semantics.dart';

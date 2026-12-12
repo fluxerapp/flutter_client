@@ -4,7 +4,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/guild_sidebar_entries_provider.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
-import 'package:fluxer_app/features/threads/presentation/thread_composer_gate.dart';
+import 'package:fluxer_app/features/threads/presentation/composer_gate.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_dart/constants.dart';
 

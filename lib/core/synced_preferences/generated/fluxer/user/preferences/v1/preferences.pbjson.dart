@@ -1167,13 +1167,14 @@ const DismissedUpsells$json = {
   '1': 'DismissedUpsells',
   '2': [
     {'1': 'picker_premium', '3': 1, '4': 1, '5': 8, '10': 'pickerPremium'},
+    {'1': 'favorites_intro', '3': 2, '4': 1, '5': 8, '10': 'favoritesIntro'},
   ],
 };
 
 /// Descriptor for `DismissedUpsells`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List dismissedUpsellsDescriptor = $convert.base64Decode(
     'ChBEaXNtaXNzZWRVcHNlbGxzEiUKDnBpY2tlcl9wcmVtaXVtGAEgASgIUg1waWNrZXJQcmVtaX'
-    'Vt');
+    'VtEicKD2Zhdm9yaXRlc19pbnRybxgCIAEoCFIOZmF2b3JpdGVzSW50cm8=');
 
 @$core.Deprecated('Use guildNsfwAgreementsDescriptor instead')
 const GuildNsfwAgreements$json = {

@@ -8,17 +8,17 @@ import 'package:fluxer_app/features/shell/foldable/crease_overlay_layout.dart';
 import 'package:fluxer_app/features/shell/foldable/device_fold_posture.dart';
 import 'package:fluxer_app/features/shell/foldable/retargeting_scalar.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_layout_mode.dart';
+import 'package:fluxer_app/features/shell/navigation/layout_mode.dart';
 import 'package:fluxer_app/features/shell/presentation/desktop_shell_scaffold.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_chat_back_scope.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_home_utility_shell.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_main_tab_shell.dart';
 import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/shell/presentation/shell_sidebar_width.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/voice_call_phone_surface.dart';
-import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
+import 'package:fluxer_app/features/shell/presentation/sidebar_width.dart';
+import 'package:fluxer_app/features/shell/providers/layout/sidebar_width_provider.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/call_phone_surface.dart';
+import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -140,6 +140,7 @@ class PinnedMobileShellScaffold extends ConsumerWidget {
     final RouteKind kind = classifyRoute(location);
     return kind == RouteKind.chat ||
         kind == RouteKind.guildMembers ||
+        kind == RouteKind.guildRoles ||
         kind == RouteKind.dmCall;
   }
 }

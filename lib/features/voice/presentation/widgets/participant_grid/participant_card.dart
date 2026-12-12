@@ -1,12 +1,12 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as database;
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/desktop_tile_presentation.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
-import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_style.dart';
@@ -19,10 +19,10 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card_media.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/pip_featured_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
+import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';

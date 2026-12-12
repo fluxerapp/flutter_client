@@ -86,7 +86,7 @@ final class ApplePushBridge: NSObject, FlutterStreamHandler {
     let reply = UNTextInputNotificationAction(
       identifier: PushNotificationPayload.messageReplyActionId,
       title: NSLocalizedString("PUSH_REPLY", comment: ""),
-      options: [],
+      options: [.authenticationRequired],
       textInputButtonTitle: NSLocalizedString("PUSH_REPLY", comment: ""),
       textInputPlaceholder: NSLocalizedString("PUSH_REPLY_PLACEHOLDER", comment: "")
     )

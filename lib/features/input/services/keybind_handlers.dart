@@ -19,10 +19,10 @@ import 'package:fluxer_app/features/chat/presentation/sheets/delete_message_conf
 import 'package:fluxer_app/features/chat/presentation/sheets/forward_message_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/unpin_message_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_header_search_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/header_search_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_embed_suppression.dart';
+import 'package:fluxer_app/features/chat/utils/messages/embed_suppression.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_link.dart';
 import 'package:fluxer_app/features/dm/presentation/create_dm_flow.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
@@ -42,19 +42,19 @@ import 'package:fluxer_app/features/input/services/keybind_navigation.dart';
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_channel.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_priority_speaker_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
+import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
-import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
+import 'package:fluxer_app/features/voice/tts/locale_utils.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/incoming_call_actions.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -573,7 +573,7 @@ void registerKeybindHandlers({
     })
     ..register(KeybindAction.messageForward, () {
       return withFocusedMessage((Message message) async {
-        if (!context.mounted) {
+        if (message.isPoll || !context.mounted) {
           return false;
         }
         await showForwardMessageSheet(context, message: message);

@@ -8466,10 +8466,6 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respekter avsenderens intensjon, uten advarsel når de slår av/på @-omtaler",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsShowMoreSoundEffects": "Vis flere lydeffekter",
     "@notificationsShowMoreSoundEffects": {
         "description": "Button label to reveal additional sound effect toggles."
@@ -8576,10 +8572,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionPreferMentionDescription": "La svar @omtale deg som standard, og advar avsenderen hvis omtalen slås av",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMentionPreferNoMentionName": "Foretrekk ingen @omtale",
     "@notificationsMentionPreferNoMentionName": {
@@ -10997,24 +10989,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarJoinCommunity": "Bli med i {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarGuildMembershipCta": "Bli med i {communityName} for å chatte med teamet og holde deg oppdatert.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "accessibilitySaturationTitle": "Metning",
     "@accessibilitySaturationTitle": {
         "description": "Section title for the theme saturation slider on the accessibility settings page."
@@ -11376,10 +11350,6 @@
     "notificationsMentionPreferMentionName": "Foretrekk @omtale",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "La svar utelate @omtalen som standard, og advar avsenderen hvis den slås på",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Lyder",
     "@notificationsSoundsSectionTitle": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "18+-innhold er slått av på iPhone og iPad. For å se fellesskap og kanaler merket 18+ her, åpne Fluxer på nettet eller på datamaskinen, gå til «Personvern» i innstillingene og slå på «Tillat 18+-innhold på iPhone og iPad».",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "På grunn av lover om innhold for voksne der du befinner deg, er innhold for voksne ikke tilgjengelig herfra.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Melding i en 18+-kanal",
     "@matureMessageHiddenPreview": {

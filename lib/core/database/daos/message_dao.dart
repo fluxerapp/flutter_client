@@ -4,7 +4,8 @@ import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/database/tables/messages.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart'
-    show MessageDeliveryState;
+    show MessageDeliveryState, messageTypePollResult;
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 
 part 'message_dao.g.dart';
@@ -77,7 +78,9 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       nonceLookupKeys,
     );
     final List<MessagesCompanion> companions = <MessagesCompanion>[
-      for (final MessagesCompanion message in messageList)
+      for (final MessagesCompanion message in await _keepKnownPollResults(
+        messageList,
+      ))
         _keepExistingNonce(
           _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
           existingNonces[_keyOf(message)],
@@ -95,6 +98,41 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
         );
       }
     });
+  }
+
+  Future<List<MessagesCompanion>> _keepKnownPollResults(
+    List<MessagesCompanion> incoming,
+  ) async {
+    final Map<MessageKey, MessagePoll> partial = <MessageKey, MessagePoll>{};
+    for (final MessagesCompanion message in incoming) {
+      final MessagePoll? poll = message.pollJson.present
+          ? MessagePoll.tryDecode(message.pollJson.value)
+          : null;
+      if (poll == null || poll.hasResults) {
+        continue;
+      }
+      if (_keyOf(message) case final MessageKey key) {
+        partial[key] = poll;
+      }
+    }
+    if (partial.isEmpty) {
+      return incoming;
+    }
+    final Map<MessageKey, MessagePoll> known = <MessageKey, MessagePoll>{};
+    for (final MapEntry<MessageKey, MessagePoll>(:key, :value)
+        in partial.entries) {
+      final MessagePoll? stored = await getPoll(key.channelId, key.id);
+      if (stored != null) {
+        known[key] = stored.mergeUpdate(value);
+      }
+    }
+    return <MessagesCompanion>[
+      for (final MessagesCompanion message in incoming)
+        if (known[_keyOf(message)] case final MessagePoll poll)
+          message.copyWith(pollJson: Value(poll.encode()))
+        else
+          message,
+    ];
   }
 
   Expression<bool> Function($MessagesTable old)? _keepsNewerEdit(
@@ -401,7 +439,9 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     }
     if (excludeAuthorId != null) {
       variables.add(Variable<String>(excludeAuthorId));
-      conditions.add('author_id != ?${variables.length}');
+      conditions.add(
+        '(author_id != ?${variables.length} OR type = $messageTypePollResult)',
+      );
     }
     if (excludedAuthorIds.isNotEmpty) {
       final List<String> placeholders = <String>[];
@@ -413,7 +453,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     }
     final QueryRow row = await customSelect(
       'SELECT COUNT(*) AS c FROM ( '
-      'SELECT id, author_id, is_mentioned FROM messages '
+      'SELECT id, author_id, is_mentioned, type FROM messages '
       'WHERE channel_id = ?1 '
       'ORDER BY CAST(id AS INTEGER) DESC, timestamp DESC LIMIT ?2 '
       ') WHERE ${conditions.join(' AND ')}',
@@ -542,6 +582,41 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       Variable<String>(messageId),
     ],
   );
+
+  Future<MessagePoll?> getPoll(String channelId, String messageId) async {
+    final query = selectOnly(messages)
+      ..addColumns([messages.pollJson])
+      ..where(_matchesKey(channelId, messageId));
+    return MessagePoll.tryDecode(
+      await query
+          .map((TypedResult row) => row.read(messages.pollJson))
+          .getSingleOrNull(),
+    );
+  }
+
+  Future<MessagePoll?> updatePoll(
+    String channelId,
+    String messageId,
+    MessagePoll Function(MessagePoll current) update,
+  ) => transaction(() async {
+    final MessagePoll? current = await getPoll(channelId, messageId);
+    if (current == null) {
+      return null;
+    }
+    final MessagePoll next = update(current);
+    if (next != current) {
+      await customUpdate(
+        'UPDATE messages SET poll_json = ?1 '
+        'WHERE channel_id = ?2 AND id = ?3',
+        variables: <Variable<Object>>[
+          Variable<String>(next.encode()),
+          Variable<String>(channelId),
+          Variable<String>(messageId),
+        ],
+      );
+    }
+    return next;
+  });
 
   Future<void> updateThreadJson({
     required String messageId,
@@ -762,7 +837,8 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     final List<Message> latestMessages = await customSelect(
       '''
       SELECT m.channel_id, m.id, m.content, m.type, m.author_id,
-             m.attachments_json, m.mentioned_user_ids_json, m.timestamp
+             m.attachments_json, m.mentioned_user_ids_json, m.timestamp,
+             m.embeds_json, m.poll_json
       FROM messages m
       INNER JOIN (
         SELECT channel_id, MAX(CAST(id AS INTEGER)) AS max_snowflake
@@ -799,7 +875,8 @@ Message _messageFromDmListPreviewRow(QueryRow row) {
     authorPublicFlags: 0,
     content: row.read<String>('content'),
     timestamp: row.read<DateTime>('timestamp'),
-    embedsJson: '[]',
+    embedsJson: row.read<String>('embeds_json'),
+    pollJson: row.read<String?>('poll_json'),
     attachmentsJson: row.read<String>('attachments_json'),
     stickersJson: '[]',
     reactionsJson: '[]',

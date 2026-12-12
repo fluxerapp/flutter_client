@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Tham gia {communityName} để trò chuyện với đội ngũ và cập nhật thông tin mới nhất.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Tham gia {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Bật thông báo để bạn không bỏ lỡ tin nhắn và lượt nhắc đến.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11016,25 +10998,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Tôn trọng ý định của người gửi, không cảnh báo khi họ bật/tắt nhắc đến @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Ưu tiên @nhắc đến",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Mặc định các trả lời sẽ @nhắc đến bạn, và cảnh báo người gửi nếu họ tắt tùy chọn này",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Ưu tiên không @nhắc đến",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Mặc định các trả lời sẽ bỏ @nhắc đến, và cảnh báo người gửi nếu họ bật tùy chọn này",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Thông báo chuyển văn bản thành giọng nói",
     "@notificationsTtsSectionTitle": {
@@ -19235,10 +19205,6 @@
     "matureContentAppLockedBody": "Nội dung 18+ đang tắt trên iPhone và iPad. Để xem các cộng đồng và kênh được đánh dấu 18+ tại đây, hãy mở Fluxer trên web hoặc trên máy tính, vào \"Quyền riêng tư\" trong phần cài đặt và bật \"Cho phép nội dung 18+ trên iPhone và iPad\".",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Do luật về nội dung người lớn tại nơi bạn ở, nội dung người lớn không khả dụng từ đây.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Tin nhắn trong kênh 18+",
     "@matureMessageHiddenPreview": {

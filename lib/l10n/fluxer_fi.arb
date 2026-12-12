@@ -8687,10 +8687,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Vastaukset sisältävät oletuksena @maininnan sinusta, ja lähettäjää varoitetaan, jos hän poistaa sen käytöstä",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Mieluummin ilman @mainintaa",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
@@ -9783,10 +9779,6 @@
             }
         }
     },
-    "notificationsMentionPreferNoMentionDescription": "Vastaukset eivät oletuksena sisällä @mainintaa, ja lähettäjää varoitetaan, jos hän ottaa sen käyttöön",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundDirectMessage": "Yksityisviestien ilmoitukset",
     "@notificationsSoundDirectMessage": {
         "description": "Sound toggle label for direct message notifications."
@@ -10417,15 +10409,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Liity yhteisöön {communityName}, niin voit jutella tiimin kanssa ja pysyä ajan tasalla.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "systemCallJoinTheCall": "Liity puheluun",
     "@systemCallJoinTheCall": {
         "description": "Call-to-action button label on an in-progress call system message."
@@ -10889,15 +10872,6 @@
             }
         }
     },
-    "nagbarJoinCommunity": "Liity yhteisöön {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Ota käyttöön ilmoitukset, niin et missaa viestejä ja mainintoja.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11352,10 +11326,6 @@
     "notificationsMentionNoPreferenceName": "Ei asetusta",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Kunnioita lähettäjän tarkoitusta, ei varoitusta, kun he vaihtavat @-maininnan tilaa",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsSoundsSectionTitle": "Äänet",
     "@notificationsSoundsSectionTitle": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "18+-sisältö on pois päältä iPhonessa ja iPadissa. Jos haluat nähdä 18+-merkittyjä yhteisöjä ja kanavia täällä, avaa Fluxer verkossa tai työpöytäsovelluksessa, siirry asetuksissa kohtaan ”Tietosuoja” ja ota käyttöön ”Salli 18+-sisältö iPhonessa ja iPadissa”.",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Sijaintisi aikuissisältöä koskevien lakien vuoksi aikuissisältö ei ole saatavilla siellä, missä olet.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Viesti 18+-kanavalla",
     "@matureMessageHiddenPreview": {

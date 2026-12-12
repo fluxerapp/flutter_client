@@ -3,13 +3,13 @@ import 'dart:async' show unawaited;
 import 'package:fluxer_app/core/bootstrap/startup_first_frame_gate.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/observability/fluxer_measure_navigator_observer.dart';
-import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
+import 'package:fluxer_app/core/providers/app/startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_route.dart';
 import 'package:fluxer_app/core/router/channel_persistence_observer.dart';
@@ -24,51 +24,52 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/saved_messages_page.dart';
 import 'package:fluxer_app/features/channels/domain/channel_settings_tab.dart';
-import 'package:fluxer_app/features/channels/presentation/channel_settings/channel_settings_modal.dart';
-import 'package:fluxer_app/features/channels/presentation/channel_settings/channel_settings_nav_page.dart';
-import 'package:fluxer_app/features/channels/presentation/channel_settings/pages/channel_settings_tab_pages.dart';
+import 'package:fluxer_app/features/channels/presentation/settings/nav_page.dart';
+import 'package:fluxer_app/features/channels/presentation/settings/pages/settings_tab_pages.dart';
+import 'package:fluxer_app/features/channels/presentation/settings/settings_modal.dart';
 import 'package:fluxer_app/features/chat/presentation/channel_layout.dart';
-import 'package:fluxer_app/features/discovery/presentation/discovery_desktop_shell.dart';
+import 'package:fluxer_app/features/discovery/presentation/desktop_shell.dart';
 import 'package:fluxer_app/features/discovery/presentation/discovery_layout.dart';
 import 'package:fluxer_app/features/dm/presentation/dm_layout.dart';
 import 'package:fluxer_app/features/favorites/presentation/favorites_layout.dart';
-import 'package:fluxer_app/features/gifts/presentation/pages/gift_accept_page.dart';
+import 'package:fluxer_app/features/gifts/presentation/pages/accept_page.dart';
 import 'package:fluxer_app/features/guilds/presentation/pages/invite_accept_page.dart';
-import 'package:fluxer_app/features/guilds/presentation/widgets/guild_root_placeholder.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_availability_provider.dart';
+import 'package:fluxer_app/features/guilds/presentation/pages/roles_page.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/root_placeholder.dart';
+import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:fluxer_app/features/members/presentation/pages/guild_members_page.dart';
 import 'package:fluxer_app/features/notifications/presentation/notifications_page.dart';
 import 'package:fluxer_app/features/notifications/presentation/recent_mentions_page.dart';
 import 'package:fluxer_app/features/profile/presentation/profile_page.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_settings_tab.dart';
+import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/guild_settings_modal.dart'
     deferred as guild_settings;
-import 'package:fluxer_app/features/settings/presentation/pages/guild/guild_settings_nav_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_audit_log_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_bans_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_channels_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_discovery_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_emoji_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_invites_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_members_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_moderation_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_overview_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_roles_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_stickers_page.dart';
-import 'package:fluxer_app/features/settings/presentation/pages/guild/settings_webhooks_page.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/guild/guild_settings_open_gate.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/audit_log_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/bans_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/channels_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/discovery_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/emoji_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/invites_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/members_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/moderation_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/nav_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/overview_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/roles_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/stickers_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/webhooks_page.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/open_gate.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_modal_overlay.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_chat_back.dart';
+import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/presentation/app_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/invalid_deep_link_screen.dart';
 import 'package:fluxer_app/features/shell/presentation/reconnecting_screen.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/splash_screen.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_popup_overlay_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/popup_overlay_provider.dart';
 import 'package:fluxer_app/features/threads/presentation/thread_route_gate.dart';
 import 'package:fluxer_app/features/ui/background/starfield_dark_theme.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
-import 'package:fluxer_app/features/voice/presentation/dm_voice_call_fullscreen_page.dart'
+import 'package:fluxer_app/features/voice/presentation/dm_call_fullscreen_page.dart'
     deferred as dm_voice_call;
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -853,6 +854,18 @@ GoRouter fluxerRouter(Ref ref) {
                       key: state.pageKey,
                       name: state.name,
                       child: GuildMembersPage(
+                        guildId: state.pathParameters['guildId'] ?? '',
+                      ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'roles',
+                    name: RouteNames.guildRoles,
+                    pageBuilder: (context, state) => shellSlideTransitionPage(
+                      context: context,
+                      key: state.pageKey,
+                      name: state.name,
+                      child: GuildRolesPage(
                         guildId: state.pathParameters['guildId'] ?? '',
                       ),
                     ),

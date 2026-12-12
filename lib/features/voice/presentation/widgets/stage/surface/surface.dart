@@ -23,10 +23,10 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/head
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/pip_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/prejoin/prejoin.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/requests/panel.dart';
+import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/hud.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';

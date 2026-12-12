@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fluxer_app/features/guilds/providers/guild_availability_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'visible_unavailable_guild_count_provider.g.dart';

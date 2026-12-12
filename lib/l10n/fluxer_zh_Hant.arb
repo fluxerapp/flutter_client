@@ -8768,17 +8768,9 @@
             }
         }
     },
-    "notificationsMentionPreferMentionDescription": "預設回覆會 @提及您，若傳送者關閉提及，會提醒對方",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "偏好不要 @提及",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "預設回覆會省略 @提及，若傳送者啟用提及，會提醒對方",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "音效",
     "@notificationsSoundsSectionTitle": {
@@ -11133,24 +11125,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "加入「{communityName}」與團隊聊天，並隨時掌握最新資訊。",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "加入「{communityName}」",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "dmUnnamedGroup": "未命名群組",
     "@dmUnnamedGroup": {
         "description": "Fallback title for a group DM without a custom name."
@@ -11516,10 +11490,6 @@
     "notificationsMentionNoPreferenceName": "無偏好",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "尊重傳送者的意圖，當對方開啟或關閉提及功能時，不顯示警告",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMentionPreferMentionName": "偏好 @提及",
     "@notificationsMentionPreferMentionName": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "18+ 內容在 iPhone 和 iPad 上已關閉。如要在這裡查看標示為 18+ 的社群和頻道，請在網頁版或桌面版開啟 Fluxer，前往設定中的「隱私」，並開啟「在 iPhone 和 iPad 上允許 18+ 內容」。",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "由於您所在地區的成人內容相關法律，無法在此地區使用成人內容。",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "18+ 頻道中的訊息",
     "@matureMessageHiddenPreview": {

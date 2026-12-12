@@ -8,16 +8,23 @@ enum WebPushRecordDecryptor {
   private static let tagLength = 16
 
   static func resolvedUserInfo(_ userInfo: [AnyHashable: Any]) -> [AnyHashable: Any] {
-    guard let encoded = userInfo["p"] as? String,
-      encoded.count <= 4096,
-      let record = WebPushKeychain.decodeBase64Url(encoded),
-      let decrypted = decrypt(record: record)
+    guard let encoded = userInfo["p"] as? String else {
+      return userInfo
+    }
+    guard encoded.count <= 4096,
+      let record = WebPushKeychain.decodeBase64Url(encoded)
     else {
+      NSLog("[Push] payload rejected: malformed record")
+      return userInfo
+    }
+    guard let decrypted = decrypt(record: record) else {
+      NSLog("[Push] payload did not decrypt: \(WebPushKeychain.accountKeys().count) account keys available")
       return userInfo
     }
     guard let data = decrypted.plaintext.data(using: .utf8),
       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     else {
+      NSLog("[Push] payload rejected: decrypted content is not a JSON object")
       return userInfo
     }
     var merged = merge(json: json, into: userInfo)

@@ -1,7 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/voice/providers/voice_track_handoff_provider.dart';
+import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
 
 Future<void> drainVoiceMediaHandoffs(Ref ref) async {
   try {

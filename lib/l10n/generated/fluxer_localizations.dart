@@ -557,23 +557,11 @@ abstract class FluxerLocalizations {
   /// **'Enable 2FA'**
   String get nagbarEnableMfa;
 
-  /// Official community membership nagbar body.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {communityName} to chat with the team and stay up to date.'**
-  String nagbarGuildMembershipCta(String communityName);
-
   /// Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.
   ///
   /// In en, this message translates to:
   /// **'Moderation actions in {communityName} require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.'**
   String nagbarGuildMfaRequirement(String communityName);
-
-  /// Official community membership nagbar CTA.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {communityName}'**
-  String nagbarJoinCommunity(String communityName);
 
   /// Push notification permission nagbar body.
   ///
@@ -7331,12 +7319,6 @@ abstract class FluxerLocalizations {
   /// **'18+ content is off on iPhone and iPad. To view communities and channels marked 18+ here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
   String get matureContentAppLockedBody;
 
-  /// Body of the gate shown in place of an 18+ community or channel when local law blocks it.
-  ///
-  /// In en, this message translates to:
-  /// **'Due to mature content laws where you are, mature content is not available from here.'**
-  String get matureContentRegionLockedBody;
-
   /// Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device.
   ///
   /// In en, this message translates to:
@@ -7361,30 +7343,6 @@ abstract class FluxerLocalizations {
   /// **'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.'**
   String get ageRangeUnderMinimumBodyGoogle;
 
-  /// Text above the "Unlock mature content" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
-  String get ageRangeUnlockBody;
-
-  /// Text above the "Unlock mature content" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
-  String get ageRangeUnlockBodyGoogle;
-
-  /// Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings.
-  ///
-  /// In en, this message translates to:
-  /// **'How unlocking mature content works'**
-  String get ageRangeUnlockHelpLink;
-
-  /// Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock mature content'**
-  String get ageRangeUnlockButton;
-
   /// Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it.
   ///
   /// In en, this message translates to:
@@ -7397,11 +7355,65 @@ abstract class FluxerLocalizations {
   /// **'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.'**
   String get ageRangeUnlockUnderAdultGoogle;
 
-  /// Shown under the "Unlock mature content" button when sending an age range of 18 or over to Fluxer failed.
+  /// Title of the optional setting in the sensitive content settings that stops images and videos in 18+ channels from starting blurred.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer couldn\'t unlock mature content. Please try again later.'**
-  String get ageRangeUnlockFailed;
+  /// **'Show images and videos in 18+ channels without the blur'**
+  String get matureMediaBlurSkipTitle;
+
+  /// Helper text under "Show images and videos in 18+ channels without the blur" in the sensitive content settings on iPhone and iPad.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Apple Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
+  String get matureMediaBlurSkipBody;
+
+  /// Helper text under "Show images and videos in 18+ channels without the blur" in the sensitive content settings on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Google Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
+  String get matureMediaBlurSkipBodyGoogle;
+
+  /// Link to the help article about 18+ content, shown in the sensitive content settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more about 18+ content'**
+  String get matureMediaBlurSkipHelpLink;
+
+  /// Button under "Show images and videos in 18+ channels without the blur" that asks Apple or Google for the age range on the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Share age range'**
+  String get matureMediaBlurSkipButton;
+
+  /// Hint under the "Share age range" button when sending the age range failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t use your age range. Please try again later.'**
+  String get matureMediaBlurSkipFailed;
+
+  /// Hint under the "Share age range" button on Android when the age on the Google Account was only typed in by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Google hasn\'t verified the age on your Google Account, so Fluxer can\'t use it to skip the blur. You can still tap each image or video to show it.'**
+  String get matureMediaBlurSkipSourceNotVerified;
+
+  /// Hint under the "Share age range" button on Android when the app was not installed from Google Play.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing the age range on your Google Account needs the copy of Fluxer from Google Play.'**
+  String get matureMediaBlurSkipInstallFromPlayHint;
+
+  /// Hint under the "Share age range" button on Android when Google Play needs the user to finish a step in the Play Store first. The quoted label must match the "Share age range" button.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Share age range\" again.'**
+  String get matureMediaBlurSkipFinishInPlayHint;
+
+  /// Error dialog text when someone who is not an adult tries to join a community marked 18+.
+  ///
+  /// In en, this message translates to:
+  /// **'This community is for adults only.'**
+  String get communityAdultsOnlyMessage;
 
   /// Shown under the "Unlock mature content" button when the account has no date of birth, which Fluxer needs before it accepts an age range.
   ///
@@ -7480,18 +7492,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'To choose \"Show\" here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
   String get sensitiveContentAppLockedHint;
-
-  /// Hint under the "Unlock mature content" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.'**
-  String get sensitiveContentInstallFromPlayHint;
-
-  /// Hint under the "Unlock mature content" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.'**
-  String get sensitiveContentFinishInPlayHint;
 
   /// Filename-like progress label for a temporary message attachment while multiple selected files are uploading.
   ///
@@ -9989,6 +9989,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{You\'re already connected to this voice channel from 1 other device. What would you like to do?} other{You\'re already connected to this voice channel from {count} other devices. What would you like to do?}}'**
   String voiceConnectionConfirmDescription(int count);
+
+  /// Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You\'re already using the one allowed connection for this voice channel. Switch to this device or cancel.} other{You\'re already using all {limit} allowed connections for this voice channel. Switch to this device or cancel.}}'**
+  String voiceConnectionConfirmLimitDescription(int limit);
 
   /// Primary action: disconnect other devices and use this one.
   ///
@@ -13143,6 +13149,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Click to enable pinging the user you\'re replying to.'**
   String get chatReplyMentionEnableTooltip;
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for an @mention on replies and you are warned before turning it off. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} wants to be @mentioned on replies.'**
+  String chatReplyMentionWantsMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for no @mention on replies and you are warned before turning it on. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} doesn\'t want to be @mentioned on replies.'**
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes an @mention on replies, and turning it off shows no warning. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} prefers to be @mentioned on replies but is fine if you turn it off.'**
+  String chatReplyMentionLikesMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes replies without an @mention, and turning it on shows no warning. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} prefers replies without an @mention but is fine if you turn it on.'**
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname);
+
+  /// Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to wants an @mention. "it" is the @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to confirm before turning it off.'**
+  String get chatReplyMentionConfirmTurnOffTooltip;
+
+  /// Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to doesn't want an @mention. "it" is the @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to confirm before turning it on.'**
+  String get chatReplyMentionConfirmTurnOnTooltip;
 
   /// Accessibility label for the reply bar mention toggle.
   ///
@@ -18861,35 +18903,71 @@ abstract class FluxerLocalizations {
   /// **'No preference'**
   String get notificationsMentionNoPreferenceName;
 
-  /// Description for the no preference mention option.
+  /// Description of the "No preference" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Respect the sender\'s intent, with no warning when they toggle the @ mention'**
-  String get notificationsMentionNoPreferenceDescription;
+  /// **'People choose whether to @mention you when they reply.'**
+  String get notificationsMentionNoPreferenceBody;
 
-  /// Mention preference option: prefer @mention.
+  /// Reply mention preference option. Replies @mention the user by default and people can turn it off without a warning. The @ is literal. Keep it concise.
   ///
   /// In en, this message translates to:
   /// **'Prefer @mention'**
   String get notificationsMentionPreferMentionName;
 
-  /// Description for the prefer @mention option.
+  /// Description of the "Prefer @mention" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Default replies to @mention you, and warn the sender if they disable it'**
-  String get notificationsMentionPreferMentionDescription;
+  /// **'Replies @mention you by default. People can turn it off without a warning.'**
+  String get notificationsMentionPreferMentionBody;
 
-  /// Mention preference option: prefer no @mention.
+  /// Reply mention preference option. Replies @mention the user by default and people are warned before turning it off. The @ is literal. Keep it concise.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer @mention, with a warning'**
+  String get notificationsMentionPreferMentionWarnName;
+
+  /// Description of the "Prefer @mention, with a warning" option. The @ button is the mention toggle above the message box. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.'**
+  String get notificationsMentionPreferMentionWarnBody;
+
+  /// Reply mention preference option. Replies do not @mention the user by default and people can turn it on without a warning. The @ is literal. Keep it concise.
   ///
   /// In en, this message translates to:
   /// **'Prefer no @mention'**
   String get notificationsMentionPreferNoMentionName;
 
-  /// Description for the prefer no @mention option.
+  /// Description of the "Prefer no @mention" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Default replies to omit the @mention, and warn the sender if they enable it'**
-  String get notificationsMentionPreferNoMentionDescription;
+  /// **'Replies don\'t @mention you by default. People can turn it on without a warning.'**
+  String get notificationsMentionPreferNoMentionBody;
+
+  /// Reply mention preference option. Replies do not @mention the user by default and people are warned before turning it on. The @ is literal. Keep it concise.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer no @mention, with a warning'**
+  String get notificationsMentionPreferNoMentionWarnName;
+
+  /// Description of the "Prefer no @mention, with a warning" option. The @ button is the mention toggle above the message box. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.'**
+  String get notificationsMentionPreferNoMentionWarnBody;
+
+  /// Settings search synonym for the reply mention preference. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get notificationsMentionPreferenceSearchWarning;
+
+  /// Settings search synonym for the lock shown on the reply @mention button. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get notificationsMentionPreferenceSearchLock;
 
   /// Notifications settings section title for TTS controls.
   ///
@@ -33604,6 +33682,12 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, one {You\'re already in this stage on {count} other device. What would you like to do?} other {You\'re already in this stage on {count} other devices. What would you like to do?}}'**
   String stageOtherDevicesPrompt(int count);
 
+  /// Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You\'re already in this stage on another device. Switch to this device or cancel.} other{You\'re already using all {limit} allowed connections for this stage. Switch to this device or cancel.}}'**
+  String stageOtherDevicesLimitPrompt(int limit);
+
   /// Spoken after a button's name while it is recording, e.g. 'Voice message, recording'.
   ///
   /// In en, this message translates to:
@@ -34904,6 +34988,12 @@ abstract class FluxerLocalizations {
   /// **'Turn on music'**
   String get stageMusicTurnOn;
 
+  /// Tooltip shown when the stage waiting music is blocked because the stage is live.
+  ///
+  /// In en, this message translates to:
+  /// **'Music is off while the stage is live'**
+  String get stageMusicLive;
+
   /// Tooltip shown when the stage waiting music is blocked because you are deafened.
   ///
   /// In en, this message translates to:
@@ -35101,6 +35191,762 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'typing'**
   String get navA11yTyping;
+
+  /// Menu item that opens the form for creating a poll in the current channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create poll'**
+  String get composerPlusCreatePoll;
+
+  /// Title of the dialog for creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a poll'**
+  String get pollCreateTitle;
+
+  /// Button that posts a new poll in the channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get pollCreatePost;
+
+  /// Label of the question field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get pollCreateQuestionLabel;
+
+  /// Placeholder of the question field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to ask?'**
+  String get pollCreateQuestionHint;
+
+  /// Error shown when someone tries to post a poll without a question.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a question.'**
+  String get pollCreateQuestionRequired;
+
+  /// Label of the answer fields when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get pollCreateAnswersLabel;
+
+  /// Placeholder of one answer field when creating a poll. number is the position of the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {number}'**
+  String pollCreateAnswerHint(int number);
+
+  /// Error shown when someone tries to post a poll without any answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one answer.'**
+  String get pollCreateAnswerRequired;
+
+  /// Button that adds another answer field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add answer'**
+  String get pollCreateAddAnswer;
+
+  /// Accessible label of the button that removes an answer field. number is the position of the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove answer {number}'**
+  String pollCreateRemoveAnswer(int number);
+
+  /// Button that picks an emoji for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji'**
+  String get pollCreateAddEmoji;
+
+  /// Button that picks a different emoji for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change emoji'**
+  String get pollCreateChangeEmoji;
+
+  /// Button that removes the emoji from a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove emoji'**
+  String get pollCreateRemoveEmoji;
+
+  /// Label of the field that sets how long a poll stays open.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get pollCreateDurationLabel;
+
+  /// Switch that lets voters pick more than one answer on a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow multiple answers'**
+  String get pollCreateAllowMultiple;
+
+  /// Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous voting'**
+  String get pollCreateAnonymous;
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour} other{{count} hours}}'**
+  String pollDurationHours(int count);
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day} other{{count} days}}'**
+  String pollDurationDays(int count);
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} week} other{{count} weeks}}'**
+  String pollDurationWeeks(int count);
+
+  /// Hint under a poll question when only one answer can be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one answer'**
+  String get pollSelectOneAnswer;
+
+  /// Hint under a poll question when more than one answer can be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more answers'**
+  String get pollSelectMultipleAnswers;
+
+  /// Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll is anonymous.'**
+  String get pollAnonymousNotice;
+
+  /// Note on an anonymous poll in a community, shown to members who cannot see who voted.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll is anonymous. Moderators can still see who voted.'**
+  String get pollAnonymousModeratorsNotice;
+
+  /// Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll is anonymous, but you can see who voted.'**
+  String get pollAnonymousVisibleNotice;
+
+  /// Footer text on a poll that no longer takes votes.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll closed'**
+  String get pollClosed;
+
+  /// Button that sends the selected poll answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get pollVote;
+
+  /// Button that removes your vote from a poll so you can vote again.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vote'**
+  String get pollRemoveVote;
+
+  /// Button that shows the poll results before you vote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get pollShowResults;
+
+  /// Button that leaves the poll results and returns to voting.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get pollGoBack;
+
+  /// Accessible label of the vote count button on a poll answer. answer is the answer text.
+  ///
+  /// In en, this message translates to:
+  /// **'Show voters for {answer}'**
+  String pollShowVoters(String answer);
+
+  /// Accessible label for the check mark on the poll answer you voted for.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote'**
+  String get pollYourVote;
+
+  /// Label for the answer that got the most votes when the poll closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Winning answer'**
+  String get pollWinningAnswer;
+
+  /// Accessible label for an answer that shares the most votes with another answer when the poll closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tied for most votes'**
+  String get pollTiedForMostVotes;
+
+  /// Number of votes on a poll or on one answer of a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} vote} other{{count} votes}}'**
+  String pollVoteCount(int count);
+
+  /// Empty state in the list of people who voted for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'No votes yet'**
+  String get pollNoVotesYet;
+
+  /// Accessible label of a poll answer in the votes list. answer is the answer text, votes is how many votes it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{answer}, {votes}'**
+  String pollAnswerVotes(String answer, String votes);
+
+  /// Time left before a poll closes, when it closes within a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute left'**
+  String get pollLessThanAMinuteLeft;
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} minute left} other{{count} minutes left}}'**
+  String pollMinutesLeft(int count);
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour left} other{{count} hours left}}'**
+  String pollHoursLeft(int count);
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day left} other{{count} days left}}'**
+  String pollDaysLeft(int count);
+
+  /// Message menu item that closes your poll before its set end time.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll now'**
+  String get pollEnd;
+
+  /// Title of the dialog that asks the poll author to confirm ending their poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll now?'**
+  String get pollEndTitle;
+
+  /// Body of the dialog that asks the poll author to confirm ending their poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting stops right away and everyone sees the final results.'**
+  String get pollEndBody;
+
+  /// Confirm button in the dialog that ends a poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll'**
+  String get pollEndConfirm;
+
+  /// Toast shown when ending a poll early fails.
+  ///
+  /// In en, this message translates to:
+  /// **'The poll couldn\'t be ended. Try again.'**
+  String get pollEndFailed;
+
+  /// Toast shown when someone who is timed out tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t vote in polls while you\'re timed out.'**
+  String get pollVoteTimedOut;
+
+  /// Toast shown when someone votes on a poll that closed before the server got the vote.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll has ended.'**
+  String get pollVoteEnded;
+
+  /// Toast shown when a vote is for an answer the poll does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer isn\'t part of this poll.'**
+  String get pollVoteUnknownAnswer;
+
+  /// Toast shown when someone picks more than one answer on a poll that allows one.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll only allows one answer.'**
+  String get pollVoteSingleAnswer;
+
+  /// Toast shown when an answer already has the most votes a poll answer can hold.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer already has the most votes it can get.'**
+  String get pollVoteLimitReached;
+
+  /// Toast shown when a poll vote fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote didn\'t go through. Try again.'**
+  String get pollVoteFailed;
+
+  /// Toast shown when someone without an email tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an email to vote in polls.'**
+  String get pollVoteAddEmail;
+
+  /// Toast shown when someone with an unconfirmed email tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email to vote in polls.'**
+  String get pollVoteConfirmEmail;
+
+  /// Shown when the server refuses to send a poll because polls are not turned on for this account.
+  ///
+  /// In en, this message translates to:
+  /// **'Polls aren\'t available for your account.'**
+  String get pollsUnavailable;
+
+  /// Shown in the message posted when a poll ends and more than one answer got the most votes.
+  ///
+  /// In en, this message translates to:
+  /// **'The results were tied'**
+  String get pollResultTied;
+
+  /// Label under "The results were tied" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tied answers'**
+  String get pollResultTiedAnswers;
+
+  /// Shown next to "Tied answers" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} each'**
+  String pollResultTiedPercent(String percent);
+
+  /// Shown in the message posted when a poll ends without any votes.
+  ///
+  /// In en, this message translates to:
+  /// **'There were no votes'**
+  String get pollResultNoVotes;
+
+  /// Button that jumps to the poll from the message posted when the poll ends.
+  ///
+  /// In en, this message translates to:
+  /// **'View poll'**
+  String get pollResultViewPoll;
+
+  /// System message posted when a poll ends. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'{username}\'s poll {question} has closed.'**
+  String systemPollClosed(String username, String question);
+
+  /// Notification body shown for a message that is a poll. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll: {question}'**
+  String notificationPollPreview(String question);
+
+  /// Notification body shown when a poll ends. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll closed: {question}'**
+  String notificationPollClosedPreview(String question);
+
+  /// Permission name: allows posting polls in text channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Create polls'**
+  String get permissionCreatePolls;
+
+  /// Permission description for the Create polls permission at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Post polls that members can vote on.'**
+  String get permissionCreatePollsDescription;
+
+  /// Permission description in the channel permissions editor for the Create polls permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Post polls in this channel.'**
+  String get permissionCreatePollsChannelDescription;
+
+  /// Permission name: allows seeing who voted for each answer on anonymous polls.
+  ///
+  /// In en, this message translates to:
+  /// **'See votes on anonymous polls'**
+  String get permissionSeeVotesOnAnonymousPolls;
+
+  /// Permission description at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.'**
+  String get permissionSeeVotesOnAnonymousPollsDescription;
+
+  /// Permission description in the channel permissions editor. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.'**
+  String get permissionSeeVotesOnAnonymousPollsChannelDescription;
+
+  /// Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get selfAssignableRolesPageTitle;
+
+  /// Title of the Roles page when the community has turned off self-assignable roles or has none set up for members.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s nothing to pick here'**
+  String get selfAssignableRolesNotAvailableTitle;
+
+  /// Description of the Roles page when there are no self-assignable roles for the current member.
+  ///
+  /// In en, this message translates to:
+  /// **'This community doesn\'t have any roles you can pick.'**
+  String get selfAssignableRolesNotAvailableBody;
+
+  /// Intro text at the top of the Roles page, where members give themselves self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick roles for yourself. You can change them at any time.'**
+  String get selfAssignableRolesIntro;
+
+  /// Shown on the Roles page under a self-assignable role section whose roles were all deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can\'t see this section until it has a role.'**
+  String get selfAssignableRolesEmptySectionHint;
+
+  /// Hint on the Roles page above the roles of a self-assignable role section where members can only have one role. Picking another role swaps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one'**
+  String get selfAssignableRolesPickOne;
+
+  /// Hint on the Roles page above the roles of a self-assignable role section that limits how many of its roles a member can have. count is the limit and is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to {count}'**
+  String selfAssignableRolesPickUpTo(int count);
+
+  /// Shown on the Roles page under a self-assignable role section that only members with certain roles can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members with a required role can see this section.'**
+  String get selfAssignableRolesLockedSectionHint;
+
+  /// Empty state of the Roles page for community managers when no self-assignable role sections exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a section with some text and roles, and members can pick those roles here.'**
+  String get selfAssignableRolesNoSectionsForEditors;
+
+  /// Empty state of the Roles page for members when the community has no self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no roles to pick right now.'**
+  String get selfAssignableRolesNoRolesToPick;
+
+  /// Button that adds a new section to the self-assignable role editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add section'**
+  String get selfAssignableRolesAddSection;
+
+  /// Label of the pencil button on the Roles page, and of the button in the community roles settings, that opens the editor for self-assignable role sections.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sections'**
+  String get selfAssignableRolesEditSections;
+
+  /// Title of the notice on the Roles page when the member doesn't meet the community's verification level yet. The roles are shown but can't be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t pick roles yet'**
+  String get selfAssignableRolesCantPickYetTitle;
+
+  /// Notice on the Roles page when the community requires accounts to be a few minutes old. A countdown next to it shows when the member can pick roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is too new to pick roles in this community.'**
+  String get selfAssignableRolesAccountTooNew;
+
+  /// Notice on the Roles page when the community requires members to have joined a few minutes ago. A countdown next to it shows when the member can pick roles.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t been a member of this community long enough to pick roles.'**
+  String get selfAssignableRolesNotMemberLongEnough;
+
+  /// Notice on the Roles page when a moderator has timed out the member. A countdown next to it shows when the timeout ends.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t pick roles while you\'re timed out.'**
+  String get selfAssignableRolesTimedOut;
+
+  /// Notice on the Roles page when the community requires a finished account. A button next to it starts the missing step, such as adding or confirming an email.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setting up your account to pick roles in this community.'**
+  String get selfAssignableRolesFinishAccount;
+
+  /// Error under a self-assignable role section in the editor when one of its roles has moderation or admin permissions, in the community or in a channel. The section cannot be saved until that role is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles with moderation or admin permissions can\'t be self-assignable.'**
+  String get selfAssignableRolesRoleElevated;
+
+  /// Error under a self-assignable role section in the editor when one of its roles is not below every role with moderation permissions in the role list. The section cannot be saved until that role is moved down or removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assignable roles must be below every role with moderation permissions.'**
+  String get selfAssignableRolesRoleAboveModerators;
+
+  /// Heading of one section card in the self-assignable role section editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Section {sectionNumber}'**
+  String selfAssignableRolesSectionNumber(int sectionNumber);
+
+  /// Accessible label of the button that moves a section one place up in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Move section {sectionNumber} up'**
+  String selfAssignableRolesMoveSectionUp(int sectionNumber);
+
+  /// Accessible label of the button that moves a section one place down in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Move section {sectionNumber} down'**
+  String selfAssignableRolesMoveSectionDown(int sectionNumber);
+
+  /// Accessible label of the button that removes a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete section {sectionNumber}'**
+  String selfAssignableRolesDeleteSection(int sectionNumber);
+
+  /// Accessible label of the Add role button under the roles of a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role to section {sectionNumber}'**
+  String selfAssignableRolesAddRoleToSection(int sectionNumber);
+
+  /// Accessible label of the Add role button under the required roles of a section in the self-assignable role editor. Members need one of the required roles to use the section. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role to the required roles of section {sectionNumber}'**
+  String selfAssignableRolesAddRequiredRoleToSection(int sectionNumber);
+
+  /// Shown under the required roles of a section in the self-assignable role editor when the section has roles the editor cannot manage. They cannot add required roles or remove the last one.
+  ///
+  /// In en, this message translates to:
+  /// **'Some roles in this section are above your highest role. You can\'t open it to more members.'**
+  String get selfAssignableRolesCantOpenSection;
+
+  /// Placeholder of the text box in a self-assignable role section in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell members what these roles are for'**
+  String get selfAssignableRolesSectionTextPlaceholder;
+
+  /// Accessible label of the button that takes a role out of a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {roleName} from this section'**
+  String selfAssignableRolesRemoveRoleFromSection(String roleName);
+
+  /// Accessible label of the drag handle that moves a role up or down in a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {roleName}'**
+  String selfAssignableRolesMoveRole(String roleName);
+
+  /// Accessible label of the text box next to a role in the self-assignable role section editor. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Description for {roleName}'**
+  String selfAssignableRolesRoleDescriptionLabel(String roleName);
+
+  /// Placeholder of the text box next to a role in the self-assignable role section editor. Members see the text with the role when they choose it.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get selfAssignableRolesRoleDescriptionPlaceholder;
+
+  /// Error under a self-assignable role section that has no roles. The section cannot be saved like this.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one role.'**
+  String get selfAssignableRolesAddAtLeastOneRole;
+
+  /// Label of the slider in a self-assignable role section that sets how many of its roles each member can choose. The chosen value shows next to it, for example "Only one role".
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick'**
+  String get selfAssignableRolesRoleLimitLabel;
+
+  /// Value of the self-assignable role section slider at its lowest point, meaning no limit on how many of its roles a member can choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Any number of roles'**
+  String get selfAssignableRolesRoleLimitAny;
+
+  /// Value of the self-assignable role section slider that limits each member to one role from the section. Choosing another role swaps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one role'**
+  String get selfAssignableRolesRoleLimitOne;
+
+  /// Value of the self-assignable role section slider that limits how many of its roles each member can choose. count is the limit and is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count, plural, =1{{count} role} other{{count} roles}}'**
+  String selfAssignableRolesRoleLimitUpTo(int count);
+
+  /// Label above the roles a member needs one of to see a self-assignable role section and choose its roles. Leave it empty to show the section to everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only show to members with'**
+  String get selfAssignableRolesRequiredRolesLabel;
+
+  /// Shown under the required roles of a self-assignable role section in the editor when none are set.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see this section.'**
+  String get selfAssignableRolesEveryoneCanSee;
+
+  /// Accessible label of the button that removes a role from the roles members need to see a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop requiring {roleName}'**
+  String selfAssignableRolesStopRequiringRole(String roleName);
+
+  /// Shown in the self-assignable role editor when there are no sections.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections yet. Add one to let members pick roles for themselves.'**
+  String get selfAssignableRolesNoSectionsYet;
+
+  /// Shown in the role picker of the self-assignable role section editor when every role is already used or none exist.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles to add'**
+  String get selfAssignableRolesNoRolesToAdd;
+
+  /// Switch label in the community roles settings. When on, members can give themselves the roles that managers list on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assignable roles'**
+  String get selfAssignableRolesSwitchLabel;
+
+  /// Help text under the self-assignable roles switch in the community roles settings. "Roles page" is the page where members give themselves self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick roles for themselves on the Roles page.'**
+  String get selfAssignableRolesSwitchDescription;
+
+  /// Info note at the top of the role editor in community settings, shown when the role is listed as a self-assignable role.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick this role on the Roles page.'**
+  String get selfAssignableRolesRoleIsSelfAssignable;
+
+  /// Warning at the top of the role editor in community settings when a self-assignable role has moderation or admin permissions, in the community or in a channel. Members no longer see the role on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is on the Roles page, but members can\'t pick it while it has moderation permissions.'**
+  String get selfAssignableRolesRoleBlockedElevated;
+
+  /// Warning at the top of the role editor in community settings when a self-assignable role is above a role with moderation permissions in the role list. Members no longer see the role on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is on the Roles page, but members can\'t pick it until it\'s below every role with moderation permissions.'**
+  String get selfAssignableRolesRoleBlockedAboveModerators;
+
+  /// Screen reader hint of a clickable mention in a message that opens the community Roles page, where members pick roles for themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the Roles page'**
+  String get selfAssignableRolesPageLinkHint;
+
+  /// Activity log detail line under a community settings update, shown when self-assignable roles were turned on and members can give themselves the roles on the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on self-assignable roles'**
+  String get auditLogGuildSelfAssignableRolesTurnedOn;
+
+  /// Activity log detail line under a community settings update, shown when self-assignable roles were turned off and members can no longer give themselves roles from the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off self-assignable roles'**
+  String get auditLogGuildSelfAssignableRolesTurnedOff;
+
+  /// Activity log detail line under a community settings update, shown when the sections of roles that members can give themselves were edited (text, roles or order). It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed the self-assignable role sections'**
+  String get auditLogGuildSelfAssignableRoleSectionsChanged;
+
+  /// Label of the text box in a self-assignable role section in the editor. Members see the text above the roles of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get selfAssignableRolesSectionDescriptionLabel;
+
+  /// Button under the roles of a self-assignable role section in the editor that adds a role to the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get selfAssignableRolesAddRole;
+
+  /// Label above the roles of a self-assignable role section in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get selfAssignableRolesRolesLabel;
+
+  /// Activity log entry summary for a member who changed their own roles outside the Roles page, for example a moderator who can manage roles. "Their" means the same member as actor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated their roles.'**
+  String auditLogSummaryMemberOwnRolesUpdate(String actor);
+
+  /// Activity log entry summary for a member who gave themselves or took away roles on the Roles page, where members pick roles for themselves. "Their" means the same member as actor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated their self-assigned roles.'**
+  String auditLogSummaryMemberSelfAssignedRolesUpdate(String actor);
+
+  /// Accessible label of the button that opens the move and delete options of a section in the self-assignable role editor on touch screens. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for section {sectionNumber}'**
+  String selfAssignableRolesSectionOptions(int sectionNumber);
+
+  /// Screen reader hint on a role in a self-assignable role section in the editor on touch screens. Tapping it opens a sheet to edit the role's description or remove it from the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit description or remove'**
+  String get selfAssignableRolesEditRoleHint;
 }
 
 class _FluxerLocalizationsDelegate

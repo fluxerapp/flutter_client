@@ -6,8 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
+import 'package:fluxer_app/features/chat/domain/message.dart'
+    show messageTypePollResult;
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -24,6 +26,7 @@ MessagesCompanion _message({
   required String channelId,
   required String authorId,
   bool isMentioned = false,
+  int type = 0,
 }) => MessagesCompanion.insert(
   id: id,
   channelId: channelId,
@@ -31,9 +34,37 @@ MessagesCompanion _message({
   content: 'message $id',
   timestamp: dateTimeFromUserSnowflakeOrNull(id)!,
   isMentioned: Value(isMentioned),
+  type: Value(type),
 );
 
 void main() {
+  test('own poll results count as unread, other own messages do not', () async {
+    final db = openTestDatabase();
+    final ackId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 10));
+    await db.messageDao.upsertMessages([
+      _message(
+        id: _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11)),
+        channelId: 'dm-1',
+        authorId: 'me',
+      ),
+      _message(
+        id: _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12)),
+        channelId: 'dm-1',
+        authorId: 'me',
+        type: messageTypePollResult,
+      ),
+    ]);
+
+    expect(
+      await db.messageDao.countRecentMessagesAfter(
+        'dm-1',
+        afterId: ackId,
+        excludeAuthorId: 'me',
+      ),
+      1,
+    );
+  });
+
   test(
     'ackLatest acknowledges the channel last message without cached messages',
     () async {

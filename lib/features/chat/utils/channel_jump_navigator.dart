@@ -17,7 +17,7 @@ import 'package:fluxer_app/features/channels/utils/navigation/link_channel_navig
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_access_denied_sheet.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
-import 'package:fluxer_app/features/shell/utils/shell_popup_navigation.dart';
+import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
 
 String buildChannelJumpRoutePath({

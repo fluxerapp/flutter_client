@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/api_exception.dart';
-import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_emoji_settings_entry.dart';
-import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_expression_uploader.dart';
-import 'package:fluxer_app/features/settings/domain/guild/expressions/guild_sticker_settings_entry.dart';
+import 'package:fluxer_app/features/settings/domain/guild/expressions/emoji_settings_entry.dart';
+import 'package:fluxer_app/features/settings/domain/guild/expressions/expression_uploader.dart';
+import 'package:fluxer_app/features/settings/domain/guild/expressions/sticker_settings_entry.dart';
 import 'package:fluxer_dart/export.dart';
 
 class GuildExpressionsRepository {

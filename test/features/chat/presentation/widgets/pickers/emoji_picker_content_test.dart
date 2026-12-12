@@ -15,7 +15,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_picker_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_category_rail_button.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
@@ -28,9 +28,9 @@ import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provid
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_sprite_sheet.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
+import 'package:fluxer_app/shared/utils/emoji/sprite_sheet.dart';
 import 'package:fluxer_dart/constants.dart';
 
 import '../../../../../helpers/open_test_database.dart';

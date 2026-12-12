@@ -71,6 +71,7 @@ class GuildVerificationInput {
   final bool isEmailVerified;
   final DateTime accountCreatedAt;
   final DateTime now;
+  final Set<String> selfAssignableRoleIds;
 
   const GuildVerificationInput({
     required this.currentUserId,
@@ -85,17 +86,24 @@ class GuildVerificationInput {
     required this.isEmailVerified,
     required this.accountCreatedAt,
     required this.now,
+    this.selfAssignableRoleIds = const <String>{},
   });
 }
 
-bool memberHasAssignedRoles(String? roleIdsJson) {
+bool memberHasAssignedRoles(
+  String? roleIdsJson, {
+  Set<String> excludedRoleIds = const <String>{},
+}) {
   if (roleIdsJson == null || roleIdsJson.isEmpty) {
     return false;
   }
   try {
     final Object? decoded = jsonDecode(roleIdsJson);
-    if (decoded is List && decoded.isNotEmpty) {
-      return true;
+    if (decoded is List) {
+      return decoded.any(
+        (Object? roleId) =>
+            roleId is String && !excludedRoleIds.contains(roleId),
+      );
     }
   } on Object {
     // Fall through.
@@ -127,6 +135,18 @@ GuildComposerAccess evaluateGuildComposerAccess(GuildVerificationInput input) {
       reason: GuildComposerBlockReason.guildSendDisabled,
     );
   }
+  return evaluateGuildVerificationLevelAccess(input);
+}
+
+GuildComposerAccess evaluateGuildVerificationLevelAccess(
+  GuildVerificationInput input,
+) {
+  if (input.currentUserId == null || input.currentUserId!.isEmpty) {
+    return const GuildComposerAccess(
+      canAccess: false,
+      reason: GuildComposerBlockReason.unclaimedAccount,
+    );
+  }
   if (input.guildOwnerId != null && input.guildOwnerId == input.currentUserId) {
     return GuildComposerAccess.allowed;
   }
@@ -137,7 +157,10 @@ GuildComposerAccess evaluateGuildComposerAccess(GuildVerificationInput input) {
   if (effectiveLevel == GuildVerificationLevel.none) {
     return GuildComposerAccess.allowed;
   }
-  if (memberHasAssignedRoles(input.memberRoleIdsJson)) {
+  if (memberHasAssignedRoles(
+    input.memberRoleIdsJson,
+    excludedRoleIds: input.selfAssignableRoleIds,
+  )) {
     return GuildComposerAccess.allowed;
   }
   if (!input.hasVerifiedEmail) {

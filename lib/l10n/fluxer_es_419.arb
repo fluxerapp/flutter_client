@@ -8691,15 +8691,6 @@
     "@nagbarOpenSettings": {
         "description": "Nagbar CTA that opens user settings."
     },
-    "nagbarGuildMembershipCta": "Únete a {communityName} para chatear con el equipo y mantenerte al día.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatBlockedMessagesCollapsed": "{count, plural, =1{1 mensaje bloqueado} other{{count} mensajes bloqueados}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
@@ -10355,15 +10346,6 @@
     "savedMessagesRemoveTooltip": "Quitar de guardados",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
-    },
-    "nagbarJoinCommunity": "Unirse a {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarEnableNotifications": "Activar notificaciones",
     "@nagbarEnableNotifications": {
@@ -14178,21 +14160,9 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respetar la intención del remitente, sin advertencia cuando desactive la mención @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferMentionDescription": "Incluir la @mención de forma predeterminada al responderte y avisar al remitente si la desactiva",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferir no recibir menciones con @",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Omitir la @mención de forma predeterminada al responderte y avisar al remitente si la activa",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsEnableCommandLabel": "Activar la reproducción de voz /tts",
     "@notificationsTtsEnableCommandLabel": {
@@ -19213,10 +19183,6 @@
     "matureContentAppLockedBody": "El contenido 18+ está desactivado en iPhone y iPad. Para ver aquí comunidades y canales marcados como 18+, abre Fluxer en la web o en el escritorio, ve a “Privacidad” en tu configuración y activa “Permitir contenido 18+ en iPhone y iPad”.",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Debido a las leyes sobre contenido para adultos de tu ubicación, el contenido para adultos no está disponible desde aquí.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Mensaje en un canal 18+",
     "@matureMessageHiddenPreview": {

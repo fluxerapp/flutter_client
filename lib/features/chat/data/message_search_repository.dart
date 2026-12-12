@@ -224,11 +224,8 @@ class MessageSearchRepository {
     final entries = <MessageSearchResultEntry>[
       for (final result in results.messages)
         MessageSearchResultEntry(
-          message:
-              Message.fromSearchResult(
-                result,
-                currentUserId: _currentUserId,
-              ).copyWith(
+          message: Message.fromSdk(result, currentUserId: _currentUserId)
+              .copyWith(
                 isMentioned: messageMentionsUser(
                   mentionContexts[result.channelId]!,
                   authorId: result.author.id,

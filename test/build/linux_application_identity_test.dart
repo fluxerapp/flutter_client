@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
-import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
+import 'package:fluxer_app/core/desktop/linux/desktop_integration.dart';
 
 typedef _Channel = ({String id, String name});
 

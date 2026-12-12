@@ -9434,10 +9434,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Låt svar @-omnämna dig som standard och varna avsändaren om omnämnandet tas bort",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsFollowingMasterVolume": "Följer huvudinställning • {effectiveValue}%",
     "@notificationsFollowingMasterVolume": {
         "description": "Status text when a sound follows the master volume.",
@@ -10757,24 +10753,6 @@
     "@nagbarOpenSettings": {
         "description": "Nagbar CTA that opens user settings."
     },
-    "nagbarGuildMembershipCta": "Gå med i {communityName} för att chatta med teamet och hålla dig uppdaterad.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Gå med i {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "addGuildCreateDescription": "Skapa en community där du och dina vänner kan chatta.",
     "@addGuildCreateDescription": {
         "description": "Body text on the create-community sub-view."
@@ -11388,10 +11366,6 @@
             }
         }
     },
-    "notificationsMentionPreferNoMentionDescription": "Låt svar utelämna @-omnämnandet som standard och varna avsändaren om det läggs till",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Ljud",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -11616,10 +11590,6 @@
     "notificationsMentionNoPreferenceName": "Ingen preferens",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respektera avsändarens avsikt, utan varning när de växlar @omnämnandet",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsSoundCameraOn": "Kameran på",
     "@notificationsSoundCameraOn": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "18+-innehåll är avstängt på iPhone och iPad. Om du vill se communities och kanaler markerade 18+ här, öppna Fluxer på webben eller på datorn, gå till ”Integritet” i dina inställningar och aktivera ”Tillåt 18+-innehåll på iPhone och iPad”.",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "På grund av lagar om vuxet innehåll där du befinner dig är vuxet innehåll inte tillgängligt härifrån.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Meddelande i en 18+-kanal",
     "@matureMessageHiddenPreview": {

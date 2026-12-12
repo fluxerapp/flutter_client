@@ -17,9 +17,10 @@ import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_attachment_update.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
@@ -55,6 +56,7 @@ Map<String, dynamic> buildMessageCreateBody({
   List<ApiAttachmentMetadata>? attachments,
   int? messageFlags,
   bool tts = false,
+  PollCreateRequest? poll,
 }) {
   final body = <String, dynamic>{};
   if (content.isNotEmpty) {
@@ -75,6 +77,9 @@ Map<String, dynamic> buildMessageCreateBody({
   }
   if (tts) {
     body['tts'] = true;
+  }
+  if (poll != null) {
+    body['poll'] = jsonDecode(jsonEncode(poll));
   }
   if (attachments != null && attachments.isNotEmpty) {
     body['attachments'] = attachments
@@ -845,6 +850,30 @@ class MessageRepository {
     );
   }
 
+  Future<void> setPollVotes({
+    required String channelId,
+    required String messageId,
+    required List<int> answerIds,
+  }) async {
+    await _client.channels.setPollVotes(
+      channelId: channelId,
+      messageId: messageId,
+      body: PollVoteRequest(answerIds: answerIds),
+      sessionId: _gatewaySessionId?.call(),
+    );
+  }
+
+  Future<Message> endPoll({
+    required String channelId,
+    required String messageId,
+  }) async {
+    final MessageResponseSchema schema = await _client.channels.endPoll(
+      channelId: channelId,
+      messageId: messageId,
+    );
+    return Message.fromSdk(schema, currentUserId: _currentUserId);
+  }
+
   Future<void> removeAllReactionsForEmoji({
     required String channelId,
     required String messageId,
@@ -879,6 +908,7 @@ class MessageRepository {
     List<XFile>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    PollCreateRequest? poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {
@@ -893,6 +923,7 @@ class MessageRepository {
         attachments: attachmentMetadata,
         messageFlags: messageFlags,
         tts: tts,
+        poll: poll,
       );
 
       if (attachmentFiles != null && attachmentFiles.isNotEmpty) {
@@ -1196,6 +1227,17 @@ class MessageRepository {
     }
   }
 
+  Future<Message> _withStoredPollResults(Message message) async {
+    if (message.poll?.hasResults ?? true) {
+      return message;
+    }
+    final MessagePoll? stored = await _db.messageDao.getPoll(
+      message.channelId,
+      message.id,
+    );
+    return stored == null ? message : message.copyWith(poll: stored);
+  }
+
   Future<List<Message>> _upsertKeepingTranslations(
     List<Message> messages,
   ) async {
@@ -1214,7 +1256,7 @@ class MessageRepository {
     );
     return <Message>[
       for (final Message message in messages)
-        message.withStoredTranslation(
+        (await _withStoredPollResults(message)).withStoredTranslation(
           snapshots[(channelId: message.channelId, id: message.id)],
         ),
     ];

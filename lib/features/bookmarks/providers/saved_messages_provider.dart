@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart'
     show currentUserIdProvider;
 import 'package:fluxer_app/core/talker.dart';
@@ -11,8 +11,8 @@ import 'package:fluxer_app/features/bookmarks/data/saved_messages_repository.dar
 import 'package:fluxer_app/features/bookmarks/domain/saved_messages.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_dart/export.dart';
 
 final savedMessagesRepositoryProvider = Provider<SavedMessagesRepository>((
@@ -207,6 +207,7 @@ class SavedMessagesNotifier extends Notifier<SavedMessagesState> {
           handleMessageDelete(id);
         }
       case MessageReactionsChanged(:final channelId, :final messageId):
+      case MessagePollChanged(:final channelId, :final messageId):
         unawaited(_reloadMessage(channelId, messageId));
       case MessageCreated():
         break;

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dbus/dbus.dart';
 import 'package:flutter/services.dart';
-import 'package:fluxer_app/core/desktop/windows/windows_file_reveal.dart';
+import 'package:fluxer_app/core/desktop/windows/file_reveal.dart';
 import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 

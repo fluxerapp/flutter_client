@@ -8782,10 +8782,6 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionPreferNoMentionDescription": "Ometti la @menzione dalle risposte per impostazione predefinita e avvisa il mittente se la attiva",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Suoni",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -10399,24 +10395,6 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Unisciti a {communityName} per chattare con il team e rimanere sempre aggiornato.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Unisciti a {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Abilita le notifiche per non perderti messaggi e menzioni.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11137,14 +11115,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionNoPreferenceDescription": "Rispetta l'intenzione del mittente, senza avvisi quando attiva o disattiva la menzione @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferMentionDescription": "Includi la @menzione nelle risposte per impostazione predefinita e avvisa il mittente se la disattiva",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsDisableAllSoundsDescription": "Le impostazioni audio delle notifiche esistenti verranno mantenute.",
     "@notificationsDisableAllSoundsDescription": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "I contenuti 18+ sono disattivati su iPhone e iPad. Per vedere qui le community e i canali contrassegnati come 18+, apri Fluxer sul web o su desktop, vai su \"Privacy\" nelle impostazioni e attiva \"Consenti contenuti 18+ su iPhone e iPad\".",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "A causa delle leggi sui contenuti per adulti del luogo in cui ti trovi, i contenuti per adulti non sono disponibili da qui.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Messaggio in un canale 18+",
     "@matureMessageHiddenPreview": {

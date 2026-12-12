@@ -198,6 +198,7 @@ ResolvedMatureGateContext resolveMatureGateContext({
     effectiveWarningText: effectiveWarningText,
     scope: scope,
     scopeId: scopeId,
+    guildMatureContent: guild?.nsfw ?? false,
   );
 }
 

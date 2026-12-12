@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/desktop/notifications/desktop_notification_permission.dart';
+import 'package:fluxer_app/core/desktop/notifications/notification_permission.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/talker.dart';

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_actions.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card_data.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile_button.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';

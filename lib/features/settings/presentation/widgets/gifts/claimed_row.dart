@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
+import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/gifts/list_row.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_formatting.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

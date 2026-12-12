@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/channels/data/unread_permission_utils.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/guilds/utils/guild_outage_availability.dart';
+import 'package:fluxer_app/features/guilds/utils/outage_availability.dart';
 
 const String kGuildRootStayOnListExtra = 'guild-root-list';
 

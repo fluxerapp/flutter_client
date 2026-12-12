@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_override_scope.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/channels/providers/channel_typing_provider.dart';
+import 'package:fluxer_app/features/channels/providers/typing_provider.dart';
 import 'package:fluxer_app/features/chat/domain/typing_avatar_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/typing_indicator/avatar_slot.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/typing_indicator/fitted_label.dart';

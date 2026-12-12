@@ -5,7 +5,7 @@ import 'package:fluxer_app/core/synced_preferences/engine/proto_synced_field_ada
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/preferences.pb.dart'
     as pb;
-import 'package:fluxer_app/features/channels/providers/channel_frecency_provider.dart';
+import 'package:fluxer_app/features/channels/providers/frecency_provider.dart';
 
 const Duration kChannelFrecencyPushDebounce = Duration(milliseconds: 1500);
 

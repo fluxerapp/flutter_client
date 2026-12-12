@@ -5,21 +5,23 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/constants/media_proxy_sizes.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/gateway/member_presence_subscriptions.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/permission_resolver.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/navigate_to_content.dart';
 import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
-import 'package:fluxer_app/features/members/domain/member_role_management.dart';
+import 'package:fluxer_app/features/members/domain/role_management.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/user_profile_roles_section.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
@@ -27,39 +29,39 @@ import 'package:fluxer_app/features/profile/domain/user_profile_image_kind.dart'
 import 'package:fluxer_app/features/profile/domain/user_profile_modal_callbacks.dart';
 import 'package:fluxer_app/features/profile/domain/user_profile_modal_data.dart';
 import 'package:fluxer_app/features/profile/presentation/menus/image_menu.dart';
+import 'package:fluxer_app/features/profile/presentation/sheets/confirmation_sheet.dart';
+import 'package:fluxer_app/features/profile/presentation/sheets/note_edit_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/profile_tab_menu_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_actions_sheet.dart';
-import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_confirmation_sheet.dart';
-import 'package:fluxer_app/features/profile/presentation/sheets/user_profile_note_edit_sheet.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/bio_card.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/custom_status.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/full_profile/content.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/identity_avatar.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/limited_notice.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/loading_skeleton.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/mutuals_section.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/note_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/popout/hover_actions.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/popout_frame.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/relationship_button.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/self_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_action_card_row.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_banner.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_bio_card.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_custom_status.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_header.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_identity_avatar.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_limited_notice.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_loading_skeleton.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_mutuals_section.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_note_card.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_popout_frame.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_relationship_button.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_self_card.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/voice_activity/section.dart';
 import 'package:fluxer_app/features/profile/providers/mutual_groups_provider.dart';
-import 'package:fluxer_app/features/profile/providers/own_profile_badges_provider.dart';
+import 'package:fluxer_app/features/profile/providers/own_badges_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_note_view_model.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_profile_guild_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_relationship_provider.dart';
-import 'package:fluxer_app/features/profile/utils/profile_hosted_layout.dart';
-import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
+import 'package:fluxer_app/features/profile/utils/hosted_layout.dart';
+import 'package:fluxer_app/features/profile/utils/menu_capabilities.dart';
 import 'package:fluxer_app/features/profile/utils/user_direct_actions.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
-import 'package:fluxer_app/features/shell/hosted_ui/hosted_ui_background_bleed.dart';
+import 'package:fluxer_app/features/shell/hosted_ui/background_bleed.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -121,11 +123,54 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
   bool _autoFocusTriggered = false;
   bool _showGlobalProfile = false;
   final ValueNotifier<bool> _popoutHovered = ValueNotifier<bool>(false);
+  MemberPresenceSubscriptions? _presenceSubscriptions;
+  ({String guildId, String userId})? _presenceTarget;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPresenceSubscription();
+  }
 
   @override
   void dispose() {
+    _releasePresenceSubscription();
     _popoutHovered.dispose();
     super.dispose();
+  }
+
+  void _syncPresenceSubscription() {
+    final String? guildId = widget.guildId;
+    final String? accountUserId = accountUserIdOrNull(ref);
+    final ({String guildId, String userId})? next =
+        guildId == null ||
+            guildId.isEmpty ||
+            widget.isWebhook ||
+            accountUserId == null ||
+            accountUserId == widget.userId
+        ? null
+        : (guildId: guildId, userId: widget.userId);
+    if (next == _presenceTarget) {
+      return;
+    }
+    _releasePresenceSubscription();
+    if (next == null || accountUserId == null) {
+      return;
+    }
+    final MemberPresenceSubscriptions subscriptions = ref.read(
+      memberPresenceSubscriptionsProvider(accountUserId),
+    )..subscribe(next.guildId, next.userId);
+    _presenceSubscriptions = subscriptions;
+    _presenceTarget = next;
+  }
+
+  void _releasePresenceSubscription() {
+    final ({String guildId, String userId})? target = _presenceTarget;
+    if (target != null) {
+      _presenceSubscriptions?.unsubscribe(target.guildId, target.userId);
+    }
+    _presenceSubscriptions = null;
+    _presenceTarget = null;
   }
 
   void _openNoteFromPopout(String userId, String? note) {
@@ -146,6 +191,7 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
         oldWidget.guildId != widget.guildId) {
       _showGlobalProfile = false;
     }
+    _syncPresenceSubscription();
   }
 
   void _requestClose() {

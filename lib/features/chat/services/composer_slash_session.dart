@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_slash_commands.dart';
+import 'package:fluxer_app/features/chat/utils/composer/slash_commands.dart';
 import 'package:fluxer_app/features/chat/utils/composer/slash_slot_validation.dart';
 
 enum ComposerSlashFocus { slot, optionalHint }

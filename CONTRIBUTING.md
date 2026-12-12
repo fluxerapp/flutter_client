@@ -97,6 +97,12 @@ Strings are managed on [Weblate](https://weblate.fluxer.tools/projects/flutter-c
 `dart_sdk/` and `fluxer/` are git submodules. Leave them alone in a pull
 request to this repo.
 
+## Naming files and folders
+
+- Don't repeat the feature or parent folder in a file name. In `voice/`, use `call_bar.dart`, not `voice_call_bar.dart`.
+- Keep the prefix if the name would be too generic without it, like `guild_repository.dart`.
+- Widget classes keep a short prefix (`VoiceCallBar`), since they are used outside their folder.
+
 ## Writing UI and code
 
 - Import widgets from `package:fluxer_app/material_ui.dart` (not `package:flutter/material.dart`). Use package imports (`package:fluxer_app/...`).

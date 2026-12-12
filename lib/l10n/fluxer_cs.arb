@@ -9030,10 +9030,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Ve výchozím nastavení vás v odpovědích @zmínit a upozornit odesílatele, pokud zmínku vypne",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsShowMoreSoundEffects": "Zobrazit více zvukových efektů",
     "@notificationsShowMoreSoundEffects": {
         "description": "Button label to reveal additional sound effect toggles."
@@ -9613,10 +9609,6 @@
     "notificationsMentionPreferNoMentionName": "Preferovat odpovědi bez @zmínky",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Ve výchozím nastavení vynechat @zmínku v odpovědích a upozornit odesílatele, pokud ji zapne",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Zvuky",
     "@notificationsSoundsSectionTitle": {
@@ -10763,24 +10755,6 @@
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
     },
-    "nagbarGuildMembershipCta": "Připojte se ke komunitě {communityName}, povídejte si s týmem a sledujte novinky.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Připojit se k {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "channelDetailsUnmutedConversation": "Zrušeno ztišení konverzace",
     "@channelDetailsUnmutedConversation": {
         "description": "Toast after unmuting a DM conversation from channel details."
@@ -11122,10 +11096,6 @@
     "notificationsMentionPreferenceSectionTitle": "Předvolby zmínek",
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respektovat záměr odesílatele, bez upozornění při přepnutí zmínky @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsResetToDefaultVolume": "Obnovit výchozí hlasitost",
     "@notificationsResetToDefaultVolume": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "Obsah 18+ je na iPhonu a iPadu vypnutý. Pokud zde chcete zobrazovat komunity a kanály označené 18+, otevřete Fluxer na webu nebo v aplikaci pro počítač, v nastavení přejděte do „Soukromí“ a zapněte „Povolit obsah 18+ na iPhonu a iPadu“.",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Kvůli zákonům o obsahu pro dospělé v místě, kde se nacházíte, zde obsah pro dospělé není k dispozici.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Zpráva v kanálu 18+",
     "@matureMessageHiddenPreview": {

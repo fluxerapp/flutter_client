@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/poll_fixtures.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -46,6 +48,29 @@ void main() {
     }
     return db;
   }
+
+  test('a poll fetched without results keeps the known counts', () async {
+    final db = openTestDatabase();
+    final MessagePoll known = testPoll(
+      counts: const <int, PollAnswerCount>{
+        1: PollAnswerCount(count: 4, voted: true),
+      },
+    );
+    final MessagePoll partial = MessagePoll(
+      question: known.question,
+      answers: known.answers,
+      expiry: known.expiry,
+      hasResults: false,
+    );
+    Future<MessagePoll?> store(MessagePoll poll) async {
+      await db.messageDao.upsertMessage(testPollMessage(poll).toCompanion());
+      return await db.messageDao.getPoll(kPollChannelId, kPollMessageId);
+    }
+
+    expect((await store(partial))?.hasResults, isFalse);
+    expect((await store(known))?.hasResults, isTrue);
+    expect(await store(partial), known);
+  });
 
   test('getMessagesAfter returns ascending rows strictly after the '
       'cursor', () async {

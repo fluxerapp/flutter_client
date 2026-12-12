@@ -1,6 +1,6 @@
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_grouping_utils.dart';
+import 'package:fluxer_app/features/chat/utils/messages/grouping_utils.dart';
 
 enum ChannelStreamType {
   message,

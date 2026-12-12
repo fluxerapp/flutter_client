@@ -1,6 +1,6 @@
 import 'package:fluxer_app/core/limits/limit_evaluator.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
-import 'package:fluxer_app/core/limits/limit_wire_format.dart';
+import 'package:fluxer_app/core/limits/wire_format.dart';
 import 'package:fluxer_dart/export.dart';
 
 int resolveInstanceLimit({

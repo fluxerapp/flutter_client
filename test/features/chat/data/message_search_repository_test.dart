@@ -160,8 +160,8 @@ void main() {
     });
 
     test('adapts search result responses into domain messages', () {
-      final message = domain.Message.fromSearchResult(
-        MessageSearchResultsResponseMessages(
+      final message = domain.Message.fromSdk(
+        MessageResponseSchema(
           id: 'message-2',
           channelId: 'channel-2',
           author: _author(id: 'current-user'),

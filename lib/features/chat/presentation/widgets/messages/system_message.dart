@@ -6,19 +6,21 @@ import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/crosspost_community_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_long_press_highlight.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_reactions_bar.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/long_press_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_timestamp_format.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/result_card.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions_bar.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
+import 'package:fluxer_app/features/chat/utils/messages/timestamp_format.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/raise_hand_actions.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -178,6 +180,9 @@ class SystemMessage extends ConsumerWidget {
     );
     final bool use12Hour = ref.watch(use12HourTimeFormatProvider);
     final String locale = Localizations.localeOf(context).toString();
+    final PollResult? pollResult = message.type == messageTypePollResult
+        ? PollResult.fromEmbeds(message.embeds)
+        : null;
     Widget content;
     if (messageDisplayCompact) {
       final String compactTime = formatUserTime(
@@ -243,6 +248,14 @@ class SystemMessage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (pollResult != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: PollResultCard(
+                  result: pollResult,
+                  onViewPoll: onJumpToPinnedMessage,
+                ),
+              ),
             if (message.type == messageTypeStageRaiseHand)
               Padding(
                 padding: EdgeInsetsDirectional.only(
@@ -330,6 +343,17 @@ class SystemMessage extends ConsumerWidget {
                 ),
               ],
             ),
+            if (pollResult != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: kMessageAvatarColumnWidth,
+                  top: 4,
+                ),
+                child: PollResultCard(
+                  result: pollResult,
+                  onViewPoll: onJumpToPinnedMessage,
+                ),
+              ),
             if (message.type == messageTypeStageRaiseHand)
               Padding(
                 padding: const EdgeInsetsDirectional.only(
@@ -467,6 +491,8 @@ class SystemMessage extends ConsumerWidget {
           return (PhosphorIconsFill.phone, mutedColor, true);
         }
         return (PhosphorIconsFill.phone, _kSystemMessageOnlineIconColor, false);
+      case messageTypePollResult:
+        return (PhosphorIconsFill.chartBarHorizontal, mutedColor, false);
       case messageTypeChannelNameChange:
         return (PhosphorIconsFill.pencilSimple, mutedColor, false);
       case messageTypeChannelIconChange:

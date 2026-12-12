@@ -8,7 +8,9 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
+import 'package:fluxer_app/features/channels/data/read_state_write_batcher.dart';
+import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_window.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_composer_layout.dart';
@@ -21,9 +23,10 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_l
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_unread_review.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_viewport.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/unread_dividers.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/chat_bottom_input_slot.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/bottom_input_slot.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/message_list_read_state_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/bottom_input_slot_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
@@ -6408,6 +6411,103 @@ void main() {
         before,
         reason: 'the reader must reopen at the same line of the tall message',
       );
+      await disposeMessageList(tester);
+    });
+  });
+
+  group('reopening a channel read moments ago', () {
+    Future<
+      ({
+        AroundAckMessageListHarness harness,
+        ReadStateWriteBatcher batcher,
+        ValueNotifier<bool> open,
+      })
+    >
+    readToBottomAndLeave(WidgetTester tester) async {
+      configureMessageListViewport(tester);
+      final AroundAckMessageListHarness harness =
+          await createAroundAckMessageListHarness(
+            ackIndex: 20,
+            hasMoreNewerMessages: false,
+          );
+      final ValueNotifier<bool> open = ValueNotifier<bool>(true);
+      addTearDown(open.dispose);
+      await tester.pumpWidget(
+        messageListApp(
+          database: harness.database,
+          chatViewModel: harness.chatViewModel,
+          body: ValueListenableBuilder<bool>(
+            valueListenable: open,
+            builder: (BuildContext context, bool isOpen, Widget? _) => isOpen
+                ? const MessageList(expectedChannelId: messageListChannelId)
+                : const SizedBox.expand(),
+          ),
+        ),
+      );
+      await pumpFluxerFrames(tester);
+      expect(messageListAnchorId(tester), harness.firstUnreadId);
+      final ReadStateWriteBatcher batcher = ProviderScope.containerOf(
+        tester.element(find.byType(MessageList)),
+      ).read(readStateWriteBatcherProvider);
+
+      final ScrollPosition position = messageListScrollPosition(tester);
+      position.jumpTo(position.maxScrollExtent);
+      await pumpFluxerFrames(tester);
+      await batcher.ensureCursor(messageListChannelId);
+      batcher.enqueueAck(
+        channelId: messageListChannelId,
+        messageId: harness.newestLoadedId,
+        clearSticky: false,
+      );
+      await tester.pump();
+      open.value = false;
+      await pumpFluxerFrames(tester);
+      expect(find.byType(MessageList), findsNothing);
+      return (harness: harness, batcher: batcher, open: open);
+    }
+
+    void expectAtBottom(WidgetTester tester, String newestId) {
+      expect(messageListAnchorId(tester), newestId);
+      expect(find.text('NEW'), findsNothing);
+      expect(
+        messageListTrailingDistance(messageListScrollPosition(tester)),
+        lessThanOrEqualTo(kMessageListReadBottomThreshold),
+      );
+    }
+
+    testWidgets('opens at the bottom before the ack is saved', (
+      WidgetTester tester,
+    ) async {
+      final session = await readToBottomAndLeave(tester);
+      session.open.value = true;
+      await pumpFluxerFrames(tester);
+      expectAtBottom(tester, session.harness.newestLoadedId);
+      await disposeMessageList(tester);
+    });
+
+    testWidgets('opens at the bottom when the ack was saved while away', (
+      WidgetTester tester,
+    ) async {
+      final session = await readToBottomAndLeave(tester);
+      await session.batcher.flushAll();
+      await pumpFluxerFrames(tester);
+      session.open.value = true;
+      await pumpFluxerFrames(tester);
+      expectAtBottom(tester, session.harness.newestLoadedId);
+      await disposeMessageList(tester);
+    });
+
+    testWidgets('opens at a message that arrived while away', (
+      WidgetTester tester,
+    ) async {
+      final session = await readToBottomAndLeave(tester);
+      session.harness.appendNewerMessages(count: 1);
+      final String arrivedId =
+          session.harness.chatViewModel.testState.messages.last.id;
+      session.open.value = true;
+      await pumpFluxerFrames(tester);
+      expect(find.text('NEW'), findsOneWidget);
+      expect(messageItemFor(arrivedId), findsOneWidget);
       await disposeMessageList(tester);
     });
   });

@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
-import 'package:fluxer_app/features/forum/presentation/widgets/forum_post_card.dart';
+import 'package:fluxer_app/features/forum/presentation/widgets/post_card.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/material_ui.dart';

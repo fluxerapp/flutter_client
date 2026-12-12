@@ -8,8 +8,8 @@ import 'package:fluxer_app/features/chat/providers/pickers/bottom_input_slot_pro
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/mobile_keyboard_metrics_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_keyboard_breadcrumb.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_panel.dart';
+import 'package:fluxer_app/features/chat/utils/composer/keyboard_breadcrumb.dart';
 import 'package:fluxer_app/features/input/providers/physical_keyboard_provider.dart';
 import 'package:fluxer_app/shared/utils/keyboard_focus_restore.dart';
 

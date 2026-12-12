@@ -8824,24 +8824,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Junta-te a {communityName} para falar com a equipa e para te manteres em dia.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Entrar em {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Liga as notificações para não perderes mensagens e menções.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -14434,25 +14416,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respeitar a intenção de quem envia, sem aviso quando ativar ou desativar a @menção",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Preferir @menção",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Respostas para você usam @menção por padrão, e quem envia é avisado se desativá-la",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferir sem @menção",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Respostas para você omitem a @menção por padrão, e quem envia é avisado se ativá-la",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Notificações de texto para fala",
     "@notificationsTtsSectionTitle": {
@@ -19219,10 +19189,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "Devido às leis sobre conteúdo adulto no lugar onde você está, o conteúdo adulto não está disponível a partir daqui.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "Mensagem em um canal 18+",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19903,22 +19869,6 @@
     "@ageRangeUnderMinimumBodyGoogle": {
         "description": "Body of the full-screen page shown on Android when the age range shared through Google Play is under 13."
     },
-    "ageRangeUnlockBody": "Onde te encontras, a lei determina que a data de nascimento que escreves não é suficiente para o acesso a conteúdo para adultos, e podes usar a faixa etária na tua conta Apple para o desbloqueares. O Fluxer só obtém a faixa etária se esta for de 18 anos ou mais. Uma faixa etária de abaixo de 18 mantém-se apenas neste dispositivo.",
-    "@ageRangeUnlockBody": {
-        "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over."
-    },
-    "ageRangeUnlockBodyGoogle": "Onde te encontras, a lei determina que a data de nascimento que escreves não é suficiente para o acesso a conteúdo para adultos, e podes usar a faixa etária na tua conta Google para o desbloqueares. O Fluxer só obtém a faixa etária se esta for de 18 anos ou mais. Uma faixa etária de abaixo de 18 mantém-se apenas neste dispositivo.",
-    "@ageRangeUnlockBodyGoogle": {
-        "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over."
-    },
-    "ageRangeUnlockHelpLink": "Como funciona o desbloqueio de conteúdo para adultos",
-    "@ageRangeUnlockHelpLink": {
-        "description": "Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings."
-    },
-    "ageRangeUnlockButton": "Desbloquear conteúdo para adultos",
-    "@ageRangeUnlockButton": {
-        "description": "Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first."
-    },
     "ageRangeUnlockUnderAdult": "O conteúdo para adultos mantém-se desativado porque a faixa etária na tua conta Apple é de abaixo dos 18 anos. A faixa etária mantém-se neste dispositivo e não é enviada para o Fluxer.",
     "@ageRangeUnlockUnderAdult": {
         "description": "Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it."
@@ -19927,21 +19877,9 @@
     "@ageRangeUnlockUnderAdultGoogle": {
         "description": "Shown in the sensitive content settings on Android when the age range from the Google Account is under 18. The app keeps it on the device and never sends it."
     },
-    "ageRangeUnlockFailed": "O Fluxer não pôde desbloquear o conteúdo para adultos. Por favor tenta de novo mais tarde.",
-    "@ageRangeUnlockFailed": {
-        "description": "Shown under the \"Unlock mature content\" button when sending an age range of 18 or over to Fluxer failed."
-    },
     "ageRangeUnlockDateOfBirthRequired": "A tua conta precisa de uma data de nascimento antes de o Fluxer poder usar a tua faixa etária.",
     "@ageRangeUnlockDateOfBirthRequired": {
         "description": "Shown under the \"Unlock mature content\" button when the account has no date of birth, which Fluxer needs before it accepts an age range."
-    },
-    "sensitiveContentInstallFromPlayHint": "Desbloquear conteúdo para adultos com a tua conta Google requer a versão Google Play do Fluxer.",
-    "@sensitiveContentInstallFromPlayHint": {
-        "description": "Hint under the \"Unlock mature content\" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play."
-    },
-    "sensitiveContentFinishInPlayHint": "O Google Play requer mais um passo antes de poder partilhar uma faixa etária. Abre a Play Store para terminares, e depois volta e pressiona \"Desbloquear conteúdo para adultos\" de novo.",
-    "@sensitiveContentFinishInPlayHint": {
-        "description": "Hint under the \"Unlock mature content\" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton."
     },
     "connectionsEmptyDescriptionAccounts": "Liga as tuas contas ou confirma que o domínio te pertence para as mostrares no teu perfil.",
     "@connectionsEmptyDescriptionAccounts": {

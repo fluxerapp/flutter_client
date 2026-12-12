@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_pins_open_request_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/pins_open_request_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 
 Future<void> jumpToPinnedSystemMessage(

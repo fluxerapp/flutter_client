@@ -2,14 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:fluxer_markdown/src/utils/ansi_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum FluxerGuildNavigationType { customize, browse, guide, linkedRoles }
+enum FluxerGuildNavigationType { roles }
 
 FluxerGuildNavigationType? parseFluxerGuildNavigationType(String raw) {
   return switch (raw) {
-    'customize' => FluxerGuildNavigationType.customize,
-    'browse' => FluxerGuildNavigationType.browse,
-    'guide' => FluxerGuildNavigationType.guide,
-    'linked-roles' => FluxerGuildNavigationType.linkedRoles,
+    'roles' => FluxerGuildNavigationType.roles,
     _ => null,
   };
 }
@@ -49,7 +46,6 @@ typedef FluxerGuildNavigationMentionBuilder =
     Widget Function(
       BuildContext context,
       FluxerGuildNavigationType type,
-      String? navigationId,
       TextStyle style,
     );
 typedef FluxerLinkWidgetBuilder =

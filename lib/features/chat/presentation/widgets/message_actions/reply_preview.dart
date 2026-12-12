@@ -2,25 +2,30 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/mobile_composer_bar.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/mention_icon.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/mention_pill.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/mention_tooltip.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/reply_target.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_context_menu.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_tap_target.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/author_context_menu.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/author_tap_target.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/channel_message_stream_provider.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/mention_reply_preference_utils.dart';
+import 'package:fluxer_app/features/chat/utils/composer/reply_mention_hint.dart';
 import 'package:fluxer_app/features/chat/utils/composer/typing_indicator_text.dart';
 import 'package:fluxer_app/features/chat/utils/messages/channel_message_stream.dart';
+import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
+import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -31,7 +36,6 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/providers/member_role_color.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart'
     show GuildUserDisplay, messagePrefersPersistedAuthorDisplay;
-import 'package:fluxer_dart/models/mention_reply_preferences.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 const double _kReplyPreviewFontSize = 14;
@@ -560,26 +564,35 @@ class ReplyInputBar extends ConsumerWidget {
     final Color mentionColor = shouldMention
         ? activeMentionColor
         : inactiveMentionColor;
+    final ReplyMentionHint hint = ReplyMentionHint.resolve(
+      l10n: l10n,
+      rule: MentionReplyRule.fromFlags(
+        canMention ? _watchMentionReplyFlags(ref) : 0,
+      ),
+      shouldMention: shouldMention,
+      authorNickname: replyAuthorDisplay.displayName,
+    );
+    final Color lockBackground = wideComposerAction
+        ? context.colors.backgroundSecondaryLighter
+        : context.colors.backgroundTextarea;
     void toggleMention() => unawaited(
       _toggleMention(
         context: context,
-        ref: ref,
+        rule: hint.rule,
         shouldMention: shouldMention,
         authorNickname: replyAuthorDisplay.displayName,
         onToggleMention: onToggleMention,
       ),
     );
     final Widget? mentionToggle = canMention
-        ? Tooltip(
-            message: shouldMention
-                ? l10n.chatReplyMentionDisableTooltip
-                : l10n.chatReplyMentionEnableTooltip,
-            excludeFromSemantics: true,
+        ? FluxerTooltip(
+            richMessage: ReplyMentionTooltipContent(lines: hint.tooltipLines),
             child: Semantics(
               container: true,
               button: true,
               toggled: shouldMention,
               label: l10n.chatReplyMentionAccessibilityLabel,
+              hint: hint.semanticHint,
               onTap: toggleMention,
               excludeSemantics: true,
               child: InkWell(
@@ -593,12 +606,13 @@ class ReplyInputBar extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      PhosphorIcon(
-                        PhosphorIconsBold.at,
+                      ReplyMentionIcon(
                         size: wideComposerAction ? 20 : 14,
                         color: mentionColor,
+                        lock: hint.lock,
+                        lockBackground: lockBackground,
                       ),
-                      SizedBox(width: wideComposerAction ? 4 : 2),
+                      SizedBox(width: wideComposerAction ? 4 : 3),
                       Text(
                         shouldMention
                             ? l10n.chatReplyMentionOn
@@ -627,7 +641,27 @@ class ReplyInputBar extends ConsumerWidget {
         authorName: replyAuthorDisplay.displayName,
         canMention: canMention,
         shouldMention: shouldMention,
+        hint: hint,
+        lockBackground: lockBackground,
       ),
+    );
+  }
+
+  int _watchMentionReplyFlags(WidgetRef ref) {
+    final int? memberFlags = ref.watch(
+      memberRowByGuildProvider((
+        replyTo.authorId,
+        guildId,
+      )).select((AsyncValue<db.Member?> member) => member.value?.mentionFlags),
+    );
+    final int? userFlags = ref.watch(
+      userRowProvider(
+        replyTo.authorId,
+      ).select((AsyncValue<db.User?> user) => user.value?.mentionFlags),
+    );
+    return resolveMentionReplyFlags(
+      memberMentionFlags: memberFlags,
+      userMentionFlags: userFlags,
     );
   }
 
@@ -641,6 +675,8 @@ class ReplyInputBar extends ConsumerWidget {
     required String authorName,
     required bool canMention,
     required bool shouldMention,
+    required ReplyMentionHint hint,
+    required Color lockBackground,
   }) {
     if (wideComposerAction && usesDesktopPointerUi(context)) {
       return _buildDesktopBar(
@@ -651,6 +687,8 @@ class ReplyInputBar extends ConsumerWidget {
         authorName: authorName,
         canMention: canMention,
         shouldMention: shouldMention,
+        hint: hint,
+        lockBackground: lockBackground,
       );
     }
     if (!wideComposerAction) {
@@ -690,6 +728,8 @@ class ReplyInputBar extends ConsumerWidget {
     required String authorName,
     required bool canMention,
     required bool shouldMention,
+    required ReplyMentionHint hint,
+    required Color lockBackground,
   }) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
@@ -713,14 +753,15 @@ class ReplyInputBar extends ConsumerWidget {
               label: shouldMention
                   ? l10n.chatReplyMentionOn
                   : l10n.chatReplyMentionOff,
-              tooltip: shouldMention
-                  ? l10n.chatReplyMentionDisableTooltip
-                  : l10n.chatReplyMentionEnableTooltip,
+              tooltipLines: hint.tooltipLines,
               semanticLabel: l10n.chatReplyMentionAccessibilityLabel,
+              semanticHint: hint.semanticHint,
+              lock: hint.lock,
+              lockBackground: lockBackground,
               onPressed: () => unawaited(
                 _toggleMention(
                   context: context,
-                  ref: ref,
+                  rule: hint.rule,
                   shouldMention: shouldMention,
                   authorNickname: authorName,
                   onToggleMention: onToggleMention,
@@ -743,35 +784,20 @@ class ReplyInputBar extends ConsumerWidget {
 
   Future<void> _toggleMention({
     required BuildContext context,
-    required WidgetRef ref,
+    required MentionReplyRule rule,
     required bool shouldMention,
     required String authorNickname,
     required ValueChanged<bool> onToggleMention,
   }) async {
     final bool next = !shouldMention;
-    final MentionReplyPreferences preference =
-        await resolveMentionReplyPreferenceFromDb(
-          database: ref.read(fluxerDatabaseProvider),
-          authorId: replyTo.authorId,
-          guildId: guildId.isEmpty ? null : guildId,
-        );
-    final ReplyMentionPreferenceConflict? conflict =
-        getReplyMentionPreferenceConflict(
-          mentioning: next,
-          preference: preference,
-        );
-    if (conflict != null && context.mounted) {
+    if (rule.conflictsWith(mentioning: next)) {
       final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-      final String description = switch (conflict) {
-        ReplyMentionPreferenceConflict.prefersMention =>
-          l10n.chatReplyMentionPrefersMentionBody(authorNickname),
-        ReplyMentionPreferenceConflict.prefersNoMention =>
-          l10n.chatReplyMentionPrefersNoMentionBody(authorNickname),
-      };
       await FluxerConfirmModal.show(
         context,
         title: l10n.chatReplyMentionOverrideTitle,
-        description: description,
+        description: rule.defaultMention ?? false
+            ? l10n.chatReplyMentionPrefersMentionBody(authorNickname)
+            : l10n.chatReplyMentionPrefersNoMentionBody(authorNickname),
         confirmLabel: l10n.chatReplyMentionIgnorePreference,
         onConfirm: () => onToggleMention(next),
       );

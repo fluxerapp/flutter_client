@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_call_data.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_memo.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_speaking_order.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';

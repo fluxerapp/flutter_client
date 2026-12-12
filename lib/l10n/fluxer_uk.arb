@@ -8588,14 +8588,6 @@
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
     },
-    "notificationsMentionPreferMentionDescription": "За замовчуванням відповіді міститимуть згадку @, а відправник отримає попередження, якщо він її вимкне",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "За замовчуванням відповіді не міститимуть згадки @, а відправник отримає попередження, якщо він її ввімкне",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Звуки",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -8669,10 +8661,6 @@
                 "example": "1"
             }
         }
-    },
-    "notificationsMentionNoPreferenceDescription": "Враховувати намір відправника, без попередження, коли він вмикає згадку @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMentionPreferMentionName": "Зі згадкою @",
     "@notificationsMentionPreferMentionName": {
@@ -10635,15 +10623,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Приєднуйтеся до спільноти «{communityName}», щоб спілкуватися з командою та бути в курсі подій.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "addGuildCreateIconHint": "PNG, JPEG, WebP, AVIF, HEIC, HEIF, JXL, SVG. Макс. 10 МБ. Рекомендовано: 512×512 пікс.",
     "@addGuildCreateIconHint": {
         "description": "Helper text under the community icon upload buttons listing accepted formats and size guidance."
@@ -11134,15 +11113,6 @@
     "nagbarViewGiftInventory": "Переглянути інвентар подарунків",
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
-    },
-    "nagbarJoinCommunity": "Приєднатися до {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "Увімкніть сповіщення, щоб не пропускати повідомлення та згадки.",
     "@nagbarPushNotification": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "Контент 18+ вимкнено на iPhone та iPad. Щоб переглядати тут спільноти й канали з позначкою 18+, відкрийте Fluxer у вебверсії або на комп'ютері, перейдіть до розділу «Приватність» у налаштуваннях і ввімкніть «Дозволити контент 18+ на iPhone та iPad».",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Через закони щодо контенту для дорослих у вашому регіоні такий контент тут недоступний.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Повідомлення в каналі 18+",
     "@matureMessageHiddenPreview": {

@@ -11,9 +11,9 @@ import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_paginated_grid.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_pinned_grid.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile_stack.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_screen_share_fullscreen_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
+import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/call_grid_stage_insets.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/call_visual_layout.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_compact_layout.dart';

@@ -6,23 +6,25 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:fluxer_app/core/deep_links/app_page_links.dart';
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
-import 'package:fluxer_app/features/channels/utils/channel_mention_utils.dart';
+import 'package:fluxer_app/features/channels/utils/mention_utils.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_access_denied_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_double_tap_exemption.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/dm/utils/group_dm_display_name.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/role_providers.dart';
+import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/open_self_assignable_roles.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
@@ -35,7 +37,6 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
-import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 class ChannelMention extends ConsumerWidget {
   const ChannelMention({
@@ -173,30 +174,53 @@ class CommandMention extends StatelessWidget {
   }
 }
 
-class GuildNavigationMention extends StatelessWidget {
-  const GuildNavigationMention({
-    required this.type,
-    this.navigationId,
-    this.baseStyle,
-    super.key,
-  });
+class GuildNavigationMention extends ConsumerWidget {
+  const GuildNavigationMention({this.guildId, this.baseStyle, super.key});
 
-  final FluxerGuildNavigationType type;
-  final String? navigationId;
+  final String? guildId;
   final TextStyle? baseStyle;
 
   @override
-  Widget build(BuildContext context) {
-    final String label = switch (type) {
-      FluxerGuildNavigationType.customize => '<id:customize>',
-      FluxerGuildNavigationType.browse => '<id:browse>',
-      FluxerGuildNavigationType.guide => '<id:guide>',
-      FluxerGuildNavigationType.linkedRoles =>
-        navigationId == null
-            ? '<id:linked-roles>'
-            : '<id:linked-roles:$navigationId>',
-    };
-    return TextMention(label: label, baseStyle: baseStyle);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String? guildId = this.guildId;
+    final style = _mentionTextStyle(
+      baseStyle ?? context.textStyles.messageText,
+      colors.markupMentionText,
+    );
+    final bool interactive =
+        guildId != null &&
+        guildId.isNotEmpty &&
+        ref.watch(selfAssignableRolesEntryVisibleProvider(guildId));
+    final Widget pill = _MentionPill(
+      onTap: interactive
+          ? () => openSelfAssignableRolesPage(context, guildId)
+          : null,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PhosphorIcon(
+            PhosphorIconsFill.shield,
+            size: _mentionIconSize(style),
+            color: colors.markupMentionText,
+          ),
+          SizedBox(width: _mentionInlineGap(style)),
+          _MentionLabel(l10n.selfAssignableRolesPageTitle, style: style),
+        ],
+      ),
+    );
+    return Semantics(
+      container: true,
+      button: interactive,
+      label: l10n.selfAssignableRolesPageTitle,
+      hint: interactive ? l10n.selfAssignableRolesPageLinkHint : null,
+      onTap: interactive
+          ? () => openSelfAssignableRolesPage(context, guildId)
+          : null,
+      excludeSemantics: true,
+      child: pill,
+    );
   }
 }
 

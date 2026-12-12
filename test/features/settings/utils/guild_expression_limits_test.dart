@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
-import 'package:fluxer_app/features/settings/utils/guild/guild_expression_limits.dart';
+import 'package:fluxer_app/features/settings/utils/guild/expression_limits.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 

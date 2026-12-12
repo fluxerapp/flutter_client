@@ -44,7 +44,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # The channel is the APP_ENVIRONMENT dart define, defaulting to stable like
 # AppBuildConfig.environment. Ids and names follow the macOS bundles and must
 # match linuxApplicationIdFor in
-# lib/core/desktop/linux/linux_desktop_integration.dart, which checks the id at
+# lib/core/desktop/linux/desktop_integration.dart, which checks the id at
 # startup. The Flutter tool configures on every build, so a channel switch in
 # the same build directory takes effect.
 get_directory_property(FLUTTER_TOOL_ENVIRONMENT DIRECTORY "${FLUTTER_MANAGED_DIR}"

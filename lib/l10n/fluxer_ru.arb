@@ -8451,10 +8451,6 @@
             }
         }
     },
-    "notificationsMentionNoPreferenceDescription": "Учитывать намерение отправителя, без предупреждения при переключении упоминания @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "С @упоминанием",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -8627,10 +8623,6 @@
     "notificationsMentionPreferenceSectionTitle": "Настройка упоминаний",
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
-    },
-    "notificationsMentionPreferNoMentionDescription": "По умолчанию ответы не будут упоминать вас через @, а отправитель получит предупреждение, если включит упоминание",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Звуки",
     "@notificationsSoundsSectionTitle": {
@@ -10949,15 +10941,6 @@
             }
         }
     },
-    "nagbarGuildMembershipCta": "Присоединяйтесь к {communityName}, чтобы общаться с командой и быть в курсе событий.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarViewGiftInventory": "Посмотреть подарки",
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
@@ -11154,15 +11137,6 @@
     "@nagbarGiftInventoryOne": {
         "description": "Gift inventory nagbar when one unread gift exists."
     },
-    "nagbarJoinCommunity": "Присоединиться к {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Включите уведомления, чтобы не пропускать сообщения и упоминания.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11336,10 +11310,6 @@
     "notificationsMentionNoPreferenceName": "Без предпочтений",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionPreferMentionDescription": "По умолчанию ответы будут упоминать вас через @, а отправитель получит предупреждение, если отключит упоминание",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMentionPreferNoMentionName": "Без @упоминания",
     "@notificationsMentionPreferNoMentionName": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "Контент 18+ отключён на iPhone и iPad. Чтобы просматривать здесь сообщества и каналы с отметкой 18+, откройте Fluxer в веб-версии или на компьютере, перейдите в раздел «Конфиденциальность» в настройках и включите «Разрешить контент 18+ на iPhone и iPad».",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Из-за законов о контенте для взрослых в вашем регионе такой контент здесь недоступен.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Сообщение в канале 18+",
     "@matureMessageHiddenPreview": {

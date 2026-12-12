@@ -12,7 +12,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/data/channel_search_history_repository.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_recent_row.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_recent_row.dart';
 import 'package:fluxer_app/features/members/providers/member_list_subscription_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';

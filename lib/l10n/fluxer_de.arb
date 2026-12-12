@@ -8635,10 +8635,6 @@
     "@notificationsEnableNotificationsLabel": {
         "description": "Toggle label for enabling push or system notifications."
     },
-    "notificationsMentionNoPreferenceDescription": "Absenderabsicht respektieren, keine Warnung beim Umschalten der @-Erwähnung",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@-Erwähnung bevorzugen",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -9282,10 +9278,6 @@
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
     },
-    "notificationsMentionPreferNoMentionDescription": "Die @-Erwähnung in Antworten standardmäßig weglassen und den Absender warnen, wenn er sie aktiviert",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsMasterVolumeDescription": "Legt die Lautstärke für alle Soundeffekte fest. Einzelne Sound-Einstellungen ignorieren dies.",
     "@notificationsMasterVolumeDescription": {
         "description": "Description for the master volume slider."
@@ -9805,10 +9797,6 @@
     "notificationsMentionPreferenceSectionTitle": "Erwähnungspräferenz",
     "@notificationsMentionPreferenceSectionTitle": {
         "description": "Notifications settings section title for reply mention preference."
-    },
-    "notificationsMentionPreferMentionDescription": "Dich in Antworten standardmäßig mit @ erwähnen und den Absender warnen, wenn er die Erwähnung deaktiviert",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsDisableAllSoundsLabel": "Alle Benachrichtigungstöne deaktivieren",
     "@notificationsDisableAllSoundsLabel": {
@@ -10603,15 +10591,6 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Tritt {communityName} bei, um mit dem Team zu chatten und auf dem Laufenden zu bleiben.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Aktiviere Benachrichtigungen, damit du keine Nachrichten und Erwähnungen verpasst.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -10836,15 +10815,6 @@
     "nagbarEnableMfa": "2FA aktivieren",
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
-    },
-    "nagbarJoinCommunity": "{communityName} beitreten",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "channelDetailsSearchIn": "Suchen in",
     "@channelDetailsSearchIn": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "18+-Inhalte sind auf iPhone und iPad deaktiviert. Um hier Communitys und Kanäle mit 18+-Kennzeichnung anzusehen, öffne Fluxer im Web oder auf dem Desktop, gehe in deinen Einstellungen zu „Datenschutz“ und aktiviere „18+-Inhalte auf iPhone und iPad erlauben“.",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Aufgrund der Gesetze zu nicht jugendfreien Inhalten an deinem Standort sind nicht jugendfreie Inhalte von hier aus nicht verfügbar.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Nachricht in einem 18+-Kanal",
     "@matureMessageHiddenPreview": {

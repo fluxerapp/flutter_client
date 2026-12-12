@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/presentation/modals/pin_message_confirm_modal.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/end_poll_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_debug_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/publish_message_sheets.dart';
@@ -18,17 +19,17 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/do
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_loader.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_favorite_state.dart';
+import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_embed_suppression.dart';
+import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
+import 'package:fluxer_app/features/chat/utils/messages/embed_suppression.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_link.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_translate_offer.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_web_translation.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/chat/utils/messages/translate_offer.dart';
+import 'package:fluxer_app/features/chat/utils/messages/web_translation.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -37,7 +38,7 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
-import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
+import 'package:fluxer_app/features/voice/tts/locale_utils.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -71,6 +72,7 @@ enum MessageAction {
   speak,
   translate,
   createThread,
+  endPoll,
 }
 
 Future<MessageAction?> showMessageBottomSheet(
@@ -161,6 +163,12 @@ Future<void> dispatchMessageAction({
       callbacks.onEdit?.call();
     case MessageAction.delete:
       _runAfterModalSettles(context, () => callbacks.onDelete?.call());
+    case MessageAction.endPoll:
+      _runAfterModalSettles(
+        context,
+        () =>
+            unawaited(showEndPollConfirmSheet(context, ref, message: message)),
+      );
     case MessageAction.retry:
       callbacks.onRetry?.call();
     case MessageAction.deleteFailed:
@@ -470,11 +478,10 @@ List<Widget> buildMessageActionMenuGroups({
       isUserMessage &&
       supportsInteractiveActions &&
       permissions.canSendMessages;
-  final bool canShowForward = isUserMessage && supportsInteractiveActions;
+  final bool canShowForward =
+      isUserMessage && supportsInteractiveActions && !message.isPoll;
   final bool canShowEdit =
-      permissions.isOwnMessage &&
-      isUserMessage &&
-      message.messageSnapshots.isEmpty;
+      permissions.isOwnMessage && isUserMessage && message.hasEditableContent;
   final bool canShowPin = isUserMessage && permissions.canPinMessage;
   final bool canShowPublish = permissions.canPublish && !message.isCrossposted;
   final bool canShowBookmark = isUserMessage && supportsInteractiveActions;
@@ -493,6 +500,12 @@ List<Widget> buildMessageActionMenuGroups({
         icon: PhosphorIconsFill.pencilSimple,
         label: l10n.chatMessageEdit,
         onTap: () => onAction(MessageAction.edit),
+      ),
+    if (canEndPoll(message, isOwnMessage: permissions.isOwnMessage))
+      FluxerBottomSheetMenuItem(
+        icon: PhosphorIconsFill.chartBarHorizontal,
+        label: l10n.pollEnd,
+        onTap: () => onAction(MessageAction.endPoll),
       ),
     if (canShowReply)
       FluxerBottomSheetMenuItem(

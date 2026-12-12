@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/delete_message_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_debug_sheet.dart';
@@ -182,6 +182,7 @@ void handleSystemMessageAction(
     case MessageAction.retry:
     case MessageAction.deleteFailed:
     case MessageAction.createThread:
+    case MessageAction.endPoll:
       break;
   }
 }

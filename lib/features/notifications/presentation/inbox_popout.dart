@@ -10,8 +10,8 @@ import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_message
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mention_filters_sheet.dart';
-import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_mentions_body.dart';
-import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_unreads_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/unreads_body.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';

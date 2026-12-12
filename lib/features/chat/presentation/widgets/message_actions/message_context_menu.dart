@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/add_reaction_submenu.dart';
@@ -15,9 +15,9 @@ import 'package:fluxer_app/features/chat/presentation/'
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_loader.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
+import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
+import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
@@ -391,12 +391,18 @@ class _MessageContextMenuItems extends ConsumerWidget {
       <Widget>[
         if (permissions.isOwnMessage &&
             isUserMessage &&
-            message.messageSnapshots.isEmpty)
+            message.hasEditableContent)
           item(
             label: l10n.chatMessageEdit,
             icon: PhosphorIconsFill.pencilSimple,
             action: MessageAction.edit,
             keybind: KeybindAction.messageEdit,
+          ),
+        if (canEndPoll(message, isOwnMessage: permissions.isOwnMessage))
+          item(
+            label: l10n.pollEnd,
+            icon: PhosphorIconsFill.chartBarHorizontal,
+            action: MessageAction.endPoll,
           ),
         if (isUserMessage && interactive && permissions.canSendMessages)
           item(
@@ -405,7 +411,7 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.reply,
             keybind: KeybindAction.messageReply,
           ),
-        if (isUserMessage && interactive)
+        if (isUserMessage && interactive && !message.isPoll)
           item(
             label: l10n.chatMessageForward,
             icon: PhosphorIconsFill.arrowBendUpRight,

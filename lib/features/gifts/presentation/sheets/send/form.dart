@@ -3,7 +3,7 @@ import 'package:fluxer_app/features/gifts/domain/claim_target.dart';
 import 'package:fluxer_app/features/gifts/domain/link_expiry.dart';
 import 'package:fluxer_app/features/gifts/presentation/widgets/picker_field.dart';
 import 'package:fluxer_app/features/gifts/presentation/widgets/quantity_stepper.dart';
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
+import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/features/ui/checkbox/fluxer_checkbox.dart';
 import 'package:fluxer_app/features/ui/select/fluxer_select.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

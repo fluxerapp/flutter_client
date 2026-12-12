@@ -8477,17 +8477,9 @@
     "@userSettingsNavNotifications": {
         "description": "User settings navigation item for notification settings."
     },
-    "notificationsMentionNoPreferenceDescription": "보낸 사람의 의도를 존중하여 @멘션 토글 시 경고 없음",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@멘션 받기 선호",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferMentionDescription": "기본적으로 @멘션을 포함하고, 발신자가 멘션을 해제하면 경고합니다",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsResetToDefaultVolume": "기본 볼륨으로 재설정",
     "@notificationsResetToDefaultVolume": {
@@ -10921,15 +10913,6 @@
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
     },
-    "nagbarGuildMembershipCta": "{communityName}에 참여하여 팀과 채팅하고 최신 소식을 받아보세요.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatSpammerMessagesCollapsed": "{count, plural, =1{스팸 의심 메시지 1개} other{{count}개의 스팸 의심 메시지}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
@@ -11059,15 +11042,6 @@
     "sessionExpiredToast": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "@sessionExpiredToast": {
         "description": "Toast shown when the stored session is rejected by the server and the user is signed out to the login screen."
-    },
-    "nagbarJoinCommunity": "{communityName}에 참여하기",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPremiumGracePeriod": "구독 갱신에 실패했지만 {productName} 혜택을 {graceDate}까지 계속 이용할 수 있습니다. 지금 조치를 취하지 않으면 모든 혜택을 잃게 됩니다.",
     "@nagbarPremiumGracePeriod": {
@@ -11556,10 +11530,6 @@
     "notificationsPushInactiveTimeoutLabel": "푸시 알림 비활성 대기 시간",
     "@notificationsPushInactiveTimeoutLabel": {
         "description": "Label for push notification inactive timeout setting."
-    },
-    "notificationsMentionPreferNoMentionDescription": "기본적으로 @멘션을 생략하고, 발신자가 멘션을 사용하면 경고합니다",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "소리",
     "@notificationsSoundsSectionTitle": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "iPhone 및 iPad에서는 18+ 콘텐츠가 꺼져 있습니다. 여기에서 18+로 표시된 커뮤니티와 채널을 보려면 웹이나 데스크톱에서 Fluxer를 열고 설정의 \"개인정보 보호\"로 이동한 다음 \"iPhone 및 iPad에서 18+ 콘텐츠 허용\"을(를) 켜세요.",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "회원님이 있는 지역의 성인 콘텐츠 관련 법률로 인해 이곳에서는 성인 콘텐츠를 이용할 수 없습니다.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "18+ 채널의 메시지",
     "@matureMessageHiddenPreview": {

@@ -9,7 +9,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_motion.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_keys.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/call_grid_stage_insets.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_desktop_layout.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_memo.dart';

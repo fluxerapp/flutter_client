@@ -21,10 +21,10 @@ import 'package:fluxer_app/features/chat/domain/channel_search_chip_filters.dart
 import 'package:fluxer_app/features/chat/domain/channel_search_token.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_recent_row.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_suggestions.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_token_chip.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_providers.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_recent_row.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_suggestions.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_token_chip.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
 import 'package:fluxer_app/features/members/providers/member_list_subscription_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';

@@ -5,8 +5,8 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/unread_dividers.dart';
-import 'package:fluxer_app/features/chat/providers/chat_wallpaper_provider.dart';
-import 'package:fluxer_app/features/chat/wallpaper/chat_wallpaper.dart';
+import 'package:fluxer_app/features/chat/providers/wallpaper_provider.dart';
+import 'package:fluxer_app/features/chat/wallpaper/wallpaper.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 

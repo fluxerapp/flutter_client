@@ -8876,10 +8876,6 @@
     "@notificationsPushInactiveTimeoutLabel": {
         "description": "Label for push notification inactive timeout setting."
     },
-    "notificationsMentionPreferMentionDescription": "Default replies to @mention you, and warn the sender if they disable it",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsPerSoundVolumeTitle": "Per-sound volume",
     "@notificationsPerSoundVolumeTitle": {
         "description": "Accordion title for per-sound volume overrides."
@@ -9039,10 +9035,6 @@
     "notificationsMentionPreferNoMentionName": "Prefer no @mention",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Default replies to omit the @mention, and warn the sender if they enable it",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "Sounds",
     "@notificationsSoundsSectionTitle": {
@@ -11034,15 +11026,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Join {communityName} to chat with the team and stay up to date.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "channelDetailsChannelSettingsTitle": "Channel settings",
     "@channelDetailsChannelSettingsTitle": {
         "description": "Title for the channel details overflow menu on guild channels."
@@ -11375,15 +11358,6 @@
     "@nagbarViewGiftInventory": {
         "description": "Gift inventory nagbar CTA."
     },
-    "nagbarJoinCommunity": "Join {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "systemCallDurationMonths": "{count} months",
     "@systemCallDurationMonths": {
         "description": "Duration label for multiple months in a call duration.",
@@ -11577,10 +11551,6 @@
     "notificationsMentionNoPreferenceName": "No preference",
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
-    },
-    "notificationsMentionNoPreferenceDescription": "Respect the sender's intent, with no warning when they toggle the @mention",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
     },
     "notificationsMasterVolumeLabel": "Master volume",
     "@notificationsMasterVolumeLabel": {
@@ -19215,10 +19185,6 @@
     "matureContentAppLockedBody": "18+ content is off on iPhone and iPad. To view communities and channels marked 18+ here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "Due to mature content laws where you are, mature content is not available from here.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "Message in an 18+ channel",
     "@matureMessageHiddenPreview": {

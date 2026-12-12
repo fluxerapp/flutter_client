@@ -9,10 +9,10 @@ import 'package:fluxer_app/features/channels/data/read_state_persist.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     show isThreadChannelType;
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_menu_data.dart';
-import 'package:fluxer_app/features/guilds/utils/guild_notification_resolution.dart';
+import 'package:fluxer_app/features/guilds/utils/notification_resolution.dart';
 import 'package:fluxer_dart/export.dart';
 
-export 'package:fluxer_app/features/guilds/utils/guild_notification_resolution.dart';
+export 'package:fluxer_app/features/guilds/utils/notification_resolution.dart';
 
 const int _kBulkAckBatchSize = 100;
 

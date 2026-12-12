@@ -1,6 +1,6 @@
 import 'package:fluxer_app/features/gifts/utils/claim_rules.dart';
+import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/export.dart';
 

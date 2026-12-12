@@ -42,6 +42,11 @@ class GuildDao extends DatabaseAccessor<FluxerDatabase> with _$GuildDaoMixin {
   Future<void> upsertServer(ServersCompanion server) =>
       into(servers).insertOnConflictUpdate(server);
 
+  Future<void> updateSelfAssignableRoleSections(String id, String json) =>
+      (update(servers)..where((s) => s.id.equals(id))).write(
+        ServersCompanion(selfAssignableRoleSectionsJson: Value(json)),
+      );
+
   Future<void> upsertServers(List<ServersCompanion> serverList) =>
       batch((Batch b) => batchUpsert(b, attachedDatabase, servers, serverList));
 

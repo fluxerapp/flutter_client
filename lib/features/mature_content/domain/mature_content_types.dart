@@ -10,14 +10,15 @@ enum ClientSensitiveMediaFilterLevel {
   };
 }
 
-enum MatureAccess { allowed, minor, regionLocked, appLocked }
+enum MatureAccess { allowed, minor, appLocked }
+
+enum MatureRegionBlur { none, pending, blur }
 
 enum MatureContentGateReason {
   none,
   consentRequired,
   webOptInRequired,
   minorBlocked,
-  regionLocked,
   appLocked,
 }
 
@@ -88,6 +89,7 @@ class ResolvedMatureGateContext {
     required this.effectiveWarningText,
     required this.scope,
     required this.scopeId,
+    this.guildMatureContent = false,
   });
 
   final String? channelId;
@@ -98,6 +100,7 @@ class ResolvedMatureGateContext {
   final String? effectiveWarningText;
   final MatureContentAgreementScope scope;
   final String? scopeId;
+  final bool guildMatureContent;
 }
 
 class MatureMediaPolicy {

@@ -8721,10 +8721,6 @@
             }
         }
     },
-    "notificationsMentionPreferMentionDescription": "جعل الردود تشير إليك افتراضيًا، وتنبيه المُرسِل إذا عطّل الإشارة",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "nagbarMaintenanceComplete": "اكتملت الصيانة.",
     "@nagbarMaintenanceComplete": {
         "description": "Maintenance nagbar after planned work finishes."
@@ -10536,15 +10532,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "انضم إلى {communityName} للدردشة مع الفريق والبقاء على اطلاع دائم.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarEnableNotifications": "تفعيل الإشعارات",
     "@nagbarEnableNotifications": {
         "description": "Push notification permission nagbar CTA."
@@ -10648,15 +10635,6 @@
     "nagbarManageSubscription": "إدارة الاشتراك",
     "@nagbarManageSubscription": {
         "description": "Nagbar CTA that opens the billing portal."
-    },
-    "nagbarJoinCommunity": "انضم إلى {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "فعّل الإشعارات حتى لا تفوتك الرسائل والإشارات.",
     "@nagbarPushNotification": {
@@ -11069,10 +11047,6 @@
     "@notificationsReplyMentionPreferenceAriaLabel": {
         "description": "Accessibility label for the reply mention preference radio group."
     },
-    "notificationsMentionNoPreferenceDescription": "احترام نية المرسل، بدون تحذير عند تبديل إشارة @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "تفضيل الإشارة بـ @",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
@@ -11080,10 +11054,6 @@
     "notificationsMentionPreferNoMentionName": "تفضيل عدم الإشارة بـ @",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "جعل الردود بلا إشارة افتراضيًا، وتنبيه المُرسِل إذا فعّل الإشارة",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsDisableAllSoundsDescription": "سيتم الاحتفاظ بإعدادات صوت الإشعارات الحالية.",
     "@notificationsDisableAllSoundsDescription": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "محتوى 18+ معطّل على iPhone وiPad. لعرض المجتمعات والقنوات المصنّفة 18+ هنا، افتح Fluxer على الويب أو على سطح المكتب، وانتقل إلى «الخصوصية» في إعداداتك وفعّل «السماح بمحتوى 18+ على iPhone وiPad».",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "بسبب قوانين المحتوى للبالغين في المكان الذي توجد فيه، المحتوى للبالغين غير متاح من هنا.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "رسالة في قناة 18+",
     "@matureMessageHiddenPreview": {

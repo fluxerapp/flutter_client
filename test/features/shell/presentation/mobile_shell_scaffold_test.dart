@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/shell_location_resolver.dart';
-import 'package:fluxer_app/features/shell/navigation/shell_layout_mode.dart';
+import 'package:fluxer_app/features/shell/navigation/layout_mode.dart';
 
 void main() {
   group('MobileShellScaffold layout race', () {

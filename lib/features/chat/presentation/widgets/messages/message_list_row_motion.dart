@@ -1,3 +1,4 @@
+import 'package:fluxer_app/features/chat/services/message_list/motion_tracker.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const Duration kMessageListLiveTailMotionDuration = Duration(milliseconds: 200);
@@ -129,5 +130,37 @@ class _MessageListLiveRemovalState extends State<MessageListLiveRemoval>
         ),
       ),
     );
+  }
+}
+
+class MessageListRowMotion extends StatelessWidget {
+  const MessageListRowMotion({
+    required this.tracker,
+    required this.messageId,
+    required this.child,
+    super.key,
+  });
+
+  final MessageListMotionTracker tracker;
+  final String? messageId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? messageId = this.messageId;
+    if (messageId == null) {
+      return child;
+    }
+    final bool collapsing = tracker.collapsingMessageIds.contains(messageId);
+    final bool resizing =
+        !collapsing && tracker.rowResizeMessageIds.contains(messageId);
+    Widget row = resizing ? MessageListRowResize(child: child) : child;
+    if (collapsing) {
+      row = MessageListLiveRemoval(
+        onComplete: () => tracker.finishMessageCollapse(messageId),
+        child: row,
+      );
+    }
+    return row;
   }
 }

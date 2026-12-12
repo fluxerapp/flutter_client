@@ -395,27 +395,9 @@
   "@nagbarEnableMfa": {
     "description": "Visionary MFA nagbar CTA."
   },
-  "nagbarGuildMembershipCta": "Join {communityName} to chat with the team and stay up to date.",
-  "@nagbarGuildMembershipCta": {
-    "description": "Official community membership nagbar body.",
-    "placeholders": {
-      "communityName": {
-        "type": "String"
-      }
-    }
-  },
   "nagbarGuildMfaRequirement": "Moderation actions in {communityName} require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.",
   "@nagbarGuildMfaRequirement": {
     "description": "Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.",
-    "placeholders": {
-      "communityName": {
-        "type": "String"
-      }
-    }
-  },
-  "nagbarJoinCommunity": "Join {communityName}",
-  "@nagbarJoinCommunity": {
-    "description": "Official community membership nagbar CTA.",
     "placeholders": {
       "communityName": {
         "type": "String"
@@ -5931,10 +5913,6 @@
   "@matureContentAppLockedBody": {
     "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
   },
-  "matureContentRegionLockedBody": "Due to mature content laws where you are, mature content is not available from here.",
-  "@matureContentRegionLockedBody": {
-    "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-  },
   "matureMessageHiddenPreview": "Message in an 18+ channel",
   "@matureMessageHiddenPreview": {
     "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -5951,22 +5929,6 @@
   "@ageRangeUnderMinimumBodyGoogle": {
     "description": "Body of the full-screen page shown on Android when the age range shared through Google Play is under 13."
   },
-  "ageRangeUnlockBody": "Where you are, the law says a date of birth you type in isn't enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
-  "@ageRangeUnlockBody": {
-    "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over."
-  },
-  "ageRangeUnlockBodyGoogle": "Where you are, the law says a date of birth you type in isn't enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
-  "@ageRangeUnlockBodyGoogle": {
-    "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over."
-  },
-  "ageRangeUnlockHelpLink": "How unlocking mature content works",
-  "@ageRangeUnlockHelpLink": {
-    "description": "Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings."
-  },
-  "ageRangeUnlockButton": "Unlock mature content",
-  "@ageRangeUnlockButton": {
-    "description": "Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first."
-  },
   "ageRangeUnlockUnderAdult": "Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn't sent to Fluxer.",
   "@ageRangeUnlockUnderAdult": {
     "description": "Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it."
@@ -5975,9 +5937,45 @@
   "@ageRangeUnlockUnderAdultGoogle": {
     "description": "Shown in the sensitive content settings on Android when the age range from the Google Account is under 18. The app keeps it on the device and never sends it."
   },
-  "ageRangeUnlockFailed": "Fluxer couldn't unlock mature content. Please try again later.",
-  "@ageRangeUnlockFailed": {
-    "description": "Shown under the \"Unlock mature content\" button when sending an age range of 18 or over to Fluxer failed."
+  "matureMediaBlurSkipTitle": "Show images and videos in 18+ channels without the blur",
+  "@matureMediaBlurSkipTitle": {
+    "description": "Title of the optional setting in the sensitive content settings that stops images and videos in 18+ channels from starting blurred."
+  },
+  "matureMediaBlurSkipBody": "In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Apple Account. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
+  "@matureMediaBlurSkipBody": {
+    "description": "Helper text under \"Show images and videos in 18+ channels without the blur\" in the sensitive content settings on iPhone and iPad."
+  },
+  "matureMediaBlurSkipBodyGoogle": "In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Google Account. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
+  "@matureMediaBlurSkipBodyGoogle": {
+    "description": "Helper text under \"Show images and videos in 18+ channels without the blur\" in the sensitive content settings on Android."
+  },
+  "matureMediaBlurSkipHelpLink": "Learn more about 18+ content",
+  "@matureMediaBlurSkipHelpLink": {
+    "description": "Link to the help article about 18+ content, shown in the sensitive content settings."
+  },
+  "matureMediaBlurSkipButton": "Share age range",
+  "@matureMediaBlurSkipButton": {
+    "description": "Button under \"Show images and videos in 18+ channels without the blur\" that asks Apple or Google for the age range on the account."
+  },
+  "matureMediaBlurSkipFailed": "Fluxer couldn't use your age range. Please try again later.",
+  "@matureMediaBlurSkipFailed": {
+    "description": "Hint under the \"Share age range\" button when sending the age range failed."
+  },
+  "matureMediaBlurSkipSourceNotVerified": "Google hasn't verified the age on your Google Account, so Fluxer can't use it to skip the blur. You can still tap each image or video to show it.",
+  "@matureMediaBlurSkipSourceNotVerified": {
+    "description": "Hint under the \"Share age range\" button on Android when the age on the Google Account was only typed in by the user."
+  },
+  "matureMediaBlurSkipInstallFromPlayHint": "Sharing the age range on your Google Account needs the copy of Fluxer from Google Play.",
+  "@matureMediaBlurSkipInstallFromPlayHint": {
+    "description": "Hint under the \"Share age range\" button on Android when the app was not installed from Google Play."
+  },
+  "matureMediaBlurSkipFinishInPlayHint": "Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Share age range\" again.",
+  "@matureMediaBlurSkipFinishInPlayHint": {
+    "description": "Hint under the \"Share age range\" button on Android when Google Play needs the user to finish a step in the Play Store first. The quoted label must match the \"Share age range\" button."
+  },
+  "communityAdultsOnlyMessage": "This community is for adults only.",
+  "@communityAdultsOnlyMessage": {
+    "description": "Error dialog text when someone who is not an adult tries to join a community marked 18+."
   },
   "ageRangeUnlockDateOfBirthRequired": "Your account needs a date of birth before Fluxer can use your age range.",
   "@ageRangeUnlockDateOfBirthRequired": {
@@ -6030,14 +6028,6 @@
   "sensitiveContentAppLockedHint": "To choose \"Show\" here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".",
   "@sensitiveContentAppLockedHint": {
     "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-  },
-  "sensitiveContentInstallFromPlayHint": "Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.",
-  "@sensitiveContentInstallFromPlayHint": {
-    "description": "Hint under the \"Unlock mature content\" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play."
-  },
-  "sensitiveContentFinishInPlayHint": "Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.",
-  "@sensitiveContentFinishInPlayHint": {
-    "description": "Hint under the \"Unlock mature content\" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton."
   },
   "chatUploadingAttachmentsSummary": "Uploading {count, plural, =1{1 file} other{{count} files}}",
   "@chatUploadingAttachmentsSummary": {
@@ -7962,6 +7952,15 @@
     "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other{You're already using all {limit} allowed connections for this voice channel. Switch to this device or cancel.}}",
+  "@voiceConnectionConfirmLimitDescription": {
+    "description": "Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.",
+    "placeholders": {
+      "limit": {
         "type": "int"
       }
     }
@@ -10353,6 +10352,54 @@
   "chatReplyMentionEnableTooltip": "Click to enable pinging the user you're replying to.",
   "@chatReplyMentionEnableTooltip": {
     "description": "Tooltip on the reply bar mention toggle when mention-on-reply is currently off."
+  },
+  "chatReplyMentionWantsMentionTooltip": "{authorNickname} wants to be @mentioned on replies.",
+  "@chatReplyMentionWantsMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for an @mention on replies and you are warned before turning it off. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionWantsNoMentionTooltip": "{authorNickname} doesn't want to be @mentioned on replies.",
+  "@chatReplyMentionWantsNoMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for no @mention on replies and you are warned before turning it on. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionLikesMentionTooltip": "{authorNickname} prefers to be @mentioned on replies but is fine if you turn it off.",
+  "@chatReplyMentionLikesMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes an @mention on replies, and turning it off shows no warning. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionLikesNoMentionTooltip": "{authorNickname} prefers replies without an @mention but is fine if you turn it on.",
+  "@chatReplyMentionLikesNoMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes replies without an @mention, and turning it on shows no warning. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionConfirmTurnOffTooltip": "You'll be asked to confirm before turning it off.",
+  "@chatReplyMentionConfirmTurnOffTooltip": {
+    "description": "Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to wants an @mention. \"it\" is the @mention."
+  },
+  "chatReplyMentionConfirmTurnOnTooltip": "You'll be asked to confirm before turning it on.",
+  "@chatReplyMentionConfirmTurnOnTooltip": {
+    "description": "Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to doesn't want an @mention. \"it\" is the @mention."
   },
   "chatReplyMentionAccessibilityLabel": "Mention replied user",
   "@chatReplyMentionAccessibilityLabel": {
@@ -14403,25 +14450,49 @@
   "@notificationsMentionNoPreferenceName": {
     "description": "Mention preference option: no preference."
   },
-  "notificationsMentionNoPreferenceDescription": "Respect the sender's intent, with no warning when they toggle the @ mention",
-  "@notificationsMentionNoPreferenceDescription": {
-    "description": "Description for the no preference mention option."
+  "notificationsMentionNoPreferenceBody": "People choose whether to @mention you when they reply.",
+  "@notificationsMentionNoPreferenceBody": {
+    "description": "Description of the \"No preference\" reply mention option. The @ character is literal."
   },
   "notificationsMentionPreferMentionName": "Prefer @mention",
   "@notificationsMentionPreferMentionName": {
-    "description": "Mention preference option: prefer @mention."
+    "description": "Reply mention preference option. Replies @mention the user by default and people can turn it off without a warning. The @ is literal. Keep it concise."
   },
-  "notificationsMentionPreferMentionDescription": "Default replies to @mention you, and warn the sender if they disable it",
-  "@notificationsMentionPreferMentionDescription": {
-    "description": "Description for the prefer @mention option."
+  "notificationsMentionPreferMentionBody": "Replies @mention you by default. People can turn it off without a warning.",
+  "@notificationsMentionPreferMentionBody": {
+    "description": "Description of the \"Prefer @mention\" reply mention option. The @ character is literal."
+  },
+  "notificationsMentionPreferMentionWarnName": "Prefer @mention, with a warning",
+  "@notificationsMentionPreferMentionWarnName": {
+    "description": "Reply mention preference option. Replies @mention the user by default and people are warned before turning it off. The @ is literal. Keep it concise."
+  },
+  "notificationsMentionPreferMentionWarnBody": "Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.",
+  "@notificationsMentionPreferMentionWarnBody": {
+    "description": "Description of the \"Prefer @mention, with a warning\" option. The @ button is the mention toggle above the message box. The @ character is literal."
   },
   "notificationsMentionPreferNoMentionName": "Prefer no @mention",
   "@notificationsMentionPreferNoMentionName": {
-    "description": "Mention preference option: prefer no @mention."
+    "description": "Reply mention preference option. Replies do not @mention the user by default and people can turn it on without a warning. The @ is literal. Keep it concise."
   },
-  "notificationsMentionPreferNoMentionDescription": "Default replies to omit the @mention, and warn the sender if they enable it",
-  "@notificationsMentionPreferNoMentionDescription": {
-    "description": "Description for the prefer no @mention option."
+  "notificationsMentionPreferNoMentionBody": "Replies don't @mention you by default. People can turn it on without a warning.",
+  "@notificationsMentionPreferNoMentionBody": {
+    "description": "Description of the \"Prefer no @mention\" reply mention option. The @ character is literal."
+  },
+  "notificationsMentionPreferNoMentionWarnName": "Prefer no @mention, with a warning",
+  "@notificationsMentionPreferNoMentionWarnName": {
+    "description": "Reply mention preference option. Replies do not @mention the user by default and people are warned before turning it on. The @ is literal. Keep it concise."
+  },
+  "notificationsMentionPreferNoMentionWarnBody": "Replies don't @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.",
+  "@notificationsMentionPreferNoMentionWarnBody": {
+    "description": "Description of the \"Prefer no @mention, with a warning\" option. The @ button is the mention toggle above the message box. The @ character is literal."
+  },
+  "notificationsMentionPreferenceSearchWarning": "Warning",
+  "@notificationsMentionPreferenceSearchWarning": {
+    "description": "Settings search synonym for the reply mention preference. Used to match this term when the user types it in the settings search bar."
+  },
+  "notificationsMentionPreferenceSearchLock": "Lock",
+  "@notificationsMentionPreferenceSearchLock": {
+    "description": "Settings search synonym for the lock shown on the reply @mention button. Used to match this term when the user types it in the settings search bar."
   },
   "notificationsTtsSectionTitle": "Text-to-speech notifications",
   "@notificationsTtsSectionTitle": {
@@ -24911,6 +24982,15 @@
       }
     }
   },
+  "stageOtherDevicesLimitPrompt": "{limit, plural, =1{You're already in this stage on another device. Switch to this device or cancel.} other{You're already using all {limit} allowed connections for this stage. Switch to this device or cancel.}}",
+  "@stageOtherDevicesLimitPrompt": {
+    "description": "Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "a11yRecording": "recording",
   "@a11yRecording": {
     "description": "Spoken after a button's name while it is recording, e.g. 'Voice message, recording'."
@@ -26223,6 +26303,10 @@
   "@stageMusicTurnOn": {
     "description": "Button that turns on the stage waiting music."
   },
+  "stageMusicLive": "Music is off while the stage is live",
+  "@stageMusicLive": {
+    "description": "Tooltip shown when the stage waiting music is blocked because the stage is live."
+  },
   "stageMusicDeafened": "Music is off while you are deafened",
   "@stageMusicDeafened": {
     "description": "Tooltip shown when the stage waiting music is blocked because you are deafened."
@@ -26389,5 +26473,674 @@
   "navA11yTyping": "typing",
   "@navA11yTyping": {
     "description": "Spoken after a person's or conversation's name while they are typing, e.g. 'Alice, typing'."
+  },
+  "composerPlusCreatePoll": "Create poll",
+  "@composerPlusCreatePoll": {
+    "description": "Menu item that opens the form for creating a poll in the current channel."
+  },
+  "pollCreateTitle": "Create a poll",
+  "@pollCreateTitle": {
+    "description": "Title of the dialog for creating a poll."
+  },
+  "pollCreatePost": "Post",
+  "@pollCreatePost": {
+    "description": "Button that posts a new poll in the channel."
+  },
+  "pollCreateQuestionLabel": "Question",
+  "@pollCreateQuestionLabel": {
+    "description": "Label of the question field when creating a poll."
+  },
+  "pollCreateQuestionHint": "What do you want to ask?",
+  "@pollCreateQuestionHint": {
+    "description": "Placeholder of the question field when creating a poll."
+  },
+  "pollCreateQuestionRequired": "Enter a question.",
+  "@pollCreateQuestionRequired": {
+    "description": "Error shown when someone tries to post a poll without a question."
+  },
+  "pollCreateAnswersLabel": "Answers",
+  "@pollCreateAnswersLabel": {
+    "description": "Label of the answer fields when creating a poll."
+  },
+  "pollCreateAnswerHint": "Answer {number}",
+  "@pollCreateAnswerHint": {
+    "description": "Placeholder of one answer field when creating a poll. number is the position of the answer.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollCreateAnswerRequired": "Add at least one answer.",
+  "@pollCreateAnswerRequired": {
+    "description": "Error shown when someone tries to post a poll without any answers."
+  },
+  "pollCreateAddAnswer": "Add answer",
+  "@pollCreateAddAnswer": {
+    "description": "Button that adds another answer field when creating a poll."
+  },
+  "pollCreateRemoveAnswer": "Remove answer {number}",
+  "@pollCreateRemoveAnswer": {
+    "description": "Accessible label of the button that removes an answer field. number is the position of the answer.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollCreateAddEmoji": "Add emoji",
+  "@pollCreateAddEmoji": {
+    "description": "Button that picks an emoji for a poll answer."
+  },
+  "pollCreateChangeEmoji": "Change emoji",
+  "@pollCreateChangeEmoji": {
+    "description": "Button that picks a different emoji for a poll answer."
+  },
+  "pollCreateRemoveEmoji": "Remove emoji",
+  "@pollCreateRemoveEmoji": {
+    "description": "Button that removes the emoji from a poll answer."
+  },
+  "pollCreateDurationLabel": "Duration",
+  "@pollCreateDurationLabel": {
+    "description": "Label of the field that sets how long a poll stays open."
+  },
+  "pollCreateAllowMultiple": "Allow multiple answers",
+  "@pollCreateAllowMultiple": {
+    "description": "Switch that lets voters pick more than one answer on a poll."
+  },
+  "pollCreateAnonymous": "Anonymous voting",
+  "@pollCreateAnonymous": {
+    "description": "Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can."
+  },
+  "pollDurationHours": "{count, plural, =1{{count} hour} other{{count} hours}}",
+  "@pollDurationHours": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDurationDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@pollDurationDays": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDurationWeeks": "{count, plural, =1{{count} week} other{{count} weeks}}",
+  "@pollDurationWeeks": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollSelectOneAnswer": "Select one answer",
+  "@pollSelectOneAnswer": {
+    "description": "Hint under a poll question when only one answer can be picked."
+  },
+  "pollSelectMultipleAnswers": "Select one or more answers",
+  "@pollSelectMultipleAnswers": {
+    "description": "Hint under a poll question when more than one answer can be picked."
+  },
+  "pollAnonymousNotice": "This poll is anonymous.",
+  "@pollAnonymousNotice": {
+    "description": "Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts."
+  },
+  "pollAnonymousModeratorsNotice": "This poll is anonymous. Moderators can still see who voted.",
+  "@pollAnonymousModeratorsNotice": {
+    "description": "Note on an anonymous poll in a community, shown to members who cannot see who voted."
+  },
+  "pollAnonymousVisibleNotice": "This poll is anonymous, but you can see who voted.",
+  "@pollAnonymousVisibleNotice": {
+    "description": "Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it."
+  },
+  "pollClosed": "Poll closed",
+  "@pollClosed": {
+    "description": "Footer text on a poll that no longer takes votes."
+  },
+  "pollVote": "Vote",
+  "@pollVote": {
+    "description": "Button that sends the selected poll answers."
+  },
+  "pollRemoveVote": "Remove vote",
+  "@pollRemoveVote": {
+    "description": "Button that removes your vote from a poll so you can vote again."
+  },
+  "pollShowResults": "Show results",
+  "@pollShowResults": {
+    "description": "Button that shows the poll results before you vote."
+  },
+  "pollGoBack": "Go back",
+  "@pollGoBack": {
+    "description": "Button that leaves the poll results and returns to voting."
+  },
+  "pollShowVoters": "Show voters for {answer}",
+  "@pollShowVoters": {
+    "description": "Accessible label of the vote count button on a poll answer. answer is the answer text.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "pollYourVote": "Your vote",
+  "@pollYourVote": {
+    "description": "Accessible label for the check mark on the poll answer you voted for."
+  },
+  "pollWinningAnswer": "Winning answer",
+  "@pollWinningAnswer": {
+    "description": "Label for the answer that got the most votes when the poll closed."
+  },
+  "pollTiedForMostVotes": "Tied for most votes",
+  "@pollTiedForMostVotes": {
+    "description": "Accessible label for an answer that shares the most votes with another answer when the poll closed."
+  },
+  "pollVoteCount": "{count, plural, =1{{count} vote} other{{count} votes}}",
+  "@pollVoteCount": {
+    "description": "Number of votes on a poll or on one answer of a poll.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollNoVotesYet": "No votes yet",
+  "@pollNoVotesYet": {
+    "description": "Empty state in the list of people who voted for a poll answer."
+  },
+  "pollAnswerVotes": "{answer}, {votes}",
+  "@pollAnswerVotes": {
+    "description": "Accessible label of a poll answer in the votes list. answer is the answer text, votes is how many votes it has.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "String"
+      }
+    }
+  },
+  "pollLessThanAMinuteLeft": "Less than a minute left",
+  "@pollLessThanAMinuteLeft": {
+    "description": "Time left before a poll closes, when it closes within a minute."
+  },
+  "pollMinutesLeft": "{count, plural, =1{{count} minute left} other{{count} minutes left}}",
+  "@pollMinutesLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollHoursLeft": "{count, plural, =1{{count} hour left} other{{count} hours left}}",
+  "@pollHoursLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDaysLeft": "{count, plural, =1{{count} day left} other{{count} days left}}",
+  "@pollDaysLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollEnd": "End poll now",
+  "@pollEnd": {
+    "description": "Message menu item that closes your poll before its set end time."
+  },
+  "pollEndTitle": "End poll now?",
+  "@pollEndTitle": {
+    "description": "Title of the dialog that asks the poll author to confirm ending their poll early."
+  },
+  "pollEndBody": "Voting stops right away and everyone sees the final results.",
+  "@pollEndBody": {
+    "description": "Body of the dialog that asks the poll author to confirm ending their poll early."
+  },
+  "pollEndConfirm": "End poll",
+  "@pollEndConfirm": {
+    "description": "Confirm button in the dialog that ends a poll early."
+  },
+  "pollEndFailed": "The poll couldn't be ended. Try again.",
+  "@pollEndFailed": {
+    "description": "Toast shown when ending a poll early fails."
+  },
+  "pollVoteTimedOut": "You can't vote in polls while you're timed out.",
+  "@pollVoteTimedOut": {
+    "description": "Toast shown when someone who is timed out tries to vote in a poll."
+  },
+  "pollVoteEnded": "This poll has ended.",
+  "@pollVoteEnded": {
+    "description": "Toast shown when someone votes on a poll that closed before the server got the vote."
+  },
+  "pollVoteUnknownAnswer": "That answer isn't part of this poll.",
+  "@pollVoteUnknownAnswer": {
+    "description": "Toast shown when a vote is for an answer the poll does not have."
+  },
+  "pollVoteSingleAnswer": "This poll only allows one answer.",
+  "@pollVoteSingleAnswer": {
+    "description": "Toast shown when someone picks more than one answer on a poll that allows one."
+  },
+  "pollVoteLimitReached": "That answer already has the most votes it can get.",
+  "@pollVoteLimitReached": {
+    "description": "Toast shown when an answer already has the most votes a poll answer can hold."
+  },
+  "pollVoteFailed": "Your vote didn't go through. Try again.",
+  "@pollVoteFailed": {
+    "description": "Toast shown when a poll vote fails for an unexpected reason."
+  },
+  "pollVoteAddEmail": "Add an email to vote in polls.",
+  "@pollVoteAddEmail": {
+    "description": "Toast shown when someone without an email tries to vote in a poll."
+  },
+  "pollVoteConfirmEmail": "Confirm your email to vote in polls.",
+  "@pollVoteConfirmEmail": {
+    "description": "Toast shown when someone with an unconfirmed email tries to vote in a poll."
+  },
+  "pollsUnavailable": "Polls aren't available for your account.",
+  "@pollsUnavailable": {
+    "description": "Shown when the server refuses to send a poll because polls are not turned on for this account."
+  },
+  "pollResultTied": "The results were tied",
+  "@pollResultTied": {
+    "description": "Shown in the message posted when a poll ends and more than one answer got the most votes."
+  },
+  "pollResultTiedAnswers": "Tied answers",
+  "@pollResultTiedAnswers": {
+    "description": "Label under \"The results were tied\" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it."
+  },
+  "pollResultTiedPercent": "{percent} each",
+  "@pollResultTiedPercent": {
+    "description": "Shown next to \"Tied answers\" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "pollResultNoVotes": "There were no votes",
+  "@pollResultNoVotes": {
+    "description": "Shown in the message posted when a poll ends without any votes."
+  },
+  "pollResultViewPoll": "View poll",
+  "@pollResultViewPoll": {
+    "description": "Button that jumps to the poll from the message posted when the poll ends."
+  },
+  "systemPollClosed": "{username}'s poll {question} has closed.",
+  "@systemPollClosed": {
+    "description": "System message posted when a poll ends. question is the poll question.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollPreview": "Poll: {question}",
+  "@notificationPollPreview": {
+    "description": "Notification body shown for a message that is a poll. question is the poll question.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollClosedPreview": "Poll closed: {question}",
+  "@notificationPollClosedPreview": {
+    "description": "Notification body shown when a poll ends. question is the poll question.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCreatePolls": "Create polls",
+  "@permissionCreatePolls": {
+    "description": "Permission name: allows posting polls in text channels."
+  },
+  "permissionCreatePollsDescription": "Post polls that members can vote on.",
+  "@permissionCreatePollsDescription": {
+    "description": "Permission description for the Create polls permission at community scope."
+  },
+  "permissionCreatePollsChannelDescription": "Post polls in this channel.",
+  "@permissionCreatePollsChannelDescription": {
+    "description": "Permission description in the channel permissions editor for the Create polls permission."
+  },
+  "permissionSeeVotesOnAnonymousPolls": "See votes on anonymous polls",
+  "@permissionSeeVotesOnAnonymousPolls": {
+    "description": "Permission name: allows seeing who voted for each answer on anonymous polls."
+  },
+  "permissionSeeVotesOnAnonymousPollsDescription": "See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.",
+  "@permissionSeeVotesOnAnonymousPollsDescription": {
+    "description": "Permission description at community scope. The quoted name \"Manage messages\" is a permission name. Reuse its translation."
+  },
+  "permissionSeeVotesOnAnonymousPollsChannelDescription": "See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.",
+  "@permissionSeeVotesOnAnonymousPollsChannelDescription": {
+    "description": "Permission description in the channel permissions editor. The quoted name \"Manage messages\" is a permission name. Reuse its translation."
+  },
+  "selfAssignableRolesPageTitle": "Roles",
+  "@selfAssignableRolesPageTitle": {
+    "description": "Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page."
+  },
+  "selfAssignableRolesNotAvailableTitle": "There's nothing to pick here",
+  "@selfAssignableRolesNotAvailableTitle": {
+    "description": "Title of the Roles page when the community has turned off self-assignable roles or has none set up for members."
+  },
+  "selfAssignableRolesNotAvailableBody": "This community doesn't have any roles you can pick.",
+  "@selfAssignableRolesNotAvailableBody": {
+    "description": "Description of the Roles page when there are no self-assignable roles for the current member."
+  },
+  "selfAssignableRolesIntro": "Pick roles for yourself. You can change them at any time.",
+  "@selfAssignableRolesIntro": {
+    "description": "Intro text at the top of the Roles page, where members give themselves self-assignable roles."
+  },
+  "selfAssignableRolesEmptySectionHint": "Members can't see this section until it has a role.",
+  "@selfAssignableRolesEmptySectionHint": {
+    "description": "Shown on the Roles page under a self-assignable role section whose roles were all deleted."
+  },
+  "selfAssignableRolesPickOne": "Pick one",
+  "@selfAssignableRolesPickOne": {
+    "description": "Hint on the Roles page above the roles of a self-assignable role section where members can only have one role. Picking another role swaps it."
+  },
+  "selfAssignableRolesPickUpTo": "Pick up to {count}",
+  "@selfAssignableRolesPickUpTo": {
+    "description": "Hint on the Roles page above the roles of a self-assignable role section that limits how many of its roles a member can have. count is the limit and is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesLockedSectionHint": "Only members with a required role can see this section.",
+  "@selfAssignableRolesLockedSectionHint": {
+    "description": "Shown on the Roles page under a self-assignable role section that only members with certain roles can see."
+  },
+  "selfAssignableRolesNoSectionsForEditors": "Add a section with some text and roles, and members can pick those roles here.",
+  "@selfAssignableRolesNoSectionsForEditors": {
+    "description": "Empty state of the Roles page for community managers when no self-assignable role sections exist."
+  },
+  "selfAssignableRolesNoRolesToPick": "There are no roles to pick right now.",
+  "@selfAssignableRolesNoRolesToPick": {
+    "description": "Empty state of the Roles page for members when the community has no self-assignable roles."
+  },
+  "selfAssignableRolesAddSection": "Add section",
+  "@selfAssignableRolesAddSection": {
+    "description": "Button that adds a new section to the self-assignable role editor."
+  },
+  "selfAssignableRolesEditSections": "Edit sections",
+  "@selfAssignableRolesEditSections": {
+    "description": "Label of the pencil button on the Roles page, and of the button in the community roles settings, that opens the editor for self-assignable role sections."
+  },
+  "selfAssignableRolesCantPickYetTitle": "You can't pick roles yet",
+  "@selfAssignableRolesCantPickYetTitle": {
+    "description": "Title of the notice on the Roles page when the member doesn't meet the community's verification level yet. The roles are shown but can't be picked."
+  },
+  "selfAssignableRolesAccountTooNew": "Your account is too new to pick roles in this community.",
+  "@selfAssignableRolesAccountTooNew": {
+    "description": "Notice on the Roles page when the community requires accounts to be a few minutes old. A countdown next to it shows when the member can pick roles."
+  },
+  "selfAssignableRolesNotMemberLongEnough": "You haven't been a member of this community long enough to pick roles.",
+  "@selfAssignableRolesNotMemberLongEnough": {
+    "description": "Notice on the Roles page when the community requires members to have joined a few minutes ago. A countdown next to it shows when the member can pick roles."
+  },
+  "selfAssignableRolesTimedOut": "You can't pick roles while you're timed out.",
+  "@selfAssignableRolesTimedOut": {
+    "description": "Notice on the Roles page when a moderator has timed out the member. A countdown next to it shows when the timeout ends."
+  },
+  "selfAssignableRolesFinishAccount": "Finish setting up your account to pick roles in this community.",
+  "@selfAssignableRolesFinishAccount": {
+    "description": "Notice on the Roles page when the community requires a finished account. A button next to it starts the missing step, such as adding or confirming an email."
+  },
+  "selfAssignableRolesRoleElevated": "Roles with moderation or admin permissions can't be self-assignable.",
+  "@selfAssignableRolesRoleElevated": {
+    "description": "Error under a self-assignable role section in the editor when one of its roles has moderation or admin permissions, in the community or in a channel. The section cannot be saved until that role is removed."
+  },
+  "selfAssignableRolesRoleAboveModerators": "Self-assignable roles must be below every role with moderation permissions.",
+  "@selfAssignableRolesRoleAboveModerators": {
+    "description": "Error under a self-assignable role section in the editor when one of its roles is not below every role with moderation permissions in the role list. The section cannot be saved until that role is moved down or removed."
+  },
+  "selfAssignableRolesSectionNumber": "Section {sectionNumber}",
+  "@selfAssignableRolesSectionNumber": {
+    "description": "Heading of one section card in the self-assignable role section editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesMoveSectionUp": "Move section {sectionNumber} up",
+  "@selfAssignableRolesMoveSectionUp": {
+    "description": "Accessible label of the button that moves a section one place up in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesMoveSectionDown": "Move section {sectionNumber} down",
+  "@selfAssignableRolesMoveSectionDown": {
+    "description": "Accessible label of the button that moves a section one place down in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesDeleteSection": "Delete section {sectionNumber}",
+  "@selfAssignableRolesDeleteSection": {
+    "description": "Accessible label of the button that removes a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesAddRoleToSection": "Add role to section {sectionNumber}",
+  "@selfAssignableRolesAddRoleToSection": {
+    "description": "Accessible label of the Add role button under the roles of a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesAddRequiredRoleToSection": "Add role to the required roles of section {sectionNumber}",
+  "@selfAssignableRolesAddRequiredRoleToSection": {
+    "description": "Accessible label of the Add role button under the required roles of a section in the self-assignable role editor. Members need one of the required roles to use the section. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesCantOpenSection": "Some roles in this section are above your highest role. You can't open it to more members.",
+  "@selfAssignableRolesCantOpenSection": {
+    "description": "Shown under the required roles of a section in the self-assignable role editor when the section has roles the editor cannot manage. They cannot add required roles or remove the last one."
+  },
+  "selfAssignableRolesSectionTextPlaceholder": "Tell members what these roles are for",
+  "@selfAssignableRolesSectionTextPlaceholder": {
+    "description": "Placeholder of the text box in a self-assignable role section in the editor."
+  },
+  "selfAssignableRolesRemoveRoleFromSection": "Remove {roleName} from this section",
+  "@selfAssignableRolesRemoveRoleFromSection": {
+    "description": "Accessible label of the button that takes a role out of a self-assignable role section. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesMoveRole": "Move {roleName}",
+  "@selfAssignableRolesMoveRole": {
+    "description": "Accessible label of the drag handle that moves a role up or down in a self-assignable role section. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesRoleDescriptionLabel": "Description for {roleName}",
+  "@selfAssignableRolesRoleDescriptionLabel": {
+    "description": "Accessible label of the text box next to a role in the self-assignable role section editor. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesRoleDescriptionPlaceholder": "Description (optional)",
+  "@selfAssignableRolesRoleDescriptionPlaceholder": {
+    "description": "Placeholder of the text box next to a role in the self-assignable role section editor. Members see the text with the role when they choose it."
+  },
+  "selfAssignableRolesAddAtLeastOneRole": "Add at least one role.",
+  "@selfAssignableRolesAddAtLeastOneRole": {
+    "description": "Error under a self-assignable role section that has no roles. The section cannot be saved like this."
+  },
+  "selfAssignableRolesRoleLimitLabel": "Members can pick",
+  "@selfAssignableRolesRoleLimitLabel": {
+    "description": "Label of the slider in a self-assignable role section that sets how many of its roles each member can choose. The chosen value shows next to it, for example \"Only one role\"."
+  },
+  "selfAssignableRolesRoleLimitAny": "Any number of roles",
+  "@selfAssignableRolesRoleLimitAny": {
+    "description": "Value of the self-assignable role section slider at its lowest point, meaning no limit on how many of its roles a member can choose."
+  },
+  "selfAssignableRolesRoleLimitOne": "Only one role",
+  "@selfAssignableRolesRoleLimitOne": {
+    "description": "Value of the self-assignable role section slider that limits each member to one role from the section. Choosing another role swaps it."
+  },
+  "selfAssignableRolesRoleLimitUpTo": "Up to {count, plural, =1{{count} role} other{{count} roles}}",
+  "@selfAssignableRolesRoleLimitUpTo": {
+    "description": "Value of the self-assignable role section slider that limits how many of its roles each member can choose. count is the limit and is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesRequiredRolesLabel": "Only show to members with",
+  "@selfAssignableRolesRequiredRolesLabel": {
+    "description": "Label above the roles a member needs one of to see a self-assignable role section and choose its roles. Leave it empty to show the section to everyone."
+  },
+  "selfAssignableRolesEveryoneCanSee": "Everyone can see this section.",
+  "@selfAssignableRolesEveryoneCanSee": {
+    "description": "Shown under the required roles of a self-assignable role section in the editor when none are set."
+  },
+  "selfAssignableRolesStopRequiringRole": "Stop requiring {roleName}",
+  "@selfAssignableRolesStopRequiringRole": {
+    "description": "Accessible label of the button that removes a role from the roles members need to see a self-assignable role section. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesNoSectionsYet": "No sections yet. Add one to let members pick roles for themselves.",
+  "@selfAssignableRolesNoSectionsYet": {
+    "description": "Shown in the self-assignable role editor when there are no sections."
+  },
+  "selfAssignableRolesNoRolesToAdd": "No roles to add",
+  "@selfAssignableRolesNoRolesToAdd": {
+    "description": "Shown in the role picker of the self-assignable role section editor when every role is already used or none exist."
+  },
+  "selfAssignableRolesSwitchLabel": "Self-assignable roles",
+  "@selfAssignableRolesSwitchLabel": {
+    "description": "Switch label in the community roles settings. When on, members can give themselves the roles that managers list on the Roles page."
+  },
+  "selfAssignableRolesSwitchDescription": "Members can pick roles for themselves on the Roles page.",
+  "@selfAssignableRolesSwitchDescription": {
+    "description": "Help text under the self-assignable roles switch in the community roles settings. \"Roles page\" is the page where members give themselves self-assignable roles."
+  },
+  "selfAssignableRolesRoleIsSelfAssignable": "Members can pick this role on the Roles page.",
+  "@selfAssignableRolesRoleIsSelfAssignable": {
+    "description": "Info note at the top of the role editor in community settings, shown when the role is listed as a self-assignable role."
+  },
+  "selfAssignableRolesRoleBlockedElevated": "This role is on the Roles page, but members can't pick it while it has moderation permissions.",
+  "@selfAssignableRolesRoleBlockedElevated": {
+    "description": "Warning at the top of the role editor in community settings when a self-assignable role has moderation or admin permissions, in the community or in a channel. Members no longer see the role on the Roles page."
+  },
+  "selfAssignableRolesRoleBlockedAboveModerators": "This role is on the Roles page, but members can't pick it until it's below every role with moderation permissions.",
+  "@selfAssignableRolesRoleBlockedAboveModerators": {
+    "description": "Warning at the top of the role editor in community settings when a self-assignable role is above a role with moderation permissions in the role list. Members no longer see the role on the Roles page."
+  },
+  "selfAssignableRolesPageLinkHint": "Opens the Roles page",
+  "@selfAssignableRolesPageLinkHint": {
+    "description": "Screen reader hint of a clickable mention in a message that opens the community Roles page, where members pick roles for themselves."
+  },
+  "auditLogGuildSelfAssignableRolesTurnedOn": "Turned on self-assignable roles",
+  "@auditLogGuildSelfAssignableRolesTurnedOn": {
+    "description": "Activity log detail line under a community settings update, shown when self-assignable roles were turned on and members can give themselves the roles on the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader."
+  },
+  "auditLogGuildSelfAssignableRolesTurnedOff": "Turned off self-assignable roles",
+  "@auditLogGuildSelfAssignableRolesTurnedOff": {
+    "description": "Activity log detail line under a community settings update, shown when self-assignable roles were turned off and members can no longer give themselves roles from the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader."
+  },
+  "auditLogGuildSelfAssignableRoleSectionsChanged": "Changed the self-assignable role sections",
+  "@auditLogGuildSelfAssignableRoleSectionsChanged": {
+    "description": "Activity log detail line under a community settings update, shown when the sections of roles that members can give themselves were edited (text, roles or order). It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader."
+  },
+  "selfAssignableRolesSectionDescriptionLabel": "Description",
+  "@selfAssignableRolesSectionDescriptionLabel": {
+    "description": "Label of the text box in a self-assignable role section in the editor. Members see the text above the roles of the section."
+  },
+  "selfAssignableRolesAddRole": "Add role",
+  "@selfAssignableRolesAddRole": {
+    "description": "Button under the roles of a self-assignable role section in the editor that adds a role to the section."
+  },
+  "selfAssignableRolesRolesLabel": "Roles",
+  "@selfAssignableRolesRolesLabel": {
+    "description": "Label above the roles of a self-assignable role section in the editor."
+  },
+  "auditLogSummaryMemberOwnRolesUpdate": "{actor} updated their roles.",
+  "@auditLogSummaryMemberOwnRolesUpdate": {
+    "description": "Activity log entry summary for a member who changed their own roles outside the Roles page, for example a moderator who can manage roles. \"Their\" means the same member as actor.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummaryMemberSelfAssignedRolesUpdate": "{actor} updated their self-assigned roles.",
+  "@auditLogSummaryMemberSelfAssignedRolesUpdate": {
+    "description": "Activity log entry summary for a member who gave themselves or took away roles on the Roles page, where members pick roles for themselves. \"Their\" means the same member as actor.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesSectionOptions": "Options for section {sectionNumber}",
+  "@selfAssignableRolesSectionOptions": {
+    "description": "Accessible label of the button that opens the move and delete options of a section in the self-assignable role editor on touch screens. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesEditRoleHint": "Edit description or remove",
+  "@selfAssignableRolesEditRoleHint": {
+    "description": "Screen reader hint on a role in a self-assignable role section in the editor on touch screens. Tapping it opens a sheet to edit the role's description or remove it from the section."
   }
 }

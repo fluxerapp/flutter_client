@@ -168,6 +168,42 @@ class ReadStateWriteBatcher {
     );
   }
 
+  ReadState? effectiveReadState(String channelId, ReadState? persisted) {
+    if (!hasOverlay(channelId)) {
+      return persisted;
+    }
+    final ReadStateEffectiveFields effective = effectiveFields(
+      channelId,
+      persisted,
+    );
+    if (persisted == null) {
+      if (effective.mentionCount == 0 &&
+          (effective.lastMessageId == null ||
+              effective.lastMessageId!.isEmpty)) {
+        return null;
+      }
+      return ReadState(
+        channelId: channelId,
+        lastMessageId: effective.lastMessageId,
+        mentionCount: effective.mentionCount,
+        manual: false,
+      );
+    }
+    final _PendingAck? ack = _pendingAcks[channelId];
+    final String? ackId = ack?.messageId;
+    final bool acked =
+        ackId != null &&
+        compareSnowflakeIds(ackId, persisted.lastMessageId) >= 0;
+    return persisted.copyWith(
+      lastMessageId: Value(effective.lastMessageId),
+      mentionCount: effective.mentionCount,
+      manual: !acked && persisted.manual,
+      stickyUnreadMessageId: acked && ack!.clearSticky
+          ? const Value(null)
+          : const Value.absent(),
+    );
+  }
+
   void enqueueUnread({
     required String channelId,
     required String messageId,
@@ -297,7 +333,8 @@ class ReadStateWriteBatcher {
     if (cursor == null || !cursor.seeded) {
       return;
     }
-    if (cursor.ackDirty &&
+    if (!manual &&
+        cursor.ackDirty &&
         compareSnowflakeIds(cursor.lastMessageId, lastMessageId) > 0) {
       return;
     }
@@ -316,7 +353,10 @@ class ReadStateWriteBatcher {
       ..persistedManual = manual
       ..persistedSticky = stickyUnreadMessageId
       ..ackDirty = false;
-    _pendingAcks.remove(channelId);
+    final _PendingAck? replaced = _pendingAcks.remove(channelId);
+    if (manual && replaced != null) {
+      _bumpOverlay(<String>[channelId]);
+    }
   }
 
   void enqueueAck({
@@ -363,7 +403,7 @@ class ReadStateWriteBatcher {
     _bumpOverlay(<String>[channelId]);
   }
 
-  int _mentionsAfter(String channelId, String ackId) {
+  int _mentionsAfter(String channelId, String? ackId) {
     final _PendingUnread? pending = _pending[channelId];
     if (pending == null) {
       return 0;
@@ -426,7 +466,8 @@ class ReadStateWriteBatcher {
   Future<void> flush(String channelId) async {
     final Future<void>? inFlight = _flushing[channelId];
     if (inFlight != null) {
-      return await inFlight;
+      await inFlight;
+      return await flush(channelId);
     }
     final _PendingUnread? pending = _pending.remove(channelId);
     if (pending == null) {
@@ -470,7 +511,7 @@ class ReadStateWriteBatcher {
   Future<void> _applyFlush(String channelId, _PendingUnread pending) async {
     _lastUnreadFlushAt[channelId] = clock.now();
     try {
-      await _database.transaction(() async {
+      final ReadState? stored = await _database.transaction(() async {
         final ReadState? working = await _database.readStateDao.getReadState(
           channelId,
         );
@@ -525,7 +566,11 @@ class ReadStateWriteBatcher {
             );
           }
         }
+        return shouldWrite
+            ? await _database.readStateDao.getReadState(channelId)
+            : working;
       });
+      _syncCursorAfterFlush(channelId, stored);
     } on Object catch (e, st) {
       talker.error(
         '[ReadStateWriteBatcher] flush failed for $channelId',
@@ -662,10 +707,22 @@ class ReadStateWriteBatcher {
     );
   }
 
-  void _seedCursor(_AckCursor cursor, ReadState? row) {
-    if (cursor.seeded) {
+  void _syncCursorAfterFlush(String channelId, ReadState? row) {
+    final _AckCursor? cursor = _cursors[channelId];
+    if (cursor == null || !cursor.seeded) {
       return;
     }
+    _copyPersisted(cursor, row);
+    if (!cursor.ackDirty) {
+      cursor
+        ..lastMessageId = row?.lastMessageId
+        ..mentionCount =
+            (row?.mentionCount ?? 0) +
+            _mentionsAfter(channelId, row?.lastMessageId);
+    }
+  }
+
+  void _copyPersisted(_AckCursor cursor, ReadState? row) {
     cursor
       ..lastPinTimestamp = row?.lastPinTimestamp
       ..version = row?.version
@@ -674,6 +731,13 @@ class ReadStateWriteBatcher {
       ..persistedMentionCount = row?.mentionCount ?? 0
       ..persistedManual = row?.manual ?? false
       ..persistedSticky = row?.stickyUnreadMessageId;
+  }
+
+  void _seedCursor(_AckCursor cursor, ReadState? row) {
+    if (cursor.seeded) {
+      return;
+    }
+    _copyPersisted(cursor, row);
     final String? storedId = row?.lastMessageId;
     if (!cursor.ackDirty) {
       cursor

@@ -36,6 +36,7 @@ class FluxerSettingsCompactSelectRow<T> extends StatelessWidget {
     this.enabled = true,
     this.menuMinWidth,
     this.wrapMenuText = false,
+    this.forceSheet = false,
     super.key,
   });
 
@@ -47,6 +48,7 @@ class FluxerSettingsCompactSelectRow<T> extends StatelessWidget {
   final bool enabled;
   final double? menuMinWidth;
   final bool wrapMenuText;
+  final bool forceSheet;
 
   // The generic callback keeps select values strongly typed for callers.
   // ignore: unsafe_variance
@@ -90,7 +92,7 @@ class FluxerSettingsCompactSelectRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isMobileLayout(context)) {
+    if (forceSheet || isMobileLayout(context)) {
       return _buildMobile(context);
     }
     final colors = context.colors;

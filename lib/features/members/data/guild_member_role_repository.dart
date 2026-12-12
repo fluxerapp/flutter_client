@@ -38,4 +38,26 @@ class GuildMemberRoleRepository {
       throw ApiException.fromDio(error);
     }
   }
+
+  Future<void> setOwnRole({
+    required String guildId,
+    required String roleId,
+    required bool hasRole,
+  }) async {
+    try {
+      if (hasRole) {
+        await _client.guilds.addCurrentGuildMemberRole(
+          guildId: guildId,
+          roleId: roleId,
+        );
+      } else {
+        await _client.guilds.removeCurrentGuildMemberRole(
+          guildId: guildId,
+          roleId: roleId,
+        );
+      }
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
 }

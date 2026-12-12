@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/assistant/assistant_command.dart';
-import 'package:fluxer_app/core/assistant/assistant_command_codec.dart';
-import 'package:fluxer_app/core/assistant/assistant_command_dispatcher.dart';
-import 'package:fluxer_app/core/assistant/assistant_command_result.dart';
 import 'package:fluxer_app/core/assistant/assistant_entities.dart';
 import 'package:fluxer_app/core/assistant/assistant_platform.dart';
+import 'package:fluxer_app/core/assistant/command_codec.dart';
+import 'package:fluxer_app/core/assistant/command_dispatcher.dart';
+import 'package:fluxer_app/core/assistant/command_result.dart';
 import 'package:fluxer_app/core/talker.dart';
 
 const String assistantMethodChannelName = 'fluxer_app/assistant';

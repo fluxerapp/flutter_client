@@ -32,17 +32,11 @@ class MemberListDriftSync {
     if (latestByUserId.isEmpty) {
       return;
     }
-    final List<PresenceUpdateRecord> presenceUpdates = <PresenceUpdateRecord>[
+    presenceStoreFor(_database).applyTransient(<TransientPresenceRecord>[
       for (final MemberListMember listMember in latestByUserId.values)
         if (listMember.status case final String status when status.isNotEmpty)
-          (
-            userId: listMember.member.user.id,
-            status: status,
-            customStatus: listMember.customStatus,
-            mobile: listMember.mobile,
-          ),
-    ];
-    presenceStoreFor(_database).applyAll(presenceUpdates);
+          (userId: listMember.member.user.id, status: status),
+    ]);
     await _database.transaction(() async {
       await _database.userDao.upsertUsersIfChanged(<db.UsersCompanion>[
         for (final MemberListMember listMember in latestByUserId.values)

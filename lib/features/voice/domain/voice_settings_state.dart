@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/voice/domain/voice_output_route.dart';
+import 'package:fluxer_app/features/voice/domain/output_route.dart';
 
 enum VoiceProcessingMode {
   voice,

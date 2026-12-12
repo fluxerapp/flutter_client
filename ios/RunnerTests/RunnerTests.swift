@@ -430,6 +430,22 @@ class RunnerTests: XCTestCase {
     XCTAssertTrue(result.imageUrls.isEmpty)
   }
 
+  func testDecodeCompletesForBodiesContainingShortcodes() {
+    let bodies = [
+      "nice <:blobcat:99>": "nice :blobcat:",
+      "started 10:30:45": "started 10:30:45",
+      "hi :wave::skin-tone-3:": "hi 👋🏽",
+    ]
+    for (body, expected) in bodies {
+      let decoded = expectation(description: body)
+      DispatchQueue.global().async {
+        XCTAssertEqual(NotificationEmojiDecoder.decode(body: body).body, expected)
+        decoded.fulfill()
+      }
+      wait(for: [decoded], timeout: 5)
+    }
+  }
+
   func testForegroundPushPolicyDiscardsAlertPushesWhileAppIsForeground() {
     let alertPayload: [AnyHashable: Any] = [
       "aps": ["alert": ["title": "Ping", "body": "Hello"]],

@@ -12,6 +12,7 @@ class ComposerPlusMenuActions {
     required this.onUploadFile,
     this.onUploadAsFile,
     this.onCreateThread,
+    this.onCreatePoll,
     this.onSendGift,
     this.onSendVoiceMessage,
     this.voiceMessageShortcut,
@@ -22,6 +23,7 @@ class ComposerPlusMenuActions {
   final VoidCallback onUploadFile;
   final VoidCallback? onUploadAsFile;
   final VoidCallback? onCreateThread;
+  final VoidCallback? onCreatePoll;
   final VoidCallback? onSendGift;
   final VoidCallback? onSendVoiceMessage;
   final String? voiceMessageShortcut;
@@ -56,6 +58,7 @@ Future<void> showComposerPlusMenu(
       };
       final VoidCallback? onUploadAsFile = actions.onUploadAsFile;
       final VoidCallback? onCreateThread = actions.onCreateThread;
+      final VoidCallback? onCreatePoll = actions.onCreatePoll;
       final VoidCallback? onSendGift = actions.onSendGift;
       final VoidCallback? onSendVoiceMessage = actions.onSendVoiceMessage;
       return <Widget>[
@@ -79,6 +82,14 @@ Future<void> showComposerPlusMenu(
             label: l10n.threadCreate,
             icon: PhosphorIconsRegular.chats,
             onPressed: run(onCreateThread),
+          ),
+        if (onCreatePoll != null)
+          FluxerMenuItem(
+            label: l10n.composerPlusCreatePoll,
+            icon: PhosphorIconsFill.chartBarHorizontal,
+            hint: sendHint,
+            enabled: sendHint == null,
+            onPressed: run(onCreatePoll),
           ),
         if (onSendGift != null)
           FluxerMenuItem(

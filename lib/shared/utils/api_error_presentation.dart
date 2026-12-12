@@ -36,6 +36,8 @@ enum ApiErrorAction {
   updateAltText,
   addReaction,
   removeReaction,
+  votePoll,
+  endPoll,
   pinMessage,
   unpinMessage,
   saveBookmark,
@@ -142,6 +144,9 @@ ApiErrorToast? _toastFor(
   String? code,
   String? apiMessage,
 ) {
+  if (action == ApiErrorAction.votePoll || action == ApiErrorAction.endPoll) {
+    return _pollToastFor(l10n, action, code);
+  }
   if (action != ApiErrorAction.addReaction &&
       action != ApiErrorAction.removeReaction) {
     return null;
@@ -161,6 +166,33 @@ ApiErrorToast? _toastFor(
       ),
     ),
   };
+}
+
+ApiErrorToast? _pollToastFor(
+  FluxerLocalizations l10n,
+  ApiErrorAction action,
+  String? code,
+) {
+  if (code == 'ACCOUNT_LIMITED' ||
+      code == 'NEW_CONVERSATIONS_LIMITED' ||
+      code == 'FEATURE_TEMPORARILY_DISABLED') {
+    return null;
+  }
+  if (action == ApiErrorAction.endPoll) {
+    return ApiErrorToast(body: l10n.pollEndFailed);
+  }
+  return ApiErrorToast(
+    body: switch (code) {
+      'COMMUNICATION_DISABLED' => l10n.pollVoteTimedOut,
+      'POLL_EXPIRED' => l10n.pollVoteEnded,
+      'UNKNOWN_POLL_ANSWER' => l10n.pollVoteUnknownAnswer,
+      'CANNOT_SELECT_MULTIPLE_ANSWERS' => l10n.pollVoteSingleAnswer,
+      'MAX_POLL_VOTES' => l10n.pollVoteLimitReached,
+      'UNCLAIMED_ACCOUNT_CANNOT_VOTE' => l10n.pollVoteAddEmail,
+      'POLL_VOTE_EMAIL_VERIFICATION_REQUIRED' => l10n.pollVoteConfirmEmail,
+      _ => l10n.pollVoteFailed,
+    },
+  );
 }
 
 _ErrorCopy _copyFor(
@@ -281,6 +313,14 @@ _ErrorCopy _copyFor(
         'FEATURE_TEMPORARILY_DISABLED' => l10n.chatAltTextUnavailable,
         _ => l10n.chatAltTextFailedMessage,
       },
+    ),
+    ApiErrorAction.votePoll => (
+      title: l10n.errorSomethingWentWrongTitle,
+      body: l10n.pollVoteFailed,
+    ),
+    ApiErrorAction.endPoll => (
+      title: l10n.errorSomethingWentWrongTitle,
+      body: l10n.pollEndFailed,
     ),
     ApiErrorAction.addReaction || ApiErrorAction.removeReaction => (
       title: l10n.chatHeavyTitle,
@@ -651,6 +691,10 @@ _ErrorCopy _acceptInviteCopy(FluxerLocalizations l10n, String? code) {
       title: l10n.inviteAcceptNotFoundTitle,
       body: l10n.inviteAcceptNotFoundDescription,
     ),
+    'GUILD_VISIT_AGE_RESTRICTED' => (
+      title: l10n.inviteJoinFailedTitle,
+      body: l10n.communityAdultsOnlyMessage,
+    ),
     _ => (
       title: l10n.inviteJoinFailedTitle,
       body: l10n.guildSettingsRolesTryAgainInAMoment,
@@ -682,6 +726,10 @@ _ErrorCopy _joinDiscoveryCopy(FluxerLocalizations l10n, String? code) {
       title: l10n.discoveryJoinErrorRateLimitTitle,
       body: l10n.discoveryJoinErrorRateLimitMessage,
     ),
+    'GUILD_VISIT_AGE_RESTRICTED' => (
+      title: l10n.discoveryJoinErrorGenericTitle,
+      body: l10n.communityAdultsOnlyMessage,
+    ),
     _ => (
       title: l10n.discoveryJoinErrorGenericTitle,
       body: l10n.discoveryJoinErrorGenericMessage,
@@ -695,6 +743,8 @@ const Set<ApiErrorAction> _accountStateActions = <ApiErrorAction>{
   ApiErrorAction.deleteMessage,
   ApiErrorAction.addReaction,
   ApiErrorAction.removeReaction,
+  ApiErrorAction.votePoll,
+  ApiErrorAction.endPoll,
   ApiErrorAction.openDm,
   ApiErrorAction.addToGroupDm,
   ApiErrorAction.createGroupDmInvite,

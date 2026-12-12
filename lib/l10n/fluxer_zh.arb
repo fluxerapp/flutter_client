@@ -8631,14 +8631,6 @@
     "@notificationsReplyMentionPreferenceAriaLabel": {
         "description": "Accessibility label for the reply mention preference radio group."
     },
-    "notificationsMentionNoPreferenceDescription": "尊重发送者意图，对方切换@提及设置时，不发出提醒",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "默认回复不带 @提及，如果发送者开启此功能，会提醒对方",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "声音",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -10874,24 +10866,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "加入 {communityName}，与团队聊天并获取最新资讯。",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "加入 {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatReplyHiddenSpammerAuthor": "由于原作者被标记为垃圾信息发送者，回复已隐藏。",
     "@chatReplyHiddenSpammerAuthor": {
         "description": "Reply preview placeholder when the referenced author is marked as a spammer."
@@ -11542,10 +11516,6 @@
     "notificationsMentionPreferMentionName": "接收 @提及",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferMentionDescription": "默认回复会 @提及你，如果发送者关闭此功能，会提醒对方",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsMentionPreferNoMentionName": "不接收 @提及",
     "@notificationsMentionPreferNoMentionName": {
@@ -19218,10 +19188,6 @@
     "matureContentAppLockedBody": "18+ 内容在 iPhone 和 iPad 上已关闭。如需在这里查看标记为 18+ 的社区和频道，请在网页版或桌面版上打开 Fluxer，前往设置中的“隐私”，然后开启“允许在 iPhone 和 iPad 上显示 18+ 内容”。",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
-    },
-    "matureContentRegionLockedBody": "由于你所在地区的成人内容法规，在此处无法访问成人内容。",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
     },
     "matureMessageHiddenPreview": "18+ 频道中的消息",
     "@matureMessageHiddenPreview": {

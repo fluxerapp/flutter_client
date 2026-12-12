@@ -52,22 +52,43 @@ DmListMessagePreview? resolveDmListMessagePreview({
     if (authorName == null || authorName.isEmpty) {
       return null;
     }
-    final String? systemText = stringifySystemMessageForDmListPreview(
-      l10n: l10n,
-      messageType: conversation.lastMessageType,
-      messageId: conversation.lastMessageId ?? conversation.id,
-      content: conversation.lastMessage,
-      authorName: authorName,
-      mentionedUserName: conversation.lastMessageMentionedUserName,
-      mentionedUserId: conversation.lastMessageMentionedUserId,
-      authorId: conversation.lastMessageAuthorId,
-    );
+    final String? systemText =
+        conversation.lastMessageType == messageTypePollResult
+        ? l10n
+              .systemPollClosed(
+                authorName,
+                conversation.lastMessagePollQuestion ?? '',
+              )
+              .replaceFirst(RegExp(r'\.$'), '')
+        : stringifySystemMessageForDmListPreview(
+            l10n: l10n,
+            messageType: conversation.lastMessageType,
+            messageId: conversation.lastMessageId ?? conversation.id,
+            content: conversation.lastMessage,
+            authorName: authorName,
+            mentionedUserName: conversation.lastMessageMentionedUserName,
+            mentionedUserId: conversation.lastMessageMentionedUserId,
+            authorId: conversation.lastMessageAuthorId,
+          );
     if (systemText == null) {
       return null;
     }
     return DmListSystemMessagePreview(text: systemText);
   }
   final String content = conversation.lastMessageInlineContent;
+  final String? pollQuestion = conversation.lastMessagePollQuestion;
+  if (content.isEmpty && pollQuestion != null) {
+    final String? authorPrefix = _authorPrefix(
+      conversation: conversation,
+      currentUserId: currentUserId,
+      authorFriendNickname: authorFriendNickname,
+    );
+    return authorPrefix == null
+        ? null
+        : DmListSystemMessagePreview(
+            text: '$authorPrefix${l10n.notificationPollPreview(pollQuestion)}',
+          );
+  }
   if (content.isNotEmpty) {
     final String? authorPrefix = _authorPrefix(
       conversation: conversation,

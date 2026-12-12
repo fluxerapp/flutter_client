@@ -1,1 +1,1 @@
-enum StageMusicBlock { deafened, streamer, mic }
+enum StageMusicBlock { live, deafened, streamer, mic }
