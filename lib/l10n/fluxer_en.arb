@@ -25008,6 +25008,10 @@
   "@a11yMoreOptions": {
     "description": "Screen reader action that opens an item's context menu."
   },
+  "a11yOpensMenu": "Opens a menu",
+  "@a11yOpensMenu": {
+    "description": "Screen reader hint on a button that opens a pop-up menu, such as the options button inside a search field."
+  },
   "channelA11yTextKind": "text channel",
   "@channelA11yTextKind": {
     "description": "Spoken channel kind after a channel name."
@@ -27690,6 +27694,124 @@
   "favoriteItemsFirstTextTouch": "Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.",
   "@favoriteItemsFirstTextTouch": {
     "description": "Text of the one-time hint shown on touch devices after someone adds their first favorite."
+  },
+  "favoriteItemsUploadFile": "Upload file",
+  "@favoriteItemsUploadFile": {
+    "description": "Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites."
+  },
+  "favoriteItemsDropToAdd": "Drop files to add them to Favorites",
+  "@favoriteItemsDropToAdd": {
+    "description": "Shown over Favorites while someone drags files from their device over it."
+  },
+  "favoriteItemsUploadingOne": "Uploading {name} ({percent})",
+  "@favoriteItemsUploadingOne": {
+    "description": "Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "favoriteItemsUploadingMany": "Uploading {done} of {total} ({percent})",
+  "@favoriteItemsUploadingMany": {
+    "description": "Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "favoriteItemsUploadingSpoken": "Uploading files to Favorites",
+  "@favoriteItemsUploadingSpoken": {
+    "description": "Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing."
+  },
+  "favoriteItemsUploaded": "{count, plural, =1{Added {count} file to Favorites} other{Added {count} files to Favorites}}",
+  "@favoriteItemsUploaded": {
+    "description": "Toast after files were uploaded to Favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsUploadAlreadyFavorite": "{count, plural, =1{{count} file was already in your Favorites} other{{count} files were already in your Favorites}}",
+  "@favoriteItemsUploadAlreadyFavorite": {
+    "description": "Toast after an upload to Favorites where some files were favorites already.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsUploadTooLarge": "{name} is too large to add to Favorites. The limit is {limit}.",
+  "@favoriteItemsUploadTooLarge": {
+    "description": "Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsUploadUnsupported": "{name} can't be added to Favorites. Choose an image, GIF, video or audio file.",
+  "@favoriteItemsUploadUnsupported": {
+    "description": "Toast when a file chosen for Favorites is not media that Fluxer can show.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsUploadFailed": "Couldn't add {name} to Favorites. Try again.",
+  "@favoriteItemsUploadFailed": {
+    "description": "Toast when uploading a file to Favorites failed. name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsUploadCancelled": "Upload cancelled",
+  "@favoriteItemsUploadCancelled": {
+    "description": "Toast after someone cancelled an upload of files to Favorites."
+  },
+  "favoriteItemsAddFromLink": "Add from link",
+  "@favoriteItemsAddFromLink": {
+    "description": "Menu item, button and dialog title for adding a web link to Favorites."
+  },
+  "favoriteItemsLinkLabel": "Link",
+  "@favoriteItemsLinkLabel": {
+    "description": "Form field label for the address of a link to add to Favorites."
+  },
+  "favoriteItemsLinkAdd": "Add",
+  "@favoriteItemsLinkAdd": {
+    "description": "Submit button in the dialog that adds a link to Favorites."
+  },
+  "favoriteItemsLinkInvalid": "Enter a link that starts with http:// or https://.",
+  "@favoriteItemsLinkInvalid": {
+    "description": "Error under the link field when the text is not a web address."
+  },
+  "favoriteItemsOpenPreview": "Open {title}",
+  "@favoriteItemsOpenPreview": {
+    "description": "Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "favoriteItemsGotIt": "Got it",
   "@favoriteItemsGotIt": {

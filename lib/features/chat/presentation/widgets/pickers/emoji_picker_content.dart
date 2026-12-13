@@ -230,6 +230,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
   final ExpressionGridNavigator<Object> _nav =
       ExpressionGridNavigator<Object>();
   EmojiPickerLayoutIndex? _navRowsSource;
+  bool _defaultSelectionScheduled = false;
 
   @override
   void initState() {
@@ -280,6 +281,39 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     onHighlight: _highlightNavItem,
     onPick: _pickNavItem,
   );
+
+  void _selectHoveredItem(Object item) {
+    _nav.hoveredItem = item;
+    _highlightNavItem(item);
+  }
+
+  void _scheduleDefaultSelection() {
+    if (_defaultSelectionScheduled ||
+        !emojiPickerUsesHoverTracking(isMobile: widget.isMobile)) {
+      return;
+    }
+    _defaultSelectionScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _defaultSelectionScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      final Object? item = _nav.applyDefaultSelection(widget.searchQuery);
+      if (item == null) {
+        if (_nav.rows.isEmpty && _hoverState.value != const _HoverState()) {
+          _setHoveredEmoji(null);
+        }
+        return;
+      }
+      _highlightNavItem(item);
+      final ExpressionGridRow<Object> row = _nav.rows.first;
+      ensureExpressionGridRowVisible(
+        _scrollController,
+        top: row.top,
+        height: row.height,
+      );
+    });
+  }
 
   void _highlightNavItem(Object item) {
     if (item is GuildEmojiEntry) {
@@ -1052,6 +1086,9 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     final List<GuildEmojiEntry> customResults = results.custom;
 
     if (unicodeResults.isEmpty && customResults.isEmpty) {
+      _navRowsSource = null;
+      _nav.rows = const [];
+      _scheduleDefaultSelection();
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1081,6 +1118,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
       top: widget.isMobile ? 12 : 4,
       rowHeight: _rowHeight,
     );
+    _scheduleDefaultSelection();
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         _trackEmojiGrid(
@@ -1138,6 +1176,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
       _navRowsSource = layoutIndex;
       _nav.rows = _navRowsForLayout(layoutIndex);
     }
+    _scheduleDefaultSelection();
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -1437,30 +1476,24 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
       );
     }
 
+    void select() => _selectHoveredItem(emoji);
     return _PressableEmojiCell(
       semanticLabel: surrogates,
       onTap: () => _onEmojiSelected(emoji),
       onLongPress: () => _showUnicodeEmojiActions(emoji),
-      onSecondaryTapUp: (TapUpDetails details) =>
-          _showEmojiMenu(EmojiInfoData.fromEmojiEntry(emoji), details),
+      onSecondaryTapUp: (TapUpDetails details) {
+        select();
+        _showEmojiMenu(EmojiInfoData.fromEmojiEntry(emoji), details);
+      },
       child: MouseRegion(
-        onEnter: (_) => _setHoveredEmoji(emoji.primaryName),
-        onExit: (_) => _setHoveredEmoji(null),
+        onEnter: (_) => select(),
         child: ValueListenableBuilder<_HoverState>(
           valueListenable: _hoverState,
-          builder: (context, state, child) {
-            final isHovered =
-                state.name == emoji.primaryName && state.customEmoji == null;
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: isHovered
-                    ? colors.backgroundModifierSelected
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: child,
-            );
-          },
+          builder: (context, state, child) => _EmojiCellHighlight(
+            active:
+                state.name == emoji.primaryName && state.customEmoji == null,
+            child: child!,
+          ),
           child: Center(child: sprite),
         ),
       ),
@@ -1518,30 +1551,23 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
       );
     }
 
+    void select() => _selectHoveredItem(emoji);
     return _PressableEmojiCell(
       semanticLabel: _displayNameOf(emoji),
       onTap: () => _onCustomEmojiSelected(emoji),
       onLongPress: () => _showCustomEmojiActions(emoji),
-      onSecondaryTapUp: (TapUpDetails details) =>
-          _showEmojiMenu(EmojiInfoData.fromGuildEmoji(emoji), details),
+      onSecondaryTapUp: (TapUpDetails details) {
+        select();
+        _showEmojiMenu(EmojiInfoData.fromGuildEmoji(emoji), details);
+      },
       child: MouseRegion(
-        onEnter: (_) =>
-            _setHoveredEmoji(_displayNameOf(emoji), customEmoji: emoji),
-        onExit: (_) => _setHoveredEmoji(null),
+        onEnter: (_) => select(),
         child: ValueListenableBuilder<_HoverState>(
           valueListenable: _hoverState,
-          builder: (context, state, child) {
-            final isHovered = state.customEmoji?.id == emoji.id;
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: isHovered
-                    ? colors.backgroundModifierSelected
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: child,
-            );
-          },
+          builder: (context, state, child) => _EmojiCellHighlight(
+            active: state.customEmoji?.id == emoji.id,
+            child: child!,
+          ),
           child: Center(child: image),
         ),
       ),
@@ -1774,6 +1800,21 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
       ),
     );
   }
+}
+
+class _EmojiCellHighlight extends StatelessWidget {
+  const _EmojiCellHighlight({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: AspectRatio(
+      aspectRatio: 1,
+      child: ExpressionGridHighlight(active: active, child: child),
+    ),
+  );
 }
 
 class _PressableEmojiCell extends StatefulWidget {

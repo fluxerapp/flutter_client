@@ -251,6 +251,29 @@ void main() {
     expect(repository.edits.single.name, 'Evening sky');
   });
 
+  testWidgets('a click that ends a rename does not send', (
+    WidgetTester tester,
+  ) async {
+    final List<FavoriteItemSelection> selections = <FavoriteItemSelection>[];
+    await pumpFavoritesPicker(
+      tester,
+      touch: false,
+      items: _items(),
+      child: () => _desktopPicker(onSelect: selections.add),
+    );
+    await tester.tap(_tileNamed('Sunset'), buttons: kSecondaryButton);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text(testL10n.favoriteItemsRename));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(_tileNamed('Cat typing'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(selections, isEmpty);
+    expect(find.byType(EditableText), findsOneWidget);
+    await tester.tap(_tileNamed('Cat typing'));
+    await tester.pump();
+    expect(selections.single.item.id, '2');
+  });
+
   testWidgets('the touch editor saves tags', (WidgetTester tester) async {
     final FakeFavoriteItemsRepository repository = await pumpFavoritesPicker(
       tester,

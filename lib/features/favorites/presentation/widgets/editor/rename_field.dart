@@ -88,43 +88,49 @@ class _FavoriteRenameFieldState extends State<FavoriteRenameField> {
       borderRadius: radius,
       borderSide: BorderSide(color: colors.backgroundModifierAccentFocus),
     );
-    return Focus(
-      onKeyEvent: _onKey,
-      skipTraversal: true,
-      canRequestFocus: false,
-      child: SizedBox(
-        height: _kHeight,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          maxLength: kFavoriteNameMaxLength,
-          maxLengthEnforcement: MaxLengthEnforcement.enforced,
-          textInputAction: TextInputAction.done,
-          onSubmitted: _finish,
-          cursorColor: colors.textPrimary,
-          style: context.textStyles.bodySmall.copyWith(
-            color: colors.textPrimary,
-            fontSize: _kFontSize,
-            height: 1.2,
-          ),
-          decoration: InputDecoration(
-            counterText: '',
-            isDense: true,
-            filled: true,
-            fillColor: fill,
-            semanticCounterText: '',
-            hintText: FluxerLocalizations.of(context).favoriteItemsName,
-            hintStyle: context.textStyles.bodySmall.copyWith(
-              color: colors.textTertiary,
+    return TapRegion(
+      onTapOutside: (_) {
+        debugPrint('TAPOUT');
+        _focus.unfocus();
+      },
+      child: Focus(
+        onKeyEvent: _onKey,
+        skipTraversal: true,
+        canRequestFocus: false,
+        child: SizedBox(
+          height: _kHeight,
+          child: TextField(
+            controller: _controller,
+            focusNode: _focus,
+            maxLength: kFavoriteNameMaxLength,
+            maxLengthEnforcement: MaxLengthEnforcement.enforced,
+            textInputAction: TextInputAction.done,
+            onSubmitted: _finish,
+            cursorColor: colors.textPrimary,
+            style: context.textStyles.bodySmall.copyWith(
+              color: colors.textPrimary,
               fontSize: _kFontSize,
+              height: 1.2,
             ),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: context.layout.s2,
-              vertical: 8,
+            decoration: InputDecoration(
+              counterText: '',
+              isDense: true,
+              filled: true,
+              fillColor: fill,
+              semanticCounterText: '',
+              hintText: FluxerLocalizations.of(context).favoriteItemsName,
+              hintStyle: context.textStyles.bodySmall.copyWith(
+                color: colors.textTertiary,
+                fontSize: _kFontSize,
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: context.layout.s2,
+                vertical: 8,
+              ),
+              border: border,
+              enabledBorder: border,
+              focusedBorder: border,
             ),
-            border: border,
-            enabledBorder: border,
-            focusedBorder: border,
           ),
         ),
       ),

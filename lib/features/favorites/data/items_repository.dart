@@ -26,6 +26,8 @@ typedef FavoritesSearchPage = ({
   int scanned,
 });
 
+typedef FavoriteUploadResult = ({FavoriteItemWire item, bool created});
+
 typedef FavoritesCacheSnapshot = ({
   String version,
   List<FavoriteItemWire> items,
@@ -170,6 +172,36 @@ class FavoriteItemsRepository {
         await Future<void>.delayed(retryBackoff(_kRestoreRetryDelay, attempt));
       }
     }
+  }
+
+  Future<FavoriteUploadResult> uploadFile({
+    required Stream<List<int>> data,
+    required int length,
+    required String contentType,
+    required String filename,
+    CancelToken? cancelToken,
+    void Function(int sent)? onProgress,
+  }) async {
+    final Response<Map<String, dynamic>> response = await _dio
+        .post<Map<String, dynamic>>(
+          '/users/@me/favorites/upload',
+          data: data,
+          cancelToken: cancelToken,
+          onSendProgress: onProgress == null
+              ? null
+              : (int sent, int _) => onProgress(sent),
+          options: Options(
+            contentType: contentType,
+            headers: <String, Object>{
+              Headers.contentLengthHeader: length,
+              'X-Filename': Uri.encodeComponent(filename),
+            },
+          ),
+        );
+    return (
+      item: favoriteWireFromJson(response.data!),
+      created: response.statusCode == 201,
+    );
   }
 
   Future<FavoritesCacheSnapshot?> readCache(String userId) async {

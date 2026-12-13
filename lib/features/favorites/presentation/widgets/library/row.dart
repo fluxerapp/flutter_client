@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/display/thumbnail.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/library/item_keys.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/library/preview_thumb.dart';
 import 'package:fluxer_app/features/favorites/utils/labels.dart';
 import 'package:fluxer_app/features/ui/checkbox/fluxer_checkbox.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
@@ -134,14 +135,19 @@ class _FavoritesLibraryRowState extends State<FavoritesLibraryRow> {
                           ),
                         ),
                       ),
-                    Opacity(
-                      opacity: item.isUnavailable ? 0.45 : 1,
-                      child: FavoriteThumb(
-                        item: item,
-                        size: _kThumb,
-                        glyphSize: _kGlyph,
-                        borderRadius: layout.radiusMd,
-                        background: colors.backgroundModifierHover,
+                    FavoritePreviewThumb(
+                      item: item,
+                      selecting: widget.selecting,
+                      borderRadius: layout.radiusMd,
+                      child: Opacity(
+                        opacity: item.isUnavailable ? 0.45 : 1,
+                        child: FavoriteThumb(
+                          item: item,
+                          size: _kThumb,
+                          glyphSize: _kGlyph,
+                          borderRadius: layout.radiusMd,
+                          background: colors.backgroundModifierHover,
+                        ),
                       ),
                     ),
                     Expanded(

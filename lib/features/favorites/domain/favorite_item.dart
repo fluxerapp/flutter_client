@@ -5,12 +5,27 @@ typedef FavoriteItemWire = sdk.FavoriteItemResponse;
 
 final RegExp _slugIdSuffix = RegExp(r'-[A-Za-z0-9]{5,}$');
 
+typedef FavoriteEmbedKey = ({String? channelId, String? messageId, int? index});
+
 List<String> favoriteKeys({
   required Iterable<String?> urls,
   String? provider,
   String? slug,
+  FavoriteEmbedKey? embed,
 }) {
   final List<String> keys = <String>[];
+  if (embed != null) {
+    final String? channelId = embed.channelId;
+    final String? messageId = embed.messageId;
+    final int? index = embed.index;
+    if (channelId != null &&
+        channelId.isNotEmpty &&
+        messageId != null &&
+        messageId.isNotEmpty &&
+        index != null) {
+      keys.add('e:$channelId:$messageId:$index');
+    }
+  }
   if (provider != null &&
       provider.isNotEmpty &&
       slug != null &&
@@ -62,6 +77,13 @@ class FavoriteItem {
         provider: wire.source.provider,
         slug: wire.source.slug,
         urls: <String?>[wire.source.url],
+        embed: wire.source.type == sdk.FavoriteItemResponseSourceTypeType.embed
+            ? (
+                channelId: wire.source.channelId,
+                messageId: wire.source.messageId,
+                index: wire.source.embedIndex,
+              )
+            : null,
       ) {
     haystack = <String>[
       wire.name,

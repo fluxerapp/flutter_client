@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validation_l10n.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
 import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/drop_zone.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
@@ -85,12 +86,17 @@ class _UploadDropOverlayState extends ConsumerState<UploadDropOverlay> {
       return widget.child;
     }
     return DropTarget(
-      onDragEntered: (_) => _setDragging(true),
-      onDragUpdated: (_) => _syncShift(),
+      onDragEntered: (DropEventDetails details) =>
+          _setDragging(!isOverFavoritesDropZone(details.globalPosition)),
+      onDragUpdated: (DropEventDetails details) {
+        _setDragging(!isOverFavoritesDropZone(details.globalPosition));
+        _syncShift();
+      },
       onDragExited: (_) => _setDragging(false),
       onDragDone: (DropDoneDetails details) async {
         _setDragging(false);
-        if (details.files.isEmpty) {
+        if (details.files.isEmpty ||
+            isOverFavoritesDropZone(details.globalPosition)) {
           return;
         }
         final List<XFile> files = <XFile>[

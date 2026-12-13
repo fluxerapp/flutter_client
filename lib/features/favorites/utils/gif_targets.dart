@@ -55,5 +55,6 @@ GifPickerGif gifPickerGifFromFavorite(FavoriteItem item) {
     height: preview.height > 0 ? preview.height : height,
     slug: slug,
     media: item.media,
+    placeholder: item.placeholder,
   );
 }

@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/favorites/domain/editor_focus.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/library_layout.dart';
 import 'package:fluxer_app/features/favorites/domain/library_selection.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/add_link/dialog.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/display/stale_notice.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/editor/form.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/editor/sheet.dart';
@@ -17,6 +18,8 @@ import 'package:fluxer_app/features/favorites/presentation/widgets/library/item_
 import 'package:fluxer_app/features/favorites/presentation/widgets/library/notice.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/library/row.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/library/toolbar.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/drop_zone.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/pick.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/services/remote_results.dart';
 import 'package:fluxer_app/features/favorites/utils/collection.dart';
@@ -193,6 +196,8 @@ class _FavoritesLibraryState extends ConsumerState<FavoritesLibrary> {
     );
   }
 
+  void _upload() => unawaited(pickFavoriteUploads(context));
+
   void _toggleSelecting() {
     setState(() => _openKey = null);
     if (_selection.selecting) {
@@ -337,7 +342,12 @@ class _FavoritesLibraryState extends ConsumerState<FavoritesLibrary> {
                 ).format(collection.total),
                 style: countStyle,
               ),
-        children: <Widget>[_body(context, l10n, collection, visible, loaded)],
+        children: <Widget>[
+          FavoritesFileDropZone(
+            enabled: loaded,
+            child: _body(context, l10n, collection, visible, loaded),
+          ),
+        ],
       ),
     );
   }
@@ -375,6 +385,12 @@ class _FavoritesLibraryState extends ConsumerState<FavoritesLibrary> {
         text: touch
             ? l10n.favoriteItemsEmptyHintTouch
             : l10n.favoriteItemsEmptyHintDesktop,
+        action: FluxerButton.secondary(
+          label: l10n.favoriteItemsUploadFile,
+          size: FluxerButtonSize.small,
+          fitContent: true,
+          onPressed: _upload,
+        ),
       );
     }
     final sdk.FavoriteKind? kind =
@@ -410,6 +426,8 @@ class _FavoritesLibraryState extends ConsumerState<FavoritesLibrary> {
             setState(() => _layout = value),
         selecting: _selection.selecting,
         onToggleSelecting: _toggleSelecting,
+        onUpload: _upload,
+        onAddLink: () => unawaited(showAddFavoriteLink(context)),
         touch: touch,
       ),
     ];

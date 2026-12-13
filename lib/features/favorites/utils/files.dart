@@ -38,6 +38,44 @@ const Map<String, String> _kExtensions = <String, String>{
   'audio/webm': 'weba',
 };
 
+const Map<String, String> _kUploadContentTypes = <String, String>{
+  'png': 'image/png',
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'gif': 'image/gif',
+  'webp': 'image/webp',
+  'avif': 'image/avif',
+  'heic': 'image/heic',
+  'heif': 'image/heif',
+  'apng': 'image/apng',
+  'mp4': 'video/mp4',
+  'm4v': 'video/x-m4v',
+  'webm': 'video/webm',
+  'mov': 'video/quicktime',
+  'mkv': 'video/x-matroska',
+  'mp3': 'audio/mpeg',
+  'ogg': 'audio/ogg',
+  'oga': 'audio/ogg',
+  'opus': 'audio/ogg',
+  'wav': 'audio/wav',
+  'flac': 'audio/flac',
+  'm4a': 'audio/mp4',
+  'aac': 'audio/aac',
+  'weba': 'audio/webm',
+};
+
+final List<String> kFavoriteUploadExtensions = _kUploadContentTypes.keys.toList(
+  growable: false,
+);
+
+String? favoriteUploadContentType(String filename) {
+  final int dot = filename.lastIndexOf('.');
+  if (dot < 0 || dot == filename.length - 1) {
+    return null;
+  }
+  return _kUploadContentTypes[filename.substring(dot + 1).toLowerCase()];
+}
+
 final RegExp kFavoritesWindowsReserved = RegExp(
   r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])$',
   caseSensitive: false,

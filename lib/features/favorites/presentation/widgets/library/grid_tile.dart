@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/display/badge.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/display/thumbnail.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/library/item_keys.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/library/preview_thumb.dart';
 import 'package:fluxer_app/features/favorites/utils/labels.dart';
 import 'package:fluxer_app/features/ui/checkbox/fluxer_checkbox.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
@@ -91,14 +92,19 @@ class FavoritesLibraryTile extends StatelessWidget {
                             Stack(
                               fit: StackFit.expand,
                               children: <Widget>[
-                                Opacity(
-                                  opacity: item.isUnavailable ? 0.45 : 1,
-                                  child: FavoriteThumb(
-                                    item: item,
-                                    size: constraints.maxWidth,
-                                    glyphSize: _kGlyph,
-                                    borderRadius: layout.radiusMd,
-                                    background: colors.backgroundSecondary,
+                                FavoritePreviewThumb(
+                                  item: item,
+                                  selecting: selecting,
+                                  borderRadius: layout.radiusMd,
+                                  child: Opacity(
+                                    opacity: item.isUnavailable ? 0.45 : 1,
+                                    child: FavoriteThumb(
+                                      item: item,
+                                      size: constraints.maxWidth,
+                                      glyphSize: _kGlyph,
+                                      borderRadius: layout.radiusMd,
+                                      background: colors.backgroundSecondary,
+                                    ),
                                   ),
                                 ),
                                 if (!selecting) FavoriteBadge(item: item),

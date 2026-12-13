@@ -184,8 +184,42 @@ List<ExpressionGridRow<T>> chunkExpressionGridRows<T>(
 class ExpressionGridNavigator<T> {
   List<ExpressionGridRow<T>> rows = const [];
   ExpressionGridPosition? position;
+  T? hoveredItem;
+  String? _appliedDefaultSelectionKey;
 
-  void reset() => position = null;
+  void reset() {
+    position = null;
+    hoveredItem = null;
+  }
+
+  T? applyDefaultSelection(String key) {
+    if (rows.isEmpty || rows.first.items.isEmpty) {
+      _appliedDefaultSelectionKey = null;
+      return null;
+    }
+    if (_appliedDefaultSelectionKey == key) {
+      return null;
+    }
+    _appliedDefaultSelectionKey = key;
+    hoveredItem = null;
+    position = const ExpressionGridPosition(0, 0);
+    return rows.first.items.first;
+  }
+
+  void _resolveHoveredItem() {
+    final T? pending = hoveredItem;
+    if (pending == null) {
+      return;
+    }
+    hoveredItem = null;
+    for (var row = 0; row < rows.length; row++) {
+      final int column = rows[row].items.indexOf(pending);
+      if (column >= 0) {
+        position = ExpressionGridPosition(row, column);
+        return;
+      }
+    }
+  }
 
   T? _itemAt(ExpressionGridPosition? at) {
     if (at == null ||
@@ -202,6 +236,7 @@ class ExpressionGridNavigator<T> {
     required ValueChanged<T> onHighlight,
     required ValueChanged<T> onPick,
   }) {
+    _resolveHoveredItem();
     final ExpressionGridKeyResult? result = resolveExpressionGridKey(
       event: event,
       rowLengths: <int>[

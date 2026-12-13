@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/picker_view.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/add_link/dialog.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/copies_status_row.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/pick.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/services/transfer.dart';
@@ -73,6 +75,18 @@ Future<void> showFavoritesOptionsMenu(
                   ),
               ],
             ),
+        ],
+        <Widget>[
+          FluxerMenuItem(
+            label: l10n.favoriteItemsUploadFile,
+            icon: PhosphorIconsFill.fileArrowUp,
+            onPressed: run(() => unawaited(pickFavoriteUploads(context))),
+          ),
+          FluxerMenuItem(
+            label: l10n.favoriteItemsAddFromLink,
+            icon: PhosphorIconsBold.link,
+            onPressed: run(() => unawaited(showAddFavoriteLink(context))),
+          ),
         ],
         <Widget>[
           FluxerMenuItem(

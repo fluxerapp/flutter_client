@@ -2,6 +2,7 @@
 // ProviderScope written inline in pumpWidget.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
@@ -421,6 +422,46 @@ void main() {
       ),
     );
     handle.dispose();
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('desktop picker selects the first emoji and keeps the last '
+      'hovered one after the pointer leaves', (tester) async {
+    String? hovered;
+    await tester.pumpWidget(
+      _buildTestApp(
+        allGuildEmojis: const <GuildEmojiEntry>[],
+        rankedUsageKeys: const <String>['unicode:thumbsup'],
+        child: SizedBox(
+          width: 400,
+          height: 400,
+          child: EmojiPickerContent(
+            channelId: 'channel-1',
+            onHoveredEmojiChanged: (String? name) => hovered = name,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(hovered, 'thumbsup');
+
+    final TestGesture gesture = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.addPointer(location: Offset.zero);
+    addTearDown(gesture.removePointer);
+    await gesture.moveTo(tester.getCenter(find.byType(SpriteEmoji).at(3)));
+    await tester.pump();
+    final String? hoveredInGrid = hovered;
+
+    expect(hoveredInGrid, isNot('thumbsup'));
+
+    await gesture.moveTo(Offset.zero);
+    await tester.pump();
+
+    expect(hovered, hoveredInGrid);
     await releaseTestWidgetTree(tester);
   });
 }

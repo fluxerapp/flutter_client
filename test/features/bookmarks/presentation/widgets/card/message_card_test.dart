@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/bookmarks/domain/bookmark_item.dart';
+import 'package:fluxer_app/features/bookmarks/presentation/widgets/card/hover_actions.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/card/message_card.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/feed.dart';
 import 'package:fluxer_app/features/bookmarks/utils/saved_line.dart';
@@ -179,6 +180,39 @@ void main() {
 
     expect(api.renamed, isEmpty);
     expect(find.text(testL10n.bookmarksAddALabel), findsNothing);
+    await disposeBookmarks(tester);
+  });
+
+  testWidgets('hover actions stay visible while the card menu is open', (
+    WidgetTester tester,
+  ) async {
+    await pumpBookmarksList(tester, api: _api(bookmarkFixture(id: _id)));
+    double actionsOpacity() => tester
+        .widget<Opacity>(
+          find
+              .ancestor(
+                of: find.byType(BookmarkHoverActions),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+    expect(actionsOpacity(), 0);
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(BookmarkCard).first) + const Offset(6, 6),
+      buttons: kSecondaryMouseButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await settleBookmarks(tester);
+    expect(find.text(testL10n.bookmarksEditLabel), findsOneWidget);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      isNot('SelectableRegion'),
+    );
+    expect(actionsOpacity(), 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settleBookmarks(tester);
+    expect(find.text(testL10n.bookmarksEditLabel), findsNothing);
     await disposeBookmarks(tester);
   });
 

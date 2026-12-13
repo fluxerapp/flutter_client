@@ -26,7 +26,6 @@ class FavoriteTile extends ConsumerStatefulWidget {
     required this.focusNode,
     required this.touch,
     required this.renaming,
-    required this.showGifBadge,
     required this.highlighted,
     required this.onActivate,
     required this.onHover,
@@ -42,11 +41,10 @@ class FavoriteTile extends ConsumerStatefulWidget {
   final FocusNode focusNode;
   final bool touch;
   final bool renaming;
-  final bool showGifBadge;
   final bool highlighted;
   final void Function(FavoriteItem item, {required bool shift}) onActivate;
   final ValueChanged<FavoriteItem?> onHover;
-  final void Function(FavoriteItem item, Offset? position) onMenu;
+  final Future<void> Function(FavoriteItem item, Offset? position) onMenu;
   final ValueChanged<FavoriteItem> onRename;
   final void Function(FavoriteItem item, String? name) onRenameDone;
   final ValueChanged<FavoriteItem> onRemove;
@@ -57,15 +55,16 @@ class FavoriteTile extends ConsumerStatefulWidget {
 }
 
 class _FavoriteTileState extends ConsumerState<FavoriteTile> {
-  static const Duration _kHoverPreviewDelay = Duration(milliseconds: 140);
   static const double _kPressedScale = 0.97;
   static const double _kOptimisticOpacity = 0.72;
-  static const double _kRingWidth = 2;
+  static const double _kFramePadding = 4;
+  static const Radius _kFrameRadius = Radius.circular(8);
+  static const Radius _kActiveFrameRadius = Radius.circular(16);
   static const double _kRestoreSize = 28;
   static const double _kRestoreIconSize = 16;
 
   bool _hovering = false;
-  Timer? _hoverTimer;
+  bool _menuOpen = false;
 
   @override
   void initState() {
@@ -85,7 +84,6 @@ class _FavoriteTileState extends ConsumerState<FavoriteTile> {
   @override
   void dispose() {
     widget.focusNode.removeListener(_onFocusChange);
-    _hoverTimer?.cancel();
     super.dispose();
   }
 
@@ -96,16 +94,11 @@ class _FavoriteTileState extends ConsumerState<FavoriteTile> {
   }
 
   void _onHoverChange(bool hovered) {
-    _hoverTimer?.cancel();
     if (hovered) {
       widget.onHover(widget.item);
-      _hoverTimer = Timer(_kHoverPreviewDelay, () {
-        if (mounted) {
-          setState(() => _hovering = true);
-        }
-      });
-    } else if (_hovering) {
-      setState(() => _hovering = false);
+    }
+    if (hovered != _hovering) {
+      setState(() => _hovering = hovered);
     }
   }
 
@@ -164,13 +157,19 @@ class _FavoriteTileState extends ConsumerState<FavoriteTile> {
     if (widget.touch) {
       FluxerHaptics.selection();
     }
-    widget.onMenu(widget.item, position);
+    setState(() => _menuOpen = true);
+    unawaited(
+      widget.onMenu(widget.item, position).whenComplete(() {
+        if (mounted) {
+          setState(() => _menuOpen = false);
+        }
+      }),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final BorderRadius radius = context.layout.radiusMd;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final FavoriteItem item = widget.item;
     final bool canRestore = ref.watch(
@@ -180,9 +179,6 @@ class _FavoriteTileState extends ConsumerState<FavoriteTile> {
     );
     final bool keyboardMode = ref.watch(keyboardModeProvider);
     final String altText = item.altText?.trim() ?? '';
-    final Color ringColor = Theme.of(context).brightness == Brightness.light
-        ? colors.brandPrimary
-        : colors.brandPrimaryLight;
     return Focus(
       onKeyEvent: _onKey,
       skipTraversal: true,
@@ -214,52 +210,62 @@ class _FavoriteTileState extends ConsumerState<FavoriteTile> {
         excludeChildSemantics: !widget.renaming,
         builder: (BuildContext context, Set<WidgetState> states) {
           final bool pressed = states.contains(WidgetState.pressed);
-          final bool ring =
-              widget.highlighted ||
-              (keyboardMode && states.contains(WidgetState.focused)) ||
-              (!widget.touch && states.contains(WidgetState.hovered));
+          final bool focused =
+              keyboardMode && states.contains(WidgetState.focused);
+          final bool hovered =
+              !widget.touch && states.contains(WidgetState.hovered);
+          final bool active =
+              widget.highlighted || focused || hovered || _menuOpen;
           return AnimatedScale(
             scale: pressed && !widget.renaming ? _kPressedScale : 1,
             duration: context.motion.fast,
             child: AnimatedOpacity(
               opacity: item.optimistic ? _kOptimisticOpacity : 1,
               duration: context.motion.normal,
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  FavoriteThumbnail(
-                    item: item,
-                    canRestore: canRestore,
-                    hovering: _hovering,
+              child: AnimatedContainer(
+                duration: context.motion.fast,
+                decoration: BoxDecoration(
+                  color: active
+                      ? colors.backgroundHeaderSecondary
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.all(
+                    active ? _kActiveFrameRadius : _kFrameRadius,
                   ),
-                  FavoriteBadge(
-                    item: item,
-                    showGif: widget.showGifBadge && _hovering,
-                  ),
-                  if (canRestore) _restoreBadge(context),
-                  IgnorePointer(
-                    child: AnimatedContainer(
-                      duration: context.motion.fast,
-                      decoration: BoxDecoration(
-                        borderRadius: radius,
-                        border: Border.all(
-                          color: ring ? ringColor : Colors.transparent,
-                          width: _kRingWidth,
-                        ),
-                      ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: active
+                          ? colors.backgroundModifierHover
+                          : colors.backgroundModifierHover.withValues(alpha: 0),
+                      spreadRadius: 1,
                     ),
-                  ),
-                  if (widget.renaming)
-                    PositionedDirectional(
-                      start: context.layout.s1,
-                      end: context.layout.s1,
-                      bottom: context.layout.s1,
-                      child: FavoriteRenameField(
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(_kFramePadding),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      FavoriteThumbnail(
                         item: item,
-                        onDone: widget.onRenameDone,
+                        canRestore: canRestore,
+                        hovering: hovered || _menuOpen,
+                        focused: active,
                       ),
-                    ),
-                ],
+                      FavoriteBadge(item: item, showGif: false),
+                      if (canRestore) _restoreBadge(context),
+                      if (widget.renaming)
+                        PositionedDirectional(
+                          start: context.layout.s1,
+                          end: context.layout.s1,
+                          bottom: context.layout.s1,
+                          child: FavoriteRenameField(
+                            item: item,
+                            onDone: widget.onRenameDone,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           );

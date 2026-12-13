@@ -29,23 +29,7 @@ class FavoritesGridLayout {
   static const double minTileWidth = 160;
   static const double bottomPadding = 24;
 
-  static const double _kGifColumnWidth = 200;
-  static const int _kGifMaxColumns = 8;
-
-  static int columnsFor(
-    double width, {
-    required bool touch,
-    bool gifColumns = false,
-  }) {
-    if (gifColumns) {
-      return math.max(
-        2,
-        math.min(
-          ((width + gap) / (_kGifColumnWidth + gap)).floor(),
-          _kGifMaxColumns,
-        ),
-      );
-    }
+  static int columnsFor(double width, {required bool touch}) {
     return math.max(touch ? 3 : 2, ((width - gap) / minTileWidth).floor());
   }
 
@@ -84,8 +68,6 @@ class FavoritesGrid extends StatefulWidget {
     this.scrollController,
     this.renamingKey,
     this.hintId,
-    this.showGifBadge = true,
-    this.gifColumns = false,
     this.canLoadMore = false,
     this.partialCount,
     super.key,
@@ -99,13 +81,11 @@ class FavoritesGrid extends StatefulWidget {
   final ScrollController? scrollController;
   final String? renamingKey;
   final String? hintId;
-  final bool showGifBadge;
-  final bool gifColumns;
   final bool canLoadMore;
   final int? partialCount;
   final void Function(FavoriteItem item, {required bool shift}) onActivate;
   final ValueChanged<FavoriteItem?> onHover;
-  final void Function(FavoriteItem item, Offset? position) onMenu;
+  final Future<void> Function(FavoriteItem item, Offset? position) onMenu;
   final ValueChanged<FavoriteItem> onRename;
   final void Function(FavoriteItem item, String? name) onRenameDone;
   final ValueChanged<FavoriteItem> onRemove;
@@ -257,7 +237,6 @@ class _FavoritesGridState extends State<FavoritesGrid> {
     final int columns = FavoritesGridLayout.columnsFor(
       width,
       touch: widget.touch,
-      gifColumns: widget.gifColumns,
     );
     final double lane = FavoritesGridLayout.laneWidth(width, columns);
     final List<double> heights = List<double>.filled(
@@ -572,7 +551,6 @@ class _FavoritesGridState extends State<FavoritesGrid> {
     focusNode: _nodeFor(item.renderKey),
     touch: widget.touch,
     renaming: widget.renamingKey == item.renderKey,
-    showGifBadge: widget.showGifBadge && !widget.touch,
     highlighted: widget.hintId == item.id,
     onActivate: widget.onActivate,
     onHover: widget.onHover,

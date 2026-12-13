@@ -33706,6 +33706,12 @@ abstract class FluxerLocalizations {
   /// **'More options'**
   String get a11yMoreOptions;
 
+  /// Screen reader hint on a button that opens a pop-up menu, such as the options button inside a search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a menu'**
+  String get a11yOpensMenu;
+
   /// Spoken channel kind after a channel name.
   ///
   /// In en, this message translates to:
@@ -36583,6 +36589,102 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.'**
   String get favoriteItemsFirstTextTouch;
+
+  /// Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get favoriteItemsUploadFile;
+
+  /// Shown over Favorites while someone drags files from their device over it.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files to add them to Favorites'**
+  String get favoriteItemsDropToAdd;
+
+  /// Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name} ({percent})'**
+  String favoriteItemsUploadingOne(String name, double percent);
+
+  /// Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {done} of {total} ({percent})'**
+  String favoriteItemsUploadingMany(int done, int total, double percent);
+
+  /// Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading files to Favorites'**
+  String get favoriteItemsUploadingSpoken;
+
+  /// Toast after files were uploaded to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added {count} file to Favorites} other{Added {count} files to Favorites}}'**
+  String favoriteItemsUploaded(int count);
+
+  /// Toast after an upload to Favorites where some files were favorites already.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file was already in your Favorites} other{{count} files were already in your Favorites}}'**
+  String favoriteItemsUploadAlreadyFavorite(int count);
+
+  /// Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is too large to add to Favorites. The limit is {limit}.'**
+  String favoriteItemsUploadTooLarge(String name, String limit);
+
+  /// Toast when a file chosen for Favorites is not media that Fluxer can show.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can\'t be added to Favorites. Choose an image, GIF, video or audio file.'**
+  String favoriteItemsUploadUnsupported(String name);
+
+  /// Toast when uploading a file to Favorites failed. name is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add {name} to Favorites. Try again.'**
+  String favoriteItemsUploadFailed(String name);
+
+  /// Toast after someone cancelled an upload of files to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cancelled'**
+  String get favoriteItemsUploadCancelled;
+
+  /// Menu item, button and dialog title for adding a web link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from link'**
+  String get favoriteItemsAddFromLink;
+
+  /// Form field label for the address of a link to add to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get favoriteItemsLinkLabel;
+
+  /// Submit button in the dialog that adds a link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get favoriteItemsLinkAdd;
+
+  /// Error under the link field when the text is not a web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a link that starts with http:// or https://.'**
+  String get favoriteItemsLinkInvalid;
+
+  /// Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {title}'**
+  String favoriteItemsOpenPreview(String title);
 
   /// Button that closes the first favorite hint.
   ///

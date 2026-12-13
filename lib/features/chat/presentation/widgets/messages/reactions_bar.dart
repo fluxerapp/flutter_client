@@ -119,7 +119,7 @@ class MessageReactionsBar extends StatelessWidget {
   }
 }
 
-class _ReactionChip extends StatelessWidget {
+class _ReactionChip extends StatefulWidget {
   const _ReactionChip({
     required this.reaction,
     required this.desktop,
@@ -135,18 +135,17 @@ class _ReactionChip extends StatelessWidget {
   final VoidCallback? onLongPress;
 
   @override
-  Widget build(BuildContext context) {
-    final double emojiSize = desktop
-        ? _kDesktopReactionEmojiSize
-        : _kReactionEmojiSize;
-    final hasReacted = reaction.hasReacted;
-    final String emojiName = reaction.emoji;
-    final Message? message = this.message;
-    final bool desktopInteractive = desktop && message != null;
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool hasCustomMenu = desktopInteractive && reaction.isCustom;
-    void openCustomMenu(Offset position) => unawaited(
-      showEmojiContextMenu(
+  State<_ReactionChip> createState() => _ReactionChipState();
+}
+
+class _ReactionChipState extends State<_ReactionChip> {
+  bool _menuOpen = false;
+
+  Future<void> _openCustomMenu(Offset position) async {
+    final Reaction reaction = widget.reaction;
+    setState(() => _menuOpen = true);
+    try {
+      await showEmojiContextMenu(
         context,
         position: position,
         emoji: EmojiInfoData(
@@ -154,8 +153,31 @@ class _ReactionChip extends StatelessWidget {
           name: reaction.emoji,
           animated: reaction.animated,
         ),
-      ),
-    );
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _menuOpen = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Reaction reaction = widget.reaction;
+    final bool desktop = widget.desktop;
+    final VoidCallback onTap = widget.onTap;
+    final VoidCallback? onLongPress = widget.onLongPress;
+    final double emojiSize = desktop
+        ? _kDesktopReactionEmojiSize
+        : _kReactionEmojiSize;
+    final hasReacted = reaction.hasReacted;
+    final String emojiName = reaction.emoji;
+    final Message? message = widget.message;
+    final bool desktopInteractive = desktop && message != null;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool hasCustomMenu = desktopInteractive && reaction.isCustom;
+    void openCustomMenu(Offset position) =>
+        unawaited(_openCustomMenu(position));
     final Widget chip = Semantics(
       container: true,
       button: true,
@@ -193,6 +215,7 @@ class _ReactionChip extends StatelessWidget {
         child: ExcludeSemantics(
           child: _ReactionChipSurface(
             hasReacted: hasReacted,
+            menuOpen: _menuOpen,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -240,9 +263,14 @@ class _ReactionChip extends StatelessWidget {
 }
 
 class _ReactionChipSurface extends StatefulWidget {
-  const _ReactionChipSurface({required this.hasReacted, required this.child});
+  const _ReactionChipSurface({
+    required this.hasReacted,
+    required this.child,
+    this.menuOpen = false,
+  });
 
   final bool hasReacted;
+  final bool menuOpen;
   final Widget child;
 
   @override
@@ -263,7 +291,7 @@ class _ReactionChipSurfaceState extends State<_ReactionChipSurface>
   @override
   Widget build(BuildContext context) {
     final bool hasReacted = widget.hasReacted;
-    final bool hovered = _hovered && hoverAllowed;
+    final bool hovered = (_hovered && hoverAllowed) || widget.menuOpen;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => _setHovered(true),

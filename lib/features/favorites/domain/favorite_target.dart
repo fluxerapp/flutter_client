@@ -107,6 +107,16 @@ class FavoriteTarget {
     provider: _provider?.provider,
     slug: _provider?.slug,
     urls: <String?>[url],
+    embed: switch (source) {
+      FavoriteEmbedSource(
+        :final String channelId,
+        :final String messageId,
+        :final int embedIndex,
+      )
+          when _provider == null =>
+        (channelId: channelId, messageId: messageId, index: embedIndex),
+      _ => null,
+    },
   );
 
   sdk.FavoriteKind get kind => switch (kindHint) {

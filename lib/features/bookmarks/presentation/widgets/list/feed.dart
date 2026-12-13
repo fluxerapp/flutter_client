@@ -244,17 +244,17 @@ class _BookmarksListState extends ConsumerState<BookmarksList> {
     }
   }
 
-  void _openMenu(BookmarkItem item, {Offset? position, Rect? anchorRect}) {
-    unawaited(
-      showBookmarkMenu(
-        context,
-        item: item,
-        position: position ?? anchorRect?.bottomRight ?? Offset.zero,
-        anchorRect: anchorRect,
-        onAction: (BookmarkAction action) => _handleAction(item, action),
-      ),
-    );
-  }
+  Future<void> _openMenu(
+    BookmarkItem item, {
+    Offset? position,
+    Rect? anchorRect,
+  }) => showBookmarkMenu(
+    context,
+    item: item,
+    position: position ?? anchorRect?.bottomRight ?? Offset.zero,
+    anchorRect: anchorRect,
+    onAction: (BookmarkAction action) => _handleAction(item, action),
+  );
 
   void _labelDone(BookmarkItem item, String? label) {
     if (_editingId == item.id) {

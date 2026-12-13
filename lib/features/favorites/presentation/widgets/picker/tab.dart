@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/favorites/presentation/widgets/picker/inspec
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/options_menu.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/rail.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/skeleton.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/drop_zone.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/intro_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
@@ -51,13 +52,8 @@ class FavoritesPickerTab extends ConsumerStatefulWidget {
     this.searchHorizontalPadding,
     this.searchTopPadding,
     this.searchBottomPadding,
-    this.fixedKind,
-    this.showHeader = true,
     super.key,
   });
-
-  final sdk.FavoriteKind? fixedKind;
-  final bool showHeader;
 
   final bool touch;
   final ValueChanged<FavoriteItemSelection>? onSelect;
@@ -103,7 +99,10 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
   String? _tagEditorKey;
   Rect? _tagEditorRect;
   String? _hintId;
+  static const double _kDropInset = 8;
+
   bool _menuOpen = false;
+  bool _pressStartedWhileEditing = false;
   _ItemsKey? _itemsKey;
   List<FavoriteItem> _items = const <FavoriteItem>[];
 
@@ -196,7 +195,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
   }
 
   void _maybeClaimIntro() {
-    if (!mounted || widget.fixedKind != null) {
+    if (!mounted) {
       return;
     }
     final FavoritesIntroState intro = ref.read(favoritesIntroProvider);
@@ -271,7 +270,22 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
         : sortFavoriteItems(merged, view.recent ? FavoriteSort.used : _sort);
   }
 
+  void _onPointerDown(PointerDownEvent event) {
+    _pressStartedWhileEditing = _renamingKey != null || _tagEditorKey != null;
+  }
+
+  void _onPointerUp(PointerEvent event) {
+    if (!_pressStartedWhileEditing) {
+      return;
+    }
+    scheduleMicrotask(() => _pressStartedWhileEditing = false);
+  }
+
   void _activate(FavoriteItem item, {required bool shift}) {
+    if (_pressStartedWhileEditing) {
+      _pressStartedWhileEditing = false;
+      return;
+    }
     if (_hintId != null) {
       _dismissHint();
     }
@@ -372,7 +386,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     }
   }
 
-  void _openTileMenu(FavoriteItem item, Offset? position) {
+  Future<void> _openTileMenu(FavoriteItem item, Offset? position) {
     Rect? anchor;
     if (position == null) {
       final RenderObject? overlay = Overlay.maybeOf(
@@ -383,18 +397,16 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
         anchor = _grid.tileRect(item.renderKey, overlay);
       }
     }
-    unawaited(
-      showFavoriteItemMenu(
-        context,
-        ref,
-        item,
-        position: position,
-        anchorRect: anchor,
-        actions: FavoriteItemActions(
-          onSend: () => _send(item, autoSend: true),
-          onRename: () => _startRename(item),
-          onEditTags: () => _startTags(item),
-        ),
+    return showFavoriteItemMenu(
+      context,
+      ref,
+      item,
+      position: position,
+      anchorRect: anchor,
+      actions: FavoriteItemActions(
+        onSend: () => _send(item, autoSend: true),
+        onRename: () => _startRename(item),
+        onEditTags: () => _startTags(item),
       ),
     );
   }
@@ -436,10 +448,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       );
     final FavoritesCollection collection = ref.watch(favoriteItemsProvider);
     final List<FavoritesPickerView> views = _views(collection);
-    final sdk.FavoriteKind? fixedKind = widget.fixedKind;
-    final FavoritesPickerView view = fixedKind != null
-        ? FavoritesPickerView.ofKind(fixedKind)
-        : views.contains(_chosenView)
+    final FavoritesPickerView view = views.contains(_chosenView)
         ? _chosenView
         : FavoritesPickerView.all;
     final String? hintId = _hintId != null && collection.get(_hintId!) != null
@@ -503,8 +512,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
                 ),
               ),
             if (!loading && !failed && !totalEmpty && items.isNotEmpty)
-              if (searching && widget.fixedKind == null)
-                _sectionHead(context, l10n, items.length),
+              if (searching) _sectionHead(context, l10n, items.length),
             Expanded(child: body),
             if (!widget.touch && !loading && !failed && items.isNotEmpty)
               ValueListenableBuilder<String?>(
@@ -526,38 +534,47 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       ],
     );
     final Widget header = _buildHeader(context, view, views);
-    final bool showRail = !widget.touch && widget.fixedKind == null;
-    final Widget content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (widget.showHeader) header,
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (showRail)
-                FavoritesPickerRail(
-                  views: views,
-                  selected: view,
-                  onSelected: (FavoritesPickerView next) =>
-                      setState(() => _chosenView = next),
-                ),
-              Expanded(child: main),
-            ],
-          ),
-        ),
-      ],
-    );
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: _onRootKey,
-      child: widget.touch
-          ? content
-          : ColoredBox(
-              color: context.colors.backgroundTertiary,
-              child: content,
+    final bool showRail = !widget.touch;
+    final Widget content = FavoritesFileDropZone(
+      inset: const EdgeInsets.all(_kDropInset),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          header,
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (showRail)
+                  FavoritesPickerRail(
+                    views: views,
+                    selected: view,
+                    onSelected: (FavoritesPickerView next) =>
+                        setState(() => _chosenView = next),
+                  ),
+                Expanded(child: main),
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _onPointerDown,
+      onPointerUp: _onPointerUp,
+      onPointerCancel: _onPointerUp,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _onRootKey,
+        child: widget.touch
+            ? content
+            : ColoredBox(
+                color: context.colors.backgroundTertiary,
+                child: content,
+              ),
+      ),
     );
   }
 
@@ -688,8 +705,6 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       hintId: hintId,
       canLoadMore: !_remote.exhausted,
       partialCount: _remote.partial ? _remote.scanned : null,
-      showGifBadge: view.kind != sdk.FavoriteKind.gif,
-      gifColumns: widget.fixedKind == sdk.FavoriteKind.gif,
       onActivate: _activate,
       onHover: (FavoriteItem? item) {
         if (!widget.touch) {

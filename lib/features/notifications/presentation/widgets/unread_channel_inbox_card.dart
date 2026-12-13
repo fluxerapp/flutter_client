@@ -50,22 +50,23 @@ class _UnreadChannelInboxCardState
 
   Future<void> _toggleCollapsed() async {
     final drift_db.FluxerDatabase db = ref.read(fluxerDatabaseProvider);
-    final bool nextCollapsed = !widget.row.collapsed;
-    final drift_db.Channel? channel = await db.channelDao.getChannelById(
-      _entry.channelId,
+    final SyncedPreferencesStore store = ref.read(
+      syncedPreferencesStoreProvider,
     );
-    if (channel != null && isThreadFeatureChannelType(channel.type)) {
-      return;
-    }
+    final bool nextCollapsed = !widget.row.collapsed;
     _animateSize = true;
     widget.onCollapsedChanged(nextCollapsed);
     await db.notificationDao.upsertUnreadCollapsed(
       channelId: _entry.channelId,
       isCollapsed: nextCollapsed,
     );
-    ref
-        .read(syncedPreferencesStoreProvider)
-        .markDirty(SyncedPreferenceField.unreadChannels);
+    final drift_db.Channel? channel = await db.channelDao.getChannelById(
+      _entry.channelId,
+    );
+    if (channel != null && isThreadFeatureChannelType(channel.type)) {
+      return;
+    }
+    store.markDirty(SyncedPreferenceField.unreadChannels);
   }
 
   Future<void> _markRead() async {
@@ -152,12 +153,7 @@ class _UnreadChannelInboxCardState
                     meta: meta,
                     collapsed: row.collapsed,
                     read: row.read,
-                    onToggleCollapsed:
-                        isThreadFeatureChannelType(
-                          meta.guildChannelVisualType.wireValue,
-                        )
-                        ? null
-                        : () => unawaited(_toggleCollapsed()),
+                    onToggleCollapsed: () => unawaited(_toggleCollapsed()),
                     onMarkRead: () => setState(() => _markingRead = true),
                     channel: ref
                         .watch(channelByIdProvider(row.entry.channelId))

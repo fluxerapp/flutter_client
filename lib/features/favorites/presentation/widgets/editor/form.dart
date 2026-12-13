@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/editor_focus.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/source_access_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/autofill.dart';
 import 'package:fluxer_app/features/favorites/utils/labels.dart';
 import 'package:fluxer_app/features/favorites/utils/navigation.dart';
@@ -199,7 +200,12 @@ class _FavoriteItemEditorState extends ConsumerState<FavoriteItemEditor> {
         ),
       ],
     );
-    final VoidCallback? jump = item.sourceMessageLink == null
+    final ({String channelId, String messageId})? origin =
+        item.sourceMessageLink;
+    final bool canJump =
+        origin != null &&
+        ref.watch(favoriteSourceOpenableProvider(origin.channelId));
+    final VoidCallback? jump = !canJump
         ? null
         : () {
             widget.onJump?.call();

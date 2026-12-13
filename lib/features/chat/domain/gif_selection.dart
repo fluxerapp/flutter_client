@@ -16,6 +16,7 @@ class GifPickerGif {
     required this.height,
     this.slug = '',
     this.media,
+    this.placeholder,
   });
 
   final GifProviderKind provider;
@@ -28,6 +29,7 @@ class GifPickerGif {
   final int height;
   final String slug;
   final Map<String, sdk.GifMediaFormat>? media;
+  final String? placeholder;
 }
 
 @immutable

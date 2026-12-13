@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +43,11 @@ class BookmarkCard extends ConsumerStatefulWidget {
   final BookmarkCardVariant variant;
   final bool editingLabel;
   final BookmarkActionCallback onAction;
-  final void Function(BookmarkItem item, {Offset? position, Rect? anchorRect})
+  final Future<void> Function(
+    BookmarkItem item, {
+    Offset? position,
+    Rect? anchorRect,
+  })
   onOpenMenu;
   final void Function(BookmarkItem item, String? label) onLabelDone;
 
@@ -69,6 +75,7 @@ class _BookmarkCardState extends ConsumerState<BookmarkCard> {
   static const double _kPageMediaWidth = 320;
 
   bool _hovered = false;
+  bool _menuOpen = false;
   bool _focusWithin = false;
   bool _secondaryDown = false;
   Message? _message;
@@ -97,15 +104,28 @@ class _BookmarkCardState extends ConsumerState<BookmarkCard> {
         event.kind == PointerDeviceKind.mouse &&
         (event.buttons & kSecondaryMouseButton) != 0;
     if (_secondaryDown && fluxerContextMenuOnPointerDown) {
-      widget.onOpenMenu(widget.item, position: event.position);
+      _openMenu(position: event.position);
     }
+  }
+
+  void _openMenu({Offset? position, Rect? anchorRect}) {
+    setState(() => _menuOpen = true);
+    unawaited(
+      widget
+          .onOpenMenu(widget.item, position: position, anchorRect: anchorRect)
+          .whenComplete(() {
+            if (mounted) {
+              setState(() => _menuOpen = false);
+            }
+          }),
+    );
   }
 
   void _handlePointerUp(PointerUpEvent event) {
     final bool open = _secondaryDown && !fluxerContextMenuOnPointerDown;
     _secondaryDown = false;
     if (open) {
-      widget.onOpenMenu(widget.item, position: event.position);
+      _openMenu(position: event.position);
     }
   }
 
@@ -204,7 +224,9 @@ class _BookmarkCardState extends ConsumerState<BookmarkCard> {
     final bool missing =
         item.snapshot == sdk.SavedMessageItemResponseSnapshotSnapshot.none;
     final bool showActions =
-        !widget.editingLabel && !missing && (_hovered || _focusWithin);
+        !widget.editingLabel &&
+        !missing &&
+        (_hovered || _focusWithin || _menuOpen);
     return Padding(
       padding: const EdgeInsets.only(bottom: _kDesktopGap),
       child: Semantics(
@@ -243,7 +265,7 @@ class _BookmarkCardState extends ConsumerState<BookmarkCard> {
                                   : null,
                               onRemove: () => _run(BookmarkAction.remove),
                               onMore: (Rect anchor) =>
-                                  widget.onOpenMenu(item, anchorRect: anchor),
+                                  _openMenu(anchorRect: anchor),
                             ),
                           ),
                         ),
@@ -267,7 +289,7 @@ class _BookmarkCardState extends ConsumerState<BookmarkCard> {
     final BorderRadius radius = BorderRadius.circular(_kMobileRadius);
     void openMenu() {
       FluxerHaptics.medium();
-      widget.onOpenMenu(item);
+      unawaited(widget.onOpenMenu(item));
     }
 
     return Padding(

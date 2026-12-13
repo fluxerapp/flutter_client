@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 import '../../../../../helpers/test_l10n.dart';
 
@@ -140,6 +141,63 @@ void main() {
     final SemanticsData data = textField.evaluate().single.getSemanticsData();
     expect('${data.label} ${data.hint}', contains('Search GIFs'));
     expect(data.hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
+  });
+
+  testWidgets('trailing addon is a labelled menu button inside the field', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    final List<Rect> anchors = <Rect>[];
+    Widget field({required bool active}) => buildTestApp(
+      PickerSearchInput(
+        hintText: testL10n.favoriteItemsSearchPlaceholder,
+        trailingAddon: PickerSearchAddonButton(
+          icon: PhosphorIconsBold.slidersHorizontal,
+          label: testL10n.favoriteItemsOptions,
+          hasPopup: true,
+          active: active,
+          onPressed: anchors.add,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(field(active: false));
+
+    final Finder addon = find.bySemanticsLabel(testL10n.favoriteItemsOptions);
+    expect(
+      tester.getSemantics(addon),
+      isSemantics(
+        label: testL10n.favoriteItemsOptions,
+        hint: testL10n.a11yOpensMenu,
+        isButton: true,
+        hasExpandedState: true,
+        isExpanded: false,
+        hasTapAction: true,
+      ),
+    );
+    final Rect fieldRect = tester.getRect(find.byType(TextField));
+    final Rect addonRect = tester.getRect(find.byType(PickerSearchAddonButton));
+    expect(fieldRect.contains(addonRect.center), isTrue);
+
+    await tester.tap(find.byType(PickerSearchAddonButton));
+    await tester.pump();
+
+    expect(anchors, hasLength(1));
+    expect(anchors.single.size, const Size(28, 28));
+
+    await tester.pumpWidget(field(active: true));
+
+    expect(
+      tester.getSemantics(addon),
+      isSemantics(
+        label: testL10n.favoriteItemsOptions,
+        isButton: true,
+        hasExpandedState: true,
+        isExpanded: true,
+        hasTapAction: true,
+      ),
+    );
     handle.dispose();
   });
 }

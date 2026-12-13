@@ -7,6 +7,8 @@ import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_clipboard_scope.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -19,6 +21,7 @@ class PickerSearchInput extends StatefulWidget {
     required this.hintText,
     this.controller,
     this.rightCustomElement,
+    this.trailingAddon,
     this.horizontalPadding = 12,
     this.rightPadding,
     this.topPadding = 12,
@@ -38,6 +41,7 @@ class PickerSearchInput extends StatefulWidget {
     required this.hintText,
     this.controller,
     this.rightCustomElement,
+    this.trailingAddon,
     this.maxLength = 100,
     this.onChanged,
     this.onSubmitted,
@@ -56,6 +60,7 @@ class PickerSearchInput extends StatefulWidget {
   final TextEditingController? controller;
   final String hintText;
   final Widget? rightCustomElement;
+  final Widget? trailingAddon;
   final double horizontalPadding;
   final double? rightPadding;
   final double topPadding;
@@ -306,14 +311,22 @@ class _PickerSearchInputState extends State<PickerSearchInput> {
           ),
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 37),
-        suffixIcon: hasText
+        suffixIcon: hasText || widget.trailingAddon != null
             ? Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
-                child: _SettingsSearchClearButton(
-                  label: FluxerLocalizations.of(
-                    context,
-                  ).userSettingsSearchClear,
-                  onTap: _clearAndRefocus,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    if (hasText)
+                      _SettingsSearchClearButton(
+                        label: FluxerLocalizations.of(
+                          context,
+                        ).userSettingsSearchClear,
+                        onTap: _clearAndRefocus,
+                      ),
+                    ?widget.trailingAddon,
+                  ],
                 ),
               )
             : null,
@@ -323,7 +336,7 @@ class _PickerSearchInputState extends State<PickerSearchInput> {
         contentPadding: EdgeInsetsDirectional.fromSTEB(
           0,
           8,
-          hasText ? 13 : 17,
+          hasText || widget.trailingAddon != null ? 13 : 17,
           8,
         ),
         border: idleBorder,
@@ -361,7 +374,8 @@ class _PickerSearchInputState extends State<PickerSearchInput> {
   }
 
   Widget? _renderRightElement(FluxerColorTheme colors, String text) {
-    if (widget.rightCustomElement == null && text.isEmpty) {
+    final Widget? addon = widget.trailingAddon;
+    if (widget.rightCustomElement == null && text.isEmpty && addon == null) {
       return null;
     }
 
@@ -371,7 +385,9 @@ class _PickerSearchInputState extends State<PickerSearchInput> {
       children: [
         if (widget.rightCustomElement != null)
           Padding(
-            padding: EdgeInsetsDirectional.only(end: text.isEmpty ? 8 : 0),
+            padding: EdgeInsetsDirectional.only(
+              end: text.isEmpty && addon == null ? 8 : 0,
+            ),
             child: widget.rightCustomElement,
           ),
         if (text.isNotEmpty)
@@ -384,7 +400,12 @@ class _PickerSearchInputState extends State<PickerSearchInput> {
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 7, 12),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    8,
+                    12,
+                    addon == null ? 7 : 4,
+                    12,
+                  ),
                   child: Icon(
                     PhosphorIconsFill.xCircle,
                     size: 16,
@@ -393,6 +414,14 @@ class _PickerSearchInputState extends State<PickerSearchInput> {
                 ),
               ),
             ),
+          ),
+        if (addon != null)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: text.isEmpty && widget.rightCustomElement == null ? 0 : 8,
+              end: PickerSearchAddonButton.endInset(context),
+            ),
+            child: addon,
           ),
       ],
     );
@@ -424,6 +453,104 @@ class _SettingsSearchClearButton extends StatelessWidget {
         0.72,
       ),
       duration: const Duration(milliseconds: 120),
+    );
+  }
+}
+
+class PickerSearchAddonButton extends StatelessWidget {
+  const PickerSearchAddonButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.active = false,
+    this.pressed,
+    this.hasPopup = false,
+    this.expanded,
+    super.key,
+  });
+
+  static const double _kSize = 28;
+  static const double _kIconSize = 18;
+  static const double _kEndInset = 8;
+  static const double _kTouchTarget = 40;
+
+  final IconData icon;
+  final String label;
+  final ValueChanged<Rect> onPressed;
+  final bool active;
+  final bool? pressed;
+  final bool hasPopup;
+  final bool? expanded;
+
+  static double endInset(BuildContext context) => usesDesktopPointerUi(context)
+      ? _kEndInset
+      : _kEndInset - (_kTouchTarget - _kSize) / 2;
+
+  void _press(BuildContext anchorContext) {
+    final RenderObject? box = anchorContext.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return;
+    }
+    final Rect bounds = box.localToGlobal(Offset.zero) & box.size;
+    onPressed(
+      Rect.fromCenter(center: bounds.center, width: _kSize, height: _kSize),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final BorderRadius radius = context.layout.radiusSm;
+    final bool desktop = usesDesktopPointerUi(context);
+    final Widget button = Builder(
+      builder: (BuildContext anchorContext) => FluxerTappable(
+        onTap: () => _press(anchorContext),
+        semanticLabel: label,
+        semanticHint: hasPopup
+            ? FluxerLocalizations.of(context).a11yOpensMenu
+            : null,
+        expanded: hasPopup ? (expanded ?? active) : null,
+        toggled: pressed,
+        excludeChildSemantics: true,
+        focusRingRadius: radius,
+        focusRingOutset: -2,
+        minSize: desktop ? null : const Size.square(_kTouchTarget),
+        builder: (BuildContext context, Set<WidgetState> states) {
+          final bool highlighted =
+              active || states.contains(WidgetState.hovered);
+          return Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: AnimatedContainer(
+              duration: context.motion.fast,
+              width: _kSize,
+              height: _kSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active
+                    ? colors.backgroundModifierSelected
+                    : colors.backgroundModifierSelected.withValues(alpha: 0),
+                borderRadius: radius,
+              ),
+              child: PhosphorIcon(
+                icon,
+                size: _kIconSize,
+                color: highlighted
+                    ? colors.textPrimary
+                    : colors.textPrimaryMuted,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (!desktop) {
+      return button;
+    }
+    return FluxerTooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: button,
     );
   }
 }

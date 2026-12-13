@@ -6,7 +6,7 @@ import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provide
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
-import 'package:fluxer_app/features/favorites/presentation/widgets/picker/rail.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -54,13 +54,16 @@ List<Override> _overrides(FakeFavoriteItemsRepository repository) => <Override>[
 
 Future<void> _openFavorites(
   WidgetTester tester,
-  FakeFavoriteItemsRepository repository,
-) async {
+  FakeFavoriteItemsRepository repository, {
+  ValueChanged<FavoriteItemSelection>? onSelect,
+}) async {
   stubFavoritesImageCache();
   await tester.pumpWidget(
     pumpFluxerApp(
       overrides: _overrides(repository),
-      child: Scaffold(body: GifPickerContent(onClose: () {})),
+      child: Scaffold(
+        body: GifPickerContent(onClose: () {}, onFavoriteItemSelect: onSelect),
+      ),
     ),
   );
   final ProviderContainer container = ProviderScope.containerOf(
@@ -85,13 +88,14 @@ void main() {
         _gifWire('3', 'Newer dance', '2026-12-03T00:00:00Z'),
       ],
     );
-    await _openFavorites(tester, repository);
+    final List<FavoriteItemSelection> selections = <FavoriteItemSelection>[];
+    await _openFavorites(tester, repository, onSelect: selections.add);
 
     final Finder newer = find.bySemanticsLabel(
-      testL10n.favoriteItemsSendItem('Newer dance'),
+      testL10n.pickerA11yFavoritedItem('Newer dance'),
     );
     final Finder older = find.bySemanticsLabel(
-      testL10n.favoriteItemsSendItem('Older wave'),
+      testL10n.pickerA11yFavoritedItem('Older wave'),
     );
     expect(newer, findsOneWidget);
     expect(older, findsOneWidget);
@@ -101,11 +105,13 @@ void main() {
           tester.getTopLeft(newer).dy < tester.getTopLeft(older).dy,
       isTrue,
     );
-    expect(find.byType(FavoritesPickerRail), findsNothing);
-    expect(find.text(testL10n.favoriteItemsEmptyTitle), findsNothing);
+    expect(find.text(testL10n.gifPickerFavoritesEmptyTitle), findsNothing);
+    await tester.tap(newer);
+    await tester.pump();
+    expect(selections.single.item.id, '3');
   });
 
-  testWidgets('the Favorites category shows no results without gifs', (
+  testWidgets('the Favorites category shows its empty state without gifs', (
     WidgetTester tester,
   ) async {
     final FakeFavoriteItemsRepository repository = FakeFavoriteItemsRepository(
@@ -113,7 +119,7 @@ void main() {
       bootItems: <FavoriteItemWire>[favoriteWireFixture(id: '2')],
     );
     await _openFavorites(tester, repository);
-    expect(find.text(testL10n.favoriteItemsNoResults), findsOneWidget);
+    expect(find.text(testL10n.gifPickerFavoritesEmptyTitle), findsOneWidget);
     expect(find.byTooltip(testL10n.gifPickerImportFavorites), findsNothing);
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:fluxer_app/features/favorites/data/items_repository.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
@@ -209,6 +210,49 @@ class FakeFavoriteItemsRepository implements FavoriteItemsRepository {
   @override
   Future<void> bulkUnfavorite(List<String> itemIds) async {
     bulkUnfavorited.add(itemIds);
+  }
+
+  final List<({String filename, String contentType, int length})> uploads =
+      <({String filename, String contentType, int length})>[];
+  Future<FavoriteUploadResult> Function(String filename)? onUpload;
+
+  @override
+  Future<FavoriteUploadResult> uploadFile({
+    required Stream<List<int>> data,
+    required int length,
+    required String contentType,
+    required String filename,
+    CancelToken? cancelToken,
+    void Function(int sent)? onProgress,
+  }) async {
+    await data.drain<void>();
+    uploads.add((filename: filename, contentType: contentType, length: length));
+    onProgress?.call(length);
+    final Future<FavoriteUploadResult> Function(String filename)? handler =
+        onUpload;
+    if (handler != null) {
+      return await handler(filename);
+    }
+    return (
+      item: favoriteWireFromJson(
+        favoriteWireJsonFixture(
+          id: '9${uploads.length}',
+          name: filename,
+          source: <String, Object?>{
+            'type': 'upload',
+            'channel_id': null,
+            'message_id': null,
+            'attachment_id': null,
+            'embed_index': null,
+            'embed_media': null,
+            'provider': null,
+            'slug': null,
+            'url': null,
+          },
+        )..['stored'] = true,
+      ),
+      created: true,
+    );
   }
 
   @override

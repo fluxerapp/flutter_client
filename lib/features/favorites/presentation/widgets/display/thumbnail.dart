@@ -2,14 +2,17 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/fluxer_animated_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_placeholder.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/display/kind_glyph.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/gif_targets.dart';
 import 'package:fluxer_app/features/favorites/utils/media.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
+import 'package:fluxer_app/features/ui/media/gif_tile_media.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -66,6 +69,7 @@ class FavoriteThumbnail extends ConsumerWidget {
     required this.item,
     required this.canRestore,
     this.hovering = false,
+    this.focused = false,
     super.key,
   });
 
@@ -76,6 +80,7 @@ class FavoriteThumbnail extends ConsumerWidget {
   final FavoriteItem item;
   final bool canRestore;
   final bool hovering;
+  final bool focused;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,6 +115,16 @@ class FavoriteThumbnail extends ConsumerWidget {
     }
     if (item.kind == sdk.FavoriteKind.audio) {
       return _GlyphCard(item: item, iconSize: _kCardIconSize, showName: true);
+    }
+    if (item.kind == sdk.FavoriteKind.gif) {
+      final GifPickerGif gif = gifPickerGifFromFavorite(item);
+      return FluxerGifTileMedia(
+        proxySrc: gif.proxySrc,
+        sourceUrl: gif.src,
+        placeholder: item.placeholder,
+        hovered: hovering,
+        focused: focused,
+      );
     }
     final double ratio = MediaQuery.devicePixelRatioOf(context);
     final FavoritePreviewSource preview = favoritePreviewOf(
@@ -305,7 +320,7 @@ class _GlyphCard extends StatelessWidget {
         border: Border.all(color: colors.backgroundModifierAccent),
       ),
       child: ColoredBox(
-        color: colors.backgroundSecondary,
+        color: colors.backgroundTertiary,
         child: Padding(
           padding: EdgeInsets.all(layout.s2),
           child: Center(

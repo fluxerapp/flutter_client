@@ -92,6 +92,37 @@ void main() {
     expect(target.kind, sdk.FavoriteKind.gif);
   });
 
+  test('embed targets and items share a key by message and embed', () {
+    final FavoriteTarget target = embedFavoriteTarget(
+      kind: sdk.FavoriteKind.gif,
+      name: _name,
+      isGifv: true,
+      channelId: '10',
+      messageId: '20',
+      embedIndex: 2,
+      url: 'https://example.com/cat.mp4',
+    )!;
+    expect(target.keys.first, 'e:10:20:2');
+    final Map<String, Object?> json = favoriteWireJsonFixture(
+      id: '1',
+      kind: 'gif',
+      url: 'https://other.example.com/cat.mp4',
+      source: <String, Object?>{
+        'type': 'embed',
+        'channel_id': '10',
+        'message_id': '20',
+        'attachment_id': null,
+        'embed_index': 2,
+        'embed_media': 'video',
+        'provider': null,
+        'slug': null,
+        'url': 'https://other.example.com/cat.mp4',
+      },
+    );
+    final FavoriteItem item = FavoriteItem(favoriteWireFromJson(json));
+    expect(item.keys.first, 'e:10:20:2');
+  });
+
   test('sticker hints set the kind', () {
     final FavoriteTarget target = embedFavoriteTarget(
       kind: sdk.FavoriteKind.image,

@@ -585,11 +585,28 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
       _showError(l10n.favoriteItemsCouldNotRemove);
       return;
     }
+    if (!_canPutBack(item)) {
+      _showToast(
+        FluxerToast(
+          message: l10n.favoriteItemsRemovedToast,
+          variant: FluxerToastVariant.success,
+        ),
+      );
+      return;
+    }
     _showUndo(
       l10n.favoriteItemsRemovedToast,
       l10n,
       () => unawaited(_putBackMany(l10n, <FavoriteItem>[item])),
     );
+  }
+
+  bool _canPutBack(FavoriteItem item) =>
+      item.wire.source.type != sdk.FavoriteItemResponseSourceTypeType.upload;
+
+  void applyUploaded(FavoriteItemWire wire) {
+    _upsertItems(<FavoriteItemWire>[wire], null);
+    _scheduleCacheWrite();
   }
 
   Future<List<String>> unfavoriteMany(
@@ -642,11 +659,19 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
       for (final FavoriteItem item in confirmed)
         if (!failed.contains(item)) item,
     ];
-    if (removed.isNotEmpty) {
+    final List<FavoriteItem> restorable = removed.where(_canPutBack).toList();
+    if (removed.isNotEmpty && restorable.isEmpty) {
+      _showToast(
+        FluxerToast(
+          message: l10n.favoriteItemsRemovedManyToast(removed.length),
+          variant: FluxerToastVariant.success,
+        ),
+      );
+    } else if (removed.isNotEmpty) {
       _showUndo(
         l10n.favoriteItemsRemovedManyToast(removed.length),
         l10n,
-        () => unawaited(_putBackMany(l10n, removed)),
+        () => unawaited(_putBackMany(l10n, restorable)),
       );
     }
     return <String>[for (final FavoriteItem item in failed) item.id];

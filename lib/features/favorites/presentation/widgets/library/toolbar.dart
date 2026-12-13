@@ -25,6 +25,8 @@ class FavoritesLibraryToolbar extends StatelessWidget {
     required this.onLayout,
     required this.selecting,
     required this.onToggleSelecting,
+    required this.onUpload,
+    required this.onAddLink,
     required this.touch,
     super.key,
   });
@@ -44,6 +46,8 @@ class FavoritesLibraryToolbar extends StatelessWidget {
   final ValueChanged<FavoritesLibraryLayout> onLayout;
   final bool selecting;
   final VoidCallback onToggleSelecting;
+  final VoidCallback onUpload;
+  final VoidCallback onAddLink;
   final bool touch;
 
   @override
@@ -119,6 +123,21 @@ class FavoritesLibraryToolbar extends StatelessWidget {
         ),
       ),
     );
+    final FluxerButtonSize buttonSize = touch
+        ? FluxerButtonSize.compact
+        : FluxerButtonSize.small;
+    final Widget uploadButton = FluxerButton.secondary(
+      label: l10n.favoriteItemsUploadFile,
+      size: buttonSize,
+      fitContent: true,
+      onPressed: onUpload,
+    );
+    final Widget linkButton = FluxerButton.secondary(
+      label: l10n.favoriteItemsAddFromLink,
+      size: buttonSize,
+      fitContent: true,
+      onPressed: onAddLink,
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool narrow = touch || constraints.maxWidth < _kNarrow;
@@ -136,15 +155,50 @@ class FavoritesLibraryToolbar extends StatelessWidget {
                 ],
               ),
               Row(children: <Widget>[toggle, const Spacer(), selectButton]),
-            ] else
               Row(
                 spacing: gap,
                 children: <Widget>[
-                  SizedBox(width: _kSelectWidth, child: typeSelect),
-                  SizedBox(width: _kSelectWidth, child: sortSelect),
-                  const Spacer(),
-                  toggle,
-                  selectButton,
+                  Expanded(
+                    child: FluxerButton.secondary(
+                      label: l10n.favoriteItemsUploadFile,
+                      size: buttonSize,
+                      onPressed: onUpload,
+                    ),
+                  ),
+                  Expanded(
+                    child: FluxerButton.secondary(
+                      label: l10n.favoriteItemsAddFromLink,
+                      size: buttonSize,
+                      onPressed: onAddLink,
+                    ),
+                  ),
+                ],
+              ),
+            ] else
+              OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                overflowAlignment: OverflowBarAlignment.end,
+                spacing: gap,
+                overflowSpacing: gap,
+                children: <Widget>[
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: gap,
+                    children: <Widget>[
+                      SizedBox(width: _kSelectWidth, child: typeSelect),
+                      SizedBox(width: _kSelectWidth, child: sortSelect),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: gap,
+                    children: <Widget>[
+                      toggle,
+                      uploadButton,
+                      linkButton,
+                      selectButton,
+                    ],
+                  ),
                 ],
               ),
           ],

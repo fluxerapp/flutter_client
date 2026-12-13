@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/source_access_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/navigation.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -74,6 +75,9 @@ List<Widget> _menuItems(
   };
   final VoidCallback? onSend = actions.onSend;
   final ({String channelId, String messageId})? origin = item.sourceMessageLink;
+  final bool canJump =
+      origin != null &&
+      ref.watch(favoriteSourceOpenableProvider(origin.channelId));
   final bool hasLocal = copies.hasLocalCopy(item.id);
   final List<Widget> primary = <Widget>[
     if (onSend != null && !item.isUnavailable)
@@ -107,7 +111,7 @@ List<Widget> _menuItems(
           ),
         ),
       ),
-    if (origin != null)
+    if (canJump)
       FluxerMenuItem(
         label: l10n.favoriteItemsJumpToMessage,
         icon: PhosphorIconsFill.chatText,
