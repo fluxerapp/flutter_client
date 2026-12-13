@@ -77,4 +77,11 @@ void main() {
       'Ask @Ana in #general or @Mods',
     );
   });
+
+  test('plain poll text keeps heading, list and quote markers', () {
+    expect(pollPlainText('# Best **pizza**', testL10n), '# Best pizza');
+    expect(pollPlainText('> quoted', testL10n), '> quoted');
+    expect(pollPlainText('- item', testL10n), '- item');
+    expect(pollPlainText('Lunch\n-# soon', testL10n), 'Lunch soon');
+  });
 }

@@ -16,6 +16,7 @@ String plainTextFromMessageContent(
   MessageMentionNameResolver? roleName,
   MessageMentionNameResolver? channelName,
   bool readSpoilers = false,
+  bool stripBlocks = true,
 }) {
   var text = content;
   text = readSpoilers
@@ -45,7 +46,7 @@ String plainTextFromMessageContent(
   text = extractFencedCodeBlockContent(text);
   text = stripMessageMarkdownLinks(text);
   text = stripMessageInlineCode(text);
-  return stripMessageStructuralMarkdown(text);
+  return stripMessageStructuralMarkdown(text, blocks: stripBlocks);
 }
 
 String truncateAccessibilitySummary(String text) {

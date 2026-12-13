@@ -18,6 +18,7 @@ abstract final class MessageContentPatterns {
   );
   static final RegExp fencedCodeBlockWhole = RegExp(r'```[\s\S]*?```');
   static final RegExp blockQuotePrefix = RegExp(r'^>+\s?', multiLine: true);
+  static final RegExp subtextPrefix = RegExp(r'^-#\s+', multiLine: true);
   static final RegExp headingPrefix = RegExp(
     r'^(?:-#|#{1,6})\s+',
     multiLine: true,
@@ -62,10 +63,14 @@ String stripMessageMarkdownLinks(String text) {
   );
 }
 
-String stripMessageStructuralMarkdown(String text) {
+String stripMessageStructuralMarkdown(String text, {bool blocks = true}) {
   var result = text;
-  result = result.replaceAll(MessageContentPatterns.blockQuotePrefix, '');
-  result = result.replaceAll(MessageContentPatterns.headingPrefix, '');
+  if (blocks) {
+    result = result.replaceAll(MessageContentPatterns.blockQuotePrefix, '');
+    result = result.replaceAll(MessageContentPatterns.headingPrefix, '');
+  } else {
+    result = result.replaceAll(MessageContentPatterns.subtextPrefix, '');
+  }
   result = stripMessageMarkdownEmphasis(result);
   return result.trim().replaceAll(
     MessageContentPatterns.collapsedWhitespace,

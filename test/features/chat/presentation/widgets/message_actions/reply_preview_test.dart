@@ -18,6 +18,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_preview.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
@@ -31,6 +32,7 @@ import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../../../helpers/open_test_database.dart';
+import '../../../../../helpers/poll_fixtures.dart';
 import '../../../../../helpers/test_l10n.dart';
 
 late FluxerDatabase _database;
@@ -174,6 +176,33 @@ void main() {
 
     expect(find.text('top secret'), findsNothing);
     expect(find.byType(GestureDetector), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  });
+
+  testWidgets('summarizes a replied-to poll like web', (tester) async {
+    final parent = _message(
+      id: 'parent-1',
+      authorId: '1001',
+      authorName: 'Sample User',
+      content: '',
+      poll: testPoll(question: '**Lunch** <:blob:123>?'),
+    );
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        chatState: _chatState(messages: [parent]),
+        child: InlineReplyPreview(message: _replyTo('parent-1')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(testL10n.notificationPollPreview('Lunch :blob:?')),
+      findsOneWidget,
+    );
+    expect(find.text(testL10n.chatReplyAttachedMedia), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
@@ -523,6 +552,7 @@ Message _message({
   List<String> mentionedUserIds = const [],
   MessageReference? messageReference,
   String content = 'hello',
+  MessagePoll? poll,
 }) {
   return Message(
     id: id,
@@ -536,5 +566,6 @@ Message _message({
     mentionedUserIds: mentionedUserIds,
     replyToId: messageReference?.messageId,
     messageReference: messageReference,
+    poll: poll,
   );
 }

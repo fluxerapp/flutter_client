@@ -732,4 +732,27 @@ void main() {
     expect(find.bySemanticsLabel('just a snack'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('keeps heading and list markers in poll text like web', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        question: '# Best pizza',
+        answers: const <PollAnswer>[
+          PollAnswer(id: 1, text: '- pineapple'),
+          PollAnswer(id: 2, text: '> pepperoni'),
+        ],
+      ),
+    );
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    final List<String> rendered = renderedTextContents(tester);
+    expect(rendered, contains('# Best pizza'));
+    expect(rendered, contains('- pineapple'));
+    expect(rendered, contains('> pepperoni'));
+    expect(find.bySemanticsLabel('- pineapple'), findsOneWidget);
+    semantics.dispose();
+  });
 }

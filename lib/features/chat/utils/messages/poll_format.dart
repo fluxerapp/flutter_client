@@ -25,6 +25,7 @@ String pollPlainText(
   userName: userName,
   roleName: roleName,
   channelName: channelName,
+  stripBlocks: false,
 );
 
 double pollPercent(int votes, int total) => total > 0 ? votes / total * 100 : 0;

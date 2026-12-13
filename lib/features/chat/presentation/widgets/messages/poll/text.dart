@@ -38,7 +38,7 @@ class PollText extends StatelessWidget {
           : style,
       channelId: channelId,
       messageId: messageId,
-      markdownContext: FluxerMarkdownContext.restrictedInlineReply,
+      markdownContext: FluxerMarkdownContext.restrictedPollText,
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
     );
