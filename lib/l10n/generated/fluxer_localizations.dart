@@ -35282,6 +35282,12 @@ abstract class FluxerLocalizations {
   /// **'Add emoji'**
   String get pollCreateAddEmoji;
 
+  /// Button next to the poll question field that inserts an emoji into the question.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji to question'**
+  String get pollCreateAddEmojiToQuestion;
+
   /// Button that picks a different emoji for a poll answer.
   ///
   /// In en, this message translates to:

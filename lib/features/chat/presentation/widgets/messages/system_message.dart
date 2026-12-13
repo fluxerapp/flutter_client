@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_s
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/long_press_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/result_card.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions_bar.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
 import 'package:fluxer_app/features/chat/utils/messages/timestamp_format.dart';
@@ -102,6 +103,11 @@ class SystemMessage extends ConsumerWidget {
       currentUserId: currentUserId,
       mutedColor: context.colors.textTertiaryMuted,
     );
+    final PollResult? pollResult = message.type == messageTypePollResult
+        ? PollResult.fromEmbeds(message.embeds)
+        : null;
+    final String pollChannelId =
+        message.messageReference?.channelId ?? message.channelId;
     final List<InlineSpan> textSpans = buildSystemMessageTextSpans(
       l10n: FluxerLocalizations.of(context),
       message: message,
@@ -131,6 +137,18 @@ class SystemMessage extends ConsumerWidget {
           : null,
       onMessageLinkTap: onJumpToPinnedMessage,
       onAllPinsLinkTap: onViewAllPins,
+      pollQuestionSpan: pollResult == null
+          ? null
+          : WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: PollText(
+                text: pollResult.question,
+                channelId: pollChannelId,
+                maxLines: 1,
+                style: linkStyle,
+              ),
+            ),
       onJoinCallTap: _joinCallTapHandler(
         ref: ref,
         context: context,
@@ -180,9 +198,6 @@ class SystemMessage extends ConsumerWidget {
     );
     final bool use12Hour = ref.watch(use12HourTimeFormatProvider);
     final String locale = Localizations.localeOf(context).toString();
-    final PollResult? pollResult = message.type == messageTypePollResult
-        ? PollResult.fromEmbeds(message.embeds)
-        : null;
     Widget content;
     if (messageDisplayCompact) {
       final String compactTime = formatUserTime(
@@ -253,6 +268,7 @@ class SystemMessage extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: PollResultCard(
                   result: pollResult,
+                  channelId: pollChannelId,
                   onViewPoll: onJumpToPinnedMessage,
                 ),
               ),
@@ -351,6 +367,7 @@ class SystemMessage extends ConsumerWidget {
                 ),
                 child: PollResultCard(
                   result: pollResult,
+                  channelId: pollChannelId,
                   onViewPoll: onJumpToPinnedMessage,
                 ),
               ),

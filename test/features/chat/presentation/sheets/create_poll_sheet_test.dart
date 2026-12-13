@@ -338,4 +338,34 @@ void main() {
     expect(poll.resultsVisibility, PollResultsVisibilityInput.afterVoting);
     handle.dispose();
   });
+
+  for (final (String name, bool touch, Size size) in <(String, bool, Size)>[
+    ('desktop', false, const Size(1100, 900)),
+    ('phone', true, const Size(375, 812)),
+  ]) {
+    testWidgets('offers an emoji button for the question on $name', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await open(tester, touch: touch, size: size);
+
+      final Finder button = find.bySemanticsLabel(
+        testL10n.pollCreateAddEmojiToQuestion,
+      );
+      expect(button, findsOneWidget);
+      expect(
+        tester.getSemantics(button),
+        isSemantics(
+          label: testL10n.pollCreateAddEmojiToQuestion,
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSize(button).height,
+        greaterThanOrEqualTo(touch ? 44 : 32),
+      );
+      semantics.dispose();
+    });
+  }
 }

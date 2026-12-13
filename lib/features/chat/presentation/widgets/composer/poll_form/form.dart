@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/poll_privacy.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/poll_form/add_answer_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/poll_form/answer_field.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/poll_form/emoji_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/poll_form/length_counter.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/privacy_line.dart';
 import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
@@ -260,6 +261,7 @@ class PollForm extends ConsumerWidget {
       spacing: 4,
       children: <Widget>[
         Row(
+          spacing: 8,
           children: <Widget>[
             Expanded(
               child: ExcludeSemantics(
@@ -270,6 +272,16 @@ class PollForm extends ConsumerWidget {
               ),
             ),
             PollLengthCounter(controller: draft.question, maxLength: maxLength),
+            PollEmojiButton(
+              channelId: channelId,
+              emoji: null,
+              label: l10n.pollCreateAddEmojiToQuestion,
+              onChanged: (PollEmoji? emoji) {
+                if (emoji != null) {
+                  draft.insertQuestionEmoji(emoji);
+                }
+              },
+            ),
           ],
         ),
         Semantics(

@@ -13,6 +13,7 @@ import 'package:fluxer_app/material_ui.dart';
 import '../../../../../helpers/open_test_database.dart';
 import '../../../../../helpers/poll_fixtures.dart';
 import '../../../../../helpers/pump_fluxer_app.dart';
+import '../../../../../helpers/rendered_text_test_helpers.dart';
 import '../../../../../helpers/test_l10n.dart';
 import 'message_list_test_harness.dart';
 
@@ -78,7 +79,7 @@ void main() {
         .getSize(
           find.descendant(
             of: find.ancestor(
-              of: find.text('Pizza'),
+              of: findRenderedTextContaining('Pizza').first,
               matching: find.byType(PollAnswerRow),
             ),
             matching: find.descendant(
@@ -103,7 +104,14 @@ void main() {
       }
     }
 
-    await tester.tap(find.text('Sushi'));
+    await tester.tap(
+      find
+          .ancestor(
+            of: findRenderedTextContaining('Sushi').first,
+            matching: find.byType(PollAnswerRow),
+          )
+          .first,
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byType(PollVoteButton));
     await tester.pump();

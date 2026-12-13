@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 class PollAnswerFilter extends StatelessWidget {
   const PollAnswerFilter({
+    required this.label,
     required this.answer,
     required this.count,
     required this.selected,
@@ -20,6 +21,7 @@ class PollAnswerFilter extends StatelessWidget {
 
   static const double _kChipMaxWidth = 192;
 
+  final String label;
   final PollAnswer answer;
   final int count;
   final bool selected;
@@ -35,10 +37,7 @@ class PollAnswerFilter extends StatelessWidget {
     return FluxerTappable(
       onTap: onTap,
       selected: selected,
-      semanticLabel: l10n.pollAnswerVotes(
-        answer.text,
-        l10n.pollVoteCount(count),
-      ),
+      semanticLabel: l10n.pollAnswerVotes(label, l10n.pollVoteCount(count)),
       excludeChildSemantics: true,
       focusRingRadius: radius,
       builder: (BuildContext context, Set<WidgetState> states) {
@@ -59,8 +58,8 @@ class PollAnswerFilter extends StatelessWidget {
             : selected || hovered
             ? colors.textPrimary
             : colors.textSecondary;
-        final Widget label = Text(
-          answer.text,
+        final Widget text = Text(
+          label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: context.textStyles.bodySmall.copyWith(
@@ -95,7 +94,7 @@ class PollAnswerFilter extends StatelessWidget {
             children: <Widget>[
               if (answer.emoji case final PollEmoji emoji)
                 PollAnswerEmoji(emoji: emoji),
-              if (chip) Flexible(child: label) else Expanded(child: label),
+              if (chip) Flexible(child: text) else Expanded(child: text),
               Text(
                 NumberFormat.decimalPattern(l10n.localeName).format(count),
                 style: context.textStyles.bodySmall.copyWith(

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
@@ -151,6 +152,30 @@ void main() {
     expect(draft.durationHours, 8);
     expect(draft.addAnswer(), isNotNull);
     expect(draft.addAnswer(), isNull);
+  });
+
+  test('inserts question emojis at the cursor within the limit', () {
+    final PollDraftController draft = _draft();
+    draft.question.value = const TextEditingValue(
+      text: 'Lunch?',
+      selection: TextSelection.collapsed(offset: 5),
+    );
+
+    draft
+      ..insertQuestionEmoji(const PollEmoji(name: '🍕'))
+      ..insertQuestionEmoji(
+        const PollEmoji(id: '123', name: 'blob', animated: true),
+      );
+
+    expect(draft.question.text, 'Lunch🍕<a:blob:123>?');
+    expect(
+      draft.question.selection,
+      const TextSelection.collapsed(offset: 'Lunch🍕<a:blob:123>'.length),
+    );
+
+    draft.question.text = 'x' * 299;
+    draft.insertQuestionEmoji(const PollEmoji(id: '1', name: 'wave'));
+    expect(draft.question.text, 'x' * 299);
   });
 
   testWidgets('keeps at least one answer', (WidgetTester tester) async {

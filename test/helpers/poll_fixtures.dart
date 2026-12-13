@@ -6,6 +6,12 @@ const String kPollChannelId = '200';
 const String kPollMessageId = '500';
 
 MessagePoll testPoll({
+  String question = 'Lunch?',
+  List<PollAnswer> answers = const <PollAnswer>[
+    PollAnswer(id: 1, text: 'Pizza'),
+    PollAnswer(id: 2, text: 'Sushi'),
+    PollAnswer(id: 3, text: 'Tacos'),
+  ],
   bool multiselect = false,
   bool anonymous = false,
   bool moderatorsSeeVotes = false,
@@ -15,12 +21,8 @@ MessagePoll testPoll({
   DateTime? expiry,
   Map<int, PollAnswerCount> counts = const <int, PollAnswerCount>{},
 }) => MessagePoll(
-  question: 'Lunch?',
-  answers: const <PollAnswer>[
-    PollAnswer(id: 1, text: 'Pizza'),
-    PollAnswer(id: 2, text: 'Sushi'),
-    PollAnswer(id: 3, text: 'Tacos'),
-  ],
+  question: question,
+  answers: answers,
   expiry: expiry ?? DateTime.utc(2099),
   allowMultiselect: multiselect,
   anonymousVoting: anonymous,

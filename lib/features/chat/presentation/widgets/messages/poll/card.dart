@@ -13,8 +13,10 @@ import 'package:fluxer_app/features/chat/presentation/sheets/poll_voters_sheet.d
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_row.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card_footer.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/plain_text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/privacy_line.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/results_line.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
 import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/live_poll_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/poll_votes_provider.dart';
@@ -23,7 +25,6 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart' show PollResultsVisibility;
-import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 class PollCard extends ConsumerStatefulWidget {
   const PollCard({required this.message, required this.poll, super.key});
@@ -53,6 +54,7 @@ class _PollCardState extends ConsumerState<PollCard> {
   late MessagePoll _poll = widget.poll;
   List<int>? _draft;
   bool _viewingResults = false;
+  String _questionLabel = '';
   Timer? _clock;
   Timer? _resultsRefresh;
 
@@ -235,6 +237,12 @@ class _PollCardState extends ConsumerState<PollCard> {
       pollChannelContextProvider(channelId),
     );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    _questionLabel = watchPollPlainText(
+      ref,
+      l10n,
+      _poll.question,
+      channelId: channelId,
+    );
     _syncResultsRefresh();
     return MessageDoubleTapExempt(
       child: Padding(
@@ -244,7 +252,6 @@ class _PollCardState extends ConsumerState<PollCard> {
           child: Semantics(
             container: true,
             explicitChildNodes: true,
-            label: _poll.question,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: PollColors.of(context).card,
@@ -379,10 +386,13 @@ class _PollCardState extends ConsumerState<PollCard> {
       spacing: 4,
       children: <Widget>[
         privacyLine,
-        ExcludeSemantics(
-          child: Text(
-            _poll.question,
-            textDirection: firstStrongTextDirection(_poll.question),
+        Semantics(
+          header: true,
+          child: PollText(
+            text: _poll.question,
+            channelId: widget.message.channelId,
+            messageId: widget.message.id,
+            interactive: true,
             style: context.textStyles.bodySmall.copyWith(
               color: context.colors.textPrimary,
               fontSize: 16,
@@ -426,6 +436,8 @@ class _PollCardState extends ConsumerState<PollCard> {
     bool isWinner(PollAnswer answer) =>
         closed && topCount > 0 && poll.countFor(answer.id).count == topCount;
     final bool tied = poll.answers.where(isWinner).length > 1;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String channelId = widget.message.channelId;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -438,6 +450,14 @@ class _PollCardState extends ConsumerState<PollCard> {
           for (final (int index, PollAnswer answer) in poll.answers.indexed)
             PollAnswerRow(
               key: ValueKey<int>(answer.id),
+              channelId: channelId,
+              messageId: widget.message.id,
+              label: watchPollPlainText(
+                ref,
+                l10n,
+                answer.text,
+                channelId: channelId,
+              ),
               answer: answer,
               count: poll.countFor(answer.id),
               totalVotes: poll.answeredVotes,
@@ -466,6 +486,7 @@ class _PollCardState extends ConsumerState<PollCard> {
   void _showVoters(int answerId) => unawaited(
     showPollVoters(
       context,
+      title: _questionLabel,
       channelId: widget.message.channelId,
       messageId: widget.message.id,
       poll: _poll,

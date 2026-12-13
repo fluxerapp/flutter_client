@@ -26546,6 +26546,10 @@
   "@pollCreateAddEmoji": {
     "description": "Button that picks an emoji for a poll answer."
   },
+  "pollCreateAddEmojiToQuestion": "Add emoji to question",
+  "@pollCreateAddEmojiToQuestion": {
+    "description": "Button next to the poll question field that inserts an emoji into the question."
+  },
   "pollCreateChangeEmoji": "Change emoji",
   "@pollCreateChangeEmoji": {
     "description": "Button that picks a different emoji for a poll answer."

@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/utils/messages/call_duration_format.dart';
+import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -154,7 +155,10 @@ String? stringifySystemMessage({
     case messageTypePollResult:
       return l10n.systemPollClosed(
         authorName,
-        PollResult.fromEmbeds(message.embeds)?.question ?? '',
+        pollPlainText(
+          PollResult.fromEmbeds(message.embeds)?.question ?? '',
+          l10n,
+        ),
       );
     default:
       if (message.isSystemMessage) {
@@ -213,6 +217,7 @@ List<InlineSpan> buildSystemMessageTextSpans({
   VoidCallback? onAllPinsLinkTap,
   VoidCallback? onJoinCallTap,
   VoidCallback? onSourceTap,
+  InlineSpan? pollQuestionSpan,
   String? currentUserId,
 }) {
   if (message.type == messageTypeUserJoin) {
@@ -259,7 +264,11 @@ List<InlineSpan> buildSystemMessageTextSpans({
         kSystemMessageNewNamePlaceholder,
       ),
       authorName: authorName,
-      newName: PollResult.fromEmbeds(message.embeds)?.question ?? '',
+      newName: pollPlainText(
+        PollResult.fromEmbeds(message.embeds)?.question ?? '',
+        l10n,
+      ),
+      newNameSpan: pollQuestionSpan,
       textStyle: textStyle,
       usernameStyle: usernameStyle,
       newNameStyle: linkStyle ?? usernameStyle,
@@ -574,6 +583,7 @@ List<InlineSpan> expandSystemMessageTemplate(
   required TextStyle usernameStyle,
   String? mentionedUserName,
   String? newName,
+  InlineSpan? newNameSpan,
   TextStyle? newNameStyle,
   String? sourceName,
   TextStyle? sourceStyle,
@@ -628,10 +638,9 @@ List<InlineSpan> expandSystemMessageTemplate(
       style: usernameStyle,
       onTap: onMentionedUserTap,
     ),
-    _SystemMessagePlaceholder.newName => TextSpan(
-      text: newName ?? '',
-      style: newNameStyle ?? usernameStyle,
-    ),
+    _SystemMessagePlaceholder.newName =>
+      newNameSpan ??
+          TextSpan(text: newName ?? '', style: newNameStyle ?? usernameStyle),
     _SystemMessagePlaceholder.source => _systemMessageActionSpan(
       label: sourceName ?? '',
       style: sourceStyle ?? usernameStyle,
@@ -644,6 +653,7 @@ List<InlineSpan> expandSystemMessageTemplate(
       authorName: authorName,
       mentionedUserName: mentionedUserName,
       newName: newName,
+      newNameSpan: newNameSpan,
       sourceName: sourceName,
       textStyle: textStyle,
       usernameStyle: usernameStyle,
@@ -659,6 +669,7 @@ List<InlineSpan> expandSystemMessageTemplate(
       authorName: authorName,
       mentionedUserName: mentionedUserName,
       newName: newName,
+      newNameSpan: newNameSpan,
       sourceName: sourceName,
       textStyle: textStyle,
       usernameStyle: usernameStyle,

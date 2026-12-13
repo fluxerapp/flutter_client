@@ -21167,6 +21167,9 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get pollCreateAddEmoji => 'Add emoji';
 
   @override
+  String get pollCreateAddEmojiToQuestion => 'Add emoji to question';
+
+  @override
   String get pollCreateChangeEmoji => 'Change emoji';
 
   @override

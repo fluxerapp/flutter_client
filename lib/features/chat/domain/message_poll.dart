@@ -18,6 +18,9 @@ class PollEmoji {
   final String name;
   final bool animated;
 
+  String get markdown =>
+      id == null ? name : '<${animated ? 'a' : ''}:$name:$id>';
+
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
     'name': name,

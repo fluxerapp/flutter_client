@@ -96,6 +96,22 @@ class PollDraftController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void insertQuestionEmoji(PollEmoji emoji) {
+    final TextEditingValue value = question.value;
+    final TextSelection selection = value.selection;
+    final int start = selection.isValid ? selection.start : value.text.length;
+    final int end = selection.isValid ? selection.end : value.text.length;
+    final String wire = emoji.markdown;
+    final String next = value.text.replaceRange(start, end, wire);
+    if (next.length > limits.questionLength) {
+      return;
+    }
+    question.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: start + wire.length),
+    );
+  }
+
   void setDuration(int hours) {
     durationHours = hours;
     notifyListeners();

@@ -20,11 +20,13 @@ import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
+import 'package:material_ui/material_ui.dart' as flutter;
 
 import '../../../../../../helpers/input_modality_override.dart';
 import '../../../../../../helpers/open_test_database.dart';
 import '../../../../../../helpers/poll_fixtures.dart';
 import '../../../../../../helpers/pump_fluxer_app.dart';
+import '../../../../../../helpers/rendered_text_test_helpers.dart';
 import '../../../../../../helpers/test_l10n.dart';
 
 class _FakePollVotes extends Fake implements PollVotes {
@@ -121,6 +123,10 @@ void main() {
         widget is PollAnswerRow && widget.showResult == showResult,
   );
   Finder choices() => rows(showResult: false);
+  Finder answerText(String text) => findRenderedTextContaining(text).first;
+  Finder answerRow(String text) => find
+      .ancestor(of: answerText(text), matching: find.byType(PollAnswerRow))
+      .first;
   Finder results() => rows(showResult: true);
 
   List<String> selected(WidgetTester tester) => <String>[
@@ -151,9 +157,9 @@ void main() {
       await tester.tap(find.byType(PollVoteButton), kind: kind);
       expect(votes.votes, isEmpty);
 
-      await tester.tap(find.text('Pizza'), kind: kind);
+      await tester.tap(answerRow('Pizza'), kind: kind);
       await tester.pump();
-      await tester.tap(find.text('Sushi'), kind: kind);
+      await tester.tap(answerRow('Sushi'), kind: kind);
       await tester.pump();
       expect(selected(tester), <String>['Sushi']);
 
@@ -194,7 +200,7 @@ void main() {
     await pumpCard(tester, testPoll(multiselect: true));
 
     for (final String answer in <String>['Pizza', 'Tacos', 'Pizza', 'Sushi']) {
-      await tester.tap(find.text(answer));
+      await tester.tap(answerRow(answer));
       await tester.pump();
     }
     expect(selected(tester), <String>['Sushi', 'Tacos']);
@@ -261,7 +267,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
 
     await tester.tap(find.text(testL10n.pollShowResults));
@@ -278,7 +284,7 @@ void main() {
       .getSize(
         find.descendant(
           of: find.ancestor(
-            of: find.text(answer),
+            of: answerText(answer),
             matching: find.byType(PollAnswerRow),
           ),
           matching: find.descendant(
@@ -319,7 +325,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       expect(barWidth(tester, 'Pizza'), allOf(greaterThan(0), lessThan(full)));
-      await tester.tap(find.text('Sushi'));
+      await tester.tap(answerRow('Sushi'));
       await tester.pump();
       expect(selected(tester), <String>['Sushi']);
 
@@ -367,7 +373,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
     await tester.tap(find.text(testL10n.pollShowResults));
     await tester.pump();
@@ -397,7 +403,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Tacos'));
+    await tester.tap(answerRow('Tacos'));
     await tester.pump();
 
     ProviderScope.containerOf(tester.element(find.byType(PollCard)))
@@ -477,7 +483,7 @@ void main() {
       testPoll(),
       deliveryState: MessageDeliveryState.sending,
     );
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
 
     expect(selected(tester), isEmpty);
@@ -497,11 +503,11 @@ void main() {
       size: const Size(375, 812),
       width: 288,
     );
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pumpAndSettle();
     expect(find.byType(PollVoterList), findsNothing);
 
-    await tester.tap(find.text('Sushi'));
+    await tester.tap(answerRow('Sushi'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<PollVoterList>(find.byType(PollVoterList)).answerId,
@@ -635,7 +641,7 @@ void main() {
     expect(find.text(testL10n.pollShowResults), findsNothing);
     expect(find.text(testL10n.pollVoteCount(7)), findsOneWidget);
 
-    await tester.tap(find.text('Sushi'));
+    await tester.tap(answerRow('Sushi'));
     await tester.pump();
     await tester.tap(find.byType(PollVoteButton));
     await tester.pump();
@@ -684,12 +690,46 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
     expect(selected(tester), <String>['Pizza']);
 
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
     expect(selected(tester), isEmpty);
+  });
+
+  testWidgets('renders poll text as markdown with plain labels', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        question: '**Lunch** at `noon`?',
+        answers: const <PollAnswer>[
+          PollAnswer(id: 1, text: '*Pizza* <:blob:123>'),
+          PollAnswer(id: 2, text: '-# just a snack'),
+        ],
+      ),
+    );
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    String rendered(String text) => renderedTextContents(
+      tester,
+    ).firstWhere((String value) => value.contains(text));
+    expect(rendered('Lunch'), 'Lunch at noon?');
+    expect(rendered('Pizza'), isNot(contains('*')));
+    expect(rendered('Pizza'), isNot(contains('blob')));
+    expect(find.bySemanticsLabel('Pizza :blob:'), findsOneWidget);
+    expect(rendered('just a snack'), 'just a snack');
+
+    final flutter.RichText snack = tester.widget<flutter.RichText>(
+      findRenderedTextContaining('just a snack').first,
+    );
+    final TextStyle snackStyle = snack.text.style!;
+    expect(snackStyle.fontSize, closeTo(15 * 0.8125, 0.01));
+    expect(snackStyle.fontWeight, FontWeight.w400);
+    expect(find.bySemanticsLabel('just a snack'), findsOneWidget);
+    semantics.dispose();
   });
 }

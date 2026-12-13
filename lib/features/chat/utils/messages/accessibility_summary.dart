@@ -1,6 +1,7 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_attachment.dart';
 import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
+import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
@@ -110,7 +111,7 @@ String? _resolveAccessibilitySummary(
 
   final String? pollQuestion = message.poll?.question;
   if (pollQuestion != null && message.displayedContent.trim().isEmpty) {
-    return l10n.notificationPollPreview(pollQuestion);
+    return l10n.notificationPollPreview(pollPlainText(pollQuestion, l10n));
   }
 
   return _summaryFromParts(
@@ -256,7 +257,17 @@ String messageAccessibilityDescription(
     }
     final String? pollQuestion = message.poll?.question;
     if (pollQuestion != null) {
-      parts.add(l10n.notificationPollPreview(pollQuestion));
+      parts.add(
+        l10n.notificationPollPreview(
+          pollPlainText(
+            pollQuestion,
+            l10n,
+            userName: userName,
+            roleName: roleName,
+            channelName: channelName,
+          ),
+        ),
+      );
     }
     for (final MessageSticker sticker in message.stickers) {
       parts.add(l10n.messageAccessibilityStickerSummary(sticker.name));
