@@ -15,9 +15,14 @@ import 'package:fluxer_app/shared/widgets/playback_seek_gesture_target.dart';
 import 'package:fluxer_app/shared/widgets/volume_popout_control.dart';
 
 class AttachmentAudio extends StatefulWidget {
-  const AttachmentAudio({required this.attachment, super.key});
+  const AttachmentAudio({
+    required this.attachment,
+    this.favoriteButton,
+    super.key,
+  });
 
   final Attachment attachment;
+  final Widget? favoriteButton;
 
   @override
   State<AttachmentAudio> createState() => _AttachmentAudioState();
@@ -94,6 +99,7 @@ class _AttachmentAudioState extends State<AttachmentAudio> {
           attachment: widget.attachment,
           onTogglePlayback: _togglePlayback,
           onDownload: _downloadAudio,
+          favoriteButton: widget.favoriteButton,
         );
       },
     );
@@ -106,12 +112,14 @@ class _AttachmentAudioBody extends StatelessWidget {
     required this.attachment,
     required this.onTogglePlayback,
     required this.onDownload,
+    this.favoriteButton,
   });
 
   final ChatAttachmentAudioController controller;
   final Attachment attachment;
   final VoidCallback onTogglePlayback;
   final VoidCallback onDownload;
+  final Widget? favoriteButton;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +296,7 @@ class _AttachmentAudioBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
+                ?favoriteButton,
                 Tooltip(
                   message: FluxerLocalizations.of(context).uiDownload,
                   excludeFromSemantics: true,

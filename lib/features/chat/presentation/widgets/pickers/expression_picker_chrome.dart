@@ -136,3 +136,37 @@ class ExpressionSectionHeader extends StatelessWidget {
     );
   }
 }
+
+class ExpressionGridHighlight extends StatelessWidget {
+  const ExpressionGridHighlight({
+    required this.active,
+    required this.child,
+    super.key,
+  });
+
+  static const double _kIdleRadius = 8;
+  static const double _kActiveRadius = 16;
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: active ? colors.backgroundHeaderSecondary : null,
+        borderRadius: BorderRadius.circular(
+          active ? _kActiveRadius : _kIdleRadius,
+        ),
+        border: active
+            ? Border.all(
+                color: colors.backgroundModifierHover,
+                strokeAlign: BorderSide.strokeAlignOutside,
+              )
+            : null,
+      ),
+      child: child,
+    );
+  }
+}

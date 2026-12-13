@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/providers/messages/realtime_frame_batch
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_command.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -272,6 +273,9 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
       _ctx.sender.sendFavoriteMemeMessage(meme);
+
+  Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
+      _ctx.sender.sendFavoriteItemMessage(item);
 
   Future<void> sendStandaloneMessage(String content) =>
       _ctx.sender.sendStandaloneMessage(content);

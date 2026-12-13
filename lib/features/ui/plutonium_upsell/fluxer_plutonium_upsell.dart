@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/premium/should_show_premium_commerce_provider.da
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/open_user_billing_settings.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -41,6 +42,7 @@ class FluxerPlutoniumUpsell extends ConsumerWidget {
     final layout = context.layout;
     final textStyles = context.textStyles;
     final l10n = FluxerLocalizations.of(context);
+    final touchDismiss = onDismiss != null && isMobileLayout(context);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -48,7 +50,12 @@ class FluxerPlutoniumUpsell extends ConsumerWidget {
         borderRadius: layout.radiusMd,
       ),
       child: Padding(
-        padding: EdgeInsets.all(layout.s3),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          layout.s3,
+          layout.s3,
+          layout.s3,
+          touchDismiss ? 0 : layout.s3,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -80,16 +87,13 @@ class FluxerPlutoniumUpsell extends ConsumerWidget {
                     size: buttonSize,
                   ),
                   if (onDismiss != null) ...[
-                    SizedBox(height: layout.s2),
-                    FluxerGestureDetector(
-                      onTap: onDismiss,
-                      child: Text(
-                        l10n.emojiPlutoniumUpsellDismiss,
-                        style: textStyles.timestamp.copyWith(
-                          color: colors.textOnBrandPrimary.withValues(
-                            alpha: 0.7,
-                          ),
-                        ),
+                    if (!touchDismiss) SizedBox(height: layout.s2),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _DismissLink(
+                        label: l10n.emojiPlutoniumUpsellDismiss,
+                        onTap: onDismiss!,
+                        minHeight: touchDismiss ? layout.touchTargetMin : 0,
                       ),
                     ),
                   ],
@@ -99,6 +103,47 @@ class FluxerPlutoniumUpsell extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DismissLink extends StatelessWidget {
+  const _DismissLink({
+    required this.label,
+    required this.onTap,
+    required this.minHeight,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return FluxerTappable(
+      onTap: onTap,
+      button: true,
+      minSize: Size(0, minHeight),
+      focusRingRadius: context.layout.radiusSm,
+      builder: (context, states) {
+        final hovered = states.contains(WidgetState.hovered);
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            label,
+            style: context.textStyles.timestamp.copyWith(
+              color: hovered
+                  ? colors.textOnBrandPrimary
+                  : colors.textOnBrandPrimary.withValues(alpha: 0.7),
+              decoration: hovered ? TextDecoration.underline : null,
+              decorationColor: colors.textOnBrandPrimary,
+            ),
+          ),
+        );
+      },
     );
   }
 }

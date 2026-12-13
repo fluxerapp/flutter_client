@@ -1,36 +1,47 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/poll_colors.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_emoji.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/plain_text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/separator_dot.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
 import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_markdown/fluxer_markdown.dart';
 
-class PollResultCard extends StatelessWidget {
-  const PollResultCard({required this.result, this.onViewPoll, super.key});
+class PollResultCard extends ConsumerWidget {
+  const PollResultCard({
+    required this.result,
+    this.channelId,
+    this.onViewPoll,
+    super.key,
+  });
 
   static const double _kTrophySize = 20;
   static const double _kStackedMaxWidth = 284;
 
   final PollResult result;
+  final String? channelId;
   final VoidCallback? onViewPoll;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final PollColors colors = PollColors.of(context);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final PollAnswer? winner = result.winner;
     final bool hasVotes = result.totalVotes > 0;
-    final String title =
-        winner?.text ??
-        (hasVotes ? l10n.pollResultTied : l10n.pollResultNoVotes);
+    final TextStyle titleStyle = context.textStyles.bodySmall.copyWith(
+      color: context.colors.textPrimary,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      height: 1.25,
+    );
     final String percent = formatPollPercent(
       l10n.localeName,
       result.winnerPercent,
@@ -60,16 +71,26 @@ class PollResultCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 2,
             children: <Widget>[
-              Text(
-                title,
-                textDirection: firstStrongTextDirection(title),
-                style: context.textStyles.bodySmall.copyWith(
-                  color: context.colors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  height: 1.25,
+              if (winner != null)
+                Semantics(
+                  label: watchPollPlainText(
+                    ref,
+                    l10n,
+                    winner.text,
+                    channelId: channelId,
+                  ),
+                  excludeSemantics: true,
+                  child: PollText(
+                    text: winner.text,
+                    channelId: channelId,
+                    style: titleStyle,
+                  ),
+                )
+              else
+                Text(
+                  hasVotes ? l10n.pollResultTied : l10n.pollResultNoVotes,
+                  style: titleStyle,
                 ),
-              ),
               if (hasVotes)
                 Wrap(
                   spacing: 6,

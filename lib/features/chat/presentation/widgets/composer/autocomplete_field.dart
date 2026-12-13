@@ -18,6 +18,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
@@ -48,6 +49,14 @@ import 'package:fluxer_app/features/chat/utils/media/klipy_utils.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/favorites/data/items_repository.dart';
+import 'package:fluxer_app/features/favorites/domain/collection.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/collection.dart';
+import 'package:fluxer_app/features/favorites/utils/kind_icon.dart';
+import 'package:fluxer_app/features/favorites/utils/media.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
@@ -108,6 +117,7 @@ class ComposerAutocompleteField extends ConsumerStatefulWidget {
     this.onSelectGif,
     this.onSelectSticker,
     this.onSelectMeme,
+    this.onSelectFavoriteItem,
     super.key,
   }) : assert(
          renderMode != AutocompleteRenderMode.inStack ||
@@ -144,6 +154,8 @@ class ComposerAutocompleteField extends ConsumerStatefulWidget {
   final ValueChanged<StickerEntry>? onSelectSticker;
 
   final ValueChanged<FavoriteMeme>? onSelectMeme;
+
+  final ValueChanged<FavoriteItem>? onSelectFavoriteItem;
 
   @override
   ConsumerState<ComposerAutocompleteField> createState() =>

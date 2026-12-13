@@ -42,4 +42,46 @@ void main() {
     expect(formatPollPercent('en', pollPercent(5, 8)), '63%');
     expect(formatPollPercent('en', pollPercent(0, 0)), '0%');
   });
+
+  test('subtext poll text drops its marker', () {
+    expect(splitPollSubtext('-# small print'), (
+      text: 'small print',
+      subtext: true,
+    ));
+    expect(splitPollSubtext('Lunch -# now'), (
+      text: 'Lunch -# now',
+      subtext: false,
+    ));
+  });
+
+  test('plain poll text names emojis and hides spoilers', () {
+    expect(
+      pollPlainText('-# **Lunch** <:blob:123> at `noon`', testL10n),
+      'Lunch :blob: at noon',
+    );
+    expect(
+      pollPlainText('Who ||wins||?', testL10n),
+      'Who ${testL10n.chatAttachmentSpoiler}?',
+    );
+  });
+
+  test('plain poll text reads mention names', () {
+    expect(
+      pollPlainText(
+        'Ask <@1> in <#2> or <@&3>',
+        testL10n,
+        userName: (String id) => 'Ana',
+        channelName: (String id) => 'general',
+        roleName: (String id) => 'Mods',
+      ),
+      'Ask @Ana in #general or @Mods',
+    );
+  });
+
+  test('plain poll text keeps heading, list and quote markers', () {
+    expect(pollPlainText('# Best **pizza**', testL10n), '# Best pizza');
+    expect(pollPlainText('> quoted', testL10n), '> quoted');
+    expect(pollPlainText('- item', testL10n), '- item');
+    expect(pollPlainText('Lunch\n-# soon', testL10n), 'Lunch soon');
+  });
 }

@@ -1,7 +1,32 @@
+import 'package:fluxer_app/features/chat/utils/messages/accessibility_summary.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:intl/intl.dart';
 
 const Duration _kMaxPollTimerDelay = Duration(days: 24);
+
+final RegExp _kPollSubtextMarker = RegExp(r'^-#\s+');
+
+({String text, bool subtext}) splitPollSubtext(String text) {
+  final Match? marker = _kPollSubtextMarker.firstMatch(text);
+  return marker == null
+      ? (text: text, subtext: false)
+      : (text: text.substring(marker.end), subtext: true);
+}
+
+String pollPlainText(
+  String text,
+  FluxerLocalizations l10n, {
+  MessageMentionNameResolver? userName,
+  MessageMentionNameResolver? roleName,
+  MessageMentionNameResolver? channelName,
+}) => plainTextFromMessageContent(
+  splitPollSubtext(text).text,
+  l10n,
+  userName: userName,
+  roleName: roleName,
+  channelName: channelName,
+  stripBlocks: false,
+);
 
 double pollPercent(int votes, int total) => total > 0 ? votes / total * 100 : 0;
 

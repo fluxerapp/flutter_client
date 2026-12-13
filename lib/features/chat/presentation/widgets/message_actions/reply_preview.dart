@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/re
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/author_context_menu.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/author_tap_target.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/plain_text.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/channel_message_stream_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
@@ -325,8 +326,21 @@ class _ReplyPreviewContent extends ConsumerWidget {
     );
     final content = message.content.trim();
     if (content.isEmpty) {
+      final String? pollQuestion = message.isForwarded
+          ? null
+          : message.poll?.question;
+      final FluxerLocalizations l10n = FluxerLocalizations.of(context);
       return Text(
-        emptyLabel,
+        pollQuestion == null
+            ? emptyLabel
+            : l10n.notificationPollPreview(
+                watchPollPlainText(
+                  ref,
+                  l10n,
+                  pollQuestion,
+                  channelId: message.channelId,
+                ),
+              ),
         style: style.copyWith(fontStyle: FontStyle.italic),
         overflow: TextOverflow.ellipsis,
         maxLines: 1,

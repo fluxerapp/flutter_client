@@ -17,7 +17,7 @@ void main() {
         return fields;
       }),
     );
-    expect(registered, hasLength(31));
+    expect(registered, hasLength(32));
     expect(registered.toSet(), {
       SyncedPreferenceField.favorites,
       SyncedPreferenceField.accessibility,
@@ -33,6 +33,7 @@ void main() {
       SyncedPreferenceField.guildFolders,
       SyncedPreferenceField.localSpamOverrides,
       SyncedPreferenceField.nagbars,
+      SyncedPreferenceField.dismissedUpsells,
       SyncedPreferenceField.textualPreview,
       SyncedPreferenceField.emojiPicker,
       SyncedPreferenceField.stickerPicker,

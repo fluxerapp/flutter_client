@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -169,12 +170,13 @@ Future<void> showAdvancedExpressionAutocompleteSheet(BuildContext context) {
                   onChanged: (value) => notifier
                       .setShowStickersInExpressionAutocomplete(value: value),
                 ),
-                FluxerSettingsSwitchItem.grouped(
-                  label: l10n.advancedSettingShowSavedMediaAutocompleteLabel,
-                  value: chat.showMemesInExpressionAutocomplete,
-                  onChanged: (value) => notifier
-                      .setShowMemesInExpressionAutocomplete(value: value),
-                ),
+                if (!ref.watch(favoritesEnabledProvider))
+                  FluxerSettingsSwitchItem.grouped(
+                    label: l10n.advancedSettingShowSavedMediaAutocompleteLabel,
+                    value: chat.showMemesInExpressionAutocomplete,
+                    onChanged: (value) => notifier
+                        .setShowMemesInExpressionAutocomplete(value: value),
+                  ),
               ],
             ),
           );
@@ -205,12 +207,13 @@ Future<void> showAdvancedInputButtonsSheet(BuildContext context) {
                   value: advanced.showGifButton,
                   onChanged: (value) => notifier.setShowGifButton(value: value),
                 ),
-                FluxerSettingsSwitchItem.grouped(
-                  label: l10n.advancedSettingShowMediaButtonLabel,
-                  value: advanced.showMemesButton,
-                  onChanged: (value) =>
-                      notifier.setShowMemesButton(value: value),
-                ),
+                if (!ref.watch(favoritesEnabledProvider))
+                  FluxerSettingsSwitchItem.grouped(
+                    label: l10n.advancedSettingShowMediaButtonLabel,
+                    value: advanced.showMemesButton,
+                    onChanged: (value) =>
+                        notifier.setShowMemesButton(value: value),
+                  ),
                 FluxerSettingsSwitchItem.grouped(
                   label: l10n.advancedSettingShowStickersButtonLabel,
                   value: advanced.showStickersButton,

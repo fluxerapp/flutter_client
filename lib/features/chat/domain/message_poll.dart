@@ -18,6 +18,9 @@ class PollEmoji {
   final String name;
   final bool animated;
 
+  String get markdown =>
+      id == null ? name : '<${animated ? 'a' : ''}:$name:$id>';
+
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
     'name': name,
@@ -113,6 +116,8 @@ class PollVoteDelta {
   final bool isCurrentUser;
 }
 
+enum PollVoteEcho { voters, answers, answerlessShown, answerlessHidden }
+
 @immutable
 class MessagePoll {
   const MessagePoll({
@@ -121,10 +126,16 @@ class MessagePoll {
     required this.expiry,
     this.allowMultiselect = false,
     this.anonymousVoting = false,
+    this.moderatorsSeeVotes = false,
+    this.resultsVisibility = PollResultsVisibility.always,
     this.isFinalized = false,
     this.counts = const <int, PollAnswerCount>{},
     this.hasResults = true,
+    this.countsHidden = false,
+    this.ownVotesKnown = true,
   });
+
+  static const int unknownAnswerId = 0;
 
   factory MessagePoll.fromSdk(MessagePollResponse sdk) {
     final MessagePollResponseResults? results = sdk.results;
@@ -148,23 +159,38 @@ class MessagePoll {
       expiry: sdk.expiry.toUtc(),
       allowMultiselect: sdk.allowMultiselect,
       anonymousVoting: sdk.anonymousVoting,
+      moderatorsSeeVotes: sdk.moderatorsSeeVotes,
+      resultsVisibility: _knownVisibility(sdk.resultsVisibility),
       isFinalized: results?.isFinalized ?? false,
-      counts: <int, PollAnswerCount>{
-        for (final MessagePollResponseResultsAnswerCounts entry
-            in results?.answerCounts ??
-                const <MessagePollResponseResultsAnswerCounts>[])
-          entry.id: PollAnswerCount(
-            count: math.max(0, entry.count),
-            voted: entry.meVoted,
-          ),
+      counts: switch (results) {
+        null => const <int, PollAnswerCount>{},
+        MessagePollResponseResults(
+          :final List<MessagePollResponseResultsAnswerCounts> answerCounts,
+        ) =>
+          <int, PollAnswerCount>{
+            for (final MessagePollResponseResultsAnswerCounts entry
+                in answerCounts)
+              entry.id: PollAnswerCount(
+                count: math.max(0, entry.count),
+                voted: entry.meVoted,
+              ),
+          },
+        MessagePollResponseResults(:final totalVotes, :final meAnswerIds) =>
+          _hiddenCounts(totalVotes, meAnswerIds ?? const <int>[]),
       },
       hasResults: results != null,
+      countsHidden: results != null && results.answerCounts == null,
+      ownVotesKnown:
+          results == null ||
+          results.answerCounts != null ||
+          results.meAnswerIds != null,
     );
   }
 
   factory MessagePoll.fromRequest(
     PollCreateRequest request, {
     required DateTime createdAt,
+    bool moderatorsSeeVotes = false,
   }) => MessagePoll(
     question: request.question.text,
     answers: <PollAnswer>[
@@ -187,6 +213,17 @@ class MessagePoll {
     expiry: createdAt.toUtc().add(Duration(hours: request.duration)),
     allowMultiselect: request.allowMultiselect,
     anonymousVoting: request.anonymousVoting,
+    moderatorsSeeVotes: request.anonymousVoting && moderatorsSeeVotes,
+    resultsVisibility: switch (request.resultsVisibility) {
+      PollResultsVisibilityInput.always => PollResultsVisibility.always,
+      PollResultsVisibilityInput.afterVoting =>
+        PollResultsVisibility.afterVoting,
+      PollResultsVisibilityInput.afterEnd => PollResultsVisibility.afterEnd,
+      _ =>
+        request.anonymousVoting
+            ? PollResultsVisibility.afterEnd
+            : PollResultsVisibility.always,
+    },
   );
 
   factory MessagePoll.fromJson(Map<String, dynamic> json) => MessagePoll(
@@ -198,6 +235,10 @@ class MessagePoll {
     expiry: DateTime.parse(json['expiry'] as String).toUtc(),
     allowMultiselect: json['allow_multiselect'] as bool? ?? false,
     anonymousVoting: json['anonymous_voting'] as bool? ?? false,
+    moderatorsSeeVotes: json['moderators_see_votes'] as bool? ?? false,
+    resultsVisibility: _knownVisibility(
+      PollResultsVisibility.fromJson(json['results_visibility'] as int? ?? 0),
+    ),
     isFinalized: json['is_finalized'] as bool? ?? false,
     counts: <int, PollAnswerCount>{
       for (final MapEntry<String, dynamic> entry
@@ -209,6 +250,8 @@ class MessagePoll {
         ),
     },
     hasResults: json['has_results'] as bool? ?? true,
+    countsHidden: json['counts_hidden'] as bool? ?? false,
+    ownVotesKnown: json['own_votes_known'] as bool? ?? true,
   );
 
   static MessagePoll? tryDecode(String? json) {
@@ -227,9 +270,13 @@ class MessagePoll {
   final DateTime expiry;
   final bool allowMultiselect;
   final bool anonymousVoting;
+  final bool moderatorsSeeVotes;
+  final PollResultsVisibility resultsVisibility;
   final bool isFinalized;
   final Map<int, PollAnswerCount> counts;
   final bool hasResults;
+  final bool countsHidden;
+  final bool ownVotesKnown;
 
   PollAnswerCount countFor(int answerId) =>
       counts[answerId] ?? PollAnswerCount.none;
@@ -239,12 +286,38 @@ class MessagePoll {
       if (countFor(answer.id).hasVoted) answer.id,
   ];
 
-  int get totalVotes => answers.fold(
+  int get totalVotes => counts.values.fold(
+    0,
+    (int total, PollAnswerCount count) => total + count.count,
+  );
+
+  int get answeredVotes => answers.fold(
     0,
     (int total, PollAnswer answer) => total + countFor(answer.id).count,
   );
 
+  bool get canPreviewResults =>
+      resultsVisibility == PollResultsVisibility.always;
+
+  bool get needsStoredResults =>
+      !hasResults || (countsHidden && !ownVotesKnown);
+
+  PollVoteEcho get ownVoteEcho => !canPreviewResults
+      ? countsHidden
+            ? PollVoteEcho.answerlessHidden
+            : PollVoteEcho.answerlessShown
+      : anonymousVoting
+      ? PollVoteEcho.answers
+      : PollVoteEcho.voters;
+
   bool isClosedAt(DateTime now) => isFinalized || !expiry.isAfter(now);
+
+  bool countsVisibleAt(DateTime now) =>
+      !countsHidden &&
+      (isClosedAt(now) ||
+          canPreviewResults ||
+          (resultsVisibility == PollResultsVisibility.afterVoting &&
+              votedAnswerIds.isNotEmpty));
 
   String encode() => jsonEncode(toJson());
 
@@ -256,12 +329,16 @@ class MessagePoll {
     'expiry': expiry.toIso8601String(),
     'allow_multiselect': allowMultiselect,
     'anonymous_voting': anonymousVoting,
+    'moderators_see_votes': moderatorsSeeVotes,
+    'results_visibility': resultsVisibility.json ?? 0,
     'is_finalized': isFinalized,
     'counts': <String, dynamic>{
       for (final MapEntry<int, PollAnswerCount> entry in counts.entries)
         '${entry.key}': entry.value.toJson(),
     },
     if (!hasResults) 'has_results': false,
+    if (countsHidden) 'counts_hidden': true,
+    if (!ownVotesKnown) 'own_votes_known': false,
   };
 
   MessagePoll applyVotes(Iterable<PollVoteDelta> deltas) {
@@ -297,8 +374,24 @@ class MessagePoll {
     return _withCounts(next);
   }
 
+  MessagePoll endedBy(DateTime time) =>
+      time.isAfter(expiry) ? this : _copy(expiry: time.toUtc());
+
+  MessagePoll withAnswerlessVotes({required int added, required int removed}) {
+    final Map<int, PollAnswerCount> next = Map<int, PollAnswerCount>.of(counts);
+    _put(
+      next,
+      unknownAnswerId,
+      PollAnswerCount(
+        count: math.max(0, countFor(unknownAnswerId).count + added - removed),
+      ),
+    );
+    return _withCounts(next);
+  }
+
   MessagePoll withCurrentUserVotes(List<int> answerIds) {
-    if (anonymousVoting) {
+    if (ownVoteEcho
+        case PollVoteEcho.answers || PollVoteEcho.answerlessHidden) {
       return withOwnVotes(answerIds);
     }
     final List<int> current = votedAnswerIds;
@@ -317,36 +410,91 @@ class MessagePoll {
       ? incoming ?? current
       : current.mergeUpdate(incoming);
 
-  MessagePoll mergeUpdate(MessagePoll incoming) => MessagePoll(
-    question: incoming.question,
-    answers: incoming.answers,
-    expiry: incoming.expiry,
-    allowMultiselect: incoming.allowMultiselect,
-    anonymousVoting: incoming.anonymousVoting,
-    isFinalized: isFinalized || incoming.isFinalized,
-    counts: incoming.hasResults
-        ? <int, PollAnswerCount>{
-            for (final MapEntry<int, PollAnswerCount> entry
-                in incoming.counts.entries)
-              entry.key: PollAnswerCount(
-                count: entry.value.count,
-                voted: entry.value.voted ?? counts[entry.key]?.voted,
-              ),
-          }
-        : counts,
-    hasResults: hasResults || incoming.hasResults,
-  );
+  MessagePoll mergeUpdate(MessagePoll incoming) {
+    final ({Map<int, PollAnswerCount> counts, bool hidden}) merged =
+        switch (incoming) {
+          MessagePoll(hasResults: false) => (
+            counts: counts,
+            hidden: countsHidden,
+          ),
+          MessagePoll(countsHidden: false) => (
+            counts: <int, PollAnswerCount>{
+              for (final MapEntry<int, PollAnswerCount> entry
+                  in incoming.counts.entries)
+                entry.key: PollAnswerCount(
+                  count: entry.value.count,
+                  voted: entry.value.voted ?? counts[entry.key]?.voted,
+                ),
+            },
+            hidden: false,
+          ),
+          MessagePoll(ownVotesKnown: false) when _hasVisibleCounts => (
+            counts: counts,
+            hidden: false,
+          ),
+          _ => (
+            counts: _hiddenCounts(
+              incoming.countFor(unknownAnswerId).count,
+              incoming.ownVotesKnown ? incoming.votedAnswerIds : votedAnswerIds,
+            ),
+            hidden: true,
+          ),
+        };
+    return MessagePoll(
+      question: incoming.question,
+      answers: incoming.answers,
+      expiry: incoming.expiry.isBefore(expiry) ? incoming.expiry : expiry,
+      allowMultiselect: incoming.allowMultiselect,
+      anonymousVoting: incoming.anonymousVoting,
+      moderatorsSeeVotes: incoming.moderatorsSeeVotes,
+      resultsVisibility: incoming.resultsVisibility,
+      isFinalized: isFinalized || incoming.isFinalized,
+      counts: merged.counts,
+      hasResults: hasResults || incoming.hasResults,
+      countsHidden: merged.hidden,
+    );
+  }
 
-  MessagePoll _withCounts(Map<int, PollAnswerCount> next) => MessagePoll(
-    question: question,
-    answers: answers,
-    expiry: expiry,
-    allowMultiselect: allowMultiselect,
-    anonymousVoting: anonymousVoting,
-    isFinalized: isFinalized,
-    counts: next,
-    hasResults: hasResults,
-  );
+  bool get _hasVisibleCounts =>
+      !countsHidden &&
+      answers.any((PollAnswer answer) => countFor(answer.id).count > 0);
+
+  static PollResultsVisibility _knownVisibility(
+    PollResultsVisibility visibility,
+  ) => visibility == PollResultsVisibility.$unknown
+      ? PollResultsVisibility.always
+      : visibility;
+
+  static Map<int, PollAnswerCount> _hiddenCounts(
+    int total,
+    Iterable<int> mine,
+  ) {
+    final Map<int, PollAnswerCount> counts = <int, PollAnswerCount>{};
+    _put(counts, unknownAnswerId, PollAnswerCount(count: math.max(0, total)));
+    for (final int id in mine) {
+      _put(counts, id, const PollAnswerCount(count: 0, voted: true));
+    }
+    return counts;
+  }
+
+  MessagePoll _withCounts(Map<int, PollAnswerCount> next) =>
+      _copy(counts: next);
+
+  MessagePoll _copy({DateTime? expiry, Map<int, PollAnswerCount>? counts}) =>
+      MessagePoll(
+        question: question,
+        answers: answers,
+        expiry: expiry ?? this.expiry,
+        allowMultiselect: allowMultiselect,
+        anonymousVoting: anonymousVoting,
+        moderatorsSeeVotes: moderatorsSeeVotes,
+        resultsVisibility: resultsVisibility,
+        isFinalized: isFinalized,
+        counts: counts ?? this.counts,
+        hasResults: hasResults,
+        countsHidden: countsHidden,
+        ownVotesKnown: ownVotesKnown,
+      );
 
   static void _put(
     Map<int, PollAnswerCount> counts,
@@ -368,7 +516,10 @@ class MessagePoll {
           expiry == other.expiry &&
           allowMultiselect == other.allowMultiselect &&
           anonymousVoting == other.anonymousVoting &&
+          moderatorsSeeVotes == other.moderatorsSeeVotes &&
+          resultsVisibility == other.resultsVisibility &&
           isFinalized == other.isFinalized &&
+          countsHidden == other.countsHidden &&
           listEquals(answers, other.answers) &&
           mapEquals(counts, other.counts);
 
@@ -378,7 +529,10 @@ class MessagePoll {
     expiry,
     allowMultiselect,
     anonymousVoting,
+    moderatorsSeeVotes,
+    resultsVisibility,
     isFinalized,
+    countsHidden,
     Object.hashAll(answers),
     Object.hashAllUnordered(counts.values),
   );

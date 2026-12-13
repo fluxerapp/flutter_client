@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/chat/utils/composer/mention_query.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
@@ -279,6 +280,7 @@ class QuickSwitcher extends _$QuickSwitcher {
             .read(instanceRuntimeConfigProvider)
             .directMessagesDisabled,
         uniqueUsernames: ref.read(uniqueUsernamesProvider),
+        favoritesEnabled: ref.read(favoritesEnabledProvider),
       ),
     );
   }

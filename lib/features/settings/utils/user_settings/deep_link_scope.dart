@@ -48,6 +48,8 @@ String? userSettingsDeepLinkTabForPage(UserSettingsSection section) {
       return 'accessibility';
     case UserSettingsSection.chat:
       return 'chat_settings';
+    case UserSettingsSection.favorites:
+      return 'favorites';
     case UserSettingsSection.audioAndVideo:
       return 'voice_video';
     case UserSettingsSection.notifications:

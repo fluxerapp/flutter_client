@@ -222,6 +222,29 @@ void main() {
       expect(node.flagsCollection.isChecked, CheckedState.isTrue);
     });
 
+    testWidgets('indeterminate checkbox is mixed and checks on tap', (
+      tester,
+    ) async {
+      bool? changed;
+      await tester.pumpWidget(
+        buildTestApp(
+          FluxerCheckbox(
+            value: false,
+            indeterminate: true,
+            onChanged: (value) => changed = value,
+            label: 'Accept terms',
+          ),
+        ),
+      );
+
+      final SemanticsNode node = tester.getSemantics(
+        find.bySemanticsLabel('Accept terms'),
+      );
+      expect(node.flagsCollection.isChecked, CheckedState.mixed);
+      await tester.tap(find.text('Accept terms'));
+      expect(changed, isTrue);
+    });
+
     testWidgets('radio group exposes selected option', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

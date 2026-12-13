@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout
 import 'package:fluxer_app/features/chat/utils/composer/composer_panel.dart';
 import 'package:fluxer_app/features/chat/utils/composer/inline_expression_panel_layout.dart';
 import 'package:fluxer_app/features/chat/utils/composer/inline_expression_panel_scroll_physics.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -621,6 +622,13 @@ class ChatExpressionExpandableSheetState
     _snapToDockedIfNeeded();
   }
 
+  void _onFavoriteItemSelect(FavoriteItemSelection selection) {
+    ref
+        .read(pendingFavoriteItemSelectionProvider.notifier)
+        .setSelection(selection);
+    _snapToDockedIfNeeded();
+  }
+
   void _onBackspace() {
     ref.read(pendingComposerBackspaceProvider.notifier).request();
   }
@@ -746,6 +754,7 @@ class ChatExpressionExpandableSheetState
           onGifSelect: _onGifSelect,
           onStickerSelect: _onStickerSelect,
           onFavoriteMemeSelect: _onFavoriteMemeSelect,
+          onFavoriteItemSelect: _onFavoriteItemSelect,
           onBackspace: _onBackspace,
           contentBuilder: widget.contentBuilder,
         ),
@@ -920,6 +929,7 @@ class _ExpressionSheetBody extends StatefulWidget {
     required this.onGifSelect,
     required this.onStickerSelect,
     required this.onFavoriteMemeSelect,
+    required this.onFavoriteItemSelect,
     required this.onBackspace,
     this.contentBuilder,
   });
@@ -938,6 +948,7 @@ class _ExpressionSheetBody extends StatefulWidget {
   final ValueChanged<FluxerSelectedGif> onGifSelect;
   final ValueChanged<StickerEntry> onStickerSelect;
   final ValueChanged<FavoriteMemeSelection> onFavoriteMemeSelect;
+  final ValueChanged<FavoriteItemSelection> onFavoriteItemSelect;
   final VoidCallback onBackspace;
   final Widget Function(
     BuildContext context,
@@ -1039,6 +1050,7 @@ class _ExpressionSheetBodyState extends State<_ExpressionSheetBody> {
                 onGifSelect: widget.onGifSelect,
                 onStickerSelect: widget.onStickerSelect,
                 onFavoriteMemeSelect: widget.onFavoriteMemeSelect,
+                onFavoriteItemSelect: widget.onFavoriteItemSelect,
                 onBackspace: widget.onBackspace,
               ),
         ),

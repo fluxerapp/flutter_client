@@ -197,6 +197,8 @@ class MessageItem extends ConsumerStatefulWidget {
   final bool isPreviewing;
 
   final MessageRenderSettings? renderSettings;
+  final Widget? pollSlot;
+  final bool hoverTint;
 
   const MessageItem({
     required this.message,
@@ -233,6 +235,8 @@ class MessageItem extends ConsumerStatefulWidget {
     this.previewRoleGuildId,
     this.isPreviewing = false,
     this.renderSettings,
+    this.pollSlot,
+    this.hoverTint = true,
     super.key,
   });
 
@@ -887,7 +891,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             ),
           )
         : null;
-    final Color? hoverTintColor = mentionJumpHighlight
+    final Color? hoverTintColor = mentionJumpHighlight || !widget.hoverTint
         ? null
         : showMentionHighlight
         ? _kMentionColor.withValues(alpha: _kMentionHoverOverlayAlpha)
@@ -982,10 +986,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 ? EdgeInsets.zero
                 : widget.inboxPreviewMode
                 ? EdgeInsetsDirectional.only(
-                    start: hasLeftAccentBar ? 7 : 8,
-                    end: 8,
-                    top: isGrouped ? 2 : 8,
-                    bottom: isGrouped ? 2 : 8,
+                    start: hasLeftAccentBar
+                        ? kMessagePreviewRowPadding - 1
+                        : kMessagePreviewRowPadding,
+                    end: kMessagePreviewRowPadding,
+                    top: isGrouped ? 2 : kMessagePreviewRowPadding,
+                    bottom: isGrouped ? 2 : kMessagePreviewRowPadding,
                   )
                 : EdgeInsetsDirectional.only(
                     start: hasLeftAccentBar ? 14 : kMessageRowPaddingHorizontal,
@@ -1641,7 +1647,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         ),
       ),
       if (msg.poll case final MessagePoll poll)
-        wrapPart(PollCard(message: msg, poll: poll)),
+        wrapPart(PollCard(message: msg, poll: poll))
+      else if (widget.pollSlot case final Widget slot)
+        wrapPart(slot),
       if (msg.attachments.isNotEmpty)
         AttachmentListRenderer(
           attachments: msg.attachments,

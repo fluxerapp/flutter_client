@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/dm/utils/group_dm_display_name.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/role_providers.dart';
 import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
@@ -449,14 +450,14 @@ final FutureProviderFamily<String?, String> _dmNameByChannelIdProvider =
       );
     });
 
-class AppPageJumpLinkMention extends StatelessWidget {
+class AppPageJumpLinkMention extends ConsumerWidget {
   const AppPageJumpLinkMention({required this.page, this.baseStyle, super.key});
 
   final AppPageId page;
   final TextStyle? baseStyle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     final style = _mentionTextStyle(
@@ -478,7 +479,14 @@ class AppPageJumpLinkMention extends StatelessWidget {
             color: colors.markupMentionText,
           ),
           SizedBox(width: _mentionInlineGap(style)),
-          _MentionLabel(appPageLabel(l10n, page), style: style),
+          _MentionLabel(
+            appPageLabel(
+              l10n,
+              page,
+              favoritesEnabled: ref.watch(favoritesEnabledProvider),
+            ),
+            style: style,
+          ),
         ],
       ),
     );

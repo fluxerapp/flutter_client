@@ -4,16 +4,19 @@ import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_emoji.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_stats.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/fade_swap.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/vote_mark.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
-import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 class PollAnswerRow extends StatefulWidget {
   const PollAnswerRow({
+    required this.channelId,
+    required this.messageId,
+    required this.label,
     required this.answer,
     required this.count,
     required this.totalVotes,
@@ -31,6 +34,9 @@ class PollAnswerRow extends StatefulWidget {
     super.key,
   });
 
+  final String channelId;
+  final String messageId;
+  final String label;
   final PollAnswer answer;
   final PollAnswerCount count;
   final int totalVotes;
@@ -73,7 +79,7 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
               enabled: false,
               checked: widget.selected,
               inMutuallyExclusiveGroup: !widget.multiselect,
-              label: widget.answer.text,
+              label: widget.label,
               excludeSemantics: true,
               child: _buildSurface(context, const <WidgetState>{}),
             )
@@ -83,7 +89,7 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
               container: true,
               checked: widget.selected,
               inMutuallyExclusiveGroup: !widget.multiselect,
-              semanticLabel: widget.answer.text,
+              semanticLabel: widget.label,
               excludeChildSemantics: true,
               focusNode: widget.focusNode,
               focusRingRadius: context.layout.radiusLg,
@@ -207,18 +213,23 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
 
   Widget _buildContent(BuildContext context) {
     final bool enabled = widget.showResult || widget.onChoose != null;
-    final Widget text = Text(
-      widget.answer.text,
-      textDirection: firstStrongTextDirection(widget.answer.text),
-      style: context.textStyles.bodySmall.copyWith(
-        color: enabled
-            ? context.colors.textPrimary
-            : context.colors.textSecondary,
-        fontSize: 15,
-        fontWeight: widget.showResult && widget.winner
-            ? FontWeight.w600
-            : FontWeight.w500,
-        height: 1.25,
+    final Widget text = Semantics(
+      label: widget.label,
+      excludeSemantics: true,
+      child: PollText(
+        text: widget.answer.text,
+        channelId: widget.channelId,
+        messageId: widget.messageId,
+        style: context.textStyles.bodySmall.copyWith(
+          color: enabled
+              ? context.colors.textPrimary
+              : context.colors.textSecondary,
+          fontSize: 15,
+          fontWeight: widget.showResult && widget.winner
+              ? FontWeight.w600
+              : FontWeight.w500,
+          height: 1.25,
+        ),
       ),
     );
     return Row(
@@ -251,7 +262,7 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
                 ? const EdgeInsetsDirectional.only(top: 2)
                 : const EdgeInsetsDirectional.only(start: _kGap),
             child: PollAnswerStats(
-              answerText: widget.answer.text,
+              answerText: widget.label,
               count: widget.count.count,
               totalVotes: widget.totalVotes,
               winner: widget.winner,

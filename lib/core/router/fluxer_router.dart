@@ -38,8 +38,10 @@ import 'package:fluxer_app/features/guilds/presentation/pages/roles_page.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/root_placeholder.dart';
 import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:fluxer_app/features/members/presentation/pages/guild_members_page.dart';
+import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/presentation/notifications_page.dart';
 import 'package:fluxer_app/features/notifications/presentation/recent_mentions_page.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/inbox_tab_redirect.dart';
 import 'package:fluxer_app/features/profile/presentation/profile_page.dart';
 import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/presentation/guild_settings_modal.dart'
@@ -928,7 +930,10 @@ GoRouter fluxerRouter(Ref ref) {
                   context: context,
                   key: state.pageKey,
                   name: state.name,
-                  child: const SavedMessagesPage(),
+                  child: const InboxTabRedirect(
+                    tab: InboxTab.bookmarks,
+                    child: SavedMessagesPage(),
+                  ),
                 ),
               ),
               GoRoute(
@@ -938,7 +943,10 @@ GoRouter fluxerRouter(Ref ref) {
                   context: context,
                   key: state.pageKey,
                   name: state.name,
-                  child: const RecentMentionsPage(),
+                  child: const InboxTabRedirect(
+                    tab: InboxTab.mentions,
+                    child: RecentMentionsPage(),
+                  ),
                 ),
               ),
             ],

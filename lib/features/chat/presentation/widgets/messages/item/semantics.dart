@@ -55,10 +55,11 @@ class MessageSemantics extends ConsumerWidget {
       use12Hour: ref.watch(use12HourTimeFormatProvider),
       now: ref.watch(localDayProvider),
     );
-    final String content = message.displayedContent;
+    final String mentionText =
+        '${message.displayedContent} ${message.poll?.question ?? ''}';
     final Map<String, String> userNames = <String, String>{
       for (final String id in messageMentionIds(
-        content,
+        mentionText,
         MessageContentPatterns.userMention,
       ))
         id: watchMentionUserDisplayName(
@@ -70,7 +71,7 @@ class MessageSemantics extends ConsumerWidget {
     };
     final Map<String, String> roleNames = <String, String>{
       for (final String id in messageMentionIds(
-        content,
+        mentionText,
         MessageContentPatterns.roleMention,
       ))
         if (ref.watch(roleByIdProvider(id).select((async) => async.value?.name))
@@ -79,7 +80,7 @@ class MessageSemantics extends ConsumerWidget {
     };
     final Map<String, String> channelNames = <String, String>{
       for (final String id in messageMentionIds(
-        content,
+        mentionText,
         MessageContentPatterns.channelMention,
       ))
         if (ref.watch(

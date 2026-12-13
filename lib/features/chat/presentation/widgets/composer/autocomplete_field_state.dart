@@ -190,6 +190,9 @@ class ComposerAutocompleteFieldState
     );
   }
 
+  static const Duration _kFavoritesRemoteDebounce = Duration(milliseconds: 120);
+  static const int _kFavoritesMinRemoteQuery = 2;
+
   static const Set<ComposerAutocompleteTriggerKind> _mentionTriggerKinds =
       <ComposerAutocompleteTriggerKind>{
         ComposerAutocompleteTriggerKind.mention,
@@ -1294,6 +1297,10 @@ class ComposerAutocompleteFieldState
   }
 
   void _syncMemes(ComposerAutocompleteTrigger trigger, int generation) {
+    if (ref.read(favoritesEnabledProvider)) {
+      unawaited(_syncFavoriteItems(trigger, generation));
+      return;
+    }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String q = trigger.matchedText.trim().toLowerCase();
     final List<FavoriteMeme> all =
@@ -1325,6 +1332,98 @@ class ComposerAutocompleteFieldState
           .toList(),
       heading: l10n.composerAutocompleteMediaHeading,
     );
+  }
+
+  Future<void> _syncFavoriteItems(
+    ComposerAutocompleteTrigger trigger,
+    int generation,
+  ) async {
+    final String query = trigger.matchedText.trim();
+    final FavoritesCollection collection = ref.read(favoriteItemsProvider);
+    unawaited(ref.read(favoriteItemsProvider.notifier).ensureLoaded());
+    final List<FavoriteItem> local;
+    if (query.isEmpty) {
+      final Map<String, int> ranks =
+          ref.read(favoriteMemeUsageRanksProvider).value ??
+          const <String, int>{};
+      final List<FavoriteItem> frecent =
+          collection.items
+              .where((FavoriteItem item) => (ranks[item.id] ?? 0) > 0)
+              .toList()
+            ..sort(
+              (FavoriteItem a, FavoriteItem b) =>
+                  (ranks[b.id] ?? 0).compareTo(ranks[a.id] ?? 0),
+            );
+      local = mergeFavoritesResults(
+        frecent,
+        collection.items,
+        removedIds: collection.removedIds,
+      );
+    } else {
+      local = filterFavoriteItems(collection.items, kind: null, query: query);
+    }
+    _setFavoriteRows(local, generation);
+    if (collection.isComplete || query.length < _kFavoritesMinRemoteQuery) {
+      return;
+    }
+    await Future<void>.delayed(_kFavoritesRemoteDebounce);
+    if (!mounted || generation != _syncGeneration) {
+      return;
+    }
+    try {
+      final FavoritesSearchPage page = await ref
+          .read(favoriteItemsRepositoryProvider)
+          .search(query, limit: kMentionResultLimit);
+      if (!mounted || generation != _syncGeneration) {
+        return;
+      }
+      _setFavoriteRows(
+        mergeFavoritesResults(local, <FavoriteItem>[
+          for (final wire in page.items) FavoriteItem(wire),
+        ], removedIds: ref.read(favoriteItemsProvider).removedIds),
+        generation,
+      );
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[Favorites] Autocomplete search failed',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  void _setFavoriteRows(List<FavoriteItem> items, int generation) {
+    if (!mounted || generation != _syncGeneration) {
+      return;
+    }
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final double ratio = MediaQuery.devicePixelRatioOf(context);
+    _setRows(
+      items
+          .where((FavoriteItem item) => !item.isUnavailable)
+          .take(kMentionResultLimit)
+          .map((FavoriteItem item) {
+            final String? preview = favoriteThumbUrl(
+              item,
+              cssWidth: 32,
+              devicePixelRatio: ratio,
+            );
+            return _ComposerRow(
+              title: item.name,
+              onApply: () => _applyFavoriteItem(item),
+              mediaPreviewUrl: preview,
+              leadingIcon: preview == null ? favoriteKindIcon(item.kind) : null,
+            );
+          })
+          .toList(),
+      heading: l10n.favoriteItemsTab,
+    );
+  }
+
+  void _applyFavoriteItem(FavoriteItem item) {
+    widget.onSelectFavoriteItem?.call(item);
+    widget.slashSession?.clear();
+    _afterApply();
   }
 
   Future<void> _syncSlashSession(int generation) async {

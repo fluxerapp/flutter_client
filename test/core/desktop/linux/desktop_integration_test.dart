@@ -457,17 +457,63 @@ void main() {
       );
     });
 
-    test('leaves integration to a system package', () async {
+    test('leaves the entry and icon to a system package', () async {
       File(home.path('system/applications/com.fluxer.oxygen.desktop'))
         ..createSync(recursive: true)
         ..writeAsStringSync(_bundledEntry);
 
       await home.integrate();
 
-      expect(home.files(), <String>[
-        'system/applications/com.fluxer.oxygen.desktop',
-      ], reason: 'the package owns the entry, icon and handler');
+      expect(
+        home.files(),
+        unorderedEquals(<String>[
+          'system/applications/com.fluxer.oxygen.desktop',
+          'config/mimeapps.list',
+        ]),
+        reason: 'the package owns the entry and icon',
+      );
     });
+
+    test('makes a system package the fluxer:// default handler', () async {
+      File(home.path('system/applications/com.fluxer.oxygen.desktop'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(_bundledEntry);
+
+      await home.integrate();
+
+      expect(
+        File(home.path('config/mimeapps.list')).readAsStringSync(),
+        '[Default Applications]\n'
+        'x-scheme-handler/fluxer=com.fluxer.oxygen.desktop\n',
+        reason:
+            'without a default xdg-open may pick another fluxer:// handler, '
+            'such as the electron client',
+      );
+    });
+
+    test(
+      'keeps a fluxer:// handler the user chose over a system package',
+      () async {
+        File(home.path('system/applications/com.fluxer.oxygen.desktop'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(_bundledEntry);
+        final File mimeapps = File(home.path('config/mimeapps.list'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync(
+            '[Default Applications]\n'
+            'x-scheme-handler/fluxer=other.desktop\n',
+          );
+
+        await home.integrate();
+
+        expect(
+          mimeapps.readAsStringSync(),
+          '[Default Applications]\n'
+          'x-scheme-handler/fluxer=other.desktop\n',
+          reason: 'an existing default is the user decision',
+        );
+      },
+    );
 
     test('removes its entry once a system package is installed', () async {
       await home.integrate();

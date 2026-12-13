@@ -53,6 +53,7 @@ Map<String, dynamic> buildMessageCreateBody({
   String? clientNonce,
   List<String> stickerIds = const [],
   String? favoriteMemeId,
+  String? favoriteItemId,
   List<ApiAttachmentMetadata>? attachments,
   int? messageFlags,
   bool tts = false,
@@ -69,7 +70,9 @@ Map<String, dynamic> buildMessageCreateBody({
   if (stickerIds.isNotEmpty) {
     body['sticker_ids'] = stickerIds;
   }
-  if (favoriteMemeId != null) {
+  if (favoriteItemId != null) {
+    body['favorite_item_id'] = favoriteItemId;
+  } else if (favoriteMemeId != null) {
     body['favorite_meme_id'] = favoriteMemeId;
   }
   if (messageFlags != null && messageFlags != 0) {
@@ -132,6 +135,7 @@ class MessageRepository {
   final String? _currentUserId;
   final MessageMentionContextCache? _mentionContextCache;
   final String? Function()? _gatewaySessionId;
+  final bool Function()? _withSavedState;
   late final FluxerWorkerApi _workerApi = FluxerWorkerApi(_dio);
   final Map<String, Future<MessageListLoadResult>> _inFlightPages =
       <String, Future<MessageListLoadResult>>{};
@@ -143,6 +147,7 @@ class MessageRepository {
     this._currentUserId, {
     this._mentionContextCache,
     this._gatewaySessionId,
+    this._withSavedState,
   });
 
   Future<List<Message>> getCachedMessages(
@@ -253,14 +258,22 @@ class MessageRepository {
         : null;
 
     try {
+      final bool withSaved = _withSavedState?.call() ?? false;
       final List<MessageResponseSchema> data = await _workerApi.listMessages(
         channelId: channelId,
         limit: limit.toString(),
         before: before,
         after: after,
         around: around,
+        withSaved: withSaved,
       );
       mark('http');
+      if (withSaved) {
+        await _db.savedMessageDao.applySavedStates(<String, bool>{
+          for (final MessageResponseSchema sdk in data)
+            if (sdk.saved case final bool saved) sdk.id: saved,
+        });
+      }
 
       final List<Message> embeddedReplyParents = <Message>[];
       for (final sdk in data) {
@@ -904,6 +917,7 @@ class MessageRepository {
     String? clientNonce,
     List<String> stickerIds = const [],
     String? favoriteMemeId,
+    String? favoriteItemId,
     List<ApiAttachmentMetadata>? attachmentMetadata,
     List<XFile>? attachmentFiles,
     int? messageFlags,
@@ -920,6 +934,7 @@ class MessageRepository {
         clientNonce: clientNonce,
         stickerIds: stickerIds,
         favoriteMemeId: favoriteMemeId,
+        favoriteItemId: favoriteItemId,
         attachments: attachmentMetadata,
         messageFlags: messageFlags,
         tts: tts,
@@ -1228,7 +1243,7 @@ class MessageRepository {
   }
 
   Future<Message> _withStoredPollResults(Message message) async {
-    if (message.poll?.hasResults ?? true) {
+    if (!(message.poll?.needsStoredResults ?? false)) {
       return message;
     }
     final MessagePoll? stored = await _db.messageDao.getPoll(

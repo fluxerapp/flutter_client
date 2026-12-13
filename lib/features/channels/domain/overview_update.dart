@@ -59,6 +59,7 @@ class ChannelOverviewFormState {
     required this.voiceConnectionLimit,
     required this.rtcRegion,
     this.rtcP2p = false,
+    this.moderatorsSeeAnonymousVotes = false,
     this.announcement = false,
     this.defaultAutoArchiveDuration = defaultThreadAutoArchiveDuration,
     this.defaultThreadRateLimitPerUser = 0,
@@ -76,6 +77,7 @@ class ChannelOverviewFormState {
   final int voiceConnectionLimit;
   final String? rtcRegion;
   final bool rtcP2p;
+  final bool moderatorsSeeAnonymousVotes;
   final bool announcement;
   final int defaultAutoArchiveDuration;
   final int defaultThreadRateLimitPerUser;
@@ -97,6 +99,7 @@ class ChannelOverviewFormState {
           channel.voiceConnectionLimit ?? kDefaultVoiceConnectionLimit,
       rtcRegion: channel.rtcRegion,
       rtcP2p: channel.rtcP2p,
+      moderatorsSeeAnonymousVotes: channel.moderatorsSeeAnonymousVotes,
       announcement: channel.type == ChannelType.guildAnnouncement,
       defaultAutoArchiveDuration:
           channel.defaultAutoArchiveDuration ??
@@ -120,6 +123,7 @@ class ChannelOverviewFormState {
         voiceConnectionLimit != original.voiceConnectionLimit ||
         rtcRegion != original.rtcRegion ||
         rtcP2p != original.rtcP2p ||
+        moderatorsSeeAnonymousVotes != original.moderatorsSeeAnonymousVotes ||
         announcement != original.announcement ||
         defaultAutoArchiveDuration != original.defaultAutoArchiveDuration ||
         defaultThreadRateLimitPerUser != original.defaultThreadRateLimitPerUser;
@@ -140,6 +144,7 @@ class ChannelOverviewFormState {
     int? voiceConnectionLimit,
     Object? rtcRegion = _unset,
     bool? rtcP2p,
+    bool? moderatorsSeeAnonymousVotes,
     bool? announcement,
     int? defaultAutoArchiveDuration,
     int? defaultThreadRateLimitPerUser,
@@ -161,6 +166,8 @@ class ChannelOverviewFormState {
           ? this.rtcRegion
           : rtcRegion as String?,
       rtcP2p: rtcP2p ?? this.rtcP2p,
+      moderatorsSeeAnonymousVotes:
+          moderatorsSeeAnonymousVotes ?? this.moderatorsSeeAnonymousVotes,
       announcement: announcement ?? this.announcement,
       defaultAutoArchiveDuration:
           defaultAutoArchiveDuration ?? this.defaultAutoArchiveDuration,
@@ -323,6 +330,12 @@ Set<String> overviewUpdateIncludeNullFields({
   return fields;
 }
 
+const Set<ChannelType> anonymousVotesSettingChannelTypes = <ChannelType>{
+  ChannelType.guildText,
+  ChannelType.guildVoice,
+  ChannelType.guildAnnouncement,
+};
+
 Map<String, dynamic> buildChannelOverviewPatchBody({
   required Channel channel,
   required ChannelOverviewFormState current,
@@ -349,6 +362,13 @@ Map<String, dynamic> buildChannelOverviewPatchBody({
   if (includeNullFields.contains('content_warning_text')) {
     final String trimmed = current.contentWarningText.trim();
     patch['content_warning_text'] = trimmed.isEmpty ? null : trimmed;
+  }
+  if (canManageChannel &&
+      anonymousVotesSettingChannelTypes.contains(channel.type) &&
+      current.moderatorsSeeAnonymousVotes !=
+          original.moderatorsSeeAnonymousVotes) {
+    patch['moderators_see_anonymous_votes'] =
+        current.moderatorsSeeAnonymousVotes;
   }
   if (canManageChannel && isTextThreadParentType(channel.type)) {
     if (current.defaultAutoArchiveDuration !=

@@ -200,17 +200,32 @@ class ReactionHandler {
       ),
     );
     final String? selfUserId = _ctx.selfUserId;
-    final MessagePoll? poll = await writePoll(
-      channelId,
-      messageId,
-      (MessagePoll current) => current.applyVotes(<PollVoteDelta>[
-        for (final GatewayPollVote vote in votes)
+    final List<PollVoteDelta> deltas = <PollVoteDelta>[
+      for (final GatewayPollVote vote in votes)
+        if (vote.answerId case final int answerId)
           PollVoteDelta(
-            answerId: vote.answerId,
+            answerId: answerId,
             isAdd: isAdd,
             isCurrentUser: selfUserId != null && vote.userId == selfUserId,
           ),
-      ]),
+    ];
+    final int answerless = votes.length - deltas.length;
+    if (answerless > 0) {
+      _ctx.emit(
+        () => _gateway.onPollAnswerlessVotes?.call(
+          channelId,
+          messageId,
+          change: isAdd ? answerless : -answerless,
+        ),
+      );
+    }
+    if (deltas.isEmpty) {
+      return;
+    }
+    final MessagePoll? poll = await writePoll(
+      channelId,
+      messageId,
+      (MessagePoll current) => current.applyVotes(deltas),
     );
     if (poll != null) {
       _ctx.emit(

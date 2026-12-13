@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_comp
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/services/composer_context.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/expression_picker_geometry.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -77,6 +78,7 @@ class ComposerExpressionPickerActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bool touchActions = isTouchPrimaryInput(ref);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool favorites = ref.watch(favoritesEnabledProvider);
     composer.lastComposerEnabled = perms.isComposerEnabled;
     return FluxerEmojiPickerPopout(
       key: composer.expressionPickerKey,
@@ -93,6 +95,7 @@ class ComposerExpressionPickerActions extends ConsumerWidget {
           composer.expressionPickerKey.currentState?.close();
         }
       },
+      onFavoriteItemSelected: composer.insert.handleFavoriteItemSelection,
       onTabChanged: (_) => composer.syncOpenPickerTab(),
       onOpenChanged: (_) => composer.syncOpenPickerTab(),
       returnFocusNode: composer.focusNode,
@@ -108,8 +111,10 @@ class ComposerExpressionPickerActions extends ConsumerWidget {
               in _kPickerButtons)
             if (composerButtonTabs.contains(tab))
               ComposerActionButton(
-                icon: icon,
-                tooltip: expressionTabLabel(tab, l10n),
+                icon: favorites && tab == ExpressionPickerTab.memes
+                    ? PhosphorIconsFill.star
+                    : icon,
+                tooltip: expressionTabLabel(tab, l10n, favorites: favorites),
                 keybindAction: keybindAction,
                 active: !touchActions && composer.openPickerTab == tab,
                 expanded: touchActions ? null : composer.openPickerTab == tab,

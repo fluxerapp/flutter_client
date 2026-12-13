@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/features/chat/domain/anonymous_poll_access.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/domain/poll_privacy.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_row.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/vote_button.dart';
@@ -20,11 +20,13 @@ import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
+import 'package:material_ui/material_ui.dart' as flutter;
 
 import '../../../../../../helpers/input_modality_override.dart';
 import '../../../../../../helpers/open_test_database.dart';
 import '../../../../../../helpers/poll_fixtures.dart';
 import '../../../../../../helpers/pump_fluxer_app.dart';
+import '../../../../../../helpers/rendered_text_test_helpers.dart';
 import '../../../../../../helpers/test_l10n.dart';
 
 class _FakePollVotes extends Fake implements PollVotes {
@@ -49,6 +51,17 @@ class _EmptyVoters extends PollVoters {
       const PollVotersState(users: <UserPartialResponse>[], hasMore: false);
 }
 
+const Map<int, PollAnswerCount> _kFiveForPizza = <int, PollAnswerCount>{
+  1: PollAnswerCount(count: 5),
+};
+
+const PollChannelContext _kChannel = (
+  groupDm: false,
+  smallGroup: false,
+  moderatorsSeeVotes: false,
+  canSeeAnonymousVotes: false,
+);
+
 void main() {
   late _FakePollVotes votes;
   FluxerDatabase? db;
@@ -64,7 +77,7 @@ void main() {
     bool touch = false,
     Size size = const Size(1000, 900),
     double width = 448,
-    AnonymousPollAccess access = AnonymousPollAccess.moderatorsOnly,
+    PollChannelContext channel = _kChannel,
     MessageDeliveryState deliveryState = MessageDeliveryState.sent,
     bool animate = false,
     String messageId = kPollMessageId,
@@ -80,7 +93,7 @@ void main() {
           fluxerDatabaseProvider.overrideWithValue(db ??= openTestDatabase()),
           pollVotesProvider.overrideWithValue(votes),
           pollVotersProvider.overrideWith2((_) => _EmptyVoters()),
-          anonymousPollAccessProvider.overrideWith((ref, id) => access),
+          pollChannelContextProvider.overrideWith((ref, id) => channel),
         ],
         child: MediaQuery(
           data: MediaQueryData(size: size, disableAnimations: !animate),
@@ -110,6 +123,10 @@ void main() {
         widget is PollAnswerRow && widget.showResult == showResult,
   );
   Finder choices() => rows(showResult: false);
+  Finder answerText(String text) => findRenderedTextContaining(text).first;
+  Finder answerRow(String text) => find
+      .ancestor(of: answerText(text), matching: find.byType(PollAnswerRow))
+      .first;
   Finder results() => rows(showResult: true);
 
   List<String> selected(WidgetTester tester) => <String>[
@@ -140,9 +157,9 @@ void main() {
       await tester.tap(find.byType(PollVoteButton), kind: kind);
       expect(votes.votes, isEmpty);
 
-      await tester.tap(find.text('Pizza'), kind: kind);
+      await tester.tap(answerRow('Pizza'), kind: kind);
       await tester.pump();
-      await tester.tap(find.text('Sushi'), kind: kind);
+      await tester.tap(answerRow('Sushi'), kind: kind);
       await tester.pump();
       expect(selected(tester), <String>['Sushi']);
 
@@ -183,7 +200,7 @@ void main() {
     await pumpCard(tester, testPoll(multiselect: true));
 
     for (final String answer in <String>['Pizza', 'Tacos', 'Pizza', 'Sushi']) {
-      await tester.tap(find.text(answer));
+      await tester.tap(answerRow(answer));
       await tester.pump();
     }
     expect(selected(tester), <String>['Sushi', 'Tacos']);
@@ -250,7 +267,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
 
     await tester.tap(find.text(testL10n.pollShowResults));
@@ -267,7 +284,7 @@ void main() {
       .getSize(
         find.descendant(
           of: find.ancestor(
-            of: find.text(answer),
+            of: answerText(answer),
             matching: find.byType(PollAnswerRow),
           ),
           matching: find.descendant(
@@ -308,7 +325,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       expect(barWidth(tester, 'Pizza'), allOf(greaterThan(0), lessThan(full)));
-      await tester.tap(find.text('Sushi'));
+      await tester.tap(answerRow('Sushi'));
       await tester.pump();
       expect(selected(tester), <String>['Sushi']);
 
@@ -356,7 +373,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
     await tester.tap(find.text(testL10n.pollShowResults));
     await tester.pump();
@@ -386,7 +403,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpCard(tester, testPoll());
-    await tester.tap(find.text('Tacos'));
+    await tester.tap(answerRow('Tacos'));
     await tester.pump();
 
     ProviderScope.containerOf(tester.element(find.byType(PollCard)))
@@ -466,7 +483,7 @@ void main() {
       testPoll(),
       deliveryState: MessageDeliveryState.sending,
     );
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pump();
 
     expect(selected(tester), isEmpty);
@@ -486,11 +503,11 @@ void main() {
       size: const Size(375, 812),
       width: 288,
     );
-    await tester.tap(find.text('Pizza'));
+    await tester.tap(answerRow('Pizza'));
     await tester.pumpAndSettle();
     expect(find.byType(PollVoterList), findsNothing);
 
-    await tester.tap(find.text('Sushi'));
+    await tester.tap(answerRow('Sushi'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<PollVoterList>(find.byType(PollVoterList)).answerId,
@@ -498,41 +515,244 @@ void main() {
     );
   });
 
-  for (final (AnonymousPollAccess access, String notice, Matcher voters)
-      in <(AnonymousPollAccess, String, Matcher)>[
+  for (final (
+        String name,
+        MessagePoll poll,
+        PollChannelContext channel,
+        String line,
+        Matcher voters,
+      )
+      in <(String, MessagePoll, PollChannelContext, String, Matcher)>[
         (
-          AnonymousPollAccess.nobody,
-          testL10n.pollAnonymousNotice,
-          findsNothing,
-        ),
-        (
-          AnonymousPollAccess.moderatorsOnly,
-          testL10n.pollAnonymousModeratorsNotice,
-          findsNothing,
-        ),
-        (
-          AnonymousPollAccess.granted,
-          testL10n.pollAnonymousVisibleNotice,
+          'a public poll',
+          testPoll(finalized: true, counts: _kFiveForPizza),
+          _kChannel,
+          testL10n.pollPrivacyPublic,
           findsOneWidget,
         ),
-      ]) {
-    testWidgets('anonymous poll with ${access.name} access to voters', (
-      WidgetTester tester,
-    ) async {
-      await pumpCard(
-        tester,
-        testPoll(
-          anonymous: true,
-          finalized: true,
-          counts: const <int, PollAnswerCount>{1: PollAnswerCount(count: 5)},
+        (
+          'an anonymous poll moderators may see',
+          testPoll(
+            anonymous: true,
+            moderatorsSeeVotes: true,
+            finalized: true,
+            counts: _kFiveForPizza,
+          ),
+          (
+            groupDm: false,
+            smallGroup: false,
+            moderatorsSeeVotes: true,
+            canSeeAnonymousVotes: true,
+          ),
+          testL10n.pollPrivacyModerators,
+          findsOneWidget,
         ),
-        access: access,
-      );
-      expect(find.text(notice), findsOneWidget);
+        (
+          'an anonymous poll without the permission',
+          testPoll(
+            anonymous: true,
+            moderatorsSeeVotes: true,
+            finalized: true,
+            counts: _kFiveForPizza,
+          ),
+          _kChannel,
+          testL10n.pollPrivacyModerators,
+          findsNothing,
+        ),
+        (
+          'a fully anonymous poll',
+          testPoll(anonymous: true, finalized: true, counts: _kFiveForPizza),
+          (
+            groupDm: false,
+            smallGroup: false,
+            moderatorsSeeVotes: true,
+            canSeeAnonymousVotes: true,
+          ),
+          testL10n.pollPrivacyAnonymous,
+          findsNothing,
+        ),
+        (
+          'an anonymous poll in a group',
+          testPoll(anonymous: true, finalized: true, counts: _kFiveForPizza),
+          (
+            groupDm: true,
+            smallGroup: true,
+            moderatorsSeeVotes: false,
+            canSeeAnonymousVotes: false,
+          ),
+          testL10n.pollPrivacyAnonymousGroup,
+          findsNothing,
+        ),
+      ]) {
+    testWidgets('$name says who can see votes', (WidgetTester tester) async {
+      await pumpCard(tester, poll, channel: channel);
+      expect(find.text(line), findsOneWidget);
 
       await tester.tap(find.text(testL10n.pollVoteCount(5)).first);
       await tester.pumpAndSettle();
       expect(find.byType(PollVoterList), voters);
     });
   }
+
+  testWidgets('warns that counts can give a vote away in a small group', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pumpCard(
+      tester,
+      testPoll(anonymous: true),
+      channel: (
+        groupDm: false,
+        smallGroup: true,
+        moderatorsSeeVotes: false,
+        canSeeAnonymousVotes: false,
+      ),
+    );
+    expect(find.bySemanticsLabel(testL10n.pollPrivacySmallGroup), findsOne);
+
+    await pumpCard(
+      tester,
+      testPoll(anonymous: true, results: PollResultsVisibility.afterEnd),
+      channel: (
+        groupDm: false,
+        smallGroup: true,
+        moderatorsSeeVotes: false,
+        canSeeAnonymousVotes: false,
+      ),
+    );
+    expect(find.bySemanticsLabel(testL10n.pollPrivacySmallGroup), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('hidden results wait for the end, even after voting', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        results: PollResultsVisibility.afterEnd,
+        countsHidden: true,
+        counts: const <int, PollAnswerCount>{
+          MessagePoll.unknownAnswerId: PollAnswerCount(count: 7),
+        },
+      ),
+    );
+    expect(find.text(testL10n.pollResultsAfterEnd), findsOneWidget);
+    expect(find.text(testL10n.pollShowResults), findsNothing);
+    expect(find.text(testL10n.pollVoteCount(7)), findsOneWidget);
+
+    await tester.tap(answerRow('Sushi'));
+    await tester.pump();
+    await tester.tap(find.byType(PollVoteButton));
+    await tester.pump();
+    expect(votes.votes, <List<int>>[
+      <int>[2],
+    ]);
+    expect(results(), findsNothing);
+    expect(selected(tester), <String>['Sushi']);
+    expect(
+      tester
+          .widgetList<PollAnswerRow>(choices())
+          .every((PollAnswerRow row) => row.onChoose == null),
+      isTrue,
+    );
+    expect(find.text(testL10n.pollRemoveVote), findsOneWidget);
+    expect(find.text(testL10n.pollResultsAfterEnd), findsOneWidget);
+  });
+
+  testWidgets('results after voting show once the counts arrive', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(results: PollResultsVisibility.afterVoting, countsHidden: true),
+    );
+    expect(find.text(testL10n.pollResultsAfterVoting), findsOneWidget);
+    expect(find.text(testL10n.pollShowResults), findsNothing);
+
+    await pumpCard(
+      tester,
+      testPoll(
+        results: PollResultsVisibility.afterVoting,
+        counts: const <int, PollAnswerCount>{
+          1: PollAnswerCount(count: 3),
+          2: PollAnswerCount(count: 1, voted: true),
+        },
+      ),
+      messageId: 'voted',
+    );
+    expect(find.text(testL10n.pollResultsAfterVoting), findsNothing);
+    expect(results(), findsNWidgets(3));
+    expect(find.text('75%'), findsOneWidget);
+  });
+
+  testWidgets('tapping the chosen answer again clears it', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, testPoll());
+    await tester.tap(answerRow('Pizza'));
+    await tester.pump();
+    expect(selected(tester), <String>['Pizza']);
+
+    await tester.tap(answerRow('Pizza'));
+    await tester.pump();
+    expect(selected(tester), isEmpty);
+  });
+
+  testWidgets('renders poll text as markdown with plain labels', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        question: '**Lunch** at `noon`?',
+        answers: const <PollAnswer>[
+          PollAnswer(id: 1, text: '*Pizza* <:blob:123>'),
+          PollAnswer(id: 2, text: '-# just a snack'),
+        ],
+      ),
+    );
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    String rendered(String text) => renderedTextContents(
+      tester,
+    ).firstWhere((String value) => value.contains(text));
+    expect(rendered('Lunch'), 'Lunch at noon?');
+    expect(rendered('Pizza'), isNot(contains('*')));
+    expect(rendered('Pizza'), isNot(contains('blob')));
+    expect(find.bySemanticsLabel('Pizza :blob:'), findsOneWidget);
+    expect(rendered('just a snack'), 'just a snack');
+
+    final flutter.RichText snack = tester.widget<flutter.RichText>(
+      findRenderedTextContaining('just a snack').first,
+    );
+    final TextStyle snackStyle = snack.text.style!;
+    expect(snackStyle.fontSize, closeTo(15 * 0.8125, 0.01));
+    expect(snackStyle.fontWeight, FontWeight.w400);
+    expect(find.bySemanticsLabel('just a snack'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('keeps heading and list markers in poll text like web', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        question: '# Best pizza',
+        answers: const <PollAnswer>[
+          PollAnswer(id: 1, text: '- pineapple'),
+          PollAnswer(id: 2, text: '> pepperoni'),
+        ],
+      ),
+    );
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    final List<String> rendered = renderedTextContents(tester);
+    expect(rendered, contains('# Best pizza'));
+    expect(rendered, contains('- pineapple'));
+    expect(rendered, contains('> pepperoni'));
+    expect(find.bySemanticsLabel('- pineapple'), findsOneWidget);
+    semantics.dispose();
+  });
 }

@@ -27633,6 +27633,18 @@ abstract class FluxerLocalizations {
   /// **'Lets other communities follow this channel and get copies of what you publish.'**
   String get channelSettingsAnnouncementChannelDescription;
 
+  /// Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderators can see anonymous votes'**
+  String get channelSettingsModeratorsSeeAnonymousVotes;
+
+  /// Description under the Moderators can see anonymous votes switch in channel settings. "See votes on anonymous polls" is the name of a permission and must match its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted.'**
+  String get channelSettingsModeratorsSeeAnonymousVotesDescription;
+
   /// No description provided for @channelSettingsStopAnnouncementTitle.
   ///
   /// In en, this message translates to:
@@ -33706,6 +33718,12 @@ abstract class FluxerLocalizations {
   /// **'More options'**
   String get a11yMoreOptions;
 
+  /// Screen reader hint on a button that opens a pop-up menu, such as the options button inside a search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a menu'**
+  String get a11yOpensMenu;
+
   /// Spoken channel kind after a channel name.
   ///
   /// In en, this message translates to:
@@ -35264,6 +35282,12 @@ abstract class FluxerLocalizations {
   /// **'Add emoji'**
   String get pollCreateAddEmoji;
 
+  /// Button next to the poll question field that inserts an emoji into the question.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji to question'**
+  String get pollCreateAddEmojiToQuestion;
+
   /// Button that picks a different emoji for a poll answer.
   ///
   /// In en, this message translates to:
@@ -35288,11 +35312,101 @@ abstract class FluxerLocalizations {
   /// **'Allow multiple answers'**
   String get pollCreateAllowMultiple;
 
-  /// Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+  /// Label of the choice between public and anonymous votes when creating a poll.
   ///
   /// In en, this message translates to:
-  /// **'Anonymous voting'**
-  String get pollCreateAnonymous;
+  /// **'Votes'**
+  String get pollCreateVotesLabel;
+
+  /// Option when creating a poll. Everyone who can see the poll can see who voted for each answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get pollCreateVotesPublic;
+
+  /// Option when creating a poll. Other members only see the vote counts, not who voted for which answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get pollCreateVotesAnonymous;
+
+  /// Title of the collapsed section with the less common poll settings, such as when results are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get pollCreateMoreOptions;
+
+  /// Label of the choice of when the vote counts of a poll are shown, when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get pollCreateShowResultsLabel;
+
+  /// Option when creating a poll. The vote counts are shown at any time.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get pollCreateResultsAlways;
+
+  /// Hint under the Always option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see the counts while the poll is open.'**
+  String get pollCreateResultsAlwaysHint;
+
+  /// Option when creating a poll. Each person sees the vote counts once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'After voting'**
+  String get pollCreateResultsAfterVoting;
+
+  /// Hint under the After voting option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'People see the counts once they vote.'**
+  String get pollCreateResultsAfterVotingHint;
+
+  /// Option when creating a poll. The vote counts are shown once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'When the poll ends'**
+  String get pollCreateResultsAfterEnd;
+
+  /// Hint under the When the poll ends option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts stay hidden until the poll ends.'**
+  String get pollCreateResultsAfterEndHint;
+
+  /// Summary next to More options when creating a poll. The vote counts are shown at any time.
+  ///
+  /// In en, this message translates to:
+  /// **'Results always shown'**
+  String get pollCreateResultsSummaryAlways;
+
+  /// Summary next to More options when creating a poll. Each person sees the vote counts once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'Results shown after voting'**
+  String get pollCreateResultsSummaryAfterVoting;
+
+  /// Summary next to More options when creating a poll. The vote counts are shown once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Results shown when the poll ends'**
+  String get pollCreateResultsSummaryAfterEnd;
+
+  /// Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as "Results shown when the poll ends".
+  ///
+  /// In en, this message translates to:
+  /// **'{results}, multiple answers allowed'**
+  String pollCreateSummaryWithMultiple(String results);
+
+  /// Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change these after posting.'**
+  String get pollCreateSettingsFixed;
 
   /// Poll duration option.
   ///
@@ -35324,23 +35438,47 @@ abstract class FluxerLocalizations {
   /// **'Select one or more answers'**
   String get pollSelectMultipleAnswers;
 
-  /// Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
+  /// Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what.
   ///
   /// In en, this message translates to:
-  /// **'This poll is anonymous.'**
-  String get pollAnonymousNotice;
+  /// **'Public poll. Everyone in this channel can see how you vote.'**
+  String get pollPrivacyPublic;
 
-  /// Note on an anonymous poll in a community, shown to members who cannot see who voted.
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
   ///
   /// In en, this message translates to:
-  /// **'This poll is anonymous. Moderators can still see who voted.'**
-  String get pollAnonymousModeratorsNotice;
+  /// **'Anonymous poll. Moderators can see how you vote, other members can\'t.'**
+  String get pollPrivacyModerators;
 
-  /// Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
   ///
   /// In en, this message translates to:
-  /// **'This poll is anonymous, but you can see who voted.'**
-  String get pollAnonymousVisibleNotice;
+  /// **'Anonymous poll. Other members and moderators can\'t see how you vote.'**
+  String get pollPrivacyAnonymous;
+
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous poll. Other people in this group can\'t see how you vote.'**
+  String get pollPrivacyAnonymousGroup;
+
+  /// Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
+  ///
+  /// In en, this message translates to:
+  /// **'In a small group, the count changing can give your vote away.'**
+  String get pollPrivacySmallGroup;
+
+  /// Line on a poll whose vote counts are shown to each person once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show after you vote.'**
+  String get pollResultsAfterVoting;
+
+  /// Line on a poll whose vote counts are shown to everyone once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show when the poll ends.'**
+  String get pollResultsAfterEnd;
 
   /// Footer text on a poll that no longer takes votes.
   ///
@@ -35594,16 +35732,16 @@ abstract class FluxerLocalizations {
   /// **'See votes on anonymous polls'**
   String get permissionSeeVotesOnAnonymousPolls;
 
-  /// Permission description at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  /// Permission description at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
   ///
   /// In en, this message translates to:
-  /// **'See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.'**
+  /// **'See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on.'**
   String get permissionSeeVotesOnAnonymousPollsDescription;
 
-  /// Permission description in the channel permissions editor. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  /// Permission description at channel scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
   ///
   /// In en, this message translates to:
-  /// **'See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.'**
+  /// **'See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on.'**
   String get permissionSeeVotesOnAnonymousPollsChannelDescription;
 
   /// Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page.
@@ -35947,6 +36085,1308 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Edit description or remove'**
   String get selfAssignableRolesEditRoleHint;
+
+  /// Name given to a new favorite image when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Image from {name}'**
+  String favoriteItemsAutoNameImageFrom(String name);
+
+  /// Name given to a new favorite GIF when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'GIF from {name}'**
+  String favoriteItemsAutoNameGifFrom(String name);
+
+  /// Name given to a new favorite video when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Video from {name}'**
+  String favoriteItemsAutoNameVideoFrom(String name);
+
+  /// Name given to a new favorite audio clip when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio from {name}'**
+  String favoriteItemsAutoNameAudioFrom(String name);
+
+  /// Name given to a new favorite sticker when it has no name. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker from {name}'**
+  String favoriteItemsAutoNameStickerFrom(String name);
+
+  /// Name given to a new favorite link when the page has no title. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Link from {name}'**
+  String favoriteItemsAutoNameLinkFrom(String name);
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite image.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get favoriteItemsKindImage;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite GIF.
+  ///
+  /// In en, this message translates to:
+  /// **'GIF'**
+  String get favoriteItemsKindGif;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get favoriteItemsKindVideo;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite audio clip.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get favoriteItemsKindAudio;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker'**
+  String get favoriteItemsKindSticker;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get favoriteItemsKindLink;
+
+  /// Toast shown after adding something to Favorites. Followed by an Open action.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Favorites'**
+  String get favoriteItemsAddedToast;
+
+  /// Action in the Added to Favorites toast that opens the Favorites tab of the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get favoriteItemsOpenAction;
+
+  /// Toast shown after an item was removed from Favorites. Followed by an Undo action.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Favorites'**
+  String get favoriteItemsRemovedToast;
+
+  /// Toast shown after several items were removed from Favorites at once. Followed by an Undo action.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed {count} favorite} other{Removed {count} favorites}}'**
+  String favoriteItemsRemovedManyToast(int count);
+
+  /// Action in the toast after removing favorites that puts them back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get favoriteItemsUndo;
+
+  /// Toast shown when adding an image, GIF, video, sticker or link to Favorites failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add that to Favorites. Try again.'**
+  String get favoriteItemsCouldNotAdd;
+
+  /// Toast shown when removing an item from Favorites failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove that from Favorites. Try again.'**
+  String get favoriteItemsCouldNotRemove;
+
+  /// Toast shown when removing several selected favorites failed for some of them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Couldn\'t remove {count} favorite. Try again.} other{Couldn\'t remove {count} favorites. Try again.}}'**
+  String favoriteItemsCouldNotRemoveMany(int count);
+
+  /// Toast shown when renaming or tagging a favorite failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your changes. Try again.'**
+  String get favoriteItemsCouldNotSave;
+
+  /// Toast shown after a missing file of a favorite was uploaded again from this device. name is the favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {name}'**
+  String favoriteItemsRestoredToast(String name);
+
+  /// Toast shown when the local copy of a favorite does not match the file it had. name is the favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore {name}. The copy on this computer is a different file.'**
+  String favoriteItemsRestoreMismatch(String name);
+
+  /// Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is too large to restore. The limit is {limit}.'**
+  String favoriteItemsRestoreTooLarge(String name, String limit);
+
+  /// Toast shown when restoring the missing file of a favorite failed. name is the favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore {name}. Try again.'**
+  String favoriteItemsRestoreFailed(String name);
+
+  /// Short unit for bytes in a file size such as 512 B.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get favoriteItemsSizeUnitByte;
+
+  /// Short unit for kilobytes in a file size such as 39.1 kB.
+  ///
+  /// In en, this message translates to:
+  /// **'kB'**
+  String get favoriteItemsSizeUnitKilobyte;
+
+  /// Short unit for megabytes in a file size such as 2.4 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'MB'**
+  String get favoriteItemsSizeUnitMegabyte;
+
+  /// Short unit for gigabytes in a file size such as 1.2 GB.
+  ///
+  /// In en, this message translates to:
+  /// **'GB'**
+  String get favoriteItemsSizeUnitGigabyte;
+
+  /// Short unit for terabytes in a file size such as 1.0 TB.
+  ///
+  /// In en, this message translates to:
+  /// **'TB'**
+  String get favoriteItemsSizeUnitTerabyte;
+
+  /// Menu item and button that adds an image, GIF, video, sticker or link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorites'**
+  String get favoriteItemsAddToFavorites;
+
+  /// Menu item and button that removes an item from Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorites'**
+  String get favoriteItemsRemoveFromFavorites;
+
+  /// Name of the list of channels and DMs someone starred, shown in the community list and its header.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite channels'**
+  String get favoritesChannelsTitle;
+
+  /// Tooltip and menu item that adds the current channel or DM to the Favorite channels list in the community list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorite channels'**
+  String get favoritesAddToFavoriteChannels;
+
+  /// Tooltip and menu item that removes the current channel or DM from the Favorite channels list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorite channels'**
+  String get favoritesRemoveFromFavoriteChannels;
+
+  /// Emoji context menu action that keeps the emoji at the top of the emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get emojiMenuPinToTop;
+
+  /// Emoji context menu action that stops keeping the emoji at the top of the emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from top'**
+  String get emojiMenuUnpinFromTop;
+
+  /// Sticker context menu action that keeps the sticker at the top of the sticker picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get stickerMenuPinToTop;
+
+  /// Sticker context menu action that stops keeping the sticker at the top of the sticker picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from top'**
+  String get stickerMenuUnpinFromTop;
+
+  /// Placeholder and label of the search field above the list of bookmarked messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Search bookmarks'**
+  String get bookmarksSearchPlaceholder;
+
+  /// Tooltip and label of the toggle button next to the bookmark search field that hides bookmarks without attached files.
+  ///
+  /// In en, this message translates to:
+  /// **'Only with files'**
+  String get bookmarksOnlyWithFiles;
+
+  /// Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer available'**
+  String get bookmarksNoLongerAvailable;
+
+  /// Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited after you saved it'**
+  String get bookmarksEditedAfterSave;
+
+  /// When a message was bookmarked. {date} is a date such as 9 Dec 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {date}'**
+  String bookmarksSavedOn(String date);
+
+  /// For an older bookmark whose copy of the message was taken later than the bookmark itself. {date} is a date such as 9 Dec 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy taken {date}'**
+  String bookmarksCopyTakenOn(String date);
+
+  /// Shown before the question of a poll on a bookmarked message. The bookmark keeps only the question, not the answers or votes.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll'**
+  String get bookmarksPoll;
+
+  /// Shown in place of the message text of a bookmark from an 18+ channel that the person cannot see.
+  ///
+  /// In en, this message translates to:
+  /// **'From an 18+ channel'**
+  String get bookmarksFromAdultChannel;
+
+  /// Action on a bookmarked message that lets the person give it a short label of their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit label'**
+  String get bookmarksEditLabel;
+
+  /// Placeholder of the text field for the label of a bookmarked message.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a label'**
+  String get bookmarksAddALabel;
+
+  /// Footer under bookmark search results when search is limited to the newest bookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your newest bookmarks were searched.'**
+  String get bookmarksPartialSearch;
+
+  /// Shown when the list of bookmarked messages failed to load. A Try again button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load bookmarks'**
+  String get bookmarksLoadFailed;
+
+  /// Error toast when removing or relabelling a bookmarked message failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the bookmark. Try again.'**
+  String get bookmarksCouldNotChange;
+
+  /// Title of the empty state in the list of bookmarked messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get bookmarksEmptyTitle;
+
+  /// Title at the end of the list of bookmarked messages.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re at the end'**
+  String get bookmarksEndTitle;
+
+  /// End-of-list line in the list of bookmarked messages after every bookmark has been shown.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s all of them.'**
+  String get bookmarksEndText;
+
+  /// Menu item that copies the text of a bookmarked message.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get bookmarksCopyText;
+
+  /// Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost access to this saved message. Remove?'**
+  String get bookmarksLostAccess;
+
+  /// Button on a saved message card the user lost access to. Removes the bookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bookmarksRemove;
+
+  /// Screen reader label of the channel name above a group of bookmarked messages. Opens that channel. {name} is the channel or conversation name.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to {name}'**
+  String bookmarksJumpTo(String name);
+
+  /// Member count of a group DM shown under its name above bookmarked messages from it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} member} other{{count} members}}'**
+  String bookmarksGroupMembers(int count);
+
+  /// Fallback name of a direct message conversation above bookmarked messages from it.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct message'**
+  String get bookmarksDirectMessage;
+
+  /// Screen reader text for the label a person gave a bookmarked message. {label} is that label.
+  ///
+  /// In en, this message translates to:
+  /// **'Label: {label}'**
+  String bookmarksLabel(String label);
+
+  /// Name of the Favorites tab of the expression picker, its button next to the message box, and the label of the Favorites category list.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoriteItemsTab;
+
+  /// Placeholder of the search box in the Favorites tab and in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search favorites'**
+  String get favoriteItemsSearchPlaceholder;
+
+  /// Tooltip and accessible label of the menu button next to the Favorites search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites options'**
+  String get favoriteItemsOptions;
+
+  /// Menu item that sends a favorite in the current chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get favoriteItemsSend;
+
+  /// Menu item that renames a favorite in place.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get favoriteItemsRename;
+
+  /// Menu item that opens a small editor for the search tags of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tags'**
+  String get favoriteItemsEditTags;
+
+  /// Menu item that copies the link of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get favoriteItemsCopyLink;
+
+  /// Menu item that opens the message a favorite came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to message'**
+  String get favoriteItemsJumpToMessage;
+
+  /// Desktop app menu item that shows the copy of a favorite in the folder on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get favoriteItemsShowInFolder;
+
+  /// Menu item that downloads the file of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get favoriteItemsDownload;
+
+  /// Toast shown when downloading the file of a favorite failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download that. Try again.'**
+  String get favoriteItemsDownloadFailed;
+
+  /// Button and menu item on a favorite whose original file is no longer available. It uploads the copy on this computer again.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get favoriteItemsRestore;
+
+  /// Shown on a favorite whose original file is no longer available, for example because its message was deleted. Used on tiles, in lists and in the details line.
+  ///
+  /// In en, this message translates to:
+  /// **'File missing'**
+  String get favoriteItemsFileMissing;
+
+  /// Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, file missing'**
+  String favoriteItemsNamedFileMissing(String name);
+
+  /// Details line of a favorite. kind is its type, such as Image or GIF. detail is its file size, such as 39.1 kB, or the website of a link.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}, {detail}'**
+  String favoriteItemsMeta(String kind, String detail);
+
+  /// Shown in the favorite editor. date is the day it was added, such as Dec 8.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String favoriteItemsAddedOn(String date);
+
+  /// Accessible label of a tile in the Favorites tab whose original file is no longer available. Activating it uploads the copy on this computer again. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore {name}'**
+  String favoriteItemsRestoreItem(String name);
+
+  /// Accessible label of a tile in the Favorites tab. Activating it sends the item. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {name}'**
+  String favoriteItemsSendItem(String name);
+
+  /// Label of the name field of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get favoriteItemsName;
+
+  /// Label of the tags field of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get favoriteItemsTags;
+
+  /// Label of the field that describes a favorite for people using screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Alt text'**
+  String get favoriteItemsAltText;
+
+  /// Placeholder of the alt text field of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe it for people using screen readers'**
+  String get favoriteItemsAltTextPlaceholder;
+
+  /// Placeholder of the tags field of a favorite. Tags are typed as one line with commas between them.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate tags with commas'**
+  String get favoriteItemsTagsPlaceholder;
+
+  /// Menu that changes the order of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get favoriteItemsSortBy;
+
+  /// Menu that filters favorites by type, such as only GIFs. Used on phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get favoriteItemsType;
+
+  /// Menu item and button that saves every favorite with its file, name and tags in one .zip file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export favorites'**
+  String get favoriteItemsExport;
+
+  /// Button in the empty Favorites tab and in Favorites settings that adds favorites from an exported .zip file.
+  ///
+  /// In en, this message translates to:
+  /// **'Import favorites'**
+  String get favoriteItemsImport;
+
+  /// Menu item that opens the Favorites tab in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites settings'**
+  String get favoriteItemsSettings;
+
+  /// Shown next to the keyboard shortcut that opens the Favorites tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Favorites'**
+  String get favoriteItemsOpenFavorites;
+
+  /// Empty state title of the Favorites tab and settings.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get favoriteItemsEmptyTitle;
+
+  /// Text in the empty Favorites tab on computers. Media means an image, GIF or video in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hover any media and select the star, or right-click it'**
+  String get favoriteItemsEmptyHintDesktop;
+
+  /// Text in the empty Favorites tab on phones and tablets. Media means an image, GIF or video in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold any media, then tap Add to Favorites'**
+  String get favoriteItemsEmptyHintTouch;
+
+  /// Title when a search or filter in Favorites or in bookmarked messages finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get favoriteItemsNoResults;
+
+  /// Text when a search in Favorites finds nothing while a type filter such as GIFs is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or show all types.'**
+  String get favoriteItemsTryAnotherSearch;
+
+  /// Text when a search in Favorites or in bookmarked messages finds nothing and every type is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word.'**
+  String get favoriteItemsTryAnotherWord;
+
+  /// Shown under the title when favorites or bookmarks failed to load. A Try again button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get favoriteItemsCheckConnection;
+
+  /// Shown in the Favorites tab and in Favorites settings when the list of favorites failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load favorites'**
+  String get favoriteItemsLoadFailed;
+
+  /// Note above favorites saved on this device when loading the latest list failed. Followed by Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh favorites. What you see may be out of date.'**
+  String get favoriteItemsLoadStale;
+
+  /// Button shown after Favorites or bookmarked messages failed to load. It loads them again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get favoriteItemsTryAgain;
+
+  /// Button that closes the tags editor of a favorite and saves the tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get favoriteItemsDone;
+
+  /// Line above Favorites search results. query is what the person typed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} result for \"{query}\" in names and tags} other{{count} results for \"{query}\" in names and tags}}'**
+  String favoriteItemsResultsFor(int count, String query);
+
+  /// Title of the one-time hint shown after someone adds their first favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first favorite is here'**
+  String get favoriteItemsFirstTitle;
+
+  /// Text of the one-time hint shown after someone adds their first favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you add shows up in this tab. Select one to send it, or rename and tag it from its menu.'**
+  String get favoriteItemsFirstText;
+
+  /// Text of the one-time hint shown on touch devices after someone adds their first favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.'**
+  String get favoriteItemsFirstTextTouch;
+
+  /// Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get favoriteItemsUploadFile;
+
+  /// Shown over Favorites while someone drags files from their device over it.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files to add them to Favorites'**
+  String get favoriteItemsDropToAdd;
+
+  /// Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name} ({percent})'**
+  String favoriteItemsUploadingOne(String name, double percent);
+
+  /// Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {done} of {total} ({percent})'**
+  String favoriteItemsUploadingMany(int done, int total, double percent);
+
+  /// Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading files to Favorites'**
+  String get favoriteItemsUploadingSpoken;
+
+  /// Toast after files were uploaded to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added {count} file to Favorites} other{Added {count} files to Favorites}}'**
+  String favoriteItemsUploaded(int count);
+
+  /// Toast after an upload to Favorites where some files were favorites already.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file was already in your Favorites} other{{count} files were already in your Favorites}}'**
+  String favoriteItemsUploadAlreadyFavorite(int count);
+
+  /// Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is too large to add to Favorites. The limit is {limit}.'**
+  String favoriteItemsUploadTooLarge(String name, String limit);
+
+  /// Toast when a file chosen for Favorites is not media that Fluxer can show.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can\'t be added to Favorites. Choose an image, GIF, video or audio file.'**
+  String favoriteItemsUploadUnsupported(String name);
+
+  /// Toast when uploading a file to Favorites failed. name is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add {name} to Favorites. Try again.'**
+  String favoriteItemsUploadFailed(String name);
+
+  /// Toast after someone cancelled an upload of files to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cancelled'**
+  String get favoriteItemsUploadCancelled;
+
+  /// Menu item, button and dialog title for adding a web link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from link'**
+  String get favoriteItemsAddFromLink;
+
+  /// Form field label for the address of a link to add to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get favoriteItemsLinkLabel;
+
+  /// Submit button in the dialog that adds a link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get favoriteItemsLinkAdd;
+
+  /// Error under the link field when the text is not a web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a link that starts with http:// or https://.'**
+  String get favoriteItemsLinkInvalid;
+
+  /// Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {title}'**
+  String favoriteItemsOpenPreview(String title);
+
+  /// Button that closes the first favorite hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get favoriteItemsGotIt;
+
+  /// Note under search results when only part of a very large collection could be searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing results from your newest {count} favorites'**
+  String favoriteItemsShowingNewest(int count);
+
+  /// Filter that shows every favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'All favorites'**
+  String get favoriteItemsFilterAll;
+
+  /// Filter that shows only image favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get favoriteItemsFilterImages;
+
+  /// Filter that shows only GIF favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'GIFs'**
+  String get favoriteItemsFilterGifs;
+
+  /// Filter that shows only video favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get favoriteItemsFilterVideos;
+
+  /// Filter that shows only sticker favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get favoriteItemsFilterStickers;
+
+  /// Filter that shows only link favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get favoriteItemsFilterLinks;
+
+  /// Filter that shows only audio favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get favoriteItemsFilterAudio;
+
+  /// Filter and sort option for favorites, the ones sent most recently first.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get favoriteItemsRecentlyUsed;
+
+  /// Sort option for favorites, newest first.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get favoriteItemsSortAdded;
+
+  /// Sort option for favorites, by name A to Z.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get favoriteItemsSortName;
+
+  /// Sort option for favorites, largest first.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get favoriteItemsSortSize;
+
+  /// Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Favorites'**
+  String get favoriteItemsToggleShortcut;
+
+  /// Switch that shows the Favorites button next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Favorites button'**
+  String get favoriteItemsShowButton;
+
+  /// Heading of the emojis or stickers someone pinned to the top of the emoji or sticker picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get favoriteItemsPinned;
+
+  /// Heading of the desktop app feature that keeps a copy of every favorite in a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this computer'**
+  String get favoriteItemsCopiesOnThisComputer;
+
+  /// Status of the desktop app feature that keeps a copy of every favorite in a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this computer are off'**
+  String get favoriteItemsCopiesOffTitle;
+
+  /// Second line of the status when copies on this computer are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of each favorite in a folder you choose.'**
+  String get favoriteItemsCopiesOffDetail;
+
+  /// Status while favorites are being copied to this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {done} of {total}'**
+  String favoriteItemsCopiesCopying(int done, int total);
+
+  /// Status when every favorite has a copy on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this computer are up to date'**
+  String get favoriteItemsCopiesUpToDateTitle;
+
+  /// Short status when every favorite has a copy on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get favoriteItemsCopiesUpToDate;
+
+  /// How many favorites have a copy on this computer and how much space they use, such as 26 files, 4.2 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file, {size}} other{{count} files, {size}}}'**
+  String favoriteItemsCopiesCountAndSize(int count, String size);
+
+  /// Short status when every favorite has a copy on this computer. when is a time such as 2 minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date, last copied {when}'**
+  String favoriteItemsCopiesUpToDateCopied(String when);
+
+  /// Status when copying favorites is paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies paused'**
+  String get favoriteItemsCopiesPausedTitle;
+
+  /// Second line when copying favorites was paused by the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume from Favorites settings'**
+  String get favoriteItemsCopiesPausedDetail;
+
+  /// Status when favorites cannot be copied because the computer is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a connection'**
+  String get favoriteItemsCopiesOfflineTitle;
+
+  /// Second line when favorites cannot be copied because the computer is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying resumes when you\'re back online'**
+  String get favoriteItemsCopiesOfflineDetail;
+
+  /// Error when copies of favorites cannot be written because the disk is full.
+  ///
+  /// In en, this message translates to:
+  /// **'Your disk is full. Free up some space and try again.'**
+  String get favoriteItemsCopiesDiskFull;
+
+  /// Error when the folder for copies of favorites is gone, for example an unplugged drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer can\'t find the folder. Reconnect the drive or choose another folder.'**
+  String get favoriteItemsCopiesMissingFolder;
+
+  /// Error when the folder for copies of favorites cannot be written to.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer isn\'t allowed to write to this folder. Choose another folder or change its permissions.'**
+  String get favoriteItemsCopiesNoPermission;
+
+  /// Error when the chosen folder already holds copies for a different account.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has another account\'s favorites. Choose another folder.'**
+  String get favoriteItemsCopiesOtherAccount;
+
+  /// Button that opens the folder with copies of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get favoriteItemsOpenFolder;
+
+  /// Button that picks the folder for copies of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get favoriteItemsChooseFolder;
+
+  /// Button that pauses copying favorites to this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get favoriteItemsCopiesPause;
+
+  /// Button that resumes copying favorites to this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get favoriteItemsCopiesResume;
+
+  /// Switch in Favorites settings in the desktop app.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep copies on this computer'**
+  String get favoriteItemsKeepCopies;
+
+  /// Description of the switch that keeps copies of favorites on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.'**
+  String get favoriteItemsKeepCopiesText;
+
+  /// Shown under the copies switch while it is off and a folder exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying is off. Your folder and the files in it are still there.'**
+  String get favoriteItemsCopiesTurnedOff;
+
+  /// Note under the copies folder in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'When you remove a favorite, its copy moves to the Removed folder in this folder and is deleted after 30 days.'**
+  String get favoriteItemsCopiesRemovedNote;
+
+  /// Label of the copies status in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get favoriteItemsCopiesStatus;
+
+  /// Label of how many copies are on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get favoriteItemsCopiesFiles;
+
+  /// Label of how much space the copies use.
+  ///
+  /// In en, this message translates to:
+  /// **'On disk'**
+  String get favoriteItemsCopiesOnDisk;
+
+  /// Label of when the copies on this computer were last brought up to date.
+  ///
+  /// In en, this message translates to:
+  /// **'Last copied'**
+  String get favoriteItemsCopiesLastCopied;
+
+  /// Shown when the copies were never brought up to date.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get favoriteItemsCopiesNever;
+
+  /// Title of the banner in Favorites settings in the desktop app when original files of favorites are gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing files'**
+  String get favoriteItemsRestoreBannerTitle;
+
+  /// Banner in Favorites settings in the desktop app when files are missing and local copies exist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this computer.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this computer.}}'**
+  String favoriteItemsRestoreBanner(int count);
+
+  /// Button that uploads every missing favorite file again from this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore all'**
+  String get favoriteItemsRestoreAll;
+
+  /// Progress while missing favorite files are uploaded again.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring {done} of {total}'**
+  String favoriteItemsRestoring(int done, int total);
+
+  /// Toast after missing favorite files were uploaded again from this computer or from an imported file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restored {count} file} other{Restored {count} files}}'**
+  String favoriteItemsRestoredFiles(int count);
+
+  /// Sentence in a longer toast after an import, saying how many missing favorite files were uploaded again.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restored {count} file.} other{Restored {count} files.}}'**
+  String favoriteItemsRestoredFilesSentence(int count);
+
+  /// Heading in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import'**
+  String get favoriteItemsTransferTitle;
+
+  /// Description of export and import in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'An export is a single .zip with every file and a list of names, tags and where each one came from. Importing it doesn\'t need the original messages or links and skips anything you already have.'**
+  String get favoriteItemsTransferText;
+
+  /// Switch that shows favorites next to emojis when typing a colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Show favorites in suggestions'**
+  String get favoriteItemsShowInSuggestions;
+
+  /// Description of the switch Show favorites in suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'When you type a colon and a word in the message box, matching favorites show up next to emojis.'**
+  String get favoriteItemsShowInSuggestionsText;
+
+  /// Description of the switch Show Favorites button.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a star button next to the message box. Select it to open Favorites.'**
+  String get favoriteItemsShowButtonText;
+
+  /// Link to the help article about Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'How Favorites works'**
+  String get favoriteItemsHowItWorks;
+
+  /// Link to the section of the Favorites help article about this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get favoriteItemsLearnMore;
+
+  /// Heading of the list of favorites in Favorites settings, also its entry in the settings sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites'**
+  String get favoriteItemsYourFavorites;
+
+  /// Shown while an export of favorites collects the list of favorites, before the progress count starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your favorites ready'**
+  String get favoriteItemsExportPreparing;
+
+  /// Shown while an import of favorites reads the chosen file, before the progress count starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file'**
+  String get favoriteItemsImportPreparing;
+
+  /// Read out by screen readers when an export of favorites starts, in place of the count that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting favorites'**
+  String get favoriteItemsExportRunning;
+
+  /// Read out by screen readers when an import of favorites starts, in place of the count that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing favorites'**
+  String get favoriteItemsImportRunning;
+
+  /// Progress of an export of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting {done} of {total}'**
+  String favoriteItemsExportProgress(int done, int total);
+
+  /// Progress of an import of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing {done} of {total}'**
+  String favoriteItemsImportProgress(int done, int total);
+
+  /// Type filter in Favorites settings that shows everything.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get favoriteItemsAllTypes;
+
+  /// Button that turns on selecting several favorites at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get favoriteItemsSelect;
+
+  /// Shows favorites as a list in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get favoriteItemsListView;
+
+  /// Shows favorites as a grid in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get favoriteItemsGridView;
+
+  /// Label of the List and Grid switch above the favorites in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get favoriteItemsLayout;
+
+  /// How many favorites are selected in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} selected} other{{count} selected}}'**
+  String favoriteItemsSelectedCount(int count);
+
+  /// Button that exports the selected favorites to an archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get favoriteItemsExportSelected;
+
+  /// Accessible label of the button that opens the menu of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get favoriteItemsMore;
+
+  /// Checkbox that selects every visible favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get favoriteItemsSelectAll;
+
+  /// Toast after an export of favorites finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported {count} favorite} other{Exported {count} favorites}}'**
+  String favoriteItemsExported(int count);
+
+  /// First sentence of a toast after an export of favorites finished where some files could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported {count} favorite.} other{Exported {count} favorites.}}'**
+  String favoriteItemsExportedSentence(int count);
+
+  /// Second sentence of a toast after an export of favorites, saying how many files could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file was no longer available.} other{{count} files were no longer available.}}'**
+  String favoriteItemsMissingFilesSentence(int count);
+
+  /// Toast when building the favorites archive failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export your favorites. Try again.'**
+  String get favoriteItemsExportFailed;
+
+  /// Toast when someone exports favorites but has none.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no favorites to export yet'**
+  String get favoriteItemsNothingToExport;
+
+  /// Toast after an import of favorites finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported {count} favorite} other{Imported {count} favorites}}'**
+  String favoriteItemsImported(int count);
+
+  /// Part of a longer toast after an import of favorites finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported {count} favorite.} other{Imported {count} favorites.}}'**
+  String favoriteItemsImportedSentence(int count);
+
+  /// Part of a longer toast after an import of favorites, saying how many items were already favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} was already in your favorites.} other{{count} were already in your favorites.}}'**
+  String favoriteItemsAlreadyHereSentence(int count);
+
+  /// Toast after an import of favorites where every item in the file was already a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing new to import. It is already in your favorites.} other{Nothing new to import. All {count} are already in your favorites.}}'**
+  String favoriteItemsNothingNew(int count);
+
+  /// Second toast after an import when some items in the archive were damaged or refused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} item couldn\'t be added} other{{count} items couldn\'t be added}}'**
+  String favoriteItemsImportSkipped(int count);
+
+  /// Toast when the chosen import file is not a favorites archive.
+  ///
+  /// In en, this message translates to:
+  /// **'That file can\'t be read. Choose a Fluxer favorites archive (.zip) or a list of links (.txt).'**
+  String get favoriteItemsImportUnreadable;
+
+  /// Toast when the favorites archive has a newer format version.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive was made by a newer version of Fluxer. Update the app and try again.'**
+  String get favoriteItemsImportNewer;
+
+  /// Toast after someone cancelled an export of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled'**
+  String get favoriteItemsExportCancelled;
+
+  /// Toast after someone cancelled an import of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled'**
+  String get favoriteItemsImportCancelled;
+
+  /// First sentence of a toast after someone cancelled an import of favorites, followed by how many were imported before that.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled.'**
+  String get favoriteItemsImportCancelledSentence;
+
+  /// Joins two sentences in one toast. Leave out the space in languages that do not put one between sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second}'**
+  String favoriteItemsSentenceJoin(String first, String second);
+
+  /// Toast when an export or import is started while another one runs.
+  ///
+  /// In en, this message translates to:
+  /// **'An export or import is still running. Try again when it finishes.'**
+  String get favoriteItemsTransferBusy;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get favoriteItemsKeywordExport;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get favoriteItemsKeywordImport;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get favoriteItemsKeywordFolder;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get favoriteItemsKeywordRestore;
 }
 
 class _FluxerLocalizationsDelegate

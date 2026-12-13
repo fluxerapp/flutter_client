@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -12,6 +14,7 @@ import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
+import 'package:fluxer_dart/export.dart' show PollResultsVisibility;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'poll_votes_provider.g.dart';
@@ -26,6 +29,9 @@ class PollVotes {
 
   final Ref _ref;
   final Map<String, _PendingPollVotes> _pending = <String, _PendingPollVotes>{};
+  final Map<String, ({int added, int removed})> _expectedEchoes =
+      <String, ({int added, int removed})>{};
+  final Map<String, Future<void>> _refreshes = <String, Future<void>>{};
 
   Future<void> setVotes({
     required String channelId,
@@ -47,6 +53,14 @@ class PollVotes {
     pending
       ..inFlight += 1
       ..poll = poll;
+    final bool echoes = poll.ownVoteEcho == PollVoteEcho.answerlessShown;
+    final int added = requested.where((int id) => !current.contains(id)).length;
+    final int removed = current
+        .where((int id) => !requested.contains(id))
+        .length;
+    if (echoes) {
+      _expectEchoes(messageId, added: added, removed: removed);
+    }
     final Future<void> applied = _apply(
       channelId,
       messageId,
@@ -58,6 +72,7 @@ class PollVotes {
       (_) => _submit(channelId, messageId, requested, account: account),
     );
     pending.queue = request.then<void>((_) {}, onError: (Object _) {});
+    bool refresh = false;
     try {
       await request;
       pending.confirmed = requested;
@@ -70,24 +85,110 @@ class PollVotes {
           (MessagePoll value) => value.withCurrentUserVotes(requested),
         );
       }
+      refresh = poll.resultsVisibility == PollResultsVisibility.afterVoting;
     } on Object catch (error) {
       talker.warning('[PollVotes] vote on $messageId failed', error);
+      if (echoes) {
+        _expectEchoes(messageId, added: -added, removed: -removed);
+      }
       await applied;
       if (!_ref.mounted) {
         return;
       }
+      final bool expired =
+          error is DioException &&
+          apiErrorCodeFromDioException(error) == 'POLL_EXPIRED';
       if (pending.serial == serial) {
         final List<int> confirmed = pending.confirmed;
-        await _apply(
-          channelId,
-          messageId,
-          pending,
-          (MessagePoll value) => value.withCurrentUserVotes(confirmed),
-        );
+        final DateTime now = clock.now();
+        await _apply(channelId, messageId, pending, (MessagePoll value) {
+          final MessagePoll restored = value.withCurrentUserVotes(confirmed);
+          return expired ? restored.endedBy(now) : restored;
+        });
       }
+      refresh = expired;
       unawaited(showApiErrorFromRoot(ApiErrorAction.votePoll, error));
     } finally {
       await _settle(channelId, messageId, pending);
+    }
+    if (refresh && _ref.mounted) {
+      refreshResults(channelId: channelId, messageId: messageId);
+    }
+  }
+
+  Future<void> handleAnswerlessVotes({
+    required String channelId,
+    required String messageId,
+    required int change,
+  }) async {
+    final ({int added, int removed}) expected =
+        _expectedEchoes[messageId] ?? (added: 0, removed: 0);
+    final int echoed = change > 0
+        ? math.min(change, expected.added)
+        : math.min(-change, expected.removed);
+    if (echoed > 0) {
+      _expectEchoes(
+        messageId,
+        added: change > 0 ? -echoed : 0,
+        removed: change > 0 ? 0 : -echoed,
+      );
+    }
+    final int remaining = change > 0 ? change - echoed : change + echoed;
+    if (remaining == 0) {
+      return;
+    }
+    await _write(
+      channelId,
+      messageId,
+      (MessagePoll value) => value.withAnswerlessVotes(
+        added: math.max(0, remaining),
+        removed: math.max(0, -remaining),
+      ),
+    );
+  }
+
+  void refreshResults({required String channelId, required String messageId}) {
+    if (_refreshes.containsKey(messageId) || _pending.containsKey(messageId)) {
+      return;
+    }
+    final Future<void> refresh = _fetchResults(channelId, messageId)
+        .catchError((Object error) {
+          talker.warning('[PollVotes] refreshing $messageId failed', error);
+        })
+        .whenComplete(() => _refreshes.remove(messageId));
+    _refreshes[messageId] = refresh;
+  }
+
+  Future<void> _fetchResults(String channelId, String messageId) async {
+    final Message message = await _ref
+        .read(messageRepositoryProvider)
+        .fetchMessage(channelId: channelId, messageId: messageId);
+    final MessagePoll? poll = message.poll;
+    if (poll == null || !_ref.mounted || _pending.containsKey(messageId)) {
+      return;
+    }
+    await _write(
+      channelId,
+      messageId,
+      (MessagePoll value) => value.mergeUpdate(poll),
+    );
+  }
+
+  void _expectEchoes(
+    String messageId, {
+    required int added,
+    required int removed,
+  }) {
+    final ({int added, int removed}) current =
+        _expectedEchoes[messageId] ?? (added: 0, removed: 0);
+    final ({int added, int removed}) next = (
+      added: math.max(0, current.added + added),
+      removed: math.max(0, current.removed + removed),
+    );
+    if (next.added == 0 && next.removed == 0) {
+      _expectedEchoes.remove(messageId);
+    } else {
+      _expectedEchoes[messageId] = next;
     }
   }
 

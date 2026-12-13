@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/name_resolvers.dart';
+import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 
@@ -129,11 +130,31 @@ String buildDesktopNotificationBody({
   }
   final MessagePoll? poll = message.poll;
   if (poll != null) {
-    return _truncate(l10n.notificationPollPreview(poll.question));
+    return _truncate(
+      l10n.notificationPollPreview(
+        _pollNotificationText(
+          poll.question,
+          l10n,
+          userNames: userNames,
+          roleNames: roleNames,
+          channelNames: channelNames,
+        ),
+      ),
+    );
   }
   final PollResult? pollResult = PollResult.fromEmbeds(message.embeds);
   if (pollResult != null) {
-    return _truncate(l10n.notificationPollClosedPreview(pollResult.question));
+    return _truncate(
+      l10n.notificationPollClosedPreview(
+        _pollNotificationText(
+          pollResult.question,
+          l10n,
+          userNames: userNames,
+          roleNames: roleNames,
+          channelNames: channelNames,
+        ),
+      ),
+    );
   }
   if (message.stickers.isNotEmpty) {
     return l10n.notificationStickerPreview(
@@ -189,6 +210,22 @@ String renderDesktopNotificationText(
         (Match match) => '/${match.group(1)}',
       );
 }
+
+String _pollNotificationText(
+  String text,
+  FluxerLocalizations l10n, {
+  required Map<String, String> userNames,
+  required Map<String, String> roleNames,
+  required Map<String, String> channelNames,
+}) => pollPlainText(
+  renderDesktopNotificationText(
+    text,
+    userNames: userNames,
+    roleNames: roleNames,
+    channelNames: channelNames,
+  ),
+  l10n,
+);
 
 String _truncate(String text) {
   if (text.length <= kDesktopNotificationBodyMaxLength) {

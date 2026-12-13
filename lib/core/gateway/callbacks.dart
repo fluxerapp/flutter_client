@@ -55,6 +55,9 @@ typedef MessagePollChangeCallback =
 typedef PollOwnVotesCallback =
     void Function(String channelId, String messageId, List<int> answerIds);
 
+typedef PollAnswerlessVotesCallback =
+    void Function(String channelId, String messageId, {required int change});
+
 typedef MessageReactionChangeCallback =
     void Function(String channelId, String messageId, {String? reactionsJson});
 
@@ -160,3 +163,22 @@ typedef VoiceJoinQueuedCallback = void Function(VoiceJoinQueuedEvent event);
 
 typedef StageVoiceStatesSyncCallback =
     void Function(String guildId, String channelId, List<VoiceState> states);
+
+typedef FavoritesReadyCallback = void Function(FavoritesStateResponse? state);
+
+typedef FavoriteItemCreateCallback =
+    void Function(FavoriteItemCreateEvent event);
+
+typedef FavoriteItemsChangeCallback =
+    void Function(List<FavoriteItemResponse> items, String? version);
+
+typedef FavoriteItemDeleteCallback =
+    void Function(FavoriteItemDeleteEvent event);
+
+typedef FavoritesStateUpdateCallback =
+    void Function(FavoritesStateUpdateEvent event);
+
+typedef SavedMessageItemCallback = void Function(SavedMessageItemResponse item);
+
+typedef SavedMessageItemDeleteCallback =
+    void Function(SavedMessageItemDeleteEvent event);

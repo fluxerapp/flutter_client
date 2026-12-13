@@ -938,6 +938,7 @@ void main() {
         expect(post.path, '/reports/flows/message/submissions');
         expect(post.body['channel_id'], '111111111111111111');
         expect(post.body['message_id'], '222222222222222222');
+        expect(post.body.containsKey('saved_item_id'), isFalse);
         expect(
           find.text(l10n.reportFlowThankYouBody('Fluxer')),
           findsOneWidget,
@@ -946,6 +947,27 @@ void main() {
         expect(harness.friends.blocked, isEmpty);
       },
     );
+
+    messageItemTestWidgets('a bookmark report sends the saved item id', (
+      tester,
+    ) async {
+      final _Harness harness = _Harness(tester);
+      await harness.open(
+        IarMessageContext(
+          message: _message(),
+          guildId: null,
+          savedItemId: '333333333333333333',
+        ),
+      );
+
+      await harness.option('spam');
+      await harness.submit();
+
+      final _Post post = harness.server.posts.single;
+      expect(post.path, '/reports/flows/message/submissions');
+      expect(post.body['message_id'], '222222222222222222');
+      expect(post.body['saved_item_id'], '333333333333333333');
+    });
 
     messageItemTestWidgets(
       'a bot message shows the bot tag and offers Block after filing',

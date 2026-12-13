@@ -183,6 +183,46 @@ Future<void> _pumpSystemMessage(
 }
 
 void main() {
+  testWidgets('poll results render the question and winner as markdown', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await _pumpSystemMessage(
+      tester,
+      message: Message(
+        id: '1',
+        channelId: 'c1',
+        authorId: 'u1',
+        authorName: 'Sample User',
+        content: '',
+        timestamp: DateTime(2026),
+        type: messageTypePollResult,
+        embeds: const <Embed>[
+          Embed(
+            type: EmbedType.pollResult,
+            fields: <EmbedField>[
+              EmbedField(name: 'poll_question_text', value: '**Lunch** today?'),
+              EmbedField(name: 'total_votes', value: '4'),
+              EmbedField(name: 'victor_answer_id', value: '1'),
+              EmbedField(name: 'victor_answer_votes', value: '3'),
+              EmbedField(
+                name: 'victor_answer_text',
+                value: '*Pizza* <:blob:9>',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final List<String> texts = renderedTextContents(tester);
+    expect(texts, contains('Lunch today?'));
+    expect(texts.where((String text) => text.contains('**')), isEmpty);
+    expect(texts.where((String text) => text.startsWith('Pizza')), isNotEmpty);
+    expect(find.bySemanticsLabel('Pizza :blob:'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('pin links invoke jump and view-all callbacks', (tester) async {
     var jumped = false;
     var viewedAll = false;

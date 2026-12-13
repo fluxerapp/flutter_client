@@ -180,9 +180,14 @@ QuickSwitcherCandidateSets buildQuickSwitcherCandidateSets(
         if (input.hasFavorites)
           QuickSwitcherVirtualGuildCandidate(
             id: 'favorites',
-            title: input.l10n.quickSwitcherFavoritesLabel,
+            title: input.favoritesEnabled
+                ? input.l10n.favoritesChannelsTitle
+                : input.l10n.quickSwitcherFavoritesLabel,
             virtualGuildType: QuickSwitcherVirtualGuildType.favorites,
-            searchValues: _favoritesVirtualGuildSearchValues(input.l10n),
+            searchValues: <String>[
+              if (input.favoritesEnabled) input.l10n.favoritesChannelsTitle,
+              ..._favoritesVirtualGuildSearchValues(input.l10n),
+            ],
             sortWeight: DateTime.now().millisecondsSinceEpoch,
           ),
       ];

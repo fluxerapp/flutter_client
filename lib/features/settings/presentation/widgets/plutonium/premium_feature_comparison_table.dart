@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/limits/limit_resolver.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -62,11 +63,12 @@ class PremiumFeatureComparisonTable extends ConsumerWidget {
         free: _formatBytes(freeLimit(LimitKeys.maxAttachmentFileSize)),
         premium: _formatBytes(premiumLimit(LimitKeys.maxAttachmentFileSize)),
       ),
-      (
-        label: l10n.premiumPerkBookmarkedMessages,
-        free: '${freeLimit(LimitKeys.maxBookmarks)}',
-        premium: '${premiumLimit(LimitKeys.maxBookmarks)}',
-      ),
+      if (!ref.watch(favoritesEnabledProvider))
+        (
+          label: l10n.premiumPerkBookmarkedMessages,
+          free: '${freeLimit(LimitKeys.maxBookmarks)}',
+          premium: '${premiumLimit(LimitKeys.maxBookmarks)}',
+        ),
       (
         label: l10n.premiumPerkCommunities,
         free: '${freeLimit(LimitKeys.maxGuilds)}',

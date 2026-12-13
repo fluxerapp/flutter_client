@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_resolution.dart';
@@ -37,6 +38,7 @@ Future<void> showDefaultShortcutRowMenu(
   final KeybindPreferences notifier = ref.read(
     keybindPreferencesProvider.notifier,
   );
+  final bool favorites = ref.read(favoritesEnabledProvider);
   return FluxerActionMenu.show(
     context,
     position: position,
@@ -131,7 +133,7 @@ Future<void> showDefaultShortcutRowMenu(
             if (hasCustom(e.action))
               FluxerMenuItem(
                 label: l10n.keybindsResetActionToBuiltin(
-                  keybindActionLabel(l10n, e.action),
+                  keybindActionLabel(l10n, e.action, favorites: favorites),
                 ),
                 isDanger: true,
                 onPressed: () =>
@@ -140,7 +142,7 @@ Future<void> showDefaultShortcutRowMenu(
             else
               FluxerMenuItem(
                 label: l10n.keybindsSetCustomFor(
-                  keybindActionLabel(l10n, e.action),
+                  keybindActionLabel(l10n, e.action, favorites: favorites),
                 ),
                 onPressed: () =>
                     run(() => notifier.addCustomKeybindForAction(e.action)),

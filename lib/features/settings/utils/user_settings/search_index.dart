@@ -14,6 +14,7 @@ final class UserSettingsSearchDescriptor {
     this.fieldId,
     this.keywords = const [],
     this.description,
+    this.favoritesOnly,
   });
 
   final String id;
@@ -22,6 +23,7 @@ final class UserSettingsSearchDescriptor {
   final UserSettingsSearchLabel label;
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
+  final bool? favoritesOnly;
 }
 
 List<UserSettingsSearchDescriptor>? _cachedDescriptors;
@@ -60,6 +62,7 @@ List<UserSettingsSearchDescriptor> _buildDescriptors() {
         label: option.label,
         keywords: option.keywords,
         description: option.description,
+        favoritesOnly: option.favoritesOnly,
       ),
     );
   }
@@ -138,6 +141,7 @@ final class _UserSettingsSearchOption {
     this.fieldId,
     this.keywords = const [],
     this.description,
+    this.favoritesOnly,
   });
 
   final String id;
@@ -146,6 +150,7 @@ final class _UserSettingsSearchOption {
   final UserSettingsSearchLabel label;
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
+  final bool? favoritesOnly;
 }
 
 UserSettingsSearchLabel _l(String Function(FluxerLocalizations l10n) label) =>
@@ -525,6 +530,63 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     ),
   ),
   _UserSettingsSearchOption(
+    id: 'favorites:display',
+    section: UserSettingsSection.favorites,
+    fieldId: 'favorites-picker',
+    label: _l((l10n) => l10n.favoriteItemsShowInSuggestions),
+    description: _l((l10n) => l10n.favoriteItemsShowInSuggestionsText),
+    keywords: [
+      _l((l10n) => l10n.favoriteItemsTab),
+      _l((l10n) => l10n.advancedSettingShowSavedMediaAutocompleteLabel),
+      _l((l10n) => l10n.advancedSettingInputButtonsLabel),
+    ],
+  ),
+  _UserSettingsSearchOption(
+    id: 'favorites:button',
+    section: UserSettingsSection.favorites,
+    fieldId: 'favorites-picker',
+    label: _l((l10n) => l10n.favoriteItemsShowButton),
+    description: _l((l10n) => l10n.favoriteItemsShowButtonText),
+    keywords: [_l((l10n) => l10n.favoriteItemsTab)],
+  ),
+  _UserSettingsSearchOption(
+    id: 'favorites:copies',
+    section: UserSettingsSection.favorites,
+    fieldId: 'favorites-copies',
+    label: _l((l10n) => l10n.favoriteItemsCopiesOnThisComputer),
+    description: _l((l10n) => l10n.favoriteItemsKeepCopiesText),
+    keywords: [
+      _l((l10n) => l10n.favoriteItemsKeepCopies),
+      _l((l10n) => l10n.favoriteItemsKeywordFolder),
+      _l((l10n) => l10n.favoriteItemsKeywordRestore),
+    ],
+  ),
+  _UserSettingsSearchOption(
+    id: 'favorites:transfer',
+    section: UserSettingsSection.favorites,
+    fieldId: 'favorites-transfer',
+    label: _l((l10n) => l10n.favoriteItemsTransferTitle),
+    description: _l((l10n) => l10n.favoriteItemsTransferText),
+    keywords: [
+      _l((l10n) => l10n.favoriteItemsKeywordExport),
+      _l((l10n) => l10n.favoriteItemsKeywordImport),
+    ],
+  ),
+  _UserSettingsSearchOption(
+    id: 'favorites:library',
+    section: UserSettingsSection.favorites,
+    fieldId: 'favorites-library',
+    label: _l((l10n) => l10n.favoriteItemsYourFavorites),
+    keywords: [
+      _l((l10n) => l10n.favoriteItemsTab),
+      _l((l10n) => l10n.advancedSettingShowSavedMediaAutocompleteLabel),
+      _l((l10n) => l10n.favoriteItemsFilterImages),
+      _l((l10n) => l10n.favoriteItemsFilterVideos),
+      _l((l10n) => l10n.favoriteItemsKeywordExport),
+      _l((l10n) => l10n.favoriteItemsKeywordImport),
+    ],
+  ),
+  _UserSettingsSearchOption(
     id: 'accessibility:saturation',
     section: UserSettingsSection.accessibility,
     fieldId: 'visual',
@@ -850,6 +912,7 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     fieldId: 'advanced-settings-chat',
     label: _l((l10n) => l10n.advancedSettingSaveGifFavoritesLabel),
     description: _l((l10n) => l10n.advancedSettingSaveGifFavoritesDescription),
+    favoritesOnly: false,
   ),
   _UserSettingsSearchOption(
     id: 'advanced:media-buttons',

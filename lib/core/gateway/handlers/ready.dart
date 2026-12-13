@@ -417,6 +417,7 @@ class ReadyHandler {
         supported: event.stageChannels,
         guilds: event.guilds,
       );
+      _gateway.onFavoritesReady?.call(event.favorites);
       _gateway.onReady?.call();
       final List<VoiceState> readyVoiceStates =
           _gateway.stageChannelIndex?.filterStored(

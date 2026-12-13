@@ -12,6 +12,7 @@ dependencies:
   altcha_lib: ^1.0.0
   app_badge_plus: ^1.3.5
   app_links: ^7.2.2
+  archive: ^4.7.1
   audio_service: ^0.18.19
   audio_session: ^0.2.4
   audioplayers: ^6.8.1

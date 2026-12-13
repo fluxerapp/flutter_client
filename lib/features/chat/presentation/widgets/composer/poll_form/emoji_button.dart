@@ -18,12 +18,14 @@ class PollEmojiButton extends StatefulWidget {
     required this.channelId,
     required this.emoji,
     required this.onChanged,
+    this.label,
     super.key,
   });
 
   final String channelId;
   final PollEmoji? emoji;
   final ValueChanged<PollEmoji?> onChanged;
+  final String? label;
 
   @override
   State<PollEmojiButton> createState() => _PollEmojiButtonState();
@@ -75,9 +77,11 @@ class _PollEmojiButtonState extends State<PollEmojiButton> {
     final PollEmoji? emoji = widget.emoji;
     final Widget button = FluxerTappable(
       onTap: () => _openPicker(desktop: desktop),
-      semanticLabel: emoji == null
-          ? l10n.pollCreateAddEmoji
-          : l10n.pollCreateChangeEmoji,
+      semanticLabel:
+          widget.label ??
+          (emoji == null
+              ? l10n.pollCreateAddEmoji
+              : l10n.pollCreateChangeEmoji),
       excludeChildSemantics: true,
       focusRingRadius: context.layout.radiusMd,
       builder: (BuildContext context, Set<WidgetState> states) {

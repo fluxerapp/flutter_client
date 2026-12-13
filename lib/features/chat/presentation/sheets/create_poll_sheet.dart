@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/poll_form/form.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/services/poll_draft_controller.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -22,6 +23,7 @@ Future<void> showCreatePollSheet(
   final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
   int limit(String key) => ref.read(instanceLimitProvider(key));
   final PollDraftController draft = PollDraftController(
+    canBeAnonymous: ref.read(canPollBeAnonymousProvider(channelId)),
     limits: (
       questionLength: limit(LimitKeys.maxPollQuestionLength),
       answers: limit(LimitKeys.maxPollAnswers),

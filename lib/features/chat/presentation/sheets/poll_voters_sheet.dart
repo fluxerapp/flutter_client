@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/plain_text.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/voters/answer_filter.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/voters/voter_list.dart';
 import 'package:fluxer_app/features/chat/providers/messages/live_poll_provider.dart';
@@ -12,6 +14,7 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 Future<void> showPollVoters(
   BuildContext context, {
+  required String title,
   required String channelId,
   required String messageId,
   required MessagePoll poll,
@@ -20,7 +23,7 @@ Future<void> showPollVoters(
   if (usesDesktopPointerUi(context)) {
     return FluxerBottomSheet.show<void>(
       context,
-      title: poll.question,
+      title: title,
       desktop: const FluxerDesktopPresentation(width: 640),
       builder: (_, _) => _PollVotersBody(
         channelId: channelId,
@@ -32,7 +35,7 @@ Future<void> showPollVoters(
   }
   return FluxerBottomSheet.showScrollable<void>(
     context,
-    title: poll.question,
+    title: title,
     initialChildSize: FluxerBottomSheet.scrollableSheetHalfSize,
     builder: (_, ScrollController scrollController, _) => _PollVotersBody(
       channelId: channelId,
@@ -102,6 +105,12 @@ class _PollVotersBodyState extends ConsumerState<_PollVotersBody> {
     bool chip = false,
   }) => PollAnswerFilter(
     key: ValueKey<int>(answer.id),
+    label: watchPollPlainText(
+      ref,
+      FluxerLocalizations.of(context),
+      answer.text,
+      channelId: widget.channelId,
+    ),
     answer: answer,
     count: poll.countFor(answer.id).count,
     selected: answer.id == _answerId,
@@ -187,10 +196,11 @@ class _PollVotersBodyState extends ConsumerState<_PollVotersBody> {
             spacing: 12,
             children: <Widget>[
               Expanded(
-                child: Text(
-                  selected.text,
+                child: PollText(
+                  text: selected.text,
+                  channelId: widget.channelId,
+                  messageId: widget.messageId,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: headerStyle,
                 ),
               ),

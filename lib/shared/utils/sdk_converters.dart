@@ -135,6 +135,9 @@ db.ChannelsCompanion channelFromSdk(ChannelResponse sdk, String guildId) {
     bitrate: Value(sdk.bitrate),
     rtcRegion: Value(sdk.rtcRegion),
     rtcP2p: Value(sdk.rtcP2p ?? false),
+    moderatorsSeeAnonymousVotes: Value(
+      sdk.moderatorsSeeAnonymousVotes ?? false,
+    ),
     voiceConnectionLimit: Value(sdk.voiceConnectionLimit),
     ownerId: Value(sdk.ownerId),
     flags: Value(sdk.flags),
@@ -215,6 +218,7 @@ ChannelResponse channelResponseFromRow(db.Channel row) {
     bitrate: row.bitrate,
     rtcRegion: row.rtcRegion,
     rtcP2p: row.rtcP2p,
+    moderatorsSeeAnonymousVotes: row.moderatorsSeeAnonymousVotes,
     voiceConnectionLimit: row.voiceConnectionLimit,
   );
 }

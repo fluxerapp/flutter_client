@@ -177,6 +177,12 @@ void main() {
     expect(body, {'favorite_meme_id': 'meme-1'});
   });
 
+  test('buildMessageCreateBody sends a favorite item id', () {
+    final body = buildMessageCreateBody(content: '', favoriteItemId: 'item-1');
+
+    expect(body, {'favorite_item_id': 'item-1'});
+  });
+
   test('buildMessageCreateBody keeps normal text message body minimal', () {
     final body = buildMessageCreateBody(content: 'hello');
 
@@ -260,6 +266,62 @@ void main() {
     ]);
     expect(adapter.getMessagesCount, 4);
   });
+
+  test(
+    'loadMessagePage keeps saved states when Favorites asks for them',
+    () async {
+      final db = openTestDatabase();
+      await db.savedMessageDao.addSavedMessage('2000000000000000002');
+      Map<String, Object?> message(String id, {required bool saved}) =>
+          <String, Object?>{
+            ...MessageResponseSchema(
+              id: id,
+              channelId: 'channel-1',
+              author: const UserPartialResponse(
+                id: 'other',
+                username: 'other',
+                discriminator: '0001',
+                globalName: null,
+                avatar: null,
+                avatarColor: null,
+                flags: 0,
+              ),
+              type: MessageType.valueDefault,
+              flags: 0,
+              content: id,
+              timestamp: DateTime.utc(2026, 5, 6, 12),
+              pinned: false,
+              mentionEveryone: false,
+              tts: false,
+              mentions: const [],
+              mentionRoles: const [],
+            ).toJson(),
+            'saved': saved,
+          };
+      final _RecordingAdapter adapter = _RecordingAdapter(
+        jsonEncode(<Map<String, Object?>>[
+          message('2000000000000000001', saved: true),
+          message('2000000000000000002', saved: false),
+        ]),
+      );
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+        ..httpClientAdapter = adapter;
+      final client = FluxerClient(dio, baseUrl: 'https://api.fluxer.app/v1');
+      final repo = MessageRepository(
+        client,
+        dio,
+        db,
+        'me',
+        withSavedState: () => true,
+      );
+
+      await repo.loadMessagePage(channelId: 'channel-1');
+
+      expect(adapter.requests.single.uri.queryParameters['with_saved'], 'true');
+      expect(await db.savedMessageDao.isSaved('2000000000000000001'), isTrue);
+      expect(await db.savedMessageDao.isSaved('2000000000000000002'), isFalse);
+    },
+  );
 
   test('a fresh load never joins an in-flight identical latest page', () async {
     final db = openTestDatabase();
@@ -887,6 +949,9 @@ class _PreloadAdapter implements HttpClientAdapter {
 }
 
 class _RecordingAdapter implements HttpClientAdapter {
+  _RecordingAdapter([this.body]);
+
+  final String? body;
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -896,7 +961,17 @@ class _RecordingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    return ResponseBody.fromString('', 204);
+    final String? response = body;
+    if (response == null) {
+      return ResponseBody.fromString('', 204);
+    }
+    return ResponseBody.fromString(
+      response,
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
   }
 
   @override

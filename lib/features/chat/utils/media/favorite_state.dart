@@ -1,6 +1,8 @@
 import 'package:fluxer_app/features/chat/domain/favorite_gif_entry.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 
 class MediaFavoriteState {
   const MediaFavoriteState({
@@ -13,7 +15,22 @@ class MediaFavoriteState {
     this.savedMediaFavorite,
     this.target,
     this.gifInfo,
-  });
+  }) : usesFavoriteItems = false,
+       favoriteItemTarget = null;
+
+  const MediaFavoriteState.favoriteItems({
+    required this.target,
+    required this.favoriteItemTarget,
+    required FavoriteItem? favoriteItem,
+  }) : canFavorite = favoriteItemTarget != null,
+       isGifFavoriteMedia = false,
+       hasUrlOnlyGifFavorite = false,
+       hasSavedMediaFavorite = false,
+       isToolbarFavorited = favoriteItem != null,
+       saveGifFavoritesAsSavedMedia = false,
+       savedMediaFavorite = null,
+       gifInfo = null,
+       usesFavoriteItems = true;
 
   final bool canFavorite;
   final bool isGifFavoriteMedia;
@@ -24,6 +41,8 @@ class MediaFavoriteState {
   final FavoriteMeme? savedMediaFavorite;
   final MessageMediaFavoriteTarget? target;
   final MessageMediaGifInfo? gifInfo;
+  final bool usesFavoriteItems;
+  final FavoriteTarget? favoriteItemTarget;
 
   bool get useUrlOnlyGifFlow =>
       isGifFavoriteMedia && gifInfo != null && !saveGifFavoritesAsSavedMedia;

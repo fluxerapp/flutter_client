@@ -9,6 +9,8 @@ import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/star_icon.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -20,6 +22,9 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 const double _kOverlayEdgeInset = 8;
 const double _kOverlayMinWidth = 110;
 const double _kOverlayMinHeight = 50;
+const double _kToolbarInset = 4;
+const double _kToolbarGap = 2;
+const double _kToolbarIconSize = 18;
 
 class MediaHoverActions extends ConsumerStatefulWidget {
   const MediaHoverActions({
@@ -32,6 +37,7 @@ class MediaHoverActions extends ConsumerStatefulWidget {
     this.downloadUrl,
     this.contentHash,
     this.isMatureMedia = false,
+    this.favoritesRolloutOnly = false,
     super.key,
   });
 
@@ -44,6 +50,7 @@ class MediaHoverActions extends ConsumerStatefulWidget {
   final String? downloadUrl;
   final String? contentHash;
   final bool isMatureMedia;
+  final bool favoritesRolloutOnly;
 
   @override
   ConsumerState<MediaHoverActions> createState() => _MediaHoverActionsState();
@@ -76,6 +83,9 @@ class _MediaHoverActionsState extends ConsumerState<MediaHoverActions> {
   Widget _buildHoverActions(BuildContext context) {
     final MessageMediaActionScope? scope = widget.actionScope;
     if (scope == null || !usesDesktopPointerUi(context) || !_fits) {
+      return widget.child;
+    }
+    if (widget.favoritesRolloutOnly && !ref.watch(favoritesEnabledProvider)) {
       return widget.child;
     }
     return MouseRegion(
@@ -168,6 +178,7 @@ class _MediaHoverToolbar extends ConsumerWidget {
     final MediaFavoriteState favoriteState = watchMediaFavoriteState(
       ref,
       target: favoriteTarget,
+      l10n: l10n,
       forMediaViewerToolbar: true,
     );
     final bool canFavorite =
@@ -176,9 +187,12 @@ class _MediaHoverToolbar extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return MessageActionBar(
+      padding: _kToolbarInset,
+      spacing: _kToolbarGap,
       children: <Widget>[
         if (canDelete)
           MessageActionBarButton(
+            iconSize: _kToolbarIconSize,
             label: l10n.chatMessageDeleteAttachment,
             danger: true,
             onTap: () => scope.callbacks.onDeleteAttachment?.call(attachment),
@@ -186,23 +200,24 @@ class _MediaHoverToolbar extends ConsumerWidget {
           ),
         if (canDownload)
           MessageActionBarButton(
+            iconSize: _kToolbarIconSize,
             label: l10n.mediaViewerDownload,
             onTap: () => unawaited(
               downloadChatAttachmentMedia(
                 context: context,
                 ref: ref,
                 url: downloadUrl,
-                filename: filename,
+                filename: filename.isEmpty ? null : filename,
               ),
             ),
             child: const PhosphorIcon(PhosphorIconsBold.downloadSimple),
           ),
         if (canFavorite)
           MessageActionBarButton(
-            label: favoriteState.isToolbarFavorited
-                ? l10n.favoritesRemoveFromFavorites
-                : l10n.favoritesAddToFavorites,
+            iconSize: _kToolbarIconSize,
+            label: mediaFavoriteToggleLabel(l10n, favoriteState),
             active: favoriteState.isToolbarFavorited,
+            toggled: favoriteState.isToolbarFavorited,
             onTap: () => unawaited(
               toggleMediaFavoriteToolbar(
                 ref: ref,
@@ -211,10 +226,9 @@ class _MediaHoverToolbar extends ConsumerWidget {
                 state: favoriteState,
               ),
             ),
-            child: PhosphorIcon(
-              favoriteState.isToolbarFavorited
-                  ? PhosphorIconsFill.star
-                  : PhosphorIconsBold.star,
+            child: FavoriteStarIcon(
+              favorited: favoriteState.isToolbarFavorited,
+              popOnFavorite: favoriteState.usesFavoriteItems,
             ),
           ),
       ],

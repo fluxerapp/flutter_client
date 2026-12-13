@@ -28,6 +28,8 @@ import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_guild_id.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/forum/presentation/sheets/view_options_sheet.dart';
 import 'package:fluxer_app/features/forum/presentation/widgets/mobile_header_search.dart';
 import 'package:fluxer_app/features/forum/providers/header_search_provider.dart';
@@ -464,9 +466,11 @@ class ChannelHeader extends ConsumerWidget {
                             : FluxerButtonVariant.secondary,
                         size: FluxerButtonSize.small,
                         iconSize: 20,
-                        semanticLabel: isFavorite
-                            ? l10n.favoritesRemoveFromFavorites
-                            : l10n.favoritesAddToFavorites,
+                        semanticLabel: toggleFavoriteChannelLabel(
+                          l10n,
+                          favorited: isFavorite,
+                          favoritesEnabled: ref.watch(favoritesEnabledProvider),
+                        ),
                         onPressedAsync: () => _toggleFavorite(
                           context,
                           ref,

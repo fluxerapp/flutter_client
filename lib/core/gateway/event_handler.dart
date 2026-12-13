@@ -88,6 +88,7 @@ class GatewayEventHandler {
     this.onMessageReactionChange,
     this.onMessagePollChange,
     this.onPollOwnVotes,
+    this.onPollAnswerlessVotes,
     this.onOwnMessageCreated,
     this.onMessageAcked,
     this.onRelationshipsChanged,
@@ -117,6 +118,14 @@ class GatewayEventHandler {
     this.onForumUnreads,
     this.onGuildChannelUpdated,
     this.onOperatorPassUpdate,
+    this.onFavoritesReady,
+    this.onFavoriteItemCreate,
+    this.onFavoriteItemsChange,
+    this.onFavoriteItemDelete,
+    this.onFavoritesStateUpdate,
+    this.onSavedMessageItemCreate,
+    this.onSavedMessageItemUpdate,
+    this.onSavedMessageItemDelete,
     this.resolveCurrentUserId,
     this.onGuildDegradedChanged,
   }) {
@@ -267,6 +276,8 @@ class GatewayEventHandler {
 
   final PollOwnVotesCallback? onPollOwnVotes;
 
+  final PollAnswerlessVotesCallback? onPollAnswerlessVotes;
+
   final void Function(String channelId, DateTime sentAt)? onOwnMessageCreated;
 
   final void Function(String channelId, {required bool manual})? onMessageAcked;
@@ -325,6 +336,22 @@ class GatewayEventHandler {
   final ChannelCallback? onGuildChannelUpdated;
 
   final OperatorPassUpdateCallback? onOperatorPassUpdate;
+
+  final FavoritesReadyCallback? onFavoritesReady;
+
+  final FavoriteItemCreateCallback? onFavoriteItemCreate;
+
+  final FavoriteItemsChangeCallback? onFavoriteItemsChange;
+
+  final FavoriteItemDeleteCallback? onFavoriteItemDelete;
+
+  final FavoritesStateUpdateCallback? onFavoritesStateUpdate;
+
+  final SavedMessageItemCallback? onSavedMessageItemCreate;
+
+  final SavedMessageItemCallback? onSavedMessageItemUpdate;
+
+  final SavedMessageItemDeleteCallback? onSavedMessageItemDelete;
 
   final String? Function()? resolveCurrentUserId;
 
@@ -640,6 +667,17 @@ class GatewayEventHandler {
           () => talker.debug('[Gateway] GUILD_BAN_REMOVE: ${event.guildId}'),
         );
         _ctx.emit(() => onGuildBanRemove?.call(event.guildId, event.userId));
+      case GuildAuditLogEntryCreateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] GUILD_AUDIT_LOG_ENTRY_CREATE: ${event.guildId}',
+          ),
+        );
+      case RateLimitedEvent():
+        talker.warning(
+          '[Gateway] RATE_LIMITED: opcode ${event.opcode}, '
+          'retry after ${event.retryAfter.inMilliseconds}ms',
+        );
       case GuildEmojisUpdateEvent():
         logGatewayDebug(
           () => talker.debug(
@@ -863,6 +901,74 @@ class GatewayEventHandler {
           () => talker.debug('[Gateway] FAVORITE_MEME_DELETE: ${event.id}'),
         );
         await _ctx.user.handleFavoriteMemeDelete(event);
+      case FavoriteItemCreateEvent():
+        logGatewayDebug(
+          () =>
+              talker.debug('[Gateway] FAVORITE_ITEM_CREATE: ${event.item.id}'),
+        );
+        _ctx.emit(() => onFavoriteItemCreate?.call(event));
+      case FavoriteItemUpdateEvent():
+        logGatewayDebug(
+          () =>
+              talker.debug('[Gateway] FAVORITE_ITEM_UPDATE: ${event.item.id}'),
+        );
+        _ctx.emit(
+          () => onFavoriteItemsChange?.call(<FavoriteItemResponse>[
+            event.item,
+          ], event.version),
+        );
+      case FavoriteItemsUpdateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEMS_UPDATE: ${event.items.length}',
+          ),
+        );
+        _ctx.emit(
+          () => onFavoriteItemsChange?.call(event.items, event.version),
+        );
+      case FavoriteItemDeleteEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_DELETE: ${event.itemIds.length}',
+          ),
+        );
+        _ctx.emit(() => onFavoriteItemDelete?.call(event));
+      case FavoritesStateUpdateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITES_STATE_UPDATE: ${event.state.version}',
+          ),
+        );
+        _ctx.emit(() => onFavoritesStateUpdate?.call(event));
+      case SavedMessageItemCreateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_CREATE bookmark: ${event.item.id}',
+          ),
+        );
+        await database.savedMessageDao.addSavedMessage(
+          event.item.source.messageId,
+        );
+        _ctx.emit(() => onSavedMessageItemCreate?.call(event.item));
+      case SavedMessageItemUpdateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_UPDATE bookmark: ${event.item.id}',
+          ),
+        );
+        _ctx.emit(() => onSavedMessageItemUpdate?.call(event.item));
+      case SavedMessageItemDeleteEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] FAVORITE_ITEM_DELETE bookmarks: ${event.itemIds.length}',
+          ),
+        );
+        if (event.resync) {
+          await database.savedMessageDao.clearAll();
+        } else if (event.messageIds.isNotEmpty) {
+          await database.savedMessageDao.removeSavedMessages(event.messageIds);
+        }
+        _ctx.emit(() => onSavedMessageItemDelete?.call(event));
       case SessionsReplaceEvent():
         logGatewayDebug(() => talker.debug('[Gateway] SESSIONS_REPLACE'));
       case OperatorPassUpdateEvent():

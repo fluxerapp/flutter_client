@@ -288,6 +288,22 @@ abstract final class LocalSettingKeys {
         codec: NullableDoubleSettingCodec(),
       );
 
+  static const AccountFlag favoritesRolloutEnabled = AccountFlag(
+    'favorites_rollout_enabled',
+  );
+  static const DeviceSettingKey<String?> favoritesPickerSort =
+      DeviceSettingKey<String?>(
+        'favorites_picker_sort',
+        defaultValue: null,
+        codec: NullableStringSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> favoritesLocalCopies =
+      AccountSettingKey<LocalSettingJson>(
+        'favorites_local_copies',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
   static const DeviceSettingKey<List<String>> dismissedScheduledMaintenance =
       DeviceSettingKey<List<String>>(
         'dismissed_scheduled_maintenance',

@@ -35,6 +35,8 @@ String userSettingsSectionLabel(
       return l10n.userSettingsNavAccessibility;
     case UserSettingsSection.chat:
       return l10n.userSettingsNavChat;
+    case UserSettingsSection.favorites:
+      return l10n.favoriteItemsTab;
     case UserSettingsSection.audioAndVideo:
       return l10n.userSettingsNavAudioAndVideo;
     case UserSettingsSection.shortcuts:

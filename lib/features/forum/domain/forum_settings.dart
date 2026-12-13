@@ -19,6 +19,7 @@ class ForumSettingsForm {
     required this.nsfwOverride,
     required this.contentWarningLevel,
     required this.contentWarningText,
+    this.moderatorsSeeAnonymousVotes = false,
   });
 
   factory ForumSettingsForm.fromChannel(Channel forum) {
@@ -39,6 +40,7 @@ class ForumSettingsForm {
       nsfwOverride: forum.nsfwOverride,
       contentWarningLevel: forum.contentWarningLevel,
       contentWarningText: forum.contentWarningText ?? '',
+      moderatorsSeeAnonymousVotes: forum.moderatorsSeeAnonymousVotes,
     );
   }
 
@@ -57,6 +59,7 @@ class ForumSettingsForm {
   final bool? nsfwOverride;
   final int contentWarningLevel;
   final String contentWarningText;
+  final bool moderatorsSeeAnonymousVotes;
 
   static const Object _unset = Object();
 
@@ -76,6 +79,7 @@ class ForumSettingsForm {
     Object? nsfwOverride = _unset,
     int? contentWarningLevel,
     String? contentWarningText,
+    bool? moderatorsSeeAnonymousVotes,
   }) => ForumSettingsForm(
     name: name ?? this.name,
     topic: topic ?? this.topic,
@@ -103,6 +107,8 @@ class ForumSettingsForm {
         : nsfwOverride as bool?,
     contentWarningLevel: contentWarningLevel ?? this.contentWarningLevel,
     contentWarningText: contentWarningText ?? this.contentWarningText,
+    moderatorsSeeAnonymousVotes:
+        moderatorsSeeAnonymousVotes ?? this.moderatorsSeeAnonymousVotes,
   );
 }
 
@@ -169,6 +175,11 @@ Map<String, Object?> buildForumSettingsPatch({
   }
   if (current.contentWarningLevel != original.contentWarningLevel) {
     patch['content_warning_level'] = current.contentWarningLevel;
+  }
+  if (current.moderatorsSeeAnonymousVotes !=
+      original.moderatorsSeeAnonymousVotes) {
+    patch['moderators_see_anonymous_votes'] =
+        current.moderatorsSeeAnonymousVotes;
   }
   if (current.contentWarningText != original.contentWarningText) {
     patch['content_warning_text'] = current.contentWarningText.trim().isEmpty

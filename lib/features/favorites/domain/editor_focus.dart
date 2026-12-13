@@ -1,0 +1,1 @@
+enum FavoriteEditorFocus { name, tags }

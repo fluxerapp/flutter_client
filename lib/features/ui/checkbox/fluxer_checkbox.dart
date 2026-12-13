@@ -13,14 +13,18 @@ class FluxerCheckbox extends StatelessWidget {
     this.label,
     this.child,
     this.enabled = true,
+    this.indeterminate = false,
     super.key,
   });
 
   final bool value;
+  final bool indeterminate;
   final ValueChanged<bool?> onChanged;
   final String? label;
   final Widget? child;
   final bool enabled;
+
+  bool get _mixed => indeterminate && !value;
 
   String? get _semanticsLabel {
     if (label != null) {
@@ -38,46 +42,50 @@ class FluxerCheckbox extends StatelessWidget {
       return _buildDesktop(context);
     }
 
-    return FluxerTappable(
-      enabled: enabled,
-      onTap: () => onChanged(!value),
-      semanticLabel: _semanticsLabel,
-      checked: value,
-      excludeChildSemantics: _semanticsLabel != null,
-      builder: (context, states) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: ExcludeSemantics(
-                child: Checkbox(
-                  value: value,
-                  onChanged: enabled ? onChanged : null,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  visualDensity: VisualDensity.compact,
+    return Semantics(
+      mixed: _mixed,
+      child: FluxerTappable(
+        enabled: enabled,
+        onTap: () => onChanged(!value),
+        semanticLabel: _semanticsLabel,
+        checked: _mixed ? null : value,
+        excludeChildSemantics: _semanticsLabel != null,
+        builder: (context, states) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: ExcludeSemantics(
+                  child: Checkbox(
+                    value: _mixed ? null : value,
+                    tristate: _mixed,
+                    onChanged: enabled ? (_) => onChanged(!value) : null,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               ),
-            ),
-            if (child != null || label != null) ...[
-              const SizedBox(width: 8),
-              Flexible(
-                child:
-                    child ??
-                    Text(
-                      label!,
-                      style: textStyles.bodySmall.copyWith(
-                        color: enabled
-                            ? colors.textPrimary
-                            : colors.textTertiary,
+              if (child != null || label != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child:
+                      child ??
+                      Text(
+                        label!,
+                        style: textStyles.bodySmall.copyWith(
+                          color: enabled
+                              ? colors.textPrimary
+                              : colors.textTertiary,
+                        ),
                       ),
-                    ),
-              ),
+                ),
+              ],
             ],
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -89,15 +97,15 @@ class FluxerCheckbox extends StatelessWidget {
       height: 24,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: value ? colors.brandPrimary : Colors.transparent,
+        color: value || _mixed ? colors.brandPrimary : Colors.transparent,
         borderRadius: BorderRadius.circular(3),
         border: Border.all(
-          color: value ? colors.brandPrimary : uncheckedBorder,
+          color: value || _mixed ? colors.brandPrimary : uncheckedBorder,
         ),
       ),
-      child: value
+      child: value || _mixed
           ? PhosphorIcon(
-              PhosphorIconsBold.check,
+              value ? PhosphorIconsBold.check : PhosphorIconsBold.minus,
               size: 18,
               color: colors.brandPrimaryFill,
             )
@@ -132,13 +140,16 @@ class FluxerCheckbox extends StatelessWidget {
           ),
       ],
     );
-    return FluxerTappable(
-      enabled: enabled,
-      onTap: () => onChanged(!value),
-      semanticLabel: _semanticsLabel,
-      checked: value,
-      excludeChildSemantics: _semanticsLabel != null,
-      builder: (context, states) => content,
+    return Semantics(
+      mixed: _mixed,
+      child: FluxerTappable(
+        enabled: enabled,
+        onTap: () => onChanged(!value),
+        semanticLabel: _semanticsLabel,
+        checked: _mixed ? null : value,
+        excludeChildSemantics: _semanticsLabel != null,
+        builder: (context, states) => content,
+      ),
     );
   }
 }

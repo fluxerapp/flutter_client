@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/channels/presentation/channel_menu_data.dart
 import 'package:fluxer_app/features/channels/utils/invite_capability.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/test_l10n.dart';
@@ -388,6 +389,55 @@ void main() {
         contains(ChannelMenuAction.resetMatureContentAgree),
       );
     });
+
+    for (final bool favoritesEnabled in <bool>[false, true]) {
+      test('names the favorite toggle for favorites on: $favoritesEnabled', () {
+        ChannelMenuEntry entryFor({required bool isFavorite}) {
+          final ChannelMenuState state = resolveChannelMenuState(
+            channel: textChannel,
+            guild: guild,
+            parentCategory: null,
+            permissionBits: PermissionBits.viewChannel,
+            hasUnread: false,
+            showFavorites: true,
+            isFavorite: isFavorite,
+            favoritesEnabled: favoritesEnabled,
+            isMuted: false,
+            developerMode: false,
+            matureAccess: MatureAccess.allowed,
+            hasAgreedToMatureContent: false,
+            voiceChannelJoinRequiresDoubleClick: false,
+          );
+          return <ChannelMenuEntry>[
+            for (final ChannelMenuGroup group in buildChannelMenuGroups(
+              l10n: l10n,
+              state: state,
+            ))
+              ...group,
+          ].singleWhere(
+            (ChannelMenuEntry entry) =>
+                entry.action == ChannelMenuAction.toggleFavorite,
+          );
+        }
+
+        final ChannelMenuEntry add = entryFor(isFavorite: false);
+        final ChannelMenuEntry remove = entryFor(isFavorite: true);
+        expect(
+          add.label,
+          favoritesEnabled
+              ? l10n.favoritesAddToFavoriteChannels
+              : l10n.favoritesAddToFavorites,
+        );
+        expect(
+          remove.label,
+          favoritesEnabled
+              ? l10n.favoritesRemoveFromFavoriteChannels
+              : l10n.favoritesRemoveFromFavorites,
+        );
+        expect(add.icon, PhosphorIconsBold.star);
+        expect(remove.icon, PhosphorIconsFill.star);
+      });
+    }
   });
 
   group('thread-only channel menu', () {

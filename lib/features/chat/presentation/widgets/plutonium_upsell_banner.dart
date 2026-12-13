@@ -44,6 +44,7 @@ class PlutoniumUpsellDismissed extends _$PlutoniumUpsellDismissed {
 }
 
 const _kCommunityIconLimit = 4;
+const double _kRowGap = 12;
 
 class PlutoniumUpsellBanner extends ConsumerWidget {
   const PlutoniumUpsellBanner({
@@ -88,14 +89,18 @@ class PlutoniumUpsellBanner extends ConsumerWidget {
         text: text,
         onDismiss: () =>
             ref.read(plutoniumUpsellDismissedProvider.notifier).dismiss(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (shownGuilds.isNotEmpty)
-              _CommunityIconRow(guilds: shownGuilds, extraCount: extraCount),
-            if (previewEmojis.isNotEmpty)
-              _PreviewEmojiRow(emojis: previewEmojis),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.only(top: _kRowGap - 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: _kRowGap,
+            children: [
+              if (shownGuilds.isNotEmpty)
+                _CommunityIconRow(guilds: shownGuilds, extraCount: extraCount),
+              if (previewEmojis.isNotEmpty)
+                _PreviewEmojiRow(emojis: previewEmojis),
+            ],
+          ),
         ),
       ),
     );
@@ -109,12 +114,14 @@ class _CommunityIconRow extends StatelessWidget {
   final int extraCount;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Wrap(
+    spacing: 4,
+    runSpacing: 4,
+    crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       ...guilds.map((g) => _CommunityIcon(guild: g)),
       if (extraCount > 0)
         Container(
-          margin: const EdgeInsetsDirectional.only(start: 4),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
             color: const Color.fromRGBO(255, 255, 255, 0.15),
@@ -140,27 +147,24 @@ class _CommunityIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iconUrl = guild.iconUrl;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 4),
-      child: Container(
-        width: 20,
-        height: 20,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color.fromRGBO(255, 255, 255, 0.25)),
-          color: const Color.fromRGBO(255, 255, 255, 0.1),
-        ),
-        child: ClipOval(
-          child: iconUrl != null
-              ? CachedNetworkImage(
-                  imageUrl: iconUrl,
-                  width: 20,
-                  height: 20,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => _GuildInitial(guild: guild),
-                )
-              : _GuildInitial(guild: guild),
-        ),
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color.fromRGBO(255, 255, 255, 0.25)),
+        color: const Color.fromRGBO(255, 255, 255, 0.1),
+      ),
+      child: ClipOval(
+        child: iconUrl != null
+            ? CachedNetworkImage(
+                imageUrl: iconUrl,
+                width: 20,
+                height: 20,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _GuildInitial(guild: guild),
+              )
+            : _GuildInitial(guild: guild),
       ),
     );
   }
@@ -187,32 +191,30 @@ class _PreviewEmojiRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    spacing: 6,
     children: emojis
         .map(
-          (e) => Padding(
-            padding: const EdgeInsetsDirectional.only(end: 6),
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
+          (e) => Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: const Color.fromRGBO(255, 255, 255, 0.08),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
                 color: const Color.fromRGBO(255, 255, 255, 0.08),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: const Color.fromRGBO(255, 255, 255, 0.08),
-                ),
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: CachedNetworkImage(
-                  imageUrl: e.url,
-                  cacheKey: e.cacheKeyForSize(kCustomEmojiFetchSize),
-                  width: 32,
-                  height: 32,
-                  fit: BoxFit.contain,
-                  placeholder: (_, _) => const SizedBox(width: 32, height: 32),
-                  errorBuilder: (_, _, _) =>
-                      const SizedBox(width: 32, height: 32),
-                ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: CachedNetworkImage(
+                imageUrl: e.url,
+                cacheKey: e.cacheKeyForSize(kCustomEmojiFetchSize),
+                width: 32,
+                height: 32,
+                fit: BoxFit.contain,
+                placeholder: (_, _) => const SizedBox(width: 32, height: 32),
+                errorBuilder: (_, _, _) =>
+                    const SizedBox(width: 32, height: 32),
               ),
             ),
           ),

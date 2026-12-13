@@ -6,13 +6,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/poll_colors.dart';
-import 'package:fluxer_app/features/chat/domain/anonymous_poll_access.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/domain/poll_privacy.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/poll_voters_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_row.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card_footer.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/plain_text.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/privacy_line.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/results_line.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
 import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/live_poll_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/poll_votes_provider.dart';
@@ -20,7 +24,7 @@ import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
-import 'package:fluxer_markdown/fluxer_markdown.dart';
+import 'package:fluxer_dart/export.dart' show PollResultsVisibility;
 
 class PollCard extends ConsumerStatefulWidget {
   const PollCard({required this.message, required this.poll, super.key});
@@ -37,6 +41,7 @@ class PollCard extends ConsumerStatefulWidget {
 class _PollCardState extends ConsumerState<PollCard> {
   static const double _kPadding = 16;
   static const double _kCompactContentWidth = 352;
+  static const Duration _kResultsRefreshInterval = Duration(seconds: 10);
   static final Map<LogicalKeyboardKey, int> _kArrowSteps =
       <LogicalKeyboardKey, int>{
         LogicalKeyboardKey.arrowDown: 1,
@@ -49,13 +54,28 @@ class _PollCardState extends ConsumerState<PollCard> {
   late MessagePoll _poll = widget.poll;
   List<int>? _draft;
   bool _viewingResults = false;
+  String _questionLabel = '';
   Timer? _clock;
+  Timer? _resultsRefresh;
 
   List<int> get _selection => _draft ?? _poll.votedAnswerIds;
 
   bool get _canVote =>
       widget.message.deliveryState == MessageDeliveryState.sent &&
       !_poll.isClosedAt(clock.now());
+
+  bool get _canChoose => _canVote && _poll.votedAnswerIds.isEmpty;
+
+  bool get _refreshesResults {
+    if (widget.message.deliveryState != MessageDeliveryState.sent) {
+      return false;
+    }
+    final bool closed = _poll.isClosedAt(clock.now());
+    return closed
+        ? _poll.countsHidden
+        : _poll.resultsVisibility == PollResultsVisibility.afterVoting &&
+              _poll.votedAnswerIds.isNotEmpty;
+  }
 
   @override
   void initState() {
@@ -84,6 +104,7 @@ class _PollCardState extends ConsumerState<PollCard> {
   @override
   void dispose() {
     _clock?.cancel();
+    _resultsRefresh?.cancel();
     for (final FocusNode node in _focusNodes.values) {
       node.dispose();
     }
@@ -111,26 +132,53 @@ class _PollCardState extends ConsumerState<PollCard> {
     });
   }
 
+  void _syncResultsRefresh() {
+    final bool active = _refreshesResults;
+    if (active == (_resultsRefresh != null)) {
+      return;
+    }
+    _resultsRefresh?.cancel();
+    _resultsRefresh = active
+        ? Timer.periodic(
+            _kResultsRefreshInterval,
+            (_) => ref
+                .read(pollVotesProvider)
+                .refreshResults(
+                  channelId: widget.message.channelId,
+                  messageId: widget.message.id,
+                ),
+          )
+        : null;
+  }
+
   void _toggle(int answerId) {
-    if (!_canVote) {
+    if (!_canChoose) {
       return;
     }
     FluxerHaptics.selection();
     final List<int> current = _selection;
     setState(() {
-      _draft = !_poll.allowMultiselect
-          ? <int>[answerId]
-          : current.contains(answerId)
+      _draft = current.contains(answerId)
           ? <int>[
               for (final int id in current)
                 if (id != answerId) id,
             ]
-          : <int>[...current, answerId];
+          : _poll.allowMultiselect
+          ? <int>[...current, answerId]
+          : <int>[answerId];
     });
   }
 
+  void _select(int answerId) {
+    if (!_canChoose) {
+      return;
+    }
+    FluxerHaptics.selection();
+    setState(() => _draft = <int>[answerId]);
+  }
+
   void _submit(List<int> answerIds) {
-    if (!_canVote) {
+    if (!_canVote || (answerIds.isNotEmpty && !_canChoose)) {
       return;
     }
     FluxerHaptics.light();
@@ -158,7 +206,7 @@ class _PollCardState extends ConsumerState<PollCard> {
 
   KeyEventResult _handleChoiceKey(FocusNode node, KeyEvent event) {
     final int? step = _kArrowSteps[event.logicalKey];
-    if (step == null || event is KeyUpEvent) {
+    if (step == null || event is KeyUpEvent || _poll.allowMultiselect) {
       return KeyEventResult.ignored;
     }
     final List<PollAnswer> answers = _poll.answers;
@@ -170,9 +218,7 @@ class _PollCardState extends ConsumerState<PollCard> {
     }
     final int next = (index + step) % answers.length;
     _focusNodes[answers[next].id]?.requestFocus();
-    if (!_poll.allowMultiselect) {
-      _toggle(answers[next].id);
-    }
+    _select(answers[next].id);
     return KeyEventResult.handled;
   }
 
@@ -187,18 +233,17 @@ class _PollCardState extends ConsumerState<PollCard> {
         _adopt(live);
       }
     });
-    final AnonymousPollAccess? access = _poll.anonymousVoting
-        ? ref.watch(anonymousPollAccessProvider(channelId))
-        : null;
+    final PollChannelContext channel = ref.watch(
+      pollChannelContextProvider(channelId),
+    );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String? notice = switch (access) {
-      null => null,
-      AnonymousPollAccess.nobody => l10n.pollAnonymousNotice,
-      AnonymousPollAccess.moderatorsOnly => l10n.pollAnonymousModeratorsNotice,
-      AnonymousPollAccess.granted => l10n.pollAnonymousVisibleNotice,
-    };
-    final bool canSeeVoters =
-        access == null || access == AnonymousPollAccess.granted;
+    _questionLabel = watchPollPlainText(
+      ref,
+      l10n,
+      _poll.question,
+      channelId: channelId,
+    );
+    _syncResultsRefresh();
     return MessageDoubleTapExempt(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -207,7 +252,6 @@ class _PollCardState extends ConsumerState<PollCard> {
           child: Semantics(
             container: true,
             explicitChildNodes: true,
-            label: _poll.question,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: PollColors.of(context).card,
@@ -223,8 +267,7 @@ class _PollCardState extends ConsumerState<PollCard> {
                             _buildContent(
                               context,
                               l10n,
-                              notice: notice,
-                              canSeeVoters: canSeeVoters,
+                              channel: channel,
                               compact:
                                   constraints.maxWidth <= _kCompactContentWidth,
                             ),
@@ -241,15 +284,32 @@ class _PollCardState extends ConsumerState<PollCard> {
   Widget _buildContent(
     BuildContext context,
     FluxerLocalizations l10n, {
-    required String? notice,
-    required bool canSeeVoters,
+    required PollChannelContext channel,
     required bool compact,
   }) {
     final DateTime now = clock.now();
     final MessagePoll poll = _poll;
     final bool closed = poll.isClosedAt(now);
     final bool hasVoted = poll.votedAnswerIds.isNotEmpty;
-    final bool showResults = closed || hasVoted || _viewingResults;
+    final bool countsVisible = poll.countsVisibleAt(now);
+    final bool showResults =
+        countsVisible && (closed || hasVoted || _viewingResults);
+    final PollPrivacy privacy = PollPrivacy.of(
+      anonymous: poll.anonymousVoting,
+      moderatorsSeeVotes: poll.moderatorsSeeVotes,
+    );
+    final bool canSeeVoters =
+        countsVisible &&
+        (privacy == PollPrivacy.public ||
+            (privacy == PollPrivacy.moderators &&
+                channel.canSeeAnonymousVotes));
+    final bool waiting = !countsVisible && !closed;
+    final bool waitingForEnd =
+        waiting && poll.resultsVisibility == PollResultsVisibility.afterEnd;
+    final bool waitingForVote =
+        waiting &&
+        !hasVoted &&
+        poll.resultsVisibility == PollResultsVisibility.afterVoting;
     final List<int> selection = _selection;
     final PollAnswer? firstVoted = poll.answers
         .where((PollAnswer answer) => poll.countFor(answer.id).count > 0)
@@ -259,7 +319,21 @@ class _PollCardState extends ConsumerState<PollCard> {
       mainAxisSize: MainAxisSize.min,
       spacing: 12,
       children: <Widget>[
-        _buildHeader(context, l10n, notice: notice, closed: closed),
+        _buildHeader(
+          context,
+          l10n,
+          closed: closed,
+          privacyLine: PollPrivacyLine(
+            privacy: privacy,
+            groupDm: channel.groupDm,
+            smallGroupWarning:
+                privacy == PollPrivacy.anonymous &&
+                poll.canPreviewResults &&
+                !closed &&
+                channel.smallGroup,
+            color: PollColors.of(context).meta,
+          ),
+        ),
         _buildAnswers(
           showResults: showResults,
           closed: closed,
@@ -275,7 +349,14 @@ class _PollCardState extends ConsumerState<PollCard> {
           canVote: _canVote,
           hasVoted: hasVoted,
           viewingResults: _viewingResults,
+          canPreviewResults: poll.canPreviewResults,
           compact: compact,
+          resultsLine: waitingForEnd || waitingForVote
+              ? PollResultsLine(
+                  afterEnd: waitingForEnd,
+                  color: PollColors.of(context).meta,
+                )
+              : null,
           onShowVoters: canSeeVoters && firstVoted != null
               ? () => _showVoters(firstVoted.id)
               : null,
@@ -291,8 +372,8 @@ class _PollCardState extends ConsumerState<PollCard> {
   Widget _buildHeader(
     BuildContext context,
     FluxerLocalizations l10n, {
-    required String? notice,
     required bool closed,
+    required Widget privacyLine,
   }) {
     final TextStyle hintStyle = context.textStyles.bodySmall.copyWith(
       color: PollColors.of(context).meta,
@@ -304,10 +385,14 @@ class _PollCardState extends ConsumerState<PollCard> {
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: <Widget>[
-        ExcludeSemantics(
-          child: Text(
-            _poll.question,
-            textDirection: firstStrongTextDirection(_poll.question),
+        privacyLine,
+        Semantics(
+          header: true,
+          child: PollText(
+            text: _poll.question,
+            channelId: widget.message.channelId,
+            messageId: widget.message.id,
+            interactive: true,
             style: context.textStyles.bodySmall.copyWith(
               color: context.colors.textPrimary,
               fontSize: 16,
@@ -323,7 +408,6 @@ class _PollCardState extends ConsumerState<PollCard> {
                 : l10n.pollSelectOneAnswer,
             style: hintStyle,
           ),
-        if (notice != null) Text(notice, style: hintStyle),
       ],
     );
   }
@@ -352,6 +436,8 @@ class _PollCardState extends ConsumerState<PollCard> {
     bool isWinner(PollAnswer answer) =>
         closed && topCount > 0 && poll.countFor(answer.id).count == topCount;
     final bool tied = poll.answers.where(isWinner).length > 1;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String channelId = widget.message.channelId;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -364,9 +450,17 @@ class _PollCardState extends ConsumerState<PollCard> {
           for (final (int index, PollAnswer answer) in poll.answers.indexed)
             PollAnswerRow(
               key: ValueKey<int>(answer.id),
+              channelId: channelId,
+              messageId: widget.message.id,
+              label: watchPollPlainText(
+                ref,
+                l10n,
+                answer.text,
+                channelId: channelId,
+              ),
               answer: answer,
               count: poll.countFor(answer.id),
-              totalVotes: poll.totalVotes,
+              totalVotes: poll.answeredVotes,
               showResult: showResults,
               selected: selection.contains(answer.id),
               multiselect: multiselect,
@@ -379,7 +473,7 @@ class _PollCardState extends ConsumerState<PollCard> {
                 answer.id,
                 skipTraversal: !multiselect && index != focusableIndex,
               ),
-              onChoose: _canVote ? () => _toggle(answer.id) : null,
+              onChoose: _canChoose ? () => _toggle(answer.id) : null,
               onShowVoters: canSeeVoters && poll.countFor(answer.id).count > 0
                   ? () => _showVoters(answer.id)
                   : null,
@@ -392,6 +486,7 @@ class _PollCardState extends ConsumerState<PollCard> {
   void _showVoters(int answerId) => unawaited(
     showPollVoters(
       context,
+      title: _questionLabel,
       channelId: widget.message.channelId,
       messageId: widget.message.id,
       poll: _poll,

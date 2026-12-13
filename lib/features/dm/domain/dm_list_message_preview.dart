@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -57,7 +58,7 @@ DmListMessagePreview? resolveDmListMessagePreview({
         ? l10n
               .systemPollClosed(
                 authorName,
-                conversation.lastMessagePollQuestion ?? '',
+                pollPlainText(conversation.lastMessagePollQuestion ?? '', l10n),
               )
               .replaceFirst(RegExp(r'\.$'), '')
         : stringifySystemMessageForDmListPreview(
@@ -83,10 +84,11 @@ DmListMessagePreview? resolveDmListMessagePreview({
       currentUserId: currentUserId,
       authorFriendNickname: authorFriendNickname,
     );
+    final String question = pollPlainText(pollQuestion, l10n);
     return authorPrefix == null
         ? null
         : DmListSystemMessagePreview(
-            text: '$authorPrefix${l10n.notificationPollPreview(pollQuestion)}',
+            text: '$authorPrefix${l10n.notificationPollPreview(question)}',
           );
   }
   if (content.isNotEmpty) {
