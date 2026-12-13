@@ -12,6 +12,7 @@ void main() {
   late FluxerDatabase db;
   late List<MessagePoll> changes;
   late List<List<int>> ownVotes;
+  late List<int> answerless;
   late GatewayEventHandler handler;
 
   Future<void> seed(MessagePoll poll) =>
@@ -25,11 +26,14 @@ void main() {
     db = openTestDatabase();
     changes = <MessagePoll>[];
     ownVotes = <List<int>>[];
+    answerless = <int>[];
     handler = GatewayEventHandler(
       database: db,
       currentUserId: 'me',
       onMessagePollChange: (_, _, MessagePoll poll) => changes.add(poll),
       onPollOwnVotes: (_, _, List<int> ids) => ownVotes.add(ids),
+      onPollAnswerlessVotes: (_, _, {required int change}) =>
+          answerless.add(change),
     );
   });
 
@@ -88,6 +92,34 @@ void main() {
       expect((await stored())!.votedAnswerIds, isEmpty);
     },
   );
+
+  test('votes without an answer are handed over as a count', () async {
+    final MessagePoll poll = testPoll(
+      anonymous: true,
+      counts: const <int, PollAnswerCount>{1: PollAnswerCount(count: 2)},
+    );
+    await seed(poll);
+
+    await handler.handle(
+      const MessagePollVoteAddEvent(
+        channelId: kPollChannelId,
+        messageId: kPollMessageId,
+        vote: GatewayPollVote(),
+      ),
+    );
+    await handler.handle(
+      const MessagePollVoteRemoveManyEvent(
+        channelId: kPollChannelId,
+        messageId: kPollMessageId,
+        votes: <GatewayPollVote>[GatewayPollVote(), GatewayPollVote()],
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(await stored(), poll);
+    expect(changes, isEmpty);
+    expect(answerless, <int>[1, -2]);
+  });
 
   test('own votes are handed over instead of written directly', () async {
     await seed(testPoll(anonymous: true));

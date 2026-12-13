@@ -33,6 +33,7 @@ import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_exception.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_session.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/local_send_codec.dart';
@@ -1537,7 +1538,15 @@ class MessageSender {
       deliveryState: MessageDeliveryState.sending,
       clientNonce: clientNonce,
       flags: flags,
-      poll: poll == null ? null : MessagePoll.fromRequest(poll, createdAt: now),
+      poll: poll == null
+          ? null
+          : MessagePoll.fromRequest(
+              poll,
+              createdAt: now,
+              moderatorsSeeVotes: ref
+                  .read(pollChannelContextProvider(channelId))
+                  .moderatorsSeeVotes,
+            ),
     );
   }
 

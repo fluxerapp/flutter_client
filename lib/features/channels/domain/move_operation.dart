@@ -129,6 +129,7 @@ List<Channel> _channelsFromFinalList({
         bitrate: source.bitrate,
         rtcRegion: source.rtcRegion,
         rtcP2p: source.rtcP2p,
+        moderatorsSeeAnonymousVotes: source.moderatorsSeeAnonymousVotes,
         voiceConnectionLimit: source.voiceConnectionLimit,
       ),
     );

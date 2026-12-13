@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/poll_privacy.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/create_poll_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/poll_form/add_answer_button.dart';
 import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
@@ -55,6 +56,12 @@ void main() {
     required bool touch,
     required Size size,
     bool canBeAnonymous = true,
+    PollChannelContext channel = (
+      groupDm: false,
+      smallGroup: false,
+      moderatorsSeeVotes: false,
+      canSeeAnonymousVotes: false,
+    ),
     double keyboard = 0,
     double safeArea = 0,
   }) async {
@@ -73,6 +80,7 @@ void main() {
           fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
           chatViewModelProvider.overrideWith(_FakeChat.new),
           canPollBeAnonymousProvider.overrideWith((ref, id) => canBeAnonymous),
+          pollChannelContextProvider.overrideWith((ref, id) => channel),
         ],
         child: MediaQuery(
           data: MediaQueryData(size: size, disableAnimations: true),
@@ -231,7 +239,7 @@ void main() {
     await tester.drag(scroll.first, const Offset(0, -2000));
     await tester.pumpAndSettle();
     expect(
-      find.text(testL10n.pollCreateAnonymous).hitTestable(),
+      find.text(testL10n.pollCreateSettingsFixed).hitTestable(),
       findsOneWidget,
     );
 
@@ -244,7 +252,7 @@ void main() {
     );
   });
 
-  testWidgets('hides anonymous voting in direct messages', (
+  testWidgets('a direct message only offers public votes', (
     WidgetTester tester,
   ) async {
     await open(
@@ -254,7 +262,80 @@ void main() {
       canBeAnonymous: false,
     );
 
-    expect(find.text(testL10n.pollCreateAllowMultiple), findsOneWidget);
-    expect(find.text(testL10n.pollCreateAnonymous), findsNothing);
+    expect(find.text(testL10n.pollCreateVotesLabel), findsNothing);
+    expect(find.text(testL10n.pollCreateVotesAnonymous), findsNothing);
+    expect(find.text(testL10n.pollPrivacyPublic), findsOneWidget);
+    expect(find.text(testL10n.pollCreateResultsSummaryAlways), findsOneWidget);
+  });
+
+  for (final (String name, bool moderators, String line)
+      in <(String, bool, String)>[
+        ('anonymous to everyone', false, testL10n.pollPrivacyAnonymous),
+        ('visible to moderators', true, testL10n.pollPrivacyModerators),
+      ]) {
+    testWidgets('an anonymous poll here is $name', (WidgetTester tester) async {
+      await open(
+        tester,
+        touch: false,
+        size: const Size(1100, 900),
+        channel: (
+          groupDm: false,
+          smallGroup: false,
+          moderatorsSeeVotes: moderators,
+          canSeeAnonymousVotes: false,
+        ),
+      );
+      expect(find.text(testL10n.pollPrivacyPublic), findsOneWidget);
+
+      await tester.tap(find.text(testL10n.pollCreateVotesAnonymous));
+      await tester.pumpAndSettle();
+      expect(find.text(line), findsOneWidget);
+      expect(
+        find.text(testL10n.pollCreateResultsSummaryAfterEnd),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('more options set when results show and multiple answers', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await open(tester, touch: false, size: const Size(1100, 900));
+    expect(
+      find.bySemanticsLabel(testL10n.pollCreateAllowMultiple),
+      findsNothing,
+    );
+
+    await tester.tap(find.text(testL10n.pollCreateMoreOptions));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.text(testL10n.pollCreateResultsAfterVoting),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(testL10n.pollCreateResultsAfterVoting));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(testL10n.pollCreateAllowMultiple));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(testL10n.pollCreateAllowMultiple));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        testL10n.pollCreateSummaryWithMultiple(
+          testL10n.pollCreateResultsSummaryAfterVoting,
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(EditableText).at(0), 'Lunch?');
+    await tester.enterText(find.byType(EditableText).at(1), 'Pizza');
+    await tester.tap(find.text(testL10n.pollCreatePost));
+    await tester.pumpAndSettle();
+    final PollCreateRequest poll = _FakeChat.sent.single.$2;
+    expect(poll.allowMultiselect, isTrue);
+    expect(poll.anonymousVoting, isFalse);
+    expect(poll.resultsVisibility, PollResultsVisibilityInput.afterVoting);
+    handle.dispose();
   });
 }

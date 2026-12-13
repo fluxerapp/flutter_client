@@ -18,11 +18,13 @@ class PollCardFooter extends StatelessWidget {
     required this.canVote,
     required this.hasVoted,
     required this.viewingResults,
+    required this.canPreviewResults,
     required this.compact,
     required this.onToggleResults,
     required this.onRemoveVote,
     this.onShowVoters,
     this.onVote,
+    this.resultsLine,
     super.key,
   });
 
@@ -33,14 +35,30 @@ class PollCardFooter extends StatelessWidget {
   final bool canVote;
   final bool hasVoted;
   final bool viewingResults;
+  final bool canPreviewResults;
   final bool compact;
   final VoidCallback onToggleResults;
   final VoidCallback onRemoveVote;
   final VoidCallback? onShowVoters;
   final VoidCallback? onVote;
+  final Widget? resultsLine;
 
   @override
   Widget build(BuildContext context) {
+    final Widget footer = _buildFooter(context);
+    final Widget? line = resultsLine;
+    if (line == null) {
+      return footer;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: <Widget>[line, footer],
+    );
+  }
+
+  Widget _buildFooter(BuildContext context) {
     final PollColors colors = PollColors.of(context);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final TextStyle style = context.textStyles.bodySmall.copyWith(
@@ -87,14 +105,17 @@ class PollCardFooter extends StatelessWidget {
               ),
             )
           else ...<Widget>[
-            sized(
-              FluxerButton.secondary(
-                label: viewingResults ? l10n.pollGoBack : l10n.pollShowResults,
-                size: FluxerButtonSize.small,
-                fitContent: !stretch,
-                onPressed: onToggleResults,
+            if (canPreviewResults)
+              sized(
+                FluxerButton.secondary(
+                  label: viewingResults
+                      ? l10n.pollGoBack
+                      : l10n.pollShowResults,
+                  size: FluxerButtonSize.small,
+                  fitContent: !stretch,
+                  onPressed: onToggleResults,
+                ),
               ),
-            ),
             if (!viewingResults) sized(PollVoteButton(onPressed: onVote)),
           ],
         ],

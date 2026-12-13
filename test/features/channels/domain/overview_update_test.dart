@@ -108,6 +108,63 @@ void main() {
     });
   });
 
+  group('moderators_see_anonymous_votes', () {
+    Map<String, dynamic> patch(
+      Channel channel, {
+      bool canManageChannel = true,
+    }) {
+      final ChannelOverviewFormState original =
+          ChannelOverviewFormState.fromChannel(channel);
+      return buildChannelOverviewPatchBody(
+        channel: channel,
+        current: original.copyWith(moderatorsSeeAnonymousVotes: true),
+        original: original,
+        canManageChannel: canManageChannel,
+        canUpdateRtcRegion: false,
+      );
+    }
+
+    test('is sent for text and voice channels when changed', () {
+      expect(patch(textChannel)['moderators_see_anonymous_votes'], isTrue);
+      expect(patch(voiceChannel)['moderators_see_anonymous_votes'], isTrue);
+    });
+
+    test('is left out without manage channel or on other types', () {
+      expect(
+        patch(
+          textChannel,
+          canManageChannel: false,
+        ).containsKey('moderators_see_anonymous_votes'),
+        isFalse,
+      );
+      expect(
+        patch(
+          const Channel(
+            id: 'cat',
+            guildId: guildId,
+            name: 'cat',
+            type: ChannelType.guildCategory,
+          ),
+        ).containsKey('moderators_see_anonymous_votes'),
+        isFalse,
+      );
+    });
+
+    test('marks the form dirty and starts from the channel', () {
+      final ChannelOverviewFormState original =
+          ChannelOverviewFormState.fromChannel(
+            textChannel.copyWith(moderatorsSeeAnonymousVotes: true),
+          );
+      expect(original.moderatorsSeeAnonymousVotes, isTrue);
+      expect(
+        original
+            .copyWith(moderatorsSeeAnonymousVotes: false)
+            .isDirtyComparedTo(original),
+        isTrue,
+      );
+    });
+  });
+
   group('buildChannelOverviewUpdate', () {
     test('includes only dirty text fields when user can manage channel', () {
       final ChannelOverviewFormState original =

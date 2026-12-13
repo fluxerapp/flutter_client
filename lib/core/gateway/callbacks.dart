@@ -55,6 +55,9 @@ typedef MessagePollChangeCallback =
 typedef PollOwnVotesCallback =
     void Function(String channelId, String messageId, List<int> answerIds);
 
+typedef PollAnswerlessVotesCallback =
+    void Function(String channelId, String messageId, {required int change});
+
 typedef MessageReactionChangeCallback =
     void Function(String channelId, String messageId, {String? reactionsJson});
 

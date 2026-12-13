@@ -5,8 +5,10 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/overview_update.dart';
 import 'package:fluxer_app/features/channels/presentation/settings/tabs/overview_mature_content_section.dart';
+import 'package:fluxer_app/features/channels/presentation/settings/widgets/anonymous_votes_switch.dart';
 import 'package:fluxer_app/features/channels/utils/slowmode_duration_label.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/forum/data/forum_repository.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/domain/forum_settings.dart';
@@ -272,6 +274,15 @@ class _ForumOverviewSettingsState extends ConsumerState<ForumOverviewSettings> {
             onChanged: (int value) =>
                 _update(_current.copyWith(defaultAutoArchiveDuration: value)),
           ),
+          if (ref.watch(pollsActiveProvider(forum.guildId))) ...<Widget>[
+            SizedBox(height: layout.s6),
+            AnonymousVotesSwitch(
+              value: _current.moderatorsSeeAnonymousVotes,
+              onChanged: (bool value) => _update(
+                _current.copyWith(moderatorsSeeAnonymousVotes: value),
+              ),
+            ),
+          ],
           SizedBox(height: layout.s6),
           _label(l10n.forumDefaultReaction),
           Row(

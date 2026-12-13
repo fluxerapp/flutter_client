@@ -4,8 +4,13 @@ import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/services/poll_draft_controller.dart';
 import 'package:fluxer_dart/export.dart';
 
-PollDraftController _draft({int answers = 10, int hours = 768}) {
+PollDraftController _draft({
+  int answers = 10,
+  int hours = 768,
+  bool canBeAnonymous = true,
+}) {
   final PollDraftController draft = PollDraftController(
+    canBeAnonymous: canBeAnonymous,
     limits: (
       questionLength: 300,
       answers: answers,
@@ -73,6 +78,7 @@ void main() {
         'duration': 72,
         'allow_multiselect': true,
         'anonymous_voting': false,
+        'results_visibility': 0,
         'layout_type': 1,
       },
     });
@@ -84,6 +90,58 @@ void main() {
     expect(optimistic.answers.map((PollAnswer a) => a.id), <int>[1, 2]);
     expect(optimistic.answers.first.emoji?.name, '🍕');
     expect(optimistic.expiry, DateTime.utc(2026, 1, 4));
+  });
+
+  test('anonymous polls hide the results until the end by default', () {
+    final PollDraftController draft = _draft();
+    expect(draft.resultsVisibility, PollResultsVisibilityInput.always);
+
+    draft.setAnonymousVoting(value: true);
+    expect(draft.resultsVisibility, PollResultsVisibilityInput.afterEnd);
+
+    draft
+      ..setResultsVisibility(PollResultsVisibilityInput.afterVoting)
+      ..setAnonymousVoting(value: false);
+    expect(draft.resultsVisibility, PollResultsVisibilityInput.afterVoting);
+
+    draft.question.text = 'Lunch?';
+    draft.answers.first.text.text = 'Pizza';
+    final PollCreateRequest request = draft.buildRequest()!;
+    expect(request.anonymousVoting, isFalse);
+    expect(request.resultsVisibility, PollResultsVisibilityInput.afterVoting);
+    expect(
+      MessagePoll.fromRequest(
+        request,
+        createdAt: DateTime.utc(2026),
+      ).resultsVisibility,
+      PollResultsVisibility.afterVoting,
+    );
+  });
+
+  test('a channel that cannot hold anonymous polls never sends one', () {
+    final PollDraftController draft = _draft(canBeAnonymous: false)
+      ..setAnonymousVoting(value: true);
+    draft.question.text = 'Lunch?';
+    draft.answers.first.text.text = 'Pizza';
+
+    expect(draft.anonymousVoting, isFalse);
+    expect(draft.resultsVisibility, PollResultsVisibilityInput.always);
+    expect(draft.buildRequest()!.anonymousVoting, isFalse);
+  });
+
+  test('the optimistic poll copies the channel moderator setting', () {
+    final PollDraftController draft = _draft()..setAnonymousVoting(value: true);
+    draft.question.text = 'Lunch?';
+    draft.answers.first.text.text = 'Pizza';
+    final PollCreateRequest request = draft.buildRequest()!;
+
+    final MessagePoll poll = MessagePoll.fromRequest(
+      request,
+      createdAt: DateTime.utc(2026),
+      moderatorsSeeVotes: true,
+    );
+    expect(poll.moderatorsSeeVotes, isTrue);
+    expect(poll.resultsVisibility, PollResultsVisibility.afterEnd);
   });
 
   test('respects the instance limits', () {

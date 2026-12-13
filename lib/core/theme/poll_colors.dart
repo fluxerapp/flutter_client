@@ -29,11 +29,13 @@ class PollColors {
   factory PollColors.of(BuildContext context) => PollColors.resolve(
     context.colors,
     brightness: Theme.of(context).brightness,
+    highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
   );
 
   factory PollColors.resolve(
     FluxerColorTheme colors, {
     required Brightness brightness,
+    bool highContrast = false,
   }) {
     final bool light = brightness == Brightness.light;
     final bool flatBackgrounds =
@@ -57,12 +59,27 @@ class PollColors {
       row: row,
       rowHover: text(light ? 0.04 : 0.05),
       rowPressed: text(light ? 0.07 : 0.08),
-      bar: text(light ? 0.06 : 0.07),
-      winnerBar: text(light ? 0.12 : 0.13),
+      bar: text(switch ((light, highContrast)) {
+        (true, true) => 0.5,
+        (true, false) => 0.3,
+        (false, true) => 0.34,
+        (false, false) => 0.26,
+      }),
+      winnerBar: text(switch ((light, highContrast)) {
+        (true, true) => 0.56,
+        (true, false) => 0.36,
+        (false, true) => 0.4,
+        (false, false) => 0.32,
+      }),
       selected: tint(light ? 0.06 : 0.1),
       selectedHover: tint(light ? 0.08 : 0.13),
       mine: tint(light ? 0.06 : 0.1),
-      mineBar: tint(light ? 0.18 : 0.2),
+      mineBar: tint(switch ((light, highContrast)) {
+        (true, true) => 0.62,
+        (true, false) => 0.38,
+        (false, true) => 0.5,
+        (false, false) => 0.42,
+      }),
       selectedBorder: tint(0.55),
       mark: light ? tint(0.8) : accent,
       onMark: light ? colors.textOnBrandPrimary : card,

@@ -164,7 +164,7 @@ class FluxerDatabase extends _$FluxerDatabase {
   bool _opened = false;
 
   @override
-  int get schemaVersion => 120;
+  int get schemaVersion => 121;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1806,6 +1806,14 @@ class FluxerDatabase extends _$FluxerDatabase {
       if (from < 120) {
         await _createTableIfNotExists(m, favoriteItemsTable);
         await _createTableIfNotExists(m, favoriteItemsVersionTable);
+      }
+      if (from < 121 &&
+          !await _tableHasColumn(
+            m.database,
+            tableName: 'channels',
+            columnName: channels.moderatorsSeeAnonymousVotes.name,
+          )) {
+        await m.addColumn(channels, channels.moderatorsSeeAnonymousVotes);
       }
     },
     beforeOpen: (OpeningDetails details) async {

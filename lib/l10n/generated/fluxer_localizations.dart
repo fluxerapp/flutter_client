@@ -27633,6 +27633,18 @@ abstract class FluxerLocalizations {
   /// **'Lets other communities follow this channel and get copies of what you publish.'**
   String get channelSettingsAnnouncementChannelDescription;
 
+  /// Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderators can see anonymous votes'**
+  String get channelSettingsModeratorsSeeAnonymousVotes;
+
+  /// Description under the Moderators can see anonymous votes switch in channel settings. "See votes on anonymous polls" is the name of a permission and must match its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted.'**
+  String get channelSettingsModeratorsSeeAnonymousVotesDescription;
+
   /// No description provided for @channelSettingsStopAnnouncementTitle.
   ///
   /// In en, this message translates to:
@@ -35294,11 +35306,101 @@ abstract class FluxerLocalizations {
   /// **'Allow multiple answers'**
   String get pollCreateAllowMultiple;
 
-  /// Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+  /// Label of the choice between public and anonymous votes when creating a poll.
   ///
   /// In en, this message translates to:
-  /// **'Anonymous voting'**
-  String get pollCreateAnonymous;
+  /// **'Votes'**
+  String get pollCreateVotesLabel;
+
+  /// Option when creating a poll. Everyone who can see the poll can see who voted for each answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get pollCreateVotesPublic;
+
+  /// Option when creating a poll. Other members only see the vote counts, not who voted for which answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get pollCreateVotesAnonymous;
+
+  /// Title of the collapsed section with the less common poll settings, such as when results are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get pollCreateMoreOptions;
+
+  /// Label of the choice of when the vote counts of a poll are shown, when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get pollCreateShowResultsLabel;
+
+  /// Option when creating a poll. The vote counts are shown at any time.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get pollCreateResultsAlways;
+
+  /// Hint under the Always option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see the counts while the poll is open.'**
+  String get pollCreateResultsAlwaysHint;
+
+  /// Option when creating a poll. Each person sees the vote counts once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'After voting'**
+  String get pollCreateResultsAfterVoting;
+
+  /// Hint under the After voting option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'People see the counts once they vote.'**
+  String get pollCreateResultsAfterVotingHint;
+
+  /// Option when creating a poll. The vote counts are shown once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'When the poll ends'**
+  String get pollCreateResultsAfterEnd;
+
+  /// Hint under the When the poll ends option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts stay hidden until the poll ends.'**
+  String get pollCreateResultsAfterEndHint;
+
+  /// Summary next to More options when creating a poll. The vote counts are shown at any time.
+  ///
+  /// In en, this message translates to:
+  /// **'Results always shown'**
+  String get pollCreateResultsSummaryAlways;
+
+  /// Summary next to More options when creating a poll. Each person sees the vote counts once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'Results shown after voting'**
+  String get pollCreateResultsSummaryAfterVoting;
+
+  /// Summary next to More options when creating a poll. The vote counts are shown once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Results shown when the poll ends'**
+  String get pollCreateResultsSummaryAfterEnd;
+
+  /// Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as "Results shown when the poll ends".
+  ///
+  /// In en, this message translates to:
+  /// **'{results}, multiple answers allowed'**
+  String pollCreateSummaryWithMultiple(String results);
+
+  /// Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change these after posting.'**
+  String get pollCreateSettingsFixed;
 
   /// Poll duration option.
   ///
@@ -35330,23 +35432,47 @@ abstract class FluxerLocalizations {
   /// **'Select one or more answers'**
   String get pollSelectMultipleAnswers;
 
-  /// Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
+  /// Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what.
   ///
   /// In en, this message translates to:
-  /// **'This poll is anonymous.'**
-  String get pollAnonymousNotice;
+  /// **'Public poll. Everyone in this channel can see how you vote.'**
+  String get pollPrivacyPublic;
 
-  /// Note on an anonymous poll in a community, shown to members who cannot see who voted.
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
   ///
   /// In en, this message translates to:
-  /// **'This poll is anonymous. Moderators can still see who voted.'**
-  String get pollAnonymousModeratorsNotice;
+  /// **'Anonymous poll. Moderators can see how you vote, other members can\'t.'**
+  String get pollPrivacyModerators;
 
-  /// Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
   ///
   /// In en, this message translates to:
-  /// **'This poll is anonymous, but you can see who voted.'**
-  String get pollAnonymousVisibleNotice;
+  /// **'Anonymous poll. Other members and moderators can\'t see how you vote.'**
+  String get pollPrivacyAnonymous;
+
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous poll. Other people in this group can\'t see how you vote.'**
+  String get pollPrivacyAnonymousGroup;
+
+  /// Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
+  ///
+  /// In en, this message translates to:
+  /// **'In a small group, the count changing can give your vote away.'**
+  String get pollPrivacySmallGroup;
+
+  /// Line on a poll whose vote counts are shown to each person once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show after you vote.'**
+  String get pollResultsAfterVoting;
+
+  /// Line on a poll whose vote counts are shown to everyone once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show when the poll ends.'**
+  String get pollResultsAfterEnd;
 
   /// Footer text on a poll that no longer takes votes.
   ///
@@ -35600,16 +35726,16 @@ abstract class FluxerLocalizations {
   /// **'See votes on anonymous polls'**
   String get permissionSeeVotesOnAnonymousPolls;
 
-  /// Permission description at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  /// Permission description at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
   ///
   /// In en, this message translates to:
-  /// **'See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.'**
+  /// **'See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on.'**
   String get permissionSeeVotesOnAnonymousPollsDescription;
 
-  /// Permission description in the channel permissions editor. The quoted name "Manage messages" is a permission name. Reuse its translation.
+  /// Permission description at channel scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
   ///
   /// In en, this message translates to:
-  /// **'See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.'**
+  /// **'See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on.'**
   String get permissionSeeVotesOnAnonymousPollsChannelDescription;
 
   /// Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page.

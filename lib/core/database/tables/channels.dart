@@ -28,6 +28,8 @@ class Channels extends Table {
   IntColumn get bitrate => integer().nullable()();
   TextColumn get rtcRegion => text().nullable()();
   BoolColumn get rtcP2p => boolean().withDefault(const Constant(false))();
+  BoolColumn get moderatorsSeeAnonymousVotes =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get voiceConnectionLimit => integer().nullable()();
   TextColumn get ownerId => text().nullable()();
   IntColumn get flags => integer().nullable()();

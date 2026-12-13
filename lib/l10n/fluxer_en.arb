@@ -20305,6 +20305,14 @@
   "channelDetailsAnnouncementChannel": "Announcement channel",
   "channelSettingsAnnouncementChannel": "Announcement channel",
   "channelSettingsAnnouncementChannelDescription": "Lets other communities follow this channel and get copies of what you publish.",
+  "channelSettingsModeratorsSeeAnonymousVotes": "Moderators can see anonymous votes",
+  "@channelSettingsModeratorsSeeAnonymousVotes": {
+    "description": "Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel."
+  },
+  "channelSettingsModeratorsSeeAnonymousVotesDescription": "Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted.",
+  "@channelSettingsModeratorsSeeAnonymousVotesDescription": {
+    "description": "Description under the Moderators can see anonymous votes switch in channel settings. \"See votes on anonymous polls\" is the name of a permission and must match its translation."
+  },
   "channelSettingsStopAnnouncementTitle": "Stop being an announcement channel?",
   "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 channel follows this channel. Converting it to a text channel removes that follow.} other{{count} channels follow this channel. Converting it to a text channel removes those follows.}}",
   "@channelSettingsStopAnnouncementBody": {
@@ -26554,9 +26562,75 @@
   "@pollCreateAllowMultiple": {
     "description": "Switch that lets voters pick more than one answer on a poll."
   },
-  "pollCreateAnonymous": "Anonymous voting",
-  "@pollCreateAnonymous": {
-    "description": "Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can."
+  "pollCreateVotesLabel": "Votes",
+  "@pollCreateVotesLabel": {
+    "description": "Label of the choice between public and anonymous votes when creating a poll."
+  },
+  "pollCreateVotesPublic": "Public",
+  "@pollCreateVotesPublic": {
+    "description": "Option when creating a poll. Everyone who can see the poll can see who voted for each answer."
+  },
+  "pollCreateVotesAnonymous": "Anonymous",
+  "@pollCreateVotesAnonymous": {
+    "description": "Option when creating a poll. Other members only see the vote counts, not who voted for which answer."
+  },
+  "pollCreateMoreOptions": "More options",
+  "@pollCreateMoreOptions": {
+    "description": "Title of the collapsed section with the less common poll settings, such as when results are shown."
+  },
+  "pollCreateShowResultsLabel": "Show results",
+  "@pollCreateShowResultsLabel": {
+    "description": "Label of the choice of when the vote counts of a poll are shown, when creating a poll."
+  },
+  "pollCreateResultsAlways": "Always",
+  "@pollCreateResultsAlways": {
+    "description": "Option when creating a poll. The vote counts are shown at any time."
+  },
+  "pollCreateResultsAlwaysHint": "Everyone can see the counts while the poll is open.",
+  "@pollCreateResultsAlwaysHint": {
+    "description": "Hint under the Always option of Show results when creating a poll."
+  },
+  "pollCreateResultsAfterVoting": "After voting",
+  "@pollCreateResultsAfterVoting": {
+    "description": "Option when creating a poll. Each person sees the vote counts once they have voted."
+  },
+  "pollCreateResultsAfterVotingHint": "People see the counts once they vote.",
+  "@pollCreateResultsAfterVotingHint": {
+    "description": "Hint under the After voting option of Show results when creating a poll."
+  },
+  "pollCreateResultsAfterEnd": "When the poll ends",
+  "@pollCreateResultsAfterEnd": {
+    "description": "Option when creating a poll. The vote counts are shown once the poll has ended."
+  },
+  "pollCreateResultsAfterEndHint": "Counts stay hidden until the poll ends.",
+  "@pollCreateResultsAfterEndHint": {
+    "description": "Hint under the When the poll ends option of Show results when creating a poll."
+  },
+  "pollCreateResultsSummaryAlways": "Results always shown",
+  "@pollCreateResultsSummaryAlways": {
+    "description": "Summary next to More options when creating a poll. The vote counts are shown at any time."
+  },
+  "pollCreateResultsSummaryAfterVoting": "Results shown after voting",
+  "@pollCreateResultsSummaryAfterVoting": {
+    "description": "Summary next to More options when creating a poll. Each person sees the vote counts once they have voted."
+  },
+  "pollCreateResultsSummaryAfterEnd": "Results shown when the poll ends",
+  "@pollCreateResultsSummaryAfterEnd": {
+    "description": "Summary next to More options when creating a poll. The vote counts are shown once the poll has ended."
+  },
+  "pollCreateSummaryWithMultiple": "{results}, multiple answers allowed",
+  "@pollCreateSummaryWithMultiple": {
+    "description": "Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as \"Results shown when the poll ends\".",
+    "placeholders": {
+      "results": {
+        "type": "String",
+        "example": "Results shown when the poll ends"
+      }
+    }
+  },
+  "pollCreateSettingsFixed": "You can't change these after posting.",
+  "@pollCreateSettingsFixed": {
+    "description": "Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted."
   },
   "pollDurationHours": "{count, plural, =1{{count} hour} other{{count} hours}}",
   "@pollDurationHours": {
@@ -26596,17 +26670,33 @@
   "@pollSelectMultipleAnswers": {
     "description": "Hint under a poll question when more than one answer can be picked."
   },
-  "pollAnonymousNotice": "This poll is anonymous.",
-  "@pollAnonymousNotice": {
-    "description": "Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts."
+  "pollPrivacyPublic": "Public poll. Everyone in this channel can see how you vote.",
+  "@pollPrivacyPublic": {
+    "description": "Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what."
   },
-  "pollAnonymousModeratorsNotice": "This poll is anonymous. Moderators can still see who voted.",
-  "@pollAnonymousModeratorsNotice": {
-    "description": "Note on an anonymous poll in a community, shown to members who cannot see who voted."
+  "pollPrivacyModerators": "Anonymous poll. Moderators can see how you vote, other members can't.",
+  "@pollPrivacyModerators": {
+    "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
   },
-  "pollAnonymousVisibleNotice": "This poll is anonymous, but you can see who voted.",
-  "@pollAnonymousVisibleNotice": {
-    "description": "Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it."
+  "pollPrivacyAnonymous": "Anonymous poll. Other members and moderators can't see how you vote.",
+  "@pollPrivacyAnonymous": {
+    "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
+  },
+  "pollPrivacyAnonymousGroup": "Anonymous poll. Other people in this group can't see how you vote.",
+  "@pollPrivacyAnonymousGroup": {
+    "description": "Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts."
+  },
+  "pollPrivacySmallGroup": "In a small group, the count changing can give your vote away.",
+  "@pollPrivacySmallGroup": {
+    "description": "Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up."
+  },
+  "pollResultsAfterVoting": "Results show after you vote.",
+  "@pollResultsAfterVoting": {
+    "description": "Line on a poll whose vote counts are shown to each person once they have voted."
+  },
+  "pollResultsAfterEnd": "Results show when the poll ends.",
+  "@pollResultsAfterEnd": {
+    "description": "Line on a poll whose vote counts are shown to everyone once the poll has ended."
   },
   "pollClosed": "Poll closed",
   "@pollClosed": {
@@ -26836,13 +26926,13 @@
   "@permissionSeeVotesOnAnonymousPolls": {
     "description": "Permission name: allows seeing who voted for each answer on anonymous polls."
   },
-  "permissionSeeVotesOnAnonymousPollsDescription": "See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this.",
+  "permissionSeeVotesOnAnonymousPollsDescription": "See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on.",
   "@permissionSeeVotesOnAnonymousPollsDescription": {
-    "description": "Permission description at community scope. The quoted name \"Manage messages\" is a permission name. Reuse its translation."
+    "description": "Permission description at community scope. The quoted name \"Moderators can see anonymous votes\" is a channel setting. Reuse its translation."
   },
-  "permissionSeeVotesOnAnonymousPollsChannelDescription": "See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this.",
+  "permissionSeeVotesOnAnonymousPollsChannelDescription": "See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on.",
   "@permissionSeeVotesOnAnonymousPollsChannelDescription": {
-    "description": "Permission description in the channel permissions editor. The quoted name \"Manage messages\" is a permission name. Reuse its translation."
+    "description": "Permission description at channel scope. The quoted name \"Moderators can see anonymous votes\" is a channel setting. Reuse its translation."
   },
   "selfAssignableRolesPageTitle": "Roles",
   "@selfAssignableRolesPageTitle": {

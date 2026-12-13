@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 120;
+const int _expectedSchemaVersion = 121;
 
 const int _guardedBaselineVersion = 67;
 
@@ -615,6 +615,30 @@ void main() {
         await db.userPreferencesDao.getPendingExpressionUses('u1', 'emoji'),
         isEmpty,
       );
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 120 adds the anonymous votes channel setting', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 120);
+      raw
+        ..execute(
+          'ALTER TABLE channels DROP COLUMN moderators_see_anonymous_votes',
+        )
+        ..execute(
+          'INSERT INTO channels (id, guild_id, name, type) '
+          "VALUES ('c1', 'g1', 'general', 0)",
+        );
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+
+      final Channel? kept = await db.channelDao.getChannelById('c1');
+      expect(kept?.name, 'general');
+      expect(kept?.moderatorsSeeAnonymousVotes, isFalse);
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 

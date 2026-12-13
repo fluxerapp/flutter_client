@@ -88,6 +88,7 @@ class GatewayEventHandler {
     this.onMessageReactionChange,
     this.onMessagePollChange,
     this.onPollOwnVotes,
+    this.onPollAnswerlessVotes,
     this.onOwnMessageCreated,
     this.onMessageAcked,
     this.onRelationshipsChanged,
@@ -274,6 +275,8 @@ class GatewayEventHandler {
   final MessagePollChangeCallback? onMessagePollChange;
 
   final PollOwnVotesCallback? onPollOwnVotes;
+
+  final PollAnswerlessVotesCallback? onPollAnswerlessVotes;
 
   final void Function(String channelId, DateTime sentAt)? onOwnMessageCreated;
 
@@ -664,6 +667,17 @@ class GatewayEventHandler {
           () => talker.debug('[Gateway] GUILD_BAN_REMOVE: ${event.guildId}'),
         );
         _ctx.emit(() => onGuildBanRemove?.call(event.guildId, event.userId));
+      case GuildAuditLogEntryCreateEvent():
+        logGatewayDebug(
+          () => talker.debug(
+            '[Gateway] GUILD_AUDIT_LOG_ENTRY_CREATE: ${event.guildId}',
+          ),
+        );
+      case RateLimitedEvent():
+        talker.warning(
+          '[Gateway] RATE_LIMITED: opcode ${event.opcode}, '
+          'retry after ${event.retryAfter.inMilliseconds}ms',
+        );
       case GuildEmojisUpdateEvent():
         logGatewayDebug(
           () => talker.debug(

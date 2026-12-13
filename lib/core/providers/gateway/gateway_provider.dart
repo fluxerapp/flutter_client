@@ -730,6 +730,18 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
             ),
       );
     }),
+    onPollAnswerlessVotes: (channelId, messageId, {required int change}) =>
+        ifMounted(() {
+          unawaited(
+            ref
+                .read(pollVotesProvider)
+                .handleAnswerlessVotes(
+                  channelId: channelId,
+                  messageId: messageId,
+                  change: change,
+                ),
+          );
+        }),
     onOwnMessageCreated: (channelId, sentAt) => ifMounted(() {
       ref.read(chatViewModelProvider.notifier).clearStickyUnreadFor(channelId);
       ref

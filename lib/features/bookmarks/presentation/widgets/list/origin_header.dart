@@ -46,15 +46,14 @@ class BookmarkOriginHeader extends ConsumerWidget {
 
   sdk.SavedMessageItemResponseOriginKindKind get _kind => item.origin.kind;
 
-  String _recipientName(sdk.SavedMessageItemResponseOriginRecipients user) {
+  String _recipientName(sdk.UserPartialResponse user) {
     final String? global = user.globalName?.trim();
     return global == null || global.isEmpty ? user.username : global;
   }
 
   String _displayName(FluxerLocalizations l10n, Channel? live) {
-    final List<sdk.SavedMessageItemResponseOriginRecipients> recipients =
-        item.origin.recipients ??
-        const <sdk.SavedMessageItemResponseOriginRecipients>[];
+    final List<sdk.UserPartialResponse> recipients =
+        item.origin.recipients ?? const <sdk.UserPartialResponse>[];
     final String? originName = item.origin.channel.name?.trim();
     if (_isGuild) {
       final String? liveName = live?.name.trim();
@@ -284,9 +283,8 @@ class BookmarkOriginHeader extends ConsumerWidget {
         iconBackgroundColor: colors.backgroundTertiary,
       );
     }
-    final List<sdk.SavedMessageItemResponseOriginRecipients> recipients =
-        item.origin.recipients ??
-        const <sdk.SavedMessageItemResponseOriginRecipients>[];
+    final List<sdk.UserPartialResponse> recipients =
+        item.origin.recipients ?? const <sdk.UserPartialResponse>[];
     final db.User? user = recipients.isEmpty
         ? null
         : ref.watch(userRowProvider(recipients.first.id)).value;

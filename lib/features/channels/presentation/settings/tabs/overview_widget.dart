@@ -11,12 +11,14 @@ import 'package:fluxer_app/features/channels/domain/announcement_follow.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/overview_update.dart';
 import 'package:fluxer_app/features/channels/presentation/settings/tabs/overview_mature_content_section.dart';
+import 'package:fluxer_app/features/channels/presentation/settings/widgets/anonymous_votes_switch.dart';
 import 'package:fluxer_app/features/channels/presentation/settings/widgets/overview_voice_section.dart';
 import 'package:fluxer_app/features/channels/presentation/settings/widgets/slowmode_slider.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/unrecognized_channel_view.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/channels/providers/channel_settings_providers.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
+import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/threads/presentation/defaults_section.dart'
@@ -312,6 +314,10 @@ class _ChannelOverviewWidgetState extends ConsumerState<ChannelOverviewWidget> {
         : const AsyncValue<List<RtcRegionResponse>>.data(<RtcRegionResponse>[]);
     final bool showRtcP2p =
         ref.watch(voiceP2pEnabledProvider) || _original.rtcP2p;
+    final bool showAnonymousVotes =
+        _canManageChannel &&
+        anonymousVotesSettingChannelTypes.contains(channel.type) &&
+        ref.watch(pollsActiveProvider(channel.guildId));
     final bool showThreadDefaults = showChannelThreadDefaultsSection(
       channel: channel,
       canManageChannel: _canManageChannel,
@@ -426,6 +432,15 @@ class _ChannelOverviewWidgetState extends ConsumerState<ChannelOverviewWidget> {
                 ],
               ),
             ],
+          ],
+          if (showAnonymousVotes) ...<Widget>[
+            SizedBox(height: context.layout.s6),
+            AnonymousVotesSwitch(
+              value: _current.moderatorsSeeAnonymousVotes,
+              onChanged: (bool value) => _updateCurrent(
+                _current.copyWith(moderatorsSeeAnonymousVotes: value),
+              ),
+            ),
           ],
           if (showThreadDefaults) ...<Widget>[
             SizedBox(height: context.layout.s6),

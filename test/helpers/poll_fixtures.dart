@@ -1,5 +1,6 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_dart/export.dart' show PollResultsVisibility;
 
 const String kPollChannelId = '200';
 const String kPollMessageId = '500';
@@ -7,6 +8,9 @@ const String kPollMessageId = '500';
 MessagePoll testPoll({
   bool multiselect = false,
   bool anonymous = false,
+  bool moderatorsSeeVotes = false,
+  PollResultsVisibility results = PollResultsVisibility.always,
+  bool countsHidden = false,
   bool finalized = false,
   DateTime? expiry,
   Map<int, PollAnswerCount> counts = const <int, PollAnswerCount>{},
@@ -20,8 +24,11 @@ MessagePoll testPoll({
   expiry: expiry ?? DateTime.utc(2099),
   allowMultiselect: multiselect,
   anonymousVoting: anonymous,
+  moderatorsSeeVotes: moderatorsSeeVotes,
+  resultsVisibility: results,
   isFinalized: finalized,
   counts: counts,
+  countsHidden: countsHidden,
 );
 
 Message testPollMessage(

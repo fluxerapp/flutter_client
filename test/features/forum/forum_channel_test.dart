@@ -280,6 +280,20 @@ void main() {
       );
     });
 
+    test('sends the anonymous votes setting when it changes', () {
+      final Channel forum = _forum();
+      final ForumSettingsForm original = ForumSettingsForm.fromChannel(forum);
+      expect(original.moderatorsSeeAnonymousVotes, isFalse);
+      expect(
+        buildForumSettingsPatch(
+          forum: forum,
+          original: original,
+          current: original.copyWith(moderatorsSeeAnonymousVotes: true),
+        ),
+        <String, Object?>{'moderators_see_anonymous_votes': true},
+      );
+    });
+
     test('only changed keys are sent', () {
       final Channel forum = _forum(flags: 1 << 8);
       final ForumSettingsForm original = ForumSettingsForm.fromChannel(forum);

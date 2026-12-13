@@ -108,7 +108,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       final MessagePoll? poll = message.pollJson.present
           ? MessagePoll.tryDecode(message.pollJson.value)
           : null;
-      if (poll == null || poll.hasResults) {
+      if (poll == null || !poll.needsStoredResults) {
         continue;
       }
       if (_keyOf(message) case final MessageKey key) {

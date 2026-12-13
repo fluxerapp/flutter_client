@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/features/chat/domain/anonymous_poll_access.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/domain/poll_privacy.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/answer_row.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/vote_button.dart';
@@ -49,6 +49,17 @@ class _EmptyVoters extends PollVoters {
       const PollVotersState(users: <UserPartialResponse>[], hasMore: false);
 }
 
+const Map<int, PollAnswerCount> _kFiveForPizza = <int, PollAnswerCount>{
+  1: PollAnswerCount(count: 5),
+};
+
+const PollChannelContext _kChannel = (
+  groupDm: false,
+  smallGroup: false,
+  moderatorsSeeVotes: false,
+  canSeeAnonymousVotes: false,
+);
+
 void main() {
   late _FakePollVotes votes;
   FluxerDatabase? db;
@@ -64,7 +75,7 @@ void main() {
     bool touch = false,
     Size size = const Size(1000, 900),
     double width = 448,
-    AnonymousPollAccess access = AnonymousPollAccess.moderatorsOnly,
+    PollChannelContext channel = _kChannel,
     MessageDeliveryState deliveryState = MessageDeliveryState.sent,
     bool animate = false,
     String messageId = kPollMessageId,
@@ -80,7 +91,7 @@ void main() {
           fluxerDatabaseProvider.overrideWithValue(db ??= openTestDatabase()),
           pollVotesProvider.overrideWithValue(votes),
           pollVotersProvider.overrideWith2((_) => _EmptyVoters()),
-          anonymousPollAccessProvider.overrideWith((ref, id) => access),
+          pollChannelContextProvider.overrideWith((ref, id) => channel),
         ],
         child: MediaQuery(
           data: MediaQueryData(size: size, disableAnimations: !animate),
@@ -498,41 +509,187 @@ void main() {
     );
   });
 
-  for (final (AnonymousPollAccess access, String notice, Matcher voters)
-      in <(AnonymousPollAccess, String, Matcher)>[
+  for (final (
+        String name,
+        MessagePoll poll,
+        PollChannelContext channel,
+        String line,
+        Matcher voters,
+      )
+      in <(String, MessagePoll, PollChannelContext, String, Matcher)>[
         (
-          AnonymousPollAccess.nobody,
-          testL10n.pollAnonymousNotice,
-          findsNothing,
-        ),
-        (
-          AnonymousPollAccess.moderatorsOnly,
-          testL10n.pollAnonymousModeratorsNotice,
-          findsNothing,
-        ),
-        (
-          AnonymousPollAccess.granted,
-          testL10n.pollAnonymousVisibleNotice,
+          'a public poll',
+          testPoll(finalized: true, counts: _kFiveForPizza),
+          _kChannel,
+          testL10n.pollPrivacyPublic,
           findsOneWidget,
         ),
-      ]) {
-    testWidgets('anonymous poll with ${access.name} access to voters', (
-      WidgetTester tester,
-    ) async {
-      await pumpCard(
-        tester,
-        testPoll(
-          anonymous: true,
-          finalized: true,
-          counts: const <int, PollAnswerCount>{1: PollAnswerCount(count: 5)},
+        (
+          'an anonymous poll moderators may see',
+          testPoll(
+            anonymous: true,
+            moderatorsSeeVotes: true,
+            finalized: true,
+            counts: _kFiveForPizza,
+          ),
+          (
+            groupDm: false,
+            smallGroup: false,
+            moderatorsSeeVotes: true,
+            canSeeAnonymousVotes: true,
+          ),
+          testL10n.pollPrivacyModerators,
+          findsOneWidget,
         ),
-        access: access,
-      );
-      expect(find.text(notice), findsOneWidget);
+        (
+          'an anonymous poll without the permission',
+          testPoll(
+            anonymous: true,
+            moderatorsSeeVotes: true,
+            finalized: true,
+            counts: _kFiveForPizza,
+          ),
+          _kChannel,
+          testL10n.pollPrivacyModerators,
+          findsNothing,
+        ),
+        (
+          'a fully anonymous poll',
+          testPoll(anonymous: true, finalized: true, counts: _kFiveForPizza),
+          (
+            groupDm: false,
+            smallGroup: false,
+            moderatorsSeeVotes: true,
+            canSeeAnonymousVotes: true,
+          ),
+          testL10n.pollPrivacyAnonymous,
+          findsNothing,
+        ),
+        (
+          'an anonymous poll in a group',
+          testPoll(anonymous: true, finalized: true, counts: _kFiveForPizza),
+          (
+            groupDm: true,
+            smallGroup: true,
+            moderatorsSeeVotes: false,
+            canSeeAnonymousVotes: false,
+          ),
+          testL10n.pollPrivacyAnonymousGroup,
+          findsNothing,
+        ),
+      ]) {
+    testWidgets('$name says who can see votes', (WidgetTester tester) async {
+      await pumpCard(tester, poll, channel: channel);
+      expect(find.text(line), findsOneWidget);
 
       await tester.tap(find.text(testL10n.pollVoteCount(5)).first);
       await tester.pumpAndSettle();
       expect(find.byType(PollVoterList), voters);
     });
   }
+
+  testWidgets('warns that counts can give a vote away in a small group', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pumpCard(
+      tester,
+      testPoll(anonymous: true),
+      channel: (
+        groupDm: false,
+        smallGroup: true,
+        moderatorsSeeVotes: false,
+        canSeeAnonymousVotes: false,
+      ),
+    );
+    expect(find.bySemanticsLabel(testL10n.pollPrivacySmallGroup), findsOne);
+
+    await pumpCard(
+      tester,
+      testPoll(anonymous: true, results: PollResultsVisibility.afterEnd),
+      channel: (
+        groupDm: false,
+        smallGroup: true,
+        moderatorsSeeVotes: false,
+        canSeeAnonymousVotes: false,
+      ),
+    );
+    expect(find.bySemanticsLabel(testL10n.pollPrivacySmallGroup), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('hidden results wait for the end, even after voting', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        results: PollResultsVisibility.afterEnd,
+        countsHidden: true,
+        counts: const <int, PollAnswerCount>{
+          MessagePoll.unknownAnswerId: PollAnswerCount(count: 7),
+        },
+      ),
+    );
+    expect(find.text(testL10n.pollResultsAfterEnd), findsOneWidget);
+    expect(find.text(testL10n.pollShowResults), findsNothing);
+    expect(find.text(testL10n.pollVoteCount(7)), findsOneWidget);
+
+    await tester.tap(find.text('Sushi'));
+    await tester.pump();
+    await tester.tap(find.byType(PollVoteButton));
+    await tester.pump();
+    expect(votes.votes, <List<int>>[
+      <int>[2],
+    ]);
+    expect(results(), findsNothing);
+    expect(selected(tester), <String>['Sushi']);
+    expect(
+      tester
+          .widgetList<PollAnswerRow>(choices())
+          .every((PollAnswerRow row) => row.onChoose == null),
+      isTrue,
+    );
+    expect(find.text(testL10n.pollRemoveVote), findsOneWidget);
+    expect(find.text(testL10n.pollResultsAfterEnd), findsOneWidget);
+  });
+
+  testWidgets('results after voting show once the counts arrive', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(results: PollResultsVisibility.afterVoting, countsHidden: true),
+    );
+    expect(find.text(testL10n.pollResultsAfterVoting), findsOneWidget);
+    expect(find.text(testL10n.pollShowResults), findsNothing);
+
+    await pumpCard(
+      tester,
+      testPoll(
+        results: PollResultsVisibility.afterVoting,
+        counts: const <int, PollAnswerCount>{
+          1: PollAnswerCount(count: 3),
+          2: PollAnswerCount(count: 1, voted: true),
+        },
+      ),
+      messageId: 'voted',
+    );
+    expect(find.text(testL10n.pollResultsAfterVoting), findsNothing);
+    expect(results(), findsNWidgets(3));
+    expect(find.text('75%'), findsOneWidget);
+  });
+
+  testWidgets('tapping the chosen answer again clears it', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(tester, testPoll());
+    await tester.tap(find.text('Pizza'));
+    await tester.pump();
+    expect(selected(tester), <String>['Pizza']);
+
+    await tester.tap(find.text('Pizza'));
+    await tester.pump();
+    expect(selected(tester), isEmpty);
+  });
 }

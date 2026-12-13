@@ -180,4 +180,160 @@ void main() {
   test('a poll message cannot be edited', () {
     expect(testPollMessage(testPoll()).hasEditableContent, isFalse);
   });
+
+  MessagePollResponse sdkPoll({
+    required Map<String, Object?> results,
+    int visibility = 2,
+    bool moderators = false,
+  }) => MessagePollResponse.fromJson(<String, Object?>{
+    'question': <String, Object?>{'text': 'Lunch?'},
+    'answers': <Object?>[
+      <String, Object?>{
+        'answer_id': 1,
+        'poll_media': <String, Object?>{'text': 'Pizza'},
+      },
+      <String, Object?>{
+        'answer_id': 2,
+        'poll_media': <String, Object?>{'text': 'Sushi'},
+      },
+    ],
+    'expiry': '2099-01-01T00:00:00.000Z',
+    'allow_multiselect': false,
+    'anonymous_voting': true,
+    'moderators_see_votes': moderators,
+    'results_visibility': visibility,
+    'layout_type': 1,
+    'results': results,
+  });
+
+  test('hidden counts keep only the total and your own answers', () {
+    final MessagePoll poll = MessagePoll.fromSdk(
+      sdkPoll(
+        moderators: true,
+        results: <String, Object?>{
+          'is_finalized': false,
+          'total_votes': 6,
+          'me_answer_ids': <Object?>[2],
+        },
+      ),
+    );
+
+    expect(poll.moderatorsSeeVotes, isTrue);
+    expect(poll.resultsVisibility, PollResultsVisibility.afterEnd);
+    expect(poll.countsHidden, isTrue);
+    expect(poll.totalVotes, 6);
+    expect(poll.answeredVotes, 0);
+    expect(poll.votedAnswerIds, <int>[2]);
+    expect(poll.countsVisibleAt(DateTime.utc(2026)), isFalse);
+    expect(MessagePoll.tryDecode(poll.encode()), poll);
+  });
+
+  test('a broadcast with hidden counts keeps your answers and seen counts', () {
+    final MessagePoll mine = MessagePoll.fromSdk(
+      sdkPoll(
+        results: <String, Object?>{
+          'is_finalized': false,
+          'total_votes': 3,
+          'me_answer_ids': <Object?>[1],
+        },
+      ),
+    );
+    final MessagePoll broadcast = MessagePoll.fromSdk(
+      sdkPoll(
+        results: <String, Object?>{'is_finalized': false, 'total_votes': 5},
+      ),
+    );
+    expect(broadcast.ownVotesKnown, isFalse);
+    expect(broadcast.needsStoredResults, isTrue);
+
+    final MessagePoll merged = mine.mergeUpdate(broadcast);
+    expect(merged.totalVotes, 5);
+    expect(merged.votedAnswerIds, <int>[1]);
+    expect(merged.countsHidden, isTrue);
+
+    final MessagePoll seen = testPoll(
+      results: PollResultsVisibility.afterVoting,
+      counts: const <int, PollAnswerCount>{
+        1: PollAnswerCount(count: 3, voted: true),
+      },
+    );
+    expect(seen.mergeUpdate(broadcast).countFor(1).count, 3);
+    expect(seen.mergeUpdate(broadcast).countsHidden, isFalse);
+  });
+
+  test('counts appear once the viewer may see them', () {
+    final MessagePoll hidden = testPoll(
+      results: PollResultsVisibility.afterVoting,
+      countsHidden: true,
+      counts: const <int, PollAnswerCount>{
+        MessagePoll.unknownAnswerId: PollAnswerCount(count: 2),
+        1: PollAnswerCount(count: 0, voted: true),
+      },
+    );
+    final MessagePoll shown = hidden.mergeUpdate(
+      MessagePoll.fromSdk(
+        sdkPoll(
+          visibility: 1,
+          results: <String, Object?>{
+            'is_finalized': false,
+            'total_votes': 2,
+            'answer_counts': <Object?>[
+              <String, Object?>{'id': 1, 'count': 2, 'me_voted': true},
+            ],
+          },
+        ),
+      ),
+    );
+
+    expect(shown.countsHidden, isFalse);
+    expect(shown.countFor(1).count, 2);
+    expect(shown.countsVisibleAt(DateTime.utc(2026)), isTrue);
+  });
+
+  test('how your own vote comes back depends on the poll', () {
+    expect(testPoll().ownVoteEcho, PollVoteEcho.voters);
+    expect(testPoll(anonymous: true).ownVoteEcho, PollVoteEcho.answers);
+    expect(
+      testPoll(results: PollResultsVisibility.afterVoting).ownVoteEcho,
+      PollVoteEcho.answerlessShown,
+    );
+    expect(
+      testPoll(
+        results: PollResultsVisibility.afterEnd,
+        countsHidden: true,
+      ).ownVoteEcho,
+      PollVoteEcho.answerlessHidden,
+    );
+
+    final MessagePoll shown = testPoll(
+      results: PollResultsVisibility.afterVoting,
+    ).withCurrentUserVotes(<int>[2]);
+    expect(shown.countFor(2), const PollAnswerCount(count: 1, voted: true));
+
+    final MessagePoll hidden = testPoll(
+      results: PollResultsVisibility.afterEnd,
+      countsHidden: true,
+    ).withCurrentUserVotes(<int>[2]);
+    expect(hidden.countFor(2).count, 0);
+    expect(hidden.votedAnswerIds, <int>[2]);
+  });
+
+  test('answerless votes only move the total', () {
+    final MessagePoll poll = testPoll(
+      counts: const <int, PollAnswerCount>{1: PollAnswerCount(count: 2)},
+    ).withAnswerlessVotes(added: 3, removed: 1);
+
+    expect(poll.totalVotes, 4);
+    expect(poll.answeredVotes, 2);
+    expect(poll.withAnswerlessVotes(added: 0, removed: 9).totalVotes, 2);
+  });
+
+  test('a missing results visibility counts as always', () {
+    final Map<String, Object?> json = testPoll().toJson()
+      ..remove('results_visibility');
+    expect(
+      MessagePoll.fromJson(json).resultsVisibility,
+      PollResultsVisibility.always,
+    );
+  });
 }

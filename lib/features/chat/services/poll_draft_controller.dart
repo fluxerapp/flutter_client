@@ -24,7 +24,7 @@ class PollDraftAnswer {
 }
 
 class PollDraftController extends ChangeNotifier {
-  PollDraftController({required this.limits}) {
+  PollDraftController({required this.limits, this.canBeAnonymous = true}) {
     for (int i = 0; i < _kInitialAnswers; i++) {
       _answers.add(_createAnswer());
     }
@@ -39,17 +39,27 @@ class PollDraftController extends ChangeNotifier {
   static const List<int> _kDurationPresets = <int>[1, 4, 8, 24, 72, 168];
 
   final PollDraftLimits limits;
+  final bool canBeAnonymous;
   final TextEditingController question = TextEditingController();
   final FocusNode questionFocus = FocusNode();
   final List<PollDraftAnswer> _answers = <PollDraftAnswer>[];
   late int durationHours;
   bool allowMultiselect = false;
-  bool anonymousVoting = false;
+  bool _anonymousVoting = false;
+  PollResultsVisibilityInput? _resultsVisibility;
   bool questionMissing = false;
   bool answersMissing = false;
   int _nextKey = 0;
 
   List<PollDraftAnswer> get answers => _answers;
+
+  bool get anonymousVoting => canBeAnonymous && _anonymousVoting;
+
+  PollResultsVisibilityInput get resultsVisibility =>
+      _resultsVisibility ??
+      (anonymousVoting
+          ? PollResultsVisibilityInput.afterEnd
+          : PollResultsVisibilityInput.always);
 
   bool get canAddAnswer => _answers.length < limits.answers;
 
@@ -97,7 +107,12 @@ class PollDraftController extends ChangeNotifier {
   }
 
   void setAnonymousVoting({required bool value}) {
-    anonymousVoting = value;
+    _anonymousVoting = value;
+    notifyListeners();
+  }
+
+  void setResultsVisibility(PollResultsVisibilityInput value) {
+    _resultsVisibility = value;
     notifyListeners();
   }
 
@@ -135,6 +150,7 @@ class PollDraftController extends ChangeNotifier {
       duration: durationHours,
       allowMultiselect: allowMultiselect,
       anonymousVoting: anonymousVoting,
+      resultsVisibility: resultsVisibility,
     );
   }
 

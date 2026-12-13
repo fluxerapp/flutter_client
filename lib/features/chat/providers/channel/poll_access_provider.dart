@@ -5,7 +5,7 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
-import 'package:fluxer_app/features/chat/domain/anonymous_poll_access.dart';
+import 'package:fluxer_app/features/chat/domain/poll_privacy.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
@@ -78,26 +78,43 @@ bool canPollBeAnonymous(Ref ref, String channelId) {
   return dm == null || isDmGroupType(dm.type);
 }
 
+const int _kSmallGroupMaxMembers = 25;
+
 @riverpod
-AnonymousPollAccess anonymousPollAccess(Ref ref, String channelId) {
+PollChannelContext pollChannelContext(Ref ref, String channelId) {
+  final DmConversation? dm = _watchDm(ref, channelId);
+  if (dm != null) {
+    final bool groupDm = isDmGroupType(dm.type);
+    return (
+      groupDm: groupDm,
+      smallGroup: groupDm,
+      moderatorsSeeVotes: false,
+      canSeeAnonymousVotes: false,
+    );
+  }
+  final Channel? channel = ref.watch(channelByIdProvider(channelId)).value;
+  final String? parentId = channel?.parentId;
+  final Channel? settingsChannel = channel != null && channel.isThread
+      ? parentId == null
+            ? null
+            : ref.watch(channelByIdProvider(parentId)).value
+      : channel;
+  final String guildId = channel?.guildId ?? '';
+  final Guild? guild = guildId.isEmpty
+      ? null
+      : ref.watch(guildStreamByIdProvider(guildId)).value;
   final int? bits = _watchBits(ref, channelId);
-  if (bits != null) {
-    return hasPermission(
-          bits,
-          PermissionBits.manageMessages |
-              PermissionBits.seeVotesOnAnonymousPolls,
-        )
-        ? AnonymousPollAccess.granted
-        : AnonymousPollAccess.moderatorsOnly;
-  }
-  if (_watchDm(ref, channelId) != null) {
-    return AnonymousPollAccess.nobody;
-  }
-  final String guildId =
-      ref.watch(channelByIdProvider(channelId)).value?.guildId ?? '';
-  return guildId.isEmpty
-      ? AnonymousPollAccess.nobody
-      : AnonymousPollAccess.moderatorsOnly;
+  return (
+    groupDm: false,
+    smallGroup:
+        guild != null &&
+        guild.memberCount > 0 &&
+        guild.memberCount <= _kSmallGroupMaxMembers,
+    moderatorsSeeVotes: settingsChannel?.moderatorsSeeAnonymousVotes ?? false,
+    canSeeAnonymousVotes:
+        bits != null &&
+        hasPermission(bits, PermissionBits.seeVotesOnAnonymousPolls),
+  );
 }
 
 int? _watchBits(Ref ref, String channelId) => ref.watch(

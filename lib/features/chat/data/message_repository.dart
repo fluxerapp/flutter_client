@@ -1243,7 +1243,7 @@ class MessageRepository {
   }
 
   Future<Message> _withStoredPollResults(Message message) async {
-    if (message.poll?.hasResults ?? true) {
+    if (!(message.poll?.needsStoredResults ?? false)) {
       return message;
     }
     final MessagePoll? stored = await _db.messageDao.getPoll(
