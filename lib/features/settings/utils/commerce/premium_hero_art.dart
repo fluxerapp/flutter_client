@@ -1,4 +1,4 @@
-String premiumStoreHeroArtAsset({required bool selfHosted}) {
+String premiumHeroArtAsset({required bool selfHosted}) {
   if (selfHosted) {
     return 'assets/images/plutonium/premium-crown.webp';
   }

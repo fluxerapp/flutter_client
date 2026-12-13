@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/banner.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import 'premium_store_test_app.dart';
@@ -12,6 +13,12 @@ Future<void> _pumpStore(WidgetTester tester, ScrollController controller) {
   );
 }
 
+bool _bannerShown(WidgetTester tester) {
+  return tester
+      .widget<PremiumStoreBanner>(find.byType(PremiumStoreBanner))
+      .shown;
+}
+
 void main() {
   testWidgets('store panels skip the backdrop blur on scroll', (
     WidgetTester tester,
@@ -19,8 +26,26 @@ void main() {
     final ScrollController controller = ScrollController();
     addTearDown(controller.dispose);
     await _pumpStore(tester, controller);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.byType(BackdropFilter), findsNothing);
+  });
+
+  testWidgets('the banner shows once the hero scrolls away', (
+    WidgetTester tester,
+  ) async {
+    final ScrollController controller = ScrollController();
+    addTearDown(controller.dispose);
+    await _pumpStore(tester, controller);
+    await tester.pump();
+    expect(_bannerShown(tester), isFalse);
+
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    expect(_bannerShown(tester), isTrue);
+
+    controller.jumpTo(0);
+    await tester.pump();
+    expect(_bannerShown(tester), isFalse);
   });
 }

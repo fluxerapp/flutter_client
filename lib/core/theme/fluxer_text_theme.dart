@@ -22,6 +22,7 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
     required this.embedFooter,
     required this.quote,
     required this.quoteLink,
+    required this.display,
   });
 
   static final Expando<FluxerTextTheme> _byColors = Expando<FluxerTextTheme>();
@@ -149,6 +150,15 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
         height: 1.4,
         decoration: TextDecoration.none,
       ),
+      display: TextStyle(
+        fontFamily: FluxerFonts.display,
+        fontFamilyFallback: const [FluxerFonts.sans],
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+        color: colors.textPrimary,
+        height: 1.5,
+        letterSpacing: 0,
+      ),
     );
   }
 
@@ -170,6 +180,7 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
   final TextStyle embedFooter;
   final TextStyle quote;
   final TextStyle quoteLink;
+  final TextStyle display;
 
   @override
   FluxerTextTheme copyWith({
@@ -191,6 +202,7 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
     TextStyle? embedFooter,
     TextStyle? quote,
     TextStyle? quoteLink,
+    TextStyle? display,
   }) {
     return FluxerTextTheme(
       heading: heading ?? this.heading,
@@ -211,6 +223,7 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
       embedFooter: embedFooter ?? this.embedFooter,
       quote: quote ?? this.quote,
       quoteLink: quoteLink ?? this.quoteLink,
+      display: display ?? this.display,
     );
   }
 
@@ -242,6 +255,7 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
       embedFooter: TextStyle.lerp(embedFooter, other.embedFooter, t)!,
       quote: TextStyle.lerp(quote, other.quote, t)!,
       quoteLink: TextStyle.lerp(quoteLink, other.quoteLink, t)!,
+      display: TextStyle.lerp(display, other.display, t)!,
     );
   }
 }

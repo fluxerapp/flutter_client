@@ -10101,9 +10101,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get giftPurchaseUnavailable => 'Gifts aren\'t available right now.';
 
   @override
-  String get premiumSixMonthGift => '6 month gift';
-
-  @override
   String giftChatSendToPerson(int count, String length, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10159,46 +10156,13 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get giftCsvNever => 'Never';
 
   @override
-  String get premiumPlutoniumTagline => '解锁更高上限和专属功能，同时支持独立的通讯平台。';
-
-  @override
-  String get premiumPurchaseMode => '购买方式';
-
-  @override
-  String get premiumForMe => '为自己';
-
-  @override
-  String get premiumAsAGift => '作为礼物';
-
-  @override
   String get premiumMonthly => '每月';
 
   @override
   String get premiumYearly => '每年';
 
   @override
-  String get premiumPerMonth => '每月';
-
-  @override
-  String get premiumPerYear => '每年';
-
-  @override
-  String get premiumOneTimePurchase => '一次性购买';
-
-  @override
-  String get premiumSave17 => '立省 17%';
-
-  @override
-  String get premiumUpgradeNow => '立即升级';
-
-  @override
   String get premiumBuyGift => '购买礼物';
-
-  @override
-  String get premiumOneYearGift => '1 年赠礼';
-
-  @override
-  String get premiumOneMonthGift => '1个月赠礼';
 
   @override
   String get premiumScrollPrompt => '向下滚动，查看 Plutonium 包含的所有特权';
@@ -10208,13 +10172,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get premiumFreeColumn => '免费';
-
-  @override
-  String get premiumGiftSectionTitle => '赠送 Plutonium';
-
-  @override
-  String get premiumGiftSectionDescription =>
-      '将 Plutonium 的体验分享给你的朋友，购买一份礼品订阅。';
 
   @override
   String get premiumGiftBannerOne => '您有一个新的礼品码等待领取！';
@@ -10454,64 +10411,10 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   }
 
   @override
-  String get storePlutoniumMonthSuffix => '/月';
-
-  @override
-  String get storePlutoniumYearSuffix => '/年';
-
-  @override
   String get storePlutoniumPriceOr => '或';
 
   @override
-  String get storePlutoniumEmojiTitle => '你的表情，随处可见';
-
-  @override
-  String get storePlutoniumEmojiBody => '将你社区的自定义表情和贴纸带到你所在的每个聊天和社区中。';
-
-  @override
-  String get storePlutoniumProfileTitle => '一个脱颖而出的个人资料';
-
-  @override
-  String get storePlutoniumProfileBody =>
-      '获取动态头像和横幅、订阅者徽章、你想要的四位用户名标签*，以及每个社区的独立个人资料。';
-
-  @override
-  String get storePlutoniumFilesTitle => '发送最大 500 MB 的文件';
-
-  @override
-  String get storePlutoniumFilesBody => '分享完整视频和大型文件，无需压缩。免费帐户最多可发送 25 MB。';
-
-  @override
-  String get storePlutoniumStreamTitle => '以 60 FPS 流式传输 4K';
-
-  @override
-  String get storePlutoniumStreamBody =>
-      '与朋友分享屏幕或摄像头，最高可达 4K 60fps。免费账户最高可达 720p 30fps。';
-
-  @override
-  String get storePlutoniumStreamTitleIos => '以更高画质直播';
-
-  @override
-  String get storePlutoniumStreamBodyIos =>
-      '在应用中以最高 1080p、每秒 60 帧共享你的屏幕或摄像头，在桌面应用中最高可达 4K、60 帧。免费账号最高可以 720p、30 帧直播。';
-
-  @override
   String get storePlutoniumManageHeading => '你的订阅';
-
-  @override
-  String get storePlutoniumCompareTitle => '比较免费版和 Plutonium';
-
-  @override
-  String get storePlutoniumCompareMobileNote => '并非所有功能都可在移动应用中使用。部分功能仅在桌面端可用。';
-
-  @override
-  String get storePlutoniumNotAvailable => '不可用';
-
-  @override
-  String get storePlutoniumAvailable => '可用';
-
-  @override
-  String get storePlutoniumCompareTag => '选择用户名后的 4 位数字*';
 
   @override
   String get storePlutoniumCompareProfile => '每个社区的独立个人资料';
@@ -10544,58 +10447,49 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get storePlutoniumCompareCustomEmoji => '在任何社区中使用自定义表情符号和贴纸';
 
   @override
-  String get storePlutoniumCompareVideo => '视频通话和屏幕共享质量';
-
-  @override
   String get storePlutoniumCompareAvatar => '动态头像和个人资料横幅';
-
-  @override
-  String get storePlutoniumCompareEarlyAccess => '抢先体验新功能';
 
   @override
   String get storePlutoniumCompareThemes => '应用自定义主题';
 
   @override
-  String get storePlutoniumVideoFree => '最高 720p，30 FPS';
+  String get premiumPageTagFootnoteTags =>
+      'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same.';
 
   @override
-  String get storePlutoniumVideoPlutonium => '最高 4K，60 FPS';
-
-  @override
-  String get storePlutoniumVideoPlutoniumIos =>
-      '应用中最高 1080p，60 FPS；桌面版最高 4K，60 FPS';
-
-  @override
-  String get storePlutoniumTagFootnote =>
-      '你只能选择其他同名用户尚未使用的标签。用户名不区分大小写，因此 Mina#4821 和 mina#4821 视为相同。#0000 标签专供 Fluxer Visionary 成员使用。';
-
-  @override
-  String get storePlutoniumTagFootnoteIos =>
-      '你只能选择没有其他同名用户使用过的标签。用户名不区分大小写，因此 Mina#4821 和 mina#4821 视为相同。';
+  String premiumPageTagFootnoteVisionary(String productName) {
+    return 'The #0000 tag is reserved for $productName Visionary members.';
+  }
 
   @override
   String get storePlutoniumLearnVisionary => '了解 Visionary 详情。';
 
   @override
-  String get storePlutoniumDonatePrompt => '只想支持 Fluxer 的开源开发？ ';
+  String premiumPageSummaryLead(String productName) {
+    return 'Subscribing funds $productName and unlocks';
+  }
 
   @override
-  String get storePlutoniumDonateLink => '改为捐赠。';
+  String premiumPageSummaryFiles(String size) {
+    return 'Uploads up to $size';
+  }
 
   @override
-  String get storePlutoniumHighlightsLead => '订阅可为 Fluxer 提供资金并解锁';
+  String premiumPageSummaryMessages(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send messages up to $countText characters',
+      one: 'Send messages up to $countText character',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get storePlutoniumHighlightEmoji => '在任何聊天中使用自定义表情符号和贴纸';
 
   @override
   String get storePlutoniumHighlightProfile => '动态个人资料、徽章和自定义 4 位数字';
-
-  @override
-  String get storePlutoniumHighlightFiles => '上传文件大小上限 500 MB';
-
-  @override
-  String get storePlutoniumHighlightMessages => '发送最长 4,000 个字符的消息';
 
   @override
   String get storePlutoniumHighlightCommunityProfile => '每个社区的独立个人资料';
@@ -10640,11 +10534,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       'App Store 已确认你的购买，但无法将 Plutonium 添加到此账号。请点按“恢复购买”重试，如果仍然无效，请联系支持团队。';
 
   @override
-  String storePlutoniumSavePercent(int percent) {
-    return '节省 $percent%';
-  }
-
-  @override
   String get storePlutoniumWaiting => '已收到购买。Plutonium 激活后将在此处显示。';
 
   @override
@@ -10656,6 +10545,252 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get storePlutoniumRetry => '重试';
+
+  @override
+  String premiumPageYearlyPrice(String price) {
+    return '$price/yr';
+  }
+
+  @override
+  String premiumPageMonthlyPrice(String price) {
+    return '$price/mo';
+  }
+
+  @override
+  String premiumPagePriceSaving(int percent) {
+    return 'Paying yearly costs $percent% less than paying monthly.';
+  }
+
+  @override
+  String get premiumPageSubscribeYearly => 'Subscribe yearly';
+
+  @override
+  String get premiumPageSubscribeMonthly => 'Subscribe monthly';
+
+  @override
+  String get premiumPageRedeemGiftCode => 'Redeem a gift code';
+
+  @override
+  String premiumPageGift(String premiumProductName) {
+    return 'Gift $premiumProductName';
+  }
+
+  @override
+  String premiumPageHeroLead(String premiumProductName, String productName) {
+    return '$premiumProductName is the main way people support $productName. You get higher limits and a few extras on your own account in return.';
+  }
+
+  @override
+  String premiumPagePremiumInfoLink(String premiumProductName) {
+    return 'Learn more about $premiumProductName';
+  }
+
+  @override
+  String premiumPageMemberThanks(String premiumProductName) {
+    return 'You\'re a $premiumProductName member. Thanks for supporting an independent communication platform.';
+  }
+
+  @override
+  String premiumPageMember(String premiumProductName) {
+    return 'You\'re a $premiumProductName member.';
+  }
+
+  @override
+  String premiumPageGiftedThanks(String premiumProductName, String date) {
+    return 'Someone gifted you $premiumProductName. Your perks stay active until $date.';
+  }
+
+  @override
+  String premiumPageLapsed(String premiumProductName) {
+    return 'Your $premiumProductName perks have ended. Subscribe again to bring them back.';
+  }
+
+  @override
+  String get premiumPageGrace =>
+      'We could not renew your subscription. Update your payment method to keep your perks.';
+
+  @override
+  String premiumPageGiftGrace(String premiumProductName) {
+    return 'Your gift time has ended. Subscribe to keep $premiumProductName.';
+  }
+
+  @override
+  String get premiumPageAboutCompany =>
+      'Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won\'t take any. Fluxer is paid for by the people who use it and choose to support it.';
+
+  @override
+  String get premiumPageAboutFounderRole => 'Creator of Fluxer';
+
+  @override
+  String premiumPageAboutLink(String productName, String premiumProductName) {
+    return 'Why $productName has $premiumProductName';
+  }
+
+  @override
+  String premiumPageAddsTitle(String premiumProductName) {
+    return 'What $premiumProductName adds';
+  }
+
+  @override
+  String premiumPageShowcaseStream(String resolution, String fps) {
+    return 'Screen share in up to $resolution at $fps fps';
+  }
+
+  @override
+  String premiumPageShowcaseStreamIos(String resolution, String fps) {
+    return 'Screen share in up to $resolution at $fps fps in the desktop app';
+  }
+
+  @override
+  String premiumPageShowcaseUpload(String size) {
+    return 'Send files up to $size';
+  }
+
+  @override
+  String premiumPageStreamBadge(String resolution, String fps) {
+    return '$resolution $fps FPS';
+  }
+
+  @override
+  String premiumPageVideoQualityValue(String resolution, String fps) {
+    return '$resolution at $fps fps';
+  }
+
+  @override
+  String get premiumPagePerkCustomTag =>
+      'Pick the 4-digit number after your username';
+
+  @override
+  String get premiumPagePerkScreenShare => 'Screen share quality';
+
+  @override
+  String get premiumPagePerkCamera => 'Camera quality';
+
+  @override
+  String get premiumPagePerkEntranceSound =>
+      'An entrance sound that plays when you join a voice channel';
+
+  @override
+  String get premiumPageTagFootnoteMarker => 'Footnote about custom tags';
+
+  @override
+  String get premiumPageFreeTitle => 'Free for everyone';
+
+  @override
+  String get premiumPageFreeAccountTitle => 'Your account';
+
+  @override
+  String get premiumPageFreeCommunityTitle => 'Every community';
+
+  @override
+  String premiumPageFreeCommunities(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Join up to $countText communities',
+      one: 'Join up to $countText community',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeMessageLength(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Messages up to $countText characters long',
+      one: 'Messages up to $countText character long',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumPageFreeCalls => 'Voice and video calls and screen sharing';
+
+  @override
+  String premiumPageFreeEmojis(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText custom emojis',
+      one: '$countText custom emoji',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeStickers(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText stickers',
+      one: '$countText sticker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumPageFreeRoleIcons => 'Role icons';
+
+  @override
+  String get premiumPageFreeAnimatedIcon => 'An animated icon and banner';
+
+  @override
+  String premiumPageFreeRoles(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText roles',
+      one: '$countText role',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeChannels(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText channels',
+      one: '$countText channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeNoBoosts(String premiumProductName) {
+    return 'There are no boosts. $premiumProductName only changes your own account.';
+  }
+
+  @override
+  String premiumPageSupportTitle(String productName) {
+    return 'Other ways to support $productName';
+  }
+
+  @override
+  String premiumPageSupportLead(String productName) {
+    return 'If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support $productName.';
+  }
+
+  @override
+  String get premiumPageOperatorPassBody =>
+      'A one-time purchase that comes with a numbered certificate.';
+
+  @override
+  String get premiumPageDonateTitle => 'Donate';
+
+  @override
+  String get premiumPageDonateBody =>
+      'Give any amount, once, every month or every year.';
+
+  @override
+  String premiumPageClosing(String productName) {
+    return 'If you choose to support $productName, thank you.';
+  }
+
+  @override
+  String get premiumPageClosingGift =>
+      'Your remaining gift time is added after your paid period.';
 
   @override
   String get storePlutoniumVisionaryStatus => 'Visionary 已包含永久访问权限，因此无需重复订阅。';
@@ -31433,46 +31568,13 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get giftSettingsShareWithFriend => '分享給好友';
 
   @override
-  String get premiumPlutoniumTagline => '解鎖更高上限和獨家功能，同時支持獨立通訊平台。';
-
-  @override
-  String get premiumPurchaseMode => '購買模式';
-
-  @override
-  String get premiumForMe => '自己使用';
-
-  @override
-  String get premiumAsAGift => '作為禮物';
-
-  @override
   String get premiumMonthly => '每月';
 
   @override
   String get premiumYearly => '每年';
 
   @override
-  String get premiumPerMonth => '每月';
-
-  @override
-  String get premiumPerYear => '每年';
-
-  @override
-  String get premiumOneTimePurchase => '一次性購買';
-
-  @override
-  String get premiumSave17 => '省 17%';
-
-  @override
-  String get premiumUpgradeNow => '立即升級';
-
-  @override
   String get premiumBuyGift => '購買禮物';
-
-  @override
-  String get premiumOneYearGift => '1 年贈禮';
-
-  @override
-  String get premiumOneMonthGift => '贈送 1 個月';
 
   @override
   String get premiumScrollPrompt => '向下捲動以查看 Plutonium 包含的所有優惠';
@@ -31482,12 +31584,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get premiumFreeColumn => '免費';
-
-  @override
-  String get premiumGiftSectionTitle => '贈送 Plutonium';
-
-  @override
-  String get premiumGiftSectionDescription => '贈送訂閱方案，與好友一同體驗 Plutonium。';
 
   @override
   String get premiumGiftBannerOne => '你有一個新的禮物代碼等著你！';
@@ -31727,65 +31823,10 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   }
 
   @override
-  String get storePlutoniumMonthSuffix => '/月';
-
-  @override
-  String get storePlutoniumYearSuffix => '/年';
-
-  @override
   String get storePlutoniumPriceOr => '或';
 
   @override
-  String get storePlutoniumEmojiTitle => '您的表情符號，隨處可用';
-
-  @override
-  String get storePlutoniumEmojiBody => '將您社群中的自訂表情符號和貼圖，帶到您加入的每個聊天和社群中。';
-
-  @override
-  String get storePlutoniumProfileTitle => '一個脫穎而出的個人檔案';
-
-  @override
-  String get storePlutoniumProfileBody =>
-      '取得動態大頭貼和橫幅、訂閱者徽章、使用者名稱後方您想要的四位數標籤*，以及每個社群的獨立個人檔案。';
-
-  @override
-  String get storePlutoniumFilesTitle => '傳送最大 500 MB 的檔案';
-
-  @override
-  String get storePlutoniumFilesBody => '分享完整長度的影片和大型檔案，無需先壓縮。免費帳戶最多可傳送 25 MB。';
-
-  @override
-  String get storePlutoniumStreamTitle => '以 60 FPS 串流 4K 畫質';
-
-  @override
-  String get storePlutoniumStreamBody =>
-      '分享你的畫面或鏡頭，最高可達 4K 60fps。免費帳號最高串流 720p 30fps。';
-
-  @override
-  String get storePlutoniumStreamTitleIos => '以更高畫質串流';
-
-  @override
-  String get storePlutoniumStreamBodyIos =>
-      '在應用程式中以最高 1080p、每秒 60 格分享您的螢幕或鏡頭，在桌面應用程式中則最高可達 4K、60 格。免費帳號最高以 720p、30 格串流。';
-
-  @override
   String get storePlutoniumManageHeading => '您的訂閱';
-
-  @override
-  String get storePlutoniumCompareTitle => '比較免費版與 Plutonium';
-
-  @override
-  String get storePlutoniumCompareMobileNote =>
-      '這些功能並非全部都可在行動應用程式中使用。部分功能僅限於桌面版。';
-
-  @override
-  String get storePlutoniumNotAvailable => '不可用';
-
-  @override
-  String get storePlutoniumAvailable => '可用';
-
-  @override
-  String get storePlutoniumCompareTag => '選擇使用者名稱後的 4 位數數字*';
 
   @override
   String get storePlutoniumCompareProfile => '每個社群的獨立個人檔案';
@@ -31818,58 +31859,19 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get storePlutoniumCompareCustomEmoji => '在任何社群中使用自訂表情符號和貼圖';
 
   @override
-  String get storePlutoniumCompareVideo => '視訊通話與畫面分享品質';
-
-  @override
   String get storePlutoniumCompareAvatar => '動畫頭像與個人檔案橫幅';
-
-  @override
-  String get storePlutoniumCompareEarlyAccess => '搶先體驗新功能';
 
   @override
   String get storePlutoniumCompareThemes => '應用程式的自訂佈景主題';
 
   @override
-  String get storePlutoniumVideoFree => '最高 720p，30 FPS';
-
-  @override
-  String get storePlutoniumVideoPlutonium => '最高 4K，60 FPS';
-
-  @override
-  String get storePlutoniumVideoPlutoniumIos =>
-      '應用程式中最高 1080p，60 FPS；桌面版最高 4K，60 FPS';
-
-  @override
-  String get storePlutoniumTagFootnote =>
-      '您只能選擇沒有其他使用者名稱相同的人使用的標籤。使用者名稱不區分大小寫，因此 Mina#4821 和 mina#4821 視為相同。#0000 標籤保留給 Fluxer Visionary 會員。';
-
-  @override
-  String get storePlutoniumTagFootnoteIos =>
-      '您只能選擇沒有其他相同使用者名稱的人使用過的標籤。使用者名稱不區分大小寫，因此 Mina#4821 和 mina#4821 視為相同。';
-
-  @override
   String get storePlutoniumLearnVisionary => '深入了解 Visionary。';
-
-  @override
-  String get storePlutoniumDonatePrompt => '只想支持 Fluxer 的開源開發嗎？ ';
-
-  @override
-  String get storePlutoniumDonateLink => '改為捐款。';
-
-  @override
-  String get storePlutoniumHighlightsLead => '訂閱可資助 Fluxer 並解鎖';
 
   @override
   String get storePlutoniumHighlightEmoji => '在任何聊天室中使用自訂表情符號和貼圖';
 
   @override
   String get storePlutoniumHighlightProfile => '動態個人檔案、徽章和自訂 4 位數號碼';
-
-  @override
-  String get storePlutoniumHighlightFiles => '上傳檔案大小上限 500 MB';
-
-  @override
-  String get storePlutoniumHighlightMessages => '傳送最長 4,000 個字元的訊息';
 
   @override
   String get storePlutoniumHighlightCommunityProfile => '每個社群的獨立個人檔案';
@@ -31913,11 +31915,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   @override
   String get storePlutoniumClaimFailedBody =>
       'App Store 已確認您的購買，但無法將 Plutonium 新增至此帳號。請點一下「還原購買項目」再試一次，如果仍然無法使用，請聯絡客服。';
-
-  @override
-  String storePlutoniumSavePercent(int percent) {
-    return '節省 $percent%';
-  }
 
   @override
   String get storePlutoniumWaiting => '已收到購買。Plutonium 啟用後將會顯示於此。';

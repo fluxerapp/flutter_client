@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:intl/intl.dart';
 
@@ -90,4 +91,15 @@ int? premiumSavingsPercent({
   final int percent = ((1 - totalMinor / (monthlyMinor * months)) * 100)
       .round();
   return percent > 0 ? percent : null;
+}
+
+String formatPremiumVideoResolution(int height) {
+  return height >= 2160 ? '4K' : '${height}p';
+}
+
+String formatPremiumFileSize(int bytes) =>
+    formatAttachmentByteSize(bytes) ?? '';
+
+String formatPremiumCount(int value, String locale) {
+  return NumberFormat.decimalPattern(locale).format(value);
 }

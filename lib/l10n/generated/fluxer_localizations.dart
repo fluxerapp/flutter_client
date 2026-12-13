@@ -17283,12 +17283,6 @@ abstract class FluxerLocalizations {
   /// **'Gifts aren\'t available right now.'**
   String get giftPurchaseUnavailable;
 
-  /// Title of the six-month gift card in the Plutonium settings.
-  ///
-  /// In en, this message translates to:
-  /// **'6 month gift'**
-  String get premiumSixMonthGift;
-
   /// Question above the message box after buying a gift from a direct message.
   ///
   /// In en, this message translates to:
@@ -17367,30 +17361,6 @@ abstract class FluxerLocalizations {
   /// **'Never'**
   String get giftCsvNever;
 
-  /// No description provided for @premiumPlutoniumTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock higher limits and exclusive features while supporting an independent communication platform.'**
-  String get premiumPlutoniumTagline;
-
-  /// No description provided for @premiumPurchaseMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase mode'**
-  String get premiumPurchaseMode;
-
-  /// No description provided for @premiumForMe.
-  ///
-  /// In en, this message translates to:
-  /// **'For me'**
-  String get premiumForMe;
-
-  /// No description provided for @premiumAsAGift.
-  ///
-  /// In en, this message translates to:
-  /// **'As a gift'**
-  String get premiumAsAGift;
-
   /// No description provided for @premiumMonthly.
   ///
   /// In en, this message translates to:
@@ -17403,53 +17373,11 @@ abstract class FluxerLocalizations {
   /// **'Yearly'**
   String get premiumYearly;
 
-  /// No description provided for @premiumPerMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'per month'**
-  String get premiumPerMonth;
-
-  /// No description provided for @premiumPerYear.
-  ///
-  /// In en, this message translates to:
-  /// **'per year'**
-  String get premiumPerYear;
-
-  /// No description provided for @premiumOneTimePurchase.
-  ///
-  /// In en, this message translates to:
-  /// **'one-time purchase'**
-  String get premiumOneTimePurchase;
-
-  /// No description provided for @premiumSave17.
-  ///
-  /// In en, this message translates to:
-  /// **'Save 17%'**
-  String get premiumSave17;
-
-  /// No description provided for @premiumUpgradeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade now'**
-  String get premiumUpgradeNow;
-
   /// No description provided for @premiumBuyGift.
   ///
   /// In en, this message translates to:
   /// **'Buy gift'**
   String get premiumBuyGift;
-
-  /// No description provided for @premiumOneYearGift.
-  ///
-  /// In en, this message translates to:
-  /// **'1 year gift'**
-  String get premiumOneYearGift;
-
-  /// No description provided for @premiumOneMonthGift.
-  ///
-  /// In en, this message translates to:
-  /// **'1 month gift'**
-  String get premiumOneMonthGift;
 
   /// No description provided for @premiumScrollPrompt.
   ///
@@ -17468,18 +17396,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Free'**
   String get premiumFreeColumn;
-
-  /// No description provided for @premiumGiftSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gift Plutonium'**
-  String get premiumGiftSectionTitle;
-
-  /// No description provided for @premiumGiftSectionDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Share the Plutonium experience with your friends by purchasing a gift subscription.'**
-  String get premiumGiftSectionDescription;
 
   /// No description provided for @premiumGiftBannerOne.
   ///
@@ -17865,119 +17781,17 @@ abstract class FluxerLocalizations {
   /// **'{monthly} or {yearly}'**
   String storePlutoniumPriceLine(String monthly, String yearly);
 
-  /// No description provided for @storePlutoniumMonthSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'/mo'**
-  String get storePlutoniumMonthSuffix;
-
-  /// No description provided for @storePlutoniumYearSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'/yr'**
-  String get storePlutoniumYearSuffix;
-
   /// No description provided for @storePlutoniumPriceOr.
   ///
   /// In en, this message translates to:
   /// **'or'**
   String get storePlutoniumPriceOr;
 
-  /// No description provided for @storePlutoniumEmojiTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your emojis, everywhere'**
-  String get storePlutoniumEmojiTitle;
-
-  /// No description provided for @storePlutoniumEmojiBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Bring custom emojis and stickers from any of your communities into every chat and community you\'re in.'**
-  String get storePlutoniumEmojiBody;
-
-  /// No description provided for @storePlutoniumProfileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A profile that stands out'**
-  String get storePlutoniumProfileTitle;
-
-  /// No description provided for @storePlutoniumProfileBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Get an animated avatar and banner, a subscriber badge, the four-digit tag you want after your username*, and a separate profile for each community.'**
-  String get storePlutoniumProfileBody;
-
-  /// No description provided for @storePlutoniumFilesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send files up to 500 MB'**
-  String get storePlutoniumFilesTitle;
-
-  /// No description provided for @storePlutoniumFilesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Share full-length videos and big files without shrinking them first. Free accounts can send up to 25 MB.'**
-  String get storePlutoniumFilesBody;
-
-  /// No description provided for @storePlutoniumStreamTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream in 4K at 60 FPS'**
-  String get storePlutoniumStreamTitle;
-
-  /// No description provided for @storePlutoniumStreamBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Share your screen or camera in up to 4K at 60 frames per second. Free accounts stream in up to 720p at 30.'**
-  String get storePlutoniumStreamBody;
-
-  /// Title of the streaming perk on the iOS Plutonium page.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream in higher quality'**
-  String get storePlutoniumStreamTitleIos;
-
-  /// Body of the streaming perk on the iOS Plutonium page.
-  ///
-  /// In en, this message translates to:
-  /// **'Share your screen or camera in up to 1080p at 60 frames per second in the app, and in up to 4K at 60 in the desktop app. Free accounts stream in up to 720p at 30.'**
-  String get storePlutoniumStreamBodyIos;
-
   /// No description provided for @storePlutoniumManageHeading.
   ///
   /// In en, this message translates to:
   /// **'Your subscription'**
   String get storePlutoniumManageHeading;
-
-  /// No description provided for @storePlutoniumCompareTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare Free and Plutonium'**
-  String get storePlutoniumCompareTitle;
-
-  /// No description provided for @storePlutoniumCompareMobileNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Not all of these features are in the mobile app. Some are only available on desktop.'**
-  String get storePlutoniumCompareMobileNote;
-
-  /// No description provided for @storePlutoniumNotAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available'**
-  String get storePlutoniumNotAvailable;
-
-  /// No description provided for @storePlutoniumAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get storePlutoniumAvailable;
-
-  /// No description provided for @storePlutoniumCompareTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the 4-digit number after your username*'**
-  String get storePlutoniumCompareTag;
 
   /// No description provided for @storePlutoniumCompareProfile.
   ///
@@ -18039,23 +17853,11 @@ abstract class FluxerLocalizations {
   /// **'Use custom emojis and stickers in any community'**
   String get storePlutoniumCompareCustomEmoji;
 
-  /// No description provided for @storePlutoniumCompareVideo.
-  ///
-  /// In en, this message translates to:
-  /// **'Video call and screen share quality'**
-  String get storePlutoniumCompareVideo;
-
   /// No description provided for @storePlutoniumCompareAvatar.
   ///
   /// In en, this message translates to:
   /// **'Animated avatar and profile banner'**
   String get storePlutoniumCompareAvatar;
-
-  /// No description provided for @storePlutoniumCompareEarlyAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Early access to new features'**
-  String get storePlutoniumCompareEarlyAccess;
 
   /// No description provided for @storePlutoniumCompareThemes.
   ///
@@ -18063,35 +17865,17 @@ abstract class FluxerLocalizations {
   /// **'Custom themes for the app'**
   String get storePlutoniumCompareThemes;
 
-  /// No description provided for @storePlutoniumVideoFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 720p at 30 FPS'**
-  String get storePlutoniumVideoFree;
-
-  /// No description provided for @storePlutoniumVideoPlutonium.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 4K at 60 FPS'**
-  String get storePlutoniumVideoPlutonium;
-
-  /// Plutonium cell of the video quality row in the iOS Plutonium comparison table.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 1080p at 60 FPS in the app, up to 4K at 60 FPS on desktop'**
-  String get storePlutoniumVideoPlutoniumIos;
-
-  /// No description provided for @storePlutoniumTagFootnote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same. The #0000 tag is reserved for Fluxer Visionary members.'**
-  String get storePlutoniumTagFootnote;
-
-  /// Footnote about the custom tag on the iOS Plutonium page.
+  /// Footnote on the premium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged.
   ///
   /// In en, this message translates to:
   /// **'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same.'**
-  String get storePlutoniumTagFootnoteIos;
+  String get premiumPageTagFootnoteTags;
+
+  /// Second sentence of the premium page footnote about custom username tags, followed by a link to learn more about Visionary. Keep #0000 unchanged. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'The #0000 tag is reserved for {productName} Visionary members.'**
+  String premiumPageTagFootnoteVisionary(String productName);
 
   /// No description provided for @storePlutoniumLearnVisionary.
   ///
@@ -18099,23 +17883,23 @@ abstract class FluxerLocalizations {
   /// **'Learn more about Visionary.'**
   String get storePlutoniumLearnVisionary;
 
-  /// No description provided for @storePlutoniumDonatePrompt.
+  /// Heading of the summary card in the premium page hero, followed by a short list of perks. productName is the app name.
   ///
   /// In en, this message translates to:
-  /// **'Just want to support Fluxer\'s open source development? '**
-  String get storePlutoniumDonatePrompt;
+  /// **'Subscribing funds {productName} and unlocks'**
+  String premiumPageSummaryLead(String productName);
 
-  /// No description provided for @storePlutoniumDonateLink.
+  /// Item in the summary card on the premium page hero. size is a formatted size such as 500 MB.
   ///
   /// In en, this message translates to:
-  /// **'Donate instead.'**
-  String get storePlutoniumDonateLink;
+  /// **'Uploads up to {size}'**
+  String premiumPageSummaryFiles(String size);
 
-  /// No description provided for @storePlutoniumHighlightsLead.
+  /// Item in the summary card on the premium page hero. countText is count formatted as a number.
   ///
   /// In en, this message translates to:
-  /// **'Subscribing funds Fluxer and unlocks'**
-  String get storePlutoniumHighlightsLead;
+  /// **'{count, plural, one {Send messages up to {countText} character} other {Send messages up to {countText} characters}}'**
+  String premiumPageSummaryMessages(int count, String countText);
 
   /// No description provided for @storePlutoniumHighlightEmoji.
   ///
@@ -18128,18 +17912,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Animated profile and badge, and a custom tag number'**
   String get storePlutoniumHighlightProfile;
-
-  /// No description provided for @storePlutoniumHighlightFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploads up to 500 MB'**
-  String get storePlutoniumHighlightFiles;
-
-  /// No description provided for @storePlutoniumHighlightMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'Send messages up to 4,000 characters'**
-  String get storePlutoniumHighlightMessages;
 
   /// No description provided for @storePlutoniumHighlightCommunityProfile.
   ///
@@ -18219,12 +17991,6 @@ abstract class FluxerLocalizations {
   /// **'The App Store confirmed your purchase, but Plutonium couldn\'t be added to this account. Tap \"Restore purchases\" to try again, or contact support if it still doesn\'t work.'**
   String get storePlutoniumClaimFailedBody;
 
-  /// No description provided for @storePlutoniumSavePercent.
-  ///
-  /// In en, this message translates to:
-  /// **'Save {percent}%'**
-  String storePlutoniumSavePercent(int percent);
-
   /// No description provided for @storePlutoniumWaiting.
   ///
   /// In en, this message translates to:
@@ -18248,6 +18014,300 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get storePlutoniumRetry;
+
+  /// Compact yearly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/yr'**
+  String premiumPageYearlyPrice(String price);
+
+  /// Compact monthly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/mo'**
+  String premiumPageMonthlyPrice(String price);
+
+  /// Plain line under the yearly price on the premium page. percent is a whole number such as 17.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying yearly costs {percent}% less than paying monthly.'**
+  String premiumPagePriceSaving(int percent);
+
+  /// premium page button that starts a yearly subscription purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe yearly'**
+  String get premiumPageSubscribeYearly;
+
+  /// premium page button that starts a monthly subscription purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe monthly'**
+  String get premiumPageSubscribeMonthly;
+
+  /// premium page link that opens the gift code settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem a gift code'**
+  String get premiumPageRedeemGiftCode;
+
+  /// premium page button that opens the gift purchase sheet. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift {premiumProductName}'**
+  String premiumPageGift(String premiumProductName);
+
+  /// premium page hero text for people without the paid tier. premiumProductName is the paid tier name and productName is the app name, both set by the instance.
+  ///
+  /// In en, this message translates to:
+  /// **'{premiumProductName} is the main way people support {productName}. You get higher limits and a few extras on your own account in return.'**
+  String premiumPageHeroLead(String premiumProductName, String productName);
+
+  /// Link on the premium page hero on self-hosted instances. premiumProductName is the paid tier name set by the instance. Opens a page chosen by the instance admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more about {premiumProductName}'**
+  String premiumPagePremiumInfoLink(String premiumProductName);
+
+  /// premium page text for members. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a {premiumProductName} member. Thanks for supporting an independent communication platform.'**
+  String premiumPageMemberThanks(String premiumProductName);
+
+  /// premium page text for members on a self-hosted instance. premiumProductName is the paid tier name set by the instance.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a {premiumProductName} member.'**
+  String premiumPageMember(String premiumProductName);
+
+  /// premium page hero text for members on gifted time. premiumProductName is the paid tier name. date is a formatted calendar date.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone gifted you {premiumProductName}. Your perks stay active until {date}.'**
+  String premiumPageGiftedThanks(String premiumProductName, String date);
+
+  /// premium page hero text when a subscription has ended. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {premiumProductName} perks have ended. Subscribe again to bring them back.'**
+  String premiumPageLapsed(String premiumProductName);
+
+  /// premium page hero text while a failed renewal is in its grace period.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not renew your subscription. Update your payment method to keep your perks.'**
+  String get premiumPageGrace;
+
+  /// premium page hero text while gifted time is in its short grace period after ending. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gift time has ended. Subscribe to keep {premiumProductName}.'**
+  String premiumPageGiftGrace(String premiumProductName);
+
+  /// Quote from the founder of Fluxer on the premium page, shown above his photo and name. Keep Fluxer Platform AB unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won\'t take any. Fluxer is paid for by the people who use it and choose to support it.'**
+  String get premiumPageAboutCompany;
+
+  /// Role shown under the name of the founder of Fluxer, below his quote on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator of Fluxer'**
+  String get premiumPageAboutFounderRole;
+
+  /// Link at the end of the premium page section about the company. Opens a help article on the website. productName is the app name and premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {productName} has {premiumProductName}'**
+  String premiumPageAboutLink(String productName, String premiumProductName);
+
+  /// Heading of the premium page list of everything the paid tier changes on your account. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'What {premiumProductName} adds'**
+  String premiumPageAddsTitle(String premiumProductName);
+
+  /// Caption under a premium page illustration of a screen share. resolution is a video size such as 4K or 1080p, fps is a number such as 120.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share in up to {resolution} at {fps} fps'**
+  String premiumPageShowcaseStream(String resolution, String fps);
+
+  /// Caption under a premium page illustration of a screen share in the iOS app. resolution is a video size such as 4K, fps is a number such as 120.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share in up to {resolution} at {fps} fps in the desktop app'**
+  String premiumPageShowcaseStreamIos(String resolution, String fps);
+
+  /// Caption on the premium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'Send files up to {size}'**
+  String premiumPageShowcaseUpload(String size);
+
+  /// Badge on the premium page screen share illustration. resolution is a technical token such as 4K. FPS is a technical token.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolution} {fps} FPS'**
+  String premiumPageStreamBadge(String resolution, String fps);
+
+  /// Video quality value on the premium page, such as "720p at 30 fps".
+  ///
+  /// In en, this message translates to:
+  /// **'{resolution} at {fps} fps'**
+  String premiumPageVideoQualityValue(String resolution, String fps);
+
+  /// premium page list item for the custom username tag perk.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the 4-digit number after your username'**
+  String get premiumPagePerkCustomTag;
+
+  /// premium page list item for screen share resolution and frame rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share quality'**
+  String get premiumPagePerkScreenShare;
+
+  /// premium page list item for camera video resolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera quality'**
+  String get premiumPagePerkCamera;
+
+  /// premium page list item for the voice channel entrance sound perk.
+  ///
+  /// In en, this message translates to:
+  /// **'An entrance sound that plays when you join a voice channel'**
+  String get premiumPagePerkEntranceSound;
+
+  /// Screen reader label for the asterisk that jumps to the custom tag footnote on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnote about custom tags'**
+  String get premiumPageTagFootnoteMarker;
+
+  /// Heading of the premium page section about what every account and every community gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for everyone'**
+  String get premiumPageFreeTitle;
+
+  /// premium page heading over the list of what every account gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get premiumPageFreeAccountTitle;
+
+  /// premium page heading over the list of what every community gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Every community'**
+  String get premiumPageFreeCommunityTitle;
+
+  /// premium page item in the list of what every account gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Join up to {countText} community} other {Join up to {countText} communities}}'**
+  String premiumPageFreeCommunities(int count, String countText);
+
+  /// premium page item in the list of what every account gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Messages up to {countText} character long} other {Messages up to {countText} characters long}}'**
+  String premiumPageFreeMessageLength(int count, String countText);
+
+  /// premium page item in the list of what every account gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice and video calls and screen sharing'**
+  String get premiumPageFreeCalls;
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} custom emoji} other {{countText} custom emojis}}'**
+  String premiumPageFreeEmojis(int count, String countText);
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} sticker} other {{countText} stickers}}'**
+  String premiumPageFreeStickers(int count, String countText);
+
+  /// premium page item in the list of what every community gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Role icons'**
+  String get premiumPageFreeRoleIcons;
+
+  /// premium page item in the list of what every community gets for free. Means the community icon and banner.
+  ///
+  /// In en, this message translates to:
+  /// **'An animated icon and banner'**
+  String get premiumPageFreeAnimatedIcon;
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} role} other {{countText} roles}}'**
+  String premiumPageFreeRoles(int count, String countText);
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} channel} other {{countText} channels}}'**
+  String premiumPageFreeChannels(int count, String countText);
+
+  /// Note under the list of what every community gets for free on the premium page. Boosts means paying to upgrade a community. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no boosts. {premiumProductName} only changes your own account.'**
+  String premiumPageFreeNoBoosts(String premiumProductName);
+
+  /// Heading of the premium page section about the Operator Pass and donations. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to support {productName}'**
+  String premiumPageSupportTitle(String productName);
+
+  /// Text under the premium page heading about other ways to support the app. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support {productName}.'**
+  String premiumPageSupportLead(String productName);
+
+  /// Short description of the Operator Pass on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'A one-time purchase that comes with a numbered certificate.'**
+  String get premiumPageOperatorPassBody;
+
+  /// Link on the premium page that opens the donation page on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get premiumPageDonateTitle;
+
+  /// Short description of donations on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'Give any amount, once, every month or every year.'**
+  String get premiumPageDonateBody;
+
+  /// Line at the end of the premium page. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'If you choose to support {productName}, thank you.'**
+  String premiumPageClosing(String productName);
+
+  /// Line at the end of the premium page for members on gifted time.
+  ///
+  /// In en, this message translates to:
+  /// **'Your remaining gift time is added after your paid period.'**
+  String get premiumPageClosingGift;
 
   /// No description provided for @storePlutoniumVisionaryStatus.
   ///

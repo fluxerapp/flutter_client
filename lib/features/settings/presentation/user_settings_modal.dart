@@ -17,13 +17,13 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/settings/page.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
+import 'package:fluxer_app/features/settings/domain/premium_page_palette.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_nav.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_search_query.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/app_licenses.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/desktop_settings_modal_header.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/store_page.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/store_style.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/page.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/settings_sidebar.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_accessibility.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_advanced_settings.dart';
@@ -54,6 +54,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/user_theme_col
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_modal_frame.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/operator_pass_settings_provider.dart';
+import 'package:fluxer_app/features/settings/providers/commerce/premium_page_palette_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_utils.dart';
@@ -411,7 +412,9 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                   children: [
                     ColoredBox(
                       color: storePane
-                          ? PremiumStoreStyle.of(context).heroTop
+                          ? ref
+                                .watch(premiumPagePaletteProvider)
+                                .bandTop(Theme.of(context).brightness)
                           : Colors.transparent,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
@@ -428,9 +431,9 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                                 selectedEntry.displayLabel(l10n),
                                 style: storePane
                                     ? context.textStyles.heading.copyWith(
-                                        color: PremiumStoreStyle.of(
-                                          context,
-                                        ).ink,
+                                        color: ref
+                                            .watch(premiumPagePaletteProvider)
+                                            .bandInk,
                                       )
                                     : context.textStyles.heading,
                               ),
@@ -462,7 +465,9 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                             const Spacer(),
                             _buildCloseButton(
                               color: storePane
-                                  ? PremiumStoreStyle.of(context).ink
+                                  ? ref
+                                        .watch(premiumPagePaletteProvider)
+                                        .bandInk
                                   : null,
                             ),
                           ],
@@ -472,7 +477,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                     Expanded(
                       child: storePane
                           ? ColoredBox(
-                              color: PremiumStoreStyle.of(context).page,
+                              color: context.colors.backgroundPrimary,
                               child: _buildContent(state, desktopNav),
                             )
                           : Padding(
@@ -589,10 +594,12 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                   DesktopSettingsModalHeader(
                     title: selectedEntry.displayLabel(l10n),
                     backgroundColor: storePane
-                        ? PremiumStoreStyle.of(context).heroTop
+                        ? ref
+                              .watch(premiumPagePaletteProvider)
+                              .bandTop(Theme.of(context).brightness)
                         : contentBackground,
                     foregroundColor: storePane
-                        ? PremiumStoreStyle.of(context).ink
+                        ? ref.watch(premiumPagePaletteProvider).bandInk
                         : null,
                     titleTrailing: pageLink == null
                         ? null
@@ -605,7 +612,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                   Expanded(
                     child: storePane
                         ? ColoredBox(
-                            color: PremiumStoreStyle.of(context).page,
+                            color: context.colors.backgroundPrimary,
                             child: _buildContent(state, desktopNav),
                           )
                         : FluxerSectionOutlineListener(
@@ -1114,6 +1121,10 @@ Future<void> _showMobileSettingsSection(
   final bool storePage =
       section == UserSettingsSection.fluxerPlutonium &&
       isPremiumStorePageActive();
+  final PremiumPagePalette palette = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(premiumPagePaletteProvider);
   final String? pageLink = userSettingsPageDeepLinkHref(section);
   final canDismiss = ValueNotifier<bool>(true);
   return FluxerPageSheet.showScrollable<void>(
@@ -1125,8 +1136,10 @@ Future<void> _showMobileSettingsSection(
             href: pageLink,
             target: FluxerSettingsHeadingLinkTarget.page,
           ),
-    backgroundColor: storePage ? PremiumStoreStyle.of(context).heroTop : null,
-    foregroundColor: storePage ? PremiumStoreStyle.of(context).ink : null,
+    backgroundColor: storePage
+        ? palette.bandTop(Theme.of(context).brightness)
+        : null,
+    foregroundColor: storePage ? palette.bandInk : null,
     presentation: presentation,
     canDismissNotifier: canDismiss,
     builder: (sheetContext, scrollController, close) =>
@@ -1335,7 +1348,12 @@ Widget _buildUserSettingsSectionBody({
           : UserLanguageAndTime(scrollController: scrollController);
     case UserSettingsSection.fluxerPlutonium:
       if (isPremiumStorePageActive()) {
-        return PremiumStorePage(scrollController: scrollController);
+        return PremiumStorePage(
+          scrollController: scrollController,
+          onOpenGifts: onNavigateSection == null
+              ? null
+              : () => onNavigateSection(UserSettingsSection.giftsAndCodes),
+        );
       }
       return UserPlutoniumSettings(
         scrollController: scrollController,

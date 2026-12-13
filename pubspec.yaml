@@ -272,6 +272,16 @@ flutter:
         - asset: assets/fonts/IBMPlexSans-Italic.ttf
           weight: 400
           style: italic
+    - family: RadioCanadaBig
+      fonts:
+        - asset: assets/fonts/RadioCanadaBig-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/RadioCanadaBig-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/RadioCanadaBig-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/RadioCanadaBig-Bold.ttf
+          weight: 700
     - family: IBMPlexMono
       fonts:
         - asset: assets/fonts/IBMPlexMono-Regular.ttf

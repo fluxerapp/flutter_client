@@ -10719,9 +10719,6 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   String get giftPurchaseUnavailable => 'Gifts aren\'t available right now.';
 
   @override
-  String get premiumSixMonthGift => '6 month gift';
-
-  @override
   String giftChatSendToPerson(int count, String length, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10777,47 +10774,13 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   String get giftCsvNever => 'Never';
 
   @override
-  String get premiumPlutoniumTagline =>
-      'Lås upp högre gränser och exklusiva funktioner samtidigt som du stöder en oberoende kommunikationsplattform.';
-
-  @override
-  String get premiumPurchaseMode => 'Köpläge';
-
-  @override
-  String get premiumForMe => 'För mig';
-
-  @override
-  String get premiumAsAGift => 'Som present';
-
-  @override
   String get premiumMonthly => 'Månadsvis';
 
   @override
   String get premiumYearly => 'Årsvis';
 
   @override
-  String get premiumPerMonth => 'per månad';
-
-  @override
-  String get premiumPerYear => 'per år';
-
-  @override
-  String get premiumOneTimePurchase => 'engångsköp';
-
-  @override
-  String get premiumSave17 => 'Spara 17 %';
-
-  @override
-  String get premiumUpgradeNow => 'Uppgradera nu';
-
-  @override
   String get premiumBuyGift => 'Köp present';
-
-  @override
-  String get premiumOneYearGift => '1 års present';
-
-  @override
-  String get premiumOneMonthGift => '1 månads gåva';
 
   @override
   String get premiumScrollPrompt =>
@@ -10828,13 +10791,6 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
 
   @override
   String get premiumFreeColumn => 'Gratis';
-
-  @override
-  String get premiumGiftSectionTitle => 'Ge bort Plutonium';
-
-  @override
-  String get premiumGiftSectionDescription =>
-      'Dela Plutonium-upplevelsen med dina vänner genom att köpa en gåvoprenumeration.';
 
   @override
   String get premiumGiftBannerOne =>
@@ -11089,68 +11045,10 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   }
 
   @override
-  String get storePlutoniumMonthSuffix => '/mån';
-
-  @override
-  String get storePlutoniumYearSuffix => '/år';
-
-  @override
   String get storePlutoniumPriceOr => 'eller';
 
   @override
-  String get storePlutoniumEmojiTitle => 'Dina emojis, överallt';
-
-  @override
-  String get storePlutoniumEmojiBody =>
-      'Ta med egna emojis och klistermärken från alla dina communities till varje chatt och community du är med i.';
-
-  @override
-  String get storePlutoniumProfileTitle => 'En profil som sticker ut';
-
-  @override
-  String get storePlutoniumProfileBody =>
-      'Få en animerad avatar och banner, ett prenumerantmärke, den fyrsiffriga tagg du vill ha efter ditt användarnamn* och en separat profil för varje community.';
-
-  @override
-  String get storePlutoniumFilesTitle => 'Skicka filer upp till 500 MB';
-
-  @override
-  String get storePlutoniumFilesBody =>
-      'Dela videor i full längd och stora filer utan att krympa dem först. Gratiskonton kan skicka upp till 25 MB.';
-
-  @override
-  String get storePlutoniumStreamTitle => 'Strömma i 4K med 60 FPS';
-
-  @override
-  String get storePlutoniumStreamBody =>
-      'Dela din skärm eller kamera i upp till 4K med 60 bilder per sekund. Gratis konton streamar i upp till 720p med 30.';
-
-  @override
-  String get storePlutoniumStreamTitleIos => 'Sänd i högre kvalitet';
-
-  @override
-  String get storePlutoniumStreamBodyIos =>
-      'Dela din skärm eller kamera i upp till 1080p i 60 bilder per sekund i appen och i upp till 4K i 60 i datorappen. Gratiskonton sänder i upp till 720p i 30.';
-
-  @override
   String get storePlutoniumManageHeading => 'Ditt abonnemang';
-
-  @override
-  String get storePlutoniumCompareTitle => 'Jämför Gratis och Plutonium';
-
-  @override
-  String get storePlutoniumCompareMobileNote =>
-      'Alla dessa funktioner finns inte i mobilappen. Vissa är bara tillgängliga på datorn.';
-
-  @override
-  String get storePlutoniumNotAvailable => 'Inte tillgänglig';
-
-  @override
-  String get storePlutoniumAvailable => 'Tillgänglig';
-
-  @override
-  String get storePlutoniumCompareTag =>
-      'Välj det fyrsiffriga numret efter ditt användarnamn*';
 
   @override
   String get storePlutoniumCompareProfile =>
@@ -11187,50 +11085,43 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'Använd egna emojis och klistermärken i alla communities';
 
   @override
-  String get storePlutoniumCompareVideo =>
-      'Kvalitet på videosamtal och skärmdelning';
-
-  @override
   String get storePlutoniumCompareAvatar => 'Animerad avatar och profilbanner';
-
-  @override
-  String get storePlutoniumCompareEarlyAccess =>
-      'Tidig tillgång till nya funktioner';
 
   @override
   String get storePlutoniumCompareThemes => 'Anpassade teman för appen';
 
   @override
-  String get storePlutoniumVideoFree => 'Upp till 720p i 30 FPS';
+  String get premiumPageTagFootnoteTags =>
+      'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same.';
 
   @override
-  String get storePlutoniumVideoPlutonium => 'Upp till 4K i 60 FPS';
-
-  @override
-  String get storePlutoniumVideoPlutoniumIos =>
-      'Upp till 1080p i 60 FPS i appen, upp till 4K i 60 FPS på datorn';
-
-  @override
-  String get storePlutoniumTagFootnote =>
-      'Du kan bara välja en tagg som ingen annan med samma användarnamn redan har. Användarnamn är inte skiftlägeskänsliga, så Mina#4821 och mina#4821 räknas som samma. Taggen #0000 är reserverad för Fluxer Visionary-medlemmar.';
-
-  @override
-  String get storePlutoniumTagFootnoteIos =>
-      'Du kan bara välja en tagg som ingen annan med samma användarnamn redan har. Användarnamn är inte skiftlägeskänsliga, så Mina#4821 och mina#4821 räknas som samma.';
+  String premiumPageTagFootnoteVisionary(String productName) {
+    return 'The #0000 tag is reserved for $productName Visionary members.';
+  }
 
   @override
   String get storePlutoniumLearnVisionary => 'Läs mer om Visionary.';
 
   @override
-  String get storePlutoniumDonatePrompt =>
-      'Vill du bara stödja Fluxers utveckling med öppen källkod? ';
+  String premiumPageSummaryLead(String productName) {
+    return 'Subscribing funds $productName and unlocks';
+  }
 
   @override
-  String get storePlutoniumDonateLink => 'Donera istället.';
+  String premiumPageSummaryFiles(String size) {
+    return 'Uploads up to $size';
+  }
 
   @override
-  String get storePlutoniumHighlightsLead =>
-      'Genom att prenumerera finansierar du Fluxer och låser upp';
+  String premiumPageSummaryMessages(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send messages up to $countText characters',
+      one: 'Send messages up to $countText character',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get storePlutoniumHighlightEmoji =>
@@ -11239,13 +11130,6 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   @override
   String get storePlutoniumHighlightProfile =>
       'Animerad profil, märke och valfritt fyrsiffrigt nummer';
-
-  @override
-  String get storePlutoniumHighlightFiles => 'Uppladdningar upp till 500 MB';
-
-  @override
-  String get storePlutoniumHighlightMessages =>
-      'Skicka meddelanden på upp till 4 000 tecken';
 
   @override
   String get storePlutoniumHighlightCommunityProfile =>
@@ -11296,11 +11180,6 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'App Store bekräftade ditt köp, men Plutonium kunde inte läggas till på det här kontot. Tryck på ”Återställ köp” för att försöka igen, eller kontakta supporten om det fortfarande inte fungerar.';
 
   @override
-  String storePlutoniumSavePercent(int percent) {
-    return 'Spara $percent %';
-  }
-
-  @override
   String get storePlutoniumWaiting =>
       'Köpet har mottagits. Plutonium visas här när det har aktiverats.';
 
@@ -11314,6 +11193,252 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
 
   @override
   String get storePlutoniumRetry => 'Försök igen';
+
+  @override
+  String premiumPageYearlyPrice(String price) {
+    return '$price/yr';
+  }
+
+  @override
+  String premiumPageMonthlyPrice(String price) {
+    return '$price/mo';
+  }
+
+  @override
+  String premiumPagePriceSaving(int percent) {
+    return 'Paying yearly costs $percent% less than paying monthly.';
+  }
+
+  @override
+  String get premiumPageSubscribeYearly => 'Subscribe yearly';
+
+  @override
+  String get premiumPageSubscribeMonthly => 'Subscribe monthly';
+
+  @override
+  String get premiumPageRedeemGiftCode => 'Redeem a gift code';
+
+  @override
+  String premiumPageGift(String premiumProductName) {
+    return 'Gift $premiumProductName';
+  }
+
+  @override
+  String premiumPageHeroLead(String premiumProductName, String productName) {
+    return '$premiumProductName is the main way people support $productName. You get higher limits and a few extras on your own account in return.';
+  }
+
+  @override
+  String premiumPagePremiumInfoLink(String premiumProductName) {
+    return 'Learn more about $premiumProductName';
+  }
+
+  @override
+  String premiumPageMemberThanks(String premiumProductName) {
+    return 'You\'re a $premiumProductName member. Thanks for supporting an independent communication platform.';
+  }
+
+  @override
+  String premiumPageMember(String premiumProductName) {
+    return 'You\'re a $premiumProductName member.';
+  }
+
+  @override
+  String premiumPageGiftedThanks(String premiumProductName, String date) {
+    return 'Someone gifted you $premiumProductName. Your perks stay active until $date.';
+  }
+
+  @override
+  String premiumPageLapsed(String premiumProductName) {
+    return 'Your $premiumProductName perks have ended. Subscribe again to bring them back.';
+  }
+
+  @override
+  String get premiumPageGrace =>
+      'We could not renew your subscription. Update your payment method to keep your perks.';
+
+  @override
+  String premiumPageGiftGrace(String premiumProductName) {
+    return 'Your gift time has ended. Subscribe to keep $premiumProductName.';
+  }
+
+  @override
+  String get premiumPageAboutCompany =>
+      'Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won\'t take any. Fluxer is paid for by the people who use it and choose to support it.';
+
+  @override
+  String get premiumPageAboutFounderRole => 'Creator of Fluxer';
+
+  @override
+  String premiumPageAboutLink(String productName, String premiumProductName) {
+    return 'Why $productName has $premiumProductName';
+  }
+
+  @override
+  String premiumPageAddsTitle(String premiumProductName) {
+    return 'What $premiumProductName adds';
+  }
+
+  @override
+  String premiumPageShowcaseStream(String resolution, String fps) {
+    return 'Screen share in up to $resolution at $fps fps';
+  }
+
+  @override
+  String premiumPageShowcaseStreamIos(String resolution, String fps) {
+    return 'Screen share in up to $resolution at $fps fps in the desktop app';
+  }
+
+  @override
+  String premiumPageShowcaseUpload(String size) {
+    return 'Send files up to $size';
+  }
+
+  @override
+  String premiumPageStreamBadge(String resolution, String fps) {
+    return '$resolution $fps FPS';
+  }
+
+  @override
+  String premiumPageVideoQualityValue(String resolution, String fps) {
+    return '$resolution at $fps fps';
+  }
+
+  @override
+  String get premiumPagePerkCustomTag =>
+      'Pick the 4-digit number after your username';
+
+  @override
+  String get premiumPagePerkScreenShare => 'Screen share quality';
+
+  @override
+  String get premiumPagePerkCamera => 'Camera quality';
+
+  @override
+  String get premiumPagePerkEntranceSound =>
+      'An entrance sound that plays when you join a voice channel';
+
+  @override
+  String get premiumPageTagFootnoteMarker => 'Footnote about custom tags';
+
+  @override
+  String get premiumPageFreeTitle => 'Free for everyone';
+
+  @override
+  String get premiumPageFreeAccountTitle => 'Your account';
+
+  @override
+  String get premiumPageFreeCommunityTitle => 'Every community';
+
+  @override
+  String premiumPageFreeCommunities(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Join up to $countText communities',
+      one: 'Join up to $countText community',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeMessageLength(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Messages up to $countText characters long',
+      one: 'Messages up to $countText character long',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumPageFreeCalls => 'Voice and video calls and screen sharing';
+
+  @override
+  String premiumPageFreeEmojis(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText custom emojis',
+      one: '$countText custom emoji',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeStickers(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText stickers',
+      one: '$countText sticker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumPageFreeRoleIcons => 'Role icons';
+
+  @override
+  String get premiumPageFreeAnimatedIcon => 'An animated icon and banner';
+
+  @override
+  String premiumPageFreeRoles(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText roles',
+      one: '$countText role',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeChannels(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText channels',
+      one: '$countText channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeNoBoosts(String premiumProductName) {
+    return 'There are no boosts. $premiumProductName only changes your own account.';
+  }
+
+  @override
+  String premiumPageSupportTitle(String productName) {
+    return 'Other ways to support $productName';
+  }
+
+  @override
+  String premiumPageSupportLead(String productName) {
+    return 'If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support $productName.';
+  }
+
+  @override
+  String get premiumPageOperatorPassBody =>
+      'A one-time purchase that comes with a numbered certificate.';
+
+  @override
+  String get premiumPageDonateTitle => 'Donate';
+
+  @override
+  String get premiumPageDonateBody =>
+      'Give any amount, once, every month or every year.';
+
+  @override
+  String premiumPageClosing(String productName) {
+    return 'If you choose to support $productName, thank you.';
+  }
+
+  @override
+  String get premiumPageClosingGift =>
+      'Your remaining gift time is added after your paid period.';
 
   @override
   String get storePlutoniumVisionaryStatus =>

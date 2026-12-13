@@ -5,12 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/premium/plutonium_store_gate.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/store_page.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/page.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_security_login.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/plutonium_store_provider.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/store_billing_context_provider.dart';
@@ -26,6 +27,8 @@ import 'package:fluxer_dart/export.dart';
 import '../../../helpers/instance_runtime_config_override.dart';
 import '../../../helpers/test_account_user_id.dart';
 import '../../../helpers/test_l10n.dart';
+
+const String _kProductName = InstanceConstants.defaultProductName;
 
 class _FakeStoreClient implements PremiumStorePurchaseClient {
   _FakeStoreClient(this.storefront);
@@ -231,6 +234,7 @@ Future<_FakeStoreClient> _pumpPage(
   bool billingFails = false,
   bool billingSlow = false,
   bool verified = true,
+  bool official = true,
 }) async {
   tester.view
     ..physicalSize = const Size(1179, 2556)
@@ -244,7 +248,7 @@ Future<_FakeStoreClient> _pumpPage(
       overrides: [
         instanceRuntimeConfigOverride(),
         fluxerClientProvider.overrideWithValue(_OfflineClient()),
-        isActiveInstanceOfficialProvider.overrideWithValue(true),
+        isActiveInstanceOfficialProvider.overrideWithValue(official),
         premiumStorePurchasesEnabledProvider.overrideWithValue(true),
         premiumStorePurchaseClientProvider.overrideWithValue(client),
         storeBillingContextProvider.overrideWith(
@@ -288,17 +292,52 @@ Future<void> _unmount(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('iOS hides the donate link in every storefront', (
+  testWidgets('iOS never mentions gift codes, the Operator Pass or donating', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    for (final String storefront in <String>['USA', 'SWE']) {
+      await _pumpPage(tester, storefront: storefront);
+      expect(find.text(testL10n.premiumPageDonateTitle), findsNothing);
+      expect(find.text(testL10n.operatorPassName), findsNothing);
+      expect(find.text(testL10n.premiumPageRedeemGiftCode), findsNothing);
+      expect(
+        find.text(testL10n.premiumPageSupportTitle(_kProductName)),
+        findsNothing,
+      );
+      expect(find.text(testL10n.storePlutoniumAppleEula), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    await _unmount(tester);
+  });
+
+  testWidgets('iOS shows both plans with their store prices', (
     WidgetTester tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await _pumpPage(tester, storefront: 'USA');
-    expect(find.textContaining('Donate instead.'), findsNothing);
-    expect(find.text(testL10n.storePlutoniumAppleEula), findsOneWidget);
+    expect(find.text(r'$49.99'), findsOneWidget);
+    expect(find.text(r'$4.99'), findsOneWidget);
+    expect(find.text(testL10n.premiumPageSubscribeYearly), findsWidgets);
+    expect(find.text(testL10n.premiumPageSubscribeMonthly), findsOneWidget);
+    expect(
+      find.text(testL10n.premiumPageSummaryLead(_kProductName)),
+      findsOneWidget,
+    );
+    expect(find.text(testL10n.storePlutoniumRestorePurchases), findsOneWidget);
+    await _unmount(tester);
+  });
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pumpPage(tester, storefront: 'SWE');
-    expect(find.textContaining('Donate instead.'), findsNothing);
+  testWidgets('iOS offers nothing to buy on another instance', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _pumpPage(tester, storefront: 'USA', official: false);
+    expect(find.text(testL10n.premiumPageSubscribeYearly), findsNothing);
+    expect(find.text(testL10n.premiumPageSubscribeMonthly), findsNothing);
+    expect(find.text(testL10n.storePlutoniumRestorePurchases), findsNothing);
+    expect(find.text(testL10n.premiumPageRedeemGiftCode), findsNothing);
+    expect(find.text(testL10n.premiumPageAboutCompany), findsNothing);
     await _unmount(tester);
   });
 
@@ -341,6 +380,8 @@ void main() {
     final Finder openSettings = find.text(testL10n.nagbarOpenSettings);
     expect(openSettings, findsOneWidget);
 
+    await tester.ensureVisible(openSettings);
+    await tester.pump();
     await tester.tap(openSettings);
     for (int i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
