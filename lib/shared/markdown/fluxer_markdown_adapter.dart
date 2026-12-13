@@ -291,6 +291,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
   bool alwaysUnderlineLinks = false,
   bool dimStrikethroughText = true,
   bool animateCustomEmoji = true,
+  bool interactive = true,
 }) {
   return FluxerMarkdownConfig(
     unicodeEmojiUrlBuilder: getTwemojiUrl,
@@ -338,6 +339,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     onCopyCode: _fluxerOnCopyCode,
     selectionContextMenuBuilder: selectionContextMenuBuilder,
     emojiInteractionBuilder: buildMessageEmojiInteraction,
+    disableInteractions: !interactive,
   );
 }
 

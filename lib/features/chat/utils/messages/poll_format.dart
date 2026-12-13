@@ -19,12 +19,14 @@ String pollPlainText(
   MessageMentionNameResolver? userName,
   MessageMentionNameResolver? roleName,
   MessageMentionNameResolver? channelName,
+  bool readSpoilers = false,
 }) => plainTextFromMessageContent(
   splitPollSubtext(text).text,
   l10n,
   userName: userName,
   roleName: roleName,
   channelName: channelName,
+  readSpoilers: readSpoilers,
   stripBlocks: false,
 );
 

@@ -173,6 +173,7 @@ class FluxerMarkdownConfig {
     this.emojiInteractionBuilder,
     this.alwaysUnderlineLinks = false,
     this.dimStrikethroughText = true,
+    this.disableInteractions = false,
     this.ansiPalette,
   });
 
@@ -216,6 +217,7 @@ class FluxerMarkdownConfig {
   final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
   final bool alwaysUnderlineLinks;
   final bool dimStrikethroughText;
+  final bool disableInteractions;
   final AnsiPalette? ansiPalette;
 
   Object get layoutCacheKey => (
@@ -238,6 +240,7 @@ class FluxerMarkdownConfig {
     spoilerHiddenSemanticsLabel,
     alwaysUnderlineLinks,
     dimStrikethroughText,
+    disableInteractions,
     ansiPalette,
     spoilerSyncController,
     unicodeEmojiMatcher,

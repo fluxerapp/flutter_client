@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/poll_colors.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
@@ -29,6 +30,7 @@ class PollAnswerRow extends StatefulWidget {
     required this.reserveMark,
     required this.compact,
     required this.focusNode,
+    this.spoilerLabel,
     this.onChoose,
     this.onShowVoters,
     super.key,
@@ -49,6 +51,7 @@ class PollAnswerRow extends StatefulWidget {
   final bool reserveMark;
   final bool compact;
   final FocusNode focusNode;
+  final String? spoilerLabel;
   final VoidCallback? onChoose;
   final VoidCallback? onShowVoters;
 
@@ -64,7 +67,31 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
 
   final GlobalKey _surfaceKey = GlobalKey();
 
+  bool _spoilersRevealed = false;
+
   bool get _mine => widget.showResult && widget.count.hasVoted;
+
+  String get _label =>
+      _spoilersRevealed ? widget.spoilerLabel ?? widget.label : widget.label;
+
+  Map<CustomSemanticsAction, VoidCallback>? _semanticActions(
+    BuildContext context,
+  ) => widget.spoilerLabel == null || _spoilersRevealed
+      ? null
+      : <CustomSemanticsAction, VoidCallback>{
+          CustomSemanticsAction(
+            label: FluxerLocalizations.of(context).messageA11yReadSpoilers,
+          ): () =>
+              setState(() => _spoilersRevealed = true),
+        };
+
+  @override
+  void didUpdateWidget(covariant PollAnswerRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.answer.text != widget.answer.text) {
+      _spoilersRevealed = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -79,7 +106,8 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
               enabled: false,
               checked: widget.selected,
               inMutuallyExclusiveGroup: !widget.multiselect,
-              label: widget.label,
+              label: _label,
+              customSemanticsActions: _semanticActions(context),
               excludeSemantics: true,
               child: _buildSurface(context, const <WidgetState>{}),
             )
@@ -89,7 +117,8 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
               container: true,
               checked: widget.selected,
               inMutuallyExclusiveGroup: !widget.multiselect,
-              semanticLabel: widget.label,
+              semanticLabel: _label,
+              customSemanticsActions: _semanticActions(context),
               excludeChildSemantics: true,
               focusNode: widget.focusNode,
               focusRingRadius: context.layout.radiusLg,
@@ -112,6 +141,7 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
     return Semantics(
       container: true,
       value: standing.isEmpty ? null : standing.join(', '),
+      customSemanticsActions: _semanticActions(context),
       child: onShowVoters == null || usesDesktopPointerUi(context)
           ? surface
           : FluxerGestureDetector(
@@ -214,12 +244,13 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
   Widget _buildContent(BuildContext context) {
     final bool enabled = widget.showResult || widget.onChoose != null;
     final Widget text = Semantics(
-      label: widget.label,
+      label: _label,
       excludeSemantics: true,
       child: PollText(
         text: widget.answer.text,
         channelId: widget.channelId,
         messageId: widget.messageId,
+        revealSpoilers: _spoilersRevealed,
         style: context.textStyles.bodySmall.copyWith(
           color: enabled
               ? context.colors.textPrimary
@@ -262,7 +293,7 @@ class _PollAnswerRowState extends State<PollAnswerRow> {
                 ? const EdgeInsetsDirectional.only(top: 2)
                 : const EdgeInsetsDirectional.only(start: _kGap),
             child: PollAnswerStats(
-              answerText: widget.label,
+              answerText: _label,
               count: widget.count.count,
               totalVotes: widget.totalVotes,
               winner: widget.winner,

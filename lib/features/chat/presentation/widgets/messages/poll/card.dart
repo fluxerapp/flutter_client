@@ -20,6 +20,8 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text
 import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/live_poll_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/poll_votes_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/spoiler_reveal_provider.dart';
+import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -438,6 +440,7 @@ class _PollCardState extends ConsumerState<PollCard> {
     final bool tied = poll.answers.where(isWinner).length > 1;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String channelId = widget.message.channelId;
+    final bool revealSpoilers = watchRevealSpoilers(ref, channelId);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -457,7 +460,19 @@ class _PollCardState extends ConsumerState<PollCard> {
                 l10n,
                 answer.text,
                 channelId: channelId,
+                readSpoilers: revealSpoilers,
               ),
+              spoilerLabel:
+                  !revealSpoilers &&
+                      MessageContentPatterns.spoiler.hasMatch(answer.text)
+                  ? watchPollPlainText(
+                      ref,
+                      l10n,
+                      answer.text,
+                      channelId: channelId,
+                      readSpoilers: true,
+                    )
+                  : null,
               answer: answer,
               count: poll.countFor(answer.id),
               totalVotes: poll.answeredVotes,
