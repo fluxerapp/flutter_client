@@ -6,7 +6,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 IconData searchScopeIcon(MessageSearchScopeFilter value) => switch (value) {
-  MessageSearchScopeFilter.current => PhosphorIconsFill.hash,
+  MessageSearchScopeFilter.current => PhosphorIconsBold.hash,
   MessageSearchScopeFilter.openDms => PhosphorIconsFill.chatCenteredDots,
   MessageSearchScopeFilter.allDms => PhosphorIconsFill.chatCircle,
   MessageSearchScopeFilter.allGuilds => PhosphorIconsFill.globe,
@@ -24,7 +24,7 @@ IconData searchContentIcon(MessageSearchContentFilter value) => switch (value) {
   MessageSearchContentFilter.image => PhosphorIconsFill.image,
   MessageSearchContentFilter.video => PhosphorIconsFill.videoCamera,
   MessageSearchContentFilter.audio => PhosphorIconsFill.musicNote,
-  MessageSearchContentFilter.file => PhosphorIconsFill.file,
+  MessageSearchContentFilter.file => PhosphorIconsBold.file,
   MessageSearchContentFilter.link => PhosphorIconsFill.link,
   MessageSearchContentFilter.embed => PhosphorIconsFill.browser,
   MessageSearchContentFilter.sticker => PhosphorIconsFill.sticker,
@@ -34,8 +34,8 @@ IconData searchContentIcon(MessageSearchContentFilter value) => switch (value) {
 
 IconData searchFilterIcon(SearchTokenKind kind) => switch (kind) {
   SearchTokenKind.from => PhosphorIconsFill.user,
-  SearchTokenKind.mentions => PhosphorIconsFill.at,
-  SearchTokenKind.channel => PhosphorIconsFill.hash,
+  SearchTokenKind.mentions => PhosphorIconsBold.at,
+  SearchTokenKind.channel => PhosphorIconsBold.hash,
   SearchTokenKind.has => PhosphorIconsFill.paperclip,
   SearchTokenKind.during => PhosphorIconsFill.calendarBlank,
   SearchTokenKind.before => PhosphorIconsFill.calendarMinus,

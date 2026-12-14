@@ -26,7 +26,7 @@ class HeaderSearchChannelRow extends StatelessWidget {
         if (type != null)
           ChannelIcon(type: type, size: 16, color: mutedColor)
         else
-          PhosphorIcon(PhosphorIconsFill.hash, size: 16, color: mutedColor),
+          PhosphorIcon(PhosphorIconsBold.hash, size: 16, color: mutedColor),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

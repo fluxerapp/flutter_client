@@ -67,7 +67,7 @@ class HeaderSearchEntries {
     SearchAutocompleteMode.channels => _sectioned(
       SearchSuggestionSection.channels,
       l10n.channelHeaderSearchChannelsTitle,
-      PhosphorIconsFill.hash,
+      PhosphorIconsBold.hash,
       _channels(filterTerm, _kMaxValueSuggestions, activeFilter?.key ?? 'in'),
     ),
     SearchAutocompleteMode.filterValues => _sectioned(
