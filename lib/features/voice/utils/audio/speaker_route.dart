@@ -93,6 +93,11 @@ bool showNativeVoiceAudioRoutePicker() {
   return defaultTargetPlatform == TargetPlatform.iOS;
 }
 
+bool canChangeVoiceAudioOutput() {
+  return showNativeVoiceAudioRoutePicker() ||
+      AudioManager.instance.canSwitchSpeakerphone;
+}
+
 Future<void> applyNativeVoiceOutputRoute(
   VoiceOutputRoute route, {
   int? deviceId,

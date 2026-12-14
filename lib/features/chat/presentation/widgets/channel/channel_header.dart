@@ -46,6 +46,7 @@ import 'package:fluxer_app/features/threads/utils/thread_title.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_display.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
@@ -320,6 +321,11 @@ class ChannelHeader extends ConsumerWidget {
         !matureGateUp &&
         ref.watch(forumHeaderSearchProvider(channelId)).expanded;
 
+    final bool showsAudioOutput =
+        channel != null &&
+        channel.type.isVoiceLike &&
+        canChangeVoiceAudioOutput();
+
     final Color headerBackground = shellChannelHeaderBackgroundColor(context);
 
     return FluxerConstrainedUiTextScale(
@@ -449,7 +455,9 @@ class ChannelHeader extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 8,
                 children: [
-                  if (showMessageActions &&
+                  if (showsAudioOutput)
+                    const AudioOutputButton()
+                  else if (showMessageActions &&
                       showFavorites &&
                       !isPersonalNotes &&
                       targetChannelId != null &&

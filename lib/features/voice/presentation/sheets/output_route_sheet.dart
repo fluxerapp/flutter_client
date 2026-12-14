@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_voice/fluxer_voice.dart' show VoiceActiveOutputRoute;
 
 String voiceOutputRouteLabel(FluxerLocalizations l10n, VoiceOutputRoute route) {
   switch (route) {
@@ -120,6 +121,34 @@ String watchVoiceCallOutputRouteName(
     return name;
   }
   return voiceOutputRouteLabel(l10n, route);
+}
+
+String _watchVoiceActiveOutputRouteLabel(
+  WidgetRef ref,
+  FluxerLocalizations l10n,
+) {
+  final VoiceActiveOutputRoute? active = ref.watch(
+    voiceIosNativeRouteSyncProvider,
+  );
+  final String? deviceName = active?.deviceName;
+  if (deviceName != null) {
+    return deviceName;
+  }
+  return voiceOutputRouteLabel(
+    l10n,
+    active?.route ?? ref.watch(voiceSettingsProvider).outputRoute,
+  );
+}
+
+String watchVoiceOutputLabel(WidgetRef ref, FluxerLocalizations l10n) {
+  if (showNativeVoiceAudioRoutePicker()) {
+    return _watchVoiceActiveOutputRouteLabel(ref, l10n);
+  }
+  return watchVoiceCallOutputRouteName(
+    ref,
+    l10n,
+    watchVoiceCallOutputRoute(ref),
+  );
 }
 
 Future<void> showVoiceOutputRouteSheet(BuildContext context) {

@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_voice/fluxer_voice.dart' show VoiceActiveOutputRoute;
 import 'package:riverpod/src/framework.dart' show Override, Ref;
 
@@ -251,6 +252,16 @@ void main() {
 
     expect(find.text('Car Audio'), findsOneWidget);
     expect(find.text(testL10n.voiceOutputRouteSpeaker), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(kVoiceChangeAudioOutputKey),
+        matching: find.byWidgetPredicate(
+          (Widget w) =>
+              w is PhosphorIcon && w.icon == PhosphorIconsFill.headphones,
+        ),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(kVoiceChangeAudioOutputKey));
     await tester.pumpAndSettle();

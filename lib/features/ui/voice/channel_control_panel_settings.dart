@@ -28,7 +28,6 @@ import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:livekit_client/livekit_client.dart';
 
 const Key kVoiceControlPanelSettingsKey = Key('voice-control-panel-settings');
 const Key kVoiceControlPanelShowChatKey = Key('voice-control-panel-show-chat');
@@ -137,7 +136,6 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
       ref,
       channelId: channelId,
     );
-    final bool canSwitchSpeaker = AudioManager.instance.canSwitchSpeakerphone;
     final String? sessionGuildId = ref.watch(
       voiceSessionProvider.select((VoiceSessionState s) => s.guildId),
     );
@@ -198,7 +196,7 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
           FluxerListSection(
             header: l10n.voicePanelSettingsSectionTitle,
             children: <Widget>[
-              if (showNativeVoiceAudioRoutePicker() || canSwitchSpeaker)
+              if (canChangeVoiceAudioOutput())
                 const VoiceChangeAudioOutputPanelRow(),
               Builder(
                 builder: (BuildContext anchor) => FluxerListRow(
