@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/desktop/tray/status_icon.dart';
 import 'package:fluxer_app/core/desktop/tray/tray_actions.dart';
 import 'package:fluxer_app/core/desktop/tray/tray_state.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -9,9 +10,8 @@ import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:tray_manager/tray_manager.dart';
 
-Menu buildDesktopTrayMenu({
+List<StatusMenuEntry> buildDesktopTrayMenu({
   required DesktopTrayMenuState state,
   required String visibilityLabel,
   required VoidCallback onToggleWindow,
@@ -23,43 +23,35 @@ Menu buildDesktopTrayMenu({
     ..accountSection(state, actions)
     ..voiceSection(state, actions)
     ..appSection(state, actions);
-  return Menu(items: builder.root);
+  return builder.root;
 }
 
 class _MenuBuilder {
-  final List<MenuItem> root = <MenuItem>[];
+  final List<StatusMenuEntry> root = <StatusMenuEntry>[];
 
   void item(
-    List<MenuItem> target,
+    List<StatusMenuEntry> target,
     String label,
     VoidCallback onClick, {
     bool? checked,
   }) {
-    void onItemClick(MenuItem _) => _runMenuAction(onClick);
     target.add(
-      checked == null
-          ? MenuItem(label: label, onClick: onItemClick)
-          : MenuItem.checkbox(
-              label: label,
-              checked: checked,
-              onClick: onItemClick,
-            ),
-    );
-  }
-
-  List<MenuItem> submenu(String label) {
-    final List<MenuItem> items = <MenuItem>[];
-    root.add(
-      MenuItem.submenu(
+      StatusMenuAction(
         label: label,
-        submenu: Menu(items: items),
+        checked: checked,
+        onSelected: () => _runMenuAction(onClick),
       ),
     );
-    return items;
   }
 
-  void separator(List<MenuItem> target) {
-    target.add(MenuItem.separator());
+  List<StatusMenuEntry> submenu(String label) {
+    final List<StatusMenuEntry> entries = <StatusMenuEntry>[];
+    root.add(StatusMenuSubmenu(label: label, entries: entries));
+    return entries;
+  }
+
+  void separator(List<StatusMenuEntry> target) {
+    target.add(const StatusMenuSeparator());
   }
 
   void accountSection(DesktopTrayMenuState state, DesktopTrayActions actions) {
@@ -69,7 +61,7 @@ class _MenuBuilder {
     final FluxerLocalizations l10n = state.l10n;
     item(root, l10n.desktopTrayOpenSettings, actions.openSettings);
     separator(root);
-    final List<MenuItem> statusMenu = submenu(l10n.desktopTrayStatus);
+    final List<StatusMenuEntry> statusMenu = submenu(l10n.desktopTrayStatus);
     for (final PresenceStatus status in kSelectablePresenceStatuses) {
       final String value = status.json ?? 'online';
       item(
@@ -82,7 +74,9 @@ class _MenuBuilder {
     if (state.accounts.isEmpty) {
       return;
     }
-    final List<MenuItem> accountsMenu = submenu(l10n.desktopTrayAccounts);
+    final List<StatusMenuEntry> accountsMenu = submenu(
+      l10n.desktopTrayAccounts,
+    );
     for (final DesktopTrayAccount account in state.accounts) {
       item(
         accountsMenu,

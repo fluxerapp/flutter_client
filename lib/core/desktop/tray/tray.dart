@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/desktop/tray/native_status_icon.dart';
+import 'package:fluxer_app/core/desktop/tray/status_icon.dart';
 import 'package:fluxer_app/core/desktop/tray/status_notifier_host_provider.dart';
 import 'package:fluxer_app/core/desktop/tray/tray_actions.dart';
 import 'package:fluxer_app/core/desktop/tray/tray_icon.dart';
@@ -11,15 +13,14 @@ import 'package:fluxer_app/core/desktop/tray/tray_state.dart';
 import 'package:fluxer_app/core/desktop/window/main_window.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
-import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
 // Plasma registers its tray host seconds after kded starts the watcher at
 // login, and a restarted panel re-registers within a few seconds.
 const Duration _kTrayHostGrace = Duration(seconds: 10);
 
-class DesktopTray with TrayListener, WindowListener {
-  DesktopTray._(this._container) {
+class DesktopTray with WindowListener {
+  DesktopTray._(this._container, this._createIcon) {
     _actions = DesktopTrayActions(
       _container,
       showWindow: _showWindow,
@@ -30,20 +31,25 @@ class DesktopTray with TrayListener, WindowListener {
   static DesktopTray? _instance;
 
   final ProviderContainer _container;
+  final StatusIconFactory _createIcon;
   late final DesktopTrayActions _actions;
+  StatusIcon? _icon;
+  int _trayGeneration = 0;
   bool _trayVisible = false;
-  bool _trayIconCreated = false;
   bool _quitting = false;
   bool _trayHostAvailable = false;
   Timer? _trayHostLossTimer;
   ({bool colored, MonochromeTrayIconTone tone})? _iconStyle;
   String? _visibilityLabelShown;
 
-  static Future<void> start(ProviderContainer container) async {
+  static Future<void> start(
+    ProviderContainer container, {
+    StatusIconFactory createIcon = NativeStatusIcon.create,
+  }) async {
     if (_instance != null) {
       return;
     }
-    final DesktopTray tray = DesktopTray._(container);
+    final DesktopTray tray = DesktopTray._(container, createIcon);
     _instance = tray;
     await tray._start();
   }
@@ -65,7 +71,6 @@ class DesktopTray with TrayListener, WindowListener {
 
   Future<void> _start() async {
     windowManager.addListener(this);
-    trayManager.addListener(this);
     desktopMainWindow.addListener(_syncVisibilityLabel);
     WidgetsBinding.instance.addPostFrameCallback((_) => _attach());
   }
@@ -112,23 +117,37 @@ class DesktopTray with TrayListener, WindowListener {
     }
     _iconStyle = style;
     final String iconPath = await resolveDesktopTrayIcon(_preferences);
-    if (!_trayVisible) {
+    final StatusIcon? icon = _icon;
+    if (icon == null) {
       return;
     }
-    await _guard(
+    _guard(
       'update icon',
-      () => trayManager.setIcon(iconPath, isTemplate: Platform.isMacOS),
+      () => icon.setIcon(iconPath, template: Platform.isMacOS),
     );
   }
 
   Future<void> _createTray() async {
     _trayVisible = true;
+    final int generation = ++_trayGeneration;
+    final ({bool colored, MonochromeTrayIconTone tone}) style =
+        _currentIconStyle();
+    _iconStyle = style;
+    StatusIcon? icon;
     try {
-      _iconStyle = _currentIconStyle();
       final String iconPath = await resolveDesktopTrayIcon(_preferences);
-      await trayManager.setIcon(iconPath, isTemplate: Platform.isMacOS);
+      if (!_trayVisible || generation != _trayGeneration) {
+        return;
+      }
+      icon = _createIcon(onActivated: _toggleWindow)
+        ..setIcon(iconPath, template: Platform.isMacOS);
     } on Object catch (error, stackTrace) {
-      _trayVisible = false;
+      if (generation == _trayGeneration) {
+        _trayVisible = false;
+      }
+      if (icon != null) {
+        _guard('destroy', icon.dispose);
+      }
       talker.error(
         '[DesktopTray] Unable to create tray icon',
         error,
@@ -136,17 +155,24 @@ class DesktopTray with TrayListener, WindowListener {
       );
       return;
     }
-    _trayIconCreated = _trayVisible;
+    _icon = icon;
     _rebuildMenu(_menuState);
+    if (_iconStyle != style) {
+      _iconStyle = null;
+      unawaited(_refreshIcon());
+    }
   }
 
   void _disposeTray() {
     if (_trayVisible) {
       _trayVisible = false;
-      _trayIconCreated = false;
       _iconStyle = null;
       _visibilityLabelShown = null;
-      unawaited(_guard('destroy', trayManager.destroy));
+      final StatusIcon? icon = _icon;
+      _icon = null;
+      if (icon != null) {
+        _guard('destroy', icon.dispose);
+      }
     }
     if (!_quitting && !isDesktopMainWindowShown()) {
       _showWindow();
@@ -154,47 +180,31 @@ class DesktopTray with TrayListener, WindowListener {
   }
 
   void _rebuildMenu(DesktopTrayMenuState state) {
-    if (!_trayIconCreated) {
+    final StatusIcon? icon = _icon;
+    if (icon == null) {
       return;
     }
     final String visibilityLabel = _visibilityLabel(state);
     _visibilityLabelShown = visibilityLabel;
-    final Menu menu = buildDesktopTrayMenu(
+    final List<StatusMenuEntry> menu = buildDesktopTrayMenu(
       state: state,
       visibilityLabel: visibilityLabel,
       onToggleWindow: _toggleWindow,
       actions: _actions,
     );
-    unawaited(
-      _guard('update menu', () async {
-        if (!Platform.isLinux) {
-          await trayManager.setToolTip(state.productName);
-        }
-        await trayManager.setContextMenu(menu);
-      }),
-    );
+    _guard('update menu', () {
+      icon
+        ..setTooltip(state.productName)
+        ..setMenu(menu);
+    });
   }
 
-  Future<void> _guard(String action, Future<void> Function() run) async {
+  void _guard(String action, void Function() run) {
     try {
-      await run();
+      run();
     } on Object catch (error, stackTrace) {
       talker.warning('[DesktopTray] Failed to $action', error, stackTrace);
     }
-  }
-
-  @override
-  void onTrayIconMouseDown() {
-    if (Platform.isMacOS) {
-      unawaited(_guard('open menu', trayManager.popUpContextMenu));
-    } else {
-      _toggleWindow();
-    }
-  }
-
-  @override
-  void onTrayIconRightMouseDown() {
-    unawaited(_guard('open menu', trayManager.popUpContextMenu));
   }
 
   @override

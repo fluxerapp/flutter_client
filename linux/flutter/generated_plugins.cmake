@@ -17,7 +17,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   media_kit_libs_linux
   record_linux
   screen_retriever_linux
-  tray_manager
   url_launcher_linux
   media_kit_video
   window_manager
