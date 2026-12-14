@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_frame.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_links.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_notice.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plan_bar.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plans_panel.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/scaffold.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/section_heading.dart';
@@ -191,6 +192,41 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
             _checkout(context, PremiumCheckoutPlan.monthly, priceIds),
           );
 
+    final bool saves = savings != null && savings > 0;
+    final PremiumPlanOffer yearlyOffer = PremiumPlanOffer(
+      name: l10n.premiumYearly,
+      price: yearlyPrice,
+      priceTemplate: l10n.premiumPageYearlyPrice,
+      note: saves ? l10n.premiumPagePriceSaving(savings) : null,
+      buttonLabel: l10n.premiumPageSubscribeYearly,
+      primary: true,
+      onPressed: buyYearly,
+      loading: _loadingPlan == PremiumCheckoutPlan.yearly,
+    );
+    final PremiumPlanOffer monthlyOffer = PremiumPlanOffer(
+      name: l10n.premiumMonthly,
+      price: monthlyPrice,
+      priceTemplate: l10n.premiumPageMonthlyPrice,
+      buttonLabel: l10n.premiumPageSubscribeMonthly,
+      primary: false,
+      onPressed: buyMonthly,
+      loading: _loadingPlan == PremiumCheckoutPlan.monthly,
+    );
+    final bool planBar = showPurchaseGrid && isMobileLayout(context);
+    final Widget legal = Column(
+      children: [
+        if (distributionNote != null) ...[
+          Text(distributionNote),
+          const SizedBox(height: 4),
+        ],
+        if (status.isGiftSubscription) ...[
+          Text(l10n.premiumGiftTimeAddedAfterSubscription),
+          const SizedBox(height: 4),
+        ],
+        PremiumPurchaseDisclaimer(isPremium: status.isPremium),
+      ],
+    );
+
     final String? fallbackLead = status.shouldShowPremiumCard
         ? memberLead
         : null;
@@ -200,63 +236,34 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
           ? null
           : PremiumStoreSimplePanel(lead: fallbackLead);
     } else if (showPurchaseGrid) {
+      final List<Widget> notes = [
+        if (purchaseDisabled && purchaseDisabledMessage != null)
+          PremiumStorePanelNotice(purchaseDisabledMessage),
+        if (!planBar) PremiumStoreFinePrint(child: legal),
+      ];
+      final List<Widget> links = [
+        if (onOpenGifts != null)
+          PremiumStoreTextButton(
+            icon: PhosphorIconsFill.ticket,
+            label: l10n.premiumPageRedeemGiftCode,
+            onPressed: onOpenGifts,
+          ),
+        if (onGift != null)
+          PremiumStoreTextButton(
+            icon: PhosphorIconsFill.gift,
+            label: l10n.premiumPageGift(info.premiumProductName),
+            onPressed: onGift,
+          ),
+      ];
       panel = PremiumStorePlansPanel(
-        yearly: PremiumPlanOffer(
-          name: l10n.premiumYearly,
-          price: yearlyPrice,
-          priceTemplate: l10n.premiumPageYearlyPrice,
-          note: savings == null || savings <= 0
-              ? null
-              : l10n.premiumPagePriceSaving(savings),
-          buttonLabel: l10n.premiumPageSubscribeYearly,
-          primary: true,
-          onPressed: buyYearly,
-          loading: _loadingPlan == PremiumCheckoutPlan.yearly,
-        ),
-        monthly: PremiumPlanOffer(
-          name: l10n.premiumMonthly,
-          price: monthlyPrice,
-          priceTemplate: l10n.premiumPageMonthlyPrice,
-          buttonLabel: l10n.premiumPageSubscribeMonthly,
-          primary: false,
-          onPressed: buyMonthly,
-          loading: _loadingPlan == PremiumCheckoutPlan.monthly,
-        ),
+        yearly: yearlyOffer,
+        monthly: monthlyOffer,
         foot: [
-          if (purchaseDisabled && purchaseDisabledMessage != null)
-            PremiumStorePanelNotice(purchaseDisabledMessage),
-          PremiumStoreFinePrint(
-            child: Column(
-              children: [
-                if (distributionNote != null) ...[
-                  Text(distributionNote),
-                  const SizedBox(height: 4),
-                ],
-                if (status.isGiftSubscription) ...[
-                  Text(l10n.premiumGiftTimeAddedAfterSubscription),
-                  const SizedBox(height: 4),
-                ],
-                PremiumPurchaseDisclaimer(isPremium: status.isPremium),
-              ],
-            ),
-          ),
-          PremiumStorePanelLinks(
-            links: [
-              if (onOpenGifts != null)
-                PremiumStoreTextButton(
-                  icon: PhosphorIconsFill.ticket,
-                  label: l10n.premiumPageRedeemGiftCode,
-                  onPressed: onOpenGifts,
-                ),
-              if (onGift != null)
-                PremiumStoreTextButton(
-                  icon: PhosphorIconsFill.gift,
-                  label: l10n.premiumPageGift(info.premiumProductName),
-                  onPressed: onGift,
-                ),
-            ],
-          ),
-          if (onOpenGifts == null && onGift == null) const SizedBox(height: 10),
+          ...notes,
+          if (links.isNotEmpty)
+            PremiumStorePanelLinks(links: links)
+          else if (notes.isNotEmpty)
+            const SizedBox(height: 10),
         ],
       );
     } else {
@@ -378,6 +385,14 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
         status: bannerStatus,
         action: bannerAction,
       ),
+      bottomBar: planBar
+          ? PremiumStorePlanBar(
+              yearly: yearlyOffer,
+              monthly: monthlyOffer,
+              yearlyTag: saves ? l10n.premiumPagePlanSaving(savings) : null,
+              finePrint: legal,
+            )
+          : null,
     );
   }
 

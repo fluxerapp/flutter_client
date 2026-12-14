@@ -11046,6 +11046,11 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   }
 
   @override
+  String premiumPagePlanSaving(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
   String get premiumPageSubscribeYearly => 'Subscribe yearly';
 
   @override

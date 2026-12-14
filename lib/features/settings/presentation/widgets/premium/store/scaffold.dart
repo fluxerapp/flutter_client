@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/settings/domain/premium_page_palette.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/banner.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/page_scope.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/premium_page_palette_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class PremiumStoreScaffold extends ConsumerStatefulWidget {
@@ -12,6 +13,7 @@ class PremiumStoreScaffold extends ConsumerStatefulWidget {
     required this.body,
     required this.banner,
     this.panel,
+    this.bottomBar,
     this.scrollController,
     super.key,
   });
@@ -20,6 +22,7 @@ class PremiumStoreScaffold extends ConsumerStatefulWidget {
   final Widget? panel;
   final List<Widget> body;
   final PremiumStoreBanner Function(bool shown) banner;
+  final Widget? bottomBar;
   final ScrollController? scrollController;
 
   @override
@@ -61,7 +64,10 @@ class _PremiumStoreScaffoldState extends ConsumerState<PremiumStoreScaffold> {
 
   void _updateBanner() {
     final RenderObject? hero = _heroKey.currentContext?.findRenderObject();
-    if (hero is! RenderBox || !hero.hasSize || !_controller.hasClients) {
+    if (hero is! RenderBox ||
+        !hero.hasSize ||
+        !_controller.hasClients ||
+        isMobileLayout(context)) {
       return;
     }
     final bool shown =
@@ -87,35 +93,46 @@ class _PremiumStoreScaffoldState extends ConsumerState<PremiumStoreScaffold> {
           palette: palette,
           child: ColoredBox(
             color: context.colors.backgroundPrimary,
-            child: Stack(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Positioned.fill(
-                  child: SingleChildScrollView(
-                    controller: _controller,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Column(
-                          key: _heroKey,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [widget.hero, ?widget.panel],
-                        ),
-                        ...widget.body,
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: widget.banner(_bannerShown),
-                ),
+                Expanded(child: _stage(!isMobileLayout(context))),
+                ?widget.bottomBar,
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _stage(bool banner) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: SingleChildScrollView(
+            controller: _controller,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Column(
+                  key: _heroKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [widget.hero, ?widget.panel],
+                ),
+                ...widget.body,
+              ],
+            ),
+          ),
+        ),
+        if (banner)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: widget.banner(_bannerShown),
+          ),
+      ],
     );
   }
 }

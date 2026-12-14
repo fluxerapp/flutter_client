@@ -13,6 +13,8 @@ class PremiumStoreButton extends StatefulWidget {
     required this.onPressed,
     this.isLoading = false,
     this.directional = false,
+    this.detail,
+    this.semanticLabel,
     super.key,
   });
 
@@ -21,6 +23,8 @@ class PremiumStoreButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final bool directional;
+  final String? detail;
+  final String? semanticLabel;
 
   @override
   State<PremiumStoreButton> createState() => _PremiumStoreButtonState();
@@ -78,6 +82,7 @@ class _PremiumStoreButtonState extends State<PremiumStoreButton> {
       }
     }
 
+    final String? detail = widget.detail;
     final TextStyle labelStyle = context.textStyles.display.copyWith(
       fontSize: 16,
       fontWeight: FontWeight.w700,
@@ -88,7 +93,7 @@ class _PremiumStoreButtonState extends State<PremiumStoreButton> {
     return Semantics(
       button: true,
       enabled: !idle,
-      label: widget.label,
+      label: widget.semanticLabel ?? widget.label,
       excludeSemantics: true,
       onTap: idle ? null : widget.onPressed,
       child: Opacity(
@@ -130,11 +135,31 @@ class _PremiumStoreButtonState extends State<PremiumStoreButton> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Flexible(
-                      child: Text(
-                        widget.label,
-                        textAlign: TextAlign.center,
-                        style: labelStyle,
-                      ),
+                      child: detail == null
+                          ? Text(
+                              widget.label,
+                              textAlign: TextAlign.center,
+                              style: labelStyle,
+                            )
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  widget.label,
+                                  textAlign: TextAlign.center,
+                                  style: labelStyle,
+                                ),
+                                Text(
+                                  detail,
+                                  textAlign: TextAlign.center,
+                                  style: labelStyle.copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: ink.withValues(alpha: 0.8),
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                     if (busy) ...[
                       const SizedBox(width: 8),

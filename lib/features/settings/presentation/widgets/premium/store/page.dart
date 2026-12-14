@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/hero_info_link.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_links.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_notice.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plan_bar.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plans_panel.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/purchase_terms.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/scaffold.dart';
@@ -36,6 +37,7 @@ import 'package:fluxer_app/features/settings/utils/commerce/premium_hero_art.dar
 import 'package:fluxer_app/features/settings/utils/commerce/premium_page_copy.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_subscription_manage.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_subscription_status.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -173,6 +175,49 @@ class _PremiumStorePageState extends ConsumerState<PremiumStorePage> {
     final VoidCallback? buyMonthly = canBuy && store.monthly != null
         ? () => _buy(PremiumStorePlan.monthly)
         : null;
+    final int? savings = plutoniumYearlySavingsPercent(
+      monthlyRawPrice: store.monthly?.rawPrice ?? 0,
+      yearlyRawPrice: store.yearly?.rawPrice ?? 0,
+    );
+    final bool saves = savings != null && savings > 0;
+    final PremiumPlanOffer yearlyOffer = PremiumPlanOffer(
+      name: l10n.premiumYearly,
+      price: store.yearly?.priceLabel,
+      priceTemplate: l10n.premiumPageYearlyPrice,
+      note: saves ? l10n.premiumPagePriceSaving(savings) : null,
+      buttonLabel: l10n.premiumPageSubscribeYearly,
+      primary: true,
+      onPressed: buyYearly,
+      loading: store.purchasingPlan == PremiumStorePlan.yearly,
+    );
+    final PremiumPlanOffer monthlyOffer = PremiumPlanOffer(
+      name: l10n.premiumMonthly,
+      price: store.monthly?.priceLabel,
+      priceTemplate: l10n.premiumPageMonthlyPrice,
+      buttonLabel: l10n.premiumPageSubscribeMonthly,
+      primary: false,
+      onPressed: buyMonthly,
+      loading: store.purchasingPlan == PremiumStorePlan.monthly,
+    );
+    final bool planBar = plansMode && isMobileLayout(context);
+    final String? renewsThrough = switch (store.billingStore) {
+      PremiumBillingStore.appStore => l10n.storePlutoniumRenewsThroughAppStore,
+      PremiumBillingStore.googlePlay => l10n.storePlutoniumRenewsThroughPlay,
+      null => null,
+    };
+    final Widget legal = Column(
+      children: [
+        if (renewsThrough != null) ...[
+          Text(renewsThrough),
+          const SizedBox(height: 4),
+        ],
+        const PremiumStorePurchaseTerms(),
+        if (store.billingStore == PremiumBillingStore.appStore) ...[
+          const SizedBox(height: 4),
+          const PremiumStoreAppleEulaLink(),
+        ],
+      ],
+    );
     final VoidCallback? onRestore =
         info.purchasesVisible &&
             store.billingStore == PremiumBillingStore.appStore &&
@@ -215,69 +260,32 @@ class _PremiumStorePageState extends ConsumerState<PremiumStorePage> {
           ? null
           : PremiumStoreSimplePanel(lead: memberLead);
     } else if (plansMode) {
-      final int? savings = plutoniumYearlySavingsPercent(
-        monthlyRawPrice: store.monthly?.rawPrice ?? 0,
-        yearlyRawPrice: store.yearly?.rawPrice ?? 0,
-      );
-      final String? renewsThrough = switch (store.billingStore) {
-        PremiumBillingStore.appStore =>
-          l10n.storePlutoniumRenewsThroughAppStore,
-        PremiumBillingStore.googlePlay => l10n.storePlutoniumRenewsThroughPlay,
-        null => null,
-      };
-      panel = PremiumStorePlansPanel(
-        yearly: PremiumPlanOffer(
-          name: l10n.premiumYearly,
-          price: store.yearly?.priceLabel,
-          priceTemplate: l10n.premiumPageYearlyPrice,
-          note: savings == null || savings <= 0
-              ? null
-              : l10n.premiumPagePriceSaving(savings),
-          buttonLabel: l10n.premiumPageSubscribeYearly,
-          primary: true,
-          onPressed: buyYearly,
-          loading: store.purchasingPlan == PremiumStorePlan.yearly,
-        ),
-        monthly: PremiumPlanOffer(
-          name: l10n.premiumMonthly,
-          price: store.monthly?.priceLabel,
-          priceTemplate: l10n.premiumPageMonthlyPrice,
-          buttonLabel: l10n.premiumPageSubscribeMonthly,
-          primary: false,
-          onPressed: buyMonthly,
-          loading: store.purchasingPlan == PremiumStorePlan.monthly,
-        ),
-        foot: [
-          if (purchaseDisabledMessage != null)
-            PremiumStorePanelNotice(purchaseDisabledMessage),
-          if (needsVerifiedEmail)
-            Center(
-              child: PremiumStoreTextButton(
-                icon: PhosphorIconsFill.gear,
-                label: l10n.nagbarOpenSettings,
-                onPressed: () => unawaited(
-                  UserSettingsModal.show(context, openSecuritySection: true),
-                ),
+      final List<Widget> notes = [
+        if (purchaseDisabledMessage != null)
+          PremiumStorePanelNotice(purchaseDisabledMessage),
+        if (needsVerifiedEmail)
+          Center(
+            child: PremiumStoreTextButton(
+              icon: PhosphorIconsFill.gear,
+              label: l10n.nagbarOpenSettings,
+              onPressed: () => unawaited(
+                UserSettingsModal.show(context, openSecuritySection: true),
               ),
             ),
-          if (store.approvalPending)
-            PremiumStorePanelNotice(l10n.storePlutoniumApprovalPending),
-          PremiumStoreFinePrint(
-            child: Column(
-              children: [
-                if (renewsThrough != null) ...[
-                  Text(renewsThrough),
-                  const SizedBox(height: 4),
-                ],
-                const PremiumStorePurchaseTerms(),
-                if (store.billingStore == PremiumBillingStore.appStore) ...[
-                  const SizedBox(height: 4),
-                  const PremiumStoreAppleEulaLink(),
-                ],
-              ],
-            ),
           ),
-          if (linksRow != null) linksRow else const SizedBox(height: 10),
+        if (store.approvalPending)
+          PremiumStorePanelNotice(l10n.storePlutoniumApprovalPending),
+        if (!planBar) PremiumStoreFinePrint(child: legal),
+      ];
+      panel = PremiumStorePlansPanel(
+        yearly: yearlyOffer,
+        monthly: monthlyOffer,
+        foot: [
+          ...notes,
+          if (linksRow != null)
+            linksRow
+          else if (notes.isNotEmpty)
+            const SizedBox(height: 10),
         ],
       );
     } else if (store.loadFailed &&
@@ -368,6 +376,14 @@ class _PremiumStorePageState extends ConsumerState<PremiumStorePage> {
         status: bannerStatus,
         action: bannerAction,
       ),
+      bottomBar: planBar
+          ? PremiumStorePlanBar(
+              yearly: yearlyOffer,
+              monthly: monthlyOffer,
+              yearlyTag: saves ? l10n.premiumPagePlanSaving(savings) : null,
+              finePrint: legal,
+            )
+          : null,
     );
   }
 

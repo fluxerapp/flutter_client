@@ -13921,6 +13921,15 @@
       }
     }
   },
+  "premiumPagePlanSaving": "Save {percent}%",
+  "@premiumPagePlanSaving": {
+    "description": "Short tag on the yearly option in the premium page bottom bar on phones. percent is a whole number such as 17.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "premiumPageSubscribeYearly": "Subscribe yearly",
   "@premiumPageSubscribeYearly": {
     "description": "premium page button that starts a yearly subscription purchase."

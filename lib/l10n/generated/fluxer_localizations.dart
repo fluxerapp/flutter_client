@@ -18033,6 +18033,12 @@ abstract class FluxerLocalizations {
   /// **'Paying yearly costs {percent}% less than paying monthly.'**
   String premiumPagePriceSaving(int percent);
 
+  /// Short tag on the yearly option in the premium page bottom bar on phones. percent is a whole number such as 17.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String premiumPagePlanSaving(int percent);
+
   /// premium page button that starts a yearly subscription purchase.
   ///
   /// In en, this message translates to:
