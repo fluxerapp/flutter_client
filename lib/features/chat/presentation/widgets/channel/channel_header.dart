@@ -13,7 +13,6 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
-import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/back_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/dm_header_avatar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_left_section.dart';
@@ -36,6 +35,7 @@ import 'package:fluxer_app/features/forum/providers/header_search_provider.dart'
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/search/presentation/pages/mobile_page.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/navigation/invoke_shell_back.dart';

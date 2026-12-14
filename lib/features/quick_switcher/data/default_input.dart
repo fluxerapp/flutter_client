@@ -7,11 +7,13 @@ class QuickSwitcherDefaultInput {
     required this.resolver,
     required this.recentVisits,
     required this.unreadChannels,
-    required this.excludedChannelIds,
+    this.currentChannelId,
+    this.currentGuildId,
   });
 
   final QuickSwitcherChannelResolver resolver;
   final List<RecentChannelVisit> recentVisits;
   final List<QuickSwitcherUnreadChannel> unreadChannels;
-  final Set<String> excludedChannelIds;
+  final String? currentChannelId;
+  final String? currentGuildId;
 }

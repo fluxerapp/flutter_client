@@ -13,6 +13,7 @@ import 'package:fluxer_markdown/src/renderers/table_scroller.dart';
 import 'package:fluxer_markdown/src/utils/bounded_text.dart';
 import 'package:fluxer_markdown/src/utils/markup_spacing.dart';
 import 'package:fluxer_markdown/src/utils/monospace_text_style.dart';
+import 'package:fluxer_markdown/src/utils/search_term_highlight.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 
@@ -204,7 +205,14 @@ class MarkdownBlockRenderer {
       if (text.isEmpty) {
         return const <InlineSpan>[];
       }
-      return [TextSpan(text: text, style: baseStyle)];
+      return [
+        highlightSearchTermsSpan(
+          text,
+          baseStyle,
+          terms: config.highlightTerms,
+          backgroundColor: config.highlightBackgroundColor,
+        ),
+      ];
     }
 
     if (node is! md.Element) {

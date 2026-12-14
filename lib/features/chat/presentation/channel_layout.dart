@@ -11,10 +11,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_he
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/details_drawer_overlay.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/member_list_availability.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_results_panel.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/wallpaper_text_theme.dart';
-import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
-import 'package:fluxer_app/features/chat/providers/channel/header_search_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/bottom_input_slot_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
 import 'package:fluxer_app/features/chat/utils/shell_layout.dart';
@@ -32,6 +29,10 @@ import 'package:fluxer_app/features/mature_content/providers/agreements_provider
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/channel_members.dart';
+import 'package:fluxer_app/features/search/domain/header_state.dart';
+import 'package:fluxer_app/features/search/presentation/widgets/results/panel.dart';
+import 'package:fluxer_app/features/search/providers/header_provider.dart';
+import 'package:fluxer_app/features/search/providers/results_provider.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/background_bleed.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/chat_scaffold.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_chat_back_scope.dart';
@@ -175,7 +176,7 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
         searchState.isActive &&
         searchState.channelId == widget.channelId;
     if (!isUnrecognizedChannel) {
-      ref.watch(channelSearchProvider(widget.channelId, widget.guildId));
+      ref.watch(searchResultsProvider(widget.channelId, widget.guildId));
     }
     final bool forceVoiceCallStyle =
         isVoiceChannel &&

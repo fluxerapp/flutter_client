@@ -26,6 +26,7 @@ import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/markdown/ansi_palette_from_context.dart';
 import 'package:fluxer_app/shared/markdown/link_destination/link_destination_tooltip.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
+import 'package:fluxer_app/shared/markdown/search_highlight_scope.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
@@ -293,7 +294,12 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
   bool animateCustomEmoji = true,
   bool interactive = true,
 }) {
+  final SearchHighlightScope? highlight = context == null
+      ? null
+      : SearchHighlightScope.maybeOf(context);
   return FluxerMarkdownConfig(
+    highlightTerms: highlight?.terms ?? const <String>[],
+    highlightBackgroundColor: highlight?.backgroundColor,
     unicodeEmojiUrlBuilder: getTwemojiUrl,
     customEmojiUrlBuilder: FluxerMediaUrl.customEmoji,
     unicodeEmojiMatcher: EmojiRegistry.unicodeEmojiMatcherSync,

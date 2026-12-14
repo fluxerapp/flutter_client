@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' hide RichText, Text;
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
@@ -11,12 +9,10 @@ import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_reads.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/providers/app/obscuring_overlay_tracker_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 import 'package:fluxer_app/features/channels/domain/announcement_follow.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -28,29 +24,20 @@ import 'package:fluxer_app/features/channels/presentation/sheets/mute_duration_s
 import 'package:fluxer_app/features/channels/presentation/sheets/notification_settings_sheet.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/notification_menu_content.dart';
-import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_mute_provider.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/channels/utils/invite_capability.dart';
 import 'package:fluxer_app/features/channels/utils/show_channel_debug_sheet.dart';
 import 'package:fluxer_app/features/chat/data/channel_pins_repository.dart';
-import 'package:fluxer_app/features/chat/data/channel_search_history_repository.dart';
-import 'package:fluxer_app/features/chat/data/channel_search_query_parser.dart';
-import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
-import 'package:fluxer_app/features/chat/domain/channel_search_token.dart';
+import 'package:fluxer_app/features/chat/domain/channel_details_jump_request.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_field.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_recent_row.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_suggestions.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/blocked_author_preview.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet_states.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_preview_tile.dart';
 import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
-import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
+import 'package:fluxer_app/features/chat/utils/channel_details_jump.dart';
 import 'package:fluxer_app/features/chat/utils/messages/delete_my_messages_in_channel_action.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_link.dart';
-import 'package:fluxer_app/features/chat/utils/search/channel_search_autocomplete.dart';
-import 'package:fluxer_app/features/chat/utils/search/channel_search_utils.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/domain/group_dm_utils.dart';
@@ -70,7 +57,6 @@ import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
-import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/data/guild_user_settings_repository.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
@@ -83,11 +69,9 @@ import 'package:fluxer_app/features/members/providers/member_list_viewport_provi
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
+import 'package:fluxer_app/features/search/presentation/pages/mobile_page.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
-import 'package:fluxer_app/features/shell/hosted_ui/background_bleed.dart';
-import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
-import 'package:fluxer_app/features/shell/hosted_ui/root_scaffold.dart';
 import 'package:fluxer_app/features/threads/presentation/members_sheet.dart';
 import 'package:fluxer_app/features/threads/utils/thread_title.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
@@ -103,11 +87,9 @@ import 'package:fluxer_app/shared/widgets/debug_bottom_sheet.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
-part '../pages/channel_search_page.dart';
 part 'channel_details_dm_members.dart';
 part 'channel_details_identity.dart';
 part 'channel_details_more_sheet.dart';
-part 'channel_details_sheet_states.dart';
 part 'channel_details_tabs.dart';
 
 const _kSheetLoadMoreThreshold = 160.0;
@@ -138,27 +120,6 @@ Future<void> showChannelDetailsSheetAndJump(
   );
 }
 
-Future<void> executeChannelDetailsJumpRequest({
-  required ProviderContainer container,
-  required ChannelDetailsJumpRequest request,
-}) async {
-  final db.FluxerDatabase database = container.read(fluxerDatabaseProvider);
-  await database.messageDao.upsertMessage(request.message.toCompanion());
-  final String? resolvedGuildId =
-      request.guildId ??
-      (await database.channelDao.getChannelById(
-        request.message.channelId,
-      ))?.guildId;
-  await navigateToChannelJumpLink(
-    container: container,
-    link: MessageJumpLink(
-      scope: resolvedGuildId ?? '@me',
-      channelId: request.message.channelId,
-      messageId: request.message.id,
-    ),
-  );
-}
-
 Future<ChannelDetailsJumpRequest?> showChannelDetailsSheet(
   BuildContext context, {
   required Channel? channel,
@@ -182,16 +143,6 @@ Future<ChannelDetailsJumpRequest?> showChannelDetailsSheet(
       close: close,
     ),
   );
-}
-
-class ChannelDetailsJumpRequest {
-  const ChannelDetailsJumpRequest({
-    required this.message,
-    required this.guildId,
-  });
-
-  final Message message;
-  final String? guildId;
 }
 
 class ChannelDetailsSheet extends ConsumerStatefulWidget {

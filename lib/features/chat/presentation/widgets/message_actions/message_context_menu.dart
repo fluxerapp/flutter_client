@@ -10,7 +10,6 @@ import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/add_reaction_submenu.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/message_media_menu_groups.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/remove_reactions_submenu.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/search_provider_menu_items.dart';
 import 'package:fluxer_app/features/chat/presentation/'
     'widgets/message_actions/message_bottom_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_loader.dart';
@@ -26,7 +25,8 @@ import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engines_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -34,6 +34,7 @@ import 'package:fluxer_app/features/threads/presentation/create_thread_sheet.dar
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -400,20 +401,24 @@ class _MessageContextMenuItems extends ConsumerWidget {
       if (hasSelection)
         buildSearchProviderMenuItems(
           l10n: l10n,
+          mode: SearchProviderMode.text,
           category: searchEngines.textSearch,
           defaultLabel: l10n.chatMessageSearchWeb,
           icon: PhosphorIconsBold.magnifyingGlass,
           query: selectedText,
-          onOpenUrl: openExternal,
+          runOnHost: (SearchProviderHostTask task) =>
+              _runWithHostContext(context, task),
         ),
       if (hasSelection)
         buildSearchProviderMenuItems(
           l10n: l10n,
+          mode: SearchProviderMode.translate,
           category: searchEngines.translators,
           defaultLabel: l10n.chatMessageTranslate,
           icon: PhosphorIconsBold.translate,
           query: selectedText,
-          onOpenUrl: openExternal,
+          runOnHost: (SearchProviderHostTask task) =>
+              _runWithHostContext(context, task),
         )
       else
         <Widget>[

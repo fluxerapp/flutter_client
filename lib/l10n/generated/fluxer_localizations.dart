@@ -15396,6 +15396,90 @@ abstract class FluxerLocalizations {
   /// **'{label} ({count})'**
   String channelSearchTabCount(String label, int count);
 
+  /// Title of the error dialog shown when a message search result can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open search result'**
+  String get channelSearchOpenFailedTitle;
+
+  /// Body of the error dialog shown when a message search result can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is gone, or you lost access to the conversation.'**
+  String get channelSearchOpenFailedBody;
+
+  /// Heading shown above the error message when a message search fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get channelSearchErrorTitle;
+
+  /// Fallback error message shown when a message search fails without a server message.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while searching.'**
+  String get channelSearchErrorFallback;
+
+  /// Error shown at the end of the mobile search results list when loading the next page fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more results.'**
+  String get channelSearchLoadMoreFailed;
+
+  /// Button that retries a failed message search.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get channelSearchTryAgain;
+
+  /// Heading shown when the submitted search query produced no filter and no text the server could search on.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to search for'**
+  String get channelSearchNothingToSearchTitle;
+
+  /// Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'No part of {query} could be applied. Fix the underlined value or add something to search for.'**
+  String channelSearchNothingToSearchBody(String query);
+
+  /// Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {maxPages} pages of results can be shown. Try a more specific search.'**
+  String channelSearchPageLimitNotice(int maxPages);
+
+  /// Accessible label of each pagination page button. Preserve {page}.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page {page}'**
+  String uiPaginationGoToPage(int page);
+
+  /// Accessible label of the pagination ellipsis button that reveals a page number input.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to page'**
+  String get uiPaginationJumpToPage;
+
+  /// Accessible label of the pagination page number input.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page'**
+  String get uiPaginationPageInputLabel;
+
+  /// Accessible label of the search results scope button announcing the current scope. Preserve {label}.
+  ///
+  /// In en, this message translates to:
+  /// **'Search scope: {label}'**
+  String channelSearchScopeStatus(String label);
+
+  /// Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort mode: {label}'**
+  String channelSearchSortStatus(String label);
+
   /// Description for the from: search filter.
   ///
   /// In en, this message translates to:
@@ -15485,6 +15569,84 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'asc or desc'**
   String get channelHeaderSearchFilterDescOrder;
+
+  /// Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a user'**
+  String get channelHeaderSearchFilterDescExcludeUser;
+
+  /// Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude {values}'**
+  String channelHeaderSearchFilterDescExcludeHas(String values);
+
+  /// Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a channel'**
+  String get channelHeaderSearchFilterDescExcludeIn;
+
+  /// Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a hostname, e.g. example.com'**
+  String get channelHeaderSearchFilterDescExcludeLink;
+
+  /// Description for the -filename: search filter. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude part of an attachment filename'**
+  String get channelHeaderSearchFilterDescExcludeFileName;
+
+  /// Description for the -ext: search filter. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a file extension, e.g. png'**
+  String get channelHeaderSearchFilterDescExcludeFileType;
+
+  /// Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.
+  ///
+  /// In en, this message translates to:
+  /// **'Search scope: {label}'**
+  String channelHeaderSearchScopeButtonLabel(String label);
+
+  /// Accessible label of the message search suggestions list; not visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suggestions'**
+  String get channelHeaderSearchSuggestionsLabel;
+
+  /// Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow keys review suggestions. Enter selects, Escape clears, Tab moves on.'**
+  String get channelHeaderSearchShortcutsHint;
+
+  /// Screen reader announcement of how many message search suggestions are shown. Preserve {count}.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 suggestion available} other{{count} suggestions available}}'**
+  String channelHeaderSearchSuggestionsAvailable(int count);
+
+  /// Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion {position} of {total}'**
+  String channelHeaderSearchSuggestionPosition(int position, int total);
+
+  /// Fallback name for a channel without a name in the message search suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get channelHeaderSearchUnnamedChannel;
+
+  /// Date suggestion in message search for the before, after and on filters that inserts the current date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get channelSearchDateNow;
 
   /// Result count label in channel message search.
   ///
@@ -20902,23 +21064,11 @@ abstract class FluxerLocalizations {
   /// **'People'**
   String get quickSwitcherSectionPeople;
 
-  /// Quick switcher section header for group DM results.
-  ///
-  /// In en, this message translates to:
-  /// **'Group messages'**
-  String get quickSwitcherSectionGroupMessages;
-
   /// Quick switcher section header for text channel results.
   ///
   /// In en, this message translates to:
   /// **'Text channels'**
   String get quickSwitcherSectionTextChannels;
-
-  /// Quick switcher section header for thread and forum post results.
-  ///
-  /// In en, this message translates to:
-  /// **'Threads'**
-  String get quickSwitcherSectionThreads;
 
   /// Quick switcher section header for voice channel results.
   ///
@@ -20931,12 +21081,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Communities'**
   String get quickSwitcherSectionCommunities;
-
-  /// Quick switcher section header for settings results.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get quickSwitcherSectionSettings;
 
   /// Quick switcher label for navigating to the home DM list.
   ///
@@ -21039,60 +21183,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Try a different name.'**
   String get quickSwitcherFriendsNoMatchHint;
-
-  /// Quick switcher search alias for user settings.
-  ///
-  /// In en, this message translates to:
-  /// **'User'**
-  String get quickSwitcherSearchAliasUser;
-
-  /// Quick switcher search alias for user settings.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get quickSwitcherSearchAliasYou;
-
-  /// Quick switcher search alias for the home DM list.
-  ///
-  /// In en, this message translates to:
-  /// **'DM'**
-  String get quickSwitcherSearchAliasDm;
-
-  /// Quick switcher search alias for the home DM list.
-  ///
-  /// In en, this message translates to:
-  /// **'DMs'**
-  String get quickSwitcherSearchAliasDms;
-
-  /// Quick switcher search alias for the home DM list.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages'**
-  String get quickSwitcherSearchAliasMessages;
-
-  /// Quick switcher search alias for favorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Fav'**
-  String get quickSwitcherSearchAliasFav;
-
-  /// Quick switcher search alias for favorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Starred'**
-  String get quickSwitcherSearchAliasStarred;
-
-  /// Quick switcher search alias for notifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Inbox'**
-  String get quickSwitcherSearchAliasInbox;
-
-  /// Quick switcher search alias for bookmarks.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get quickSwitcherSearchAliasSaved;
 
   /// Accessible label for icon-only close buttons.
   ///
@@ -31792,6 +31882,81 @@ abstract class FluxerLocalizations {
   /// **'Default'**
   String get searchProviderDefaultHint;
 
+  /// Title of the dialog that asks the user to choose a web search provider the first time they search the web.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a web search provider'**
+  String get searchProviderPickerWebSearchTitle;
+
+  /// Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reverse image search provider'**
+  String get searchProviderPickerReverseImageTitle;
+
+  /// Title of the dialog that asks the user to choose a translation provider the first time they translate text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a translation provider'**
+  String get searchProviderPickerTranslationTitle;
+
+  /// Label of the provider select in the web search provider picker dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search provider'**
+  String get searchProviderPickerWebSearchLabel;
+
+  /// Label of the provider select in the reverse image search provider picker dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse image search provider'**
+  String get searchProviderPickerReverseImageLabel;
+
+  /// Label of the provider select in the translation provider picker dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation provider'**
+  String get searchProviderPickerTranslationLabel;
+
+  /// Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where {productName} should search highlighted text. We\'ll remember your pick. You can change it or add your own provider later in {settingsPath}.'**
+  String searchProviderPickerWebSearchDescription(
+    String productName,
+    String settingsPath,
+  );
+
+  /// Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where {productName} should send images for reverse image search. We\'ll remember your pick. You can change it or add your own provider later in {settingsPath}.'**
+  String searchProviderPickerReverseImageDescription(
+    String productName,
+    String settingsPath,
+  );
+
+  /// Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where {productName} should send highlighted text for translation. We\'ll remember your pick. You can change it or add your own provider later in {settingsPath}.'**
+  String searchProviderPickerTranslationDescription(
+    String productName,
+    String settingsPath,
+  );
+
+  /// Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.
+  ///
+  /// In en, this message translates to:
+  /// **'{settings} > {section}'**
+  String searchProviderPickerSettingsPath(String settings, String section);
+
+  /// Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchProviderPickerSearchAction;
+
   /// Message context menu action that copies the selected text.
   ///
   /// In en, this message translates to:
@@ -32481,6 +32646,89 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Session expired'**
   String get quickSwitcherAccountSessionExpired;
+
+  /// Quick switcher section header above the channels the user visited most recently.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous channels'**
+  String get quickSwitcherSectionPreviousChannels;
+
+  /// Quick switcher section header above the unread channels of the current community.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread channels'**
+  String get quickSwitcherSectionUnreadChannels;
+
+  /// Quick switcher header shown while the query starts with # and only text channels are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching text channels'**
+  String get quickSwitcherSearchingTextChannels;
+
+  /// Quick switcher header shown while the query starts with ! and only voice channels are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching voice channels'**
+  String get quickSwitcherSearchingVoiceChannels;
+
+  /// Quick switcher header shown while the query starts with * and only communities are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching communities'**
+  String get quickSwitcherSearchingCommunities;
+
+  /// Quick switcher result title shown when the query is a pasted channel or message link.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to message'**
+  String get quickSwitcherGoToMessage;
+
+  /// Quick switcher result title shown when the query is a pasted app deep link.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get quickSwitcherOpenLink;
+
+  /// Screen reader announcement while the quick switcher is fetching community members for an @ search.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for people...'**
+  String get quickSwitcherSearchingPeople;
+
+  /// Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete suggestion for {query}: {label}, {position} of {count}'**
+  String quickSwitcherSuggestionForQuery(
+    String query,
+    String label,
+    int position,
+    int count,
+  );
+
+  /// Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete suggestion: {label}, {position} of {count}'**
+  String quickSwitcherSuggestion(String label, int position, int count);
+
+  /// Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count}'**
+  String quickSwitcherResultPosition(int position, int count);
+
+  /// Empty state title in the quick switcher before typing, when there are no recent channels to list yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent channels show up here'**
+  String get quickSwitcherRecentChannelsEmpty;
+
+  /// Empty state title in the quick switcher scoped to other accounts when no other account is signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'No other accounts are signed in'**
+  String get quickSwitcherNoOtherAccounts;
 
   /// Accessibility label for the options button on a built-in keybind row.
   ///

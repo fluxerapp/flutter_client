@@ -15,9 +15,11 @@ import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
@@ -164,21 +166,14 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
           onTap: () => unawaited(_download(downloadUrl)),
         ),
       if (reverseImageSearchUrl.isNotEmpty)
-        for (final SearchProviderEngine engine in _reverseImageEnginesInOrder(
-          reverseImageEngines,
-        ))
-          FluxerBottomSheetMenuItem(
-            icon: PhosphorIconsBold.magnifyingGlass,
-            label: l10n.searchProviderSearchWith(engine.name),
-            onTap: () => unawaited(
-              _openLink(
-                buildSearchProviderUrl(
-                  urlTemplate: engine.urlTemplate,
-                  value: reverseImageSearchUrl,
-                ),
-              ),
-            ),
-          ),
+        ...buildSearchProviderSheetItems(
+          mode: SearchProviderMode.image,
+          category: reverseImageEngines,
+          defaultLabel: l10n.chatMediaReverseImageSearch,
+          icon: PhosphorIconsBold.magnifyingGlass,
+          query: reverseImageSearchUrl,
+          runOnHost: _runOnHost,
+        ),
     ];
     final VoidCallback? onViewPost = launchContext.onViewPost;
     final List<Widget> groups = <Widget>[
@@ -259,23 +254,6 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     );
   }
 
-  List<SearchProviderEngine> _reverseImageEnginesInOrder(
-    SearchProviderCategoryState category,
-  ) {
-    final List<SearchProviderEngine> engines = category.enabledEngines;
-    final int defaultIndex = engines.indexWhere(
-      (SearchProviderEngine engine) => engine.id == category.defaultEngineId,
-    );
-    if (defaultIndex <= 0) {
-      return engines;
-    }
-    return <SearchProviderEngine>[
-      engines[defaultIndex],
-      ...engines.take(defaultIndex),
-      ...engines.skip(defaultIndex + 1),
-    ];
-  }
-
   void _viewPost(VoidCallback onViewPost) {
     onCloseSheet();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -300,12 +278,11 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     await openAttachmentInBrowser(hostContext, linkUrl, useRootNavigator: true);
   }
 
-  Future<void> _openLink(String linkUrl) async {
+  void _runOnHost(SearchProviderHostTask task) {
     onCloseSheet();
-    if (!hostContext.mounted) {
-      return;
+    if (hostContext.mounted) {
+      unawaited(task(hostContext));
     }
-    await handleExternalLinkTap(hostContext, linkUrl, useRootNavigator: true);
   }
 
   Future<void> _download(String downloadUrl) async {

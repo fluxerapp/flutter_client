@@ -12093,6 +12093,88 @@
       }
     }
   },
+  "channelSearchOpenFailedTitle": "Couldn't open search result",
+  "@channelSearchOpenFailedTitle": {
+    "description": "Title of the error dialog shown when a message search result can't be opened."
+  },
+  "channelSearchOpenFailedBody": "That message is gone, or you lost access to the conversation.",
+  "@channelSearchOpenFailedBody": {
+    "description": "Body of the error dialog shown when a message search result can't be opened."
+  },
+  "channelSearchErrorTitle": "Error",
+  "@channelSearchErrorTitle": {
+    "description": "Heading shown above the error message when a message search fails."
+  },
+  "channelSearchErrorFallback": "An error occurred while searching.",
+  "@channelSearchErrorFallback": {
+    "description": "Fallback error message shown when a message search fails without a server message."
+  },
+  "channelSearchLoadMoreFailed": "Couldn't load more results.",
+  "@channelSearchLoadMoreFailed": {
+    "description": "Error shown at the end of the mobile search results list when loading the next page fails."
+  },
+  "channelSearchTryAgain": "Try again",
+  "@channelSearchTryAgain": {
+    "description": "Button that retries a failed message search."
+  },
+  "channelSearchNothingToSearchTitle": "Nothing to search for",
+  "@channelSearchNothingToSearchTitle": {
+    "description": "Heading shown when the submitted search query produced no filter and no text the server could search on."
+  },
+  "channelSearchNothingToSearchBody": "No part of {query} could be applied. Fix the underlined value or add something to search for.",
+  "@channelSearchNothingToSearchBody": {
+    "description": "Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "channelSearchPageLimitNotice": "Only the first {maxPages} pages of results can be shown. Try a more specific search.",
+  "@channelSearchPageLimitNotice": {
+    "description": "Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.",
+    "placeholders": {
+      "maxPages": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uiPaginationGoToPage": "Go to page {page}",
+  "@uiPaginationGoToPage": {
+    "description": "Accessible label of each pagination page button. Preserve {page}.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "uiPaginationJumpToPage": "Jump to page",
+  "@uiPaginationJumpToPage": {
+    "description": "Accessible label of the pagination ellipsis button that reveals a page number input."
+  },
+  "uiPaginationPageInputLabel": "Go to page",
+  "@uiPaginationPageInputLabel": {
+    "description": "Accessible label of the pagination page number input."
+  },
+  "channelSearchScopeStatus": "Search scope: {label}",
+  "@channelSearchScopeStatus": {
+    "description": "Accessible label of the search results scope button announcing the current scope. Preserve {label}.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "channelSearchSortStatus": "Sort mode: {label}",
+  "@channelSearchSortStatus": {
+    "description": "Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "channelHeaderSearchFilterDescFrom": "a user",
   "@channelHeaderSearchFilterDescFrom": {
     "description": "Description for the from: search filter."
@@ -12152,6 +12234,81 @@
   "channelHeaderSearchFilterDescOrder": "asc or desc",
   "@channelHeaderSearchFilterDescOrder": {
     "description": "Description for the order: search filter."
+  },
+  "channelHeaderSearchFilterDescExcludeUser": "exclude a user",
+  "@channelHeaderSearchFilterDescExcludeUser": {
+    "description": "Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeHas": "exclude {values}",
+  "@channelHeaderSearchFilterDescExcludeHas": {
+    "description": "Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.",
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "channelHeaderSearchFilterDescExcludeIn": "exclude a channel",
+  "@channelHeaderSearchFilterDescExcludeIn": {
+    "description": "Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeLink": "exclude a hostname, e.g. example.com",
+  "@channelHeaderSearchFilterDescExcludeLink": {
+    "description": "Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeFileName": "exclude part of an attachment filename",
+  "@channelHeaderSearchFilterDescExcludeFileName": {
+    "description": "Description for the -filename: search filter. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeFileType": "exclude a file extension, e.g. png",
+  "@channelHeaderSearchFilterDescExcludeFileType": {
+    "description": "Description for the -ext: search filter. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchScopeButtonLabel": "Search scope: {label}",
+  "@channelHeaderSearchScopeButtonLabel": {
+    "description": "Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "channelHeaderSearchSuggestionsLabel": "Search suggestions",
+  "@channelHeaderSearchSuggestionsLabel": {
+    "description": "Accessible label of the message search suggestions list; not visible."
+  },
+  "channelHeaderSearchShortcutsHint": "Arrow keys review suggestions. Enter selects, Escape clears, Tab moves on.",
+  "@channelHeaderSearchShortcutsHint": {
+    "description": "Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused."
+  },
+  "channelHeaderSearchSuggestionsAvailable": "{count, plural, =1{1 suggestion available} other{{count} suggestions available}}",
+  "@channelHeaderSearchSuggestionsAvailable": {
+    "description": "Screen reader announcement of how many message search suggestions are shown. Preserve {count}.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelHeaderSearchSuggestionPosition": "Suggestion {position} of {total}",
+  "@channelHeaderSearchSuggestionPosition": {
+    "description": "Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "channelHeaderSearchUnnamedChannel": "Unnamed",
+  "@channelHeaderSearchUnnamedChannel": {
+    "description": "Fallback name for a channel without a name in the message search suggestions."
+  },
+  "channelSearchDateNow": "Now",
+  "@channelSearchDateNow": {
+    "description": "Date suggestion in message search for the before, after and on filters that inserts the current date and time."
   },
   "channelDetailsSearchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@channelDetailsSearchResultCount": {
@@ -15782,17 +15939,9 @@
   "@quickSwitcherSectionPeople": {
     "description": "Quick switcher section header for user results."
   },
-  "quickSwitcherSectionGroupMessages": "Group messages",
-  "@quickSwitcherSectionGroupMessages": {
-    "description": "Quick switcher section header for group DM results."
-  },
   "quickSwitcherSectionTextChannels": "Text channels",
   "@quickSwitcherSectionTextChannels": {
     "description": "Quick switcher section header for text channel results."
-  },
-  "quickSwitcherSectionThreads": "Threads",
-  "@quickSwitcherSectionThreads": {
-    "description": "Quick switcher section header for thread and forum post results."
   },
   "quickSwitcherSectionVoiceChannels": "Voice channels",
   "@quickSwitcherSectionVoiceChannels": {
@@ -15801,10 +15950,6 @@
   "quickSwitcherSectionCommunities": "Communities",
   "@quickSwitcherSectionCommunities": {
     "description": "Quick switcher section header for guild results."
-  },
-  "quickSwitcherSectionSettings": "Settings",
-  "@quickSwitcherSectionSettings": {
-    "description": "Quick switcher section header for settings results."
   },
   "quickSwitcherHomeLabel": "Home",
   "@quickSwitcherHomeLabel": {
@@ -15873,42 +16018,6 @@
   "quickSwitcherFriendsNoMatchHint": "Try a different name.",
   "@quickSwitcherFriendsNoMatchHint": {
     "description": "Empty state hint when friends tab search has no matches."
-  },
-  "quickSwitcherSearchAliasUser": "User",
-  "@quickSwitcherSearchAliasUser": {
-    "description": "Quick switcher search alias for user settings."
-  },
-  "quickSwitcherSearchAliasYou": "You",
-  "@quickSwitcherSearchAliasYou": {
-    "description": "Quick switcher search alias for user settings."
-  },
-  "quickSwitcherSearchAliasDm": "DM",
-  "@quickSwitcherSearchAliasDm": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasDms": "DMs",
-  "@quickSwitcherSearchAliasDms": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasMessages": "Messages",
-  "@quickSwitcherSearchAliasMessages": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasFav": "Fav",
-  "@quickSwitcherSearchAliasFav": {
-    "description": "Quick switcher search alias for favorites."
-  },
-  "quickSwitcherSearchAliasStarred": "Starred",
-  "@quickSwitcherSearchAliasStarred": {
-    "description": "Quick switcher search alias for favorites."
-  },
-  "quickSwitcherSearchAliasInbox": "Inbox",
-  "@quickSwitcherSearchAliasInbox": {
-    "description": "Quick switcher search alias for notifications."
-  },
-  "quickSwitcherSearchAliasSaved": "Saved",
-  "@quickSwitcherSearchAliasSaved": {
-    "description": "Quick switcher search alias for bookmarks."
   },
   "uiClose": "Close",
   "@uiClose": {
@@ -23666,6 +23775,82 @@
   "@searchProviderDefaultHint": {
     "description": "Hint next to the default search provider in a provider submenu."
   },
+  "searchProviderPickerWebSearchTitle": "Pick a web search provider",
+  "@searchProviderPickerWebSearchTitle": {
+    "description": "Title of the dialog that asks the user to choose a web search provider the first time they search the web."
+  },
+  "searchProviderPickerReverseImageTitle": "Pick a reverse image search provider",
+  "@searchProviderPickerReverseImageTitle": {
+    "description": "Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image."
+  },
+  "searchProviderPickerTranslationTitle": "Pick a translation provider",
+  "@searchProviderPickerTranslationTitle": {
+    "description": "Title of the dialog that asks the user to choose a translation provider the first time they translate text."
+  },
+  "searchProviderPickerWebSearchLabel": "Web search provider",
+  "@searchProviderPickerWebSearchLabel": {
+    "description": "Label of the provider select in the web search provider picker dialog."
+  },
+  "searchProviderPickerReverseImageLabel": "Reverse image search provider",
+  "@searchProviderPickerReverseImageLabel": {
+    "description": "Label of the provider select in the reverse image search provider picker dialog."
+  },
+  "searchProviderPickerTranslationLabel": "Translation provider",
+  "@searchProviderPickerTranslationLabel": {
+    "description": "Label of the provider select in the translation provider picker dialog."
+  },
+  "searchProviderPickerWebSearchDescription": "Choose where {productName} should search highlighted text. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerWebSearchDescription": {
+    "description": "Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerReverseImageDescription": "Choose where {productName} should send images for reverse image search. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerReverseImageDescription": {
+    "description": "Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerTranslationDescription": "Choose where {productName} should send highlighted text for translation. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerTranslationDescription": {
+    "description": "Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerSettingsPath": "{settings} > {section}",
+  "@searchProviderPickerSettingsPath": {
+    "description": "Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.",
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerSearchAction": "Search",
+  "@searchProviderPickerSearchAction": {
+    "description": "Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search."
+  },
   "chatMessageCopySelection": "Copy",
   "@chatMessageCopySelection": {
     "description": "Message context menu action that copies the selected text."
@@ -24223,6 +24408,91 @@
   "quickSwitcherAccountSessionExpired": "Session expired",
   "@quickSwitcherAccountSessionExpired": {
     "description": "Quick switcher row subtitle for another account whose session expired."
+  },
+  "quickSwitcherSectionPreviousChannels": "Previous channels",
+  "@quickSwitcherSectionPreviousChannels": {
+    "description": "Quick switcher section header above the channels the user visited most recently."
+  },
+  "quickSwitcherSectionUnreadChannels": "Unread channels",
+  "@quickSwitcherSectionUnreadChannels": {
+    "description": "Quick switcher section header above the unread channels of the current community."
+  },
+  "quickSwitcherSearchingTextChannels": "Searching text channels",
+  "@quickSwitcherSearchingTextChannels": {
+    "description": "Quick switcher header shown while the query starts with # and only text channels are searched."
+  },
+  "quickSwitcherSearchingVoiceChannels": "Searching voice channels",
+  "@quickSwitcherSearchingVoiceChannels": {
+    "description": "Quick switcher header shown while the query starts with ! and only voice channels are searched."
+  },
+  "quickSwitcherSearchingCommunities": "Searching communities",
+  "@quickSwitcherSearchingCommunities": {
+    "description": "Quick switcher header shown while the query starts with * and only communities are searched."
+  },
+  "quickSwitcherGoToMessage": "Go to message",
+  "@quickSwitcherGoToMessage": {
+    "description": "Quick switcher result title shown when the query is a pasted channel or message link."
+  },
+  "quickSwitcherOpenLink": "Open link",
+  "@quickSwitcherOpenLink": {
+    "description": "Quick switcher result title shown when the query is a pasted app deep link."
+  },
+  "quickSwitcherSearchingPeople": "Searching for people...",
+  "@quickSwitcherSearchingPeople": {
+    "description": "Screen reader announcement while the quick switcher is fetching community members for an @ search."
+  },
+  "quickSwitcherSuggestionForQuery": "Autocomplete suggestion for {query}: {label}, {position} of {count}",
+  "@quickSwitcherSuggestionForQuery": {
+    "description": "Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherSuggestion": "Autocomplete suggestion: {label}, {position} of {count}",
+  "@quickSwitcherSuggestion": {
+    "description": "Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherResultPosition": "{position} of {count}",
+  "@quickSwitcherResultPosition": {
+    "description": "Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherRecentChannelsEmpty": "Your recent channels show up here",
+  "@quickSwitcherRecentChannelsEmpty": {
+    "description": "Empty state title in the quick switcher before typing, when there are no recent channels to list yet."
+  },
+  "quickSwitcherNoOtherAccounts": "No other accounts are signed in",
+  "@quickSwitcherNoOtherAccounts": {
+    "description": "Empty state title in the quick switcher scoped to other accounts when no other account is signed in."
   },
   "keybindsMoreOptions": "More keybind options",
   "@keybindsMoreOptions": {

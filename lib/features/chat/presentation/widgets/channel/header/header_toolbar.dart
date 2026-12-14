@@ -20,7 +20,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/not
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/overflow_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/oxygen_update_header_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/pins_overlay_button.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/search_toggle.dart';
 import 'package:fluxer_app/features/chat/utils/channel_header_utils.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -37,6 +36,7 @@ import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/notifications/presentation/inbox_popout.dart';
+import 'package:fluxer_app/features/search/presentation/widgets/header/toggle.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/threads/presentation/browser_sheet.dart';

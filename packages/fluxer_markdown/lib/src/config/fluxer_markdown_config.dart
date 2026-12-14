@@ -175,6 +175,8 @@ class FluxerMarkdownConfig {
     this.dimStrikethroughText = true,
     this.disableInteractions = false,
     this.ansiPalette,
+    this.highlightTerms = const <String>[],
+    this.highlightBackgroundColor,
   });
 
   final FluxerUnicodeEmojiUrlBuilder unicodeEmojiUrlBuilder;
@@ -219,6 +221,8 @@ class FluxerMarkdownConfig {
   final bool dimStrikethroughText;
   final bool disableInteractions;
   final AnsiPalette? ansiPalette;
+  final List<String> highlightTerms;
+  final Color? highlightBackgroundColor;
 
   Object get layoutCacheKey => (
     animateCustomEmoji,
@@ -246,5 +250,7 @@ class FluxerMarkdownConfig {
     unicodeEmojiMatcher,
     internalLinkPattern,
     selectionContextMenuBuilder,
+    highlightTerms.join('\u0000'),
+    highlightBackgroundColor,
   );
 }

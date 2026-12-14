@@ -1,12 +1,12 @@
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/quick_switcher/data/candidate_builder.dart';
+import 'package:fluxer_app/features/quick_switcher/data/channel_candidates.dart';
 import 'package:fluxer_app/features/quick_switcher/data/result_converters.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_candidate.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/data/user_candidates.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/candidate.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 
 class QuickSwitcherChannelResolver {
   const QuickSwitcherChannelResolver({
@@ -25,70 +25,39 @@ class QuickSwitcherChannelResolver {
     String channelId, {
     String? viewContext,
   }) {
+    final QuickSwitcherCandidate? candidate = _candidateForChannelId(channelId);
+    if (candidate == null) {
+      return null;
+    }
+    return candidateToQuickSwitcherResult(
+      candidate,
+      l10n,
+      viewContext: viewContext,
+    );
+  }
+
+  QuickSwitcherCandidate? _candidateForChannelId(String channelId) {
     final Channel? guildChannel = guildChannelsById[channelId];
     if (guildChannel != null) {
-      return _resultFromGuildChannel(guildChannel, viewContext);
+      if (!isSwitchableGuildChannel(guildChannel)) {
+        return null;
+      }
+      return guildChannelCandidate(
+        guildChannel,
+        guildName: guildsById[guildChannel.guildId]?.name ?? '',
+        parent: guildChannelsById[guildChannel.parentId],
+      );
     }
     final DmConversation? conversation = conversationsById[channelId];
     if (conversation == null || conversation.isPersonalNotes) {
       return null;
     }
     if (conversation.isGroup) {
-      return candidateToQuickSwitcherResult(
-        quickSwitcherGroupDmCandidate(conversation, l10n: l10n),
-        l10n,
-        viewContext: viewContext,
-      );
+      return groupDmCandidate(conversation, l10n: l10n);
     }
-    return candidateToQuickSwitcherResult(
-      QuickSwitcherUserCandidate(
-        id: conversation.recipientId,
-        title: dmConversationDisplayName(l10n, conversation),
-        subtitle: conversation.recipientUsername ?? conversation.recipientName,
-        userId: conversation.recipientId,
-        dmChannelId: conversation.id,
-        avatar: conversation.recipientAvatar,
-        searchValues: <String>[
-          conversation.rawDisplayName,
-          conversation.recipientName,
-          if (conversation.recipientUsername != null)
-            conversation.recipientUsername!,
-          conversation.id,
-        ],
-        sortWeight: conversation.lastMessageTime.millisecondsSinceEpoch,
-      ),
-      l10n,
-      viewContext: viewContext,
-    );
-  }
-
-  QuickSwitcherResult? _resultFromGuildChannel(
-    Channel channel,
-    String? viewContext,
-  ) {
-    if (!isGuildTextBasedChannelType(channel.type) &&
-        channel.type != ChannelType.unknown) {
-      return null;
-    }
-    final Guild? guild = guildsById[channel.guildId];
-    final String guildName = guild?.name ?? '';
-    final bool isVoice = channel.type.isVoiceLike;
-    return candidateToQuickSwitcherResult(
-      QuickSwitcherChannelCandidate(
-        id: channel.id,
-        title: channel.name,
-        subtitle: guildName,
-        channelId: channel.id,
-        guildId: channel.guildId,
-        isVoice: isVoice,
-        channelType: channel.type,
-        searchValues: <String>[channel.name, guildName, channel.id],
-        sortWeight: dateTimeFromSnowflakeAsLocalOrNow(
-          channel.id,
-        ).millisecondsSinceEpoch,
-      ),
-      l10n,
-      viewContext: viewContext,
+    return dmUserCandidate(
+      conversation,
+      title: dmConversationDisplayName(l10n, conversation),
     );
   }
 }

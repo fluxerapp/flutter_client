@@ -34,11 +34,12 @@ import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/sheet_
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/threads/presentation/create_thread_sheet.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
@@ -879,34 +880,19 @@ class _MessageBottomSheetBody extends ConsumerWidget {
       onTap: () => _runOnHost(context, entry.task),
     );
     final String? reverseQuery = entries.reverseImageQuery;
-    final SearchProviderEngine? defaultEngine =
-        entries.reverseImageEngines.effectiveDefaultEngine;
-    final List<SearchProviderEngine> engines = <SearchProviderEngine>[
-      ?defaultEngine,
-      for (final SearchProviderEngine engine
-          in entries.reverseImageEngines.enabledEngines)
-        if (engine.id != defaultEngine?.id) engine,
-    ];
-    final List<Widget> searchItems = <Widget>[
-      if (reverseQuery != null)
-        for (final SearchProviderEngine engine in engines)
-          FluxerBottomSheetMenuItem(
+    final List<Widget> searchItems = reverseQuery == null
+        ? const <Widget>[]
+        : buildSearchProviderSheetItems(
+            mode: SearchProviderMode.image,
+            category: entries.reverseImageEngines,
+            defaultLabel: l10n.chatMediaReverseImageSearch,
             icon: PhosphorIconsBold.magnifyingGlass,
-            label: l10n.searchProviderSearchWith(engine.name),
-            onTap: () {
-              final String? searchUrl = entries.reverseImageEngines
-                  .buildSearchUrl(engine.id, reverseQuery);
-              if (searchUrl == null || searchUrl.isEmpty) {
-                return;
-              }
-              _runOnHost(
-                context,
-                (BuildContext host, WidgetRef _) =>
-                    handleExternalLinkTap(host, searchUrl),
-              );
-            },
-          ),
-    ];
+            query: reverseQuery,
+            runOnHost: (SearchProviderHostTask task) => _runOnHost(
+              context,
+              (BuildContext host, WidgetRef _) => task(host),
+            ),
+          );
     final bool favoritesEnabled = entries.favoritesEnabled;
     return <Widget>[
       for (final List<Widget> items in <List<Widget>>[

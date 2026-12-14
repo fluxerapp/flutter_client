@@ -34,7 +34,11 @@ Uri? parseFluxerAppLinkUri(String href) {
         href.startsWith('fluxer:/') && !href.startsWith('fluxer://')
         ? 'fluxer://${href.substring('fluxer:/'.length)}'
         : href;
-    return normalizeAppProtocolDeepLinkUri(Uri.parse(normalized));
+    try {
+      return normalizeAppProtocolDeepLinkUri(Uri.parse(normalized));
+    } on FormatException {
+      return null;
+    }
   }
   final String path = href.substring('fluxer:'.length);
   return Uri(path: path.startsWith('/') ? path : '/$path');

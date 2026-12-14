@@ -22,10 +22,13 @@ import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/plutonium_upsell/fluxer_plutonium_upsell.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -381,6 +384,12 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
             unawaited(
               ref.read(favoriteStickerKeysProvider.notifier).toggle(key),
             );
+          },
+          runOnHost: (SearchProviderHostTask task) {
+            close();
+            if (mounted) {
+              unawaited(task(context));
+            }
           },
         ),
       ),
@@ -1078,22 +1087,38 @@ class _FixedTileGridDelegate extends SliverGridDelegate {
 
 const double _kStickerSheetPreviewSize = 160;
 
-class _StickerActionsSheet extends StatelessWidget {
+class _StickerActionsSheet extends ConsumerWidget {
   const _StickerActionsSheet({
     required this.sticker,
     required this.isFavorite,
     required this.onToggleFavorite,
+    required this.runOnHost,
     this.pinLabels = false,
   });
+
+  static const int _kReverseSearchSize = 320;
 
   final StickerEntry sticker;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
+  final SearchProviderHostRunner runOnHost;
   final bool pinLabels;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final List<Widget> reverseSearchItems = buildSearchProviderSheetItems(
+      mode: SearchProviderMode.image,
+      category: ref.watch(
+        advancedPreferencesProvider.select(
+          (AdvancedPreferencesState state) => state.searchEngines.reverseImage,
+        ),
+      ),
+      defaultLabel: l10n.chatMediaReverseImageSearch,
+      icon: PhosphorIconsBold.magnifyingGlass,
+      query: sticker.urlForSize(_kReverseSearchSize),
+      runOnHost: runOnHost,
+    );
     final int requestSize =
         (_kStickerSheetPreviewSize * MediaQuery.devicePixelRatioOf(context))
             .round();
@@ -1156,6 +1181,10 @@ class _StickerActionsSheet extends StatelessWidget {
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),
+          if (reverseSearchItems.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            FluxerMenuGroup(children: reverseSearchItems),
+          ],
         ],
       ),
     );

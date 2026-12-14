@@ -1,0 +1,1 @@
+enum QuickSwitcherVirtualGuildType { home, favorites }

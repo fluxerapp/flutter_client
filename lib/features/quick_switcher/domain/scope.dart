@@ -1,0 +1,1 @@
+enum QuickSwitcherScope { all, otherAccounts }

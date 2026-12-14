@@ -19,7 +19,10 @@ import 'package:fluxer_app/features/chat/providers/messages/translation_provider
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/built_in_engines.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engines_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';

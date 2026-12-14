@@ -31,6 +31,10 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
     (packages: <String>['WebRTC'], asset: 'assets/licenses/webrtc.txt'),
     (packages: <String>['RNNoise'], asset: 'assets/licenses/rnnoise.txt'),
     (packages: <String>['SpeexDSP'], asset: 'assets/licenses/speexdsp.txt'),
+    (
+      packages: <String>['Unicode Character Database'],
+      asset: 'assets/licenses/unicode.txt',
+    ),
     if (apple) ...<BundledLicense>[
       (packages: <String>['libmpv'], asset: 'assets/licenses/libmpv.txt'),
       (

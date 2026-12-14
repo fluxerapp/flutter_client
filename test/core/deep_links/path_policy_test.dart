@@ -2,6 +2,20 @@ import 'package:fluxer_app/core/deep_links/path_policy.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('parseFluxerAppLinkUri', () {
+    test('returns null for malformed app links instead of throwing', () {
+      expect(parseFluxerAppLinkUri('fluxer://[x'), isNull);
+      expect(parseFluxerAppLinkUri('fluxer://a?x=%E0%A4%A'), isNull);
+    });
+
+    test('parses a well-formed app link', () {
+      expect(
+        parseFluxerAppLinkUri('fluxer://channels/@me')?.path,
+        '/channels/@me',
+      );
+    });
+  });
+
   group('isAllowedDeepLinkPath', () {
     test('allows channel, invite, gift, user, and settings paths', () {
       const allowedPaths = [

@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/search_provider_menu_items.dart';
 import 'package:fluxer_app/features/profile/domain/user_profile_image_kind.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -73,15 +74,14 @@ List<Widget> buildUserProfileImageItems({
     ),
     ...buildSearchProviderMenuItems(
       l10n: l10n,
+      mode: SearchProviderMode.image,
       category: engines,
       defaultLabel: avatar
           ? l10n.userProfileReverseSearchAvatar
           : l10n.userProfileReverseSearchBanner,
       icon: PhosphorIconsBold.magnifyingGlass,
       query: url,
-      onOpenUrl: (String searchUrl) => runOnHost(
-        (BuildContext host) => handleExternalLinkTap(host, searchUrl),
-      ),
+      runOnHost: runOnHost,
     ),
   ];
 }

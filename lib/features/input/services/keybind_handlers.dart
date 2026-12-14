@@ -19,7 +19,6 @@ import 'package:fluxer_app/features/chat/presentation/sheets/delete_message_conf
 import 'package:fluxer_app/features/chat/presentation/sheets/forward_message_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/unpin_message_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
-import 'package:fluxer_app/features/chat/providers/channel/header_search_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/embed_suppression.dart';
@@ -43,8 +42,9 @@ import 'package:fluxer_app/features/notifications/data/notifications_repository.
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
-import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
+import 'package:fluxer_app/features/quick_switcher/presentation/sheets/bottom_sheet.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
+import 'package:fluxer_app/features/search/providers/header_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -389,7 +389,7 @@ void registerKeybindHandlers({
       }
       ref
           .read(channelHeaderSearchProvider.notifier)
-          .activateSearch(channelId: channelId, guildId: guildId);
+          .requestOpen(channelId: channelId, guildId: guildId);
       return true;
     })
     ..register(KeybindAction.voiceToggleMute, () async {

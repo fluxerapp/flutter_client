@@ -12,6 +12,7 @@ import 'package:fluxer_markdown/src/utils/first_strong_text_direction.dart';
 import 'package:fluxer_markdown/src/utils/markup_spacing.dart';
 import 'package:fluxer_markdown/src/utils/masked_link_guards.dart';
 import 'package:fluxer_markdown/src/utils/monospace_text_style.dart';
+import 'package:fluxer_markdown/src/utils/search_term_highlight.dart';
 import 'package:fluxer_markdown/src/widgets/fluxer_live_timestamp.dart';
 import 'package:fluxer_markdown/src/widgets/fluxer_markdown_link_registry.dart';
 import 'package:intl/intl.dart';
@@ -90,7 +91,12 @@ class MarkdownInlineRenderer {
       if (text.isEmpty) {
         return null;
       }
-      return TextSpan(text: text, style: effectiveStyle);
+      return highlightSearchTermsSpan(
+        text,
+        effectiveStyle,
+        terms: config.highlightTerms,
+        backgroundColor: config.highlightBackgroundColor,
+      );
     }
 
     if (node is! md.Element) {

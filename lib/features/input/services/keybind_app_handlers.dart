@@ -22,8 +22,8 @@ import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dar
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
-import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/scope.dart';
+import 'package:fluxer_app/features/quick_switcher/presentation/sheets/bottom_sheet.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/panel_toggle.dart';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/chat/domain/channel_details_jump_request.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

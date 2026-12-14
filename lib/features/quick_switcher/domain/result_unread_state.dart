@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
 
 class QuickSwitcherResultUnreadState {

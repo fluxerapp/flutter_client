@@ -222,6 +222,8 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     }
   }
 
+  void handleUri(Uri uri) => _handleDeepLink(uri);
+
   void handlePath(String path) {
     if (path.isEmpty || !path.startsWith('/')) {
       return;
