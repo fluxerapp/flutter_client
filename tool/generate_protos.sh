@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
 BUF_VERSION="1.75.0"
-PROTO_DIR="fluxer/packages/schema/proto"
+PROTO_DIR="fluxer/fluxer_common/js/fluxer-schema/proto"
 OUT_DIR="lib/core/synced_preferences/generated"
 PLUGIN_SOURCE="tool/protoc_gen_dart.dart"
 PLUGIN=".dart_tool/protoc_gen_dart/protoc-gen-dart"

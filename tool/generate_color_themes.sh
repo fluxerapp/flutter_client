@@ -44,7 +44,7 @@ cat > "${tmp}/tsconfig.json" <<JSON
   "compilerOptions": {
     "paths": {
       "@app/*": ["${APP_DIR}/src/*"],
-      "@fluxer/*": ["${FLUXER_DIR}/packages/*"]
+      "@fluxer/*": ["${FLUXER_DIR}/fluxer_common/js/fluxer-*"]
     }
   }
 }
