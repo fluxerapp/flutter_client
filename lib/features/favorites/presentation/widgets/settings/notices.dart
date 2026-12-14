@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/favorites/domain/help_anchor.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/copies_status.dart';
 import 'package:fluxer_app/features/favorites/utils/navigation.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
@@ -31,7 +32,8 @@ class FavoritesSettingsNotices extends ConsumerWidget {
     final List<FavoriteItem> missing = ref.watch(
       favoritesMissingWithCopyProvider,
     );
-    if (!ref.watch(favoritesCopiesHasNoticesProvider)) {
+    final bool mobile = isMobileLayout(context);
+    if (!ref.watch(favoritesCopiesHasNoticesProvider(mobile))) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -40,7 +42,8 @@ class FavoritesSettingsNotices extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _kGap,
         children: <Widget>[
-          if (state.showsStatus) _StatusStrip(state: state),
+          if (favoritesCopiesShowsStatusStrip(state, mobile: mobile))
+            _StatusStrip(state: state),
           if (missing.isNotEmpty || state.restoring != null)
             _RestoreBanner(state: state, missing: missing),
         ],
@@ -73,7 +76,8 @@ class _StatusStrip extends ConsumerWidget {
         title: text.title,
         message: text.detail,
         actions: <Widget>[
-          if (state.error == FavoritesCopiesError.diskFull)
+          if (state.error == FavoritesCopiesError.diskFull ||
+              !state.canUseFolders)
             FluxerButton.secondary(
               label: l10n.favoriteItemsTryAgain,
               size: FluxerButtonSize.small,
@@ -132,12 +136,13 @@ class _StatusStrip extends ConsumerWidget {
             ),
           ),
         ),
-        FluxerButton.secondary(
-          label: l10n.favoriteItemsOpenFolder,
-          size: FluxerButtonSize.small,
-          fitContent: true,
-          onPressed: () => unawaited(notifier.openFolder()),
-        ),
+        if (state.canUseFolders)
+          FluxerButton.secondary(
+            label: l10n.favoriteItemsOpenFolder,
+            size: FluxerButtonSize.small,
+            fitContent: true,
+            onPressed: () => unawaited(notifier.openFolder()),
+          ),
       ],
     );
   }
@@ -240,7 +245,9 @@ class _RestoreBanner extends ConsumerWidget {
     );
     return FluxerWarningAlert(
       title: l10n.favoriteItemsRestoreBannerTitle,
-      message: l10n.favoriteItemsRestoreBanner(missing.length),
+      message: state.phone
+          ? l10n.favoriteItemsRestoreBannerPhone(missing.length)
+          : l10n.favoriteItemsRestoreBanner(missing.length),
       actions: <Widget>[
         FluxerButton.secondary(
           label: restoring == null

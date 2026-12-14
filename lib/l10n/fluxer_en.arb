@@ -28715,6 +28715,68 @@
   "@favoriteItemsCopiesResume": {
     "description": "Button that resumes copying favorites to this computer."
   },
+  "favoriteItemsCopiesOnThisPhone": "Copies on this phone",
+  "@favoriteItemsCopiesOnThisPhone": {
+    "description": "Heading of the phone app feature that keeps a copy of every favorite on the phone."
+  },
+  "favoriteItemsCopiesOffTitlePhone": "Copies on this phone are off",
+  "@favoriteItemsCopiesOffTitlePhone": {
+    "description": "Status of the phone app feature that keeps a copy of every favorite on the phone."
+  },
+  "favoriteItemsCopiesOffDetailPhone": "Keep a copy of each favorite on this phone.",
+  "@favoriteItemsCopiesOffDetailPhone": {
+    "description": "Detail under the status when copies on this phone are off."
+  },
+  "favoriteItemsCopiesUpToDateTitlePhone": "Copies on this phone are up to date",
+  "@favoriteItemsCopiesUpToDateTitlePhone": {
+    "description": "Status when every favorite has a copy on this phone."
+  },
+  "favoriteItemsKeepCopiesPhone": "Keep copies on this phone",
+  "@favoriteItemsKeepCopiesPhone": {
+    "description": "Switch in Favorites settings in the phone app."
+  },
+  "favoriteItemsKeepCopiesTextPhone": "Fluxer saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+  "@favoriteItemsKeepCopiesTextPhone": {
+    "description": "Description of the switch that keeps copies of favorites on this phone."
+  },
+  "favoriteItemsCopiesTurnedOffPhone": "Copying is off. The copies already on this phone are still there.",
+  "@favoriteItemsCopiesTurnedOffPhone": {
+    "description": "Description of the copies switch on a phone after someone turned copying off."
+  },
+  "favoriteItemsCopiesRemovedNotePhone": "When you remove a favorite, its copy on this phone is kept for 30 days and then deleted.",
+  "@favoriteItemsCopiesRemovedNotePhone": {
+    "description": "Note in Favorites settings on a phone about what happens to copies of removed favorites."
+  },
+  "favoriteItemsCopiesDiskFullPhone": "This phone is out of storage. Free up some space and try again.",
+  "@favoriteItemsCopiesDiskFullPhone": {
+    "description": "Error when copies of favorites can't be saved because the phone is full."
+  },
+  "favoriteItemsCopiesSaveFailedPhone": "Fluxer couldn't save copies on this phone. Try again.",
+  "@favoriteItemsCopiesSaveFailedPhone": {
+    "description": "Error when copies of favorites can't be saved on a phone for another reason."
+  },
+  "favoriteItemsRestoreMismatchPhone": "Couldn't restore {name}. The copy on this phone is a different file.",
+  "@favoriteItemsRestoreMismatchPhone": {
+    "description": "Error when a favorite's copy on this phone doesn't match the original file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreBannerPhone": "{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this phone.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this phone.}}",
+  "@favoriteItemsRestoreBannerPhone": {
+    "description": "Banner in Favorites settings on a phone when files are missing and copies on the phone exist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsCopiesStorageUsed": "Storage used",
+  "@favoriteItemsCopiesStorageUsed": {
+    "description": "Label in Favorites settings on a phone for how much storage the copies of favorites use."
+  },
   "favoriteItemsKeepCopies": "Keep copies on this computer",
   "@favoriteItemsKeepCopies": {
     "description": "Switch in Favorites settings in the desktop app."

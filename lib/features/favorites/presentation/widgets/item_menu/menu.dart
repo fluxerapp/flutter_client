@@ -79,7 +79,7 @@ List<Widget> _menuItems(
   final bool canJump =
       origin != null &&
       ref.watch(favoriteSourceOpenableProvider(origin.channelId));
-  final bool hasLocal = copies.hasLocalCopy(item.id);
+  final bool hasLocal = copies.canUseFolders && copies.hasLocalCopy(item.id);
   final List<Widget> primary = <Widget>[
     if (onSend != null && !item.isUnavailable)
       FluxerMenuItem(

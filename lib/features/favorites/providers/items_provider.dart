@@ -722,6 +722,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     required String contentType,
     required int maxBytes,
     bool quiet = false,
+    bool phone = false,
   }) async {
     final FavoriteRestoreOutcome outcome = await _uploadRestore(
       item,
@@ -731,7 +732,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
       maxBytes: maxBytes,
     );
     if (!quiet) {
-      notifyRestore(l10n, outcome, item.name, maxBytes);
+      notifyRestore(l10n, outcome, item.name, maxBytes, phone: phone);
     }
     return outcome;
   }
@@ -787,8 +788,9 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     FluxerLocalizations l10n,
     FavoriteRestoreOutcome outcome,
     String name,
-    int maxBytes,
-  ) {
+    int maxBytes, {
+    bool phone = false,
+  }) {
     switch (outcome) {
       case FavoriteRestoreOutcome.restored:
         _showToast(
@@ -798,7 +800,11 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
           ),
         );
       case FavoriteRestoreOutcome.mismatch:
-        _showError(l10n.favoriteItemsRestoreMismatch(name));
+        _showError(
+          phone
+              ? l10n.favoriteItemsRestoreMismatchPhone(name)
+              : l10n.favoriteItemsRestoreMismatch(name),
+        );
       case FavoriteRestoreOutcome.tooLarge:
         _showError(
           l10n.favoriteItemsRestoreTooLarge(

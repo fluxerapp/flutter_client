@@ -37354,6 +37354,84 @@ abstract class FluxerLocalizations {
   /// **'Resume'**
   String get favoriteItemsCopiesResume;
 
+  /// Heading of the phone app feature that keeps a copy of every favorite on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this phone'**
+  String get favoriteItemsCopiesOnThisPhone;
+
+  /// Status of the phone app feature that keeps a copy of every favorite on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this phone are off'**
+  String get favoriteItemsCopiesOffTitlePhone;
+
+  /// Detail under the status when copies on this phone are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of each favorite on this phone.'**
+  String get favoriteItemsCopiesOffDetailPhone;
+
+  /// Status when every favorite has a copy on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this phone are up to date'**
+  String get favoriteItemsCopiesUpToDateTitlePhone;
+
+  /// Switch in Favorites settings in the phone app.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep copies on this phone'**
+  String get favoriteItemsKeepCopiesPhone;
+
+  /// Description of the switch that keeps copies of favorites on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.'**
+  String get favoriteItemsKeepCopiesTextPhone;
+
+  /// Description of the copies switch on a phone after someone turned copying off.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying is off. The copies already on this phone are still there.'**
+  String get favoriteItemsCopiesTurnedOffPhone;
+
+  /// Note in Favorites settings on a phone about what happens to copies of removed favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'When you remove a favorite, its copy on this phone is kept for 30 days and then deleted.'**
+  String get favoriteItemsCopiesRemovedNotePhone;
+
+  /// Error when copies of favorites can't be saved because the phone is full.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is out of storage. Free up some space and try again.'**
+  String get favoriteItemsCopiesDiskFullPhone;
+
+  /// Error when copies of favorites can't be saved on a phone for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t save copies on this phone. Try again.'**
+  String get favoriteItemsCopiesSaveFailedPhone;
+
+  /// Error when a favorite's copy on this phone doesn't match the original file.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore {name}. The copy on this phone is a different file.'**
+  String favoriteItemsRestoreMismatchPhone(String name);
+
+  /// Banner in Favorites settings on a phone when files are missing and copies on the phone exist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this phone.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this phone.}}'**
+  String favoriteItemsRestoreBannerPhone(int count);
+
+  /// Label in Favorites settings on a phone for how much storage the copies of favorites use.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get favoriteItemsCopiesStorageUsed;
+
   /// Switch in Favorites settings in the desktop app.
   ///
   /// In en, this message translates to:
