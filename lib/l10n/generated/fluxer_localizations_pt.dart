@@ -23051,6 +23051,9 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get favoriteItemsRestore => 'Restore';
 
   @override
+  String get favoriteItemsUploadAgain => 'Upload again';
+
+  @override
   String get favoriteItemsFileMissing => 'File missing';
 
   @override

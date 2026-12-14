@@ -731,7 +731,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
       maxBytes: maxBytes,
     );
     if (!quiet) {
-      _notifyRestore(l10n, outcome, item.name, maxBytes);
+      notifyRestore(l10n, outcome, item.name, maxBytes);
     }
     return outcome;
   }
@@ -783,7 +783,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     }
   }
 
-  void _notifyRestore(
+  void notifyRestore(
     FluxerLocalizations l10n,
     FavoriteRestoreOutcome outcome,
     String name,

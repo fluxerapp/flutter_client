@@ -6,6 +6,8 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/editor_focus.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/pick.dart';
+import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/source_access_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/autofill.dart';
@@ -216,6 +218,14 @@ class _FavoriteItemEditorState extends ConsumerState<FavoriteItemEditor> {
               ),
             );
           };
+    final bool canUploadAgain = ref.watch(
+      favoritesCopiesProvider.select(
+        (FavoritesCopiesState copies) => copies.canUploadAgain(item),
+      ),
+    );
+    final VoidCallback? uploadAgain = !canUploadAgain
+        ? null
+        : () => unawaited(pickFavoriteRestore(context, item));
     void remove() {
       _timer?.cancel();
       _timer = null;
@@ -245,6 +255,11 @@ class _FavoriteItemEditorState extends ConsumerState<FavoriteItemEditor> {
                     label: l10n.favoriteItemsJumpToMessage,
                     onPressed: jump,
                   ),
+                if (uploadAgain != null)
+                  FluxerButton.secondary(
+                    label: l10n.favoriteItemsUploadAgain,
+                    onPressed: uploadAgain,
+                  ),
                 FluxerButton.dangerPrimary(
                   label: l10n.favoriteItemsRemoveFromFavorites,
                   onPressed: remove,
@@ -266,6 +281,13 @@ class _FavoriteItemEditorState extends ConsumerState<FavoriteItemEditor> {
             size: FluxerButtonSize.compact,
             fitContent: true,
             onPressed: jump,
+          ),
+        if (uploadAgain != null)
+          FluxerButton.secondary(
+            label: l10n.favoriteItemsUploadAgain,
+            size: FluxerButtonSize.compact,
+            fitContent: true,
+            onPressed: uploadAgain,
           ),
         FluxerButton.dangerPrimary(
           label: l10n.favoriteItemsRemoveFromFavorites,

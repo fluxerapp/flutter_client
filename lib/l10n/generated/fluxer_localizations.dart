@@ -36596,6 +36596,12 @@ abstract class FluxerLocalizations {
   /// **'Restore'**
   String get favoriteItemsRestore;
 
+  /// Button and menu item on a favorite whose file is no longer available. It opens a picker to upload the same file again from this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload again'**
+  String get favoriteItemsUploadAgain;
+
   /// Shown on a favorite whose original file is no longer available, for example because its message was deleted. Used on tiles, in lists and in the details line.
   ///
   /// In en, this message translates to:

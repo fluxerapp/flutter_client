@@ -173,6 +173,11 @@ class FavoritesCopiesState {
   bool canRestore(FavoriteItem item) =>
       item.isUnavailable && hasLocalCopy(item.id);
 
+  bool canUploadAgain(FavoriteItem item) =>
+      item.isUnavailable &&
+      item.kind != sdk.FavoriteKind.link &&
+      !hasLocalCopy(item.id);
+
   List<FavoriteItem> missingWithCopy(Iterable<FavoriteItem> items) =>
       <FavoriteItem>[
         for (final FavoriteItem item in items)

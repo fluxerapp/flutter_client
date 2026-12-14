@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -160,6 +161,85 @@ void main() {
       'a.png',
     ]);
     expect(_summary(container), testL10n.favoriteItemsUploadCancelled);
+  });
+
+  test('uploading a missing file again restores it and says so', () async {
+    final FakeFavoriteItemsRepository repository = FakeFavoriteItemsRepository(
+      state: favoritesStateFixture(),
+    );
+    final ProviderContainer container = _container(repository);
+    final FavoriteItem missing = FavoriteItem(
+      favoriteWireFixture(id: '7', name: 'Gone', status: 'unavailable'),
+    );
+    final FavoriteRestoreOutcome outcome = await container
+        .read(favoritesUploadProvider.notifier)
+        .restoreFrom(testL10n, missing, _file('gone.gif'));
+    await _settle(container);
+    expect(outcome, FavoriteRestoreOutcome.restored);
+    expect(repository.restored.single, (
+      id: '7',
+      filename: 'gone.gif',
+      length: 4,
+    ));
+    expect(_summary(container), testL10n.favoriteItemsRestoredToast('Gone'));
+  });
+
+  test('uploading a missing file again over the limit is not sent', () async {
+    final FakeFavoriteItemsRepository repository = FakeFavoriteItemsRepository(
+      state: favoritesStateFixture(),
+    );
+    final ProviderContainer container = _container(repository);
+    final FavoriteItem missing = FavoriteItem(
+      favoriteWireFixture(id: '7', name: 'Gone', status: 'unavailable'),
+    );
+    final FavoriteRestoreOutcome outcome = await container
+        .read(favoritesUploadProvider.notifier)
+        .restoreFrom(
+          testL10n,
+          missing,
+          FavoriteUploadFile(
+            name: 'gone.mp4',
+            length: _kLimit + 1,
+            contentType: 'video/mp4',
+            open: () => const Stream<List<int>>.empty(),
+          ),
+        );
+    await _settle(container);
+    expect(outcome, FavoriteRestoreOutcome.tooLarge);
+    expect(repository.restored, isEmpty);
+    expect(
+      _summary(container),
+      testL10n.favoriteItemsRestoreTooLarge(
+        'Gone',
+        favoriteFileSize(testL10n, _kLimit),
+      ),
+    );
+  });
+
+  test('a file that cannot be read is not sent and says so', () async {
+    final FakeFavoriteItemsRepository repository = FakeFavoriteItemsRepository(
+      state: favoritesStateFixture(),
+    );
+    final ProviderContainer container = _container(repository);
+    final FavoriteItem missing = FavoriteItem(
+      favoriteWireFixture(id: '7', name: 'Gone', status: 'unavailable'),
+    );
+    final FavoriteRestoreOutcome outcome = await container
+        .read(favoritesUploadProvider.notifier)
+        .restoreFrom(
+          testL10n,
+          missing,
+          FavoriteUploadFile(
+            name: 'gone.gif',
+            length: 4,
+            contentType: 'image/gif',
+            open: () => Stream<List<int>>.error(const FileSystemException()),
+          ),
+        );
+    await _settle(container);
+    expect(outcome, FavoriteRestoreOutcome.failed);
+    expect(repository.restored, isEmpty);
+    expect(_summary(container), testL10n.favoriteItemsRestoreFailed('Gone'));
   });
 
   test('removing an uploaded favorite offers no undo', () async {
