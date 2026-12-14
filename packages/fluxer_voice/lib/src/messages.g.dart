@@ -109,6 +109,8 @@ enum NativeVoiceDeviceKind {
   hearingAid,
 }
 
+enum NativeTelecomCallStatus { active, inactive, missing }
+
 enum NativePipVideoSourceKind { webRtcTrack }
 
 class NativeVoiceDevice {
@@ -180,6 +182,7 @@ class NativeVoiceSessionState {
     this.activeDeviceId,
     required this.telecom,
     required this.micSilenced,
+    this.inputMismatch,
   });
 
   String type;
@@ -198,6 +201,8 @@ class NativeVoiceSessionState {
 
   bool micSilenced;
 
+  bool? inputMismatch;
+
   List<Object?> _toList() {
     return <Object?>[
       type,
@@ -208,6 +213,7 @@ class NativeVoiceSessionState {
       activeDeviceId,
       telecom,
       micSilenced,
+      inputMismatch,
     ];
   }
 
@@ -226,6 +232,7 @@ class NativeVoiceSessionState {
       activeDeviceId: result[5] as int?,
       telecom: result[6]! as bool,
       micSilenced: result[7]! as bool,
+      inputMismatch: result[8] as bool?,
     );
   }
 
@@ -245,7 +252,8 @@ class NativeVoiceSessionState {
         _deepEquals(devices, other.devices) &&
         _deepEquals(activeDeviceId, other.activeDeviceId) &&
         _deepEquals(telecom, other.telecom) &&
-        _deepEquals(micSilenced, other.micSilenced);
+        _deepEquals(micSilenced, other.micSilenced) &&
+        _deepEquals(inputMismatch, other.inputMismatch);
   }
 
   @override
@@ -254,7 +262,7 @@ class NativeVoiceSessionState {
 
   @override
   String toString() {
-    return 'NativeVoiceSessionState(type: $type, active: $active, route: $route, routes: $routes, devices: $devices, activeDeviceId: $activeDeviceId, telecom: $telecom, micSilenced: $micSilenced)';
+    return 'NativeVoiceSessionState(type: $type, active: $active, route: $route, routes: $routes, devices: $devices, activeDeviceId: $activeDeviceId, telecom: $telecom, micSilenced: $micSilenced, inputMismatch: $inputMismatch)';
   }
 }
 
@@ -543,29 +551,32 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NativeVoiceDeviceKind) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is NativePipVideoSourceKind) {
+    } else if (value is NativeTelecomCallStatus) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is NativeVoiceDevice) {
+    } else if (value is NativePipVideoSourceKind) {
       buffer.putUint8(132);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeVoiceSessionState) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeVoiceDevice) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is NativeVoiceActiveRoute) {
+    } else if (value is NativeVoiceSessionState) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipVideoSource) {
+    } else if (value is NativeVoiceActiveRoute) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipRect) {
+    } else if (value is NativePipVideoSource) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipConfig) {
+    } else if (value is NativePipRect) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipEvent) {
+    } else if (value is NativePipConfig) {
       buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is NativePipEvent) {
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -583,20 +594,23 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : NativeVoiceDeviceKind.values[value];
       case 131:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativePipVideoSourceKind.values[value];
+        return value == null ? null : NativeTelecomCallStatus.values[value];
       case 132:
-        return NativeVoiceDevice.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativePipVideoSourceKind.values[value];
       case 133:
-        return NativeVoiceSessionState.decode(readValue(buffer)!);
+        return NativeVoiceDevice.decode(readValue(buffer)!);
       case 134:
-        return NativeVoiceActiveRoute.decode(readValue(buffer)!);
+        return NativeVoiceSessionState.decode(readValue(buffer)!);
       case 135:
-        return NativePipVideoSource.decode(readValue(buffer)!);
+        return NativeVoiceActiveRoute.decode(readValue(buffer)!);
       case 136:
-        return NativePipRect.decode(readValue(buffer)!);
+        return NativePipVideoSource.decode(readValue(buffer)!);
       case 137:
-        return NativePipConfig.decode(readValue(buffer)!);
+        return NativePipRect.decode(readValue(buffer)!);
       case 138:
+        return NativePipConfig.decode(readValue(buffer)!);
+      case 139:
         return NativePipEvent.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -781,6 +795,27 @@ class VoiceAudioSessionHostApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<NativeVoiceDevice>();
+  }
+
+  Future<NativeTelecomCallStatus> ensureTelecomCallActive(String callId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.ensureTelecomCallActive$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[callId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as NativeTelecomCallStatus;
   }
 }
 

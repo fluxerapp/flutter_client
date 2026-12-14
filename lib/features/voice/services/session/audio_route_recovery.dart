@@ -47,6 +47,12 @@ class AudioRouteRecovery {
 
   bool _isRecoveringAudioRoute = false;
 
+  VoiceAudioSessionEvent? _lastNativeEvent;
+
+  Timer? _androidMicrophoneRestartTimer;
+
+  final List<DateTime> _androidMicrophoneRestarts = <DateTime>[];
+
   void attachMediaDeviceChangeListener() {
     if (_mediaDeviceChangeSubscription != null) {
       return;
@@ -56,20 +62,110 @@ class AudioRouteRecovery {
     }
     if (Platform.isAndroid) {
       unawaited(_seedKnownOutputRoutes());
-      _mediaDeviceChangeSubscription = nativeVoiceAudioSessionEvents().listen((
-        VoiceAudioSessionEvent event,
-      ) {
-        if (event.micSilenced) {
-          talker.warning('[Voice] Android silenced the microphone');
-        }
-        if (event.devicesChanged) {
-          _scheduleAudioRouteRecovery(const <MediaDevice>[]);
-        }
-      });
+      _mediaDeviceChangeSubscription = nativeVoiceAudioSessionEvents().listen(
+        _onNativeVoiceAudioSessionEvent,
+      );
       return;
     }
     _mediaDeviceChangeSubscription = Hardware.instance.onDeviceChange.stream
         .listen(_scheduleAudioRouteRecovery);
+  }
+
+  void _onNativeVoiceAudioSessionEvent(VoiceAudioSessionEvent event) {
+    final VoiceAudioSessionEvent? previous = _lastNativeEvent;
+    _lastNativeEvent = event;
+    final bool wasSilenced = previous?.micSilenced ?? false;
+    final bool hadInputMismatch = previous?.inputMismatch ?? false;
+    final bool wasTelecom = previous?.telecom ?? false;
+    if (previous == null ||
+        previous.route != event.route ||
+        wasTelecom != event.telecom ||
+        wasSilenced != event.micSilenced ||
+        hadInputMismatch != event.inputMismatch) {
+      talker.info(
+        '[VoiceRoute] native ${event.type} route=${event.route.name} '
+        'telecom=${event.telecom} micSilenced=${event.micSilenced} '
+        'inputMismatch=${event.inputMismatch}',
+      );
+    }
+    if (previous != null &&
+        shouldRestartAndroidMicrophone(
+          wasSilenced: wasSilenced,
+          isSilenced: event.micSilenced,
+          hadInputMismatch: hadInputMismatch,
+          hasInputMismatch: event.inputMismatch,
+          wasTelecom: wasTelecom,
+          isTelecom: event.telecom,
+        )) {
+      unawaited(logNativeVoiceRouteDiagnostics('native ${event.type}'));
+      _scheduleAndroidMicrophoneRestart(event.type);
+    }
+    if (event.devicesChanged) {
+      _scheduleAudioRouteRecovery(const <MediaDevice>[]);
+    }
+  }
+
+  void _scheduleAndroidMicrophoneRestart(String reason) {
+    _androidMicrophoneRestartTimer?.cancel();
+    _androidMicrophoneRestartTimer = Timer(
+      kVoiceAudioRouteRecoveryDebounce,
+      () {
+        _androidMicrophoneRestartTimer = null;
+        unawaited(_restartAndroidMicrophone(reason));
+      },
+    );
+  }
+
+  Future<void> _restartAndroidMicrophone(String reason) async {
+    if (_isRecoveringAudioRoute) {
+      _scheduleAndroidMicrophoneRestart(reason);
+      return;
+    }
+    final Room? room = state.liveKitRoom;
+    final VoiceMeshTransport? mesh = state.mesh;
+    if (!shouldRecoverVoiceAudioOnDeviceChange(
+          isConnected: state.isConnected,
+          hasLiveKitRoom: _ctx.connection.hasTransport(),
+        ) ||
+        !_ctx.localAudio.shouldPublishMicrophone()) {
+      return;
+    }
+    final DateTime now = DateTime.now();
+    if (!isAndroidMicrophoneRestartAllowed(
+      recentRestarts: _androidMicrophoneRestarts,
+      now: now,
+    )) {
+      talker.warning('[VoiceRoute] microphone restart skipped: $reason');
+      return;
+    }
+    _androidMicrophoneRestarts
+      ..removeWhere(
+        (DateTime at) => now.difference(at) >= kAndroidMicrophoneRestartWindow,
+      )
+      ..add(now);
+    talker.info('[VoiceRoute] restarting microphone: $reason');
+    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+    final VoiceSettingsApplicator applicator = _ctx.hotSwap
+        .voiceSettingsApplicator();
+    _isRecoveringAudioRoute = true;
+    try {
+      await _runAudioRouteRecoveryStep('restartAndroidMicrophone', () async {
+        if (mesh != null) {
+          await mesh.refreshMicrophone(
+            options: applicator.buildAudioCaptureOptions(settings),
+            inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
+          );
+        } else if (room != null) {
+          await applicator.refreshMicrophoneAfterRouteChange(
+            room: room,
+            settings: settings,
+            channelBitrate: await _ctx.localAudio.currentChannelBitrate(),
+          );
+        }
+      });
+    } finally {
+      _isRecoveringAudioRoute = false;
+    }
   }
 
   Future<void> _seedKnownOutputRoutes() async {
@@ -91,6 +187,10 @@ class AudioRouteRecovery {
     _lastKnownOutputRoutes = null;
     _lastKnownOutputDeviceIdsOnPhone = null;
     _isRecoveringAudioRoute = false;
+    _lastNativeEvent = null;
+    _androidMicrophoneRestartTimer?.cancel();
+    _androidMicrophoneRestartTimer = null;
+    _androidMicrophoneRestarts.clear();
     unawaited(_mediaDeviceChangeSubscription?.cancel());
     _mediaDeviceChangeSubscription = null;
   }

@@ -14,6 +14,10 @@ internal class VoiceAudioSessionBridge(
     private var messenger: BinaryMessenger? = null
     private var sink: ((NativeVoiceSessionState) -> Unit)? = null
     private val acquiredOwners = mutableSetOf<String>()
+    private val telecomActivator = TelecomCallActivator(
+        mainHandler,
+        log = { message -> session.handler.post { session.note(message) } },
+    )
     private val stateStream = object : VoiceSessionStatesStreamHandler() {
         override fun onListen(p0: Any?, sink: PigeonEventSink<NativeVoiceSessionState>) {
             attachSink(sink)
@@ -81,6 +85,20 @@ internal class VoiceAudioSessionBridge(
 
     override fun outputDevices(callback: (Result<List<NativeVoiceDevice>>) -> Unit) {
         onSession(callback) { session.outputDeviceMessages() }
+    }
+
+    override fun ensureTelecomCallActive(
+        callId: String,
+        callback: (Result<NativeTelecomCallStatus>) -> Unit,
+    ) {
+        mainHandler.post {
+            telecomActivator.ensureActive(callId) { status ->
+                if (status == NativeTelecomCallStatus.ACTIVE) {
+                    session.handler.post { session.refreshRoute("telecomActive") }
+                }
+                callback(Result.success(status))
+            }
+        }
     }
 
     private fun attachSink(events: PigeonEventSink<NativeVoiceSessionState>) {

@@ -103,6 +103,10 @@ class FluxerVoiceAudioSession {
     final List<NativeVoiceDevice> devices = await _api.outputDevices();
     return devices.map(VoiceOutputDevice.fromMessage).toList();
   }
+
+  Future<NativeTelecomCallStatus> ensureTelecomCallActive(String callId) {
+    return _api.ensureTelecomCallActive(callId);
+  }
 }
 
 @immutable
@@ -116,6 +120,7 @@ class VoiceAudioSessionEvent {
     this.activeDeviceId,
     this.telecom = false,
     this.micSilenced = false,
+    this.inputMismatch = false,
   });
 
   factory VoiceAudioSessionEvent.fromMessage(NativeVoiceSessionState state) {
@@ -128,6 +133,7 @@ class VoiceAudioSessionEvent {
       activeDeviceId: state.activeDeviceId,
       telecom: state.telecom,
       micSilenced: state.micSilenced,
+      inputMismatch: state.inputMismatch ?? false,
     );
   }
 
@@ -139,6 +145,7 @@ class VoiceAudioSessionEvent {
   final int? activeDeviceId;
   final bool telecom;
   final bool micSilenced;
+  final bool inputMismatch;
 
   bool get devicesChanged => type == 'devicesChanged';
 }

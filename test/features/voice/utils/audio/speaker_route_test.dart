@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_voice/fluxer_voice.dart'
     show
         FluxerVoiceAudioSession,
+        NativeTelecomCallStatus,
         NativeVoiceActiveRoute,
         NativeVoiceRoute,
         VoiceActiveOutputRoute,
@@ -47,6 +48,15 @@ class _FakeVoiceAudioSessionHostApi extends VoiceAudioSessionHostApi {
 
   @override
   Future<String> diagnostics() async => '';
+
+  NativeTelecomCallStatus telecomStatus = NativeTelecomCallStatus.active;
+
+  @override
+  Future<NativeTelecomCallStatus> ensureTelecomCallActive(String callId) async {
+    calls.add('ensureTelecomCallActive');
+    arguments['ensureTelecomCallActive'] = <String, Object?>{'callId': callId};
+    return telecomStatus;
+  }
 }
 
 class _FakeVoiceActiveRouteHostApi extends VoiceActiveRouteHostApi {
@@ -209,6 +219,38 @@ void main() {
       await acquireNativeVoiceAudioSession(kVoiceCallAudioOwner);
       await releaseNativeVoiceAudioSession(kVoiceCallAudioOwner);
       expect(api.calls, isEmpty);
+    });
+  });
+
+  group('ensureAndroidTelecomCallActive', () {
+    test('confirms an active telecom call on Android', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+      expect(await ensureAndroidTelecomCallActive('call-1'), isTrue);
+      expect(api.arguments['ensureTelecomCallActive'], <String, Object?>{
+        'callId': 'call-1',
+      });
+    });
+
+    test('accepts a missing telecom call so it is not retried', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      api.telecomStatus = NativeTelecomCallStatus.missing;
+
+      expect(await ensureAndroidTelecomCallActive('call-1'), isTrue);
+    });
+
+    test('rejects a telecom call that stayed inactive', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      api.telecomStatus = NativeTelecomCallStatus.inactive;
+
+      expect(await ensureAndroidTelecomCallActive('call-1'), isFalse);
+    });
+
+    test('skips the native call off Android', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+
+      expect(await ensureAndroidTelecomCallActive('call-1'), isTrue);
+      expect(api.calls, isNot(contains('ensureTelecomCallActive')));
     });
   });
 }
