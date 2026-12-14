@@ -1,6 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/invoke_shell_back.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -42,12 +40,8 @@ class _ShellChatBackPopScope extends ConsumerWidget {
       return child;
     }
 
-    ref
-      ..watch(expressionPanelProvider)
-      ..watch(attachmentPanelProvider);
-
     return PopScope(
-      canPop: false,
+      canPop: watchSystemBackLeavesApp(context, ref),
       onPopInvokedWithResult: (bool didPop, _) {
         if (didPop) {
           return;
