@@ -33,4 +33,23 @@ void main() {
       );
     }
   });
+
+  test('a user id finds that private user in direct messages', () async {
+    final FluxerDatabase database = openTestDatabase();
+    await database.userDao.upsertUsers(<UsersCompanion>[
+      UsersCompanion.insert(id: '123456789012345678', username: 'zed'),
+      UsersCompanion.insert(id: '123456789012345679', username: 'amy'),
+    ]);
+    final users = await _loader(database).users(
+      mode: SearchGuildSuggestionMode.none,
+      query: '123456789012345679',
+      currentGuildId: null,
+      guildIds: const <String>[],
+      privateUserIds: const <String>[
+        '123456789012345678',
+        '123456789012345679',
+      ],
+    );
+    expect(users.map((user) => user.username), <String>['amy']);
+  });
 }

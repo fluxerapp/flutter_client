@@ -71,6 +71,11 @@ class SearchSuggestionLoader {
     final List<SearchUserCandidate> candidates = <SearchUserCandidate>[
       for (final db.User row in rows) _fromUserRow(row),
     ];
+    for (final SearchUserCandidate user in candidates) {
+      if (user.id == term) {
+        return <SearchUserCandidate>[user];
+      }
+    }
     return rankSearchSuggestions(
       candidates,
       term,

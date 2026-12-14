@@ -106,6 +106,21 @@ void main() {
       expect(ranked.map((Member m) => m.id).toList(), <String>['2', '1']);
     });
 
+    test('matches a member by exact user id', () {
+      final List<Member> members = <Member>[
+        _member(id: '123456789012345678', username: 'zed'),
+        _member(id: '123456789012345679', username: 'amy'),
+      ];
+      final List<Member> ranked = rankMembersForMentionQuery(
+        members,
+        parseMentionQuery('123456789012345679'),
+        limit: kMentionResultLimit,
+      );
+      expect(ranked.map((Member m) => m.id).toList(), <String>[
+        '123456789012345679',
+      ]);
+    });
+
     test('narrows matches from the full candidate list as query grows', () {
       final List<Member> members = <Member>[
         _member(id: '1', username: 'alpha', globalName: 'Alpha'),

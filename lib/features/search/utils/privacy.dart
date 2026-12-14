@@ -1,6 +1,7 @@
 import 'package:fluxer_app/features/search/domain/query_token.dart';
 import 'package:fluxer_app/features/search/utils/query/quoting.dart';
 import 'package:fluxer_app/features/search/utils/query/tokenizer.dart';
+import 'package:fluxer_app/shared/utils/snowflake_id.dart';
 
 const Set<String> _kUnredactedUserValues = <String>{
   '@me',
@@ -9,7 +10,6 @@ const Set<String> _kUnredactedUserValues = <String>{
   '@everyone',
   '@here',
 };
-final RegExp _snowflake = RegExp(r'^\d{17,20}$');
 final RegExp _needsQuotes = RegExp(r'[\s,\\]');
 
 String truncateNameForStreamerMode(String name) {
@@ -21,7 +21,7 @@ String truncateNameForStreamerMode(String name) {
 }
 
 bool _shouldRedact(String value) =>
-    !_snowflake.hasMatch(value) &&
+    !isProbablySnowflake(value) &&
     !_kUnredactedUserValues.contains(value.toLowerCase());
 
 String _quotePart(String part) {

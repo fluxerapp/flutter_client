@@ -158,6 +158,9 @@ MentionMatchRank mentionMatchRankForMember(
   String? friendNickname,
   String? discriminator,
 }) {
+  if (query == member.id) {
+    return MentionMatchRank.equal;
+  }
   final MemberMentionSearchFields fields = memberMentionSearchFields(
     member,
     friendNickname: friendNickname,

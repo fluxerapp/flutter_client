@@ -1,7 +1,7 @@
 import 'package:fluxer_app/features/search/domain/parse_context.dart';
 import 'package:fluxer_app/features/search/domain/parse_hints.dart';
+import 'package:fluxer_app/shared/utils/snowflake_id.dart';
 
-final RegExp _snowflakeIdPattern = RegExp(r'^\d{17,20}$');
 final RegExp _userTagPattern = RegExp(r'^([A-Za-z0-9_]+)#(\d{4})$');
 final RegExp _bareUsernamePattern = RegExp(r'^[A-Za-z0-9_]+$');
 
@@ -14,7 +14,7 @@ String? resolveSearchUserId(
   if (trimmed.isEmpty) {
     return null;
   }
-  if (_snowflakeIdPattern.hasMatch(trimmed)) {
+  if (isProbablySnowflake(trimmed)) {
     return trimmed;
   }
   if (trimmed.toLowerCase() == '@me') {

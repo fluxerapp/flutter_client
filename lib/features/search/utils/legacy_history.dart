@@ -5,8 +5,7 @@ import 'package:fluxer_app/features/search/domain/token.dart';
 import 'package:fluxer_app/features/search/domain/token_kind.dart';
 import 'package:fluxer_app/features/search/utils/query/display_text.dart';
 import 'package:fluxer_app/features/search/utils/tokens.dart';
-
-final RegExp _snowflakePattern = RegExp(r'^\d{17,20}$');
+import 'package:fluxer_app/shared/utils/snowflake_id.dart';
 
 ({String text, List<SearchToken> tokens}) legacySearchHistoryQuery(
   SearchHistoryEntry entry,
@@ -130,8 +129,7 @@ SearchToken? _legacyToken(
   final String value = raw.trim();
   if (kind.isUser) {
     final String? id =
-        entry.usersByTag[value] ??
-        (_snowflakePattern.hasMatch(value) ? value : null);
+        entry.usersByTag[value] ?? (isProbablySnowflake(value) ? value : null);
     if (id == null) {
       return null;
     }
@@ -144,7 +142,7 @@ SearchToken? _legacyToken(
   if (kind == SearchTokenKind.channel) {
     final String? id =
         entry.channelsByName[value] ??
-        (_snowflakePattern.hasMatch(value) ? value : null);
+        (isProbablySnowflake(value) ? value : null);
     if (id == null) {
       return null;
     }
