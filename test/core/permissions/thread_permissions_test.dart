@@ -139,7 +139,7 @@ void main() {
   final List<dynamic> cases =
       jsonDecode(
             File(
-              'fluxer/packages/constants/src/ThreadPermissionCases.json',
+              'fluxer/fluxer_common/js/fluxer-constants/src/ThreadPermissionCases.json',
             ).readAsStringSync(),
           )
           as List<dynamic>;
