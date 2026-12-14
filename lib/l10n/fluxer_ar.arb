@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "رسائل جماعية",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "القنوات النصية",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "المجتمعات",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "الإعدادات",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "الرئيسية",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "جرّب اسمًا مختلفًا.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "المستخدم",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "أنت",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "رسالة مباشرة",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "رسائل مباشرة",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "الرسائل",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "مفضل",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "مميز بنجمة",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "صندوق الوارد",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "محفوظة",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "إغلاق",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "تم استرداد هذه الهدية",
     "giftSettingsRedeemForYourself": "استرداد لنفسك",
     "giftSettingsShareWithFriend": "مشاركة مع صديق",
-    "premiumPlutoniumTagline": "احصل على حدود أعلى وميزات حصرية مع دعم منصة تواصل مستقلة.",
-    "premiumPurchaseMode": "وضع الشراء",
-    "premiumForMe": "لنفسي",
-    "premiumAsAGift": "كهدية",
     "premiumMonthly": "شهريًا",
     "premiumYearly": "سنويًا",
-    "premiumPerMonth": "شهريًا",
-    "premiumPerYear": "سنويًا",
-    "premiumOneTimePurchase": "شراء لمرة واحدة",
-    "premiumSave17": "وفّر 17%",
-    "premiumUpgradeNow": "الترقية الآن",
     "premiumBuyGift": "شراء هدية",
-    "premiumOneYearGift": "هدية لمدة عام واحد",
-    "premiumOneMonthGift": "هدية شهر واحد",
     "premiumScrollPrompt": "مرر لأسفل لرؤية جميع المزايا المضمنة مع Plutonium",
     "premiumFreeVsPlutonium": "مجاني مقابل Plutonium",
     "premiumFreeColumn": "مجاني",
-    "premiumGiftSectionTitle": "إهداء Plutonium",
-    "premiumGiftSectionDescription": "شارك تجربة Plutonium مع أصدقائك عن طريق شراء اشتراك هدية.",
     "premiumGiftBannerOne": "لديك رمز هدية جديد في انتظارك!",
     "premiumGiftBannerMany": "لديك {count} رمز هدية جديد في انتظارك!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/شهر",
-    "storePlutoniumYearSuffix": "/سنة",
     "storePlutoniumPriceOr": "أو",
-    "storePlutoniumEmojiTitle": "رموزك التعبيرية، في كل مكان",
-    "storePlutoniumEmojiBody": "أضف رموزًا تعبيرية وملصقات مخصصة من أي من مجتمعاتك إلى كل محادثة ومجتمع تتواجد فيه.",
-    "storePlutoniumProfileTitle": "ملف شخصي مميز",
-    "storePlutoniumProfileBody": "احصل على صورة رمزية ولافتة متحركتين، وشارة مشترك، والعلامة المكونة من أربعة أرقام التي تريدها بعد اسم المستخدم الخاص بك*، وملف شخصي منفصل لكل مجتمع.",
-    "storePlutoniumFilesTitle": "إرسال ملفات بحجم يصل إلى 500 ميجابايت",
-    "storePlutoniumFilesBody": "شارك مقاطع الفيديو كاملة الطول والملفات الكبيرة دون تصغيرها أولاً. يمكن للحسابات المجانية إرسال ما يصل إلى 25 ميجابايت.",
-    "storePlutoniumCompareTitle": "قارن بين المجاني وPlutonium",
-    "storePlutoniumCompareMobileNote": "ليست كل هذه الميزات متوفرة في تطبيق الجوال. بعضها متوفر فقط على سطح المكتب.",
-    "storePlutoniumNotAvailable": "غير متاح",
-    "storePlutoniumAvailable": "متاح",
-    "storePlutoniumCompareTag": "اختر الرقم المكون من 4 أرقام بعد اسم المستخدم الخاص بك*",
     "storePlutoniumCompareProfile": "ملف شخصي منفصل لكل مجتمع",
     "storePlutoniumCompareBadge": "شارة المشترك في ملفك الشخصي",
     "storePlutoniumCompareBackgrounds": "خلفيات مكالمات الفيديو التي يمكنك حفظها",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "عناصر الوسائط التي يمكنك حفظها لوقت لاحق",
     "storePlutoniumCompareAnimatedEmoji": "استخدم الرموز التعبيرية المتحركة في الرسائل",
     "storePlutoniumCompareCustomEmoji": "استخدم الرموز التعبيرية والملصقات المخصصة في أي مجتمع",
-    "storePlutoniumCompareVideo": "جودة مكالمات الفيديو ومشاركة الشاشة",
     "storePlutoniumCompareAvatar": "صورة رمزية متحركة ولافتة ملف شخصي",
-    "storePlutoniumCompareEarlyAccess": "وصول مبكر للميزات الجديدة",
     "storePlutoniumCompareThemes": "سمات مخصصة للتطبيق",
-    "storePlutoniumVideoFree": "حتى 720p بمعدل 30 إطارًا في الثانية",
-    "storePlutoniumVideoPlutonium": "حتى 4K بمعدل 60 إطارًا في الثانية",
-    "storePlutoniumTagFootnote": "يمكنك اختيار علامة لا يمتلكها أي شخص آخر بنفس اسم المستخدم. أسماء المستخدمين لا تميز بين الأحرف الكبيرة والصغيرة، لذا فإن Mina#4821 وmina#4821 يعتبران متطابقين. العلامة #0000 محجوزة لأعضاء Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "تعرّف على المزيد حول Visionary.",
-    "storePlutoniumDonatePrompt": "هل تريد فقط دعم تطوير Fluxer مفتوح المصدر؟ ",
-    "storePlutoniumDonateLink": "تبرّع بدلاً من ذلك.",
-    "storePlutoniumHighlightsLead": "يساهم الاشتراك في تمويل Fluxer ويفتح لك",
     "storePlutoniumHighlightEmoji": "رموز تعبيرية وملصقات مخصصة في أي محادثة",
     "storePlutoniumHighlightProfile": "ملف شخصي متحرك، وشارة، ورقم مخصص مكون من 4 أرقام",
-    "storePlutoniumHighlightFiles": "تحميلات تصل إلى 500 ميجابايت",
-    "storePlutoniumHighlightMessages": "إرسال رسائل يصل عدد أحرفها إلى 4,000 حرف",
     "storePlutoniumHighlightCommunityProfile": "ملف شخصي منفصل لكل مجتمع",
     "storePlutoniumHighlightsMore": "والمزيد",
     "storePlutoniumRenewsThroughPlay": "يُجدّد تلقائيًا عبر Google Play حتى تقوم بالإلغاء.",
     "storePlutoniumRenewsThroughAppStore": "يتجدد تلقائيًا عبر App Store حتى تقوم بالإلغاء.",
     "storePlutoniumAlreadySubscribed": "لديك بالفعل اشتراك في Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "وفر {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "تم استلام عملية الشراء. سيظهر Plutonium هنا بمجرد تفعيله.",
     "storePlutoniumVisionaryStatus": "يتضمن Visionary بالفعل وصولاً دائمًا، لذا لا يلزم وجود اشتراك متكرر.",
     "userSettingsNavShortcuts": "اختصارات لوحة المفاتيح",
@@ -16476,10 +16388,6 @@
     "appIconAndroidChangeConfirm": "تغيير الأيقونة",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "السلاسل",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "فهمت",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "بث بدقة 4K بمعدل 60 إطارًا في الثانية",
-    "storePlutoniumStreamBody": "شارك شاشتك أو كاميرتك بدقة تصل إلى 4K بمعدل 60 إطارًا في الثانية. الحسابات المجانية تبث بدقة تصل إلى 720p بمعدل 30.",
-    "storePlutoniumStreamTitleIos": "بث بجودة أعلى",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "شارك شاشتك أو كاميرتك بدقة تصل إلى 1080p بمعدل 60 إطارًا في الثانية في التطبيق، وبدقة تصل إلى 4K بمعدل 60 في تطبيق سطح المكتب. الحسابات المجانية تبث بدقة تصل إلى 720p بمعدل 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "اشتراكك",
-    "storePlutoniumVideoPlutoniumIos": "حتى 1080p بمعدل 60 FPS في التطبيق، وحتى 4K بمعدل 60 FPS على سطح المكتب",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "لا يمكنك اختيار إلا علامة لا يملكها أي شخص آخر لديه اسم المستخدم نفسه. أسماء المستخدمين لا تميّز بين الأحرف الكبيرة والصغيرة، لذا يُعتبر Mina#4821 وmina#4821 الاسم نفسه.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "شروط الاستخدام القياسية من Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

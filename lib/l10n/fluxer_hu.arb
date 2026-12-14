@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Csoportos üzenetek",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Szöveges csatornák",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Közösségek",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Beállítások",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Kezdőlap",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Próbálj meg egy másik nevet.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Felhasználó",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Te",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "Üzenetek",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Üzenetek",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Kedvenc",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Csillagozott",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Beérkezett üzenetek",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Mentve",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Bezárás",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "Ez az ajándék már be lett váltva",
     "giftSettingsRedeemForYourself": "Beváltás magadnak",
     "giftSettingsShareWithFriend": "Megosztás egy ismerőssel",
-    "premiumPlutoniumTagline": "Oldj fel magasabb limiteket és exkluzív funkciókat, miközben támogatsz egy független kommunikációs platformot.",
-    "premiumPurchaseMode": "Vásárlási mód",
-    "premiumForMe": "Nekem",
-    "premiumAsAGift": "Ajándékként",
     "premiumMonthly": "Havi",
     "premiumYearly": "Éves",
-    "premiumPerMonth": "havonta",
-    "premiumPerYear": "évente",
-    "premiumOneTimePurchase": "egyszeri vásárlás",
-    "premiumSave17": "17% megtakarítás",
-    "premiumUpgradeNow": "Csomagváltás most",
     "premiumBuyGift": "Ajándék vásárlása",
-    "premiumOneYearGift": "1 éves ajándék",
-    "premiumOneMonthGift": "1 hónapos ajándék",
     "premiumScrollPrompt": "Görgess lefelé, hogy megtekintsd a Plutonium összes előnyét",
     "premiumFreeVsPlutonium": "Ingyenes vs. Plutonium",
     "premiumFreeColumn": "Ingyenes",
-    "premiumGiftSectionTitle": "Plutonium ajándékozása",
-    "premiumGiftSectionDescription": "Oszd meg a Plutonium élményt barátaiddal egy ajándék-előfizetés megvásárlásával.",
     "premiumGiftBannerOne": "Új ajándékkód vár rád!",
     "premiumGiftBannerMany": "{count} új ajándékkód vár rád!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/hó",
-    "storePlutoniumYearSuffix": "/év",
     "storePlutoniumPriceOr": "vagy",
-    "storePlutoniumEmojiTitle": "Emojijaid mindenhol",
-    "storePlutoniumEmojiBody": "Hozd el a közösségeid egyedi emojijait és matricáit minden csevegésbe és közösségbe, ahol éppen vagy.",
-    "storePlutoniumProfileTitle": "Egy profil, ami kitűnik",
-    "storePlutoniumProfileBody": "Szerezz animált profilképet és borítóképet, előfizetői jelvényt, a kívánt négyjegyű címkét a felhasználóneved után*, és külön profilt minden közösséghez.",
-    "storePlutoniumFilesTitle": "Fájlok küldése akár 500 MB-ig",
-    "storePlutoniumFilesBody": "Ossz meg teljes hosszúságú videókat és nagy fájlokat anélkül, hogy előbb lekicsinyítenéd őket. Az ingyenes fiókok legfeljebb 25 MB-ot küldhetnek.",
-    "storePlutoniumCompareTitle": "Ingyenes és Plutonium összehasonlítása",
-    "storePlutoniumCompareMobileNote": "Nem mindegyik funkció érhető el a mobilalkalmazásban. Néhány csak asztali gépen használható.",
-    "storePlutoniumNotAvailable": "Nem elérhető",
-    "storePlutoniumAvailable": "Elérhető",
-    "storePlutoniumCompareTag": "Válaszd ki a felhasználóneved utáni 4 jegyű számot*",
     "storePlutoniumCompareProfile": "Külön profil minden közösséghez",
     "storePlutoniumCompareBadge": "Előfizetői jelvény a profilodon",
     "storePlutoniumCompareBackgrounds": "Elmenthető videohívási háttérképek",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "Médiaelemek, amelyeket elmenthetsz későbbre",
     "storePlutoniumCompareAnimatedEmoji": "Animált emojik használata az üzenetekben",
     "storePlutoniumCompareCustomEmoji": "Használj egyéni emojikat és matricákat bármelyik közösségben",
-    "storePlutoniumCompareVideo": "Videohívás és képernyőmegosztás minősége",
     "storePlutoniumCompareAvatar": "Animált avatár és profilbanner",
-    "storePlutoniumCompareEarlyAccess": "Korai hozzáférés az új funkciókhoz",
     "storePlutoniumCompareThemes": "Egyéni témák az alkalmazáshoz",
-    "storePlutoniumVideoFree": "Akár 720p felbontás 30 FPS sebességgel",
-    "storePlutoniumVideoPlutonium": "Akár 4K felbontás 60 FPS sebességgel",
-    "storePlutoniumTagFootnote": "Csak olyan címkét választhatsz, amellyel még senki más nem rendelkezik ugyanazzal a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít. A #0000 címke a Fluxer Visionary tagok számára van fenntartva.",
     "storePlutoniumLearnVisionary": "Tudj meg többet a Visionaryról.",
-    "storePlutoniumDonatePrompt": "Csak a Fluxer nyílt forráskódú fejlesztését szeretnéd támogatni? ",
-    "storePlutoniumDonateLink": "Adományozz inkább.",
-    "storePlutoniumHighlightsLead": "Az előfizetéssel támogatod a Fluxert, és feloldod a következőket",
     "storePlutoniumHighlightEmoji": "Egyéni emojik és matricák bármely csevegésben",
     "storePlutoniumHighlightProfile": "Animált profil, jelvény és egyedi 4 számjegyű szám",
-    "storePlutoniumHighlightFiles": "Feltöltések akár 500 MB-ig",
-    "storePlutoniumHighlightMessages": "Akár 4000 karakteres üzenetek küldése",
     "storePlutoniumHighlightCommunityProfile": "Külön profil minden közösséghez",
     "storePlutoniumHighlightsMore": "És még sok más",
     "storePlutoniumRenewsThroughPlay": "A lemondásig automatikusan megújul a Google Playen keresztül.",
     "storePlutoniumRenewsThroughAppStore": "Az App Store-on keresztül automatikusan megújul, amíg le nem mondod.",
     "storePlutoniumAlreadySubscribed": "Már van Fluxer Plutonium előfizetésed.",
-    "storePlutoniumSavePercent": "Spórolj {percent}%-ot",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Vásárlás megérkezett. A Plutonium itt jelenik meg, amint aktiválódik.",
     "storePlutoniumVisionaryStatus": "A Visionary már tartalmazza az állandó hozzáférést, így nincs szükség ismétlődő előfizetésre.",
     "userSettingsNavShortcuts": "Billentyűparancsok",
@@ -16476,10 +16388,6 @@
     "appIconAndroidChangeConfirm": "Ikon módosítása",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "Szálak",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "Értem",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Streamelj 4K felbontásban, 60 FPS sebességgel",
-    "storePlutoniumStreamBody": "Oszd meg a képernyődet vagy a kamerádat akár 4K felbontásban, 60 képkocka/másodperc sebességgel. Az ingyenes fiókok 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek.",
-    "storePlutoniumStreamTitleIos": "Streamelj jobb minőségben",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Oszd meg a képernyődet vagy a kamerádat akár 1080p felbontásban, 60 képkocka/másodperc sebességgel az alkalmazásban, és akár 4K felbontásban, 60 képkocka/másodperc sebességgel az asztali alkalmazásban. Az ingyenes fiókok legfeljebb 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Az előfizetésed",
-    "storePlutoniumVideoPlutoniumIos": "Akár 1080p 60 FPS-sel az alkalmazásban, akár 4K 60 FPS-sel asztali gépen",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Csak olyan címkét választhatsz, amely még senkinél sincs meg ugyanezzel a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Az Apple általános felhasználási feltételei (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

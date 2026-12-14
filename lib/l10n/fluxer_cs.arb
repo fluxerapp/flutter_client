@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Skupinové zprávy",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Textové kanály",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Komunity",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Nastavení",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Domů",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Zkuste jiné jméno.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Uživatel",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Vy",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "SZ",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Zprávy",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Obl.",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Označené",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Doručené",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Uloženo",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Zavřít",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "Tento dárek byl uplatněn",
     "giftSettingsRedeemForYourself": "Uplatnit pro sebe",
     "giftSettingsShareWithFriend": "Sdílet s přítelem",
-    "premiumPlutoniumTagline": "Odemkněte vyšší limity a exkluzivní funkce a zároveň podpořte nezávislou komunikační platformu.",
-    "premiumPurchaseMode": "Režim nákupu",
-    "premiumForMe": "Pro mě",
-    "premiumAsAGift": "Jako dárek",
     "premiumMonthly": "Měsíčně",
     "premiumYearly": "Ročně",
-    "premiumPerMonth": "měsíčně",
-    "premiumPerYear": "ročně",
-    "premiumOneTimePurchase": "jednorázový nákup",
-    "premiumSave17": "Ušetřete 17 %",
-    "premiumUpgradeNow": "Upgradovat",
     "premiumBuyGift": "Koupit dárek",
-    "premiumOneYearGift": "Dárek na 1 rok",
-    "premiumOneMonthGift": "Dárek na 1 měsíc",
     "premiumScrollPrompt": "Přejděte dolů a zobrazte všechny výhody zahrnuté v Plutonium",
     "premiumFreeVsPlutonium": "Zdarma vs Plutonium",
     "premiumFreeColumn": "Zdarma",
-    "premiumGiftSectionTitle": "Darovat Plutonium",
-    "premiumGiftSectionDescription": "Sdílejte zážitek z Plutonium se svými přáteli zakoupením dárkového předplatného.",
     "premiumGiftBannerOne": "Čeká na vás nový dárkový kód!",
     "premiumGiftBannerMany": "Čeká na vás {count} nových dárkových kódů!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/měs.",
-    "storePlutoniumYearSuffix": "/rok",
     "storePlutoniumPriceOr": "nebo",
-    "storePlutoniumEmojiTitle": "Vaše emoji všude",
-    "storePlutoniumEmojiBody": "Používejte vlastní emoji a samolepky ze všech svých komunit v každém chatu a komunitě, ve které jste.",
-    "storePlutoniumProfileTitle": "Profil, který vynikne",
-    "storePlutoniumProfileBody": "Získejte animovaný avatar a banner, odznak předplatitele, vybraný čtyřmístný tag za uživatelským jménem* a samostatný profil pro každou komunitu.",
-    "storePlutoniumFilesTitle": "Posílejte soubory až do 500 MB",
-    "storePlutoniumFilesBody": "Sdílejte celovečerní videa a velké soubory, aniž byste je museli zmenšovat. Bezplatné účty mohou odesílat až 25 MB.",
-    "storePlutoniumCompareTitle": "Porovnání verze zdarma a Plutonium",
-    "storePlutoniumCompareMobileNote": "Ne všechny tyto funkce jsou v mobilní aplikaci. Některé jsou dostupné pouze na počítači.",
-    "storePlutoniumNotAvailable": "Není k dispozici",
-    "storePlutoniumAvailable": "K dispozici",
-    "storePlutoniumCompareTag": "Vyberte 4místné číslo za svým uživatelským jménem*",
     "storePlutoniumCompareProfile": "Samostatný profil pro každou komunitu",
     "storePlutoniumCompareBadge": "Odznak předplatitele na vašem profilu",
     "storePlutoniumCompareBackgrounds": "Video pozadí, která si můžete uložit",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "Média, která si můžete uložit na později",
     "storePlutoniumCompareAnimatedEmoji": "Používat animované emoji ve zprávách",
     "storePlutoniumCompareCustomEmoji": "Používejte vlastní emoji a samolepky v jakékoli komunitě",
-    "storePlutoniumCompareVideo": "Kvalita videohovoru a sdílení obrazovky",
     "storePlutoniumCompareAvatar": "Animovaný avatar a profilový banner",
-    "storePlutoniumCompareEarlyAccess": "Předběžný přístup k novým funkcím",
     "storePlutoniumCompareThemes": "Vlastní motivy pro aplikaci",
-    "storePlutoniumVideoFree": "Až 720p při 30 snímcích za sekundu",
-    "storePlutoniumVideoPlutonium": "Až 4K při 60 snímcích za sekundu",
-    "storePlutoniumTagFootnote": "Můžete si vybrat pouze takový tag, který ještě nikdo jiný se stejným uživatelským jménem nemá. Uživatelská jména nerozlišují velká a malá písmena, takže Mina#4821 a mina#4821 se počítají jako stejná. Tag #0000 je vyhrazen pro členy Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Zjistěte více o Visionary.",
-    "storePlutoniumDonatePrompt": "Chcete jen podpořit open source vývoj Fluxeru? ",
-    "storePlutoniumDonateLink": "Místo toho přispějte.",
-    "storePlutoniumHighlightsLead": "Předplacením podpoříte Fluxer a odemknete si",
     "storePlutoniumHighlightEmoji": "Vlastní emoji a samolepky v jakémkoli chatu",
     "storePlutoniumHighlightProfile": "Animovaný profil, odznak a vybrané čtyřmístné číslo",
-    "storePlutoniumHighlightFiles": "Nahrávání souborů až do 500 MB",
-    "storePlutoniumHighlightMessages": "Posílejte zprávy o délce až 4 000 znaků",
     "storePlutoniumHighlightCommunityProfile": "Samostatný profil pro každou komunitu",
     "storePlutoniumHighlightsMore": "A další",
     "storePlutoniumRenewsThroughPlay": "Automaticky se obnovuje přes Google Play, dokud předplatné nezrušíte.",
     "storePlutoniumRenewsThroughAppStore": "Automaticky se obnovuje přes App Store, dokud předplatné nezrušíte.",
     "storePlutoniumAlreadySubscribed": "Už máte předplatné Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Ušetřete {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Nákup přijat. Plutonium se zde zobrazí, jakmile se aktivuje.",
     "storePlutoniumVisionaryStatus": "Visionary již zahrnuje trvalý přístup, takže opakované předplatné není potřeba.",
     "userSettingsNavShortcuts": "Zkratky",
@@ -16475,10 +16387,6 @@
     "appIconAndroidChangeConfirm": "Změnit ikonu",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "Vlákna",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "Rozumím",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Streamujte ve 4K při 60 snímcích za sekundu",
-    "storePlutoniumStreamBody": "Sdílejte svou obrazovku nebo kameru ve 4K při 60 snímcích za sekundu. Bezplatné účty streamují ve 720p při 30.",
-    "storePlutoniumStreamTitleIos": "Streamujte ve vyšší kvalitě",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Sdílejte svou obrazovku nebo kameru v aplikaci až v 1080p při 60 snímcích za sekundu a v aplikaci pro počítač až ve 4K při 60. Bezplatné účty streamují až v 720p při 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Vaše předplatné",
-    "storePlutoniumVideoPlutoniumIos": "Až 1080p při 60 FPS v aplikaci, až 4K při 60 FPS na počítači",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Vybrat si můžete jen tag, který ještě nemá nikdo jiný se stejným uživatelským jménem. U uživatelských jmen nezáleží na velikosti písmen, takže Mina#4821 a mina#4821 se počítají jako stejné.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Standardní podmínky použití Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."
