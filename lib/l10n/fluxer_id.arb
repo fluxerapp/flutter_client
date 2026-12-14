@@ -10519,25 +10519,12 @@
     "giftSettingsAlreadyRedeemed": "Hadiah ini sudah ditukarkan",
     "giftSettingsRedeemForYourself": "Tukarkan untuk diri sendiri",
     "giftSettingsShareWithFriend": "Bagikan ke teman",
-    "premiumPlutoniumTagline": "Dapatkan batas lebih tinggi dan fitur eksklusif sambil mendukung platform komunikasi independen.",
-    "premiumPurchaseMode": "Mode pembelian",
-    "premiumForMe": "Untuk saya",
-    "premiumAsAGift": "Sebagai hadiah",
     "premiumMonthly": "Bulanan",
     "premiumYearly": "Tahunan",
-    "premiumPerMonth": "per bulan",
-    "premiumPerYear": "per tahun",
-    "premiumOneTimePurchase": "pembelian satu kali",
-    "premiumSave17": "Hemat 17%",
-    "premiumUpgradeNow": "Upgrade sekarang",
     "premiumBuyGift": "Beli hadiah",
-    "premiumOneYearGift": "Hadiah 1 tahun",
-    "premiumOneMonthGift": "Hadiah 1 bulan",
     "premiumScrollPrompt": "Gulir ke bawah untuk melihat semua keuntungan yang disertakan dengan Plutonium",
     "premiumFreeVsPlutonium": "Gratis vs Plutonium",
     "premiumFreeColumn": "Gratis",
-    "premiumGiftSectionTitle": "Hadiah Plutonium",
-    "premiumGiftSectionDescription": "Bagikan pengalaman Plutonium dengan teman Anda dengan membeli langganan hadiah.",
     "premiumGiftBannerOne": "Anda punya kode hadiah baru yang menunggu!",
     "premiumGiftBannerMany": "Anda punya {count} kode hadiah baru yang menunggu!",
     "@premiumGiftBannerMany": {
@@ -10668,20 +10655,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/bln",
-    "storePlutoniumYearSuffix": "/thn",
     "storePlutoniumPriceOr": "atau",
-    "storePlutoniumEmojiTitle": "Emoji Anda, di mana saja",
-    "storePlutoniumEmojiBody": "Bawa emoji dan stiker kustom dari komunitas mana pun ke setiap chat dan komunitas tempat Anda berada.",
-    "storePlutoniumProfileTitle": "Profil yang menonjol",
-    "storePlutoniumProfileBody": "Dapatkan avatar dan banner animasi, lencana pelanggan, tag empat digit yang Anda inginkan setelah nama pengguna Anda*, dan profil terpisah untuk setiap komunitas.",
-    "storePlutoniumFilesTitle": "Kirim file hingga 500 MB",
-    "storePlutoniumFilesBody": "Bagikan video berdurasi penuh dan file besar tanpa mengecilkannya terlebih dahulu. Akun gratis dapat mengirim hingga 25 MB.",
-    "storePlutoniumCompareTitle": "Bandingkan Gratis dan Plutonium",
-    "storePlutoniumCompareMobileNote": "Tidak semua fitur ini ada di aplikasi seluler. Beberapa hanya tersedia di desktop.",
-    "storePlutoniumNotAvailable": "Tidak tersedia",
-    "storePlutoniumAvailable": "Tersedia",
-    "storePlutoniumCompareTag": "Pilih 4 digit angka setelah nama pengguna Anda*",
     "storePlutoniumCompareProfile": "Profil terpisah untuk setiap komunitas",
     "storePlutoniumCompareBadge": "Lencana pelanggan di profil Anda",
     "storePlutoniumCompareBackgrounds": "Latar belakang panggilan video yang bisa Anda simpan",
@@ -10692,34 +10666,16 @@
     "storePlutoniumCompareSavedMedia": "Item media yang bisa Anda simpan nanti",
     "storePlutoniumCompareAnimatedEmoji": "Gunakan emoji animasi dalam pesan",
     "storePlutoniumCompareCustomEmoji": "Gunakan emoji dan stiker kustom di komunitas mana pun",
-    "storePlutoniumCompareVideo": "Kualitas panggilan video dan berbagi layar",
     "storePlutoniumCompareAvatar": "Avatar dan banner profil animasi",
-    "storePlutoniumCompareEarlyAccess": "Akses awal ke fitur baru",
     "storePlutoniumCompareThemes": "Tema kustom untuk aplikasi",
-    "storePlutoniumVideoFree": "Hingga 720p pada 30 FPS",
-    "storePlutoniumVideoPlutonium": "Hingga 4K pada 60 FPS",
-    "storePlutoniumTagFootnote": "Anda hanya dapat memilih tag yang belum dimiliki oleh orang lain dengan nama pengguna yang sama. Nama pengguna tidak peka huruf besar/kecil, jadi Mina#4821 dan mina#4821 dianggap sama. Tag #0000 dicadangkan untuk anggota Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Pelajari lebih lanjut tentang Visionary.",
-    "storePlutoniumDonatePrompt": "Hanya ingin mendukung pengembangan sumber terbuka Fluxer? ",
-    "storePlutoniumDonateLink": "Donasi saja.",
-    "storePlutoniumHighlightsLead": "Berlangganan mendanai Fluxer dan membuka kunci",
     "storePlutoniumHighlightEmoji": "Emoji dan stiker kustom di chat mana pun",
     "storePlutoniumHighlightProfile": "Profil animasi, lencana, dan nomor 4 digit kustom",
-    "storePlutoniumHighlightFiles": "Unggah hingga 500 MB",
-    "storePlutoniumHighlightMessages": "Kirim pesan hingga 4.000 karakter",
     "storePlutoniumHighlightCommunityProfile": "Profil terpisah untuk setiap komunitas",
     "storePlutoniumHighlightsMore": "Dan lainnya",
     "storePlutoniumRenewsThroughPlay": "Diperbarui secara otomatis melalui Google Play sampai Anda membatalkan.",
     "storePlutoniumRenewsThroughAppStore": "Diperbarui secara otomatis melalui App Store sampai Anda membatalkan.",
     "storePlutoniumAlreadySubscribed": "Anda sudah memiliki langganan Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Hemat {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Pembelian diterima. Plutonium akan muncul di sini setelah aktif.",
     "storePlutoniumVisionaryStatus": "Visionary sudah termasuk akses permanen, jadi langganan berulang tidak diperlukan.",
     "userSettingsNavPrivacyDashboard": "Dasbor Privasi",
@@ -11656,10 +11612,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Pesan grup",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Saluran teks",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -11671,10 +11623,6 @@
     "quickSwitcherSectionCommunities": "Komunitas",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Pengaturan",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Beranda",
     "@quickSwitcherHomeLabel": {
@@ -11735,42 +11683,6 @@
     "quickSwitcherFriendsNoMatchHint": "Coba nama lain.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Pengguna",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Kamu",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "Chat pribadi",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Pesan",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Favorit",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Ditandai",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Kotak masuk",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Tersimpan",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Tutup",
     "@uiClose": {
@@ -16493,10 +16405,6 @@
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
     },
-    "quickSwitcherSectionThreads": "Utas",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
-    },
     "uiUnderstood": "Mengerti",
     "@uiUnderstood": {
         "description": "Label of the single button that dismisses an error or info dialog after reading it."
@@ -19415,25 +19323,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Streaming dalam 4K pada 60 FPS",
-    "storePlutoniumStreamBody": "Bagikan layar atau kamera Anda dalam kualitas hingga 4K pada 60 frame per detik. Akun gratis melakukan streaming hingga 720p pada 30.",
-    "storePlutoniumStreamTitleIos": "Streaming dalam kualitas lebih tinggi",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Bagikan layar atau kameramu hingga 1080p pada 60 frame per detik di aplikasi ini, dan hingga 4K pada 60 di aplikasi desktop. Akun gratis melakukan streaming hingga 720p pada 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Langgananmu",
-    "storePlutoniumVideoPlutoniumIos": "Hingga 1080p pada 60 FPS di aplikasi ini, hingga 4K pada 60 FPS di desktop",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Kamu hanya bisa memilih tag yang belum dimiliki orang lain dengan nama pengguna yang sama. Nama pengguna tidak membedakan huruf besar dan kecil, jadi Mina#4821 dan mina#4821 dianggap sama.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Ketentuan Penggunaan standar Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

@@ -10519,25 +10519,12 @@
     "giftSettingsAlreadyRedeemed": "המתנה הזו כבר מומשה",
     "giftSettingsRedeemForYourself": "ממש לעצמך",
     "giftSettingsShareWithFriend": "שתף עם חבר",
-    "premiumPlutoniumTagline": "קבל גישה למגבלות גבוהות יותר ולתכונות בלעדיות, ותמוך בפלטפורמת תקשורת עצמאית.",
-    "premiumPurchaseMode": "מצב רכישה",
-    "premiumForMe": "בשבילי",
-    "premiumAsAGift": "כמתנה",
     "premiumMonthly": "חודשי",
     "premiumYearly": "שנתי",
-    "premiumPerMonth": "לחודש",
-    "premiumPerYear": "לשנה",
-    "premiumOneTimePurchase": "רכישה חד-פעמית",
-    "premiumSave17": "חיסכון של 17%",
-    "premiumUpgradeNow": "שדרג עכשיו",
     "premiumBuyGift": "קניית מתנה",
-    "premiumOneYearGift": "מתנה לשנה",
-    "premiumOneMonthGift": "מתנה לחודש אחד",
     "premiumScrollPrompt": "גלול למטה כדי לראות את כל ההטבות הכלולות ב-Plutonium",
     "premiumFreeVsPlutonium": "חינם לעומת Plutonium",
     "premiumFreeColumn": "חינם",
-    "premiumGiftSectionTitle": "הענק Plutonium",
-    "premiumGiftSectionDescription": "שתף את חווית ה-Plutonium עם חבריך על ידי רכישת מנוי מתנה.",
     "premiumGiftBannerOne": "יש לך קוד מתנה חדש שמחכה לך!",
     "premiumGiftBannerMany": "יש לך {count} קודי מתנה חדשים שמחכים לך!",
     "@premiumGiftBannerMany": {
@@ -10668,20 +10655,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/חודש",
-    "storePlutoniumYearSuffix": "/שנה",
     "storePlutoniumPriceOr": "או",
-    "storePlutoniumEmojiTitle": "האימוג'ים שלך, בכל מקום",
-    "storePlutoniumEmojiBody": "הבא אמוג'יז ומדבקות מותאמים אישית מכל אחת מהקהילות שלך לכל צ'אט וקהילה שבהם אתה נמצא.",
-    "storePlutoniumProfileTitle": "פרופיל שיבלוט",
-    "storePlutoniumProfileBody": "קבל תמונת פרופיל ובאנר מונפשים, תג מנוי, תגית בת ארבע ספרות לבחירתך אחרי שם המשתמש שלך*, ופרופיל נפרד לכל קהילה.",
-    "storePlutoniumFilesTitle": "שלח קבצים עד 500 מ״ב",
-    "storePlutoniumFilesBody": "שתף סרטונים באורך מלא וקבצים גדולים מבלי לכווץ אותם קודם. חשבונות חינמיים יכולים לשלוח עד 25 מגה-בייט.",
-    "storePlutoniumCompareTitle": "השווה בין חינם ל-Plutonium",
-    "storePlutoniumCompareMobileNote": "לא כל התכונות האלה זמינות באפליקציה לנייד. חלקן זמינות רק במחשב שולחני.",
-    "storePlutoniumNotAvailable": "לא זמין",
-    "storePlutoniumAvailable": "זמינה",
-    "storePlutoniumCompareTag": "בחר את המספר בן 4 הספרות אחרי שם המשתמש שלך*",
     "storePlutoniumCompareProfile": "פרופיל נפרד לכל קהילה",
     "storePlutoniumCompareBadge": "תג מנוי בפרופיל שלך",
     "storePlutoniumCompareBackgrounds": "רקעים לשיחות וידאו שתוכל לשמור",
@@ -10692,34 +10666,16 @@
     "storePlutoniumCompareSavedMedia": "פריטי מדיה שתוכל לשמור למועד מאוחר יותר",
     "storePlutoniumCompareAnimatedEmoji": "השתמש באימוג'י מונפשים בהודעות",
     "storePlutoniumCompareCustomEmoji": "השתמש באימוג'י ומדבקות מותאמים אישית בכל קהילה",
-    "storePlutoniumCompareVideo": "איכות שיחות וידאו ושיתוף מסך",
     "storePlutoniumCompareAvatar": "תמונת פרופיל וכרזת פרופיל מונפשות",
-    "storePlutoniumCompareEarlyAccess": "גישה מוקדמת לתכונות חדשות",
     "storePlutoniumCompareThemes": "ערכות נושא מותאמות אישית לאפליקציה",
-    "storePlutoniumVideoFree": "עד 720p ב-30 FPS",
-    "storePlutoniumVideoPlutonium": "עד 4K ב-60 FPS",
-    "storePlutoniumTagFootnote": "ניתן לבחור תגית שאין לאף אחד אחר עם אותו שם משתמש. שמות משתמש אינם תלויי רישיות, כך ש-Mina#4821 ו-mina#4821 נחשבים זהים. התגית #0000 שמורה לחברי Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "למידע נוסף על Visionary.",
-    "storePlutoniumDonatePrompt": "רק רוצה לתמוך בפיתוח הקוד הפתוח של Fluxer? ",
-    "storePlutoniumDonateLink": "לתרום במקום זאת.",
-    "storePlutoniumHighlightsLead": "המינוי מממן את Fluxer ופותח",
     "storePlutoniumHighlightEmoji": "אימוג'י ומדבקות מותאמים אישית בכל צ'אט",
     "storePlutoniumHighlightProfile": "פרופיל מונפש, תג ומספר 4-ספרתי מותאם אישית",
-    "storePlutoniumHighlightFiles": "העלאות עד 500 מגה-בייט",
-    "storePlutoniumHighlightMessages": "שליחת הודעות באורך של עד 4,000 תווים",
     "storePlutoniumHighlightCommunityProfile": "פרופיל נפרד לכל קהילה",
     "storePlutoniumHighlightsMore": "ועוד",
     "storePlutoniumRenewsThroughPlay": "מתחדש אוטומטית דרך Google Play עד שתבטל.",
     "storePlutoniumRenewsThroughAppStore": "מתחדש אוטומטית דרך App Store עד לביטול.",
     "storePlutoniumAlreadySubscribed": "כבר יש לך מנוי ל-Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "חסוך {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "הרכישה התקבלה. Plutonium יופיע כאן לאחר הפעלתו.",
     "storePlutoniumVisionaryStatus": "Visionary כבר כולל גישה קבועה, כך שאין צורך במנוי חוזר.",
     "userSettingsNavPrivacyDashboard": "לוח הבקרה של פרטיות",
@@ -11656,10 +11612,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "הודעות קבוצתיות",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "ערוצי טקסט",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -11671,10 +11623,6 @@
     "quickSwitcherSectionCommunities": "קהילות",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "הגדרות",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "בית",
     "@quickSwitcherHomeLabel": {
@@ -11735,42 +11683,6 @@
     "quickSwitcherFriendsNoMatchHint": "נסה שם אחר.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "משתמש",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "אתה",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "צ'אט",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "הודעות ישירות",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "הודעות",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "מועדפים",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "מועדפים",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "תיבת דואר נכנס",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "נשמר",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "סגירה",
     "@uiClose": {
@@ -16494,10 +16406,6 @@
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
     },
-    "quickSwitcherSectionThreads": "שרשורים",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
-    },
     "uiUnderstood": "הבנתי",
     "@uiUnderstood": {
         "description": "Label of the single button that dismisses an error or info dialog after reading it."
@@ -19415,25 +19323,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "שדר ב-4K ב-60 FPS",
-    "storePlutoniumStreamBody": "שתף את המסך או המצלמה שלך באיכות של עד 4K ב-60 פריימים לשנייה. חשבונות חינמיים משדרים באיכות של עד 720p ב-30.",
-    "storePlutoniumStreamTitleIos": "שידור באיכות גבוהה יותר",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "שתף את המסך או המצלמה שלך באיכות של עד 1080p ב-60 פריימים לשנייה באפליקציה, ועד 4K ב-60 באפליקציה למחשב. חשבונות חינמיים משדרים באיכות של עד 720p ב-30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "המנוי שלך",
-    "storePlutoniumVideoPlutoniumIos": "עד 1080p ב-60 FPS באפליקציה, עד 4K ב-60 FPS במחשב",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "אפשר לבחור רק תגית שאין לאף אחד אחר עם אותו שם משתמש. שמות משתמש אינם תלויי רישיות, ולכן Mina#4821 ו-mina#4821 נחשבים לאותו שם.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "תנאי השימוש הסטנדרטיים של Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."
