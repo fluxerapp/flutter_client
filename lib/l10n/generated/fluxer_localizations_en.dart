@@ -23708,6 +23708,31 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
       'Something is wrong with the instance.\nShould be fixed in a second!';
 
   @override
+  String instanceUnavailableTitle(String domain) {
+    return 'Can\'t reach $domain';
+  }
+
+  @override
+  String get instanceUnavailableBody =>
+      'Fluxer keeps trying to reconnect. In the meantime, you can switch to an account on another instance.';
+
+  @override
+  String get instanceMaintenanceTitle => 'Down for maintenance';
+
+  @override
+  String instanceMaintenanceBody(String domain) {
+    return '$domain is undergoing maintenance. Fluxer reconnects on its own once it\'s back.';
+  }
+
+  @override
+  String instanceMaintenanceExpectedBack(String time) {
+    return 'Expected back around $time.';
+  }
+
+  @override
+  String get instanceMaintenanceDetails => 'View maintenance details';
+
+  @override
   String get gatewayReconnectingToast => 'Reconnecting…';
 
   @override
@@ -23921,6 +23946,14 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get logInWithPasskey => 'Log in with a passkey';
 
   @override
+  String get signInFinishInBrowser =>
+      'Finish signing in in your browser. This window closes when you\'re done.';
+
+  @override
+  String get signInBrowserOpenFailed =>
+      'Couldn\'t open your browser. Set a default browser and try again.';
+
+  @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
       'both':
@@ -23958,6 +23991,19 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get register => 'Register';
+
+  @override
+  String loginHeading(String productName) {
+    return 'Sign in to $productName';
+  }
+
+  @override
+  String loginNewAccountPrompt(String productName) {
+    return 'New to $productName? ';
+  }
+
+  @override
+  String get loginCreateAccountLink => 'Create an account';
 
   @override
   String get orDivider => 'OR';
@@ -24034,6 +24080,10 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
       'Passkeys from this instance don\'t work in this app, and your account has no other verification method. Sign in on the web instead.';
 
   @override
+  String get mfaPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux, and your account has no other verification method. Add an authenticator app to your account on another device, then sign in here with its code.';
+
+  @override
   String get mfaUseSecurityKey => 'Try security key / passkey instead';
 
   @override
@@ -24078,6 +24128,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get profileTabMenuSwitchAccounts => 'Switch accounts';
+
+  @override
+  String get profileTabMenuFriends => 'Friends';
 
   @override
   String get statusChangeSheetTitle => 'Set status';
@@ -24953,6 +25006,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get incomingVoiceCallTitle => 'Incoming voice call';
 
   @override
+  String get incomingVoiceCallSubtitle => 'Voice call';
+
+  @override
   String get incomingVoiceCallAccept => 'Accept';
 
   @override
@@ -24960,6 +25016,12 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get incomingVoiceCallLabel => 'Incoming call';
+
+  @override
+  String get incomingVoiceCallNotificationChannel => 'Incoming calls';
+
+  @override
+  String get missedVoiceCallNotificationChannel => 'Missed calls';
 
   @override
   String get incomingVoiceCallIgnore => 'Ignore';
@@ -25267,6 +25329,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get emojiAutocompleteDefaultLabel => 'Default emoji';
+
+  @override
+  String get messageEmojiTooltipHint => 'Click to learn more';
 
   @override
   String emojiInfoDefaultDescription(String productName) {
@@ -25712,6 +25777,10 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get aboutMeHelperText => 'You can use links, emoji, and Markdown.';
 
   @override
+  String get aboutMePlaceholder =>
+      'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.';
+
+  @override
   String get emojiPickerTitle => 'Emoji';
 
   @override
@@ -25940,6 +26009,10 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   @override
   String get sudoPasskeyUnavailable =>
       'Passkeys from this instance don\'t work in this app. Use your authenticator app or a backup code, or confirm on the web.';
+
+  @override
+  String get sudoPasskeyUnavailableOnLinux =>
+      'This app can\'t use passkeys on Linux. Confirm this action on the web or on another device instead.';
 
   @override
   String get securityAccountTitle => 'Account';
@@ -27410,6 +27483,17 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get typingIndicatorMultiple => 'Several people are typing...';
 
   @override
+  String typingIndicatorPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are typing...',
+      one: '$count person is typing...',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get typingIndicatorHandful =>
       'A handful of keyboard warriors are assembling...';
 
@@ -27722,6 +27806,32 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   @override
   String slowmodeTooltipSetChannel(String durationLabel) {
     return 'Slowmode is set to $durationLabel for this channel.';
+  }
+
+  @override
+  String slowmodeDurationSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String slowmodeDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String slowmodeDurationHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String slowmodeDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -28069,6 +28179,11 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
       'This mature community is not available to your account.';
 
   @override
+  String matureContentIosWebOptInInstanceBody(String webAddress) {
+    return 'Turn on age-restricted communities and channels at $webAddress in your browser or in the desktop app. They stay hidden in the iOS app until you do.';
+  }
+
+  @override
   String get matureCategoryUnavailableBody =>
       'This mature category is not available to your account.';
 
@@ -28344,6 +28459,33 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get connectionEnterDomain => 'Enter a domain.';
 
   @override
+  String get connectionsEmptyDescriptionAccounts =>
+      'Link your accounts or verify domain ownership to display them on your profile.';
+
+  @override
+  String connectionsAddProviderAriaLabel(String providerName) {
+    return 'Add $providerName connection';
+  }
+
+  @override
+  String connectionConnectWithProvider(String providerName) {
+    return 'Connect with $providerName';
+  }
+
+  @override
+  String connectionProviderInstructions(String providerName) {
+    return '$providerName opens in your browser. Sign in there to connect your account.';
+  }
+
+  @override
+  String connectionProviderAuthorizeFailed(String providerName) {
+    return 'Couldn\'t start $providerName authorisation.';
+  }
+
+  @override
+  String get connectionUnavailable => 'No longer available';
+
+  @override
   String get lookAndFeelThemeSectionTitle => 'Theme';
 
   @override
@@ -28401,6 +28543,14 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   @override
   String get lookAndFeelSyncThemeAcrossDevicesSystemDescription =>
       'System theme automatically disables sync to track your system\'s preference on this device.';
+
+  @override
+  String get lookAndFeelUseSystemDynamicColorsLabel =>
+      'Use Material You colours';
+
+  @override
+  String get lookAndFeelUseSystemDynamicColorsDescription =>
+      'Tint the theme with your device\'s system colours.';
 
   @override
   String get lookAndFeelThemeSyncFailed =>
@@ -28560,6 +28710,11 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   @override
   String lookAndFeelMessageGroupSpacingValue(int spacing) {
     return '${spacing}px';
+  }
+
+  @override
+  String lookAndFeelPixelsAccessibleValue(int value) {
+    return '$value pixels';
   }
 
   @override
@@ -29368,6 +29523,14 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get accessibilityReducedMotionOverrideLabel => 'Reduce motion';
 
   @override
+  String get accessibilityStayInteractiveWhenUnfocusedLabel =>
+      'Stay fully interactive when unfocused';
+
+  @override
+  String get accessibilityStayInteractiveWhenUnfocusedDescription =>
+      'Keep hover effects and message action buttons working while the window is unfocused.';
+
+  @override
   String get accessibilityReducedMotionOverrideSyncedDescription =>
       'Disable animations and transitions. Currently controlled by your system setting.';
 
@@ -29722,6 +29885,27 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get voiceControlVideo => 'Video';
 
   @override
+  String get voiceControlMoreOptions => 'More options';
+
+  @override
+  String get voiceControlInputSettings => 'Input settings';
+
+  @override
+  String get voiceControlOutputSettings => 'Output settings';
+
+  @override
+  String get voiceControlCameraSettings => 'Camera settings';
+
+  @override
+  String get voiceControlScreenShareSettings => 'Screen share settings';
+
+  @override
+  String get voiceControlStartScreenShare => 'Share your screen';
+
+  @override
+  String get voiceControlStopScreenShare => 'Stop sharing';
+
+  @override
   String get voiceControlFlipCamera => 'Flip camera';
 
   @override
@@ -29747,6 +29931,23 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get voiceCallControlsSheetLabel => 'Voice call controls';
+
+  @override
+  String voiceParticipantOptionsFor(String name) {
+    return 'Participant options for $name';
+  }
+
+  @override
+  String get voiceParticipantCollapseDevices => 'Collapse devices';
+
+  @override
+  String get voiceFocusShowMembers => 'Show members';
+
+  @override
+  String get voiceFocusHideMembers => 'Hide members';
+
+  @override
+  String get voiceFocusResizeMembersRow => 'Resize members row';
 
   @override
   String get voiceConnectionDisconnected => 'Disconnected';
@@ -29960,6 +30161,102 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get voiceScreenShareExitFullscreenTooltip => 'Exit full screen';
+
+  @override
+  String get voiceScreenSharePickerTitle => 'Choose something to share';
+
+  @override
+  String get voiceScreenSharePickerChangeTitle => 'Change stream source';
+
+  @override
+  String get voiceScreenSharePickerApplicationsTab => 'Applications';
+
+  @override
+  String get voiceScreenSharePickerEntireScreenTab => 'Entire screen';
+
+  @override
+  String get voiceScreenSharePickerShareAction => 'Share screen';
+
+  @override
+  String get voiceScreenSharePickerWindowFallback => 'App window';
+
+  @override
+  String get voiceScreenSharePickerDisplayFallback => 'Display';
+
+  @override
+  String get voiceScreenSharePickerNoWindowsTitle =>
+      'No application windows found';
+
+  @override
+  String get voiceScreenSharePickerNoWindowsBody =>
+      'Open an application window, then try again.';
+
+  @override
+  String get voiceScreenSharePickerNoDisplaysTitle => 'No displays found';
+
+  @override
+  String get voiceScreenSharePickerNoDisplaysBody =>
+      'Connect a display, then try again.';
+
+  @override
+  String get voiceScreenSharePickerLoadFailed =>
+      'Failed to load shareable sources.';
+
+  @override
+  String get voiceScreenSharePickerStreamSettings => 'Stream settings';
+
+  @override
+  String get voiceScreenSharePickerSmootherVideo => 'Smoother video';
+
+  @override
+  String get voiceScreenSharePickerClearerText => 'Clearer text';
+
+  @override
+  String get voiceScreenShareAudioEntireSystem => 'Entire system';
+
+  @override
+  String get voiceScreenShareAudioNone => 'No audio';
+
+  @override
+  String get voiceScreenSharePickerCheckingPermission =>
+      'Checking screen recording permission...';
+
+  @override
+  String get voiceScreenSharePickerPermissionRequired =>
+      'Screen recording permission required';
+
+  @override
+  String voiceScreenSharePickerPermissionBody(String productName) {
+    return 'Open System Settings → Privacy & Security → Screen Recording, then allow $productName.';
+  }
+
+  @override
+  String get voiceScreenSharePickerPermissionWaiting =>
+      'Still waiting for screen recording access';
+
+  @override
+  String voiceScreenSharePickerPermissionRelaunchBody(String productName) {
+    return 'Allow $productName under Screen Recording in System Settings. If it is already allowed, relaunch $productName so macOS applies it.';
+  }
+
+  @override
+  String get voiceScreenShareHidePreviewThumbnail => 'Hide preview thumbnail';
+
+  @override
+  String get voiceScreenShareChangeStream => 'Change stream';
+
+  @override
+  String get voiceScreenShareStreamQuality => 'Stream quality';
+
+  @override
+  String get voiceScreenShareResolution => 'Resolution';
+
+  @override
+  String get voiceScreenShareEndTooltip => 'End screen share';
+
+  @override
+  String get voiceScreenShareConfigureTooltip =>
+      'Configure or end screen share';
 
   @override
   String voiceVideoZoomLevel(String scale) {
@@ -30698,6 +30995,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get chatMessageAddReaction => 'Add reaction';
 
   @override
+  String get chatMessageOtherReaction => 'Other reaction…';
+
+  @override
   String get doubleTapReactionHint => 'Double tap a message to';
 
   @override
@@ -30782,6 +31082,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get notificationReplyFailed => 'Couldn\'t send reply';
 
   @override
+  String get notificationMarkReadFailed => 'Couldn\'t mark as read';
+
+  @override
   String get notificationChannelMessages => 'Messages';
 
   @override
@@ -30811,6 +31114,19 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get notificationUnknownSender => 'Unknown';
+
+  @override
+  String notificationAttachmentPreview(String filename) {
+    return 'Attachment: $filename';
+  }
+
+  @override
+  String notificationStickerPreview(String name) {
+    return 'Sticker: $name';
+  }
+
+  @override
+  String get notificationOpenAction => 'Open';
 
   @override
   String get chatMessageForward => 'Forward';
@@ -31228,6 +31544,12 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get chatMessagesLoadError => 'Couldn\'t load messages.';
+
+  @override
+  String get dmEmptyStateTitle => 'No messages yet';
+
+  @override
+  String get dmEmptyStateBody => 'Send a message to start the conversation.';
 
   @override
   String get chatMessagesFailedToLoad => 'Messages failed to load';
@@ -33273,6 +33595,248 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get giftSettingsShareWithFriend => 'Share with a friend';
 
   @override
+  String get giftLinkExpiredMessage => 'This gift link has expired.';
+
+  @override
+  String get giftForSomeoneElse => 'This gift is for someone else.';
+
+  @override
+  String giftCommunityMembersOnly(String communityName) {
+    return 'Only members of $communityName can claim this gift.';
+  }
+
+  @override
+  String get giftCommunityMembersOnlyUnknown =>
+      'Only members of the community this gift is for can claim it.';
+
+  @override
+  String giftNonPremiumOnlyMessage(String productName) {
+    return 'This gift is for people who don\'t have $productName yet.';
+  }
+
+  @override
+  String giftForUser(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String giftForCommunityMembers(String communityName) {
+    return 'For members of $communityName';
+  }
+
+  @override
+  String get giftForAnyone => 'Anyone with the link';
+
+  @override
+  String giftOnlyWithoutPremium(String productName) {
+    return 'Only people without $productName';
+  }
+
+  @override
+  String get giftBusy =>
+      'Someone is claiming this gift right now. Try again in a moment.';
+
+  @override
+  String get giftUpdateFailedTitle => 'Couldn\'t update gift';
+
+  @override
+  String get giftUpdateFailedMessage => 'Try again in a moment.';
+
+  @override
+  String get giftManage => 'Manage gift';
+
+  @override
+  String giftLinkExpiresInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link stops working in $count minutes',
+      one: 'Link stops working in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLinkExpiresInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link stops working in $count hours',
+      one: 'Link stops working in 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLinkExpiresInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link stops working in $count days',
+      one: 'Link stops working in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftLinkExpiredShort => 'Link expired';
+
+  @override
+  String get giftNewLinkMade => 'New link made. The old link no longer works.';
+
+  @override
+  String giftLengthDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String giftLengthYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get giftInventoryReadyTitle => 'Ready to send';
+
+  @override
+  String get giftInventoryReadyDescription =>
+      'Nobody can claim these until you send them.';
+
+  @override
+  String giftInventoryReadyCount(int count) {
+    return '$count ready';
+  }
+
+  @override
+  String giftInventoryReadyMenuTitle(String length, int count) {
+    return '$length, $count ready';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForUser(String length, String name) {
+    return '$length for $name';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForCommunity(
+    String length,
+    String communityName,
+  ) {
+    return '$length for members of $communityName';
+  }
+
+  @override
+  String giftInventorySentMenuTitleForAnyone(String length) {
+    return '$length, anyone with the link';
+  }
+
+  @override
+  String get giftInventorySendOne => 'Send one';
+
+  @override
+  String get giftInventorySendSeveral => 'Send several';
+
+  @override
+  String get giftInventoryCopyLinks => 'Copy links';
+
+  @override
+  String get giftInventoryDownloadLinks => 'Download links';
+
+  @override
+  String get giftInventoryLinksSaved => 'Gift links saved';
+
+  @override
+  String get giftInventoryMoreActions => 'More actions';
+
+  @override
+  String get giftInventoryRedeemOneForYourself => 'Redeem one for yourself';
+
+  @override
+  String get giftInventoryRedeemConfirmTitle =>
+      'Redeem this gift for yourself?';
+
+  @override
+  String giftInventoryRedeemConfirmBody(String duration) {
+    return 'It adds $duration to your account, and you can\'t send it to anyone afterwards.';
+  }
+
+  @override
+  String get giftInventorySentTitle => 'Sent';
+
+  @override
+  String get giftInventoryClaimedTitle => 'Claimed';
+
+  @override
+  String get giftInventoryClaimedDescription =>
+      'Gifts claimed in the last 7 days.';
+
+  @override
+  String giftInventoryClaimedBy(String name, String date) {
+    return 'Claimed by $name on $date';
+  }
+
+  @override
+  String giftInventoryClaimedOn(String date) {
+    return 'Claimed on $date';
+  }
+
+  @override
+  String get giftInventoryCopyLink => 'Copy link';
+
+  @override
+  String get giftInventoryEdit => 'Edit';
+
+  @override
+  String get giftInventoryNewLink => 'New link';
+
+  @override
+  String get giftInventoryStopLink => 'Stop link';
+
+  @override
+  String get giftInventoryLinkStopped =>
+      'Link stopped. The gift is ready to send again.';
+
+  @override
+  String get giftInventoryCantBeClaimed =>
+      'Can\'t be claimed right now. Edit it to choose someone else.';
+
+  @override
+  String get giftInventoryLinkCopied => 'Gift link copied';
+
+  @override
   String get premiumMonthly => 'Monthly';
 
   @override
@@ -35096,7 +35660,7 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get instanceUrlLabel => 'Instance URL';
 
   @override
-  String get instanceUrlPlaceholder => 'Enter instance URL (e.g. fluxer.com)';
+  String get instanceUrlPlaceholder => 'fluxer.com';
 
   @override
   String get instanceUrlHelper =>
@@ -35383,7 +35947,7 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get friendsActiveNowTitle => 'Active now';
 
   @override
-  String get friendsActiveNowEmptyTitle => 'It\'s quiet for now...';
+  String get friendsActiveNowEmptyTitle => 'Nobody is in a voice channel';
 
   @override
   String get friendsActiveNowEmptyBody =>
@@ -40183,6 +40747,72 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
 
   @override
   String get voiceDiagnosticsInCallHint => 'In a call';
+
+  @override
+  String get desktopSettingsColoredTrayIcon => 'Use coloured tray icon';
+
+  @override
+  String get desktopSettingsColoredTrayIconDescription =>
+      'Show the full-colour icon instead of a monochrome one that matches your taskbar.';
+
+  @override
+  String get desktopSettingsTrayIconColorTitle => 'Tray icon colour';
+
+  @override
+  String get desktopSettingsTrayIconColorColoredNotice =>
+      'Turn off the coloured tray icon to choose a colour here.';
+
+  @override
+  String get desktopSettingsTrayIconColorAuto => 'Match the taskbar';
+
+  @override
+  String get desktopSettingsTrayIconColorAutoDescription =>
+      'Pick white or black from the colour of your taskbar or panel.';
+
+  @override
+  String get desktopSettingsTrayIconColorWhite => 'White';
+
+  @override
+  String get desktopSettingsTrayIconColorBlack => 'Black';
+
+  @override
+  String get settingsA11yColorHue => 'Hue';
+
+  @override
+  String settingsA11yColorHueValue(int degrees) {
+    final intl.NumberFormat degreesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String degreesString = degreesNumberFormat.format(degrees);
+
+    return '$degreesString degrees';
+  }
+
+  @override
+  String get settingsA11yColorArea => 'Saturation and brightness';
+
+  @override
+  String settingsA11yColorAreaValue(int saturation, int brightness) {
+    final intl.NumberFormat saturationNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String saturationString = saturationNumberFormat.format(saturation);
+    final intl.NumberFormat brightnessNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String brightnessString = brightnessNumberFormat.format(brightness);
+
+    return 'Saturation $saturationString%, brightness $brightnessString%';
+  }
+
+  @override
+  String get settingsA11yColorBrighter => 'Increase brightness';
+
+  @override
+  String get settingsA11yColorDarker => 'Decrease brightness';
+
+  @override
+  String get uiColorHexHelper => 'Type a hex colour or use the picker.';
+
+  @override
+  String get uiColorInvalid => 'Invalid colour. Try a hex value like #FF5733.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

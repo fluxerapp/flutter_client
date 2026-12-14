@@ -521,7 +521,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get profileTabMenuSwitchAccounts => 'Switch accounts';
 
   @override
-  String get profileTabMenuFriends => 'Friends';
+  String get profileTabMenuFriends => 'আপনার বন্ধুরা';
 
   @override
   String get statusChangeSheetTitle => 'Set status';
@@ -940,7 +940,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get registerConfirmPassword => 'Confirm password';
 
   @override
-  String get registerSubmit => 'Create account';
+  String get registerSubmit => 'অ্যাকাউন্ট খুলুন';
 
   @override
   String get registerHaveAccount => 'Already have an account? ';
@@ -1304,7 +1304,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get notificationOnlyMentions => 'Only mentions';
 
   @override
-  String get notificationNothing => 'Nothing';
+  String get notificationNothing => 'কোনোটিই নয়';
 
   @override
   String get notificationSuppressEveryone => 'Suppress @everyone and @here';
@@ -1782,10 +1782,10 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get gifPickerSearch => 'Search GIFs';
 
   @override
-  String get gifPickerSearchKlipy => 'Search Klipy';
+  String get gifPickerSearchKlipy => 'Klipy-তে খুঁজুন';
 
   @override
-  String get gifPickerSearchTenor => 'Search Tenor';
+  String get gifPickerSearchTenor => 'Tenor-এ খুঁজুন';
 
   @override
   String get gifPickerFavorites => 'Favorites';
@@ -1812,28 +1812,28 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get gifPickerLoadFailedBody => 'Check your connection and try again.';
 
   @override
-  String get emojiCategoryPeople => 'People';
+  String get emojiCategoryPeople => 'লোকজন';
 
   @override
-  String get emojiCategoryNature => 'Nature';
+  String get emojiCategoryNature => 'প্রকৃতি';
 
   @override
-  String get emojiCategoryFood => 'Food & drink';
+  String get emojiCategoryFood => 'খাদ্য ও পানীয়';
 
   @override
-  String get emojiCategoryActivity => 'Activities';
+  String get emojiCategoryActivity => 'কার্যক্রম';
 
   @override
-  String get emojiCategoryTravel => 'Travel & places';
+  String get emojiCategoryTravel => 'ভ্রমণ ও স্থান';
 
   @override
-  String get emojiCategoryObjects => 'Objects';
+  String get emojiCategoryObjects => 'জিনিস';
 
   @override
-  String get emojiCategorySymbols => 'Symbols';
+  String get emojiCategorySymbols => 'প্রতীক/চিহ্ন';
 
   @override
-  String get emojiCategoryFlags => 'Flags';
+  String get emojiCategoryFlags => 'পতাকা';
 
   @override
   String emojiPlutoniumUpsellText(String emojiCount, String communityCount) {
@@ -3882,8 +3882,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people are typing...',
-      one: '$count person is typing...',
+      other: '$count জন লিখছেন...',
+      one: '$count জন লিখছেন...',
     );
     return '$_temp0';
   }
@@ -12958,7 +12958,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get userSettingsJoinFluxerLabs => 'Join Fluxer Labs';
 
   @override
-  String get userSettingsGiveFeedback => 'Give feedback';
+  String get userSettingsGiveFeedback => 'আপনার মূল্যবান মতামত আমাদেরকে জানান';
 
   @override
   String get userSettingsNavAppLicenses => 'App licenses';
@@ -22091,16 +22091,16 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get pollCreatePost => 'Post';
 
   @override
-  String get pollCreateQuestionLabel => 'Question';
+  String get pollCreateQuestionLabel => 'প্রশ্ন';
 
   @override
-  String get pollCreateQuestionHint => 'What do you want to ask?';
+  String get pollCreateQuestionHint => 'আপনি কী জিজ্ঞাসা করতে চান?';
 
   @override
-  String get pollCreateQuestionRequired => 'Enter a question.';
+  String get pollCreateQuestionRequired => 'একটি প্রশ্ন লিখুন।';
 
   @override
-  String get pollCreateAnswersLabel => 'Answers';
+  String get pollCreateAnswersLabel => 'আপনার উত্তরগুলি হলো';
 
   @override
   String pollCreateAnswerHint(int number) {
@@ -22108,14 +22108,14 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String numberString = numberNumberFormat.format(number);
 
-    return 'Answer $numberString';
+    return 'উত্তর $numberString';
   }
 
   @override
-  String get pollCreateAnswerRequired => 'Add at least one answer.';
+  String get pollCreateAnswerRequired => 'কমপক্ষে একটি উত্তর যোগ করুন।';
 
   @override
-  String get pollCreateAddAnswer => 'Add answer';
+  String get pollCreateAddAnswer => 'উত্তর যোগ করুন';
 
   @override
   String pollCreateRemoveAnswer(int number) {
@@ -22123,26 +22123,26 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String numberString = numberNumberFormat.format(number);
 
-    return 'Remove answer $numberString';
+    return 'উত্তর $numberString-কে মুছে ফেলুন';
   }
 
   @override
-  String get pollCreateAddEmoji => 'Add emoji';
+  String get pollCreateAddEmoji => 'ইমোজি যোগ করুন';
 
   @override
-  String get pollCreateAddEmojiToQuestion => 'Add emoji to question';
+  String get pollCreateAddEmojiToQuestion => 'প্রশ্নে একটি ইমোজি যোগ করুন';
 
   @override
-  String get pollCreateChangeEmoji => 'Change emoji';
+  String get pollCreateChangeEmoji => 'ইমোজি বদলান';
 
   @override
-  String get pollCreateRemoveEmoji => 'Remove emoji';
+  String get pollCreateRemoveEmoji => 'ইমোজি মুছে ফেলুন';
 
   @override
-  String get pollCreateDurationLabel => 'Duration';
+  String get pollCreateDurationLabel => 'সময়';
 
   @override
-  String get pollCreateAllowMultiple => 'Allow multiple answers';
+  String get pollCreateAllowMultiple => 'আরো উত্তর যোগ করুন';
 
   @override
   String get pollCreateVotesLabel => 'Votes';
@@ -22209,8 +22209,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString hours',
-      one: '$countString hour',
+      other: '$countString ঘণ্টা',
+      one: '$countString ঘণ্টা',
     );
     return '$_temp0';
   }
@@ -22224,8 +22224,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString days',
-      one: '$countString day',
+      other: '$countString দিন',
+      one: '$countString দিন',
     );
     return '$_temp0';
   }
@@ -22239,17 +22239,17 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString weeks',
-      one: '$countString week',
+      other: '$countString সপ্তাহ',
+      one: '$countString সপ্তাহ',
     );
     return '$_temp0';
   }
 
   @override
-  String get pollSelectOneAnswer => 'Select one answer';
+  String get pollSelectOneAnswer => 'একটি উত্তর বাছুন';
 
   @override
-  String get pollSelectMultipleAnswers => 'Select one or more answers';
+  String get pollSelectMultipleAnswers => 'এক বা তার বেশি উত্তর বাছুন';
 
   @override
   String get pollPrivacyPublic =>

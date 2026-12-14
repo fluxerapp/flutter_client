@@ -481,7 +481,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get mfaUseAuthenticatorCode =>
-      'Usar um código do aplicativo autenticador';
+      'Usar um código da aplicação autenticadora';
 
   @override
   String get accountSelectorTitle => 'Escolhe uma conta';
@@ -3017,7 +3017,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String authorizedAppsDescription(String productName) {
-    return 'Estes aplicativos receberam acesso à sua conta $productName.';
+    return 'Estas aplicações receberam acesso à tua conta $productName.';
   }
 
   @override
@@ -3072,17 +3072,17 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get authorizedAppsScopeAdmin => 'Acessar endpoints administrativos';
 
   @override
-  String get applicationsTitle => 'Aplicativos';
+  String get applicationsTitle => 'Aplicações';
 
   @override
-  String get applicationsCreate => 'Criar aplicativo';
+  String get applicationsCreate => 'Criar aplicação';
 
   @override
   String get applicationsCreateSubmit => 'Criar';
 
   @override
   String get applicationsCreateClaimTooltip =>
-      'Reivindique sua conta para criar aplicativos.';
+      'Reclama a tua conta para criar aplicações.';
 
   @override
   String applicationsDocsLink(String domain) {
@@ -3090,19 +3090,18 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   }
 
   @override
-  String get applicationsLoadError =>
-      'Não foi possível carregar os aplicativos';
+  String get applicationsLoadError => 'Não foi possível carregar as aplicações';
 
   @override
   String get applicationsLoadErrorDescription =>
       'Verifica a tua ligação e tenta novamente.';
 
   @override
-  String get applicationsEmptyTitle => 'Nenhum aplicativo ainda';
+  String get applicationsEmptyTitle => 'Ainda não há aplicações';
 
   @override
   String applicationsEmptyDescription(String apiName) {
-    return 'Crie seu primeiro aplicativo para começar a usar a $apiName.';
+    return 'Cria a tua primeira aplicação para começar a usar a $apiName.';
   }
 
   @override
@@ -3111,27 +3110,27 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   }
 
   @override
-  String get applicationsName => 'Nome do aplicativo';
+  String get applicationsName => 'Nome da aplicação';
 
   @override
-  String get applicationsNameHint => 'Meu aplicativo';
+  String get applicationsNameHint => 'A minha aplicação';
 
   @override
-  String get applicationsNameRequired => 'O nome do aplicativo é obrigatório';
+  String get applicationsNameRequired => 'O nome da aplicação é obrigatório';
 
   @override
   String get applicationsBackToList => 'Voltar para a lista';
 
   @override
   String get applicationsDetailLoadError =>
-      'Não foi possível carregar este aplicativo';
+      'Não foi possível carregar esta aplicação';
 
   @override
   String get applicationsDetailLoadErrorDescription =>
-      'Tente novamente ou volte para a lista de aplicativos.';
+      'Tenta novamente ou volta à lista de aplicações.';
 
   @override
-  String get applicationsId => 'ID do aplicativo';
+  String get applicationsId => 'ID da aplicação';
 
   @override
   String get applicationsCopyId => 'Copiar ID';
@@ -3180,7 +3179,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Não foi possível gerar o segredo novamente';
 
   @override
-  String get applicationsInfoTitle => 'Informações do aplicativo';
+  String get applicationsInfoTitle => 'Informações da aplicação';
 
   @override
   String get applicationsInfoDescription =>
@@ -3309,14 +3308,14 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get applicationsDangerSubtitle =>
-      'Isso não pode ser desfeito. Remover o aplicativo também exclui o bot dele.';
+      'Isto não pode ser revertido. Remover a aplicação também apagará o bot dela.';
 
   @override
   String get applicationsDangerHelper =>
-      'Depois da exclusão, o aplicativo e suas credenciais são removidos permanentemente.';
+      'Depois da eliminação, a aplicação e as respetivas credenciais são removidas permanentemente.';
 
   @override
-  String get applicationsDelete => 'Excluir aplicativo';
+  String get applicationsDelete => 'Eliminar aplicação';
 
   @override
   String applicationsDeleteConfirmDescription(String name) {
@@ -3325,24 +3324,24 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get applicationsDeleteFailed =>
-      'Não foi possível excluir o aplicativo';
+      'Não foi possível eliminar a aplicação';
 
   @override
-  String get applicationsUpdated => 'Aplicativo atualizado com sucesso';
+  String get applicationsUpdated => 'Aplicação atualizada com sucesso';
 
   @override
   String get applicationsNoChanges => 'Nenhuma alteração para salvar';
 
   @override
-  String get applicationsSearchBots => 'Aplicativos e bots';
+  String get applicationsSearchBots => 'Aplicações e bots';
 
   @override
   String get applicationsSearchBotsDescription =>
-      'Crie e gerencie aplicativos e bots da sua conta';
+      'Cria e gere aplicações e bots para a tua conta';
 
   @override
   String get applicationsSearchInfoDescription =>
-      'Edite as informações básicas do aplicativo e os URIs de redirecionamento';
+      'Editar as informações básicas da aplicação e os URIs de redirecionamento';
 
   @override
   String get applicationsSearchBotProfileDescription =>
@@ -3618,7 +3617,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Permitir que membros das comunidades em que você está vejam sua hora local';
 
   @override
-  String get userProfileSameTimeAsYou => 'Mesmo fuso horário de tu';
+  String get userProfileSameTimeAsYou => 'Mesmo fuso horário que tu';
 
   @override
   String userProfileTimeAheadOfYou(String duration) {
@@ -3893,21 +3892,21 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String typingIndicatorOne(String name) {
-    return '$name está digitando...';
+    return '$name está a escrever...';
   }
 
   @override
   String typingIndicatorTwo(String name1, String name2) {
-    return '$name1 e $name2 estão digitando...';
+    return '$name1 e $name2 estão a escrever...';
   }
 
   @override
   String typingIndicatorThree(String name1, String name2, String name3) {
-    return '$name1, $name2 e $name3 estão digitando...';
+    return '$name1, $name2 e $name3 estão a escrever...';
   }
 
   @override
-  String get typingIndicatorMultiple => 'Várias pessoas estão digitando...';
+  String get typingIndicatorMultiple => 'Várias pessoas estão a escrever...';
 
   @override
   String typingIndicatorPeopleCount(int count) {
@@ -3922,7 +3921,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get typingIndicatorHandful =>
-      'Um punhado de guerreiros do teclado está se reunindo...';
+      'Um punhado de guerreiros do teclado está a reunir-se...';
 
   @override
   String get typingIndicatorSymphony =>
@@ -5138,11 +5137,11 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get lookAndFeelChatFontSizeLabel => 'Tamanho da fonte do chat';
 
   @override
-  String get lookAndFeelAppZoomTitle => 'Nível de zoom do aplicativo';
+  String get lookAndFeelAppZoomTitle => 'Nível de zoom da aplicação';
 
   @override
   String get lookAndFeelAppZoomDescription =>
-      'Ajuste o nível de zoom do aplicativo.';
+      'Ajusta o nível de zoom da aplicação.';
 
   @override
   String get lookAndFeelChatWallpaperTitle => 'Fundo de ecrã para chat';
@@ -5332,7 +5331,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
     String communityName,
     String productName,
   ) {
-    return '$communityName está acessível no momento apenas para membros da equipe do $productName';
+    return '$communityName só está acessível, de momento, para a equipa do $productName.';
   }
 
   @override
@@ -5793,7 +5792,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get messagesMediaCameraUploadsSectionDescription =>
-      'Escolha se as fotos e vídeos feitos com a câmera do aplicativo ficam salvos no seu dispositivo';
+      'Escolhe se queres manter no teu dispositivo as fotografias e os vídeos captados com a câmara da aplicação';
 
   @override
   String get messagesMediaCameraUploadsSaveToDeviceLabel =>
@@ -6040,7 +6039,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get accessibilityReducedMotionOverrideManualDescription =>
-      'Desativa animações e transições em todo o aplicativo.';
+      'Desativar animações e transições em toda a aplicação.';
 
   @override
   String get accessibilityReducedMotionAnimationTabHint =>
@@ -9135,7 +9134,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get channelSettingsWebhooksEmptyDescription =>
-      'Não há webhooks configurados para este canal. Crie um webhook para permitir que aplicativos externos postem mensagens.';
+      'Não há webhooks configurados para este canal. Cria um webhook para permitir que aplicações externas publiquem mensagens.';
 
   @override
   String get channelSettingsWebhooksUnsupported =>
@@ -10282,7 +10281,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get userSettingsGroupBilling => 'Cobrança';
 
   @override
-  String get userSettingsGroupApplication => 'Aplicativo';
+  String get userSettingsGroupApplication => 'Aplicação';
 
   @override
   String get userSettingsGroupDeveloper => 'Programador';
@@ -10579,7 +10578,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get giftInventorySendOne => 'Send one';
 
   @override
-  String get giftInventorySendSeveral => 'Send several';
+  String get giftInventorySendSeveral => 'Enviar vários';
 
   @override
   String get giftInventoryCopyLinks => 'Copy links';
@@ -11604,7 +11603,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get userSettingsNavPrivacyDashboard => 'Painel de Privacidade';
 
   @override
-  String get userSettingsNavAuthorizedApps => 'Aplicativos Autorizados';
+  String get userSettingsNavAuthorizedApps => 'Aplicações autorizadas';
 
   @override
   String get userSettingsNavBlockedUsers => 'Utilizadores bloqueados';
@@ -12344,14 +12343,14 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get languageAndTimeLanguageSectionDescription =>
-      'Escolha o idioma usado em todo o aplicativo';
+      'Escolhe o idioma usado na app';
 
   @override
   String get languageAndTimeTimeFormatSectionTitle => 'Formato de hora';
 
   @override
   String get languageAndTimeTimeFormatSectionDescription =>
-      'Escolha como as horas são exibidas em todo o aplicativo';
+      'Escolhe como as horas são exibidas em toda a aplicação';
 
   @override
   String get languageAndTimeTimeFormatSelectionLabel =>
@@ -12368,7 +12367,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String languageAndTimeTimeFormatAppLanguage(String format) {
-    return 'Idioma do aplicativo: $format';
+    return 'Idioma da app: $format';
   }
 
   @override
@@ -12385,7 +12384,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Falha ao atualizar o formato de hora';
 
   @override
-  String get userSettingsNavDefaultApps => 'Aplicativos padrão';
+  String get userSettingsNavDefaultApps => 'Apps de padrão';
 
   @override
   String get defaultAppsWebBrowserSectionTitle => 'Navegador';
@@ -12396,7 +12395,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get defaultAppsWebBrowserNativeAppNote =>
-      'Se houver um aplicativo instalado para um site, os links serão abertos primeiro nesse aplicativo.';
+      'Se houver uma aplicação instalada para um site, os links serão abertos primeiro nessa aplicação.';
 
   @override
   String get defaultAppsWebBrowserInApp => 'Navegador integrado';
@@ -12405,10 +12404,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get defaultAppsWebBrowserExternal => 'Navegador externo';
 
   @override
-  String get userSettingsNavAppIcon => 'Ícone do aplicativo';
+  String get userSettingsNavAppIcon => 'Ícone da aplicação';
 
   @override
-  String get appIconSectionTitle => 'Ícone do aplicativo';
+  String get appIconSectionTitle => 'Ícone da aplicação';
 
   @override
   String get appIconSectionDescription =>
@@ -12416,10 +12415,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get appIconSectionDescriptionAndroid =>
-      'Escolha qual ícone aparece na sua tela inicial. Alterar o ícone reinicia o aplicativo.';
+      'Escolhe qual o ícone que aparece no teu ecrã inicial. Alterar o ícone reinicia a aplicação.';
 
   @override
-  String get appIconAndroidChangeTitle => 'Alterar o ícone do aplicativo?';
+  String get appIconAndroidChangeTitle => 'Alterar o ícone da aplicação?';
 
   @override
   String get appIconAndroidChangeDescription =>
@@ -12457,7 +12456,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get appIconUnsupported =>
-      'Não é possível alterar o ícone do aplicativo neste dispositivo.';
+      'Não é possível alterar o ícone da aplicação neste dispositivo.';
 
   @override
   String get userSettingsNavAdvanced => 'Avançado';
@@ -12467,7 +12466,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Ajude a Fluxer a corrigir bugs neste aplicativo compartilhando dados de falhas e de desempenho. Isso fica desativado por padrão.';
+      'Ajuda a Fluxer a corrigir bugs nesta aplicação partilhando dados de falhas e de desempenho. Isto está desativado por padrão.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -12533,7 +12532,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get advancedSettingEnableTextSelectionDescription =>
-      'Permitir selecionar texto no aplicativo';
+      'Permitir selecionar texto na aplicação';
 
   @override
   String get advancedSettingVideoSeekThumbnailsLabel =>
@@ -12588,7 +12587,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get advancedSettingEnableFavoritesDescription =>
-      'Mostrar favoritos em todo o aplicativo';
+      'Mostrar favoritos em toda a aplicação';
 
   @override
   String get advancedSettingVoiceChannelJoinBehaviorLabel =>
@@ -13068,7 +13067,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get userSettingsNavApplications => 'Aplicações';
 
   @override
-  String get userSettingsNavAppLogs => 'Logs do Aplicativo';
+  String get userSettingsNavAppLogs => 'Registos da aplicação';
 
   @override
   String get userSettingsNavFluxerAppPrivacyPolicy =>
@@ -13102,15 +13101,15 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get userSettingsGiveFeedback => 'Enviar feedback';
 
   @override
-  String get userSettingsNavAppLicenses => 'Licenças do aplicativo';
+  String get userSettingsNavAppLicenses => 'Licenças da aplicação';
 
   @override
   String get userSettingsAppLicensesDescription =>
-      'Software de código aberto usado por este aplicativo. Este aplicativo é feito com Flutter.';
+      'Software de código aberto usado por esta aplicação. Esta aplicação é feita com Flutter.';
 
   @override
   String get userSettingsAppLicensesLoadError =>
-      'Não foi possível carregar as licenças do aplicativo.';
+      'Não foi possível carregar as licenças da aplicação.';
 
   @override
   String userSettingsAppLicensesPackageCount(int count) {
@@ -13373,12 +13372,12 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Esta instância está desatualizada para este aplicativo. Peça a quem administra $domain para atualizar o Fluxer.';
+    return 'Esta instância está desatualizada para esta aplicação. Pede a quem administra $domain para atualizar o Fluxer.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain usa uma versão do Fluxer mais recente que este aplicativo. Atualize o aplicativo e tente novamente.';
+    return '$domain usa uma versão do Fluxer mais recente que esta aplicação. Atualiza a aplicação e tenta de novo.';
   }
 
   @override
@@ -13393,7 +13392,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get instanceCompatibilityRetry => 'Tentar novamente';
 
   @override
-  String get instanceCompatibilityUpdateApp => 'Atualizar aplicativo';
+  String get instanceCompatibilityUpdateApp => 'Atualizar aplicação';
 
   @override
   String get instanceCompatibilityStatusPagePrompt =>

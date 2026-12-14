@@ -27344,7 +27344,7 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
 
   @override
   String userProfileVisionaryBadgeTooltip(String productName) {
-    return 'Visionary de $productName';
+    return '$productName Visionary';
   }
 
   @override
@@ -27455,7 +27455,7 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get guildSettingsRolesTab => 'Roles';
 
   @override
-  String get memberRolesConfirmOk => 'Aceptar';
+  String get memberRolesConfirmOk => 'OK';
 
   @override
   String get userProfileLocalTime => 'Hora local';
@@ -28618,7 +28618,7 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get connectionDomainLabel => 'Dominio';
 
   @override
-  String get connectionHandlePlaceholder => 'usuario.bsky.social';
+  String get connectionHandlePlaceholder => 'username.bsky.social';
 
   @override
   String get connectionDomainPlaceholder => 'ejemplo.com';
@@ -28944,7 +28944,7 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get lookAndFeelChatWallpaperCustomLabel => 'Imagen personalizada';
 
   @override
-  String get lookAndFeelChatWallpaperStarfieldLabel => 'Campo de estrellas';
+  String get lookAndFeelChatWallpaperStarfieldLabel => 'Starfield';
 
   @override
   String lookAndFeelChatWallpaperColorLabel(String id) {
