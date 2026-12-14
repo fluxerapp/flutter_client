@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 import 'package:fluxer_app/core/desktop/downloads/desktop_file_actions.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
@@ -38,11 +39,26 @@ enum FavoritesCopiesPhase { off, copying, upToDate, paused, offline, error }
 class FavoritesCopiesPlatform {
   const FavoritesCopiesPlatform();
 
-  bool get available => isFluxerDesktopOs;
+  bool get available => isFluxerDesktopClassOs || isFluxerNativeMobileOs;
+
+  bool get phone => isFluxerMobileOs;
+
+  bool get canUseFolders => isFluxerDesktopClassOs;
 
   Future<String> defaultFolder(String accountId) async {
-    final Directory support = await getApplicationSupportDirectory();
-    return p.join(support.path, _kFolderName, accountId);
+    final Directory base = await _defaultBase();
+    return p.join(base.path, _kFolderName, accountId);
+  }
+
+  Future<Directory> _defaultBase() async {
+    if (Platform.isIOS) {
+      return await getApplicationDocumentsDirectory();
+    }
+    if (Platform.isAndroid) {
+      return await getExternalStorageDirectory() ??
+          await getApplicationDocumentsDirectory();
+    }
+    return await getApplicationSupportDirectory();
   }
 
   Future<String?> chooseFolder(String? dialogTitle) async {
@@ -130,6 +146,8 @@ class FavoritesCopiesConfig {
 class FavoritesCopiesState {
   const FavoritesCopiesState({
     this.available = false,
+    this.phone = false,
+    this.canUseFolders = true,
     this.config = const FavoritesCopiesConfig(),
     this.defaultFolder,
     this.phase = FavoritesCopiesPhase.off,
@@ -146,6 +164,8 @@ class FavoritesCopiesState {
   });
 
   final bool available;
+  final bool phone;
+  final bool canUseFolders;
   final FavoritesCopiesConfig config;
   final String? defaultFolder;
   final FavoritesCopiesPhase phase;
@@ -173,6 +193,11 @@ class FavoritesCopiesState {
   bool canRestore(FavoriteItem item) =>
       item.isUnavailable && hasLocalCopy(item.id);
 
+  bool canUploadAgain(FavoriteItem item) =>
+      item.isUnavailable &&
+      item.kind != sdk.FavoriteKind.link &&
+      !hasLocalCopy(item.id);
+
   List<FavoriteItem> missingWithCopy(Iterable<FavoriteItem> items) =>
       <FavoriteItem>[
         for (final FavoriteItem item in items)
@@ -189,6 +214,8 @@ class FavoritesCopiesState {
     final FavoritesCopierStatus? next = status;
     return FavoritesCopiesState(
       available: available ?? this.available,
+      phone: phone,
+      canUseFolders: canUseFolders,
       config: config ?? this.config,
       defaultFolder: defaultFolder == null
           ? this.defaultFolder
@@ -252,14 +279,23 @@ final Provider<List<FavoriteItem>> favoritesMissingWithCopyProvider =
       ];
     });
 
-final Provider<bool> favoritesCopiesHasNoticesProvider = Provider<bool>((
-  Ref ref,
-) {
-  final FavoritesCopiesState state = ref.watch(favoritesCopiesProvider);
-  final bool missing = ref.watch(favoritesMissingWithCopyProvider).isNotEmpty;
-  return state.available &&
-      (state.showsStatus || missing || state.restoring != null);
-});
+bool favoritesCopiesShowsStatusStrip(
+  FavoritesCopiesState state, {
+  required bool mobile,
+}) =>
+    state.showsStatus && (!mobile || state.phase == FavoritesCopiesPhase.error);
+
+final ProviderFamily<bool, bool> favoritesCopiesHasNoticesProvider =
+    Provider.family<bool, bool>((Ref ref, bool mobile) {
+      final FavoritesCopiesState state = ref.watch(favoritesCopiesProvider);
+      final bool missing = ref
+          .watch(favoritesMissingWithCopyProvider)
+          .isNotEmpty;
+      return state.available &&
+          (favoritesCopiesShowsStatusStrip(state, mobile: mobile) ||
+              missing ||
+              state.restoring != null);
+    });
 
 class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
   FavoritesCopier? _copier;
@@ -297,7 +333,11 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
       }
     });
     if (!platform.available || userId == null || !enabled) {
-      return FavoritesCopiesState(available: platform.available);
+      return FavoritesCopiesState(
+        available: platform.available,
+        phone: platform.phone,
+        canUseFolders: platform.canUseFolders,
+      );
     }
     _accountId = userId;
     final FavoritesCopiesConfig config = FavoritesCopiesConfig.fromJson(
@@ -319,7 +359,12 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
         unawaited(_copier?.setOnline(!offline));
       });
     scheduleMicrotask(() => unawaited(_attach(userId)));
-    return FavoritesCopiesState(available: true, config: config);
+    return FavoritesCopiesState(
+      available: true,
+      phone: platform.phone,
+      canUseFolders: platform.canUseFolders,
+      config: config,
+    );
   }
 
   void start() {}
@@ -456,6 +501,7 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
           contentType: file.contentType,
           maxBytes: maxUploadBytes,
           quiet: quiet,
+          phone: state.phone,
         );
   }
 

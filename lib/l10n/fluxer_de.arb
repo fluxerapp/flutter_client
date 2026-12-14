@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Gruppenchats",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Textkanäle",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Communitys",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Einstellungen",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Startseite",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Anderen Namen versuchen.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Benutzer",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Du",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "DMs",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Nachrichten",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Favoriten",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Markiert",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Posteingang",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Gespeichert",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Schließen",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "Dieses Geschenk wurde eingelöst",
     "giftSettingsRedeemForYourself": "Für dich einlösen",
     "giftSettingsShareWithFriend": "Mit einem Freund teilen",
-    "premiumPlutoniumTagline": "Schalte höhere Limits und exklusive Funktionen frei und unterstütze gleichzeitig eine unabhängige Kommunikationsplattform.",
-    "premiumPurchaseMode": "Kaufmodus",
-    "premiumForMe": "Für mich",
-    "premiumAsAGift": "Als Geschenk",
     "premiumMonthly": "Monatlich",
     "premiumYearly": "Jährlich",
-    "premiumPerMonth": "pro Monat",
-    "premiumPerYear": "pro Jahr",
-    "premiumOneTimePurchase": "Einmalkauf",
-    "premiumSave17": "17 % sparen",
-    "premiumUpgradeNow": "Jetzt upgraden",
     "premiumBuyGift": "Geschenk kaufen",
-    "premiumOneYearGift": "1 Jahr Geschenk",
-    "premiumOneMonthGift": "1 Monat Geschenk",
     "premiumScrollPrompt": "Scrolle nach unten, um alle Vorteile von Plutonium anzuzeigen",
     "premiumFreeVsPlutonium": "Kostenlos vs. Plutonium",
     "premiumFreeColumn": "Kostenlos",
-    "premiumGiftSectionTitle": "Plutonium verschenken",
-    "premiumGiftSectionDescription": "Teile das Plutonium-Erlebnis mit deinen Freunden, indem du ein Geschenk-Abonnement kaufst.",
     "premiumGiftBannerOne": "Du hast einen neuen Geschenkcode, der auf dich wartet!",
     "premiumGiftBannerMany": "Du hast {count} neue Geschenkcodes, die auf dich warten!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/Monat",
-    "storePlutoniumYearSuffix": "/Jahr",
     "storePlutoniumPriceOr": "oder",
-    "storePlutoniumEmojiTitle": "Deine Emojis, überall",
-    "storePlutoniumEmojiBody": "Verwende eigene Emojis und Sticker aus all deinen Communitys in jedem Chat und jeder Community, in der du bist.",
-    "storePlutoniumProfileTitle": "Ein Profil, das auffällt",
-    "storePlutoniumProfileBody": "Erhalte einen animierten Avatar und Banner, ein Abonnenten-Abzeichen, den gewünschten vierstelligen Tag nach deinem Benutzernamen* und ein separates Profil für jede Community.",
-    "storePlutoniumFilesTitle": "Dateien bis zu 500 MB senden",
-    "storePlutoniumFilesBody": "Teile Videos in voller Länge und große Dateien, ohne sie vorher zu verkleinern. Kostenlose Konten können bis zu 25 MB senden.",
-    "storePlutoniumCompareTitle": "Kostenlos und Plutonium vergleichen",
-    "storePlutoniumCompareMobileNote": "Nicht alle dieser Funktionen sind in der mobilen App verfügbar. Einige sind nur auf dem Desktop verfügbar.",
-    "storePlutoniumNotAvailable": "Nicht verfügbar",
-    "storePlutoniumAvailable": "Verfügbar",
-    "storePlutoniumCompareTag": "Wähle die 4-stellige Zahl nach deinem Benutzernamen*",
     "storePlutoniumCompareProfile": "Ein separates Profil für jede Community",
     "storePlutoniumCompareBadge": "Abonnenten-Abzeichen auf deinem Profil",
     "storePlutoniumCompareBackgrounds": "Gespeicherte Hintergründe für Videoanrufe",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "Medienobjekte, die du für später speichern kannst",
     "storePlutoniumCompareAnimatedEmoji": "Animierte Emojis in Nachrichten verwenden",
     "storePlutoniumCompareCustomEmoji": "Benutzerdefinierte Emojis und Sticker in jeder Community verwenden",
-    "storePlutoniumCompareVideo": "Videoanruf- und Bildschirmfreigabe-Qualität",
     "storePlutoniumCompareAvatar": "Animierter Avatar und Profilbanner",
-    "storePlutoniumCompareEarlyAccess": "Früher Zugriff auf neue Funktionen",
     "storePlutoniumCompareThemes": "Benutzerdefinierte Themes für die App",
-    "storePlutoniumVideoFree": "Bis zu 720p bei 30 FPS",
-    "storePlutoniumVideoPlutonium": "Bis zu 4K bei 60 FPS",
-    "storePlutoniumTagFootnote": "Du kannst nur einen Tag wählen, den noch niemand mit demselben Benutzernamen hat. Bei Benutzernamen wird nicht zwischen Groß- und Kleinschreibung unterschieden, daher gelten Mina#4821 und mina#4821 als gleich. Der Tag #0000 ist Fluxer Visionary-Mitgliedern vorbehalten.",
     "storePlutoniumLearnVisionary": "Mehr über Visionary erfahren.",
-    "storePlutoniumDonatePrompt": "Möchtest du einfach nur die Open-Source-Entwicklung von Fluxer unterstützen? ",
-    "storePlutoniumDonateLink": "Stattdessen spenden.",
-    "storePlutoniumHighlightsLead": "Mit einem Abo unterstützt du Fluxer und schaltest frei",
     "storePlutoniumHighlightEmoji": "Benutzerdefinierte Emojis und Sticker in jedem Chat",
     "storePlutoniumHighlightProfile": "Animiertes Profil, Abzeichen und benutzerdefinierte 4-stellige Nummer",
-    "storePlutoniumHighlightFiles": "Uploads bis zu 500 MB",
-    "storePlutoniumHighlightMessages": "Nachrichten mit bis zu 4.000 Zeichen senden",
     "storePlutoniumHighlightCommunityProfile": "Ein separates Profil für jede Community",
     "storePlutoniumHighlightsMore": "Und mehr",
     "storePlutoniumRenewsThroughPlay": "Verlängert sich automatisch über Google Play, bis du kündigst.",
     "storePlutoniumRenewsThroughAppStore": "Verlängert sich automatisch über den App Store, bis du kündigst.",
     "storePlutoniumAlreadySubscribed": "Du hast bereits ein Fluxer Plutonium-Abonnement.",
-    "storePlutoniumSavePercent": "Spare {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Kauf erhalten. Plutonium wird hier angezeigt, sobald es aktiviert ist.",
     "storePlutoniumVisionaryStatus": "Visionary beinhaltet bereits dauerhaften Zugriff, daher ist kein wiederkehrendes Abonnement nötig.",
     "userSettingsNavShortcuts": "Tastenkombinationen",
@@ -18022,10 +17934,6 @@
     "@userSettingsGiveFeedback": {
         "description": "User settings navigation action to open the Fluxer feedback site."
     },
-    "quickSwitcherSectionThreads": "Threads",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
-    },
     "instanceInvalidDiscoveryResponse": "Die Konfiguration dieser Instanz konnte nicht gelesen werden. Überprüfe die Adresse und versuche es erneut.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "In 4K mit 60 FPS streamen",
-    "storePlutoniumStreamBody": "Teile deinen Bildschirm oder deine Kamera in bis zu 4K bei 60 Bildern pro Sekunde. Kostenlose Konten streamen in bis zu 720p bei 30.",
-    "storePlutoniumStreamTitleIos": "In höherer Qualität streamen",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Teile deinen Bildschirm oder deine Kamera in der App in bis zu 1080p mit 60 Bildern pro Sekunde und in der Desktop-App in bis zu 4K mit 60. Kostenlose Accounts streamen in bis zu 720p mit 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Dein Abonnement",
-    "storePlutoniumVideoPlutoniumIos": "Bis zu 1080p bei 60 FPS in der App, bis zu 4K bei 60 FPS auf dem Desktop",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Du kannst nur einen Tag wählen, den noch niemand mit demselben Benutzernamen hat. Bei Benutzernamen wird nicht zwischen Groß- und Kleinschreibung unterschieden, daher gelten Mina#4821 und mina#4821 als gleich.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Apples Standard-Nutzungsbedingungen (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

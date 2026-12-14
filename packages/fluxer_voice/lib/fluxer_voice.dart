@@ -5,6 +5,7 @@ export 'src/messages.g.dart'
         NativePipRect,
         NativePipVideoSource,
         NativePipVideoSourceKind,
+        NativeTelecomCallStatus,
         NativeVoiceActiveRoute,
         NativeVoiceDevice,
         NativeVoiceDeviceKind,

@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/favorites/presentation/widgets/settings/page
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/ui/settings/fluxer_settings_value_row.dart';
 import 'package:fluxer_app/features/ui/switch_group/fluxer_switch_group.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -99,6 +100,66 @@ void main() {
     expect(find.text('Cat'), findsOneWidget);
     expect(
       find.text(testL10n.favoriteItemsCopiesUpToDateTitle),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('phones keep copies with phone wording and no folder controls', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      touch: true,
+      copies: const FavoritesCopiesState(
+        available: true,
+        phone: true,
+        canUseFolders: false,
+        config: FavoritesCopiesConfig(enabled: true),
+        defaultFolder: '/var/mobile/Documents/Favorites/1',
+        phase: FavoritesCopiesPhase.upToDate,
+      ),
+    );
+
+    expect(find.text(testL10n.favoriteItemsCopiesOnThisPhone), findsOneWidget);
+    expect(find.text(testL10n.favoriteItemsKeepCopiesPhone), findsOneWidget);
+    expect(
+      find.text(testL10n.favoriteItemsKeepCopiesTextPhone),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testL10n.favoriteItemsCopiesUpToDateTitlePhone),
+      findsNothing,
+    );
+    expect(find.text(testL10n.favoriteItemsCopiesUpToDate), findsOneWidget);
+    expect(find.byType(FluxerSettingsValueRow), findsNWidgets(4));
+    expect(find.text(testL10n.favoriteItemsCopiesPause), findsOneWidget);
+    expect(find.text(testL10n.favoriteItemsCopiesStorageUsed), findsOneWidget);
+    expect(find.text(testL10n.favoriteItemsChooseFolder), findsNothing);
+    expect(find.text(testL10n.favoriteItemsOpenFolder), findsNothing);
+    expect(find.text('/var/mobile/Documents/Favorites/1'), findsNothing);
+    expect(find.text(testL10n.favoriteItemsKeepCopies), findsNothing);
+    expect(find.text(testL10n.favoriteItemsCopiesOnThisComputer), findsNothing);
+  });
+
+  testWidgets('phones pause and resume copying from the copies card', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      touch: true,
+      copies: const FavoritesCopiesState(
+        available: true,
+        phone: true,
+        canUseFolders: false,
+        config: FavoritesCopiesConfig(enabled: true, paused: true),
+        phase: FavoritesCopiesPhase.paused,
+      ),
+    );
+    expect(find.text(testL10n.favoriteItemsCopiesResume), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(RegExp.escape(testL10n.favoriteItemsCopiesStatus)),
+      ),
       findsOneWidget,
     );
   });

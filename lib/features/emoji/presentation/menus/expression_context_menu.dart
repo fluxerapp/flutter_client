@@ -13,10 +13,14 @@ import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/guild/expression_limits_provider.dart';
 import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/utils/guild/expression_limits.dart';
 import 'package:fluxer_app/features/settings/utils/guild/expression_permissions.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -88,6 +92,13 @@ Future<void> _showExpressionContextMenu(
         unawaited(action());
       }
 
+      final FluxerLocalizations l10n = FluxerLocalizations.of(menuContext);
+      final SearchProviderCategoryState reverseImage =
+          ProviderScope.containerOf(
+            menuContext,
+            listen: false,
+          ).read(advancedPreferencesProvider).searchEngines.reverseImage;
+
       final String? id = target.id;
       final String? url = target.url;
       return <Widget>[
@@ -113,6 +124,20 @@ Future<void> _showExpressionContextMenu(
             label: strings.openInBrowser,
             icon: PhosphorIconsBold.arrowSquareOut,
             onPressed: () => run(() => openInBrowserOnly(Uri.parse(url))),
+          ),
+          ...buildSearchProviderMenuItems(
+            l10n: l10n,
+            mode: SearchProviderMode.image,
+            category: reverseImage,
+            defaultLabel: l10n.chatMediaReverseImageSearch,
+            icon: PhosphorIconsBold.magnifyingGlass,
+            query: url,
+            runOnHost: (SearchProviderHostTask task) {
+              close();
+              if (context.mounted) {
+                unawaited(task(context));
+              }
+            },
           ),
         ],
       ];

@@ -139,11 +139,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get accountDeletionImmediateNotice =>
-      'Мы выдаляем ваш уліковы запіс прама зараз. Калі ў вашага ўліковага запісу ёсць адрас электроннай пошты, мы напішам вам, калі ўсё будзе завершана.';
+      'Мы выдаляем ваш уліковы запіс прама цяпер. Калі ў вашага ўліковага запісу ёсць адрас электроннай пошты, мы напішам вам, калі ўсё будзе завершана.';
 
   @override
   String get accountDeletionImmediateNoticeNoEmail =>
-      'Мы выдаляем ваш уліковы запіс прама зараз.';
+      'Мы выдаляем ваш уліковы запіс прама цяпер.';
 
   @override
   String get accountDisabledNotice =>
@@ -606,7 +606,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get customStatusPlaceholder => 'Што адбываецца?';
 
   @override
-  String get customStatusChooseEmoji => 'Выберыце эмоджы';
+  String get customStatusChooseEmoji => 'Выберыце эмодзі';
 
   @override
   String get customStatusClearAfter => 'Ачысціць праз';
@@ -825,7 +825,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get recoveryKitSaveFailed =>
-      'Не ўдалося захаваць набор для аднаўлення. Паспрабуйце яшчэ раз або скапіруйце ключ.';
+      'Не ўдалося захаваць набор для аднаўлення. Паспрабуйце яшчэ раз або скапіюйце ключ.';
 
   @override
   String get recoveryKitAcknowledge =>
@@ -956,7 +956,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get registerClosed =>
-      'Рэгістрацыя зараз закрыта. Каб стварыць уліковы запіс, выкарыстайце спасылку для рэгістрацыі ад адміністратара.';
+      'Рэгістрацыя цяпер закрыта. Каб стварыць уліковы запіс, выкарыстайце спасылку для рэгістрацыі ад адміністратара.';
 
   @override
   String get passkeyNoCredentials =>
@@ -1058,7 +1058,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String embedInvitePausedRaid(String productName) {
-    return '$productName выявіў магчымы рэйд, таму новыя карыстальнікі зараз не могуць далучыцца.';
+    return '$productName выявіў магчымы рэйд, таму новыя карыстальнікі цяпер не могуць далучыцца.';
   }
 
   @override
@@ -1067,7 +1067,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String inviteAcceptRaidInvitesPaused(String productName) {
-    return '$productName выявіў магчымы рэйд у гэтай суполцы. Запрашэнні прыпынены, таму новыя карыстальнікі зараз не могуць далучыцца.';
+    return '$productName выявіў магчымы рэйд у гэтай суполцы. Запрашэнні прыпынены, таму новыя карыстальнікі цяпер не могуць далучыцца.';
   }
 
   @override
@@ -1269,7 +1269,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get giftVisionaryCannotRedeemMessage =>
-      'Уліковыя запісы Visionary не могуць актываваць падарункі Plutonium. Замест гэтага скапіруйце спасылку і падзяліцеся ёю з сябрам.';
+      'Уліковыя запісы Visionary не могуць актываваць падарункі Plutonium. Замест гэтага скапіюйце спасылку і падзяліцеся ёю з сябрам.';
 
   @override
   String get giftCopyLink => 'Скапіяваць спасылку на падарунак';
@@ -1442,7 +1442,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get directVoiceCallNotEligible =>
-      'Гэты выклік зараз нельга пачаць. Паспрабуйце яшчэ раз праз хвіліну.';
+      'Гэты выклік цяпер нельга пачаць. Паспрабуйце яшчэ раз праз хвіліну.';
 
   @override
   String get voiceJoinCallFailed =>
@@ -1696,7 +1696,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get addFriendNotAcceptingRequests =>
-      'Гэты чалавек зараз не прымае запыты ў сябры.';
+      'Гэты чалавек цяпер не прымае запыты ў сябры.';
 
   @override
   String get addFriendUnblockFirst =>
@@ -1739,36 +1739,36 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get userTagOp => 'ТС';
 
   @override
-  String get emojiSearchPlaceholder => 'Знайдзіце эмоджы сваёй мары';
+  String get emojiSearchPlaceholder => 'Знайдзіце эмодзі сваёй мары';
 
   @override
-  String get emojiSearchEmpty => 'Па вашым запыце эмоджы не знойдзены';
+  String get emojiSearchEmpty => 'Па вашым запыце эмодзі не знойдзены';
 
   @override
-  String get emojiAutocompleteDefaultLabel => 'Стандартнае эмоджы';
+  String get emojiAutocompleteDefaultLabel => 'Стандартнае эмодзі';
 
   @override
   String get messageEmojiTooltipHint => 'Click to learn more';
 
   @override
   String emojiInfoDefaultDescription(String productName) {
-    return 'Гэта стандартнае эмоджы ў $productName.';
+    return 'Гэта стандартнае эмодзі ў $productName.';
   }
 
   @override
   String get emojiInfoCustomGuildDescription =>
-      'Гэта эмоджы з гэтай суполкі. Вы можаце выкарыстоўваць яго паўсюль.';
+      'Гэта эмодзі з гэтай суполкі. Вы можаце выкарыстоўваць яго паўсюль.';
 
   @override
   String get emojiInfoCustomUnknownDescription =>
-      'Гэта ўласнае эмоджы з суполкі.';
+      'Гэта ўласнае эмодзі з суполкі.';
 
   @override
   String get emojiInfoCustomInviteRequiredDescription =>
-      'Гэта ўласнае эмоджы з суполкі. Каб выкарыстоўваць яго, папрасіце ў аўтара запрашэнне.';
+      'Гэта ўласнае эмодзі з суполкі. Каб выкарыстоўваць яго, папрасіце ў аўтара запрашэнне.';
 
   @override
-  String get emojiInfoFromHeader => 'Гэта эмоджы з';
+  String get emojiInfoFromHeader => 'Гэта эмодзі з';
 
   @override
   String get emojiInfoDiscoverableCommunity => 'У раздзеле «Агляд»';
@@ -1872,10 +1872,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count уласнага эмоджы',
-      many: '$count уласных эмоджы',
-      few: '$count уласныя эмоджы',
-      one: '$count уласнае эмоджы',
+      other: '$count уласнага эмодзі',
+      many: '$count уласных эмодзі',
+      few: '$count уласныя эмодзі',
+      one: '$count уласнае эмодзі',
     );
     return '$_temp0';
   }
@@ -2119,7 +2119,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get premiumUpsellCustomizeTag =>
-      'Наладжвайце свой 4-значны тэг або захоўвайце яго пры змене імя карыстальніка';
+      'Дапасоўвайце свой 4-значны тэг або захоўвайце яго пры змене імя карыстальніка';
 
   @override
   String get fluxerTagUpdated => 'Імя карыстальніка абноўлена';
@@ -2132,7 +2132,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get continueAction => 'Працягнуць';
 
   @override
-  String get profileCustomizationTitle => 'Наладка профілю';
+  String get profileCustomizationTitle => 'Дапасаванне профілю';
 
   @override
   String get profileCustomizationDescription =>
@@ -2150,7 +2150,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String customizeTagWithPlutoniumTooltip(String discriminator) {
-    return 'Наладзьце свой 4-значны тэг (#$discriminator) на свой густ з Plutonium';
+    return 'Дапасоўвайце свой 4-значны тэг (#$discriminator) на свой густ з Plutonium';
   }
 
   @override
@@ -2199,14 +2199,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get accentColorDescription =>
-      'Задае колер рамкі і банера ў вашым профілі';
+      'Дапасоўвае колер рамкі і банера ў вашым профілі';
 
   @override
   String get aboutMeLabel => 'Пра мяне';
 
   @override
   String get aboutMeHelperText =>
-      'Можна выкарыстоўваць спасылкі, эмоджы і Markdown.';
+      'Можна выкарыстоўваць спасылкі, эмодзі і Markdown.';
 
   @override
   String get aboutMePlaceholder =>
@@ -2329,7 +2329,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get bannerPlutoniumUpsell =>
-      'Упрыгожце профіль статычным або аніміраваным банерам, каб ён вылучаўся.';
+      'Дапасуйце да свайго профілю статычны або анімаваны банер, каб ён вылучаўся.';
 
   @override
   String get getPlutonium => 'Атрымаць Plutonium';
@@ -2377,7 +2377,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Каб наладзіць аватар, банер, акцэнтны колер і біяграфію для асобных суполак, патрэбны Plutonium. Псеўданім і займеннікі ў суполцы бясплатныя для ўсіх.';
+      'Каб дапасаваць аватар, банер, акцэнтны колер і звесткі «Пра сябе» для асобных суполак, патрабуецца Plutonium. Псеўданім і займеннікі ў суполцы бясплатныя для ўсіх.';
 
   @override
   String get avatarModeInherit => 'Выкарыстоўваць глабальны профіль';
@@ -2772,7 +2772,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get backupCodesWarning =>
-      'Калі вы страціце доступ да праграмы-аўтэнтыфікатара і ў вас не будзе гэтых кодаў, вы назаўсёды страціце доступ да ўліковага запісу. Спампуйце або скапіруйце іх зараз і захавайце ў надзейным месцы.';
+      'Калі вы страціце доступ да праграмы-аўтэнтыфікатара і ў вас не будзе гэтых кодаў, вы назаўсёды страціце доступ да ўліковага запісу. Спампуйце або скапіюйце іх зараз і захавайце ў надзейным месцы.';
 
   @override
   String get backupCodesCopy => 'Скапіяваць';
@@ -3190,7 +3190,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get applicationsCopyId => 'Скапіяваць ID';
 
   @override
-  String get applicationsSecretsTitle => 'Сакрэты і токены';
+  String get applicationsSecretsTitle => 'Сакрэты і маркёры';
 
   @override
   String get applicationsSecretsDescription =>
@@ -3211,7 +3211,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get applicationsRegenerateBotTokenTitle =>
-      'Стварыць токен бота нанава?';
+      'Стварыць маркёр бота нанава?';
 
   @override
   String get applicationsRegenerateClientSecretDescription =>
@@ -3219,7 +3219,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get applicationsRegenerateBotTokenDescription =>
-      'Калі стварыць нанава, цяперашні токен перастане дзейнічаць. Абнавіце ўвесь код, які выкарыстоўвае старое значэнне.';
+      'Калі стварыць нанава, цяперашні маркёр перастане дзейнічаць. Абнавіце ўвесь код, які выкарыстоўвае старое значэнне.';
 
   @override
   String get applicationsClientSecretRegenerated =>
@@ -3227,7 +3227,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get applicationsBotTokenRegenerated =>
-      'Токен бота створаны нанава. Абнавіце ўвесь код, які выкарыстоўвае стары токен.';
+      'Токен бота створаны нанава. Абнавіце ўвесь код, які выкарыстоўвае стары маркёр.';
 
   @override
   String get applicationsRegenerateFailed =>
@@ -3404,7 +3404,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get applicationsSearchSecretsDescription =>
-      'Праглядаць і ствараць нанава сакрэты кліента і токены ботаў';
+      'Праглядаць і ствараць нанава сакрэты кліента і маркёры ботаў';
 
   @override
   String get applicationsSearchBotsKeyword => 'Боты';
@@ -4075,7 +4075,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get relativeTimeShortNow => 'зараз';
+  String get relativeTimeShortNow => 'цяпер';
 
   @override
   String relativeTimeShortMinutes(int count) {
@@ -4109,9 +4109,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count дн',
-      many: '$count дн',
+      many: '$count дз',
       few: '$count дн',
-      one: '$count дн',
+      one: '$count дз',
     );
     return '$_temp0';
   }
@@ -4134,10 +4134,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count г',
-      many: '$count г',
-      few: '$count г',
-      one: '$count г',
+      other: '$count г.',
+      many: '$count г.',
+      few: '$count г.',
+      one: '$count г.',
     );
     return '$_temp0';
   }
@@ -4147,7 +4147,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get linkedDevicesDescription =>
-      'Тут паказаны ўсе прылады, з якіх зараз выкананы ўваход у ваш уліковы запіс. Адклічце сеансы, якіх вы не пазнаяце.';
+      'Тут паказаны ўсе прылады, з якіх цяпер выкананы ўваход у ваш уліковы запіс. Адклічце сеансы, якіх вы не пазнаяце.';
 
   @override
   String get linkedDevicesCurrentDevice => 'Цяперашняя прылада';
@@ -4191,10 +4191,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Выйсці на $count прылады',
-      many: 'Выйсці на $count прыладах',
-      few: 'Выйсці на $count прыладах',
-      one: 'Выйсці на $count прыладзе',
+      other: 'Выхад на $count прылады',
+      many: 'Выхад на $count прыладах',
+      few: 'Выхад на $count прыладах',
+      one: 'Выхад на $count прыладзе',
     );
     return '$_temp0';
   }
@@ -4209,13 +4209,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other:
-          'Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
+          'На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
       many:
-          'Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
+          'На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
       few:
-          'Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
+          'На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
       one:
-          'Выбраныя прылады выйдуць з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
+          'На выбраных прыладах будзе выкананы выхад з вашага ўліковага запісу. На іх трэба будзе ўвайсці зноў.',
     );
     return '$_temp0';
   }
@@ -4827,10 +4827,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       locale: localeName,
       other: '$count файла',
       many: '$count файлаў',
-      few: '$count файлы',
-      one: '$count файл',
+      few: '$count файлаў',
+      one: '$count файла',
     );
-    return 'Загрузка: $_temp0';
+    return 'Запампоўванне $_temp0';
   }
 
   @override
@@ -4939,7 +4939,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get connectionCopied => 'Скапіявана!';
 
   @override
-  String get connectionTokenFileTitle => 'Размясціце файл токена';
+  String get connectionTokenFileTitle => 'Размясціце файл маркёра';
 
   @override
   String get connectionTokenFileDescription =>
@@ -4950,7 +4950,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String connectionTokenFileMeta(String dnsUrl) {
-    return 'У файле ёсць токен праверкі, які мы атрымаем з **$dnsUrl**.';
+    return 'У файле ёсць маркёр праверкі, які мы атрымаем з **$dnsUrl**.';
   }
 
   @override
@@ -5139,7 +5139,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get lookAndFeelThemeColorsConfigureDescription =>
-      'Наладзьце асобныя колеры тэмы для гэтай прылады.';
+      'Дапасуйце асобныя колеры тэмы для гэтай прылады.';
 
   @override
   String lookAndFeelThemeColorsEditingMode(String mode) {
@@ -5326,7 +5326,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get lookAndFeelInterfaceDescription =>
-      'Наладзьце элементы інтэрфейсу і іх паводзіны.';
+      'Дапасуйце элементы інтэрфейсу і паводзіны.';
 
   @override
   String get lookAndFeelChannelTypingIndicatorsTitle =>
@@ -5365,7 +5365,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get lookAndFeelShowSelectedChannelTypingIndicatorDescription =>
-      'Калі выключана (прадвызначана), індыкатары набору не паказваюцца ў канале, які вы зараз праглядаеце.';
+      'Калі выключана (прадвызначана), індыкатары набору не паказваюцца ў канале, які вы цяпер праглядаеце.';
 
   @override
   String get lookAndFeelTypingIndicatorPreviewChannelName => 'агульны';
@@ -5398,13 +5398,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other:
-          '$count суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.',
+          '$count суполкі часова недаступныя праз няспраўнасць «кандэнсатара патоку».',
       many:
-          '$count суполак часова недаступныя праз няспраўнасць патокавага кандэнсатара.',
+          '$count суполак часова недаступныя праз няспраўнасць «кандэнсатара патоку».',
       few:
-          '$count суполкі часова недаступныя праз няспраўнасць патокавага кандэнсатара.',
+          '$count суполкі часова недаступныя праз няспраўнасць «кандэнсатара патоку».',
       one:
-          '$count суполка часова недаступная праз няспраўнасць патокавага кандэнсатара.',
+          '$count суполка часова недаступная праз няспраўнасць «кандэнсатара патоку».',
     );
     return '$_temp0';
   }
@@ -5428,7 +5428,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String communityName,
     String productName,
   ) {
-    return 'Суполка $communityName зараз даступная толькі супрацоўнікам $productName';
+    return 'Суполка $communityName цяпер даступная толькі супрацоўнікам $productName';
   }
 
   @override
@@ -5717,14 +5717,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get messagesMediaMediaGroupDescription =>
-      'Наладзьце памеры медыя і кнопкі.';
+      'Дапасуйце параметры памеру медыяфайлаў і кнопкі.';
 
   @override
   String get messagesMediaInputGroupTitle => 'Увод';
 
   @override
   String get messagesMediaInputGroupDescription =>
-      'Наладзьце поле ўводу паведамленняў.';
+      'Дапасуйце поле ўводу паведамлення.';
 
   @override
   String get messagesMediaSidebarGroupTitle => 'Бакавая панэль';
@@ -5802,11 +5802,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get messagesMediaReactionsSectionDescription =>
-      'Наладзьце рэакцыі эмоджы на паведамленні';
+      'Наладзьце рэакцыі эмодзі на паведамленні';
 
   @override
   String get messagesMediaReactionsToggleLabel =>
-      'Паказваць рэакцыі эмоджы на паведамленнях';
+      'Паказваць рэакцыі эмодзі на паведамленнях';
 
   @override
   String get messagesMediaSpoilersSectionTitle => 'Змесціва спойлера';
@@ -5845,7 +5845,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get messagesMediaSizeSectionDescription =>
-      'Наладзьце максімальны памер убудаваных і далучаных медыя. Меншыя памеры займаюць менш месца на экране, а большыя паказваюць больш дэталей.';
+      'Дапасуйце максімальны памер убудаваных і далучаных медыяфайлаў. Меншыя памеры займаюць менш месца на экране, а большыя паказваюць больш падрабязнасцяў.';
 
   @override
   String get messagesMediaSizeEmbedLabel => 'Медыя са спасылак (убудаванні)';
@@ -5894,15 +5894,15 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get messagesMediaAutocompleteSectionDescription =>
-      'Выберыце, што паказваецца ў аўтадапаўненні выразаў, калі вы ўводзіце двукроп’е. Наладзьце прапановы на свой густ.';
+      'Выберыце, што паказваецца ў аўтазапаўненні выразаў, калі вы ўводзіце двукроп’е. Дапасуйце прапановы да свайго густу.';
 
   @override
   String get messagesMediaAutocompleteDefaultEmojisLabel =>
-      'Паказваць стандартныя эмоджы ў аўтадапаўненні выразаў';
+      'Паказваць стандартныя эмодзі ў аўтадапаўненні выразаў';
 
   @override
   String get messagesMediaAutocompleteCustomEmojisLabel =>
-      'Паказваць уласныя эмоджы ў аўтадапаўненні выразаў';
+      'Паказваць уласныя эмодзі ў аўтадапаўненні выразаў';
 
   @override
   String get messagesMediaAutocompleteStickersLabel =>
@@ -6035,7 +6035,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get accessibilityPlayAnimatedEmojisLabel =>
-      'Прайграваць аніміраваныя эмоджы';
+      'Прайграваць аніміраваныя эмодзі';
 
   @override
   String get accessibilityAutoPlayGifsMobileLabel =>
@@ -6052,7 +6052,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get accessibilityPausedEmojiByReducedMotion =>
-      'Прыпынена праз памяншэнне руху. Уключыце, каб аніміраваныя эмоджы прайграваліся.';
+      'Прыпынена праз памяншэнне руху. Уключыце, каб аніміраваныя эмодзі прайграваліся.';
 
   @override
   String get accessibilityPausedGifByReducedMotion =>
@@ -6112,7 +6112,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get accessibilitySyncReducedMotionWithSystemDescription =>
-      'Выкарыстоўваць сістэмную наладу памяншэння руху на гэтай прыладзе або наладзіць яго ніжэй.';
+      'Выкарыстоўвайце сістэмны параметр памяншэння руху на гэтай прыладзе або дапасуйце яго ніжэй.';
 
   @override
   String get accessibilityReducedMotionOverrideLabel => 'Памяншаць рух';
@@ -6135,7 +6135,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get accessibilityReducedMotionAnimationTabHint =>
-      'Аніміраванымі эмоджы, GIF і стыкерамі вы кіруеце на ўкладцы «Анімацыя».';
+      'Аніміраванымі эмодзі, GIF і стыкерамі вы кіруеце на ўкладцы «Анімацыя».';
 
   @override
   String get accessibilityConfirmStartCallTitle => 'Пачаць выклік?';
@@ -6180,7 +6180,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String ttsSubstitutionEmoji(String emojiName) {
-    return 'эмоджы $emojiName';
+    return 'эмодзі $emojiName';
   }
 
   @override
@@ -6363,13 +6363,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other:
-          'Вы ўжо падключыліся да гэтага галасавога канала з $count іншай прылады. Што вы хочаце зрабіць?',
+          'Вы ўжо падлучыліся да гэтага галасавога канала з $count іншай прылады. Што вы хочаце зрабіць?',
       many:
-          'Вы ўжо падключыліся да гэтага галасавога канала з $count іншых прылад. Што вы хочаце зрабіць?',
+          'Вы ўжо падлучыліся да гэтага галасавога канала з $count іншых прылад. Што вы хочаце зрабіць?',
       few:
-          'Вы ўжо падключыліся да гэтага галасавога канала з $count іншых прылад. Што вы хочаце зрабіць?',
+          'Вы ўжо падлучыліся да гэтага галасавога канала з $count іншых прылад. Што вы хочаце зрабіць?',
       one:
-          'Вы ўжо падключыліся да гэтага галасавога канала з $count іншай прылады. Што вы хочаце зрабіць?',
+          'Вы ўжо падлучыліся да гэтага галасавога канала з $count іншай прылады. Што вы хочаце зрабіць?',
     );
     return '$_temp0';
   }
@@ -7214,7 +7214,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get chatSendFailureNsfwEmojiSticker =>
-      'Не ўдалося даставіць ваша паведамленне, бо ў ім ёсць эмоджы або стыкеры для дарослых, якія тут не дазволены.';
+      'Не ўдалося даставіць ваша паведамленне, бо ў ім ёсць эмодзі або стыкеры для дарослых, якія тут не дазволены.';
 
   @override
   String get chatClientSystemOnlyYouCanSee =>
@@ -7773,7 +7773,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get doubleTapReactionEditSubtitle =>
-      'Выберыце эмоджы для двайнога націскання';
+      'Выберыце эмодзі для двайнога націскання';
 
   @override
   String get messagesMediaGesturesSectionTitle => 'Жэсты';
@@ -7798,7 +7798,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get messagesMediaGesturesDoubleTapActionReactDescription =>
-      'Дадае ваша эмоджы для двайнога націскання як рэакцыю.';
+      'Дадае ваша эмодзі для двайнога націскання як рэакцыю.';
 
   @override
   String get messagesMediaGesturesDoubleTapActionEditName =>
@@ -8282,10 +8282,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count заблакіраванага паведамлення',
-      many: '$count заблакіраваных паведамленняў',
-      few: '$count заблакіраваныя паведамленні',
-      one: '$count заблакіраванае паведамленне',
+      other: '$count заблакаванага паведамлення',
+      many: '$count заблакаваных паведамленняў',
+      few: '$count заблакаваныя паведамленні',
+      one: '$count заблакаванае паведамленне',
     );
     return '$_temp0';
   }
@@ -8979,7 +8979,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get channelSettingsTopicPlaceholder => 'Дадаць тэму гэтаму каналу';
 
   @override
-  String get channelSettingsInsertEmoji => 'Уставіць эмоджы';
+  String get channelSettingsInsertEmoji => 'Уставіць эмодзі';
 
   @override
   String get channelSettingsTopicTooLongTitle => 'Тэма канала занадта доўгая.';
@@ -9071,10 +9071,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count падключэння',
-      many: '$count падключэнняў',
-      few: '$count падключэнні',
-      one: '$count падключэнне',
+      other: '$count падлучэння',
+      many: '$count падлучэнняў',
+      few: '$count падлучэнні',
+      one: '$count падлучэнне',
     );
     return '$_temp0';
   }
@@ -9691,6 +9691,63 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
+  String get channelSearchOpenFailedTitle => 'Couldn\'t open search result';
+
+  @override
+  String get channelSearchOpenFailedBody =>
+      'That message is gone, or you lost access to the conversation.';
+
+  @override
+  String get channelSearchErrorTitle => 'Error';
+
+  @override
+  String get channelSearchErrorFallback => 'An error occurred while searching.';
+
+  @override
+  String get channelSearchLoadMoreFailed => 'Couldn\'t load more results.';
+
+  @override
+  String get channelSearchTryAgain => 'Try again';
+
+  @override
+  String get channelSearchNothingToSearchTitle => 'Nothing to search for';
+
+  @override
+  String channelSearchNothingToSearchBody(String query) {
+    return 'No part of $query could be applied. Fix the underlined value or add something to search for.';
+  }
+
+  @override
+  String channelSearchPageLimitNotice(int maxPages) {
+    final intl.NumberFormat maxPagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxPagesString = maxPagesNumberFormat.format(maxPages);
+
+    return 'Only the first $maxPagesString pages of results can be shown. Try a more specific search.';
+  }
+
+  @override
+  String uiPaginationGoToPage(int page) {
+    return 'Go to page $page';
+  }
+
+  @override
+  String get uiPaginationJumpToPage => 'Jump to page';
+
+  @override
+  String get uiPaginationPageInputLabel => 'Go to page';
+
+  @override
+  String channelSearchScopeStatus(String label) {
+    return 'Search scope: $label';
+  }
+
+  @override
+  String channelSearchSortStatus(String label) {
+    return 'Sort mode: $label';
+  }
+
+  @override
   String get channelHeaderSearchFilterDescFrom => 'карыстальнік';
 
   @override
@@ -9741,6 +9798,63 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   @override
   String get channelHeaderSearchFilterDescOrder =>
       'па ўзрастанні або па змяншэнні';
+
+  @override
+  String get channelHeaderSearchFilterDescExcludeUser => 'exclude a user';
+
+  @override
+  String channelHeaderSearchFilterDescExcludeHas(String values) {
+    return 'exclude $values';
+  }
+
+  @override
+  String get channelHeaderSearchFilterDescExcludeIn => 'exclude a channel';
+
+  @override
+  String get channelHeaderSearchFilterDescExcludeLink =>
+      'exclude a hostname, e.g. example.com';
+
+  @override
+  String get channelHeaderSearchFilterDescExcludeFileName =>
+      'exclude part of an attachment filename';
+
+  @override
+  String get channelHeaderSearchFilterDescExcludeFileType =>
+      'exclude a file extension, e.g. png';
+
+  @override
+  String channelHeaderSearchScopeButtonLabel(String label) {
+    return 'Search scope: $label';
+  }
+
+  @override
+  String get channelHeaderSearchSuggestionsLabel => 'Search suggestions';
+
+  @override
+  String get channelHeaderSearchShortcutsHint =>
+      'Arrow keys review suggestions. Enter selects, Escape clears, Tab moves on.';
+
+  @override
+  String channelHeaderSearchSuggestionsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suggestions available',
+      one: '1 suggestion available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelHeaderSearchSuggestionPosition(int position, int total) {
+    return 'Suggestion $position of $total';
+  }
+
+  @override
+  String get channelHeaderSearchUnnamedChannel => 'Unnamed';
+
+  @override
+  String get channelSearchDateNow => 'Now';
 
   @override
   String channelDetailsSearchResultCount(int count) {
@@ -9888,7 +10002,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get channelDetailsSearchScopeAllCommunitiesDescription =>
-      'Ва ўсіх суполках, у якіх вы зараз ёсць';
+      'Ва ўсіх суполках, у якіх вы цяпер ёсць';
 
   @override
   String get channelDetailsSearchScopeAllDmsOnlyGuildDescription =>
@@ -9900,19 +10014,19 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get channelDetailsSearchScopeOpenDmsOnlyGuildDescription =>
-      'Толькі ва ўсіх асабістых чатах, адкрытых зараз';
+      'Толькі ва ўсіх асабістых чатах, адкрытых цяпер';
 
   @override
   String get channelDetailsSearchScopeOpenDmsDescription =>
-      'Ва ўсіх асабістых чатах, адкрытых зараз';
+      'Ва ўсіх асабістых чатах, адкрытых цяпер';
 
   @override
   String get channelDetailsSearchScopeAllDmsAndCommunitiesDescription =>
-      'Ва ўсіх асабістых чатах, у якіх вы калі-небудзь былі, і ва ўсіх суполках, у якіх вы зараз ёсць';
+      'Ва ўсіх асабістых чатах, у якіх вы калі-небудзь былі, і ва ўсіх суполках, у якіх вы цяпер ёсць';
 
   @override
   String get channelDetailsSearchScopeOpenDmsAndCommunitiesDescription =>
-      'Ва ўсіх адкрытых зараз асабістых чатах і ва ўсіх суполках, у якіх вы зараз ёсць';
+      'Ва ўсіх адкрытых цяпер асабістых чатах і ва ўсіх суполках, у якіх вы цяпер ёсць';
 
   @override
   String get channelDetailsSearchSortNewest => 'Спачатку найноўшыя';
@@ -10892,9 +11006,6 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get giftPurchaseUnavailable => 'Gifts aren\'t available right now.';
 
   @override
-  String get premiumSixMonthGift => '6 month gift';
-
-  @override
   String giftChatSendToPerson(int count, String length, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -10950,47 +11061,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get giftCsvNever => 'Never';
 
   @override
-  String get premiumPlutoniumTagline =>
-      'Атрымайце вышэйшыя ліміты і эксклюзіўныя функцыі і падтрымайце незалежную платформу для зносін.';
-
-  @override
-  String get premiumPurchaseMode => 'Рэжым пакупкі';
-
-  @override
-  String get premiumForMe => 'Для сябе';
-
-  @override
-  String get premiumAsAGift => 'У падарунак';
-
-  @override
   String get premiumMonthly => 'Штомесяц';
 
   @override
   String get premiumYearly => 'Штогод';
 
   @override
-  String get premiumPerMonth => 'у месяц';
-
-  @override
-  String get premiumPerYear => 'у год';
-
-  @override
-  String get premiumOneTimePurchase => 'аднаразовая пакупка';
-
-  @override
-  String get premiumSave17 => 'Эканомія 17%';
-
-  @override
-  String get premiumUpgradeNow => 'Аформіць зараз';
-
-  @override
   String get premiumBuyGift => 'Купіць падарунак';
-
-  @override
-  String get premiumOneYearGift => 'Падарунак на 1 год';
-
-  @override
-  String get premiumOneMonthGift => 'Падарунак на 1 месяц';
 
   @override
   String get premiumScrollPrompt =>
@@ -11001,13 +11078,6 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get premiumFreeColumn => 'Бясплатна';
-
-  @override
-  String get premiumGiftSectionTitle => 'Падараваць Plutonium';
-
-  @override
-  String get premiumGiftSectionDescription =>
-      'Падзяліцеся Plutonium з сябрамі: купіце падарункавую падпіску.';
 
   @override
   String get premiumGiftBannerOne => 'Вас чакае новы падарункавы код!';
@@ -11242,7 +11312,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get premiumPerkUseAnimatedEmojis =>
-      'Выкарыстоўваць аніміраваныя эмоджы';
+      'Выкарыстоўваць аніміраваныя эмодзі';
 
   @override
   String get premiumPerkVideoQuality => 'Якасць відэа';
@@ -11266,69 +11336,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get storePlutoniumMonthSuffix => '/мес';
-
-  @override
-  String get storePlutoniumYearSuffix => '/год';
-
-  @override
   String get storePlutoniumPriceOr => 'або';
 
   @override
-  String get storePlutoniumEmojiTitle => 'Вашы эмоджы — паўсюль';
-
-  @override
-  String get storePlutoniumEmojiBody =>
-      'Выкарыстоўвайце ўласныя эмоджы і стыкеры з любой сваёй суполкі ў кожным чаце і кожнай суполцы, дзе вы ёсць.';
-
-  @override
-  String get storePlutoniumProfileTitle => 'Профіль, які вылучаецца';
-
-  @override
-  String get storePlutoniumProfileBody =>
-      'Аніміраваныя аватар і банер, бэйдж падпісчыка, жаданы чатырохзначны тэг пасля імя карыстальніка* і асобны профіль для кожнай суполкі.';
-
-  @override
-  String get storePlutoniumFilesTitle => 'Адпраўляйце файлы да 500 МБ';
-
-  @override
-  String get storePlutoniumFilesBody =>
-      'Дзяліцеся поўнымі відэа і вялікімі файламі без папярэдняга сціскання. Бясплатныя ўліковыя запісы могуць адпраўляць файлы да 25 МБ.';
-
-  @override
-  String get storePlutoniumStreamTitle => 'Трансліруйце ў 4K пры 60 FPS';
-
-  @override
-  String get storePlutoniumStreamBody =>
-      'Транслюйце экран або камеру ў якасці да 4K пры 60 кадрах у секунду. Бясплатныя ўліковыя запісы трансліруюць да 720p пры 30.';
-
-  @override
-  String get storePlutoniumStreamTitleIos => 'Трансліруйце ў лепшай якасці';
-
-  @override
-  String get storePlutoniumStreamBodyIos =>
-      'Паказвайце экран або камеру ў якасці да 1080p з 60 кадрамі ў секунду ў праграме і да 4K з 60 кадрамі ў настольнай праграме. Бясплатныя ўліковыя запісы трансліруюць у якасці да 720p з 30 кадрамі.';
-
-  @override
   String get storePlutoniumManageHeading => 'Ваша падпіска';
-
-  @override
-  String get storePlutoniumCompareTitle =>
-      'Параўнайце бясплатны план і Plutonium';
-
-  @override
-  String get storePlutoniumCompareMobileNote =>
-      'Не ўсе гэтыя функцыі ёсць у мабільнай праграме. Некаторыя даступныя толькі на камп’ютары.';
-
-  @override
-  String get storePlutoniumNotAvailable => 'Недаступна';
-
-  @override
-  String get storePlutoniumAvailable => 'Даступна';
-
-  @override
-  String get storePlutoniumCompareTag =>
-      'Выбірайце 4-значны нумар пасля імя карыстальніка*';
 
   @override
   String get storePlutoniumCompareProfile =>
@@ -11362,72 +11373,59 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get storePlutoniumCompareAnimatedEmoji =>
-      'Выкарыстоўвайце аніміраваныя эмоджы ў паведамленнях';
+      'Выкарыстоўвайце аніміраваныя эмодзі ў паведамленнях';
 
   @override
   String get storePlutoniumCompareCustomEmoji =>
-      'Выкарыстоўвайце ўласныя эмоджы і стыкеры ў любой суполцы';
-
-  @override
-  String get storePlutoniumCompareVideo =>
-      'Якасць відэавыклікаў і дэманстрацыі экрана';
+      'Выкарыстоўвайце ўласныя эмодзі і стыкеры ў любой суполцы';
 
   @override
   String get storePlutoniumCompareAvatar =>
       'Аніміраваныя аватар і банер профілю';
 
   @override
-  String get storePlutoniumCompareEarlyAccess =>
-      'Ранні доступ да новых функцый';
-
-  @override
   String get storePlutoniumCompareThemes => 'Уласныя тэмы для праграмы';
 
   @override
-  String get storePlutoniumVideoFree => 'Да 720p пры 30 FPS';
+  String get premiumPageTagFootnoteTags =>
+      'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same.';
 
   @override
-  String get storePlutoniumVideoPlutonium => 'Да 4K пры 60 FPS';
-
-  @override
-  String get storePlutoniumVideoPlutoniumIos =>
-      'Да 1080p з 60 FPS у праграме, да 4K з 60 FPS на камп’ютары';
-
-  @override
-  String get storePlutoniumTagFootnote =>
-      'Можна выбраць толькі тэг, якога яшчэ няма ў іншага карыстальніка з такім самым імем. Вялікія і малыя літары ў імёнах не адрозніваюцца, таму Mina#4821 і mina#4821 лічацца аднолькавымі. Тэг #0000 зарэзерваваны для ўдзельнікаў Fluxer Visionary.';
-
-  @override
-  String get storePlutoniumTagFootnoteIos =>
-      'Можна выбраць толькі тэг, якога яшчэ няма ў іншага карыстальніка з такім самым імем. Вялікія і малыя літары ў імёнах не адрозніваюцца, таму Mina#4821 і mina#4821 лічацца аднолькавымі.';
+  String premiumPageTagFootnoteVisionary(String productName) {
+    return 'The #0000 tag is reserved for $productName Visionary members.';
+  }
 
   @override
   String get storePlutoniumLearnVisionary => 'Даведайцеся больш пра Visionary.';
 
   @override
-  String get storePlutoniumDonatePrompt =>
-      'Хочаце проста падтрымаць распрацоўку Fluxer з адкрытым кодам? ';
+  String premiumPageSummaryLead(String productName) {
+    return 'Subscribing funds $productName and unlocks';
+  }
 
   @override
-  String get storePlutoniumDonateLink => 'Лепш зрабіце ахвяраванне.';
+  String premiumPageSummaryFiles(String size) {
+    return 'Uploads up to $size';
+  }
 
   @override
-  String get storePlutoniumHighlightsLead =>
-      'Падпіска фінансуе Fluxer і адкрывае';
+  String premiumPageSummaryMessages(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send messages up to $countText characters',
+      one: 'Send messages up to $countText character',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get storePlutoniumHighlightEmoji =>
-      'Уласныя эмоджы і стыкеры ў любым чаце';
+      'Уласныя эмодзі і стыкеры ў любым чаце';
 
   @override
   String get storePlutoniumHighlightProfile =>
       'Аніміраваны профіль і бэйдж, а таксама ўласны нумар тэга';
-
-  @override
-  String get storePlutoniumHighlightFiles => 'Загрузка файлаў да 500 МБ';
-
-  @override
-  String get storePlutoniumHighlightMessages => 'Паведамленні да 4000 сімвалаў';
 
   @override
   String get storePlutoniumHighlightCommunityProfile =>
@@ -11478,11 +11476,6 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'App Store пацвердзіў вашу пакупку, але дадаць Plutonium да гэтага ўліковага запісу не ўдалося. Націсніце «Аднавіць пакупкі», каб паспрабаваць яшчэ раз, або звярніцеся ў службу падтрымкі, калі гэта не дапаможа.';
 
   @override
-  String storePlutoniumSavePercent(int percent) {
-    return 'Эканомія $percent%';
-  }
-
-  @override
   String get storePlutoniumWaiting =>
       'Пакупка атрымана. Plutonium з’явіцца тут, як толькі актывуецца.';
 
@@ -11496,6 +11489,257 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get storePlutoniumRetry => 'Паспрабаваць яшчэ раз';
+
+  @override
+  String premiumPageYearlyPrice(String price) {
+    return '$price/yr';
+  }
+
+  @override
+  String premiumPageMonthlyPrice(String price) {
+    return '$price/mo';
+  }
+
+  @override
+  String premiumPagePriceSaving(int percent) {
+    return 'Paying yearly costs $percent% less than paying monthly.';
+  }
+
+  @override
+  String premiumPagePlanSaving(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String get premiumPageSubscribeYearly => 'Subscribe yearly';
+
+  @override
+  String get premiumPageSubscribeMonthly => 'Subscribe monthly';
+
+  @override
+  String get premiumPageRedeemGiftCode => 'Redeem a gift code';
+
+  @override
+  String premiumPageGift(String premiumProductName) {
+    return 'Gift $premiumProductName';
+  }
+
+  @override
+  String premiumPageHeroLead(String premiumProductName, String productName) {
+    return '$premiumProductName is the main way people support $productName. You get higher limits and a few extras on your own account in return.';
+  }
+
+  @override
+  String premiumPagePremiumInfoLink(String premiumProductName) {
+    return 'Learn more about $premiumProductName';
+  }
+
+  @override
+  String premiumPageMemberThanks(String premiumProductName) {
+    return 'You\'re a $premiumProductName member. Thanks for supporting an independent communication platform.';
+  }
+
+  @override
+  String premiumPageMember(String premiumProductName) {
+    return 'You\'re a $premiumProductName member.';
+  }
+
+  @override
+  String premiumPageGiftedThanks(String premiumProductName, String date) {
+    return 'Someone gifted you $premiumProductName. Your perks stay active until $date.';
+  }
+
+  @override
+  String premiumPageLapsed(String premiumProductName) {
+    return 'Your $premiumProductName perks have ended. Subscribe again to bring them back.';
+  }
+
+  @override
+  String get premiumPageGrace =>
+      'We could not renew your subscription. Update your payment method to keep your perks.';
+
+  @override
+  String premiumPageGiftGrace(String premiumProductName) {
+    return 'Your gift time has ended. Subscribe to keep $premiumProductName.';
+  }
+
+  @override
+  String get premiumPageAboutCompany =>
+      'Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won\'t take any. Fluxer is paid for by the people who use it and choose to support it.';
+
+  @override
+  String get premiumPageAboutFounderRole => 'Creator of Fluxer';
+
+  @override
+  String premiumPageAboutLink(String productName, String premiumProductName) {
+    return 'Why $productName has $premiumProductName';
+  }
+
+  @override
+  String premiumPageAddsTitle(String premiumProductName) {
+    return 'What $premiumProductName adds';
+  }
+
+  @override
+  String premiumPageShowcaseStream(String resolution, String fps) {
+    return 'Screen share in up to $resolution at $fps fps';
+  }
+
+  @override
+  String premiumPageShowcaseStreamIos(String resolution, String fps) {
+    return 'Screen share in up to $resolution at $fps fps in the desktop app';
+  }
+
+  @override
+  String premiumPageShowcaseUpload(String size) {
+    return 'Send files up to $size';
+  }
+
+  @override
+  String premiumPageStreamBadge(String resolution, String fps) {
+    return '$resolution $fps FPS';
+  }
+
+  @override
+  String premiumPageVideoQualityValue(String resolution, String fps) {
+    return '$resolution at $fps fps';
+  }
+
+  @override
+  String get premiumPagePerkCustomTag =>
+      'Pick the 4-digit number after your username';
+
+  @override
+  String get premiumPagePerkScreenShare => 'Screen share quality';
+
+  @override
+  String get premiumPagePerkCamera => 'Camera quality';
+
+  @override
+  String get premiumPagePerkEntranceSound =>
+      'An entrance sound that plays when you join a voice channel';
+
+  @override
+  String get premiumPageTagFootnoteMarker => 'Footnote about custom tags';
+
+  @override
+  String get premiumPageFreeTitle => 'Free for everyone';
+
+  @override
+  String get premiumPageFreeAccountTitle => 'Your account';
+
+  @override
+  String get premiumPageFreeCommunityTitle => 'Every community';
+
+  @override
+  String premiumPageFreeCommunities(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Join up to $countText communities',
+      one: 'Join up to $countText community',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeMessageLength(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Messages up to $countText characters long',
+      one: 'Messages up to $countText character long',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumPageFreeCalls => 'Voice and video calls and screen sharing';
+
+  @override
+  String premiumPageFreeEmojis(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText custom emojis',
+      one: '$countText custom emoji',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeStickers(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText stickers',
+      one: '$countText sticker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumPageFreeRoleIcons => 'Role icons';
+
+  @override
+  String get premiumPageFreeAnimatedIcon => 'An animated icon and banner';
+
+  @override
+  String premiumPageFreeRoles(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText roles',
+      one: '$countText role',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeChannels(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText channels',
+      one: '$countText channel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String premiumPageFreeNoBoosts(String premiumProductName) {
+    return 'There are no boosts. $premiumProductName only changes your own account.';
+  }
+
+  @override
+  String premiumPageSupportTitle(String productName) {
+    return 'Other ways to support $productName';
+  }
+
+  @override
+  String premiumPageSupportLead(String productName) {
+    return 'If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support $productName.';
+  }
+
+  @override
+  String get premiumPageOperatorPassBody =>
+      'A one-time purchase that comes with a numbered certificate.';
+
+  @override
+  String get premiumPageDonateTitle => 'Donate';
+
+  @override
+  String get premiumPageDonateBody =>
+      'Give any amount, once, every month or every year.';
+
+  @override
+  String premiumPageClosing(String productName) {
+    return 'If you choose to support $productName, thank you.';
+  }
+
+  @override
+  String get premiumPageClosingGift =>
+      'Your remaining gift time is added after your paid period.';
 
   @override
   String get storePlutoniumVisionaryStatus =>
@@ -12527,7 +12771,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get advancedSettingMediaButtonsDescription =>
-      'Наладзьце, якія кнопкі і індыкатары паказваюцца на медыядалучэннях і ўбудаваннях';
+      'Дапасуйце, якія кнопкі і індыкатары паказваюцца на далучаных медыяфайлах і ўбудаваннях';
 
   @override
   String get advancedSettingPreuploadAttachmentsLabel =>
@@ -12576,7 +12820,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get advancedSettingMessageActionBarDescription =>
-      'Наладзьце панэль дзеянняў, якая з’яўляецца пры навядзенні на паведамленні';
+      'Дапасуйце панэль дзеянняў, якая з’яўляецца, калі наводзіце на паведамленні';
 
   @override
   String get advancedSettingExpressionAutocompleteLabel =>
@@ -12658,11 +12902,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get advancedSettingShowDefaultEmojisAutocompleteLabel =>
-      'Паказваць стандартныя эмоджы ў аўтадапаўненні выразаў';
+      'Паказваць стандартныя эмодзі ў аўтадапаўненні выразаў';
 
   @override
   String get advancedSettingShowCustomEmojisAutocompleteLabel =>
-      'Паказваць уласныя эмоджы ў аўтадапаўненні выразаў';
+      'Паказваць уласныя эмодзі ў аўтадапаўненні выразаў';
 
   @override
   String get advancedSettingShowStickersAutocompleteLabel =>
@@ -12683,7 +12927,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Паказваць кнопку стыкераў';
 
   @override
-  String get advancedSettingShowEmojiButtonLabel => 'Паказваць кнопку эмоджы';
+  String get advancedSettingShowEmojiButtonLabel => 'Паказваць кнопку эмодзі';
 
   @override
   String get advancedSettingShowSendButtonLabel => 'Паказваць кнопку адпраўкі';
@@ -13086,22 +13330,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get quickSwitcherSectionPeople => 'Людзі';
 
   @override
-  String get quickSwitcherSectionGroupMessages => 'Групавыя чаты';
-
-  @override
   String get quickSwitcherSectionTextChannels => 'Тэкставыя каналы';
-
-  @override
-  String get quickSwitcherSectionThreads => 'Галіны';
 
   @override
   String get quickSwitcherSectionVoiceChannels => 'Галасавыя каналы';
 
   @override
   String get quickSwitcherSectionCommunities => 'Суполкі';
-
-  @override
-  String get quickSwitcherSectionSettings => 'Налады';
 
   @override
   String get quickSwitcherHomeLabel => 'Галоўная';
@@ -13157,40 +13392,13 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get quickSwitcherFriendsNoMatchHint => 'Паспрабуйце іншае імя.';
 
   @override
-  String get quickSwitcherSearchAliasUser => 'Карыстальнік';
-
-  @override
-  String get quickSwitcherSearchAliasYou => 'Вы';
-
-  @override
-  String get quickSwitcherSearchAliasDm => 'Асабісты чат';
-
-  @override
-  String get quickSwitcherSearchAliasDms => 'АЧ';
-
-  @override
-  String get quickSwitcherSearchAliasMessages => 'Паведамленні';
-
-  @override
-  String get quickSwitcherSearchAliasFav => 'Абр';
-
-  @override
-  String get quickSwitcherSearchAliasStarred => 'Абранае';
-
-  @override
-  String get quickSwitcherSearchAliasInbox => 'Уваходныя';
-
-  @override
-  String get quickSwitcherSearchAliasSaved => 'Захаванае';
-
-  @override
   String get uiClose => 'Закрыць';
 
   @override
   String get chatJumpToBottom => 'Перайсці ўніз';
 
   @override
-  String get chatUnreadDividerNew => 'Новы';
+  String get chatUnreadDividerNew => 'Новае';
 
   @override
   String get uiConfirm => 'Пацвердзіць';
@@ -13275,7 +13483,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get composerEmojiUnavailable =>
-      'Тут нельга выкарыстоўваць гэта эмоджы.';
+      'Тут нельга выкарыстоўваць гэта эмодзі.';
 
   @override
   String get instanceUrlLabel => 'URL экзэмпляра';
@@ -13483,7 +13691,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get discoveryJoinErrorFullMessage =>
-      'Суполка дасягнула ліміту ўдзельнікаў, таму зараз далучыцца нельга.';
+      'Суполка дасягнула ліміту ўдзельнікаў, таму цяпер далучыцца нельга.';
 
   @override
   String get discoveryJoinErrorMaxGuildsTitle => 'Вы дасягнулі ліміту суполак';
@@ -13521,7 +13729,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildNavbarHelp => 'Даведка';
 
   @override
-  String get scrollIndicatorNew => 'Новы';
+  String get scrollIndicatorNew => 'Новае';
 
   @override
   String get scrollIndicatorNewMessages => 'Новыя паведамленні';
@@ -13542,10 +13750,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count згадвання',
-      many: '$count згадванняў',
-      few: '$count згадванні',
-      one: '$count згадванне',
+      other: '$count упаміна',
+      many: '$count упамінаў',
+      few: '$count упаміны',
+      one: '$count упамін',
     );
     return '$_temp0';
   }
@@ -13787,7 +13995,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get guildNavbarTextChannelDescription =>
-      'Адпраўляйце паведамленні, выявы, GIF і эмоджы';
+      'Адпраўляйце паведамленні, выявы, GIF і эмодзі';
 
   @override
   String get guildNavbarVoiceChannel => 'Галасавы';
@@ -13959,7 +14167,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get guildNavbarInvitesPaused =>
-      'Запрашэнні ў гэту суполку зараз прыпынены';
+      'Запрашэнні ў гэту суполку цяпер прыпынены';
 
   @override
   String get guildNavbarInvitesPausedRaid =>
@@ -14153,7 +14361,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get guildSettingsRolesRoleIconHelper =>
-      'Загрузіце выяву або выберыце эмоджы. Удзельнікі атрымліваюць значок сваёй найвышэйшай ролі, у якой ён ёсць.';
+      'Загрузіце выяву або выберыце эмодзі. Удзельнікі атрымліваюць значок сваёй найвышэйшай ролі, у якой ён ёсць.';
 
   @override
   String guildSettingsRolesRoleIconUploadHint(
@@ -14178,7 +14386,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Цяперашні значок ролі, загружаная выява';
 
   @override
-  String get guildSettingsRolesRoleIconChooseEmoji => 'Выбраць эмоджы';
+  String get guildSettingsRolesRoleIconChooseEmoji => 'Выбраць эмодзі';
 
   @override
   String get guildSettingsRolesRoleIconUploadImage => 'Загрузіць выяву';
@@ -14262,7 +14470,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get guildSettingsRolesHoistOrderHelp =>
-      'Перацягвайце ролі, каб змяніць парадак, у якім яны паказваюцца ў спісе ўдзельнікаў.';
+      'Перацягвайце ролі, каб дапасаваць парадак, у якім яны паказваюцца ў спісе ўдзельнікаў.';
 
   @override
   String get guildSettingsRolesNoHoistedRoles =>
@@ -14448,18 +14656,18 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Змяняць псеўданімы іншых удзельнікаў.';
 
   @override
-  String get permissionCreateEmojiStickers => 'Ствараць эмоджы і стыкеры';
+  String get permissionCreateEmojiStickers => 'Ствараць эмодзі і стыкеры';
 
   @override
   String get permissionCreateEmojiStickersDescription =>
-      'Загружаць новыя эмоджы і стыкеры і кіраваць уласнымі.';
+      'Загружаць новыя эмодзі і стыкеры і кіраваць уласнымі.';
 
   @override
-  String get permissionManageEmojiStickers => 'Кіраваць эмоджы і стыкерамі';
+  String get permissionManageEmojiStickers => 'Кіраваць эмодзі і стыкерамі';
 
   @override
   String get permissionManageEmojiStickersDescription =>
-      'Рэдагаваць або выдаляць эмоджы і стыкеры, створаныя іншымі ўдзельнікамі.';
+      'Рэдагаваць або выдаляць эмодзі і стыкеры, створаныя іншымі ўдзельнікамі.';
 
   @override
   String get permissionManageWebhooks => 'Кіраваць вэб-хукамі';
@@ -14503,11 +14711,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Згадваць усіх або любую ролю (нават калі ролю не дазволена згадваць).';
 
   @override
-  String get permissionUseExternalEmoji => 'Выкарыстоўваць знешнія эмоджы';
+  String get permissionUseExternalEmoji => 'Выкарыстоўваць знешнія эмодзі';
 
   @override
   String get permissionUseExternalEmojiDescription =>
-      'Выкарыстоўваць эмоджы з іншых суполак.';
+      'Выкарыстоўваць эмодзі з іншых суполак.';
 
   @override
   String get permissionUseExternalStickers => 'Выкарыстоўваць знешнія стыкеры';
@@ -14713,10 +14921,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
-      other: 'Стварыць яшчэ адну галіну можна будзе праз $seconds секунды.',
-      many: 'Стварыць яшчэ адну галіну можна будзе праз $seconds секунд.',
-      few: 'Стварыць яшчэ адну галіну можна будзе праз $seconds секунды.',
-      one: 'Стварыць яшчэ адну галіну можна будзе праз $seconds секунду.',
+      other: 'Стварыць яшчэ адзін ланцужок можна будзе праз $seconds секунды.',
+      many: 'Стварыць яшчэ адзін ланцужок можна будзе праз $seconds секунд.',
+      few: 'Стварыць яшчэ адзін ланцужок можна будзе праз $seconds секунды.',
+      one: 'Стварыць яшчэ адзін ланцужок можна будзе праз $seconds секунду.',
     );
     return '$_temp0';
   }
@@ -14959,7 +15167,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsEmojiEmpty => 'Уласных эмоджы пакуль няма.';
+  String get guildSettingsEmojiEmpty => 'Уласных эмодзі пакуль няма.';
 
   @override
   String get guildSettingsStickersEmpty => 'Уласных стыкераў пакуль няма.';
@@ -15390,17 +15598,17 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String auditLogSummaryEmojiCreate(String actor, String target) {
-    return '$actor дадае эмоджы $target.';
+    return '$actor дадае эмодзі $target.';
   }
 
   @override
   String auditLogSummaryEmojiUpdate(String actor, String target) {
-    return '$actor абнаўляе эмоджы $target.';
+    return '$actor абнаўляе эмодзі $target.';
   }
 
   @override
   String auditLogSummaryEmojiDelete(String actor, String target) {
-    return '$actor выдаляе эмоджы $target.';
+    return '$actor выдаляе эмодзі $target.';
   }
 
   @override
@@ -15542,11 +15750,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get auditLogChangeAllowedEmojiCloning =>
-      'Іншым дазволена кланіраваць эмоджы гэтай суполкі.';
+      'Іншым дазволена кланіраваць эмодзі гэтай суполкі.';
 
   @override
   String get auditLogChangeStoppedEmojiCloning =>
-      'Іншым больш не дазволена кланіраваць эмоджы гэтай суполкі.';
+      'Іншым больш не дазволена кланіраваць эмодзі гэтай суполкі.';
 
   @override
   String get auditLogChangeAllowedStickerCloning =>
@@ -16101,7 +16309,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String guildSettingsInvitesPausedBecauseRaid(String productName) {
-    return 'Запрашэнні прыпынены, бо $productName выявіў магчымы рэйд. Новыя карыстальнікі зараз не могуць далучыцца.';
+    return 'Запрашэнні прыпынены, бо $productName выявіў магчымы рэйд. Новыя карыстальнікі цяпер не могуць далучыцца.';
   }
 
   @override
@@ -16515,40 +16723,40 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Каб змяніць гэту наладу, уключыце 2FA у сваім уліковым запісе';
 
   @override
-  String get guildSettingsEmojiSearchHint => 'Пошук эмоджы';
+  String get guildSettingsEmojiSearchHint => 'Пошук эмодзі';
 
   @override
-  String get guildSettingsEmojiUploadTitle => 'Загрузіць эмоджы';
+  String get guildSettingsEmojiUploadTitle => 'Загрузіць эмодзі';
 
   @override
-  String get guildSettingsEmojiSlotsTitle => 'Месцы для эмоджы';
+  String get guildSettingsEmojiSlotsTitle => 'Месцы для эмодзі';
 
   @override
-  String get guildSettingsEmojiDropZone => 'Перацягніце сюды файлы эмоджы';
+  String get guildSettingsEmojiDropZone => 'Перацягніце сюды файлы эмодзі';
 
   @override
   String get guildSettingsEmojiLoadFailed =>
-      'Не ўдалося загрузіць эмоджы. Паспрабуйце пазней.';
+      'Не ўдалося загрузіць эмодзі. Паспрабуйце пазней.';
 
   @override
   String get guildSettingsEmojiSearchEmpty =>
-      'Па вашым запыце эмоджы не знойдзены.';
+      'Па вашым запыце эмодзі не знойдзены.';
 
   @override
   String get guildSettingsEmojiSlotsFull =>
-      'Вы дасягнулі максімальнай колькасці эмоджы. Каб вызваліць месца, выдаліце некаторыя з іх.';
+      'Вы дасягнулі максімальнай колькасці эмодзі. Каб вызваліць месца, выдаліце некаторыя з іх.';
 
   @override
   String guildSettingsEmojiUploadRequirements(String maxSize) {
-    return 'Назвы эмоджы мусяць змяшчаць не менш за 2 сімвалы і могуць складацца з літар, лічбаў і падкрэсліванняў. Памер эмоджы мусіць быць меншы за $maxSize. Статычныя выявы аўтаматычна памяншаюцца да 128x128 пікселяў і сціскаюцца. Аніміраваныя эмоджы і SVG мусяць адразу ўкладвацца ў ліміт.';
+    return 'Назвы эмодзі мусяць змяшчаць не менш за 2 сімвалы і могуць складацца з літар, лічбаў і падкрэсліванняў. Памер эмодзі мусіць быць меншы за $maxSize. Статычныя выявы аўтаматычна памяншаюцца да 128x128 пікселяў і сціскаюцца. Аніміраваныя эмодзі і SVG мусяць адразу ўкладвацца ў ліміт.';
   }
 
   @override
   String get guildSettingsEmojiSomeFailedTitle =>
-      'Некаторыя эмоджы не ўдалося дадаць';
+      'Некаторыя эмодзі не ўдалося дадаць';
 
   @override
-  String get guildSettingsEmojiRenameTitle => 'Перайменаваць эмоджы';
+  String get guildSettingsEmojiRenameTitle => 'Перайменаваць эмодзі';
 
   @override
   String get guildSettingsEmojiRenameHint =>
@@ -16561,7 +16769,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get guildSettingsEmojiColumnUploader => 'Хто загрузіў';
 
   @override
-  String get guildSettingsEmojiDeleteTitle => 'Выдаліць эмоджы';
+  String get guildSettingsEmojiDeleteTitle => 'Выдаліць эмодзі';
 
   @override
   String guildSettingsEmojiDeleteBody(String name) {
@@ -16570,34 +16778,34 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get guildSettingsEmojiPurgeLabel =>
-      'Выдаліць гэта эмоджы са сховішча і CDN';
+      'Выдаліць гэта эмодзі са сховішча і CDN';
 
   @override
   String get guildSettingsEmojiNameTooShort =>
-      'Назва эмоджы мусіць змяшчаць не менш за 2 сімвалы';
+      'Назва эмодзі мусіць змяшчаць не менш за 2 сімвалы';
 
   @override
   String get guildSettingsEmojiNameTooLong =>
-      'Назва эмоджы мусіць змяшчаць не больш за 32 сімвалы';
+      'Назва эмодзі мусіць змяшчаць не больш за 32 сімвалы';
 
   @override
-  String get guildSettingsEmojiInvalidNameTitle => 'Няправільная назва эмоджы';
+  String get guildSettingsEmojiInvalidNameTitle => 'Няправільная назва эмодзі';
 
   @override
   String get guildSettingsEmojiRenameFailedTitle =>
-      'Не ўдалося перайменаваць гэта эмоджы';
+      'Не ўдалося перайменаваць гэта эмодзі';
 
   @override
   String get guildSettingsEmojiDeleteFailedTitle =>
-      'Не ўдалося выдаліць гэта эмоджы';
+      'Не ўдалося выдаліць гэта эмодзі';
 
   @override
   String get guildSettingsCloneEmojiTitle =>
-      'Дазволіць іншым кланіраваць вашы эмоджы';
+      'Дазволіць іншым кланіраваць вашы эмодзі';
 
   @override
   String get guildSettingsCloneEmojiDescription =>
-      'Калі ўключана, удзельнікі іншых суполак могуць кланіраваць вашы ўласныя эмоджы адным націсканнем кнопкі «Кланіраваць» у праграме. Гэта не перашкаджае ім захаваць выяву і загрузіць яе самастойна.';
+      'Калі ўключана, удзельнікі іншых суполак могуць кланіраваць вашы ўласныя эмодзі адным націсканнем кнопкі «Кланіраваць» у праграме. Гэта не перашкаджае ім захаваць выяву і загрузіць яе самастойна.';
 
   @override
   String get guildSettingsCloneStickerTitle =>
@@ -16614,7 +16822,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get guildSettingsCloneEmojiUpdateFailed =>
-      'Не ўдалося абнавіць кланіраванне эмоджы';
+      'Не ўдалося абнавіць кланіраванне эмодзі';
 
   @override
   String get guildSettingsCloneStickerUpdateFailed =>
@@ -16622,12 +16830,12 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String guildSettingsNonAnimatedEmoji(int count) {
-    return 'Неаніміраваныя эмоджы ($count)';
+    return 'Неаніміраваныя эмодзі ($count)';
   }
 
   @override
   String guildSettingsAnimatedEmoji(int count) {
-    return 'Аніміраваныя эмоджы ($count)';
+    return 'Аніміраваныя эмодзі ($count)';
   }
 
   @override
@@ -17025,7 +17233,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get keybindActionToggleEmojiPicker =>
-      'Адкрыць або закрыць панэль эмоджы';
+      'Адкрыць або закрыць панэль эмодзі';
 
   @override
   String get keybindActionToggleGifPicker => 'Адкрыць або закрыць панэль GIF';
@@ -17598,10 +17806,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Выберыце не больш за $count тэга.',
-      many: 'Выберыце не больш за $count тэгаў.',
-      few: 'Выберыце не больш за $count тэгі.',
-      one: 'Выберыце не больш за $count тэг.',
+      other: 'Выберыце не больш за $count цэтліка.',
+      many: 'Выберыце не больш за $count цэтлікаў.',
+      few: 'Выберыце не больш за $count цэтлікі.',
+      one: 'Выберыце не больш за $count цэтлік.',
     );
     return '$_temp0';
   }
@@ -17715,7 +17923,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get forumDefaultReaction => 'Прадвызначаная рэакцыя';
 
   @override
-  String get forumSetDefaultReaction => 'Выбраць эмоджы';
+  String get forumSetDefaultReaction => 'Выбраць эмодзі';
 
   @override
   String get forumChangeDefaultReaction => 'Змяніць';
@@ -17780,7 +17988,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get forumTagEmoji => 'Эмодзі';
 
   @override
-  String get forumTagRemoveEmoji => 'Прыбраць эмоджы';
+  String get forumTagRemoveEmoji => 'Прыбраць эмодзі';
 
   @override
   String get forumTagModerated => 'Ставіць могуць толькі мадэратары';
@@ -17865,7 +18073,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Не ўдалося ўсталяваць прамое злучэнне. Выйдзіце з выкліку або пераключыце ўсіх на стандартны выклік.';
 
   @override
-  String get voiceP2pUnavailableError => 'P2P-выклікі зараз недаступныя.';
+  String get voiceP2pUnavailableError => 'P2P-выклікі цяпер недаступныя.';
 
   @override
   String get voiceP2pConsentRequiredError =>
@@ -18042,14 +18250,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get inviteErrorPausedMessage =>
-      'Адміністратары прыпынілі запрашэнні, таму зараз далучыцца нельга.';
+      'Адміністратары прыпынілі запрашэнні, таму цяпер далучыцца нельга.';
 
   @override
   String get inviteErrorAtCapacityTitle => 'Суполка запоўнена';
 
   @override
   String get inviteErrorAtCapacityMessage =>
-      'Суполка дасягнула максімальнай колькасці ўдзельнікаў і зараз не прымае новых.';
+      'Суполка дасягнула максімальнай колькасці ўдзельнікаў і цяпер не прымае новых.';
 
   @override
   String get inviteErrorPresenceTitle => 'Патрэбна падключэнне да шлюза';
@@ -18299,7 +18507,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Не ўдалося захаваць налады канала';
 
   @override
-  String get emojiSlotsFullTitle => 'Няма вольных месцаў для эмоджы';
+  String get emojiSlotsFullTitle => 'Няма вольных месцаў для эмодзі';
 
   @override
   String get stickerSlotsFullTitle => 'Няма вольных месцаў для стыкераў';
@@ -18310,10 +18518,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get emojiNameInvalidCharacters =>
-      'Назвы эмоджы могуць змяшчаць толькі літары, лічбы і знакі падкрэслівання.';
+      'Назвы эмодзі могуць змяшчаць толькі літары, лічбы і знакі падкрэслівання.';
 
   @override
-  String get emojiErrorGoneTitle => 'Гэтага эмоджы больш няма';
+  String get emojiErrorGoneTitle => 'Гэтага эмодзі больш няма';
 
   @override
   String get emojiRenameGoneMessage =>
@@ -18321,11 +18529,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get emojiRenameNoPermissionTitle =>
-      'Вы не можаце перайменаваць гэта эмоджы';
+      'Вы не можаце перайменаваць гэта эмодзі';
 
   @override
   String get emojiRenameNoPermissionMessage =>
-      'У вас няма дазволу пераймяноўваць гэта эмоджы. Назва вернута да ранейшай.';
+      'У вас няма дазволу пераймяноўваць гэта эмодзі. Назва вернута да ранейшай.';
 
   @override
   String get emojiRenameRateLimitedMessage =>
@@ -18340,11 +18548,11 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get emojiDeleteNoPermissionTitle =>
-      'Вы не можаце выдаліць гэта эмоджы';
+      'Вы не можаце выдаліць гэта эмодзі';
 
   @override
   String get emojiDeleteNoPermissionMessage =>
-      'У вас няма дазволу выдаляць гэта эмоджы.';
+      'У вас няма дазволу выдаляць гэта эмодзі.';
 
   @override
   String get emojiDeleteRateLimitedMessage =>
@@ -19752,6 +19960,59 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get searchProviderDefaultHint => 'Default';
 
   @override
+  String get searchProviderPickerWebSearchTitle => 'Pick a web search provider';
+
+  @override
+  String get searchProviderPickerReverseImageTitle =>
+      'Pick a reverse image search provider';
+
+  @override
+  String get searchProviderPickerTranslationTitle =>
+      'Pick a translation provider';
+
+  @override
+  String get searchProviderPickerWebSearchLabel => 'Web search provider';
+
+  @override
+  String get searchProviderPickerReverseImageLabel =>
+      'Reverse image search provider';
+
+  @override
+  String get searchProviderPickerTranslationLabel => 'Translation provider';
+
+  @override
+  String searchProviderPickerWebSearchDescription(
+    String productName,
+    String settingsPath,
+  ) {
+    return 'Choose where $productName should search highlighted text. We\'ll remember your pick. You can change it or add your own provider later in $settingsPath.';
+  }
+
+  @override
+  String searchProviderPickerReverseImageDescription(
+    String productName,
+    String settingsPath,
+  ) {
+    return 'Choose where $productName should send images for reverse image search. We\'ll remember your pick. You can change it or add your own provider later in $settingsPath.';
+  }
+
+  @override
+  String searchProviderPickerTranslationDescription(
+    String productName,
+    String settingsPath,
+  ) {
+    return 'Choose where $productName should send highlighted text for translation. We\'ll remember your pick. You can change it or add your own provider later in $settingsPath.';
+  }
+
+  @override
+  String searchProviderPickerSettingsPath(String settings, String section) {
+    return '$settings > $section';
+  }
+
+  @override
+  String get searchProviderPickerSearchAction => 'Search';
+
+  @override
   String get chatMessageCopySelection => 'Copy';
 
   @override
@@ -19919,7 +20180,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get composerPlusSendVoiceMessage => 'Send voice message';
 
   @override
-  String get composerPlusCustomize => 'Customize';
+  String get composerPlusCustomize => 'Дапасаваць';
 
   @override
   String get composerPlusCannotUploadFiles =>
@@ -20192,6 +20453,57 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get quickSwitcherAccountSessionExpired => 'Session expired';
+
+  @override
+  String get quickSwitcherSectionPreviousChannels => 'Previous channels';
+
+  @override
+  String get quickSwitcherSectionUnreadChannels => 'Unread channels';
+
+  @override
+  String get quickSwitcherSearchingTextChannels => 'Searching text channels';
+
+  @override
+  String get quickSwitcherSearchingVoiceChannels => 'Searching voice channels';
+
+  @override
+  String get quickSwitcherSearchingCommunities => 'Searching communities';
+
+  @override
+  String get quickSwitcherGoToMessage => 'Go to message';
+
+  @override
+  String get quickSwitcherOpenLink => 'Open link';
+
+  @override
+  String get quickSwitcherSearchingPeople => 'Searching for people...';
+
+  @override
+  String quickSwitcherSuggestionForQuery(
+    String query,
+    String label,
+    int position,
+    int count,
+  ) {
+    return 'Autocomplete suggestion for $query: $label, $position of $count';
+  }
+
+  @override
+  String quickSwitcherSuggestion(String label, int position, int count) {
+    return 'Autocomplete suggestion: $label, $position of $count';
+  }
+
+  @override
+  String quickSwitcherResultPosition(int position, int count) {
+    return '$position of $count';
+  }
+
+  @override
+  String get quickSwitcherRecentChannelsEmpty =>
+      'Your recent channels show up here';
+
+  @override
+  String get quickSwitcherNoOtherAccounts => 'No other accounts are signed in';
 
   @override
   String get keybindsMoreOptions => 'More keybind options';
@@ -23090,6 +23402,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get favoriteItemsRestore => 'Restore';
 
   @override
+  String get favoriteItemsUploadAgain => 'Upload again';
+
+  @override
   String get favoriteItemsFileMissing => 'File missing';
 
   @override
@@ -23437,6 +23752,64 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get favoriteItemsCopiesResume => 'Resume';
+
+  @override
+  String get favoriteItemsCopiesOnThisPhone => 'Copies on this phone';
+
+  @override
+  String get favoriteItemsCopiesOffTitlePhone => 'Copies on this phone are off';
+
+  @override
+  String get favoriteItemsCopiesOffDetailPhone =>
+      'Keep a copy of each favorite on this phone.';
+
+  @override
+  String get favoriteItemsCopiesUpToDateTitlePhone =>
+      'Copies on this phone are up to date';
+
+  @override
+  String get favoriteItemsKeepCopiesPhone => 'Keep copies on this phone';
+
+  @override
+  String get favoriteItemsKeepCopiesTextPhone =>
+      'Fluxer saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.';
+
+  @override
+  String get favoriteItemsCopiesTurnedOffPhone =>
+      'Copying is off. The copies already on this phone are still there.';
+
+  @override
+  String get favoriteItemsCopiesRemovedNotePhone =>
+      'When you remove a favorite, its copy on this phone is kept for 30 days and then deleted.';
+
+  @override
+  String get favoriteItemsCopiesDiskFullPhone =>
+      'This phone is out of storage. Free up some space and try again.';
+
+  @override
+  String get favoriteItemsCopiesSaveFailedPhone =>
+      'Fluxer couldn\'t save copies on this phone. Try again.';
+
+  @override
+  String favoriteItemsRestoreMismatchPhone(String name) {
+    return 'Couldn\'t restore $name. The copy on this phone is a different file.';
+  }
+
+  @override
+  String favoriteItemsRestoreBannerPhone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original files of $count favorites are no longer available. You can restore them from the copies on this phone.',
+      one:
+          'The original file of $count favorite is no longer available. You can restore it from the copy on this phone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsCopiesStorageUsed => 'Storage used';
 
   @override
   String get favoriteItemsKeepCopies => 'Keep copies on this computer';

@@ -221,6 +221,18 @@ enum class NativeVoiceDeviceKind(val raw: Int) {
   }
 }
 
+enum class NativeTelecomCallStatus(val raw: Int) {
+  ACTIVE(0),
+  INACTIVE(1),
+  MISSING(2);
+
+  companion object {
+    fun ofRaw(raw: Int): NativeTelecomCallStatus? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 enum class NativePipVideoSourceKind(val raw: Int) {
   WEB_RTC_TRACK(0);
 
@@ -289,7 +301,8 @@ data class NativeVoiceSessionState (
   val devices: List<NativeVoiceDevice>,
   val activeDeviceId: Long? = null,
   val telecom: Boolean,
-  val micSilenced: Boolean
+  val micSilenced: Boolean,
+  val inputMismatch: Boolean? = null
 )
  {
   companion object {
@@ -302,7 +315,8 @@ data class NativeVoiceSessionState (
       val activeDeviceId = pigeonVar_list[5] as Long?
       val telecom = pigeonVar_list[6] as Boolean
       val micSilenced = pigeonVar_list[7] as Boolean
-      return NativeVoiceSessionState(type, active, route, routes, devices, activeDeviceId, telecom, micSilenced)
+      val inputMismatch = pigeonVar_list[8] as Boolean?
+      return NativeVoiceSessionState(type, active, route, routes, devices, activeDeviceId, telecom, micSilenced, inputMismatch)
     }
   }
   fun toList(): List<Any?> {
@@ -315,6 +329,7 @@ data class NativeVoiceSessionState (
       activeDeviceId,
       telecom,
       micSilenced,
+      inputMismatch,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -325,7 +340,7 @@ data class NativeVoiceSessionState (
       return true
     }
     val other = other as NativeVoiceSessionState
-    return MessagesPigeonUtils.deepEquals(this.type, other.type) && MessagesPigeonUtils.deepEquals(this.active, other.active) && MessagesPigeonUtils.deepEquals(this.route, other.route) && MessagesPigeonUtils.deepEquals(this.routes, other.routes) && MessagesPigeonUtils.deepEquals(this.devices, other.devices) && MessagesPigeonUtils.deepEquals(this.activeDeviceId, other.activeDeviceId) && MessagesPigeonUtils.deepEquals(this.telecom, other.telecom) && MessagesPigeonUtils.deepEquals(this.micSilenced, other.micSilenced)
+    return MessagesPigeonUtils.deepEquals(this.type, other.type) && MessagesPigeonUtils.deepEquals(this.active, other.active) && MessagesPigeonUtils.deepEquals(this.route, other.route) && MessagesPigeonUtils.deepEquals(this.routes, other.routes) && MessagesPigeonUtils.deepEquals(this.devices, other.devices) && MessagesPigeonUtils.deepEquals(this.activeDeviceId, other.activeDeviceId) && MessagesPigeonUtils.deepEquals(this.telecom, other.telecom) && MessagesPigeonUtils.deepEquals(this.micSilenced, other.micSilenced) && MessagesPigeonUtils.deepEquals(this.inputMismatch, other.inputMismatch)
   }
 
   override fun hashCode(): Int {
@@ -338,10 +353,11 @@ data class NativeVoiceSessionState (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.activeDeviceId)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.telecom)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.micSilenced)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.inputMismatch)
     return result
   }
   override fun toString(): String {
-    return "NativeVoiceSessionState(type=$type, active=$active, route=$route, routes=$routes, devices=$devices, activeDeviceId=$activeDeviceId, telecom=$telecom, micSilenced=$micSilenced)"
+    return "NativeVoiceSessionState(type=$type, active=$active, route=$route, routes=$routes, devices=$devices, activeDeviceId=$activeDeviceId, telecom=$telecom, micSilenced=$micSilenced, inputMismatch=$inputMismatch)"
   }
 }
 
@@ -592,40 +608,45 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       131.toByte() -> {
         return (readValue(buffer) as Long?)?.let {
-          NativePipVideoSourceKind.ofRaw(it.toInt())
+          NativeTelecomCallStatus.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          NativeVoiceDevice.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          NativePipVideoSourceKind.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativeVoiceSessionState.fromList(it)
+          NativeVoiceDevice.fromList(it)
         }
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativeVoiceActiveRoute.fromList(it)
+          NativeVoiceSessionState.fromList(it)
         }
       }
       135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativePipVideoSource.fromList(it)
+          NativeVoiceActiveRoute.fromList(it)
         }
       }
       136.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativePipRect.fromList(it)
+          NativePipVideoSource.fromList(it)
         }
       }
       137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativePipConfig.fromList(it)
+          NativePipRect.fromList(it)
         }
       }
       138.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          NativePipConfig.fromList(it)
+        }
+      }
+      139.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           NativePipEvent.fromList(it)
         }
@@ -643,36 +664,40 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is NativePipVideoSourceKind -> {
+      is NativeTelecomCallStatus -> {
         stream.write(131)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeVoiceDevice -> {
+      is NativePipVideoSourceKind -> {
         stream.write(132)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is NativeVoiceSessionState -> {
+      is NativeVoiceDevice -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is NativeVoiceActiveRoute -> {
+      is NativeVoiceSessionState -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is NativePipVideoSource -> {
+      is NativeVoiceActiveRoute -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is NativePipRect -> {
+      is NativePipVideoSource -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is NativePipConfig -> {
+      is NativePipRect -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is NativePipEvent -> {
+      is NativePipConfig -> {
         stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is NativePipEvent -> {
+        stream.write(139)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -693,6 +718,7 @@ interface VoiceAudioSessionHostApi {
   fun diagnostics(callback: (Result<String>) -> Unit)
   fun availableRoutes(callback: (Result<List<NativeVoiceRoute>>) -> Unit)
   fun outputDevices(callback: (Result<List<NativeVoiceDevice>>) -> Unit)
+  fun ensureTelecomCallActive(callId: String, callback: (Result<NativeTelecomCallStatus>) -> Unit)
 
   companion object {
     /** The codec used by VoiceAudioSessionHostApi. */
@@ -838,6 +864,26 @@ interface VoiceAudioSessionHostApi {
         if (api != null) {
           channel.setMessageHandler { _, reply ->
             api.outputDevices{ result: Result<List<NativeVoiceDevice>> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(MessagesPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(MessagesPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.ensureTelecomCallActive$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val callIdArg = args[0] as String
+            api.ensureTelecomCallActive(callIdArg) { result: Result<NativeTelecomCallStatus> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MessagesPigeonUtils.wrapError(error))

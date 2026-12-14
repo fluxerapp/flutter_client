@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "グループメッセージ",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "テキストチャンネル",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "コミュニティ",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "設定",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "ホーム",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "別の名前を試してください。",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "ユーザー",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "自分",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "DM",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "メッセージ",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "お気に入り",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "スター付き",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "受信箱",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "保存済み",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "閉じる",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "このギフトは使用済みです",
     "giftSettingsRedeemForYourself": "自分で引き換える",
     "giftSettingsShareWithFriend": "友達に共有",
-    "premiumPlutoniumTagline": "独立したコミュニケーションプラットフォームを支援しながら、上限アップや限定機能をご利用いただけます。",
-    "premiumPurchaseMode": "購入方法",
-    "premiumForMe": "自分用",
-    "premiumAsAGift": "ギフト用",
     "premiumMonthly": "月額",
     "premiumYearly": "年額",
-    "premiumPerMonth": "/月",
-    "premiumPerYear": "/年",
-    "premiumOneTimePurchase": "1回限りの購入",
-    "premiumSave17": "17%お得",
-    "premiumUpgradeNow": "今すぐアップグレード",
     "premiumBuyGift": "ギフトを購入",
-    "premiumOneYearGift": "1年ギフト",
-    "premiumOneMonthGift": "1ヶ月ギフト",
     "premiumScrollPrompt": "Plutoniumに含まれる特典をすべて表示するには、下にスクロールしてください",
     "premiumFreeVsPlutonium": "無料版とPlutonium版",
     "premiumFreeColumn": "無料",
-    "premiumGiftSectionTitle": "Plutoniumを贈る",
-    "premiumGiftSectionDescription": "友達にPlutoniumをプレゼントしませんか？ギフトサブスクリプションを購入できます。",
     "premiumGiftBannerOne": "ギフトコードが届いています！",
     "premiumGiftBannerMany": "{count}件の新しいギフトコードが届いています！",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/月",
-    "storePlutoniumYearSuffix": "/年",
     "storePlutoniumPriceOr": "または",
-    "storePlutoniumEmojiTitle": "あなたの絵文字を、どこでも",
-    "storePlutoniumEmojiBody": "コミュニティのカスタム絵文字やスタンプを、参加しているすべてのチャットやコミュニティに持ち込もう。",
-    "storePlutoniumProfileTitle": "個性を際立たせるプロフィール",
-    "storePlutoniumProfileBody": "アニメーションアバターとバナー、サブスクライバーバッジ、ユーザー名の後に好きな4桁のタグ*、コミュニティごとに個別のプロフィールを入手できます。",
-    "storePlutoniumFilesTitle": "最大500MBのファイルを送信",
-    "storePlutoniumFilesBody": "動画や大きなファイルを圧縮せずにそのまま共有できます。無料アカウントでは最大25MBまで送信できます。",
-    "storePlutoniumCompareTitle": "無料版とPlutoniumを比較",
-    "storePlutoniumCompareMobileNote": "これらの機能のすべてがモバイルアプリで利用できるわけではありません。一部はデスクトップ版でのみ利用可能です。",
-    "storePlutoniumNotAvailable": "なし",
-    "storePlutoniumAvailable": "利用可能",
-    "storePlutoniumCompareTag": "ユーザー名の後に4桁の数字を選択*",
     "storePlutoniumCompareProfile": "コミュニティごとのプロフィール",
     "storePlutoniumCompareBadge": "プロフィールに表示される購読者バッジ",
     "storePlutoniumCompareBackgrounds": "保存できるビデオ通話の背景",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "後で保存できるメディアアイテム",
     "storePlutoniumCompareAnimatedEmoji": "メッセージでアニメーション絵文字を使用する",
     "storePlutoniumCompareCustomEmoji": "どのコミュニティでもカスタム絵文字やスタンプを使用できます",
-    "storePlutoniumCompareVideo": "ビデオ通話と画面共有の品質",
     "storePlutoniumCompareAvatar": "アニメーションアバターとプロフィールバナー",
-    "storePlutoniumCompareEarlyAccess": "新機能への早期アクセス",
     "storePlutoniumCompareThemes": "アプリのカスタムテーマ",
-    "storePlutoniumVideoFree": "最大720p、30FPS",
-    "storePlutoniumVideoPlutonium": "最大4K、60FPS",
-    "storePlutoniumTagFootnote": "他のユーザーが同じユーザー名でまだ使用していないタグのみを選択できます。ユーザー名は大文字と小文字を区別しないため、Mina#4821とmina#4821は同じものとして扱われます。#0000タグはFluxer Visionaryメンバー専用です。",
     "storePlutoniumLearnVisionary": "Visionaryについて詳しくはこちら。",
-    "storePlutoniumDonatePrompt": "Fluxerのオープンソース開発を支援したいだけですか？ ",
-    "storePlutoniumDonateLink": "寄付する",
-    "storePlutoniumHighlightsLead": "購読するとFluxerの活動を支援でき、以下の特典が利用可能になります",
     "storePlutoniumHighlightEmoji": "どのチャットでもカスタム絵文字とスタンプ",
     "storePlutoniumHighlightProfile": "アニメーションプロフィール、バッジ、カスタム4桁の番号",
-    "storePlutoniumHighlightFiles": "最大500MBのアップロード",
-    "storePlutoniumHighlightMessages": "最大4,000文字のメッセージを送信",
     "storePlutoniumHighlightCommunityProfile": "コミュニティごとのプロフィール",
     "storePlutoniumHighlightsMore": "その他多数",
     "storePlutoniumRenewsThroughPlay": "キャンセルするまでGoogle Playを通じて自動更新されます。",
     "storePlutoniumRenewsThroughAppStore": "キャンセルしない限り、App Storeを通じて自動的に更新されます。",
     "storePlutoniumAlreadySubscribed": "すでにFluxer Plutoniumサブスクリプションをご利用中です。",
-    "storePlutoniumSavePercent": "{percent}% オフ",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "購入を受け付けました。Plutoniumは有効化されるとここに表示されます。",
     "storePlutoniumVisionaryStatus": "Visionaryには永続的なアクセス権が含まれているため、定期購入は不要です。",
     "userSettingsNavShortcuts": "ショートカット",
@@ -16488,10 +16400,6 @@
     "appIconAndroidChangeConfirm": "アイコンを変更",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "スレッド",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "了解",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "60 FPSで4K配信",
-    "storePlutoniumStreamBody": "最大4K 60fpsで画面やカメラを共有できます。無料アカウントは最大720p 30fpsでストリーミングされます。",
-    "storePlutoniumStreamTitleIos": "より高画質で配信",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "画面やカメラを、アプリでは最大1080p 60fps、デスクトップアプリでは最大4K 60fpsで共有できます。無料アカウントは最大720p 30fpsで配信されます。",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "あなたのサブスクリプション",
-    "storePlutoniumVideoPlutoniumIos": "アプリでは最大1080p 60 FPS、デスクトップでは最大4K 60 FPS",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "選べるのは、同じユーザー名のほかの人がまだ使っていないタグだけです。ユーザー名は大文字と小文字を区別しないため、Mina#4821とmina#4821は同じものとして扱われます。",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Appleの標準利用規約（EULA）",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

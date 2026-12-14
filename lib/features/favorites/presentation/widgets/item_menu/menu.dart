@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/pick.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/source_access_provider.dart';
@@ -78,7 +79,7 @@ List<Widget> _menuItems(
   final bool canJump =
       origin != null &&
       ref.watch(favoriteSourceOpenableProvider(origin.channelId));
-  final bool hasLocal = copies.hasLocalCopy(item.id);
+  final bool hasLocal = copies.canUseFolders && copies.hasLocalCopy(item.id);
   final List<Widget> primary = <Widget>[
     if (onSend != null && !item.isUnavailable)
       FluxerMenuItem(
@@ -151,6 +152,12 @@ List<Widget> _menuItems(
             ref.read(favoritesCopiesProvider.notifier).restore(l10n, item),
           ),
         ),
+      )
+    else if (copies.canUploadAgain(item))
+      FluxerMenuItem(
+        label: l10n.favoriteItemsUploadAgain,
+        icon: PhosphorIconsBold.uploadSimple,
+        onPressed: run(() => unawaited(pickFavoriteRestore(hostContext, item))),
       ),
   ];
   final List<Widget> danger = <Widget>[

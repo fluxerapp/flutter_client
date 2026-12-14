@@ -10,6 +10,10 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
   final bool linux = platform == TargetPlatform.linux;
   return <BundledLicense>[
     (packages: <String>['IBM Plex'], asset: 'assets/licenses/ibm-plex.txt'),
+    (
+      packages: <String>['Radio Canada Big'],
+      asset: 'assets/licenses/radio-canada-big.txt',
+    ),
     (packages: <String>['Twemoji'], asset: 'assets/licenses/twemoji.txt'),
     (
       packages: <String>['Hero Patterns'],
@@ -27,6 +31,10 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
     (packages: <String>['WebRTC'], asset: 'assets/licenses/webrtc.txt'),
     (packages: <String>['RNNoise'], asset: 'assets/licenses/rnnoise.txt'),
     (packages: <String>['SpeexDSP'], asset: 'assets/licenses/speexdsp.txt'),
+    (
+      packages: <String>['Unicode Character Database'],
+      asset: 'assets/licenses/unicode.txt',
+    ),
     if (apple) ...<BundledLicense>[
       (packages: <String>['libmpv'], asset: 'assets/licenses/libmpv.txt'),
       (

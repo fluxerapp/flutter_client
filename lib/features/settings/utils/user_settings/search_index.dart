@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/nav_l10n.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
@@ -553,10 +554,22 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     id: 'favorites:copies',
     section: UserSettingsSection.favorites,
     fieldId: 'favorites-copies',
-    label: _l((l10n) => l10n.favoriteItemsCopiesOnThisComputer),
-    description: _l((l10n) => l10n.favoriteItemsKeepCopiesText),
+    label: _l(
+      (l10n) => isFluxerMobileOs
+          ? l10n.favoriteItemsCopiesOnThisPhone
+          : l10n.favoriteItemsCopiesOnThisComputer,
+    ),
+    description: _l(
+      (l10n) => isFluxerMobileOs
+          ? l10n.favoriteItemsKeepCopiesTextPhone
+          : l10n.favoriteItemsKeepCopiesText,
+    ),
     keywords: [
-      _l((l10n) => l10n.favoriteItemsKeepCopies),
+      _l(
+        (l10n) => isFluxerMobileOs
+            ? l10n.favoriteItemsKeepCopiesPhone
+            : l10n.favoriteItemsKeepCopies,
+      ),
       _l((l10n) => l10n.favoriteItemsKeywordFolder),
       _l((l10n) => l10n.favoriteItemsKeywordRestore),
     ],

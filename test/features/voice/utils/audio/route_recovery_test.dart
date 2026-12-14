@@ -218,4 +218,89 @@ void main() {
       );
     });
   });
+
+  group('shouldRestartAndroidMicrophone', () {
+    bool restart({
+      bool wasSilenced = false,
+      bool isSilenced = false,
+      bool hadInputMismatch = false,
+      bool hasInputMismatch = false,
+      bool wasTelecom = false,
+      bool isTelecom = false,
+    }) {
+      return shouldRestartAndroidMicrophone(
+        wasSilenced: wasSilenced,
+        isSilenced: isSilenced,
+        hadInputMismatch: hadInputMismatch,
+        hasInputMismatch: hasInputMismatch,
+        wasTelecom: wasTelecom,
+        isTelecom: isTelecom,
+      );
+    }
+
+    test('restarts when the microphone becomes silenced', () {
+      expect(restart(isSilenced: true), isTrue);
+      expect(restart(wasSilenced: true, isSilenced: true), isFalse);
+      expect(restart(wasSilenced: true), isFalse);
+    });
+
+    test('restarts when the input stops matching the route', () {
+      expect(restart(hasInputMismatch: true), isTrue);
+      expect(restart(hadInputMismatch: true, hasInputMismatch: true), isFalse);
+      expect(restart(hadInputMismatch: true), isFalse);
+    });
+
+    test('restarts when telecom takes over or hands the route back', () {
+      expect(restart(isTelecom: true), isTrue);
+      expect(restart(wasTelecom: true), isTrue);
+      expect(restart(wasTelecom: true, isTelecom: true), isFalse);
+    });
+
+    test('ignores events that change nothing', () {
+      expect(restart(), isFalse);
+    });
+  });
+
+  group('isAndroidMicrophoneRestartAllowed', () {
+    final DateTime now = DateTime(2026, 12, 14, 12);
+
+    test('allows restarts below the limit', () {
+      expect(
+        isAndroidMicrophoneRestartAllowed(
+          recentRestarts: <DateTime>[
+            now.subtract(const Duration(seconds: 10)),
+            now.subtract(const Duration(seconds: 20)),
+          ],
+          now: now,
+        ),
+        isTrue,
+      );
+    });
+
+    test('blocks restarts at the limit within the window', () {
+      expect(
+        isAndroidMicrophoneRestartAllowed(
+          recentRestarts: <DateTime>[
+            for (int i = 1; i <= kAndroidMicrophoneRestartLimit; i++)
+              now.subtract(Duration(seconds: i)),
+          ],
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('forgets restarts older than the window', () {
+      expect(
+        isAndroidMicrophoneRestartAllowed(
+          recentRestarts: <DateTime>[
+            for (int i = 0; i < kAndroidMicrophoneRestartLimit; i++)
+              now.subtract(kAndroidMicrophoneRestartWindow),
+          ],
+          now: now,
+        ),
+        isTrue,
+      );
+    });
+  });
 }

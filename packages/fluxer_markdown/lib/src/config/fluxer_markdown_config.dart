@@ -173,7 +173,10 @@ class FluxerMarkdownConfig {
     this.emojiInteractionBuilder,
     this.alwaysUnderlineLinks = false,
     this.dimStrikethroughText = true,
+    this.disableInteractions = false,
     this.ansiPalette,
+    this.highlightTerms = const <String>[],
+    this.highlightBackgroundColor,
   });
 
   final FluxerUnicodeEmojiUrlBuilder unicodeEmojiUrlBuilder;
@@ -216,7 +219,10 @@ class FluxerMarkdownConfig {
   final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
   final bool alwaysUnderlineLinks;
   final bool dimStrikethroughText;
+  final bool disableInteractions;
   final AnsiPalette? ansiPalette;
+  final List<String> highlightTerms;
+  final Color? highlightBackgroundColor;
 
   Object get layoutCacheKey => (
     animateCustomEmoji,
@@ -238,10 +244,13 @@ class FluxerMarkdownConfig {
     spoilerHiddenSemanticsLabel,
     alwaysUnderlineLinks,
     dimStrikethroughText,
+    disableInteractions,
     ansiPalette,
     spoilerSyncController,
     unicodeEmojiMatcher,
     internalLinkPattern,
     selectionContextMenuBuilder,
+    highlightTerms.join('\u0000'),
+    highlightBackgroundColor,
   );
 }

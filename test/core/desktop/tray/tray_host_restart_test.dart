@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/desktop/tray/tray.dart';
 import 'package:fluxer_app/core/desktop/tray/tray_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 
+import '../../../helpers/fake_status_icon.dart';
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
 
@@ -17,19 +18,21 @@ void main() {
   group('DesktopTray', () {
     testWidgets('keeps the window hidden to tray when the StatusNotifier '
         'host returns within the grace period', (WidgetTester tester) async {
-      const MethodChannel trayChannel = MethodChannel('tray_manager');
+      final FakeStatusIcons icons = FakeStatusIcons();
       const MethodChannel windowChannel = MethodChannel('window_manager');
       final List<String> windowCalls = <String>[];
-      tester.binding.defaultBinaryMessenger
-        ..setMockMethodCallHandler(trayChannel, (MethodCall call) async => true)
-        ..setMockMethodCallHandler(windowChannel, (MethodCall call) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        windowChannel,
+        (MethodCall call) async {
           windowCalls.add(call.method);
           return call.method.startsWith('is') ? false : null;
-        });
+        },
+      );
       addTearDown(
-        () => tester.binding.defaultBinaryMessenger
-          ..setMockMethodCallHandler(trayChannel, null)
-          ..setMockMethodCallHandler(windowChannel, null),
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          windowChannel,
+          null,
+        ),
       );
       final StreamController<bool> host = StreamController<bool>();
       addTearDown(() => unawaited(host.close()));
@@ -61,7 +64,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await DesktopTray.start(container);
+      await DesktopTray.start(container, createIcon: icons.create);
       await tester.pumpWidget(const SizedBox.shrink());
       host.add(true);
       await tester.pump();

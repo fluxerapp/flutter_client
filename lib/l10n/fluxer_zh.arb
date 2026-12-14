@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "群聊",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "文字频道",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "社区",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "设置",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "主页",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "换个名字试试。",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "用户",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "你",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "私信",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "私信",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "消息",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "收藏",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "星标",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "收件箱",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "已保存",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "关闭",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "此礼物已兑换",
     "giftSettingsRedeemForYourself": "为自己兑换",
     "giftSettingsShareWithFriend": "分享给好友",
-    "premiumPlutoniumTagline": "解锁更高上限和专属功能，同时支持独立的通讯平台。",
-    "premiumPurchaseMode": "购买方式",
-    "premiumForMe": "为自己",
-    "premiumAsAGift": "作为礼物",
     "premiumMonthly": "每月",
     "premiumYearly": "每年",
-    "premiumPerMonth": "每月",
-    "premiumPerYear": "每年",
-    "premiumOneTimePurchase": "一次性购买",
-    "premiumSave17": "立省 17%",
-    "premiumUpgradeNow": "立即升级",
     "premiumBuyGift": "购买礼物",
-    "premiumOneYearGift": "1 年赠礼",
-    "premiumOneMonthGift": "1个月赠礼",
     "premiumScrollPrompt": "向下滚动，查看 Plutonium 包含的所有特权",
     "premiumFreeVsPlutonium": "免费版与 Plutonium 版",
     "premiumFreeColumn": "免费",
-    "premiumGiftSectionTitle": "赠送 Plutonium",
-    "premiumGiftSectionDescription": "将 Plutonium 的体验分享给你的朋友，购买一份礼品订阅。",
     "premiumGiftBannerOne": "您有一个新的礼品码等待领取！",
     "premiumGiftBannerMany": "您有 {count} 个新的礼品码待领取！",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/月",
-    "storePlutoniumYearSuffix": "/年",
     "storePlutoniumPriceOr": "或",
-    "storePlutoniumEmojiTitle": "你的表情，随处可见",
-    "storePlutoniumEmojiBody": "将你社区的自定义表情和贴纸带到你所在的每个聊天和社区中。",
-    "storePlutoniumProfileTitle": "一个脱颖而出的个人资料",
-    "storePlutoniumProfileBody": "获取动态头像和横幅、订阅者徽章、你想要的四位用户名标签*，以及每个社区的独立个人资料。",
-    "storePlutoniumFilesTitle": "发送最大 500 MB 的文件",
-    "storePlutoniumFilesBody": "分享完整视频和大型文件，无需压缩。免费帐户最多可发送 25 MB。",
-    "storePlutoniumCompareTitle": "比较免费版和 Plutonium",
-    "storePlutoniumCompareMobileNote": "并非所有功能都可在移动应用中使用。部分功能仅在桌面端可用。",
-    "storePlutoniumNotAvailable": "不可用",
-    "storePlutoniumAvailable": "可用",
-    "storePlutoniumCompareTag": "选择用户名后的 4 位数字*",
     "storePlutoniumCompareProfile": "每个社区的独立个人资料",
     "storePlutoniumCompareBadge": "个人资料上的订阅者徽章",
     "storePlutoniumCompareBackgrounds": "可保存的视频通话背景",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "可保存供以后使用的媒体内容",
     "storePlutoniumCompareAnimatedEmoji": "在消息中使用动态表情",
     "storePlutoniumCompareCustomEmoji": "在任何社区中使用自定义表情符号和贴纸",
-    "storePlutoniumCompareVideo": "视频通话和屏幕共享质量",
     "storePlutoniumCompareAvatar": "动态头像和个人资料横幅",
-    "storePlutoniumCompareEarlyAccess": "抢先体验新功能",
     "storePlutoniumCompareThemes": "应用自定义主题",
-    "storePlutoniumVideoFree": "最高 720p，30 FPS",
-    "storePlutoniumVideoPlutonium": "最高 4K，60 FPS",
-    "storePlutoniumTagFootnote": "你只能选择其他同名用户尚未使用的标签。用户名不区分大小写，因此 Mina#4821 和 mina#4821 视为相同。#0000 标签专供 Fluxer Visionary 成员使用。",
     "storePlutoniumLearnVisionary": "了解 Visionary 详情。",
-    "storePlutoniumDonatePrompt": "只想支持 Fluxer 的开源开发？ ",
-    "storePlutoniumDonateLink": "改为捐赠。",
-    "storePlutoniumHighlightsLead": "订阅可为 Fluxer 提供资金并解锁",
     "storePlutoniumHighlightEmoji": "在任何聊天中使用自定义表情符号和贴纸",
     "storePlutoniumHighlightProfile": "动态个人资料、徽章和自定义 4 位数字",
-    "storePlutoniumHighlightFiles": "上传文件大小上限 500 MB",
-    "storePlutoniumHighlightMessages": "发送最长 4,000 个字符的消息",
     "storePlutoniumHighlightCommunityProfile": "每个社区的独立个人资料",
     "storePlutoniumHighlightsMore": "以及更多",
     "storePlutoniumRenewsThroughPlay": "通过 Google Play 自动续订，直到你取消。",
     "storePlutoniumRenewsThroughAppStore": "通过 App Store 自动续订，直到你取消。",
     "storePlutoniumAlreadySubscribed": "你已拥有 Fluxer Plutonium 订阅。",
-    "storePlutoniumSavePercent": "节省 {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "已收到购买。Plutonium 激活后将在此处显示。",
     "storePlutoniumVisionaryStatus": "Visionary 已包含永久访问权限，因此无需重复订阅。",
     "userSettingsNavShortcuts": "快捷键",
@@ -16501,10 +16413,6 @@
     "appIconAndroidChangeConfirm": "更改图标",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "子区",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "知道了",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "以 60 FPS 流式传输 4K",
-    "storePlutoniumStreamBody": "与朋友分享屏幕或摄像头，最高可达 4K 60fps。免费账户最高可达 720p 30fps。",
-    "storePlutoniumStreamTitleIos": "以更高画质直播",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "在应用中以最高 1080p、每秒 60 帧共享你的屏幕或摄像头，在桌面应用中最高可达 4K、60 帧。免费账号最高可以 720p、30 帧直播。",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "你的订阅",
-    "storePlutoniumVideoPlutoniumIos": "应用中最高 1080p，60 FPS；桌面版最高 4K，60 FPS",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "你只能选择没有其他同名用户使用过的标签。用户名不区分大小写，因此 Mina#4821 和 mina#4821 视为相同。",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Apple 标准使用条款（EULA）",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

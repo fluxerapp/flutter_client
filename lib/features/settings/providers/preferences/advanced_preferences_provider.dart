@@ -7,7 +7,9 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engines_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'advanced_preferences_provider.g.dart';

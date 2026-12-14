@@ -58,7 +58,7 @@ class _MembersTab extends ConsumerWidget {
 
     if (guildId == null || channelId == null) {
       final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-      return _EmptySheetState(
+      return ChannelDetailsEmptyState(
         icon: PhosphorIconsBold.users,
         title: l10n.channelDetailsMembersEmptyTitle,
         body: l10n.channelDetailsMembersEmptyBody,
@@ -88,7 +88,7 @@ class _PinsTab extends ConsumerWidget {
     final pins = ref.watch(channelPinsProvider(channelId));
     return pins.when(
       loading: () => const Center(child: FluxerLoadingSpinner()),
-      error: (error, stack) => _ErrorSheetState(
+      error: (error, stack) => ChannelDetailsErrorState(
         title: FluxerLocalizations.of(
           context,
         ).channelDetailsPinsLoadFailedTitle,
@@ -243,74 +243,32 @@ class _PinsEndState extends StatelessWidget {
   }
 }
 
-class MessagePreviewTile extends ConsumerWidget {
-  const MessagePreviewTile({
-    required this.message,
-    required this.onTap,
-    this.label,
-    this.onLongPress,
-    this.guildId,
-    this.flat = false,
-    super.key,
-  });
+class _InlineRetry extends StatelessWidget {
+  const _InlineRetry({required this.message, required this.onRetry});
 
-  final Message message;
-  final String? label;
-  final String? guildId;
-  final VoidCallback onTap;
-  final VoidCallback? onLongPress;
-  final bool flat;
+  final String message;
+  final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bool authorBlocked =
-        message.isUserMessage &&
-        ref.watch(
-          blockedUserIdsProvider.select(
-            (Set<String> ids) => ids.contains(message.authorId),
-          ),
-        );
-    final hasLabel = label != null && label!.isNotEmpty && !authorBlocked;
-    final BorderRadius radius = BorderRadius.circular(flat ? 0 : 14);
+  Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: flat ? 0 : 12),
-      child: Material(
-        color: flat
-            ? Colors.transparent
-            : context.colors.backgroundModifierHover,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          borderRadius: radius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (hasLabel)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                    child: Text(
-                      label!,
-                      style: context.textStyles.timestamp.copyWith(
-                        color: context.colors.textTertiary,
-                      ),
-                    ),
-                  ),
-                BlockedAuthorPreview(
-                  message: message,
-                  child: MessageItem(
-                    message: message,
-                    inboxPreviewMode: true,
-                    hideMentionHighlight: true,
-                    previewRoleGuildId: guildId,
-                  ),
-                ),
-              ],
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: context.textStyles.bodySmall.copyWith(
+                color: context.colors.statusDanger,
+              ),
             ),
           ),
-        ),
+          FluxerButton.secondary(
+            label: FluxerLocalizations.of(context).channelDetailsRetry,
+            size: FluxerButtonSize.small,
+            onPressed: onRetry,
+          ),
+        ],
       ),
     );
   }

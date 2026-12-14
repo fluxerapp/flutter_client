@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -753,6 +754,107 @@ void main() {
     expect(rendered, contains('- pineapple'));
     expect(rendered, contains('> pepperoni'));
     expect(find.bySemanticsLabel('- pineapple'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  bool hidesSpoiler(WidgetTester tester, String text) {
+    final flutter.RichText richText = tester.widget<flutter.RichText>(
+      findRenderedTextContaining(text).first,
+    );
+    var hidden = false;
+    richText.text.visitChildren((InlineSpan span) {
+      if (span is TextSpan &&
+          (span.text?.contains(text) ?? false) &&
+          span.style?.color == const Color(0x00000000)) {
+        hidden = true;
+      }
+      return !hidden;
+    });
+    return hidden;
+  }
+
+  for (final (String name, bool touch) in <(String, bool)>[
+    ('mouse', false),
+    ('touch', true),
+  ]) {
+    testWidgets('tapping a hidden spoiler in an answer reveals it with $name', (
+      WidgetTester tester,
+    ) async {
+      await pumpCard(
+        tester,
+        testPoll(
+          answers: const <PollAnswer>[
+            PollAnswer(id: 1, text: 'Pizza ||secret||'),
+            PollAnswer(id: 2, text: 'Sushi'),
+          ],
+        ),
+        touch: touch,
+      );
+      expect(hidesSpoiler(tester, 'secret'), isTrue);
+
+      final RenderParagraph paragraph = tester.renderObject<RenderParagraph>(
+        findRenderedTextContaining('secret').first,
+      );
+      final int start = paragraph.text.toPlainText().indexOf('secret');
+      final Offset spoiler = paragraph.localToGlobal(
+        paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: start, extentOffset: start + 1),
+            )
+            .first
+            .toRect()
+            .center,
+      );
+      final PointerDeviceKind kind = touch
+          ? PointerDeviceKind.touch
+          : PointerDeviceKind.mouse;
+      await tester.tapAt(spoiler, kind: kind);
+      await tester.pumpAndSettle();
+      expect(hidesSpoiler(tester, 'secret'), isFalse);
+      expect(selected(tester), isEmpty);
+
+      await tester.tapAt(spoiler, kind: kind);
+      await tester.pump();
+      expect(selected(tester), <String>['Pizza ||secret||']);
+    });
+  }
+
+  testWidgets('screen readers can read spoilers in an answer', (
+    WidgetTester tester,
+  ) async {
+    await pumpCard(
+      tester,
+      testPoll(
+        answers: const <PollAnswer>[
+          PollAnswer(id: 1, text: 'Pizza ||secret||'),
+          PollAnswer(id: 2, text: 'Sushi'),
+        ],
+      ),
+    );
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final String hidden = 'Pizza ${testL10n.chatAttachmentSpoiler}';
+    final String revealed = 'Pizza ${testL10n.chatAttachmentSpoiler}: secret';
+    final CustomSemanticsAction readSpoilers = CustomSemanticsAction(
+      label: testL10n.messageA11yReadSpoilers,
+    );
+
+    final SemanticsNode node = tester.getSemantics(
+      find.bySemanticsLabel(hidden),
+    );
+    expect(
+      node.getSemanticsData().customSemanticsActionIds,
+      contains(CustomSemanticsAction.getIdentifier(readSpoilers)),
+    );
+    node.owner!.performAction(
+      node.id,
+      SemanticsAction.customAction,
+      CustomSemanticsAction.getIdentifier(readSpoilers),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel(revealed), findsOneWidget);
+    expect(hidesSpoiler(tester, 'secret'), isFalse);
+    expect(selected(tester), isEmpty);
     semantics.dispose();
   });
 }

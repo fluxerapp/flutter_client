@@ -31,8 +31,8 @@ case "${1:-}" in
     ;;
 esac
 
-[[ -f "${FLUXER_DIR}/packages/limits/package.json" ]] \
-  || die "fluxer/packages/limits is missing; run: git submodule update --init fluxer"
+[[ -f "${FLUXER_DIR}/fluxer_common/js/fluxer-limits/package.json" ]] \
+  || die "fluxer/fluxer_common/js/fluxer-limits is missing; run: git submodule update --init fluxer"
 command -v npx >/dev/null 2>&1 || die "npx is required; install Node.js"
 
 tmp="$(mktemp -d)"
@@ -42,8 +42,8 @@ cat > "${tmp}/tsconfig.json" <<JSON
 {
   "compilerOptions": {
     "paths": {
-      "@fluxer/constants/*": ["${FLUXER_DIR}/packages/constants/*"],
-      "@fluxer/limits/*": ["${FLUXER_DIR}/packages/limits/*"]
+      "@fluxer/constants/*": ["${FLUXER_DIR}/fluxer_common/js/fluxer-constants/*"],
+      "@fluxer/limits/*": ["${FLUXER_DIR}/fluxer_common/js/fluxer-limits/*"]
     }
   }
 }
@@ -62,6 +62,6 @@ status=0
 diff -u "${OUT}" "${tmp}/limit_defaults.dart" || status=$?
 case "${status}" in
   0) echo "Generated limit defaults are up to date." ;;
-  1) die "${OUT} is out of date with fluxer/packages/limits; run: bash tool/generate_limit_defaults.sh" ;;
+  1) die "${OUT} is out of date with fluxer/fluxer_common/js/fluxer-limits; run: bash tool/generate_limit_defaults.sh" ;;
   *) die "diff failed with exit code ${status}" ;;
 esac

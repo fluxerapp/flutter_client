@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/domain/help_anchor.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/settings/copies_mobile.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/copies_status.dart';
-import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/features/favorites/utils/navigation.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -17,8 +18,6 @@ import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/utils/relative_time.dart';
-import 'package:intl/intl.dart';
 
 class FavoritesCopiesSection extends ConsumerWidget {
   const FavoritesCopiesSection({super.key});
@@ -36,32 +35,59 @@ class FavoritesCopiesSection extends ConsumerWidget {
       instanceRuntimeConfigProvider.select((config) => config.selfHosted),
     );
     final FavoritesCopiesConfig config = state.config;
+    final String label = state.phone
+        ? l10n.favoriteItemsKeepCopiesPhone
+        : l10n.favoriteItemsKeepCopies;
+    if (isMobileLayout(context)) {
+      return FluxerSettingsSection(
+        sectionId: 'favorites-copies',
+        title: favoritesCopiesHeading(l10n, state),
+        children: <Widget>[
+          FavoritesCopiesMobileBody(
+            state: state,
+            label: label,
+            description: _description(l10n, state),
+            showHelp: showHelp,
+          ),
+        ],
+      );
+    }
     return FluxerSettingsSection(
       sectionId: 'favorites-copies',
-      title: l10n.favoriteItemsCopiesOnThisComputer,
+      title: favoritesCopiesHeading(l10n, state),
       children: <Widget>[
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: _kBodyGap,
           children: <Widget>[
             FluxerSettingsSwitchItem(
-              label: l10n.favoriteItemsKeepCopies,
-              description: config.enabled || config.folder == null
-                  ? l10n.favoriteItemsKeepCopiesText
-                  : l10n.favoriteItemsCopiesTurnedOff,
+              label: label,
+              description: _description(l10n, state),
               value: config.enabled,
               onChanged: notifier.setEnabled,
             ),
             if (config.enabled) ...<Widget>[
               _FolderRow(state: state),
               _Facts(state: state),
-              _RemovedNote(showHelp: showHelp),
+              _RemovedNote(showHelp: showHelp, phone: state.phone),
             ],
           ],
         ),
       ],
     );
   }
+}
+
+String _description(FluxerLocalizations l10n, FavoritesCopiesState state) {
+  final bool showsIntro = state.enabled || state.config.folder == null;
+  if (state.phone) {
+    return showsIntro
+        ? l10n.favoriteItemsKeepCopiesTextPhone
+        : l10n.favoriteItemsCopiesTurnedOffPhone;
+  }
+  return showsIntro
+      ? l10n.favoriteItemsKeepCopiesText
+      : l10n.favoriteItemsCopiesTurnedOff;
 }
 
 class _FolderRow extends ConsumerWidget {
@@ -79,19 +105,21 @@ class _FolderRow extends ConsumerWidget {
     );
     final String folder = state.folder ?? '';
     final List<Widget> buttons = <Widget>[
-      FluxerButton.secondary(
-        label: l10n.favoriteItemsChooseFolder,
-        size: FluxerButtonSize.small,
-        fitContent: true,
-        onPressed: () =>
-            unawaited(notifier.chooseFolder(l10n.favoriteItemsChooseFolder)),
-      ),
-      FluxerButton.secondary(
-        label: l10n.favoriteItemsOpenFolder,
-        size: FluxerButtonSize.small,
-        fitContent: true,
-        onPressed: () => unawaited(notifier.openFolder()),
-      ),
+      if (state.canUseFolders) ...<Widget>[
+        FluxerButton.secondary(
+          label: l10n.favoriteItemsChooseFolder,
+          size: FluxerButtonSize.small,
+          fitContent: true,
+          onPressed: () =>
+              unawaited(notifier.chooseFolder(l10n.favoriteItemsChooseFolder)),
+        ),
+        FluxerButton.secondary(
+          label: l10n.favoriteItemsOpenFolder,
+          size: FluxerButtonSize.small,
+          fitContent: true,
+          onPressed: () => unawaited(notifier.openFolder()),
+        ),
+      ],
       if (state.phase != FavoritesCopiesPhase.error)
         FluxerButton.secondary(
           label: state.paused
@@ -110,6 +138,14 @@ class _FolderRow extends ConsumerWidget {
           runSpacing: context.layout.s2,
           children: buttons,
         );
+        if (!state.canUseFolders) {
+          return buttons.isEmpty
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: actions,
+                );
+        }
         if (constraints.maxWidth < _kPathMinWidth * 2) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,30 +245,7 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
-    final FavoritesCopiesStatusText text = favoritesCopiesStatusText(
-      l10n,
-      state,
-    );
-    final DateTime? synced = state.lastSyncedAt;
-    final List<(String, String)> facts = <(String, String)>[
-      (
-        l10n.favoriteItemsCopiesStatus,
-        state.phase == FavoritesCopiesPhase.upToDate
-            ? l10n.favoriteItemsCopiesUpToDate
-            : text.title,
-      ),
-      (
-        l10n.favoriteItemsCopiesFiles,
-        NumberFormat.decimalPattern(l10n.localeName).format(state.files),
-      ),
-      (l10n.favoriteItemsCopiesOnDisk, favoriteFileSize(l10n, state.bytes)),
-      (
-        l10n.favoriteItemsCopiesLastCopied,
-        synced == null
-            ? l10n.favoriteItemsCopiesNever
-            : relativeTime(synced, l10n),
-      ),
-    ];
+    final List<FavoritesCopiesFact> facts = favoritesCopiesFacts(l10n, state);
     final bool light = Theme.of(context).brightness == Brightness.light;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -246,7 +259,7 @@ class _Facts extends StatelessWidget {
           spacing: _kGap,
           runSpacing: _kGap,
           children: <Widget>[
-            for (final (String label, String value) in facts)
+            for (final FavoritesCopiesFact fact in facts)
               SizedBox(
                 width: width,
                 child: MergeSemantics(
@@ -255,7 +268,7 @@ class _Facts extends StatelessWidget {
                     spacing: 2,
                     children: <Widget>[
                       Text(
-                        label,
+                        fact.label,
                         style: context.textStyles.bodySmall.copyWith(
                           color: light
                               ? colors.textSecondary
@@ -265,7 +278,7 @@ class _Facts extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        value,
+                        fact.value,
                         style: context.textStyles.bodyMedium.copyWith(
                           color: colors.textPrimary,
                           fontSize: 14,
@@ -284,9 +297,10 @@ class _Facts extends StatelessWidget {
 }
 
 class _RemovedNote extends StatelessWidget {
-  const _RemovedNote({required this.showHelp});
+  const _RemovedNote({required this.showHelp, required this.phone});
 
   final bool showHelp;
+  final bool phone;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +314,11 @@ class _RemovedNote extends StatelessWidget {
       TextSpan(
         style: style,
         children: <InlineSpan>[
-          TextSpan(text: l10n.favoriteItemsCopiesRemovedNote),
+          TextSpan(
+            text: phone
+                ? l10n.favoriteItemsCopiesRemovedNotePhone
+                : l10n.favoriteItemsCopiesRemovedNote,
+          ),
           if (showHelp) ...<InlineSpan>[
             const TextSpan(text: ' '),
             WidgetSpan(

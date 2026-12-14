@@ -12,6 +12,7 @@ import 'package:fluxer_markdown/src/utils/first_strong_text_direction.dart';
 import 'package:fluxer_markdown/src/utils/markup_spacing.dart';
 import 'package:fluxer_markdown/src/utils/masked_link_guards.dart';
 import 'package:fluxer_markdown/src/utils/monospace_text_style.dart';
+import 'package:fluxer_markdown/src/utils/search_term_highlight.dart';
 import 'package:fluxer_markdown/src/widgets/fluxer_live_timestamp.dart';
 import 'package:fluxer_markdown/src/widgets/fluxer_markdown_link_registry.dart';
 import 'package:intl/intl.dart';
@@ -90,7 +91,12 @@ class MarkdownInlineRenderer {
       if (text.isEmpty) {
         return null;
       }
-      return TextSpan(text: text, style: effectiveStyle);
+      return highlightSearchTermsSpan(
+        text,
+        effectiveStyle,
+        terms: config.highlightTerms,
+        backgroundColor: config.highlightBackgroundColor,
+      );
     }
 
     if (node is! md.Element) {
@@ -248,7 +254,8 @@ class MarkdownInlineRenderer {
           unicodeEmojiUrlBuilder: config.unicodeEmojiUrlBuilder,
           customEmojiUrlBuilder: config.customEmojiUrlBuilder,
           animateCustomEmoji: config.animateCustomEmoji,
-          emojiInteractionBuilder: linkHref == null
+          emojiInteractionBuilder:
+              linkHref == null && !config.disableInteractions
               ? config.emojiInteractionBuilder
               : null,
           inlinePreview: features.isRestrictedInlinePreview,
@@ -271,7 +278,13 @@ class MarkdownInlineRenderer {
     }
   }
 
+  Widget _passive(Widget child) =>
+      config.disableInteractions ? IgnorePointer(child: child) : child;
+
   Widget _buildLinkedWidget(String href, Widget child) {
+    if (config.disableInteractions) {
+      return child;
+    }
     final FluxerLinkTapHandler? onMiddleClick = config.onMiddleClickLink;
     final BuildContext linkContext = context;
     return MouseRegion(
@@ -306,7 +319,7 @@ class MarkdownInlineRenderer {
         return WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
-          child: MediaQuery.withNoTextScaling(child: widget),
+          child: MediaQuery.withNoTextScaling(child: _passive(widget)),
         );
       }
     }
@@ -341,6 +354,9 @@ class MarkdownInlineRenderer {
     String href, {
     bool masked = false,
   }) {
+    if (config.disableInteractions) {
+      return spans;
+    }
     return spans
         .map(
           (InlineSpan span) =>
@@ -418,7 +434,7 @@ class MarkdownInlineRenderer {
       return WidgetSpan(
         alignment: PlaceholderAlignment.baseline,
         baseline: TextBaseline.alphabetic,
-        child: MediaQuery.withNoTextScaling(child: widget),
+        child: MediaQuery.withNoTextScaling(child: _passive(widget)),
       );
     }
     return _buildLink(element, style);
@@ -433,7 +449,7 @@ class MarkdownInlineRenderer {
     if (builder != null) {
       return FluxerLineBoundedWidgetSpan(
         child: MediaQuery.withNoTextScaling(
-          child: builder(context, element.textContent, style),
+          child: _passive(builder(context, element.textContent, style)),
         ),
       );
     }
@@ -448,10 +464,8 @@ class MarkdownInlineRenderer {
     if (config.everyoneMentionBuilder != null) {
       return FluxerLineBoundedWidgetSpan(
         child: MediaQuery.withNoTextScaling(
-          child: config.everyoneMentionBuilder!(
-            context,
-            element.textContent,
-            style,
+          child: _passive(
+            config.everyoneMentionBuilder!(context, element.textContent, style),
           ),
         ),
       );
@@ -469,11 +483,13 @@ class MarkdownInlineRenderer {
     if (config.commandMentionBuilder != null && applicationId != null) {
       return FluxerLineBoundedWidgetSpan(
         child: MediaQuery.withNoTextScaling(
-          child: config.commandMentionBuilder!(
-            context,
-            command,
-            applicationId,
-            style,
+          child: _passive(
+            config.commandMentionBuilder!(
+              context,
+              command,
+              applicationId,
+              style,
+            ),
           ),
         ),
       );
@@ -494,7 +510,9 @@ class MarkdownInlineRenderer {
     if (config.guildNavigationMentionBuilder != null && navType != null) {
       return FluxerLineBoundedWidgetSpan(
         child: MediaQuery.withNoTextScaling(
-          child: config.guildNavigationMentionBuilder!(context, navType, style),
+          child: _passive(
+            config.guildNavigationMentionBuilder!(context, navType, style),
+          ),
         ),
       );
     }

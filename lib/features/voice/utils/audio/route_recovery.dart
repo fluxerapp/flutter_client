@@ -84,3 +84,32 @@ bool didAudioOutputDeviceIdsChange({
   required Set<String>? previous,
   required Set<String> current,
 }) => didAudioDeviceIdsChange(previous: previous, current: current);
+
+const Duration kAndroidMicrophoneRestartWindow = Duration(minutes: 1);
+
+const int kAndroidMicrophoneRestartLimit = 3;
+
+bool shouldRestartAndroidMicrophone({
+  required bool wasSilenced,
+  required bool isSilenced,
+  required bool hadInputMismatch,
+  required bool hasInputMismatch,
+  required bool wasTelecom,
+  required bool isTelecom,
+}) {
+  return (isSilenced && !wasSilenced) ||
+      (hasInputMismatch && !hadInputMismatch) ||
+      isTelecom != wasTelecom;
+}
+
+bool isAndroidMicrophoneRestartAllowed({
+  required List<DateTime> recentRestarts,
+  required DateTime now,
+}) {
+  final int recent = recentRestarts
+      .where(
+        (DateTime at) => now.difference(at) < kAndroidMicrophoneRestartWindow,
+      )
+      .length;
+  return recent < kAndroidMicrophoneRestartLimit;
+}

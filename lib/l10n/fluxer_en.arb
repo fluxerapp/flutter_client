@@ -12093,6 +12093,88 @@
       }
     }
   },
+  "channelSearchOpenFailedTitle": "Couldn't open search result",
+  "@channelSearchOpenFailedTitle": {
+    "description": "Title of the error dialog shown when a message search result can't be opened."
+  },
+  "channelSearchOpenFailedBody": "That message is gone, or you lost access to the conversation.",
+  "@channelSearchOpenFailedBody": {
+    "description": "Body of the error dialog shown when a message search result can't be opened."
+  },
+  "channelSearchErrorTitle": "Error",
+  "@channelSearchErrorTitle": {
+    "description": "Heading shown above the error message when a message search fails."
+  },
+  "channelSearchErrorFallback": "An error occurred while searching.",
+  "@channelSearchErrorFallback": {
+    "description": "Fallback error message shown when a message search fails without a server message."
+  },
+  "channelSearchLoadMoreFailed": "Couldn't load more results.",
+  "@channelSearchLoadMoreFailed": {
+    "description": "Error shown at the end of the mobile search results list when loading the next page fails."
+  },
+  "channelSearchTryAgain": "Try again",
+  "@channelSearchTryAgain": {
+    "description": "Button that retries a failed message search."
+  },
+  "channelSearchNothingToSearchTitle": "Nothing to search for",
+  "@channelSearchNothingToSearchTitle": {
+    "description": "Heading shown when the submitted search query produced no filter and no text the server could search on."
+  },
+  "channelSearchNothingToSearchBody": "No part of {query} could be applied. Fix the underlined value or add something to search for.",
+  "@channelSearchNothingToSearchBody": {
+    "description": "Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "channelSearchPageLimitNotice": "Only the first {maxPages} pages of results can be shown. Try a more specific search.",
+  "@channelSearchPageLimitNotice": {
+    "description": "Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.",
+    "placeholders": {
+      "maxPages": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uiPaginationGoToPage": "Go to page {page}",
+  "@uiPaginationGoToPage": {
+    "description": "Accessible label of each pagination page button. Preserve {page}.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "uiPaginationJumpToPage": "Jump to page",
+  "@uiPaginationJumpToPage": {
+    "description": "Accessible label of the pagination ellipsis button that reveals a page number input."
+  },
+  "uiPaginationPageInputLabel": "Go to page",
+  "@uiPaginationPageInputLabel": {
+    "description": "Accessible label of the pagination page number input."
+  },
+  "channelSearchScopeStatus": "Search scope: {label}",
+  "@channelSearchScopeStatus": {
+    "description": "Accessible label of the search results scope button announcing the current scope. Preserve {label}.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "channelSearchSortStatus": "Sort mode: {label}",
+  "@channelSearchSortStatus": {
+    "description": "Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "channelHeaderSearchFilterDescFrom": "a user",
   "@channelHeaderSearchFilterDescFrom": {
     "description": "Description for the from: search filter."
@@ -12152,6 +12234,81 @@
   "channelHeaderSearchFilterDescOrder": "asc or desc",
   "@channelHeaderSearchFilterDescOrder": {
     "description": "Description for the order: search filter."
+  },
+  "channelHeaderSearchFilterDescExcludeUser": "exclude a user",
+  "@channelHeaderSearchFilterDescExcludeUser": {
+    "description": "Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeHas": "exclude {values}",
+  "@channelHeaderSearchFilterDescExcludeHas": {
+    "description": "Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.",
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "channelHeaderSearchFilterDescExcludeIn": "exclude a channel",
+  "@channelHeaderSearchFilterDescExcludeIn": {
+    "description": "Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeLink": "exclude a hostname, e.g. example.com",
+  "@channelHeaderSearchFilterDescExcludeLink": {
+    "description": "Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeFileName": "exclude part of an attachment filename",
+  "@channelHeaderSearchFilterDescExcludeFileName": {
+    "description": "Description for the -filename: search filter. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeFileType": "exclude a file extension, e.g. png",
+  "@channelHeaderSearchFilterDescExcludeFileType": {
+    "description": "Description for the -ext: search filter. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchScopeButtonLabel": "Search scope: {label}",
+  "@channelHeaderSearchScopeButtonLabel": {
+    "description": "Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "channelHeaderSearchSuggestionsLabel": "Search suggestions",
+  "@channelHeaderSearchSuggestionsLabel": {
+    "description": "Accessible label of the message search suggestions list; not visible."
+  },
+  "channelHeaderSearchShortcutsHint": "Arrow keys review suggestions. Enter selects, Escape clears, Tab moves on.",
+  "@channelHeaderSearchShortcutsHint": {
+    "description": "Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused."
+  },
+  "channelHeaderSearchSuggestionsAvailable": "{count, plural, =1{1 suggestion available} other{{count} suggestions available}}",
+  "@channelHeaderSearchSuggestionsAvailable": {
+    "description": "Screen reader announcement of how many message search suggestions are shown. Preserve {count}.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelHeaderSearchSuggestionPosition": "Suggestion {position} of {total}",
+  "@channelHeaderSearchSuggestionPosition": {
+    "description": "Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "channelHeaderSearchUnnamedChannel": "Unnamed",
+  "@channelHeaderSearchUnnamedChannel": {
+    "description": "Fallback name for a channel without a name in the message search suggestions."
+  },
+  "channelSearchDateNow": "Now",
+  "@channelSearchDateNow": {
+    "description": "Date suggestion in message search for the before, after and on filters that inserts the current date and time."
   },
   "channelDetailsSearchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@channelDetailsSearchResultCount": {
@@ -13553,10 +13710,6 @@
   "@giftPurchaseUnavailable": {
     "description": "Message in the gift purchase dialog when gifts cannot be bought."
   },
-  "premiumSixMonthGift": "6 month gift",
-  "@premiumSixMonthGift": {
-    "description": "Title of the six-month gift card in the Plutonium settings."
-  },
   "giftChatSendToPerson": "{count, plural, =1{Send your {length} gift to {name}?} other{Send your {count} gifts to {name}?}}",
   "@giftChatSendToPerson": {
     "description": "Question above the message box after buying a gift from a direct message.",
@@ -13628,25 +13781,12 @@
   "@giftCsvNever": {
     "description": "Value in the link expiry column when the link never stops working."
   },
-  "premiumPlutoniumTagline": "Unlock higher limits and exclusive features while supporting an independent communication platform.",
-  "premiumPurchaseMode": "Purchase mode",
-  "premiumForMe": "For me",
-  "premiumAsAGift": "As a gift",
   "premiumMonthly": "Monthly",
   "premiumYearly": "Yearly",
-  "premiumPerMonth": "per month",
-  "premiumPerYear": "per year",
-  "premiumOneTimePurchase": "one-time purchase",
-  "premiumSave17": "Save 17%",
-  "premiumUpgradeNow": "Upgrade now",
   "premiumBuyGift": "Buy gift",
-  "premiumOneYearGift": "1 year gift",
-  "premiumOneMonthGift": "1 month gift",
   "premiumScrollPrompt": "Scroll down to view all the perks included with Plutonium",
   "premiumFreeVsPlutonium": "Free vs Plutonium",
   "premiumFreeColumn": "Free",
-  "premiumGiftSectionTitle": "Gift Plutonium",
-  "premiumGiftSectionDescription": "Share the Plutonium experience with your friends by purchasing a gift subscription.",
   "premiumGiftBannerOne": "You have a new gift code waiting for you!",
   "premiumGiftBannerMany": "You have {count} new gift codes waiting for you!",
   "@premiumGiftBannerMany": {
@@ -13801,31 +13941,8 @@
       }
     }
   },
-  "storePlutoniumMonthSuffix": "/mo",
-  "storePlutoniumYearSuffix": "/yr",
   "storePlutoniumPriceOr": "or",
-  "storePlutoniumEmojiTitle": "Your emojis, everywhere",
-  "storePlutoniumEmojiBody": "Bring custom emojis and stickers from any of your communities into every chat and community you're in.",
-  "storePlutoniumProfileTitle": "A profile that stands out",
-  "storePlutoniumProfileBody": "Get an animated avatar and banner, a subscriber badge, the four-digit tag you want after your username*, and a separate profile for each community.",
-  "storePlutoniumFilesTitle": "Send files up to 500 MB",
-  "storePlutoniumFilesBody": "Share full-length videos and big files without shrinking them first. Free accounts can send up to 25 MB.",
-  "storePlutoniumStreamTitle": "Stream in 4K at 60 FPS",
-  "storePlutoniumStreamBody": "Share your screen or camera in up to 4K at 60 frames per second. Free accounts stream in up to 720p at 30.",
-  "storePlutoniumStreamTitleIos": "Stream in higher quality",
-  "@storePlutoniumStreamTitleIos": {
-    "description": "Title of the streaming perk on the iOS Plutonium page."
-  },
-  "storePlutoniumStreamBodyIos": "Share your screen or camera in up to 1080p at 60 frames per second in the app, and in up to 4K at 60 in the desktop app. Free accounts stream in up to 720p at 30.",
-  "@storePlutoniumStreamBodyIos": {
-    "description": "Body of the streaming perk on the iOS Plutonium page."
-  },
   "storePlutoniumManageHeading": "Your subscription",
-  "storePlutoniumCompareTitle": "Compare Free and Plutonium",
-  "storePlutoniumCompareMobileNote": "Not all of these features are in the mobile app. Some are only available on desktop.",
-  "storePlutoniumNotAvailable": "Not available",
-  "storePlutoniumAvailable": "Available",
-  "storePlutoniumCompareTag": "Pick the 4-digit number after your username*",
   "storePlutoniumCompareProfile": "A separate profile for each community",
   "storePlutoniumCompareBadge": "Subscriber badge on your profile",
   "storePlutoniumCompareBackgrounds": "Video call backgrounds you can save",
@@ -13836,29 +13953,54 @@
   "storePlutoniumCompareSavedMedia": "Media items you can save for later",
   "storePlutoniumCompareAnimatedEmoji": "Use animated emojis in messages",
   "storePlutoniumCompareCustomEmoji": "Use custom emojis and stickers in any community",
-  "storePlutoniumCompareVideo": "Video call and screen share quality",
   "storePlutoniumCompareAvatar": "Animated avatar and profile banner",
-  "storePlutoniumCompareEarlyAccess": "Early access to new features",
   "storePlutoniumCompareThemes": "Custom themes for the app",
-  "storePlutoniumVideoFree": "Up to 720p at 30 FPS",
-  "storePlutoniumVideoPlutonium": "Up to 4K at 60 FPS",
-  "storePlutoniumVideoPlutoniumIos": "Up to 1080p at 60 FPS in the app, up to 4K at 60 FPS on desktop",
-  "@storePlutoniumVideoPlutoniumIos": {
-    "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
+  "premiumPageTagFootnoteTags": "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same.",
+  "@premiumPageTagFootnoteTags": {
+    "description": "Footnote on the premium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged."
   },
-  "storePlutoniumTagFootnote": "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same. The #0000 tag is reserved for Fluxer Visionary members.",
-  "storePlutoniumTagFootnoteIos": "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same.",
-  "@storePlutoniumTagFootnoteIos": {
-    "description": "Footnote about the custom tag on the iOS Plutonium page."
+  "premiumPageTagFootnoteVisionary": "The #0000 tag is reserved for {productName} Visionary members.",
+  "@premiumPageTagFootnoteVisionary": {
+    "description": "Second sentence of the premium page footnote about custom username tags, followed by a link to learn more about Visionary. Keep #0000 unchanged. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
   },
   "storePlutoniumLearnVisionary": "Learn more about Visionary.",
-  "storePlutoniumDonatePrompt": "Just want to support Fluxer's open source development? ",
-  "storePlutoniumDonateLink": "Donate instead.",
-  "storePlutoniumHighlightsLead": "Subscribing funds Fluxer and unlocks",
+  "premiumPageSummaryLead": "Subscribing funds {productName} and unlocks",
+  "@premiumPageSummaryLead": {
+    "description": "Heading of the summary card in the premium page hero, followed by a short list of perks. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSummaryFiles": "Uploads up to {size}",
+  "@premiumPageSummaryFiles": {
+    "description": "Item in the summary card on the premium page hero. size is a formatted size such as 500 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSummaryMessages": "{count, plural, one {Send messages up to {countText} character} other {Send messages up to {countText} characters}}",
+  "@premiumPageSummaryMessages": {
+    "description": "Item in the summary card on the premium page hero. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "storePlutoniumHighlightEmoji": "Custom emoji and stickers in any chat",
   "storePlutoniumHighlightProfile": "Animated profile and badge, and a custom tag number",
-  "storePlutoniumHighlightFiles": "Uploads up to 500 MB",
-  "storePlutoniumHighlightMessages": "Send messages up to 4,000 characters",
   "storePlutoniumHighlightCommunityProfile": "A separate profile for each community",
   "storePlutoniumHighlightsMore": "And more",
   "storePlutoniumRenewsThroughPlay": "Renews automatically through Google Play until you cancel.",
@@ -13896,14 +14038,6 @@
   "@storePlutoniumClaimFailedBody": {
     "description": "Body of the dialog shown when the App Store confirmed a purchase but the server refused to add Plutonium."
   },
-  "storePlutoniumSavePercent": "Save {percent}%",
-  "@storePlutoniumSavePercent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "storePlutoniumWaiting": "Purchase received. Plutonium will show here once it activates.",
   "storePlutoniumApprovalPending": "Your purchase is waiting for approval. Plutonium is added to your account once it's approved.",
   "@storePlutoniumApprovalPending": {
@@ -13916,6 +14050,390 @@
   "storePlutoniumRetry": "Try again",
   "@storePlutoniumRetry": {
     "description": "Button on the Plutonium page that loads the plans again after a failure."
+  },
+  "premiumPageYearlyPrice": "{price}/yr",
+  "@premiumPageYearlyPrice": {
+    "description": "Compact yearly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageMonthlyPrice": "{price}/mo",
+  "@premiumPageMonthlyPrice": {
+    "description": "Compact monthly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPagePriceSaving": "Paying yearly costs {percent}% less than paying monthly.",
+  "@premiumPagePriceSaving": {
+    "description": "Plain line under the yearly price on the premium page. percent is a whole number such as 17.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPagePlanSaving": "Save {percent}%",
+  "@premiumPagePlanSaving": {
+    "description": "Short tag on the yearly option in the premium page bottom bar on phones. percent is a whole number such as 17.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPageSubscribeYearly": "Subscribe yearly",
+  "@premiumPageSubscribeYearly": {
+    "description": "premium page button that starts a yearly subscription purchase."
+  },
+  "premiumPageSubscribeMonthly": "Subscribe monthly",
+  "@premiumPageSubscribeMonthly": {
+    "description": "premium page button that starts a monthly subscription purchase."
+  },
+  "premiumPageRedeemGiftCode": "Redeem a gift code",
+  "@premiumPageRedeemGiftCode": {
+    "description": "premium page link that opens the gift code settings."
+  },
+  "premiumPageGift": "Gift {premiumProductName}",
+  "@premiumPageGift": {
+    "description": "premium page button that opens the gift purchase sheet. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageHeroLead": "{premiumProductName} is the main way people support {productName}. You get higher limits and a few extras on your own account in return.",
+  "@premiumPageHeroLead": {
+    "description": "premium page hero text for people without the paid tier. premiumProductName is the paid tier name and productName is the app name, both set by the instance.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      },
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPagePremiumInfoLink": "Learn more about {premiumProductName}",
+  "@premiumPagePremiumInfoLink": {
+    "description": "Link on the premium page hero on self-hosted instances. premiumProductName is the paid tier name set by the instance. Opens a page chosen by the instance admin.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageMemberThanks": "You're a {premiumProductName} member. Thanks for supporting an independent communication platform.",
+  "@premiumPageMemberThanks": {
+    "description": "premium page text for members. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageMember": "You're a {premiumProductName} member.",
+  "@premiumPageMember": {
+    "description": "premium page text for members on a self-hosted instance. premiumProductName is the paid tier name set by the instance.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageGiftedThanks": "Someone gifted you {premiumProductName}. Your perks stay active until {date}.",
+  "@premiumPageGiftedThanks": {
+    "description": "premium page hero text for members on gifted time. premiumProductName is the paid tier name. date is a formatted calendar date.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageLapsed": "Your {premiumProductName} perks have ended. Subscribe again to bring them back.",
+  "@premiumPageLapsed": {
+    "description": "premium page hero text when a subscription has ended. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageGrace": "We could not renew your subscription. Update your payment method to keep your perks.",
+  "@premiumPageGrace": {
+    "description": "premium page hero text while a failed renewal is in its grace period."
+  },
+  "premiumPageGiftGrace": "Your gift time has ended. Subscribe to keep {premiumProductName}.",
+  "@premiumPageGiftGrace": {
+    "description": "premium page hero text while gifted time is in its short grace period after ending. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageAboutCompany": "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it.",
+  "@premiumPageAboutCompany": {
+    "description": "Quote from the founder of Fluxer on the premium page, shown above his photo and name. Keep Fluxer Platform AB unchanged."
+  },
+  "premiumPageAboutFounderRole": "Creator of Fluxer",
+  "@premiumPageAboutFounderRole": {
+    "description": "Role shown under the name of the founder of Fluxer, below his quote on the premium page."
+  },
+  "premiumPageAboutLink": "Why {productName} has {premiumProductName}",
+  "@premiumPageAboutLink": {
+    "description": "Link at the end of the premium page section about the company. Opens a help article on the website. productName is the app name and premiumProductName is the paid tier name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageAddsTitle": "What {premiumProductName} adds",
+  "@premiumPageAddsTitle": {
+    "description": "Heading of the premium page list of everything the paid tier changes on your account. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageShowcaseStream": "Screen share in up to {resolution} at {fps} fps",
+  "@premiumPageShowcaseStream": {
+    "description": "Caption under a premium page illustration of a screen share. resolution is a video size such as 4K or 1080p, fps is a number such as 120.",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageShowcaseStreamIos": "Screen share in up to {resolution} at {fps} fps in the desktop app",
+  "@premiumPageShowcaseStreamIos": {
+    "description": "Caption under a premium page illustration of a screen share in the iOS app. resolution is a video size such as 4K, fps is a number such as 120.",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageShowcaseUpload": "Send files up to {size}",
+  "@premiumPageShowcaseUpload": {
+    "description": "Caption on the premium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageStreamBadge": "{resolution} {fps} FPS",
+  "@premiumPageStreamBadge": {
+    "description": "Badge on the premium page screen share illustration. resolution is a technical token such as 4K. FPS is a technical token.",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageVideoQualityValue": "{resolution} at {fps} fps",
+  "@premiumPageVideoQualityValue": {
+    "description": "Video quality value on the premium page, such as \"720p at 30 fps\".",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPagePerkCustomTag": "Pick the 4-digit number after your username",
+  "@premiumPagePerkCustomTag": {
+    "description": "premium page list item for the custom username tag perk."
+  },
+  "premiumPagePerkScreenShare": "Screen share quality",
+  "@premiumPagePerkScreenShare": {
+    "description": "premium page list item for screen share resolution and frame rate."
+  },
+  "premiumPagePerkCamera": "Camera quality",
+  "@premiumPagePerkCamera": {
+    "description": "premium page list item for camera video resolution."
+  },
+  "premiumPagePerkEntranceSound": "An entrance sound that plays when you join a voice channel",
+  "@premiumPagePerkEntranceSound": {
+    "description": "premium page list item for the voice channel entrance sound perk."
+  },
+  "premiumPageTagFootnoteMarker": "Footnote about custom tags",
+  "@premiumPageTagFootnoteMarker": {
+    "description": "Screen reader label for the asterisk that jumps to the custom tag footnote on the premium page."
+  },
+  "premiumPageFreeTitle": "Free for everyone",
+  "@premiumPageFreeTitle": {
+    "description": "Heading of the premium page section about what every account and every community gets for free."
+  },
+  "premiumPageFreeAccountTitle": "Your account",
+  "@premiumPageFreeAccountTitle": {
+    "description": "premium page heading over the list of what every account gets for free."
+  },
+  "premiumPageFreeCommunityTitle": "Every community",
+  "@premiumPageFreeCommunityTitle": {
+    "description": "premium page heading over the list of what every community gets for free."
+  },
+  "premiumPageFreeCommunities": "{count, plural, one {Join up to {countText} community} other {Join up to {countText} communities}}",
+  "@premiumPageFreeCommunities": {
+    "description": "premium page item in the list of what every account gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeMessageLength": "{count, plural, one {Messages up to {countText} character long} other {Messages up to {countText} characters long}}",
+  "@premiumPageFreeMessageLength": {
+    "description": "premium page item in the list of what every account gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeCalls": "Voice and video calls and screen sharing",
+  "@premiumPageFreeCalls": {
+    "description": "premium page item in the list of what every account gets for free."
+  },
+  "premiumPageFreeEmojis": "{count, plural, one {{countText} custom emoji} other {{countText} custom emojis}}",
+  "@premiumPageFreeEmojis": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeStickers": "{count, plural, one {{countText} sticker} other {{countText} stickers}}",
+  "@premiumPageFreeStickers": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeRoleIcons": "Role icons",
+  "@premiumPageFreeRoleIcons": {
+    "description": "premium page item in the list of what every community gets for free."
+  },
+  "premiumPageFreeAnimatedIcon": "An animated icon and banner",
+  "@premiumPageFreeAnimatedIcon": {
+    "description": "premium page item in the list of what every community gets for free. Means the community icon and banner."
+  },
+  "premiumPageFreeRoles": "{count, plural, one {{countText} role} other {{countText} roles}}",
+  "@premiumPageFreeRoles": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeChannels": "{count, plural, one {{countText} channel} other {{countText} channels}}",
+  "@premiumPageFreeChannels": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeNoBoosts": "There are no boosts. {premiumProductName} only changes your own account.",
+  "@premiumPageFreeNoBoosts": {
+    "description": "Note under the list of what every community gets for free on the premium page. Boosts means paying to upgrade a community. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSupportTitle": "Other ways to support {productName}",
+  "@premiumPageSupportTitle": {
+    "description": "Heading of the premium page section about the Operator Pass and donations. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSupportLead": "If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support {productName}.",
+  "@premiumPageSupportLead": {
+    "description": "Text under the premium page heading about other ways to support the app. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageOperatorPassBody": "A one-time purchase that comes with a numbered certificate.",
+  "@premiumPageOperatorPassBody": {
+    "description": "Short description of the Operator Pass on the premium page."
+  },
+  "premiumPageDonateTitle": "Donate",
+  "@premiumPageDonateTitle": {
+    "description": "Link on the premium page that opens the donation page on the website."
+  },
+  "premiumPageDonateBody": "Give any amount, once, every month or every year.",
+  "@premiumPageDonateBody": {
+    "description": "Short description of donations on the premium page."
+  },
+  "premiumPageClosing": "If you choose to support {productName}, thank you.",
+  "@premiumPageClosing": {
+    "description": "Line at the end of the premium page. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageClosingGift": "Your remaining gift time is added after your paid period.",
+  "@premiumPageClosingGift": {
+    "description": "Line at the end of the premium page for members on gifted time."
   },
   "storePlutoniumVisionaryStatus": "Visionary already includes permanent access, so a recurring subscription isn't needed.",
   "userSettingsNavPrivacyDashboard": "Privacy dashboard",
@@ -15421,17 +15939,9 @@
   "@quickSwitcherSectionPeople": {
     "description": "Quick switcher section header for user results."
   },
-  "quickSwitcherSectionGroupMessages": "Group messages",
-  "@quickSwitcherSectionGroupMessages": {
-    "description": "Quick switcher section header for group DM results."
-  },
   "quickSwitcherSectionTextChannels": "Text channels",
   "@quickSwitcherSectionTextChannels": {
     "description": "Quick switcher section header for text channel results."
-  },
-  "quickSwitcherSectionThreads": "Threads",
-  "@quickSwitcherSectionThreads": {
-    "description": "Quick switcher section header for thread and forum post results."
   },
   "quickSwitcherSectionVoiceChannels": "Voice channels",
   "@quickSwitcherSectionVoiceChannels": {
@@ -15440,10 +15950,6 @@
   "quickSwitcherSectionCommunities": "Communities",
   "@quickSwitcherSectionCommunities": {
     "description": "Quick switcher section header for guild results."
-  },
-  "quickSwitcherSectionSettings": "Settings",
-  "@quickSwitcherSectionSettings": {
-    "description": "Quick switcher section header for settings results."
   },
   "quickSwitcherHomeLabel": "Home",
   "@quickSwitcherHomeLabel": {
@@ -15512,42 +16018,6 @@
   "quickSwitcherFriendsNoMatchHint": "Try a different name.",
   "@quickSwitcherFriendsNoMatchHint": {
     "description": "Empty state hint when friends tab search has no matches."
-  },
-  "quickSwitcherSearchAliasUser": "User",
-  "@quickSwitcherSearchAliasUser": {
-    "description": "Quick switcher search alias for user settings."
-  },
-  "quickSwitcherSearchAliasYou": "You",
-  "@quickSwitcherSearchAliasYou": {
-    "description": "Quick switcher search alias for user settings."
-  },
-  "quickSwitcherSearchAliasDm": "DM",
-  "@quickSwitcherSearchAliasDm": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasDms": "DMs",
-  "@quickSwitcherSearchAliasDms": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasMessages": "Messages",
-  "@quickSwitcherSearchAliasMessages": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasFav": "Fav",
-  "@quickSwitcherSearchAliasFav": {
-    "description": "Quick switcher search alias for favorites."
-  },
-  "quickSwitcherSearchAliasStarred": "Starred",
-  "@quickSwitcherSearchAliasStarred": {
-    "description": "Quick switcher search alias for favorites."
-  },
-  "quickSwitcherSearchAliasInbox": "Inbox",
-  "@quickSwitcherSearchAliasInbox": {
-    "description": "Quick switcher search alias for notifications."
-  },
-  "quickSwitcherSearchAliasSaved": "Saved",
-  "@quickSwitcherSearchAliasSaved": {
-    "description": "Quick switcher search alias for bookmarks."
   },
   "uiClose": "Close",
   "@uiClose": {
@@ -23305,6 +23775,82 @@
   "@searchProviderDefaultHint": {
     "description": "Hint next to the default search provider in a provider submenu."
   },
+  "searchProviderPickerWebSearchTitle": "Pick a web search provider",
+  "@searchProviderPickerWebSearchTitle": {
+    "description": "Title of the dialog that asks the user to choose a web search provider the first time they search the web."
+  },
+  "searchProviderPickerReverseImageTitle": "Pick a reverse image search provider",
+  "@searchProviderPickerReverseImageTitle": {
+    "description": "Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image."
+  },
+  "searchProviderPickerTranslationTitle": "Pick a translation provider",
+  "@searchProviderPickerTranslationTitle": {
+    "description": "Title of the dialog that asks the user to choose a translation provider the first time they translate text."
+  },
+  "searchProviderPickerWebSearchLabel": "Web search provider",
+  "@searchProviderPickerWebSearchLabel": {
+    "description": "Label of the provider select in the web search provider picker dialog."
+  },
+  "searchProviderPickerReverseImageLabel": "Reverse image search provider",
+  "@searchProviderPickerReverseImageLabel": {
+    "description": "Label of the provider select in the reverse image search provider picker dialog."
+  },
+  "searchProviderPickerTranslationLabel": "Translation provider",
+  "@searchProviderPickerTranslationLabel": {
+    "description": "Label of the provider select in the translation provider picker dialog."
+  },
+  "searchProviderPickerWebSearchDescription": "Choose where {productName} should search highlighted text. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerWebSearchDescription": {
+    "description": "Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerReverseImageDescription": "Choose where {productName} should send images for reverse image search. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerReverseImageDescription": {
+    "description": "Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerTranslationDescription": "Choose where {productName} should send highlighted text for translation. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerTranslationDescription": {
+    "description": "Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerSettingsPath": "{settings} > {section}",
+  "@searchProviderPickerSettingsPath": {
+    "description": "Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.",
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerSearchAction": "Search",
+  "@searchProviderPickerSearchAction": {
+    "description": "Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search."
+  },
   "chatMessageCopySelection": "Copy",
   "@chatMessageCopySelection": {
     "description": "Message context menu action that copies the selected text."
@@ -23862,6 +24408,91 @@
   "quickSwitcherAccountSessionExpired": "Session expired",
   "@quickSwitcherAccountSessionExpired": {
     "description": "Quick switcher row subtitle for another account whose session expired."
+  },
+  "quickSwitcherSectionPreviousChannels": "Previous channels",
+  "@quickSwitcherSectionPreviousChannels": {
+    "description": "Quick switcher section header above the channels the user visited most recently."
+  },
+  "quickSwitcherSectionUnreadChannels": "Unread channels",
+  "@quickSwitcherSectionUnreadChannels": {
+    "description": "Quick switcher section header above the unread channels of the current community."
+  },
+  "quickSwitcherSearchingTextChannels": "Searching text channels",
+  "@quickSwitcherSearchingTextChannels": {
+    "description": "Quick switcher header shown while the query starts with # and only text channels are searched."
+  },
+  "quickSwitcherSearchingVoiceChannels": "Searching voice channels",
+  "@quickSwitcherSearchingVoiceChannels": {
+    "description": "Quick switcher header shown while the query starts with ! and only voice channels are searched."
+  },
+  "quickSwitcherSearchingCommunities": "Searching communities",
+  "@quickSwitcherSearchingCommunities": {
+    "description": "Quick switcher header shown while the query starts with * and only communities are searched."
+  },
+  "quickSwitcherGoToMessage": "Go to message",
+  "@quickSwitcherGoToMessage": {
+    "description": "Quick switcher result title shown when the query is a pasted channel or message link."
+  },
+  "quickSwitcherOpenLink": "Open link",
+  "@quickSwitcherOpenLink": {
+    "description": "Quick switcher result title shown when the query is a pasted app deep link."
+  },
+  "quickSwitcherSearchingPeople": "Searching for people...",
+  "@quickSwitcherSearchingPeople": {
+    "description": "Screen reader announcement while the quick switcher is fetching community members for an @ search."
+  },
+  "quickSwitcherSuggestionForQuery": "Autocomplete suggestion for {query}: {label}, {position} of {count}",
+  "@quickSwitcherSuggestionForQuery": {
+    "description": "Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherSuggestion": "Autocomplete suggestion: {label}, {position} of {count}",
+  "@quickSwitcherSuggestion": {
+    "description": "Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherResultPosition": "{position} of {count}",
+  "@quickSwitcherResultPosition": {
+    "description": "Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherRecentChannelsEmpty": "Your recent channels show up here",
+  "@quickSwitcherRecentChannelsEmpty": {
+    "description": "Empty state title in the quick switcher before typing, when there are no recent channels to list yet."
+  },
+  "quickSwitcherNoOtherAccounts": "No other accounts are signed in",
+  "@quickSwitcherNoOtherAccounts": {
+    "description": "Empty state title in the quick switcher scoped to other accounts when no other account is signed in."
   },
   "keybindsMoreOptions": "More keybind options",
   "@keybindsMoreOptions": {
@@ -27625,6 +28256,10 @@
   "@favoriteItemsRestore": {
     "description": "Button and menu item on a favorite whose original file is no longer available. It uploads the copy on this computer again."
   },
+  "favoriteItemsUploadAgain": "Upload again",
+  "@favoriteItemsUploadAgain": {
+    "description": "Button and menu item on a favorite whose file is no longer available. It opens a picker to upload the same file again from this device."
+  },
   "favoriteItemsFileMissing": "File missing",
   "@favoriteItemsFileMissing": {
     "description": "Shown on a favorite whose original file is no longer available, for example because its message was deleted. Used on tiles, in lists and in the details line."
@@ -28079,6 +28714,68 @@
   "favoriteItemsCopiesResume": "Resume",
   "@favoriteItemsCopiesResume": {
     "description": "Button that resumes copying favorites to this computer."
+  },
+  "favoriteItemsCopiesOnThisPhone": "Copies on this phone",
+  "@favoriteItemsCopiesOnThisPhone": {
+    "description": "Heading of the phone app feature that keeps a copy of every favorite on the phone."
+  },
+  "favoriteItemsCopiesOffTitlePhone": "Copies on this phone are off",
+  "@favoriteItemsCopiesOffTitlePhone": {
+    "description": "Status of the phone app feature that keeps a copy of every favorite on the phone."
+  },
+  "favoriteItemsCopiesOffDetailPhone": "Keep a copy of each favorite on this phone.",
+  "@favoriteItemsCopiesOffDetailPhone": {
+    "description": "Detail under the status when copies on this phone are off."
+  },
+  "favoriteItemsCopiesUpToDateTitlePhone": "Copies on this phone are up to date",
+  "@favoriteItemsCopiesUpToDateTitlePhone": {
+    "description": "Status when every favorite has a copy on this phone."
+  },
+  "favoriteItemsKeepCopiesPhone": "Keep copies on this phone",
+  "@favoriteItemsKeepCopiesPhone": {
+    "description": "Switch in Favorites settings in the phone app."
+  },
+  "favoriteItemsKeepCopiesTextPhone": "Fluxer saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+  "@favoriteItemsKeepCopiesTextPhone": {
+    "description": "Description of the switch that keeps copies of favorites on this phone."
+  },
+  "favoriteItemsCopiesTurnedOffPhone": "Copying is off. The copies already on this phone are still there.",
+  "@favoriteItemsCopiesTurnedOffPhone": {
+    "description": "Description of the copies switch on a phone after someone turned copying off."
+  },
+  "favoriteItemsCopiesRemovedNotePhone": "When you remove a favorite, its copy on this phone is kept for 30 days and then deleted.",
+  "@favoriteItemsCopiesRemovedNotePhone": {
+    "description": "Note in Favorites settings on a phone about what happens to copies of removed favorites."
+  },
+  "favoriteItemsCopiesDiskFullPhone": "This phone is out of storage. Free up some space and try again.",
+  "@favoriteItemsCopiesDiskFullPhone": {
+    "description": "Error when copies of favorites can't be saved because the phone is full."
+  },
+  "favoriteItemsCopiesSaveFailedPhone": "Fluxer couldn't save copies on this phone. Try again.",
+  "@favoriteItemsCopiesSaveFailedPhone": {
+    "description": "Error when copies of favorites can't be saved on a phone for another reason."
+  },
+  "favoriteItemsRestoreMismatchPhone": "Couldn't restore {name}. The copy on this phone is a different file.",
+  "@favoriteItemsRestoreMismatchPhone": {
+    "description": "Error when a favorite's copy on this phone doesn't match the original file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreBannerPhone": "{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this phone.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this phone.}}",
+  "@favoriteItemsRestoreBannerPhone": {
+    "description": "Banner in Favorites settings on a phone when files are missing and copies on the phone exist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsCopiesStorageUsed": "Storage used",
+  "@favoriteItemsCopiesStorageUsed": {
+    "description": "Label in Favorites settings on a phone for how much storage the copies of favorites use."
   },
   "favoriteItemsKeepCopies": "Keep copies on this computer",
   "@favoriteItemsKeepCopies": {

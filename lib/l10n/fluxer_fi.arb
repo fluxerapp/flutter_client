@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Ryhmäviestit",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Tekstikanavat",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Yhteisöt",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Asetukset",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Koti",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Kokeile toista nimeä.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Käyttäjä",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Sinä",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "YV",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "Suorat viestit",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Viestit",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Suos.",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Tähd.",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Saapuneet",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Tallennettu",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Sulje",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "Tämä lahja on lunastettu",
     "giftSettingsRedeemForYourself": "Lunasta itsellesi",
     "giftSettingsShareWithFriend": "Jaa kaverille",
-    "premiumPlutoniumTagline": "Saat käyttöösi suuremmat rajat ja vain tilaajille tarkoitetut ominaisuudet sekä tuet samalla riippumatonta viestintäalustaa.",
-    "premiumPurchaseMode": "Ostotila",
-    "premiumForMe": "Minulle",
-    "premiumAsAGift": "Lahjaksi",
     "premiumMonthly": "Kuukausittain",
     "premiumYearly": "Vuosittain",
-    "premiumPerMonth": "kuukaudessa",
-    "premiumPerYear": "vuodessa",
-    "premiumOneTimePurchase": "kertaluonteinen osto",
-    "premiumSave17": "Säästä 17 %",
-    "premiumUpgradeNow": "Päivitä nyt",
     "premiumBuyGift": "Osta lahjaksi",
-    "premiumOneYearGift": "1 vuoden lahja",
-    "premiumOneMonthGift": "1 kuukauden lahja",
     "premiumScrollPrompt": "Selaa alas nähdäksesi kaikki Plutoniumiin sisältyvät edut",
     "premiumFreeVsPlutonium": "Ilmainen vs. Plutonium",
     "premiumFreeColumn": "Ilmainen",
-    "premiumGiftSectionTitle": "Lahjoita Plutonium",
-    "premiumGiftSectionDescription": "Jaa Plutonium-kokemus ystäviesi kanssa ostamalla lahjatilaus.",
     "premiumGiftBannerOne": "Sinulla on uusi lahjakoodi odottamassa!",
     "premiumGiftBannerMany": "Sinulla on {count} uutta lahjakoodia odottamassa!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/kk",
-    "storePlutoniumYearSuffix": "/v",
     "storePlutoniumPriceOr": "tai",
-    "storePlutoniumEmojiTitle": "Omat emojisi kaikkialla",
-    "storePlutoniumEmojiBody": "Tuo mukautetut emojit ja tarrat mistä tahansa yhteisöstäsi jokaiseen keskusteluun ja yhteisöön, jossa olet.",
-    "storePlutoniumProfileTitle": "Profiili, joka erottuu joukosta",
-    "storePlutoniumProfileBody": "Hanki animoitu profiilikuva ja banneri, tilaajamerkki, haluamasi nelinumeroinen tunniste käyttäjänimesi perään* sekä erillinen profiili jokaiselle yhteisölle.",
-    "storePlutoniumFilesTitle": "Lähetä jopa 500 Mt:n tiedostoja",
-    "storePlutoniumFilesBody": "Jaa täyspitkiä videoita ja suuria tiedostoja pienentämättä niitä ensin. Ilmaisilla tileillä voi lähettää enintään 25 Mt.",
-    "storePlutoniumCompareTitle": "Vertaa ilmaista ja Plutoniumia",
-    "storePlutoniumCompareMobileNote": "Kaikki nämä ominaisuudet eivät ole saatavilla mobiilisovelluksessa. Jotkin ovat saatavilla vain työpöytäversiossa.",
-    "storePlutoniumNotAvailable": "Ei saatavilla",
-    "storePlutoniumAvailable": "Saatavilla",
-    "storePlutoniumCompareTag": "Valitse 4-numeroinen luku käyttäjänimesi jälkeen*",
     "storePlutoniumCompareProfile": "Erillinen profiili jokaiselle yhteisölle",
     "storePlutoniumCompareBadge": "Tilaajan merkki profiilissasi",
     "storePlutoniumCompareBackgrounds": "Tallennettavat videopuhelun taustat",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "Tallennettavat mediat",
     "storePlutoniumCompareAnimatedEmoji": "Käytä animoituja emojeja viesteissä",
     "storePlutoniumCompareCustomEmoji": "Käytä mukautettuja emojeita ja tarroja missä tahansa yhteisössä",
-    "storePlutoniumCompareVideo": "Videopuhelun ja näytön jaon laatu",
     "storePlutoniumCompareAvatar": "Animoitu profiilikuva ja profiilibanneri",
-    "storePlutoniumCompareEarlyAccess": "Ennakkokäyttöoikeus uusiin ominaisuuksiin",
     "storePlutoniumCompareThemes": "Mukautetut teemat sovellukselle",
-    "storePlutoniumVideoFree": "Jopa 720p 30 FPS",
-    "storePlutoniumVideoPlutonium": "Jopa 4K 60 FPS",
-    "storePlutoniumTagFootnote": "Voit valita vain tunnisteen, jota kenelläkään muulla samalla käyttäjänimellä ei vielä ole. Käyttäjänimissä isoilla ja pienillä kirjaimilla ei ole eroa, joten Mina#4821 ja mina#4821 lasketaan samaksi. Tunniste #0000 on varattu Fluxer Visionary -jäsenille.",
     "storePlutoniumLearnVisionary": "Lue lisää Visionarysta.",
-    "storePlutoniumDonatePrompt": "Haluatko vain tukea Fluxerin avoimen lähdekoodin kehitystä? ",
-    "storePlutoniumDonateLink": "Lahjoita sen sijaan.",
-    "storePlutoniumHighlightsLead": "Tilaamalla tuet Fluxeria ja saat käyttöösi",
     "storePlutoniumHighlightEmoji": "Mukautetut emojit ja tarrat missä tahansa chatissa",
     "storePlutoniumHighlightProfile": "Animoitu profiili, merkki ja valitsemasi 4-numeroinen tunniste",
-    "storePlutoniumHighlightFiles": "Lähetykset enintään 500 Mt",
-    "storePlutoniumHighlightMessages": "Lähetä viestejä, joiden pituus on enintään 4 000 merkkiä",
     "storePlutoniumHighlightCommunityProfile": "Erillinen profiili jokaiselle yhteisölle",
     "storePlutoniumHighlightsMore": "Ja paljon muuta",
     "storePlutoniumRenewsThroughPlay": "Uusiutuu automaattisesti Google Playn kautta, kunnes peruutat tilauksen.",
     "storePlutoniumRenewsThroughAppStore": "Uusiutuu automaattisesti App Storen kautta, kunnes peruutat tilauksen.",
     "storePlutoniumAlreadySubscribed": "Sinulla on jo Fluxer Plutonium -tilaus.",
-    "storePlutoniumSavePercent": "Säästä {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Ostos vastaanotettu. Plutonium näkyy tässä, kun se aktivoituu.",
     "storePlutoniumVisionaryStatus": "Visionary sisältää jo pysyvän käyttöoikeuden, joten toistuvaa tilausta ei tarvita.",
     "userSettingsNavShortcuts": "Pikanäppäimet",
@@ -16476,10 +16388,6 @@
     "appIconAndroidChangeConfirm": "Vaihda kuvake",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "Ketjut",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "Selvä",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Striimaa 4K-laatuisena 60 FPS:llä",
-    "storePlutoniumStreamBody": "Jaa näyttösi tai kamerasi jopa 4K-tarkkuudella 60 kuvaa sekunnissa. Ilmaiset tilit striimaavat jopa 720p-tarkkuudella 30 kuvaa sekunnissa.",
-    "storePlutoniumStreamTitleIos": "Striimaa paremmalla laadulla",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Jaa näyttösi tai kamerasi sovelluksessa jopa 1080p-tarkkuudella 60 kuvaa sekunnissa ja työpöytäsovelluksessa jopa 4K-tarkkuudella 60 kuvaa sekunnissa. Ilmaiset tilit striimaavat jopa 720p-tarkkuudella 30 kuvaa sekunnissa.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Tilauksesi",
-    "storePlutoniumVideoPlutoniumIos": "Sovelluksessa jopa 1080p 60 FPS:llä, työpöydällä jopa 4K 60 FPS:llä",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Voit valita vain tunnisteen, jota kenelläkään muulla samalla käyttäjänimellä ei vielä ole. Käyttäjänimissä isoilla ja pienillä kirjaimilla ei ole eroa, joten Mina#4821 ja mina#4821 lasketaan samaksi.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Applen vakiomuotoiset käyttöehdot (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

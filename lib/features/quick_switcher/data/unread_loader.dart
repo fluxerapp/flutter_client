@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/channels/domain/channel.dart'
     show isGuildTextBasedChannel;
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/guilds/utils/notification_resolution.dart';
-import 'package:fluxer_app/features/quick_switcher/data/unread_utils.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
@@ -179,11 +178,12 @@ Future<QuickSwitcherUnreadChannel?> _guildUnreadFromReadState({
         row.guildId,
       ))?.joinedAt?.millisecondsSinceEpoch ??
       snowflakeTimestampMs(row.id);
-  final bool hasUnreadMessage = isQuickSwitcherChannelUnread(
+  final bool hasUnreadMessage = hasUnreadByReadState(
     channelLastMessageId: latestMessageId,
     ackLastMessageId: readState.lastMessageId,
     mentionCount: 0,
     fallbackAckMs: fallbackAckMs,
+    isGuildChannel: true,
   );
   final bool hasMentions = mentionCount > 0;
   if (!shouldShowChannelInUnreadInbox(
@@ -213,12 +213,11 @@ QuickSwitcherUnreadChannel? _dmUnreadFromConversation({
   final bool hasUnread =
       mentionCount > 0 ||
       convo.unreadCount > 0 ||
-      isQuickSwitcherChannelUnread(
+      hasUnreadByReadState(
         channelLastMessageId: latestMessageId,
         ackLastMessageId: readState?.lastMessageId,
         mentionCount: 0,
         fallbackAckMs: snowflakeTimestampMs(convo.id),
-        isGuildChannel: false,
       );
   if (!hasUnread) {
     return null;

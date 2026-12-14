@@ -12,6 +12,7 @@ String watchPollPlainText(
   FluxerLocalizations l10n,
   String text, {
   String? channelId,
+  bool readSpoilers = false,
 }) {
   final Map<String, String> userNames = <String, String>{
     for (final String id in messageMentionIds(
@@ -50,5 +51,6 @@ String watchPollPlainText(
     userName: (String id) => userNames[id],
     roleName: (String id) => roleNames[id],
     channelName: (String id) => channelNames[id],
+    readSpoilers: readSpoilers,
   );
 }

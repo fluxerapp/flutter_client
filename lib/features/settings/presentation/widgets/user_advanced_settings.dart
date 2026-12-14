@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/observability/reporting_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
-import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_sheets.dart';
+import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_provider_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/interface_extra_switch.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
@@ -287,19 +288,28 @@ class UserAdvancedSettings extends ConsumerWidget {
                 title: l10n.advancedSettingSearchEnginesLabel,
                 description: l10n.advancedSettingSearchEnginesDescription,
                 configureLabel: l10n.advancedSettingsConfigure,
-                onConfigure: () => showAdvancedTextSearchEnginesSheet(context),
+                onConfigure: () => showAdvancedSearchProviderSheet(
+                  context,
+                  SearchProviderMode.text,
+                ),
               ),
               FluxerSettingsConfigureRow(
                 title: l10n.advancedSettingTranslatorsLabel,
                 description: l10n.advancedSettingTranslatorsDescription,
                 configureLabel: l10n.advancedSettingsConfigure,
-                onConfigure: () => showAdvancedTranslatorsSheet(context),
+                onConfigure: () => showAdvancedSearchProviderSheet(
+                  context,
+                  SearchProviderMode.translate,
+                ),
               ),
               FluxerSettingsConfigureRow(
                 title: l10n.advancedSettingReverseImageSearchLabel,
                 description: l10n.advancedSettingReverseImageSearchDescription,
                 configureLabel: l10n.advancedSettingsConfigure,
-                onConfigure: () => showAdvancedReverseImageSearchSheet(context),
+                onConfigure: () => showAdvancedSearchProviderSheet(
+                  context,
+                  SearchProviderMode.image,
+                ),
               ),
               if (showWideLayoutAdvancedSettings(context))
                 FluxerSettingsConfigureRow(

@@ -30,6 +30,7 @@ import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provi
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
+import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_in_progress_marker.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_ring.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_params.dart';
@@ -1179,10 +1180,14 @@ class VoiceCallKitCoordinatorLogic {
     }
     try {
       await FlutterCallkitIncoming.setCallConnected(callKitId);
-      _sessions.markCallKitConnected(callKitId);
     } on Object catch (error) {
       talker.warning('[VoiceCallKit] setCallConnected failed: $error');
+      return;
     }
+    if (!await ensureAndroidTelecomCallActive(callKitId)) {
+      return;
+    }
+    _sessions.markCallKitConnected(callKitId);
   }
 
   bool _shouldIgnoreUserCallKitEndEvent({

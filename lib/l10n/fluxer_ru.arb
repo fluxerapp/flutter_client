@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Групповые сообщения",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Текстовые каналы",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Сообщества",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Настройки",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Главная",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Попробуйте другое имя.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Пользователь",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Вы",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "ЛС",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "ЛС",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Сообщения",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Избр.",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Избранные",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Входящие",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Сохранено",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Закрыть",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "Этот подарок уже активирован",
     "giftSettingsRedeemForYourself": "Активировать для себя",
     "giftSettingsShareWithFriend": "Поделиться с другом",
-    "premiumPlutoniumTagline": "Откройте более высокие лимиты и эксклюзивные функции, поддерживая независимую платформу для общения.",
-    "premiumPurchaseMode": "Режим покупки",
-    "premiumForMe": "Для меня",
-    "premiumAsAGift": "В подарок",
     "premiumMonthly": "Ежемесячно",
     "premiumYearly": "Ежегодно",
-    "premiumPerMonth": "в месяц",
-    "premiumPerYear": "в год",
-    "premiumOneTimePurchase": "единовременная покупка",
-    "premiumSave17": "Сэкономьте 17%",
-    "premiumUpgradeNow": "Оформить подписку",
     "premiumBuyGift": "Купить подарок",
-    "premiumOneYearGift": "Подарок на 1 год",
-    "premiumOneMonthGift": "Подарок на 1 месяц",
     "premiumScrollPrompt": "Прокрутите вниз, чтобы увидеть все преимущества Plutonium",
     "premiumFreeVsPlutonium": "Бесплатно или Plutonium",
     "premiumFreeColumn": "Бесплатно",
-    "premiumGiftSectionTitle": "Подарить Plutonium",
-    "premiumGiftSectionDescription": "Поделитесь опытом использования Plutonium с друзьями, купив подарочную подписку.",
     "premiumGiftBannerOne": "У вас есть новый подарочный код!",
     "premiumGiftBannerMany": "У вас есть {count} новых подарочных кодов!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/мес.",
-    "storePlutoniumYearSuffix": "/год",
     "storePlutoniumPriceOr": "или",
-    "storePlutoniumEmojiTitle": "Ваши эмодзи повсюду",
-    "storePlutoniumEmojiBody": "Добавляйте пользовательские эмодзи и стикеры из любого вашего сообщества в каждый чат и сообщество, где вы состоите.",
-    "storePlutoniumProfileTitle": "Профиль, который выделяется",
-    "storePlutoniumProfileBody": "Получите анимированный аватар и баннер, значок подписчика, желаемый четырехзначный тег после имени пользователя*, а также отдельный профиль для каждого сообщества.",
-    "storePlutoniumFilesTitle": "Отправляйте файлы размером до 500 МБ",
-    "storePlutoniumFilesBody": "Делитесь полноразмерными видео и большими файлами без предварительного сжатия. Бесплатные аккаунты могут отправлять до 25 МБ.",
-    "storePlutoniumCompareTitle": "Сравнение бесплатной версии и Plutonium",
-    "storePlutoniumCompareMobileNote": "Не все эти функции доступны в мобильном приложении. Некоторые из них доступны только на компьютере.",
-    "storePlutoniumNotAvailable": "Недоступно",
-    "storePlutoniumAvailable": "Доступно",
-    "storePlutoniumCompareTag": "Выберите 4-значное число после имени пользователя*",
     "storePlutoniumCompareProfile": "Отдельный профиль для каждого сообщества",
     "storePlutoniumCompareBadge": "Значок подписчика в вашем профиле",
     "storePlutoniumCompareBackgrounds": "Фоны для видеозвонков, которые можно сохранить",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "Медиафайлы, которые можно сохранить на потом",
     "storePlutoniumCompareAnimatedEmoji": "Использование анимированных эмодзи в сообщениях",
     "storePlutoniumCompareCustomEmoji": "Используйте пользовательские эмодзи и стикеры в любом сообществе",
-    "storePlutoniumCompareVideo": "Качество видеозвонков и демонстрации экрана",
     "storePlutoniumCompareAvatar": "Анимированный аватар и баннер профиля",
-    "storePlutoniumCompareEarlyAccess": "Ранний доступ к новым функциям",
     "storePlutoniumCompareThemes": "Пользовательские темы для приложения",
-    "storePlutoniumVideoFree": "До 720p при 30 FPS",
-    "storePlutoniumVideoPlutonium": "До 4K при 60 FPS",
-    "storePlutoniumTagFootnote": "Вы можете выбрать только тот тег, которого нет у другого пользователя с таким же именем. Имена пользователей не чувствительны к регистру, поэтому Mina#4821 и mina#4821 считаются одинаковыми. Тег #0000 зарезервирован для участников Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Подробнее о Visionary.",
-    "storePlutoniumDonatePrompt": "Просто хотите поддержать разработку Fluxer с открытым исходным кодом? ",
-    "storePlutoniumDonateLink": "Пожертвовать вместо этого.",
-    "storePlutoniumHighlightsLead": "Подписка финансирует Fluxer и открывает",
     "storePlutoniumHighlightEmoji": "Пользовательские эмодзи и стикеры в любом чате",
     "storePlutoniumHighlightProfile": "Анимированный профиль, значок и выбранный 4-значный номер",
-    "storePlutoniumHighlightFiles": "Загрузки до 500 МБ",
-    "storePlutoniumHighlightMessages": "Отправляйте сообщения длиной до 4000 символов",
     "storePlutoniumHighlightCommunityProfile": "Отдельный профиль для каждого сообщества",
     "storePlutoniumHighlightsMore": "И многое другое",
     "storePlutoniumRenewsThroughPlay": "Автоматически продлевается через Google Play, пока вы не отмените подписку.",
     "storePlutoniumRenewsThroughAppStore": "Автоматически продлевается через App Store, пока вы не отмените подписку.",
     "storePlutoniumAlreadySubscribed": "У вас уже есть подписка Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Сэкономьте {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Покупка получена. Plutonium появится здесь после активации.",
     "storePlutoniumVisionaryStatus": "Visionary уже включает постоянный доступ, поэтому регулярная подписка не требуется.",
     "userSettingsNavShortcuts": "Быстрые клавиши",
@@ -16476,10 +16388,6 @@
     "appIconAndroidChangeConfirm": "Изменить значок",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "Ветки",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "Понятно",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Стриминг в 4K при 60 FPS",
-    "storePlutoniumStreamBody": "Делитесь экраном или камерой в разрешении до 4K при 60 кадрах в секунду. Бесплатные аккаунты транслируют в разрешении до 720p при 30.",
-    "storePlutoniumStreamTitleIos": "Стриминг в более высоком качестве",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Делитесь экраном или камерой в разрешении до 1080p при 60 кадрах в секунду в приложении и до 4K при 60 в приложении для компьютера. Бесплатные аккаунты транслируют в разрешении до 720p при 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Ваша подписка",
-    "storePlutoniumVideoPlutoniumIos": "До 1080p при 60 FPS в приложении, до 4K при 60 FPS на компьютере",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Вы можете выбрать только тот тег, которого нет у другого пользователя с таким же именем. Имена пользователей не чувствительны к регистру, поэтому Mina#4821 и mina#4821 считаются одинаковыми.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Стандартные условия использования Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

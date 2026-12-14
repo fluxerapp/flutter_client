@@ -119,7 +119,6 @@ import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 import 'package:fluxer_dart/constants.dart';
-import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 export 'package:fluxer_app/features/chat/domain/message_render_settings.dart';
@@ -823,19 +822,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         ref.watch(
           userSettingsViewModelProvider.select((s) => s.inlineAttachmentMedia),
         );
-    final RenderSpoilers renderSpoilers =
-        settings?.renderSpoilers ??
-        ref.watch(
-          userSettingsViewModelProvider.select((s) => s.renderSpoilers),
-        );
     final bool revealSpoilers =
-        settings?.revealSpoilers ??
-        switch (renderSpoilers) {
-          RenderSpoilers.always => true,
-          RenderSpoilers.ifModerator =>
-            ref.watch(spoilerAutoRevealProvider(msg.channelId)).value ?? false,
-          RenderSpoilers.onClick || RenderSpoilers.$unknown => false,
-        };
+        settings?.revealSpoilers ?? watchRevealSpoilers(ref, msg.channelId);
     final ChatPreferencesState chatPreferences =
         settings?.chatPreferences ?? ref.watch(chatPreferencesProvider);
     final bool messageDisplayCompact =
@@ -1395,7 +1383,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           ),
       if (!revealSpoilers &&
           !_spokenSpoilersRevealed &&
-          MessageContentPatterns.spoiler.hasMatch(msg.displayedContent))
+          MessageContentPatterns.spoiler.hasMatch(
+            '${msg.displayedContent} ${msg.poll?.question ?? ''}',
+          ))
         CustomSemanticsAction(label: l10n.messageA11yReadSpoilers): () =>
             setState(() => _spokenSpoilersRevealed = true),
       for (final String url in links)

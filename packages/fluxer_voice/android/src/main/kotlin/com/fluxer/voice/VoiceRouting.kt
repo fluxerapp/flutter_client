@@ -30,6 +30,11 @@ internal val bluetoothCommunicationDeviceTypes: List<Int> = listOf(
     AudioDeviceInfo.TYPE_BLE_SPEAKER,
 )
 
+internal val bluetoothInputDeviceTypes: List<Int> = listOf(
+    AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+    AudioDeviceInfo.TYPE_BLE_HEADSET,
+)
+
 internal val headsetCommunicationDeviceTypes: List<Int> = listOf(
     AudioDeviceInfo.TYPE_WIRED_HEADSET,
     AudioDeviceInfo.TYPE_USB_HEADSET,
@@ -484,7 +489,15 @@ internal fun voiceRouteDiagnostics(
     val telecomCalls = connections.joinToString(prefix = "[", postfix = "]") { connection ->
         val state = connection.callAudioState
         val route = state?.let { CallAudioState.audioRouteToString(it.route) } ?: "unknown"
-        "${Connection.stateToString(connection.state)}/$route"
+        val supported = state?.let { CallAudioState.audioRouteToString(it.supportedRouteMask) } ?: "unknown"
+        val bluetooth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            state?.supportedBluetoothDevices?.size?.toString() ?: "unknown"
+        } else {
+            "unsupported"
+        }
+        val activeBluetooth = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && state?.activeBluetoothDevice != null
+        "${connection.callId}:${Connection.stateToString(connection.state)}/$route" +
+            "/supported=$supported/btDevices=$bluetooth/btActive=$activeBluetooth"
     }
     return "mode=${audioManager.mode} " +
         "commDevice=$communicationDevice " +

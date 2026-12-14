@@ -67,7 +67,7 @@ Future<void> _ensureCrate(
   Map<String, String> environment,
 ) async {
   final File crate = File(
-    '${root.path}/fluxer/packages/markdown_parser/rust/Cargo.toml',
+    '${root.path}/fluxer/fluxer_common/js/fluxer-markdown-parser/rust/Cargo.toml',
   );
   if (crate.existsSync()) {
     return;

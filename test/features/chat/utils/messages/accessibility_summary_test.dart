@@ -7,6 +7,8 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide Locale;
 
+import '../../../../helpers/poll_fixtures.dart';
+
 FluxerLocalizations _l10n() =>
     lookupFluxerLocalizations(const Locale('en', 'US'));
 
@@ -182,5 +184,35 @@ void main() {
       expect(summary.length, kMessageAccessibilitySummaryMaxLength);
       expect(summary.endsWith('...'), isTrue);
     });
+  });
+
+  test('the poll question reads spoilers once they are revealed', () {
+    final FluxerLocalizations l10n = _l10n();
+    final Message message = testPollMessage(
+      testPoll(question: 'Who ||wins||?'),
+    );
+    String describe({required bool revealSpoilers}) =>
+        messageAccessibilityDescription(
+          message,
+          l10n,
+          author: 'Ana',
+          timestamp: 'now',
+          revealSpoilers: revealSpoilers,
+        );
+
+    expect(
+      describe(revealSpoilers: false),
+      contains(
+        l10n.notificationPollPreview('Who ${l10n.chatAttachmentSpoiler}?'),
+      ),
+    );
+    expect(
+      describe(revealSpoilers: true),
+      contains(
+        l10n.notificationPollPreview(
+          'Who ${l10n.chatAttachmentSpoiler}: wins?',
+        ),
+      ),
+    );
   });
 }

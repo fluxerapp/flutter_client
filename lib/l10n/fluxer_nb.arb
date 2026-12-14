@@ -6089,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Gruppemeldinger",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Tekstkanaler",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6104,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Fellesskap",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Innstillinger",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Hjem",
     "@quickSwitcherHomeLabel": {
@@ -6152,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Prøv et annet navn.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Bruker",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Du",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "DM-er",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Meldinger",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Fav",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Stjernemerkede",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Innboks",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Lagret",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Lukk",
     "@uiClose": {
@@ -14274,25 +14230,12 @@
     "giftSettingsAlreadyRedeemed": "Denne gaven er innløst",
     "giftSettingsRedeemForYourself": "Løs inn på egen konto",
     "giftSettingsShareWithFriend": "Del med en venn",
-    "premiumPlutoniumTagline": "Lås opp høyere grenser og eksklusive funksjoner, samtidig som du støtter en uavhengig kommunikasjonsplattform.",
-    "premiumPurchaseMode": "Kjøpsmodus",
-    "premiumForMe": "For meg",
-    "premiumAsAGift": "Som gave",
     "premiumMonthly": "Månedlig",
     "premiumYearly": "Årlig",
-    "premiumPerMonth": "per måned",
-    "premiumPerYear": "per år",
-    "premiumOneTimePurchase": "engangskjøp",
-    "premiumSave17": "Spar 17 %",
-    "premiumUpgradeNow": "Oppgrader nå",
     "premiumBuyGift": "Kjøp gave",
-    "premiumOneYearGift": "1 års gave",
-    "premiumOneMonthGift": "1 måneds gave",
     "premiumScrollPrompt": "Rull ned for å se alle fordelene som følger med Plutonium",
     "premiumFreeVsPlutonium": "Gratis vs. Plutonium",
     "premiumFreeColumn": "Gratis",
-    "premiumGiftSectionTitle": "Gi Plutonium",
-    "premiumGiftSectionDescription": "Del Plutonium-opplevelsen med vennene dine ved å kjøpe et gaveabonnement.",
     "premiumGiftBannerOne": "Du har en ny gavekode som venter på deg!",
     "premiumGiftBannerMany": "Du har {count} nye gavekoder som venter på deg!",
     "@premiumGiftBannerMany": {
@@ -14423,20 +14366,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/mnd",
-    "storePlutoniumYearSuffix": "/år",
     "storePlutoniumPriceOr": "eller",
-    "storePlutoniumEmojiTitle": "Dine emojier, overalt",
-    "storePlutoniumEmojiBody": "Bruk egendefinerte emojier og klistremerker fra alle fellesskapene dine i alle chatter og fellesskap du er med i.",
-    "storePlutoniumProfileTitle": "En profil som skiller seg ut",
-    "storePlutoniumProfileBody": "Få en animert avatar og banner, et abonnentmerke, den firesifrede taggen du ønsker etter brukernavnet ditt*, og en separat profil for hvert fellesskap.",
-    "storePlutoniumFilesTitle": "Send filer på opptil 500 MB",
-    "storePlutoniumFilesBody": "Del videoer i full lengde og store filer uten å krympe dem først. Gratis kontoer kan sende opptil 25 MB.",
-    "storePlutoniumCompareTitle": "Sammenlign Gratis og Plutonium",
-    "storePlutoniumCompareMobileNote": "Ikke alle disse funksjonene er tilgjengelige i mobilappen. Noen er kun tilgjengelige på datamaskin.",
-    "storePlutoniumNotAvailable": "Ikke tilgjengelig",
-    "storePlutoniumAvailable": "Tilgjengelig",
-    "storePlutoniumCompareTag": "Velg det 4-sifrede nummeret etter brukernavnet ditt*",
     "storePlutoniumCompareProfile": "En egen profil for hvert fellesskap",
     "storePlutoniumCompareBadge": "Abonnentmerke på profilen din",
     "storePlutoniumCompareBackgrounds": "Videobakgrunner du kan lagre",
@@ -14447,34 +14377,16 @@
     "storePlutoniumCompareSavedMedia": "Medieelementer du kan lagre til senere",
     "storePlutoniumCompareAnimatedEmoji": "Bruk animerte emojier i meldinger",
     "storePlutoniumCompareCustomEmoji": "Bruk egendefinerte emojier og klistremerker i ethvert fellesskap",
-    "storePlutoniumCompareVideo": "Videokvalitet for anrop og skjermdeling",
     "storePlutoniumCompareAvatar": "Animert avatar og profilbanner",
-    "storePlutoniumCompareEarlyAccess": "Tidlig tilgang til nye funksjoner",
     "storePlutoniumCompareThemes": "Egendefinerte temaer for appen",
-    "storePlutoniumVideoFree": "Opptil 720p ved 30 FPS",
-    "storePlutoniumVideoPlutonium": "Opptil 4K ved 60 FPS",
-    "storePlutoniumTagFootnote": "Du kan bare velge en tag som ingen andre med samme brukernavn allerede har. Brukernavn skiller ikke mellom store og små bokstaver, så Mina#4821 og mina#4821 regnes som det samme. Taggen #0000 er reservert for Fluxer Visionary-medlemmer.",
     "storePlutoniumLearnVisionary": "Lær mer om Visionary.",
-    "storePlutoniumDonatePrompt": "Vil du bare støtte Fluxers åpen kildekode-utvikling? ",
-    "storePlutoniumDonateLink": "Doner i stedet.",
-    "storePlutoniumHighlightsLead": "Abonnementet finansierer Fluxer og låser opp",
     "storePlutoniumHighlightEmoji": "Egendefinerte emojier og klistremerker i alle chatter",
     "storePlutoniumHighlightProfile": "Animert profil, merke og valgfritt firesifret nummer",
-    "storePlutoniumHighlightFiles": "Opplastinger på opptil 500 MB",
-    "storePlutoniumHighlightMessages": "Send meldinger på opptil 4000 tegn",
     "storePlutoniumHighlightCommunityProfile": "En egen profil for hvert fellesskap",
     "storePlutoniumHighlightsMore": "Og mer",
     "storePlutoniumRenewsThroughPlay": "Fornyes automatisk via Google Play til du sier opp.",
     "storePlutoniumRenewsThroughAppStore": "Fornyes automatisk via App Store til du sier opp.",
     "storePlutoniumAlreadySubscribed": "Du har allerede et Fluxer Plutonium-abonnement.",
-    "storePlutoniumSavePercent": "Spar {percent} %",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Kjøpet er mottatt. Plutonium vises her når det er aktivert.",
     "storePlutoniumVisionaryStatus": "Visionary inkluderer allerede permanent tilgang, så et gjentakende abonnement er ikke nødvendig.",
     "userSettingsNavShortcuts": "Snarveier",
@@ -16475,10 +16387,6 @@
     "appIconAndroidChangeConfirm": "Endre ikon",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "Tråder",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "Forstått",
     "@uiUnderstood": {
@@ -19398,25 +19306,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Strøm i 4K med 60 bilder per sekund",
-    "storePlutoniumStreamBody": "Del skjermen eller kameraet ditt i opptil 4K med 60 bilder per sekund. Gratis kontoer strømmer i opptil 720p med 30.",
-    "storePlutoniumStreamTitleIos": "Strøm i høyere kvalitet",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Del skjermen eller kameraet i opptil 1080p med 60 bilder per sekund i appen, og i opptil 4K med 60 i skrivebordsappen. Gratis kontoer strømmer i opptil 720p med 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Abonnementet ditt",
-    "storePlutoniumVideoPlutoniumIos": "Opptil 1080p med 60 FPS i appen, opptil 4K med 60 FPS på datamaskin",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Du kan bare velge en tag som ingen andre med samme brukernavn allerede har. Brukernavn skiller ikke mellom store og små bokstaver, så Mina#4821 og mina#4821 regnes som det samme.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Apples standard bruksvilkår (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

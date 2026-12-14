@@ -18,8 +18,6 @@ finish-args:
   - --talk-name=org.freedesktop.secrets
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=com.canonical.Unity
-  - --talk-name=org.ayatana.indicator.application
-  - --talk-name=com.canonical.indicator.application
   - --talk-name=org.gnome.Mutter.IdleMonitor
   - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
   # WebKit passes the environment to flatpak-spawn, which rejects the emoji of flatpak's default PS1

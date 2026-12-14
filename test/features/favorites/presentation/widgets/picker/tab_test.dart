@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/favorites/presentation/widgets/picker/tab.da
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/tile.dart';
 import 'package:fluxer_app/features/favorites/providers/intro_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../helpers/test_l10n.dart';
@@ -233,6 +234,41 @@ void main() {
     await _settleToasts(tester);
   });
 
+  testWidgets('a missing file offers upload again instead of send', (
+    WidgetTester tester,
+  ) async {
+    await pumpFavoritesPicker(
+      tester,
+      touch: false,
+      items: <FavoriteItemWire>[
+        favoritePickerWire('1', 'gif', 'Gone', status: 'unavailable'),
+      ],
+      child: _desktopPicker,
+    );
+    await tester.tap(
+      find.bySemanticsLabel(testL10n.favoriteItemsNamedFileMissing('Gone')),
+      buttons: kSecondaryButton,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(testL10n.favoriteItemsUploadAgain), findsOneWidget);
+    expect(find.text(testL10n.favoriteItemsSend), findsNothing);
+    expect(find.text(testL10n.favoriteItemsRestore), findsNothing);
+  });
+
+  testWidgets('an available file does not offer upload again', (
+    WidgetTester tester,
+  ) async {
+    await pumpFavoritesPicker(
+      tester,
+      touch: false,
+      items: _items(),
+      child: _desktopPicker,
+    );
+    await tester.tap(_tileNamed('Sunset'), buttons: kSecondaryButton);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(testL10n.favoriteItemsUploadAgain), findsNothing);
+  });
+
   testWidgets('inline rename saves the new name', (WidgetTester tester) async {
     final FakeFavoriteItemsRepository repository = await pumpFavoritesPicker(
       tester,
@@ -272,6 +308,29 @@ void main() {
     await tester.tap(_tileNamed('Cat typing'));
     await tester.pump();
     expect(selections.single.item.id, '2');
+  });
+
+  testWidgets('the touch editor of a missing file offers upload again', (
+    WidgetTester tester,
+  ) async {
+    await pumpFavoritesPicker(
+      tester,
+      touch: true,
+      items: <FavoriteItemWire>[
+        favoritePickerWire('1', 'gif', 'Gone', status: 'unavailable'),
+      ],
+      child: _touchPicker,
+    );
+    await tester.longPress(
+      find.bySemanticsLabel(testL10n.favoriteItemsNamedFileMissing('Gone')),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(testL10n.favoriteItemsEditTags));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      find.widgetWithText(FluxerButton, testL10n.favoriteItemsUploadAgain),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the touch editor saves tags', (WidgetTester tester) async {

@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/services/transfer.dart';
 import 'package:fluxer_app/features/favorites/utils/navigation.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -73,12 +74,14 @@ class _FavoritesSettingsPageState extends ConsumerState<FavoritesSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bool desktopCopies = ref.watch(
+    final bool copiesAvailable = ref.watch(
       favoritesCopiesProvider.select(
         (FavoritesCopiesState state) => state.available,
       ),
     );
-    final bool hasNotices = ref.watch(favoritesCopiesHasNoticesProvider);
+    final bool hasNotices = ref.watch(
+      favoritesCopiesHasNoticesProvider(isMobileLayout(context)),
+    );
     final bool showHelp = !ref.watch(
       instanceRuntimeConfigProvider.select((config) => config.selfHosted),
     );
@@ -96,9 +99,9 @@ class _FavoritesSettingsPageState extends ConsumerState<FavoritesSettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (desktopCopies) const FavoritesSettingsNotices(),
+              if (copiesAvailable) const FavoritesSettingsNotices(),
               FavoritesDisplaySection(isFirst: !hasNotices),
-              if (desktopCopies) const FavoritesCopiesSection(),
+              if (copiesAvailable) const FavoritesCopiesSection(),
               const FavoritesTransferSection(),
               if (showHelp)
                 Padding(

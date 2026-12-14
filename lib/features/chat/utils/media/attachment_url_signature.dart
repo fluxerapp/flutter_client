@@ -2,7 +2,7 @@ import 'package:fluxer_app/features/chat/domain/favorite_gif_entry.dart';
 
 const Set<String> _signatureFieldNames = {'ex', 'is', 'hm', 'uc'};
 
-String _formDecodeName(String name) {
+String formDecodeQueryName(String name) {
   try {
     return Uri.decodeComponent(name.replaceAll('+', ' '));
   } on FormatException {
@@ -12,7 +12,9 @@ String _formDecodeName(String name) {
 
 String _fieldName(String field) {
   final int separator = field.indexOf('=');
-  return _formDecodeName(separator < 0 ? field : field.substring(0, separator));
+  return formDecodeQueryName(
+    separator < 0 ? field : field.substring(0, separator),
+  );
 }
 
 String stripAttachmentSignature(String url) {

@@ -266,6 +266,7 @@ String messageAccessibilityDescription(
             userName: userName,
             roleName: roleName,
             channelName: channelName,
+            readSpoilers: revealSpoilers,
           ),
         ),
       );

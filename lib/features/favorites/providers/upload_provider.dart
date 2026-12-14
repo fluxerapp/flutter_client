@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
@@ -13,6 +14,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/native_pickers.dart';
 import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/favorites/data/items_repository.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/upload_file.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/file_size.dart';
@@ -164,9 +166,79 @@ class FavoritesUploadNotifier extends Notifier<FavoritesUploadState> {
     }
   }
 
-  Future<List<FavoriteUploadFile>> _pickGallery() async {
+  Future<FavoriteRestoreOutcome?> pickAndRestore(
+    FluxerLocalizations l10n,
+    FavoriteItem item, {
+    FluxerUploadSource source = FluxerUploadSource.files,
+  }) async {
+    final FavoriteUploadFile? file;
+    try {
+      file = switch (source) {
+        FluxerUploadSource.gallery => (await _pickGallery(
+          limit: 1,
+        )).firstOrNull,
+        FluxerUploadSource.files => await _pickFile(),
+      };
+    } on Object catch (error) {
+      talker.warning('[Favorites] Could not pick a file to restore: $error');
+      return null;
+    }
+    if (file == null || !ref.mounted) {
+      return null;
+    }
+    return await restoreFrom(l10n, item, file);
+  }
+
+  Future<FavoriteRestoreOutcome> restoreFrom(
+    FluxerLocalizations l10n,
+    FavoriteItem item,
+    FavoriteUploadFile file,
+  ) async {
+    final int limit = ref.read(
+      instanceLimitProvider(LimitKeys.maxAttachmentFileSize),
+    );
+    final Uint8List? data = file.length > limit ? null : await _read(file);
+    if (!ref.mounted) {
+      return FavoriteRestoreOutcome.failed;
+    }
+    final FavoriteItemsNotifier items = ref.read(
+      favoriteItemsProvider.notifier,
+    );
+    if (data == null) {
+      final FavoriteRestoreOutcome outcome = file.length > limit
+          ? FavoriteRestoreOutcome.tooLarge
+          : FavoriteRestoreOutcome.failed;
+      items.notifyRestore(l10n, outcome, item.name, limit);
+      return outcome;
+    }
+    return await items.restoreFile(
+      l10n,
+      item,
+      data: data,
+      filename: file.name,
+      contentType: file.contentType,
+      maxBytes: limit,
+    );
+  }
+
+  Future<Uint8List?> _read(FavoriteUploadFile file) async {
+    final BytesBuilder bytes = BytesBuilder(copy: false);
+    try {
+      await for (final List<int> chunk in file.open()) {
+        bytes.add(chunk);
+      }
+    } on Object catch (error) {
+      talker.warning('[Favorites] Could not read ${file.name}: $error');
+      return null;
+    }
+    return bytes.takeBytes();
+  }
+
+  Future<List<FavoriteUploadFile>> _pickGallery({
+    int limit = _kGalleryLimit,
+  }) async {
     final List<ComposerUploadFile> picked = await pickNativeGalleryUploads(
-      limit: _kGalleryLimit,
+      limit: limit,
     );
     return <FavoriteUploadFile>[
       for (final ComposerUploadFile upload in picked)
@@ -186,6 +258,17 @@ class FavoritesUploadNotifier extends Notifier<FavoritesUploadState> {
       for (final PlatformFile file in picked)
         await FavoriteUploadFile.fromXFile(file.xFile, name: file.name),
     ];
+  }
+
+  Future<FavoriteUploadFile?> _pickFile() async {
+    final PlatformFile? picked = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: kFavoriteUploadExtensions,
+    );
+    if (picked == null) {
+      return null;
+    }
+    return await FavoriteUploadFile.fromXFile(picked.xFile, name: picked.name);
   }
 
   void cancel() => _cancelToken?.cancel();

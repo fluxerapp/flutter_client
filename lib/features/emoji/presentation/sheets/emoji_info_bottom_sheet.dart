@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
@@ -10,6 +11,9 @@ import 'package:fluxer_app/features/emoji/presentation/widgets/emoji_info_previe
 import 'package:fluxer_app/features/emoji/providers/emoji_info_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/bottom_sheet_avatar.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -44,7 +48,15 @@ class EmojiInfoBottomSheet {
         placement: FluxerDesktopPlacement.rightStart,
       ),
       builder: (sheetContext, close) {
-        return _EmojiInfoBottomSheetContent(emoji: emoji);
+        return _EmojiInfoBottomSheetContent(
+          emoji: emoji,
+          runOnHost: (SearchProviderHostTask task) {
+            close();
+            if (context.mounted) {
+              unawaited(task(context));
+            }
+          },
+        );
       },
     );
   }
@@ -66,9 +78,13 @@ Future<void> showMessageEmojiInfo(
 }
 
 class _EmojiInfoBottomSheetContent extends ConsumerWidget {
-  const _EmojiInfoBottomSheetContent({required this.emoji});
+  const _EmojiInfoBottomSheetContent({
+    required this.emoji,
+    required this.runOnHost,
+  });
 
   final EmojiInfoData emoji;
+  final SearchProviderHostRunner runOnHost;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -124,6 +140,26 @@ class _EmojiInfoBottomSheetContent extends ConsumerWidget {
         favoriteButton: favoriteButton,
       );
     }
+
+    final String? customId = emoji.isCustom ? emoji.id : null;
+    final List<Widget> reverseSearchItems = customId == null
+        ? const <Widget>[]
+        : buildSearchProviderSheetItems(
+            mode: SearchProviderMode.image,
+            category: ref.watch(
+              advancedPreferencesProvider.select(
+                (AdvancedPreferencesState state) =>
+                    state.searchEngines.reverseImage,
+              ),
+            ),
+            defaultLabel: l10n.chatMediaReverseImageSearch,
+            icon: PhosphorIconsBold.magnifyingGlass,
+            query: FluxerMediaUrl.customEmoji(
+              id: customId,
+              animated: emoji.animated,
+            ),
+            runOnHost: runOnHost,
+          );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(layout.s4, 0, layout.s4, 0),
@@ -198,6 +234,10 @@ class _EmojiInfoBottomSheetContent extends ConsumerWidget {
             Divider(color: context.colors.borderColor, height: 1),
             SizedBox(height: layout.s4),
             favoriteButton,
+          ],
+          if (reverseSearchItems.isNotEmpty) ...[
+            SizedBox(height: layout.s4),
+            FluxerMenuGroup(children: reverseSearchItems),
           ],
         ],
       ),

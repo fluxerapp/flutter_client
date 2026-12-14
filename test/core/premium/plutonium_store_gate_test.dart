@@ -382,4 +382,80 @@ void main() {
       );
     });
   });
+
+  group('external support links', () {
+    test('iOS never mentions gift codes, the Operator Pass or donating', () {
+      for (final PushProviderKind provider in PushProviderKind.values) {
+        expect(
+          resolvePremiumExternalSupportVisible(
+            isAndroid: false,
+            isIOS: true,
+            pushProvider: provider,
+          ),
+          isFalse,
+          reason: '$provider',
+        );
+      }
+    });
+
+    test('the Google Play build hides them and the OSS build shows them', () {
+      expect(
+        resolvePremiumExternalSupportVisible(
+          isAndroid: true,
+          isIOS: false,
+          pushProvider: PushProviderKind.firebaseMessaging,
+        ),
+        isFalse,
+      );
+      expect(
+        resolvePremiumExternalSupportVisible(
+          isAndroid: true,
+          isIOS: false,
+          pushProvider: PushProviderKind.unifiedPush,
+        ),
+        isTrue,
+      );
+    });
+
+    test('desktop builds show them', () {
+      for (final PushProviderKind provider in PushProviderKind.values) {
+        expect(
+          resolvePremiumExternalSupportVisible(
+            isAndroid: false,
+            isIOS: false,
+            pushProvider: provider,
+          ),
+          isTrue,
+          reason: '$provider',
+        );
+      }
+    });
+  });
+
+  test(
+    'purchases show on the official instance or where web checkout works',
+    () {
+      expect(
+        resolvePremiumPurchaseSurfaceVisible(
+          officialInstance: true,
+          externalSupportVisible: false,
+        ),
+        isTrue,
+      );
+      expect(
+        resolvePremiumPurchaseSurfaceVisible(
+          officialInstance: false,
+          externalSupportVisible: true,
+        ),
+        isTrue,
+      );
+      expect(
+        resolvePremiumPurchaseSurfaceVisible(
+          officialInstance: false,
+          externalSupportVisible: false,
+        ),
+        isFalse,
+      );
+    },
+  );
 }

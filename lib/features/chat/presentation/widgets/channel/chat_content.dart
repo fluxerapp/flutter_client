@@ -6,13 +6,10 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_header.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_panel.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/search_results_panel.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/slowmode_rate_limited_dialog.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/upload_drop_overlay.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/voice/direct_voice_session_strip.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/voice/dm_embedded_voice_call_panel.dart';
-import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
-import 'package:fluxer_app/features/chat/providers/channel/header_search_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/bottom_input_slot_provider.dart';
@@ -21,6 +18,10 @@ import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_sync_provid
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/shell_layout.dart';
+import 'package:fluxer_app/features/search/domain/header_state.dart';
+import 'package:fluxer_app/features/search/presentation/widgets/results/panel.dart';
+import 'package:fluxer_app/features/search/providers/header_provider.dart';
+import 'package:fluxer_app/features/search/providers/results_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/layout/popup_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/dm_call_e2ee_footer.dart';
@@ -272,7 +273,7 @@ class _ChannelChatContentState extends ConsumerState<ChannelChatContent> {
     final bool showInlineSearchPanel =
         widget.showTopBar && isWideLayout(context) && isSearchActive;
     if (widget.showTopBar && isWideLayout(context)) {
-      ref.watch(channelSearchProvider(widget.channelId, null));
+      ref.watch(searchResultsProvider(widget.channelId, null));
     }
 
     final bool reserveBottomSafeArea = chatLayoutReservesBottomSafeArea(

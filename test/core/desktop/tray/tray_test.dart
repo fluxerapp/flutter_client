@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +6,7 @@ import 'package:fluxer_app/core/desktop/tray/tray.dart';
 import 'package:fluxer_app/core/desktop/tray/tray_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 
+import '../../../helpers/fake_status_icon.dart';
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
 
@@ -42,42 +40,10 @@ _seededTrayMenuStateProvider =
 
 void main() {
   group('DesktopTray', () {
-    testWidgets('does not send the tray menu before the tray icon exists', (
+    testWidgets('sends the tray menu once the tray icon exists', (
       WidgetTester tester,
     ) async {
-      final List<String> trayCalls = <String>[];
-      final List<Object?> menuLabels = <Object?>[];
-      final Completer<void> iconSet = Completer<void>();
-      const MethodChannel channel = MethodChannel('tray_manager');
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-        MethodCall call,
-      ) async {
-        switch (call.method) {
-          case 'setIcon':
-            trayCalls.add(call.method);
-            await iconSet.future;
-          case 'setContextMenu':
-            trayCalls.add(call.method);
-            final Map<Object?, Object?> arguments =
-                call.arguments as Map<Object?, Object?>;
-            final Map<Object?, Object?> menu =
-                arguments['menu']! as Map<Object?, Object?>;
-            menuLabels
-              ..clear()
-              ..addAll(
-                (menu['items']! as List<Object?>).map(
-                  (Object? item) => (item! as Map<Object?, Object?>)['label'],
-                ),
-              );
-        }
-        return true;
-      });
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          channel,
-          null,
-        ),
-      );
+      final FakeStatusIcons icons = FakeStatusIcons();
       final ProviderContainer container = ProviderContainer(
         overrides: [
           desktopBehaviorPreferencesProvider.overrideWithBuild(
@@ -94,38 +60,28 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await DesktopTray.start(container);
+      await DesktopTray.start(container, createIcon: icons.create);
       await tester.pumpWidget(const SizedBox.shrink());
       container
         ..read(_seededTrayMenuStateProvider.notifier).signIn()
         ..read(desktopTrayMenuStateProvider);
       await tester.pump();
 
+      expect(icons.created, hasLength(1));
+      final FakeStatusIcon icon = icons.last;
       expect(
-        trayCalls,
-        <String>['setIcon'],
-        reason:
-            'The Linux plugin has no indicator until setIcon returns, so an '
-            'earlier setContextMenu is dropped with a GLib critical.',
-      );
-
-      iconSet.complete();
-      await tester.pump();
-
-      expect(
-        trayCalls,
-        <String>['setIcon', 'setContextMenu'],
-        reason:
-            'Menu updates skipped while the icon was pending must be '
-            'replaced by one setContextMenu once the indicator exists.',
+        icon.calls.indexOf('setIcon'),
+        lessThan(icon.calls.indexOf('setMenu')),
+        reason: 'The menu is attached only after the icon has been set.',
       );
       expect(
-        menuLabels,
+        icon.menuLabels,
         contains(testL10n.desktopTrayOpenSettings),
         reason:
-            'The menu sent after creation must reflect the signed-in state '
-            'that changed while setIcon was pending.',
+            'The menu must reflect the signed-in state that changed while '
+            'the icon was being created.',
       );
+      expect(icon.tooltip, 'Fluxer');
 
       await releaseTestWidgetTree(tester);
     });

@@ -33,6 +33,13 @@ class _RecordingHostApi extends VoiceAudioSessionHostApi {
   Future<List<NativeVoiceRoute>> availableRoutes() async {
     return <NativeVoiceRoute>[];
   }
+
+  @override
+  Future<NativeTelecomCallStatus> ensureTelecomCallActive(String callId) async {
+    calls.add('ensureTelecomCallActive');
+    arguments.add(callId);
+    return NativeTelecomCallStatus.inactive;
+  }
 }
 
 class _FailingHostApi extends _RecordingHostApi {
@@ -120,6 +127,45 @@ void main() {
     expect(event.devices.single.name, 'Buds');
     expect(event.activeDeviceId, 7);
     expect(event.micSilenced, isTrue);
+    expect(event.inputMismatch, isFalse);
+  });
+
+  test('maps an input mismatch from native session states', () async {
+    final StreamController<NativeVoiceSessionState> states =
+        StreamController<NativeVoiceSessionState>.broadcast();
+    addTearDown(states.close);
+    FluxerVoiceAudioSession.instance.debugOverridePlatform(
+      api: api,
+      sessionStates: states.stream,
+    );
+    final Future<VoiceAudioSessionEvent> next =
+        FluxerVoiceAudioSession.instance.events.first;
+    states.add(
+      NativeVoiceSessionState(
+        type: 'recordingChanged',
+        active: true,
+        route: NativeVoiceRoute.bluetooth,
+        routes: <NativeVoiceRoute>[NativeVoiceRoute.bluetooth],
+        devices: <NativeVoiceDevice>[],
+        telecom: true,
+        micSilenced: false,
+        inputMismatch: true,
+      ),
+    );
+
+    final VoiceAudioSessionEvent event = await next;
+    expect(event.inputMismatch, isTrue);
+    expect(event.telecom, isTrue);
+  });
+
+  test('passes the call id when activating the telecom call', () async {
+    final NativeTelecomCallStatus status = await FluxerVoiceAudioSession
+        .instance
+        .ensureTelecomCallActive('call-1');
+
+    expect(status, NativeTelecomCallStatus.inactive);
+    expect(api.calls, <String>['ensureTelecomCallActive']);
+    expect(api.arguments, <Object?>['call-1']);
   });
 
   test('maps native active routes and drops empty device names', () {

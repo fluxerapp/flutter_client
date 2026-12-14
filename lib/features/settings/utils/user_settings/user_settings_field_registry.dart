@@ -182,7 +182,9 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
     case 'favorites-picker':
       return l10n.messagesMediaDisplayGroupTitle;
     case 'favorites-copies':
-      return l10n.favoriteItemsCopiesOnThisComputer;
+      return isFluxerMobileOs
+          ? l10n.favoriteItemsCopiesOnThisPhone
+          : l10n.favoriteItemsCopiesOnThisComputer;
     case 'favorites-transfer':
       return l10n.favoriteItemsTransferTitle;
     case 'favorites-library':

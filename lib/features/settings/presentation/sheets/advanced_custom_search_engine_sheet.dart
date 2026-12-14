@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/template_error.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/url_template.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -91,36 +94,37 @@ class _CustomSearchEngineSheetBodyState
     super.dispose();
   }
 
-  String get _placeholder {
-    return switch (widget.mode) {
-      SearchProviderMode.image => '{url}',
-      SearchProviderMode.text || SearchProviderMode.translate => '{query}',
+  String? _validate(FluxerLocalizations l10n) {
+    final SearchProviderTemplateError? error = validateSearchProviderTemplate(
+      mode: widget.mode,
+      name: _nameController.text,
+      urlTemplate: _urlController.text,
+    );
+    return switch (error) {
+      null => null,
+      SearchProviderTemplateError.nameRequired =>
+        l10n.advancedSettingSearchProviderNameRequired,
+      SearchProviderTemplateError.urlRequired =>
+        l10n.advancedSettingSearchProviderUrlRequired,
+      SearchProviderTemplateError.missingPlaceholder => switch (widget.mode) {
+        SearchProviderMode.image =>
+          l10n.advancedSettingSearchProviderUrlMustContainUrl(
+            widget.mode.placeholder,
+          ),
+        SearchProviderMode.text || SearchProviderMode.translate =>
+          l10n.advancedSettingSearchProviderUrlMustContainQuery(
+            widget.mode.placeholder,
+          ),
+      },
+      SearchProviderTemplateError.invalidUrl =>
+        l10n.advancedSettingSearchProviderUrlMustBeValid,
     };
   }
 
-  String? _validate(FluxerLocalizations l10n) {
-    final name = _nameController.text.trim();
-    final urlTemplate = _urlController.text.trim();
-
-    if (name.isEmpty) {
-      return l10n.advancedSettingSearchProviderNameRequired;
+  void _clearError(String _) {
+    if (_error != null) {
+      setState(() => _error = null);
     }
-    if (urlTemplate.isEmpty) {
-      return l10n.advancedSettingSearchProviderUrlRequired;
-    }
-    if (!urlTemplate.contains(_placeholder)) {
-      return switch (widget.mode) {
-        SearchProviderMode.image =>
-          l10n.advancedSettingSearchProviderUrlMustContainUrl('{url}'),
-        SearchProviderMode.text || SearchProviderMode.translate =>
-          l10n.advancedSettingSearchProviderUrlMustContainQuery('{query}'),
-      };
-    }
-    final uri = Uri.tryParse(urlTemplate.split(_placeholder).first);
-    if (uri == null || !uri.hasScheme) {
-      return l10n.advancedSettingSearchProviderUrlMustBeValid;
-    }
-    return null;
   }
 
   Future<void> _submit() async {
@@ -128,6 +132,7 @@ class _CustomSearchEngineSheetBodyState
     final error = _validate(l10n);
     if (error != null) {
       setState(() => _error = error);
+      announceForScreenReader(context, error);
       return;
     }
 
@@ -187,11 +192,15 @@ class _CustomSearchEngineSheetBodyState
             controller: _nameController,
             label: l10n.advancedSettingSearchProviderNameLabel,
             hint: namePlaceholder,
+            onChanged: _clearError,
           ),
           SizedBox(height: layout.s4),
           FluxerInput(
             controller: _urlController,
             label: l10n.advancedSettingSearchProviderUrlLabel,
+            errorText: _error,
+            keyboardType: TextInputType.url,
+            onChanged: _clearError,
           ),
           SizedBox(height: layout.s2),
           Text(
@@ -201,15 +210,6 @@ class _CustomSearchEngineSheetBodyState
               height: 1.4,
             ),
           ),
-          if (_error != null) ...[
-            SizedBox(height: layout.s3),
-            Text(
-              _error!,
-              style: context.textStyles.bodySmall.copyWith(
-                color: context.colors.statusDanger,
-              ),
-            ),
-          ],
           SizedBox(height: layout.s5),
           FluxerButton.primary(
             onPressed: _submit,

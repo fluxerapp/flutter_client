@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/card
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/plain_text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/separator_dot.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/text.dart';
+import 'package:fluxer_app/features/chat/providers/messages/spoiler_reveal_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
@@ -78,6 +79,7 @@ class PollResultCard extends ConsumerWidget {
                     l10n,
                     winner.text,
                     channelId: channelId,
+                    readSpoilers: watchRevealSpoilers(ref, channelId ?? ''),
                   ),
                   excludeSemantics: true,
                   child: PollText(

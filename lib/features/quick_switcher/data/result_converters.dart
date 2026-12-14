@@ -1,5 +1,5 @@
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_candidate.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/candidate.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 QuickSwitcherResult candidateToQuickSwitcherResult(
@@ -82,38 +82,18 @@ QuickSwitcherResult candidateToQuickSwitcherResult(
       :final title,
       :final subtitle,
       :final target,
+      :final section,
+      :final fieldId,
     ) =>
       QuickSwitcherSettingsResult(
         title: title,
         subtitle: subtitle,
         target: target,
+        section: section,
+        fieldId: fieldId,
       ),
   };
 }
-
-QuickSwitcherHeaderResult createQuickSwitcherHeader(
-  String id,
-  QuickSwitcherResultType type,
-  FluxerLocalizations l10n,
-) {
-  return QuickSwitcherHeaderResult(title: quickSwitcherHeaderTitle(type, l10n));
-}
-
-String quickSwitcherHeaderTitle(
-  QuickSwitcherResultType type,
-  FluxerLocalizations l10n,
-) => switch (type) {
-  QuickSwitcherResultType.user => l10n.quickSwitcherSectionPeople,
-  QuickSwitcherResultType.groupDm => l10n.quickSwitcherSectionGroupMessages,
-  QuickSwitcherResultType.textChannel => l10n.quickSwitcherSectionTextChannels,
-  QuickSwitcherResultType.thread => l10n.quickSwitcherSectionThreads,
-  QuickSwitcherResultType.voiceChannel =>
-    l10n.quickSwitcherSectionVoiceChannels,
-  QuickSwitcherResultType.guild ||
-  QuickSwitcherResultType.virtualGuild => l10n.quickSwitcherSectionCommunities,
-  QuickSwitcherResultType.settings => l10n.quickSwitcherSectionSettings,
-  QuickSwitcherResultType.account => l10n.quickSwitcherSectionOtherAccounts,
-};
 
 String? _resolveChannelSubtitle(
   String? subtitle,
@@ -124,13 +104,4 @@ String? _resolveChannelSubtitle(
     return l10n.quickSwitcherFavoritesLabel;
   }
   return subtitle;
-}
-
-int getFirstSelectableQuickSwitcherIndex(List<QuickSwitcherResult> results) {
-  for (int i = 0; i < results.length; i++) {
-    if (isQuickSwitcherExecutable(results[i])) {
-      return i;
-    }
-  }
-  return -1;
 }
