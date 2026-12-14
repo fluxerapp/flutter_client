@@ -8,7 +8,12 @@ import 'package:fluxer_app/features/chat/presentation/sheets/favorite_gif_first_
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_favorite_state.dart';
+import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/toggle_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -21,8 +26,26 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 MediaFavoriteState watchMediaFavoriteState(
   WidgetRef ref, {
   required MessageMediaFavoriteTarget? target,
+  required FluxerLocalizations l10n,
   bool forMediaViewerToolbar = false,
 }) {
+  if (ref.watch(favoritesEnabledProvider)) {
+    final Message? message = target?.message;
+    final FavoriteTarget? itemTarget = target == null || message == null
+        ? null
+        : messageMediaFavoriteItemTarget(
+            l10n,
+            message: message,
+            attachment: target.attachment,
+            embedIndex: target.attachment == null ? target.embedIndex : null,
+          );
+    final FavoriteItem? item = watchFavoriteItem(ref, itemTarget);
+    return MediaFavoriteState.favoriteItems(
+      target: target,
+      favoriteItemTarget: itemTarget,
+      favoriteItem: item,
+    );
+  }
   final List<FavoriteMeme> savedMedia =
       ref.watch(favoriteMemesProvider).value ?? const <FavoriteMeme>[];
   final bool saveGifFavoritesAsSavedMedia = ref.watch(
@@ -48,6 +71,19 @@ List<FluxerBottomSheetMenuItem> buildMediaFavoriteMenuItems({
 }) {
   if (!state.canFavorite || state.target == null) {
     return const <FluxerBottomSheetMenuItem>[];
+  }
+
+  if (state.usesFavoriteItems) {
+    return <FluxerBottomSheetMenuItem>[
+      FluxerBottomSheetMenuItem(
+        icon: PhosphorIconsFill.star,
+        label: state.isToolbarFavorited
+            ? l10n.favoriteItemsRemoveFromFavorites
+            : l10n.favoriteItemsAddToFavorites,
+        hint: hint,
+        onTap: () => onAction(MediaFavoriteMenuAction.toggleFavoriteItem),
+      ),
+    ];
   }
 
   if (state.isGifFavoriteMedia) {
@@ -157,6 +193,7 @@ class SavedMediaFavoriteToolbarButton extends ConsumerWidget {
     final MediaFavoriteState state = watchMediaFavoriteState(
       ref,
       target: target,
+      l10n: l10n,
       forMediaViewerToolbar: forMediaViewerToolbar,
     );
     if (!state.canFavorite) {
@@ -166,9 +203,7 @@ class SavedMediaFavoriteToolbarButton extends ConsumerWidget {
     final IconData icon = state.isToolbarFavorited
         ? PhosphorIconsFill.star
         : PhosphorIconsBold.star;
-    final String tooltip = state.isToolbarFavorited
-        ? l10n.favoritesRemoveFromFavorites
-        : l10n.favoritesAddToFavorites;
+    final String tooltip = mediaFavoriteToggleLabel(l10n, state);
     void onPressed() => unawaited(
       toggleMediaFavoriteToolbar(
         ref: ref,
@@ -237,6 +272,32 @@ class _FavoriteToolbarButton extends StatelessWidget {
   }
 }
 
+String mediaFavoriteToggleLabel(
+  FluxerLocalizations l10n,
+  MediaFavoriteState state,
+) {
+  if (state.usesFavoriteItems) {
+    return state.isToolbarFavorited
+        ? l10n.favoriteItemsRemoveFromFavorites
+        : l10n.favoriteItemsAddToFavorites;
+  }
+  return state.isToolbarFavorited
+      ? l10n.favoritesRemoveFromFavorites
+      : l10n.favoritesAddToFavorites;
+}
+
+void _toggleFavoriteItem(
+  WidgetRef ref,
+  BuildContext context,
+  MediaFavoriteState state,
+) {
+  final FavoriteTarget? itemTarget = state.favoriteItemTarget;
+  if (itemTarget == null || !context.mounted) {
+    return;
+  }
+  toggleFavoriteTarget(ref, FluxerLocalizations.of(context), itemTarget);
+}
+
 Future<void> toggleMediaFavoriteToolbar({
   required WidgetRef ref,
   required BuildContext context,
@@ -244,6 +305,11 @@ Future<void> toggleMediaFavoriteToolbar({
   required MediaFavoriteState state,
 }) async {
   if (!state.canFavorite || state.target == null) {
+    return;
+  }
+
+  if (state.usesFavoriteItems) {
+    _toggleFavoriteItem(ref, context, state);
     return;
   }
 
@@ -297,6 +363,8 @@ Future<void> handleMediaFavoriteMenuAction({
   }
 
   switch (action) {
+    case MediaFavoriteMenuAction.toggleFavoriteItem:
+      _toggleFavoriteItem(ref, context, state);
     case MediaFavoriteMenuAction.addUrlOnlyGifFavorite:
       await _addUrlOnlyGifFavorite(ref: ref, context: context, state: state);
     case MediaFavoriteMenuAction.removeUrlOnlyGifFavorite:
@@ -319,6 +387,7 @@ Future<void> handleMediaFavoriteMenuAction({
 }
 
 enum MediaFavoriteMenuAction {
+  toggleFavoriteItem,
   addUrlOnlyGifFavorite,
   removeUrlOnlyGifFavorite,
   addSavedMediaFavorite,

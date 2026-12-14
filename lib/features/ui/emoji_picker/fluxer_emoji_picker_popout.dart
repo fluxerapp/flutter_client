@@ -9,7 +9,9 @@ import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_size_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/domain/expression_picker_resize_edge.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/expression_picker_geometry.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/expression_picker_resize_handles.dart';
@@ -30,6 +32,7 @@ class FluxerEmojiPickerPopout extends ConsumerStatefulWidget {
     this.onGifSelected,
     this.onStickerSelected,
     this.onFavoriteMemeSelected,
+    this.onFavoriteItemSelected,
     this.closeOnEmojiSelect = true,
     this.visibleTabs = const [
       ExpressionPickerTab.gifs,
@@ -39,6 +42,7 @@ class FluxerEmojiPickerPopout extends ConsumerStatefulWidget {
     ],
     this.initialTab = ExpressionPickerTab.emojis,
     this.channelId,
+    this.usageHistory = EmojiUsageHistory.general,
     this.placement = FluxerEmojiPickerPlacement.verticalEnd,
     this.crossAxisOffset = 0,
     this.resizable = true,
@@ -53,10 +57,12 @@ class FluxerEmojiPickerPopout extends ConsumerStatefulWidget {
   final ValueChanged<FluxerSelectedGif>? onGifSelected;
   final ValueChanged<StickerEntry>? onStickerSelected;
   final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelected;
+  final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelected;
   final bool closeOnEmojiSelect;
   final List<ExpressionPickerTab> visibleTabs;
   final ExpressionPickerTab initialTab;
   final String? channelId;
+  final EmojiUsageHistory usageHistory;
   final FluxerEmojiPickerPlacement placement;
   final double crossAxisOffset;
   final bool resizable;
@@ -246,6 +252,13 @@ class FluxerEmojiPickerPopoutState
     }
   }
 
+  void _handleFavoriteItemSelect(FavoriteItemSelection selection) {
+    widget.onFavoriteItemSelected?.call(selection);
+    if (selection.autoSend) {
+      close();
+    }
+  }
+
   void _handleTapOutside(PointerDownEvent event) {
     if (_drag != null || !FluxerLayerStack.isTopmost(context)) {
       return;
@@ -414,10 +427,14 @@ class FluxerEmojiPickerPopoutState
                       ? null
                       : _handleStickerSelect,
                   onFavoriteMemeSelect: widget.onFavoriteMemeSelected,
+                  onFavoriteItemSelect: widget.onFavoriteItemSelected == null
+                      ? null
+                      : _handleFavoriteItemSelect,
                   visibleTabs: widget.visibleTabs,
                   initialTab: _tab,
                   onTabChanged: _selectTab,
                   channelId: widget.channelId,
+                  usageHistory: widget.usageHistory,
                   autofocusSearch: true,
                   desktopPopout: true,
                 ),

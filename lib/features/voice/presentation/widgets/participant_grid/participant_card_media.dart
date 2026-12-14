@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
-import 'package:fluxer_app/features/ui/voice/voice_fullscreen_video_zoom.dart';
-import 'package:fluxer_app/features/ui/voice/voice_participant_media_tile.dart';
+import 'package:fluxer_app/features/ui/voice/fullscreen_video_zoom.dart';
+import 'package:fluxer_app/features/ui/voice/participant_media_tile.dart';
 import 'package:fluxer_app/features/ui/voice/voice_tile_metrics.dart';
 import 'package:fluxer_app/features/voice/domain/desktop_tile_presentation.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';

@@ -17,9 +17,11 @@ class ReactionWriteBatcher {
     required this._database,
     this._window = const Duration(milliseconds: kReactionWriteBatchMs),
     this.onFlush,
+    this._beforeApply,
   });
 
   final FluxerDatabase _database;
+  final Future<void> Function(String channelId, String messageId)? _beforeApply;
   final Duration _window;
   ReactionWriteBatcherFlushCallback? onFlush;
   final Map<MessageKey, _PendingReactionBatch> _pending =
@@ -86,6 +88,7 @@ class ReactionWriteBatcher {
   Future<void> _applyFlush(MessageKey key, _PendingReactionBatch batch) async {
     final String messageId = key.id;
     try {
+      await _beforeApply?.call(key.channelId, messageId);
       final String? reactionsJson = await _database.messageDao.getReactionsJson(
         key.channelId,
         messageId,

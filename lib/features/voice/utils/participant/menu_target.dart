@@ -1,6 +1,6 @@
 import 'package:fluxer_app/features/voice/domain/participant_menu_surface.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 
 class VoiceParticipantMenuTarget {
   const VoiceParticipantMenuTarget({

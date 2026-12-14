@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/push/delivery/display.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_distributor_picker_sheet.dart';
+import 'package:fluxer_app/core/push/unified_push/distributor_picker_sheet.dart';
 import 'package:fluxer_app/core/push/web_push/web_push_relay.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_fonts.dart';

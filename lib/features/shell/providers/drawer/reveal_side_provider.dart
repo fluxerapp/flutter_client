@@ -1,9 +1,9 @@
-import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/shell_location_resolver.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/drawer_providers.dart';
-import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
+import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reveal_side_provider.g.dart';

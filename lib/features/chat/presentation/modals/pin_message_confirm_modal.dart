@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_confirm_preview.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_providers.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/confirm_preview.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';

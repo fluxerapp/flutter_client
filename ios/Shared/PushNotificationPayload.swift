@@ -788,6 +788,15 @@ enum PushNotificationPayload {
     return Int(text)
   }
 
+  static func resolveBadgeCount(from userInfo: [AnyHashable: Any]) -> Int? {
+    let raw = userInfo["badge_count"]
+      ?? (userInfo["data"] as? [AnyHashable: Any])?["badge_count"]
+    guard let count = parseBadgeCount(raw) else {
+      return nil
+    }
+    return max(count, 0)
+  }
+
   private static func nonEmptyText(_ value: Any?) -> String? {
     if let text = value as? String {
       let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

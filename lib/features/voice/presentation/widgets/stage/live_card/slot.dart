@@ -7,11 +7,11 @@ import 'package:fluxer_app/features/voice/domain/stage_live_card_dismissal_state
 import 'package:fluxer_app/features/voice/domain/stage_live_card_kind.dart';
 import 'package:fluxer_app/features/voice/domain/stage_live_card_view.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_card/live_card.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_card_dismissals_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_card_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/live_card_pick.dart';
 import 'package:fluxer_app/material_ui.dart';
 

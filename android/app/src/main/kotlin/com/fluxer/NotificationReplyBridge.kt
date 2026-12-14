@@ -150,6 +150,9 @@ class NotificationReplyBridge(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 builder.setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                builder.setAuthenticationRequired(true)
+            }
             return builder.build()
         }
 

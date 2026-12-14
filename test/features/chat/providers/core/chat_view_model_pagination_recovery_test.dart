@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/features/chat/domain/message_window.dart';
 import 'package:fluxer_app/features/chat/domain/pagination_pump_policy.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 
 import '../../../../helpers/chat_view_model_pagination_test_harness.dart';

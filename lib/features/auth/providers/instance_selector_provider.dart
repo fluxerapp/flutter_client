@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
+import 'package:fluxer_app/core/instance/discovery_service.dart';
+import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
-import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
-import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/talker.dart';

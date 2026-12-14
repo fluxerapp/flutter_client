@@ -47,6 +47,47 @@ void main() {
     expect(policy.canReveal, isFalse);
   });
 
+  test('the region blur is revealable on its own but not past a gate', () {
+    MatureMediaPolicy policy(MatureContentGateReason gate) {
+      return resolveMatureMediaPolicy(
+        isMatureMedia: true,
+        filterLevel: ClientSensitiveMediaFilterLevel.show,
+        mediaGateReason: gate,
+        showLocked: false,
+        regionBlur: true,
+      );
+    }
+
+    expect(policy(MatureContentGateReason.none).shouldBlur, isTrue);
+    expect(policy(MatureContentGateReason.none).canReveal, isTrue);
+    expect(policy(MatureContentGateReason.minorBlocked).canReveal, isFalse);
+  });
+
+  test('an 18+ community is closed to minors in every channel', () {
+    const ResolvedMatureGateContext context = ResolvedMatureGateContext(
+      channelId: 'channel-1',
+      categoryId: null,
+      guildId: 'guild-1',
+      effectiveMatureContent: false,
+      effectiveWarningLevel: contentWarningLevelInherit,
+      effectiveWarningText: null,
+      scope: MatureContentAgreementScope.channel,
+      scopeId: 'channel-1',
+      guildMatureContent: true,
+    );
+    MatureContentGateReason reason(MatureAccess access) {
+      return resolveChannelGateReason(
+        context: context,
+        access: access,
+        agreements: const MatureContentAgreementsState(isLoaded: true),
+      );
+    }
+
+    expect(reason(MatureAccess.minor), MatureContentGateReason.minorBlocked);
+    expect(reason(MatureAccess.appLocked), MatureContentGateReason.none);
+    expect(reason(MatureAccess.allowed), MatureContentGateReason.none);
+  });
+
   test('resolveChannelGateReason blocks minors in mature guild context', () {
     const ResolvedMatureGateContext context = ResolvedMatureGateContext(
       channelId: 'channel-1',

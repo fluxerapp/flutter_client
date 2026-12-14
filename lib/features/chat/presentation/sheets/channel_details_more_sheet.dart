@@ -55,7 +55,7 @@ Future<void> _showDetailsMoreSheet(
 
       final canManageChannel =
           channel != null &&
-          hasPermission(channelPermissionBits, Permission.manageChannels);
+          hasPermission(channelPermissionBits, PermissionBits.manageChannels);
       ChannelInviteCapability inviteCapability = const ChannelInviteCapability(
         canInvite: false,
       );
@@ -78,9 +78,11 @@ Future<void> _showDetailsMoreSheet(
       final commonItems = <Widget>[
         if (showFavorite)
           FluxerBottomSheetMenuItem(
-            label: isFavorite
-                ? l10n.favoritesRemoveFromFavorites
-                : l10n.favoritesAddToFavorites,
+            label: toggleFavoriteChannelLabel(
+              l10n,
+              favorited: isFavorite,
+              favoritesEnabled: ref.read(favoritesEnabledProvider),
+            ),
             icon: isFavorite ? PhosphorIconsFill.star : PhosphorIconsBold.star,
             onTap: () => run(() => onToggleFavorite(isFavorite: isFavorite)),
           ),
@@ -420,71 +422,6 @@ Future<void> _showPinnedMessageActions(
   }
 }
 
-Future<void> _showSearchMessageActions(
-  BuildContext context,
-  WidgetRef ref, {
-  required MessageSearchResultEntry entry,
-}) async {
-  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-  final action = await FluxerBottomSheet.show<_PinnedMessageAction>(
-    context,
-    title: l10n.channelDetailsSearchResultTitle,
-    variant: FluxerBottomSheetVariant.menu,
-    builder: (sheetContext, _) {
-      void pop(_PinnedMessageAction action) {
-        Navigator.of(sheetContext).pop(action);
-      }
-
-      return FluxerBottomSheetContent(
-        child: FluxerMenuGroup(
-          children: [
-            FluxerBottomSheetMenuItem(
-              label: l10n.channelDetailsJumpToMessage,
-              icon: PhosphorIconsBold.arrowSquareOut,
-              onTap: () => pop(_PinnedMessageAction.jump),
-            ),
-            FluxerBottomSheetMenuItem(
-              label: l10n.channelDetailsCopyMessageLink,
-              icon: PhosphorIconsBold.link,
-              onTap: () => pop(_PinnedMessageAction.copyMessageLink),
-            ),
-            FluxerBottomSheetMenuItem(
-              label: l10n.channelDetailsCopyMessageId,
-              icon: PhosphorIconsBold.snowflake,
-              onTap: () => pop(_PinnedMessageAction.copyMessageId),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-
-  if (action == null || !context.mounted) {
-    return;
-  }
-  switch (action) {
-    case _PinnedMessageAction.jump:
-      _popWithJumpRequest(
-        context,
-        message: entry.message,
-        guildId: entry.guildId,
-      );
-    case _PinnedMessageAction.copyMessageId:
-      await copyToClipboard(context: context, value: entry.message.id);
-    case _PinnedMessageAction.copyMessageLink:
-      await copyToClipboard(
-        context: context,
-        value: messageLink(
-          channelId: entry.message.channelId,
-          messageId: entry.message.id,
-          guildId: entry.guildId,
-        ),
-      );
-    case _PinnedMessageAction.unpin:
-      break;
-  }
-}
-
 Future<bool> _canUnpinMessage(
   WidgetRef ref, {
   required String channelId,
@@ -498,8 +435,8 @@ Future<bool> _canUnpinMessage(
       container: ref.container,
       channelId: channelId,
     );
-    return hasPermission(bits, Permission.pinMessages) ||
-        hasPermission(bits, Permission.manageMessages);
+    return hasPermission(bits, PermissionBits.pinMessages) ||
+        hasPermission(bits, PermissionBits.manageMessages);
   } on Object {
     return false;
   }

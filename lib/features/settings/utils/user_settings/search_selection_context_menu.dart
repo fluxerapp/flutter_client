@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engines_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/url_template.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';

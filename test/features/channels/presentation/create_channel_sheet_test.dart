@@ -5,7 +5,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/presentation/sheets/create_channel_sheet.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_mention_query.dart';
+import 'package:fluxer_app/features/chat/utils/composer/mention_query.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/members/data/guild_mention_member_search.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';

@@ -26,6 +26,10 @@ class PlayAgeRange {
   final int? upper;
   final String source;
 
+  static const String _kSelfDeclaredSource = 'tier_a';
+
+  bool get isSelfDeclared => source == _kSelfDeclaredSource;
+
   static PlayAgeRange? fromPayload(Map<Object?, Object?>? payload) {
     if (payload == null || payload['status'] != 'sharing') {
       return null;

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/desktop/windows/windows_process_names.dart';
+import 'package:fluxer_app/core/desktop/windows/process_names.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';

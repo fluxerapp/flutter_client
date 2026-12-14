@@ -1,17 +1,17 @@
-import 'package:fluxer_app/core/permissions/permission.dart';
+import 'package:fluxer_dart/constants.dart';
 
-const List<Permission> membersPagePermissions = <Permission>[
-  Permission.manageGuild,
-  Permission.manageRoles,
-  Permission.manageNicknames,
-  Permission.banMembers,
-  Permission.moderateMembers,
-  Permission.kickMembers,
+const List<int> membersPagePermissions = <int>[
+  PermissionBits.manageGuild,
+  PermissionBits.manageRoles,
+  PermissionBits.manageNicknames,
+  PermissionBits.banMembers,
+  PermissionBits.moderateMembers,
+  PermissionBits.kickMembers,
 ];
 
 int get membersPagePermissionsMask => membersPagePermissions.fold<int>(
   0,
-  (int mask, Permission permission) => mask | permission.value,
+  (int mask, int permission) => mask | permission,
 );
 
 bool hasMembersPagePermission(int permissions) {

@@ -48,9 +48,16 @@ class _FixedRectClipper extends CustomClipper<Rect> {
 }
 
 class MessageActionBar extends StatelessWidget {
-  const MessageActionBar({required this.children, super.key});
+  const MessageActionBar({
+    required this.children,
+    this.padding = kMessageActionBarPadding,
+    this.spacing = 0,
+    super.key,
+  });
 
   final List<Widget> children;
+  final double padding;
+  final double spacing;
 
   @override
   Widget build(BuildContext context) {
@@ -67,8 +74,12 @@ class MessageActionBar extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(kMessageActionBarPadding),
-        child: Row(mainAxisSize: MainAxisSize.min, children: children),
+        padding: EdgeInsets.all(padding),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: spacing,
+          children: children,
+        ),
       ),
     );
   }
@@ -85,11 +96,13 @@ class MessageActionBarButton extends StatelessWidget {
     this.disabled = false,
     this.expanded,
     this.toggled,
+    this.iconSize = kMessageActionBarIconSize,
     super.key,
   });
 
   final String label;
   final Widget child;
+  final double iconSize;
   final VoidCallback? onTap;
   final FluxerSelectCallback? onSelect;
   final bool active;
@@ -157,12 +170,9 @@ class MessageActionBarButton extends StatelessWidget {
                 ),
               ),
               child: IconTheme.merge(
-                data: IconThemeData(
-                  color: foreground,
-                  size: kMessageActionBarIconSize,
-                ),
+                data: IconThemeData(color: foreground, size: iconSize),
                 child: SizedBox.square(
-                  dimension: kMessageActionBarIconSize,
+                  dimension: iconSize,
                   child: Center(child: child),
                 ),
               ),

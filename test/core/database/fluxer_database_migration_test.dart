@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 115;
+const int _expectedSchemaVersion = 121;
 
 const int _guardedBaselineVersion = 67;
 
@@ -237,6 +237,30 @@ void main() {
       expect(plan.join(' '), contains('idx_channels_parent_type'));
     });
 
+    test('upgrade adds the message snowflake index', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 115);
+      raw.execute('DROP INDEX IF EXISTS idx_messages_channel_snowflake');
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+      await db.messageDao.getMessages('c', beforeId: '100');
+
+      expect(_userVersion(raw), db.schemaVersion);
+      final List<String> plan = <String>[
+        for (final Row row in raw.select(
+          'EXPLAIN QUERY PLAN SELECT * FROM messages '
+          "WHERE channel_id = 'c' AND CAST(id AS INTEGER) < 100 "
+          'ORDER BY CAST(id AS INTEGER) DESC LIMIT 50',
+        ))
+          row['detail'] as String,
+      ];
+      expect(plan.join(' '), contains('idx_messages_channel_snowflake'));
+    });
+
     test('upgrade adds the local settings table', () async {
       final Database raw = sqlite3.openInMemory();
       addTearDown(raw.close);
@@ -314,10 +338,15 @@ void main() {
             .getPreferences('me');
         expect(
           prefs?.emojiUsageJson,
-          '{"unicode:heart":[4,1700000000000],"custom:1:2":[2,1700000100000]}',
+          '{"unicode:heart":[4,[1700000000000,1700000000000,1700000000000,'
+          '1700000000000]],"custom:1:2":[2,[1700000100000,1700000100000]]}',
         );
-        expect(prefs?.stickerUsageJson, '{"1:3":[5,1700000200000]}');
-        expect(prefs?.memeUsageJson, '{"4":[1,1700000300000]}');
+        expect(
+          prefs?.stickerUsageJson,
+          '{"1:3":[5,[1700000200000,1700000200000,1700000200000,'
+          '1700000200000,1700000200000]]}',
+        );
+        expect(prefs?.memeUsageJson, '{"4":[1,[1700000300000]]}');
         expect(
           prefs?.syncedPreferencesDirtyFieldsJson,
           '["emojiPicker","memesPicker","stickerPicker"]',
@@ -552,6 +581,107 @@ void main() {
       expect(roles.single.name, 'Mods');
       expect(roles.single.icon, isNull);
       expect(roles.single.unicodeEmoji, isNull);
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 116 adds the reaction and pending usage columns', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 116);
+      raw
+        ..execute(
+          'ALTER TABLE user_preferences DROP COLUMN emoji_reaction_usage_json',
+        )
+        ..execute(
+          'ALTER TABLE user_preferences DROP COLUMN pending_expression_uses_json',
+        )
+        ..execute("INSERT INTO user_preferences (user_id) VALUES ('u1')");
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
+
+      expect(
+        _tableColumns(raw, 'user_preferences'),
+        containsAll(<String>[
+          'emoji_reaction_usage_json',
+          'pending_expression_uses_json',
+        ]),
+      );
+      expect(await db.userPreferencesDao.getEmojiReactionUsage('u1'), isEmpty);
+      expect(
+        await db.userPreferencesDao.getPendingExpressionUses('u1', 'emoji'),
+        isEmpty,
+      );
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 120 adds the anonymous votes channel setting', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 120);
+      raw
+        ..execute(
+          'ALTER TABLE channels DROP COLUMN moderators_see_anonymous_votes',
+        )
+        ..execute(
+          'INSERT INTO channels (id, guild_id, name, type) '
+          "VALUES ('c1', 'g1', 'general', 0)",
+        );
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+
+      final Channel? kept = await db.channelDao.getChannelById('c1');
+      expect(kept?.name, 'general');
+      expect(kept?.moderatorsSeeAnonymousVotes, isFalse);
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 118 adds self-assignable role sections', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 118);
+      raw
+        ..execute(
+          'ALTER TABLE servers DROP COLUMN self_assignable_role_sections_json',
+        )
+        ..execute("INSERT INTO servers (id, name) VALUES ('g1', 'Guild')");
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+
+      final Server? kept = await db.guildDao.getServerById('g1');
+      expect(kept?.name, 'Guild');
+      expect(kept?.selfAssignableRoleSectionsJson, '[]');
+      expect(_userVersion(raw), _expectedSchemaVersion);
+    });
+
+    test('upgrade from 117 adds the poll column and keeps messages', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 117);
+      raw
+        ..execute('ALTER TABLE messages DROP COLUMN poll_json')
+        ..execute(
+          'INSERT INTO messages (id, channel_id, author_id, content, '
+          "timestamp) VALUES ('500', 'c1', 'u1', 'kept', 1700000000)",
+        );
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+
+      final Message? kept = await db.messageDao.getMessage('c1', '500');
+      expect(kept?.content, 'kept');
+      expect(kept?.pollJson, isNull);
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 

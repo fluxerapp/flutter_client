@@ -10,6 +10,10 @@ bool voiceStateIsSpeaking(Set<String> speakingKeys, VoiceState voice) {
     return (sessionId != null && speakingKeys.contains(sessionId)) ||
         speakingKeys.contains(voice.userId);
   }
+  return connectionIsSpeaking(speakingKeys, connectionId);
+}
+
+bool connectionIsSpeaking(Set<String> speakingKeys, String connectionId) {
   final String underscored = '_$connectionId';
   final String coloned = ':$connectionId';
   for (final String key in speakingKeys) {

@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/age/declared_age_range_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_platform_provider.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/platform_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
-import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_dart/export.dart';
@@ -26,7 +24,6 @@ class _AdultUser extends CurrentUserPrivateRead {
 Future<SensitiveContentState> _resolve({
   required UserSettingsResponse? settings,
   bool appStorePolicy = true,
-  MatureGeoStatus geo = MatureGeoStatus.none,
   bool? matureContentUnlocked,
   DeclaredAgeFloor floor = DeclaredAgeFloor.none,
 }) async {
@@ -37,15 +34,11 @@ Future<SensitiveContentState> _resolve({
         () => _AdultUser(matureContentUnlocked: matureContentUnlocked),
       ),
       userSettingsStatusProvider.overrideWithValue(settings),
-      matureGeoStatusProvider.overrideWith(
-        (ref) => Future<MatureGeoStatus>.value(geo),
-      ),
       declaredAgeFloorProvider.overrideWithValue(floor),
     ],
   );
   addTearDown(container.dispose);
   container.listen(sensitiveContentProvider, (_, _) {});
-  await container.read(matureGeoStatusProvider.future);
   return await container.read(sensitiveContentProvider);
 }
 
@@ -72,38 +65,24 @@ void main() {
     expect(state.showLocked, isFalse);
   });
 
-  test(
-    'a restricted region unlocks once the server reports an adult',
-    () async {
-      final UserSettingsResponse settings = _settings(
-        allowMatureContentOnIos: true,
+  test('an adult gets in without unlocking', () async {
+    final UserSettingsResponse settings = _settings(
+      allowMatureContentOnIos: true,
+    );
+    for (final bool appStorePolicy in <bool>[true, false]) {
+      expect(
+        (await _resolve(
+          settings: settings,
+          appStorePolicy: appStorePolicy,
+        )).access,
+        MatureAccess.allowed,
       );
-      for (final bool appStorePolicy in <bool>[true, false]) {
-        expect(
-          (await _resolve(
-            settings: settings,
-            appStorePolicy: appStorePolicy,
-            geo: MatureGeoStatus.restricted,
-          )).access,
-          MatureAccess.regionLocked,
-        );
-        expect(
-          (await _resolve(
-            settings: settings,
-            appStorePolicy: appStorePolicy,
-            geo: MatureGeoStatus.restricted,
-            matureContentUnlocked: true,
-          )).access,
-          MatureAccess.allowed,
-        );
-      }
-    },
-  );
+    }
+  });
 
   test('an age range under 18 on the device keeps 18+ off', () async {
     final SensitiveContentState state = await _resolve(
       settings: _settings(allowMatureContentOnIos: true),
-      geo: MatureGeoStatus.restricted,
       matureContentUnlocked: true,
       floor: DeclaredAgeFloor.minor,
     );

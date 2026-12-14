@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/desktop/window/desktop_window_state.dart';
+import 'package:fluxer_app/core/desktop/window/window_state.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/talker.dart';
 
 const Duration _kExitStepTimeout = Duration(seconds: 2);

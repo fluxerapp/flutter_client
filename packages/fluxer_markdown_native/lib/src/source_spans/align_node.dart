@@ -11,7 +11,46 @@ final RegExp _headingPrefixRe = RegExp(r'[ \t\r]*#{1,4} ');
 final RegExp _subtextPrefixRe = RegExp(r'[ \t\r]*-# ');
 final RegExp _lineBreakRe = RegExp(r'\n');
 
+bool _alignImplicit(MdNode node, int format, AlignContext ctx) {
+  final implicit = switch (node) {
+    MdStrong(:final children) => (
+      children,
+      const <String>['**', '__'],
+      MdSpanFormat.bold,
+    ),
+    MdEmphasis(:final children) => (
+      children,
+      const <String>['*', '_'],
+      MdSpanFormat.italic,
+    ),
+    MdUnderline(:final children) => (
+      children,
+      const <String>['__'],
+      MdSpanFormat.underline,
+    ),
+    MdStrikethrough(:final children) => (
+      children,
+      const <String>['~~'],
+      MdSpanFormat.strike,
+    ),
+    _ => null,
+  };
+  if (implicit == null) {
+    return false;
+  }
+  final (children, markers, bit) = implicit;
+  if (ctx.implicit & bit == 0 ||
+      markers.any((marker) => ctx.startsWithAt(marker, ctx.pos))) {
+    return false;
+  }
+  alignChildren(children, format | bit, ctx);
+  return true;
+}
+
 void alignNode(MdNode node, int format, AlignContext ctx) {
+  if (_alignImplicit(node, format, ctx)) {
+    return;
+  }
   switch (node) {
     case MdText(:final String content):
       alignText(content, format, ctx);

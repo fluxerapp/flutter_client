@@ -55,6 +55,14 @@ class Experiments extends _$Experiments {
     }
   }
 
+  void refreshNow() {
+    if (ref.read(currentUserIdProvider) == null) {
+      return;
+    }
+    _cancelPoll();
+    unawaited(_refresh(_generation));
+  }
+
   Duration _withJitter(Duration interval, int jitterPercent) {
     final double factor =
         1 + (jitterPercent / 100) * (_random.nextDouble() * 2 - 1);

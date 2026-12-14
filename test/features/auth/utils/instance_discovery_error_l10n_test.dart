@@ -1,4 +1,4 @@
-import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
+import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/auth/utils/instance_discovery_error_l10n.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

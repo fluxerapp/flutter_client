@@ -59,6 +59,10 @@ abstract final class LocalSettingKeys {
     'notification_prefs_enabled',
     defaultValue: true,
   );
+  static const DeviceFlag inAppNotificationsEnabled = DeviceFlag(
+    'notification_prefs_in_app_enabled',
+    defaultValue: true,
+  );
   static const DeviceSettingKey<int> ttsNotificationMode =
       DeviceSettingKey<int>(
         'notification_prefs_tts_mode',
@@ -282,6 +286,22 @@ abstract final class LocalSettingKeys {
         'stage_chat_panel_width',
         defaultValue: null,
         codec: NullableDoubleSettingCodec(),
+      );
+
+  static const AccountFlag favoritesRolloutEnabled = AccountFlag(
+    'favorites_rollout_enabled',
+  );
+  static const DeviceSettingKey<String?> favoritesPickerSort =
+      DeviceSettingKey<String?>(
+        'favorites_picker_sort',
+        defaultValue: null,
+        codec: NullableStringSettingCodec(),
+      );
+  static const AccountSettingKey<LocalSettingJson> favoritesLocalCopies =
+      AccountSettingKey<LocalSettingJson>(
+        'favorites_local_copies',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
       );
 
   static const DeviceSettingKey<List<String>> dismissedScheduledMaintenance =

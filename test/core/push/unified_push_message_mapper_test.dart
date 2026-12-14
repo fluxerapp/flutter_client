@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_message_mapper.dart';
+import 'package:fluxer_app/core/push/unified_push/message_mapper.dart';
 import 'package:unifiedpush/unifiedpush.dart' as up;
 
 void main() {

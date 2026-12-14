@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -52,22 +53,44 @@ DmListMessagePreview? resolveDmListMessagePreview({
     if (authorName == null || authorName.isEmpty) {
       return null;
     }
-    final String? systemText = stringifySystemMessageForDmListPreview(
-      l10n: l10n,
-      messageType: conversation.lastMessageType,
-      messageId: conversation.lastMessageId ?? conversation.id,
-      content: conversation.lastMessage,
-      authorName: authorName,
-      mentionedUserName: conversation.lastMessageMentionedUserName,
-      mentionedUserId: conversation.lastMessageMentionedUserId,
-      authorId: conversation.lastMessageAuthorId,
-    );
+    final String? systemText =
+        conversation.lastMessageType == messageTypePollResult
+        ? l10n
+              .systemPollClosed(
+                authorName,
+                pollPlainText(conversation.lastMessagePollQuestion ?? '', l10n),
+              )
+              .replaceFirst(RegExp(r'\.$'), '')
+        : stringifySystemMessageForDmListPreview(
+            l10n: l10n,
+            messageType: conversation.lastMessageType,
+            messageId: conversation.lastMessageId ?? conversation.id,
+            content: conversation.lastMessage,
+            authorName: authorName,
+            mentionedUserName: conversation.lastMessageMentionedUserName,
+            mentionedUserId: conversation.lastMessageMentionedUserId,
+            authorId: conversation.lastMessageAuthorId,
+          );
     if (systemText == null) {
       return null;
     }
     return DmListSystemMessagePreview(text: systemText);
   }
   final String content = conversation.lastMessageInlineContent;
+  final String? pollQuestion = conversation.lastMessagePollQuestion;
+  if (content.isEmpty && pollQuestion != null) {
+    final String? authorPrefix = _authorPrefix(
+      conversation: conversation,
+      currentUserId: currentUserId,
+      authorFriendNickname: authorFriendNickname,
+    );
+    final String question = pollPlainText(pollQuestion, l10n);
+    return authorPrefix == null
+        ? null
+        : DmListSystemMessagePreview(
+            text: '$authorPrefix${l10n.notificationPollPreview(question)}',
+          );
+  }
   if (content.isNotEmpty) {
     final String? authorPrefix = _authorPrefix(
       conversation: conversation,

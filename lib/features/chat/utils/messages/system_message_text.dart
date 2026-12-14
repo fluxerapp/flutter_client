@@ -1,10 +1,13 @@
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/utils/messages/call_duration_format.dart';
+import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String kSystemMessageUsernamePlaceholder = '{username}';
 const String kSystemMessageMentionedUsernamePlaceholder = '{userName}';
@@ -149,6 +152,14 @@ String? stringifySystemMessage({
         username: authorName,
         topic: message.content.trim(),
       );
+    case messageTypePollResult:
+      return l10n.systemPollClosed(
+        authorName,
+        pollPlainText(
+          PollResult.fromEmbeds(message.embeds)?.question ?? '',
+          l10n,
+        ),
+      );
     default:
       if (message.isSystemMessage) {
         return l10n.systemUnknownMessage(kFluxerProductName);
@@ -206,6 +217,7 @@ List<InlineSpan> buildSystemMessageTextSpans({
   VoidCallback? onAllPinsLinkTap,
   VoidCallback? onJoinCallTap,
   VoidCallback? onSourceTap,
+  InlineSpan? pollQuestionSpan,
   String? currentUserId,
 }) {
   if (message.type == messageTypeUserJoin) {
@@ -243,6 +255,24 @@ List<InlineSpan> buildSystemMessageTextSpans({
       sourceStyle: linkStyle ?? usernameStyle,
       onAuthorTap: onAuthorTap,
       onSourceTap: onSourceTap,
+    );
+  }
+  if (message.type == messageTypePollResult) {
+    return expandSystemMessageTemplate(
+      l10n.systemPollClosed(
+        kSystemMessageUsernamePlaceholder,
+        kSystemMessageNewNamePlaceholder,
+      ),
+      authorName: authorName,
+      newName: pollPlainText(
+        PollResult.fromEmbeds(message.embeds)?.question ?? '',
+        l10n,
+      ),
+      newNameSpan: pollQuestionSpan,
+      textStyle: textStyle,
+      usernameStyle: usernameStyle,
+      newNameStyle: linkStyle ?? usernameStyle,
+      onAuthorTap: onAuthorTap,
     );
   }
   if (message.type == messageTypeThreadCreated) {
@@ -338,7 +368,7 @@ String stageSystemMessageTemplate(
           : l10n.systemStageStarted(username);
     case messageTypeStageEnd:
       final bool automatic =
-          (message.flags & messageFlagStageEndedAutomatically) != 0;
+          (message.flags & MessageFlagBits.stageEndedAutomatically) != 0;
       if (automatic) {
         return hasTopic
             ? l10n.systemStageEndedAutomaticallyWithTopic(topic)
@@ -553,6 +583,7 @@ List<InlineSpan> expandSystemMessageTemplate(
   required TextStyle usernameStyle,
   String? mentionedUserName,
   String? newName,
+  InlineSpan? newNameSpan,
   TextStyle? newNameStyle,
   String? sourceName,
   TextStyle? sourceStyle,
@@ -607,10 +638,9 @@ List<InlineSpan> expandSystemMessageTemplate(
       style: usernameStyle,
       onTap: onMentionedUserTap,
     ),
-    _SystemMessagePlaceholder.newName => TextSpan(
-      text: newName ?? '',
-      style: newNameStyle ?? usernameStyle,
-    ),
+    _SystemMessagePlaceholder.newName =>
+      newNameSpan ??
+          TextSpan(text: newName ?? '', style: newNameStyle ?? usernameStyle),
     _SystemMessagePlaceholder.source => _systemMessageActionSpan(
       label: sourceName ?? '',
       style: sourceStyle ?? usernameStyle,
@@ -623,6 +653,7 @@ List<InlineSpan> expandSystemMessageTemplate(
       authorName: authorName,
       mentionedUserName: mentionedUserName,
       newName: newName,
+      newNameSpan: newNameSpan,
       sourceName: sourceName,
       textStyle: textStyle,
       usernameStyle: usernameStyle,
@@ -638,6 +669,7 @@ List<InlineSpan> expandSystemMessageTemplate(
       authorName: authorName,
       mentionedUserName: mentionedUserName,
       newName: newName,
+      newNameSpan: newNameSpan,
       sourceName: sourceName,
       textStyle: textStyle,
       usernameStyle: usernameStyle,

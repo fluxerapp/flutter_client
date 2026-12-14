@@ -5,7 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/audio/app_audio_session_restore.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/notifications/system_notification_sound_policy.dart';
 

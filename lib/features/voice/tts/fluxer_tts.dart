@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:fluxer_app/core/audio/app_audio_session_restore.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
-import 'package:fluxer_app/features/voice/tts/tts_rate_utils.dart';
-import 'package:fluxer_app/features/voice/tts/tts_text_formatter.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
+import 'package:fluxer_app/features/voice/tts/rate_utils.dart';
+import 'package:fluxer_app/features/voice/tts/text_formatter.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';
 import 'package:speak/speak.dart';
 

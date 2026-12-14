@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/downloads/desktop_download.dart';
-import 'package:fluxer_app/core/desktop/downloads/desktop_downloads_provider.dart';
+import 'package:fluxer_app/core/desktop/downloads/downloads_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_icon.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_pressable.dart';

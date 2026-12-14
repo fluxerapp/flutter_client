@@ -17,6 +17,9 @@ class GuildStickerDao extends DatabaseAccessor<FluxerDatabase>
 
   Future<List<GuildSticker>> getAll() => select(guildStickers).get();
 
+  Future<GuildSticker?> getById(String id) =>
+      (select(guildStickers)..where((s) => s.id.equals(id))).getSingleOrNull();
+
   Future<void> replaceForGuild(
     String guildId,
     List<GuildStickersCompanion> stickers,

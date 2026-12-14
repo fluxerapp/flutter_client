@@ -9,10 +9,10 @@ import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/android/pipeline.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 import 'package:fluxer_app/core/push/push_service.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_account_index.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_background_native.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_message_mapper.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_vapid_cache.dart';
+import 'package:fluxer_app/core/push/unified_push/account_index.dart';
+import 'package:fluxer_app/core/push/unified_push/background_native.dart';
+import 'package:fluxer_app/core/push/unified_push/message_mapper.dart';
+import 'package:fluxer_app/core/push/unified_push/vapid_cache.dart';
 import 'package:unifiedpush/unifiedpush.dart' as up;
 
 const String kFluxerUnifiedPushInstance = 'fluxer';

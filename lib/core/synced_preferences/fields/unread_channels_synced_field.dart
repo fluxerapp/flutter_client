@@ -4,6 +4,8 @@ import 'package:fluxer_app/core/synced_preferences/engine/synced_field_adapter.d
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/preferences.pb.dart'
     as pb;
+import 'package:fluxer_app/features/channels/domain/channel.dart'
+    show isThreadFeatureChannelType;
 import 'package:protobuf/protobuf.dart' as $pb;
 
 class UnreadChannelsLocalState {
@@ -26,17 +28,32 @@ class UnreadChannelsSyncedField
     throw UnsupportedError('Use readLocalValue for unread channels');
   }
 
+  Future<Set<String>> _syncExcludedChannelIds(Iterable<String> ids) async {
+    if (ids.isEmpty) {
+      return const <String>{};
+    }
+    final channels = await _ref
+        .read(fluxerDatabaseProvider)
+        .channelDao
+        .getChannelsByIds(ids.toList());
+    return <String>{
+      for (final channel in channels)
+        if (isThreadFeatureChannelType(channel.type)) channel.id,
+    };
+  }
+
   @override
   Future<UnreadChannelsLocalState> readLocalValue() async {
     final dao = _ref.read(fluxerDatabaseProvider).notificationDao;
     final rows = await dao.getUnreadCollapsedRows();
-    final collapsed = <String>[];
-    for (final row in rows) {
-      if (row.isCollapsed) {
-        collapsed.add(row.channelId);
-      }
-    }
-    collapsed.sort();
+    final collapsed = <String>[
+      for (final row in rows)
+        if (row.isCollapsed) row.channelId,
+    ];
+    final excluded = await _syncExcludedChannelIds(collapsed);
+    collapsed
+      ..removeWhere(excluded.contains)
+      ..sort();
     return UnreadChannelsLocalState(collapsedChannelIds: collapsed);
   }
 
@@ -45,7 +62,14 @@ class UnreadChannelsSyncedField
     final dao = _ref.read(fluxerDatabaseProvider).notificationDao;
     final rows = await dao.getUnreadCollapsedRows();
     final remoteIds = value.collapsedChannelIds.toSet();
+    final excluded = await _syncExcludedChannelIds(
+      rows.map((row) => row.channelId),
+    );
     for (final row in rows) {
+      if (excluded.contains(row.channelId)) {
+        remoteIds.remove(row.channelId);
+        continue;
+      }
       final shouldCollapse = remoteIds.contains(row.channelId);
       if (row.isCollapsed != shouldCollapse) {
         await dao.upsertUnreadCollapsed(

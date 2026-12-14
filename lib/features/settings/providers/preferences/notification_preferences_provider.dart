@@ -22,6 +22,7 @@ enum NotificationEnableResult {
 class NotificationPreferencesState {
   const NotificationPreferencesState({
     this.notificationsEnabled = true,
+    this.inAppNotificationsEnabled = true,
     this.ttsNotificationMode = TtsNotificationMode.never,
     this.unreadMessageBadgeEnabled = true,
     this.soundCooldownEnabled = true,
@@ -29,6 +30,7 @@ class NotificationPreferencesState {
   });
 
   final bool notificationsEnabled;
+  final bool inAppNotificationsEnabled;
   final TtsNotificationMode ttsNotificationMode;
   final bool unreadMessageBadgeEnabled;
   final bool soundCooldownEnabled;
@@ -40,6 +42,7 @@ class NotificationPreferencesState {
 
   NotificationPreferencesState copyWith({
     bool? notificationsEnabled,
+    bool? inAppNotificationsEnabled,
     TtsNotificationMode? ttsNotificationMode,
     bool? unreadMessageBadgeEnabled,
     bool? soundCooldownEnabled,
@@ -47,6 +50,8 @@ class NotificationPreferencesState {
   }) {
     return NotificationPreferencesState(
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      inAppNotificationsEnabled:
+          inAppNotificationsEnabled ?? this.inAppNotificationsEnabled,
       ttsNotificationMode: ttsNotificationMode ?? this.ttsNotificationMode,
       unreadMessageBadgeEnabled:
           unreadMessageBadgeEnabled ?? this.unreadMessageBadgeEnabled,
@@ -64,6 +69,9 @@ class NotificationPreferences extends _$NotificationPreferences {
     final int modeIndex = store.read(LocalSettingKeys.ttsNotificationMode);
     return NotificationPreferencesState(
       notificationsEnabled: store.read(LocalSettingKeys.notificationsEnabled),
+      inAppNotificationsEnabled: store.read(
+        LocalSettingKeys.inAppNotificationsEnabled,
+      ),
       ttsNotificationMode: TtsNotificationMode
           .values[modeIndex.clamp(0, TtsNotificationMode.values.length - 1)],
       unreadMessageBadgeEnabled: store.read(
@@ -100,6 +108,13 @@ class NotificationPreferences extends _$NotificationPreferences {
         .write(LocalSettingKeys.notificationsEnabled, value);
     state = state.copyWith(notificationsEnabled: value);
     return NotificationEnableResult.success;
+  }
+
+  Future<void> setInAppNotificationsEnabled({required bool value}) async {
+    ref
+        .read(localSettingsStoreProvider)
+        .write(LocalSettingKeys.inAppNotificationsEnabled, value);
+    state = state.copyWith(inAppNotificationsEnabled: value);
   }
 
   Future<void> setTtsNotificationMode(TtsNotificationMode mode) async {

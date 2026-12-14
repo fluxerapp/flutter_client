@@ -21,25 +21,38 @@ class MentionFeedWriteBatcher {
     _pending.add(
       _MentionFeedIntent(messageId: messageId, channelId: channelId),
     );
+    _scheduleFlush();
+  }
+
+  void _scheduleFlush() {
     _timer ??= Timer(_window, () {
+      _timer = null;
       unawaited(flush());
     });
   }
 
   Future<void> flush() async {
-    if (_flushing != null) {
-      return await _flushing!;
+    while (true) {
+      final Future<void>? inFlight = _flushing;
+      if (inFlight != null) {
+        await inFlight;
+        continue;
+      }
+      _timer?.cancel();
+      _timer = null;
+      if (_pending.isEmpty) {
+        return;
+      }
+      final List<_MentionFeedIntent> batch = _pending.reversed.toList();
+      _pending.clear();
+      final Future<void> future = _applyFlush(batch);
+      _flushing = future;
+      try {
+        await future;
+      } finally {
+        _flushing = null;
+      }
     }
-    _timer?.cancel();
-    _timer = null;
-    if (_pending.isEmpty) {
-      return;
-    }
-    final List<_MentionFeedIntent> batch = _pending.reversed.toList();
-    _pending.clear();
-    final Future<void> future = _applyFlush(batch);
-    _flushing = future;
-    return await future.whenComplete(() => _flushing = null);
   }
 
   Future<void> flushAll() => flush();

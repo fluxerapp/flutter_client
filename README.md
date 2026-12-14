@@ -46,7 +46,7 @@ Join here: [Join Link](https://fluxer.gg/fluxer-labs)
 | --- | --- | --- | --- |
 | iOS | App Store | Stable | [Download](https://apps.apple.com/app/id6761338365) |
 | iOS | AltStore PAL | Soon | — |
-| iOS | TestFlight | Unavailable (Apple-side bug, support contacted) | [Join TestFlight](https://testflight.apple.com/join/PKZR6pK9) |
+| iOS | TestFlight | Active | Invite only |
 | Android | Google Play | Stable / Beta | [Download](https://play.google.com/store/apps/details?id=com.fluxer) |
 | Android | GitHub APK | Stable / Beta | [Releases](https://github.com/fluxerapp/flutter_client/releases) (FCM/OSS below) |
 | Android | Obtainium | Stable / Beta | [Auto-updates from GitHub](#auto-updates-with-obtainium) |
@@ -54,7 +54,7 @@ Join here: [Join Link](https://fluxer.gg/fluxer-labs)
 | Android | Accrescent | Waiting for Accrescent submissions to be open | — |
 | macOS (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/macos) - [Portable](https://pkgs.fluxer.com/oxygen/latest/macos-portable) |
 | Windows (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/windows) - [Portable](https://pkgs.fluxer.com/oxygen/latest/windows-portable) |
-| Linux (Oxygen) | Direct | Coming soon | — |
+| Linux (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | AppImage: [Download](https://pkgs.fluxer.com/oxygen/latest/linux-appimage) - Flatpak: `flatpak install --from https://pkgs.fluxer.com/oxygen/latest/linux-flatpakref` |
 
 ### Android (APK)
 

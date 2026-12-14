@@ -31,7 +31,7 @@ void main() {
   testWidgets('labels the toggle by the music state', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, const StageWaitingMusic(autoOn: true));
+    await _pump(tester, const StageWaitingMusic());
     expect(find.bySemanticsLabel('Turn off music'), findsOneWidget);
 
     await tester.tap(find.byType(VoiceStageMusicToggle));
@@ -42,10 +42,7 @@ void main() {
   testWidgets('a blocked toggle names the reason and does not toggle', (
     WidgetTester tester,
   ) async {
-    await _pump(
-      tester,
-      const StageWaitingMusic(autoOn: true, blocked: StageMusicBlock.mic),
-    );
+    await _pump(tester, const StageWaitingMusic(blocked: StageMusicBlock.mic));
     expect(
       find.bySemanticsLabel('Music is off while your mic is on'),
       findsOneWidget,
@@ -55,6 +52,14 @@ void main() {
     await tester.pump();
     expect(
       find.bySemanticsLabel('Music is off while your mic is on'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a live stage turns the music off', (WidgetTester tester) async {
+    await _pump(tester, const StageWaitingMusic(blocked: StageMusicBlock.live));
+    expect(
+      find.bySemanticsLabel('Music is off while the stage is live'),
       findsOneWidget,
     );
   });

@@ -395,27 +395,9 @@
   "@nagbarEnableMfa": {
     "description": "Visionary MFA nagbar CTA."
   },
-  "nagbarGuildMembershipCta": "Join {communityName} to chat with the team and stay up to date.",
-  "@nagbarGuildMembershipCta": {
-    "description": "Official community membership nagbar body.",
-    "placeholders": {
-      "communityName": {
-        "type": "String"
-      }
-    }
-  },
   "nagbarGuildMfaRequirement": "Moderation actions in {communityName} require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.",
   "@nagbarGuildMfaRequirement": {
     "description": "Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.",
-    "placeholders": {
-      "communityName": {
-        "type": "String"
-      }
-    }
-  },
-  "nagbarJoinCommunity": "Join {communityName}",
-  "@nagbarJoinCommunity": {
-    "description": "Official community membership nagbar CTA.",
     "placeholders": {
       "communityName": {
         "type": "String"
@@ -2840,6 +2822,10 @@
   "@aboutMeHelperText": {
     "description": "Helper text below the bio text area."
   },
+  "aboutMePlaceholder": "Doc, I'm from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.",
+  "@aboutMePlaceholder": {
+    "description": "Placeholder for the bio text area."
+  },
   "emojiPickerTitle": "Emoji",
   "@emojiPickerTitle": {
     "description": "Title for the emoji picker sheet."
@@ -5031,6 +5017,16 @@
   "@typingIndicatorMultiple": {
     "description": "Typing indicator shown when exactly four other users are typing."
   },
+  "typingIndicatorPeopleCount": "{count, plural, =1{{count} person is typing...} other{{count} people are typing...}}",
+  "@typingIndicatorPeopleCount": {
+    "description": "Short label in the composer typing row when the names of the people typing do not fit. count is how many people are typing. Keep it as short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "typingIndicatorHandful": "A handful of keyboard warriors are assembling...",
   "@typingIndicatorHandful": {
     "description": "Typing indicator shown when 5-9 other users are typing."
@@ -5397,24 +5393,6 @@
   "@linkedDevicesUnknown": {
     "description": "Fallback when a linked device detail such as last used time is missing."
   },
-  "slowmodeLabel": "{duration} slowmode",
-  "@slowmodeLabel": {
-    "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "30s"
-      }
-    }
-  },
-  "slowmodeTooltipActive": "You are in slowmode. Please wait before sending another message.",
-  "@slowmodeTooltipActive": {
-    "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-  },
-  "slowmodeTooltipImmune": "Slowmode is enabled, but you are immune.",
-  "@slowmodeTooltipImmune": {
-    "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
-  },
   "slowmodeStatusEnabled": "Slowmode is enabled",
   "@slowmodeStatusEnabled": {
     "description": "Short label in the wide composer slowmode indicator when the reader is free to send."
@@ -5456,6 +5434,46 @@
       "durationLabel": {
         "type": "String",
         "example": "30 seconds"
+      }
+    }
+  },
+  "slowmodeDurationSeconds": "{count} sec",
+  "@slowmodeDurationSeconds": {
+    "description": "Abbreviated seconds part of the slowmode duration shown in the composer slowmode indicator and its tooltip.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "slowmodeDurationMinutes": "{count} min",
+  "@slowmodeDurationMinutes": {
+    "description": "Abbreviated minutes part of the slowmode duration shown in the composer slowmode indicator and its tooltip.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "slowmodeDurationHours": "{count} hr",
+  "@slowmodeDurationHours": {
+    "description": "Abbreviated hours part of the slowmode duration shown in the composer slowmode indicator and its tooltip.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "slowmodeDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@slowmodeDurationDays": {
+    "description": "Days part of the slowmode duration shown in the composer slowmode indicator and its tooltip.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
       }
     }
   },
@@ -5895,10 +5913,6 @@
   "@matureContentAppLockedBody": {
     "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
   },
-  "matureContentRegionLockedBody": "Due to mature content laws where you are, mature content is not available from here.",
-  "@matureContentRegionLockedBody": {
-    "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-  },
   "matureMessageHiddenPreview": "Message in an 18+ channel",
   "@matureMessageHiddenPreview": {
     "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -5915,22 +5929,6 @@
   "@ageRangeUnderMinimumBodyGoogle": {
     "description": "Body of the full-screen page shown on Android when the age range shared through Google Play is under 13."
   },
-  "ageRangeUnlockBody": "Where you are, the law says a date of birth you type in isn't enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
-  "@ageRangeUnlockBody": {
-    "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over."
-  },
-  "ageRangeUnlockBodyGoogle": "Where you are, the law says a date of birth you type in isn't enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
-  "@ageRangeUnlockBodyGoogle": {
-    "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over."
-  },
-  "ageRangeUnlockHelpLink": "How unlocking mature content works",
-  "@ageRangeUnlockHelpLink": {
-    "description": "Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings."
-  },
-  "ageRangeUnlockButton": "Unlock mature content",
-  "@ageRangeUnlockButton": {
-    "description": "Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first."
-  },
   "ageRangeUnlockUnderAdult": "Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn't sent to Fluxer.",
   "@ageRangeUnlockUnderAdult": {
     "description": "Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it."
@@ -5939,9 +5937,45 @@
   "@ageRangeUnlockUnderAdultGoogle": {
     "description": "Shown in the sensitive content settings on Android when the age range from the Google Account is under 18. The app keeps it on the device and never sends it."
   },
-  "ageRangeUnlockFailed": "Fluxer couldn't unlock mature content. Please try again later.",
-  "@ageRangeUnlockFailed": {
-    "description": "Shown under the \"Unlock mature content\" button when sending an age range of 18 or over to Fluxer failed."
+  "matureMediaBlurSkipTitle": "Show images and videos in 18+ channels without the blur",
+  "@matureMediaBlurSkipTitle": {
+    "description": "Title of the optional setting in the sensitive content settings that stops images and videos in 18+ channels from starting blurred."
+  },
+  "matureMediaBlurSkipBody": "In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Apple Account. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
+  "@matureMediaBlurSkipBody": {
+    "description": "Helper text under \"Show images and videos in 18+ channels without the blur\" in the sensitive content settings on iPhone and iPad."
+  },
+  "matureMediaBlurSkipBodyGoogle": "In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Google Account. Fluxer only gets the age range if it's 18 or over. An age range under 18 stays on this device.",
+  "@matureMediaBlurSkipBodyGoogle": {
+    "description": "Helper text under \"Show images and videos in 18+ channels without the blur\" in the sensitive content settings on Android."
+  },
+  "matureMediaBlurSkipHelpLink": "Learn more about 18+ content",
+  "@matureMediaBlurSkipHelpLink": {
+    "description": "Link to the help article about 18+ content, shown in the sensitive content settings."
+  },
+  "matureMediaBlurSkipButton": "Share age range",
+  "@matureMediaBlurSkipButton": {
+    "description": "Button under \"Show images and videos in 18+ channels without the blur\" that asks Apple or Google for the age range on the account."
+  },
+  "matureMediaBlurSkipFailed": "Fluxer couldn't use your age range. Please try again later.",
+  "@matureMediaBlurSkipFailed": {
+    "description": "Hint under the \"Share age range\" button when sending the age range failed."
+  },
+  "matureMediaBlurSkipSourceNotVerified": "Google hasn't verified the age on your Google Account, so Fluxer can't use it to skip the blur. You can still tap each image or video to show it.",
+  "@matureMediaBlurSkipSourceNotVerified": {
+    "description": "Hint under the \"Share age range\" button on Android when the age on the Google Account was only typed in by the user."
+  },
+  "matureMediaBlurSkipInstallFromPlayHint": "Sharing the age range on your Google Account needs the copy of Fluxer from Google Play.",
+  "@matureMediaBlurSkipInstallFromPlayHint": {
+    "description": "Hint under the \"Share age range\" button on Android when the app was not installed from Google Play."
+  },
+  "matureMediaBlurSkipFinishInPlayHint": "Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Share age range\" again.",
+  "@matureMediaBlurSkipFinishInPlayHint": {
+    "description": "Hint under the \"Share age range\" button on Android when Google Play needs the user to finish a step in the Play Store first. The quoted label must match the \"Share age range\" button."
+  },
+  "communityAdultsOnlyMessage": "This community is for adults only.",
+  "@communityAdultsOnlyMessage": {
+    "description": "Error dialog text when someone who is not an adult tries to join a community marked 18+."
   },
   "ageRangeUnlockDateOfBirthRequired": "Your account needs a date of birth before Fluxer can use your age range.",
   "@ageRangeUnlockDateOfBirthRequired": {
@@ -5994,14 +6028,6 @@
   "sensitiveContentAppLockedHint": "To choose \"Show\" here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".",
   "@sensitiveContentAppLockedHint": {
     "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-  },
-  "sensitiveContentInstallFromPlayHint": "Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.",
-  "@sensitiveContentInstallFromPlayHint": {
-    "description": "Hint under the \"Unlock mature content\" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play."
-  },
-  "sensitiveContentFinishInPlayHint": "Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.",
-  "@sensitiveContentFinishInPlayHint": {
-    "description": "Hint under the \"Unlock mature content\" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton."
   },
   "chatUploadingAttachmentsSummary": "Uploading {count, plural, =1{1 file} other{{count} files}}",
   "@chatUploadingAttachmentsSummary": {
@@ -7926,6 +7952,15 @@
     "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other{You're already using all {limit} allowed connections for this voice channel. Switch to this device or cancel.}}",
+  "@voiceConnectionConfirmLimitDescription": {
+    "description": "Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.",
+    "placeholders": {
+      "limit": {
         "type": "int"
       }
     }
@@ -10318,6 +10353,54 @@
   "@chatReplyMentionEnableTooltip": {
     "description": "Tooltip on the reply bar mention toggle when mention-on-reply is currently off."
   },
+  "chatReplyMentionWantsMentionTooltip": "{authorNickname} wants to be @mentioned on replies.",
+  "@chatReplyMentionWantsMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for an @mention on replies and you are warned before turning it off. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionWantsNoMentionTooltip": "{authorNickname} doesn't want to be @mentioned on replies.",
+  "@chatReplyMentionWantsNoMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for no @mention on replies and you are warned before turning it on. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionLikesMentionTooltip": "{authorNickname} prefers to be @mentioned on replies but is fine if you turn it off.",
+  "@chatReplyMentionLikesMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes an @mention on replies, and turning it off shows no warning. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionLikesNoMentionTooltip": "{authorNickname} prefers replies without an @mention but is fine if you turn it on.",
+  "@chatReplyMentionLikesNoMentionTooltip": {
+    "description": "Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes replies without an @mention, and turning it on shows no warning. The @ character is literal.",
+    "placeholders": {
+      "authorNickname": {
+        "type": "String",
+        "example": "Alice"
+      }
+    }
+  },
+  "chatReplyMentionConfirmTurnOffTooltip": "You'll be asked to confirm before turning it off.",
+  "@chatReplyMentionConfirmTurnOffTooltip": {
+    "description": "Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to wants an @mention. \"it\" is the @mention."
+  },
+  "chatReplyMentionConfirmTurnOnTooltip": "You'll be asked to confirm before turning it on.",
+  "@chatReplyMentionConfirmTurnOnTooltip": {
+    "description": "Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to doesn't want an @mention. \"it\" is the @mention."
+  },
   "chatReplyMentionAccessibilityLabel": "Mention replied user",
   "@chatReplyMentionAccessibilityLabel": {
     "description": "Accessibility label for the reply bar mention toggle."
@@ -12010,6 +12093,88 @@
       }
     }
   },
+  "channelSearchOpenFailedTitle": "Couldn't open search result",
+  "@channelSearchOpenFailedTitle": {
+    "description": "Title of the error dialog shown when a message search result can't be opened."
+  },
+  "channelSearchOpenFailedBody": "That message is gone, or you lost access to the conversation.",
+  "@channelSearchOpenFailedBody": {
+    "description": "Body of the error dialog shown when a message search result can't be opened."
+  },
+  "channelSearchErrorTitle": "Error",
+  "@channelSearchErrorTitle": {
+    "description": "Heading shown above the error message when a message search fails."
+  },
+  "channelSearchErrorFallback": "An error occurred while searching.",
+  "@channelSearchErrorFallback": {
+    "description": "Fallback error message shown when a message search fails without a server message."
+  },
+  "channelSearchLoadMoreFailed": "Couldn't load more results.",
+  "@channelSearchLoadMoreFailed": {
+    "description": "Error shown at the end of the mobile search results list when loading the next page fails."
+  },
+  "channelSearchTryAgain": "Try again",
+  "@channelSearchTryAgain": {
+    "description": "Button that retries a failed message search."
+  },
+  "channelSearchNothingToSearchTitle": "Nothing to search for",
+  "@channelSearchNothingToSearchTitle": {
+    "description": "Heading shown when the submitted search query produced no filter and no text the server could search on."
+  },
+  "channelSearchNothingToSearchBody": "No part of {query} could be applied. Fix the underlined value or add something to search for.",
+  "@channelSearchNothingToSearchBody": {
+    "description": "Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "channelSearchPageLimitNotice": "Only the first {maxPages} pages of results can be shown. Try a more specific search.",
+  "@channelSearchPageLimitNotice": {
+    "description": "Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.",
+    "placeholders": {
+      "maxPages": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uiPaginationGoToPage": "Go to page {page}",
+  "@uiPaginationGoToPage": {
+    "description": "Accessible label of each pagination page button. Preserve {page}.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "uiPaginationJumpToPage": "Jump to page",
+  "@uiPaginationJumpToPage": {
+    "description": "Accessible label of the pagination ellipsis button that reveals a page number input."
+  },
+  "uiPaginationPageInputLabel": "Go to page",
+  "@uiPaginationPageInputLabel": {
+    "description": "Accessible label of the pagination page number input."
+  },
+  "channelSearchScopeStatus": "Search scope: {label}",
+  "@channelSearchScopeStatus": {
+    "description": "Accessible label of the search results scope button announcing the current scope. Preserve {label}.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "channelSearchSortStatus": "Sort mode: {label}",
+  "@channelSearchSortStatus": {
+    "description": "Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "channelHeaderSearchFilterDescFrom": "a user",
   "@channelHeaderSearchFilterDescFrom": {
     "description": "Description for the from: search filter."
@@ -12069,6 +12234,81 @@
   "channelHeaderSearchFilterDescOrder": "asc or desc",
   "@channelHeaderSearchFilterDescOrder": {
     "description": "Description for the order: search filter."
+  },
+  "channelHeaderSearchFilterDescExcludeUser": "exclude a user",
+  "@channelHeaderSearchFilterDescExcludeUser": {
+    "description": "Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeHas": "exclude {values}",
+  "@channelHeaderSearchFilterDescExcludeHas": {
+    "description": "Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.",
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "channelHeaderSearchFilterDescExcludeIn": "exclude a channel",
+  "@channelHeaderSearchFilterDescExcludeIn": {
+    "description": "Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeLink": "exclude a hostname, e.g. example.com",
+  "@channelHeaderSearchFilterDescExcludeLink": {
+    "description": "Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeFileName": "exclude part of an attachment filename",
+  "@channelHeaderSearchFilterDescExcludeFileName": {
+    "description": "Description for the -filename: search filter. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchFilterDescExcludeFileType": "exclude a file extension, e.g. png",
+  "@channelHeaderSearchFilterDescExcludeFileType": {
+    "description": "Description for the -ext: search filter. Sentence case, no trailing punctuation."
+  },
+  "channelHeaderSearchScopeButtonLabel": "Search scope: {label}",
+  "@channelHeaderSearchScopeButtonLabel": {
+    "description": "Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "channelHeaderSearchSuggestionsLabel": "Search suggestions",
+  "@channelHeaderSearchSuggestionsLabel": {
+    "description": "Accessible label of the message search suggestions list; not visible."
+  },
+  "channelHeaderSearchShortcutsHint": "Arrow keys review suggestions. Enter selects, Escape clears, Tab moves on.",
+  "@channelHeaderSearchShortcutsHint": {
+    "description": "Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused."
+  },
+  "channelHeaderSearchSuggestionsAvailable": "{count, plural, =1{1 suggestion available} other{{count} suggestions available}}",
+  "@channelHeaderSearchSuggestionsAvailable": {
+    "description": "Screen reader announcement of how many message search suggestions are shown. Preserve {count}.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelHeaderSearchSuggestionPosition": "Suggestion {position} of {total}",
+  "@channelHeaderSearchSuggestionPosition": {
+    "description": "Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "channelHeaderSearchUnnamedChannel": "Unnamed",
+  "@channelHeaderSearchUnnamedChannel": {
+    "description": "Fallback name for a channel without a name in the message search suggestions."
+  },
+  "channelSearchDateNow": "Now",
+  "@channelSearchDateNow": {
+    "description": "Date suggestion in message search for the before, after and on filters that inserts the current date and time."
   },
   "channelDetailsSearchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@channelDetailsSearchResultCount": {
@@ -13470,10 +13710,6 @@
   "@giftPurchaseUnavailable": {
     "description": "Message in the gift purchase dialog when gifts cannot be bought."
   },
-  "premiumSixMonthGift": "6 month gift",
-  "@premiumSixMonthGift": {
-    "description": "Title of the six-month gift card in the Plutonium settings."
-  },
   "giftChatSendToPerson": "{count, plural, =1{Send your {length} gift to {name}?} other{Send your {count} gifts to {name}?}}",
   "@giftChatSendToPerson": {
     "description": "Question above the message box after buying a gift from a direct message.",
@@ -13545,25 +13781,12 @@
   "@giftCsvNever": {
     "description": "Value in the link expiry column when the link never stops working."
   },
-  "premiumPlutoniumTagline": "Unlock higher limits and exclusive features while supporting an independent communication platform.",
-  "premiumPurchaseMode": "Purchase mode",
-  "premiumForMe": "For me",
-  "premiumAsAGift": "As a gift",
   "premiumMonthly": "Monthly",
   "premiumYearly": "Yearly",
-  "premiumPerMonth": "per month",
-  "premiumPerYear": "per year",
-  "premiumOneTimePurchase": "one-time purchase",
-  "premiumSave17": "Save 17%",
-  "premiumUpgradeNow": "Upgrade now",
   "premiumBuyGift": "Buy gift",
-  "premiumOneYearGift": "1 year gift",
-  "premiumOneMonthGift": "1 month gift",
   "premiumScrollPrompt": "Scroll down to view all the perks included with Plutonium",
   "premiumFreeVsPlutonium": "Free vs Plutonium",
   "premiumFreeColumn": "Free",
-  "premiumGiftSectionTitle": "Gift Plutonium",
-  "premiumGiftSectionDescription": "Share the Plutonium experience with your friends by purchasing a gift subscription.",
   "premiumGiftBannerOne": "You have a new gift code waiting for you!",
   "premiumGiftBannerMany": "You have {count} new gift codes waiting for you!",
   "@premiumGiftBannerMany": {
@@ -13718,31 +13941,8 @@
       }
     }
   },
-  "storePlutoniumMonthSuffix": "/mo",
-  "storePlutoniumYearSuffix": "/yr",
   "storePlutoniumPriceOr": "or",
-  "storePlutoniumEmojiTitle": "Your emojis, everywhere",
-  "storePlutoniumEmojiBody": "Bring custom emojis and stickers from any of your communities into every chat and community you're in.",
-  "storePlutoniumProfileTitle": "A profile that stands out",
-  "storePlutoniumProfileBody": "Get an animated avatar and banner, a subscriber badge, the four-digit tag you want after your username*, and a separate profile for each community.",
-  "storePlutoniumFilesTitle": "Send files up to 500 MB",
-  "storePlutoniumFilesBody": "Share full-length videos and big files without shrinking them first. Free accounts can send up to 25 MB.",
-  "storePlutoniumStreamTitle": "Stream in 4K at 60 FPS",
-  "storePlutoniumStreamBody": "Share your screen or camera in up to 4K at 60 frames per second. Free accounts stream in up to 720p at 30.",
-  "storePlutoniumStreamTitleIos": "Stream in higher quality",
-  "@storePlutoniumStreamTitleIos": {
-    "description": "Title of the streaming perk on the iOS Plutonium page."
-  },
-  "storePlutoniumStreamBodyIos": "Share your screen or camera in up to 1080p at 60 frames per second in the app, and in up to 4K at 60 in the desktop app. Free accounts stream in up to 720p at 30.",
-  "@storePlutoniumStreamBodyIos": {
-    "description": "Body of the streaming perk on the iOS Plutonium page."
-  },
   "storePlutoniumManageHeading": "Your subscription",
-  "storePlutoniumCompareTitle": "Compare Free and Plutonium",
-  "storePlutoniumCompareMobileNote": "Not all of these features are in the mobile app. Some are only available on desktop.",
-  "storePlutoniumNotAvailable": "Not available",
-  "storePlutoniumAvailable": "Available",
-  "storePlutoniumCompareTag": "Pick the 4-digit number after your username*",
   "storePlutoniumCompareProfile": "A separate profile for each community",
   "storePlutoniumCompareBadge": "Subscriber badge on your profile",
   "storePlutoniumCompareBackgrounds": "Video call backgrounds you can save",
@@ -13753,29 +13953,54 @@
   "storePlutoniumCompareSavedMedia": "Media items you can save for later",
   "storePlutoniumCompareAnimatedEmoji": "Use animated emojis in messages",
   "storePlutoniumCompareCustomEmoji": "Use custom emojis and stickers in any community",
-  "storePlutoniumCompareVideo": "Video call and screen share quality",
   "storePlutoniumCompareAvatar": "Animated avatar and profile banner",
-  "storePlutoniumCompareEarlyAccess": "Early access to new features",
   "storePlutoniumCompareThemes": "Custom themes for the app",
-  "storePlutoniumVideoFree": "Up to 720p at 30 FPS",
-  "storePlutoniumVideoPlutonium": "Up to 4K at 60 FPS",
-  "storePlutoniumVideoPlutoniumIos": "Up to 1080p at 60 FPS in the app, up to 4K at 60 FPS on desktop",
-  "@storePlutoniumVideoPlutoniumIos": {
-    "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
+  "premiumPageTagFootnoteTags": "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same.",
+  "@premiumPageTagFootnoteTags": {
+    "description": "Footnote on the premium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged."
   },
-  "storePlutoniumTagFootnote": "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same. The #0000 tag is reserved for Fluxer Visionary members.",
-  "storePlutoniumTagFootnoteIos": "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same.",
-  "@storePlutoniumTagFootnoteIos": {
-    "description": "Footnote about the custom tag on the iOS Plutonium page."
+  "premiumPageTagFootnoteVisionary": "The #0000 tag is reserved for {productName} Visionary members.",
+  "@premiumPageTagFootnoteVisionary": {
+    "description": "Second sentence of the premium page footnote about custom username tags, followed by a link to learn more about Visionary. Keep #0000 unchanged. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
   },
   "storePlutoniumLearnVisionary": "Learn more about Visionary.",
-  "storePlutoniumDonatePrompt": "Just want to support Fluxer's open source development? ",
-  "storePlutoniumDonateLink": "Donate instead.",
-  "storePlutoniumHighlightsLead": "Subscribing funds Fluxer and unlocks",
+  "premiumPageSummaryLead": "Subscribing funds {productName} and unlocks",
+  "@premiumPageSummaryLead": {
+    "description": "Heading of the summary card in the premium page hero, followed by a short list of perks. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSummaryFiles": "Uploads up to {size}",
+  "@premiumPageSummaryFiles": {
+    "description": "Item in the summary card on the premium page hero. size is a formatted size such as 500 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSummaryMessages": "{count, plural, one {Send messages up to {countText} character} other {Send messages up to {countText} characters}}",
+  "@premiumPageSummaryMessages": {
+    "description": "Item in the summary card on the premium page hero. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "storePlutoniumHighlightEmoji": "Custom emoji and stickers in any chat",
   "storePlutoniumHighlightProfile": "Animated profile and badge, and a custom tag number",
-  "storePlutoniumHighlightFiles": "Uploads up to 500 MB",
-  "storePlutoniumHighlightMessages": "Send messages up to 4,000 characters",
   "storePlutoniumHighlightCommunityProfile": "A separate profile for each community",
   "storePlutoniumHighlightsMore": "And more",
   "storePlutoniumRenewsThroughPlay": "Renews automatically through Google Play until you cancel.",
@@ -13813,14 +14038,6 @@
   "@storePlutoniumClaimFailedBody": {
     "description": "Body of the dialog shown when the App Store confirmed a purchase but the server refused to add Plutonium."
   },
-  "storePlutoniumSavePercent": "Save {percent}%",
-  "@storePlutoniumSavePercent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "storePlutoniumWaiting": "Purchase received. Plutonium will show here once it activates.",
   "storePlutoniumApprovalPending": "Your purchase is waiting for approval. Plutonium is added to your account once it's approved.",
   "@storePlutoniumApprovalPending": {
@@ -13833,6 +14050,390 @@
   "storePlutoniumRetry": "Try again",
   "@storePlutoniumRetry": {
     "description": "Button on the Plutonium page that loads the plans again after a failure."
+  },
+  "premiumPageYearlyPrice": "{price}/yr",
+  "@premiumPageYearlyPrice": {
+    "description": "Compact yearly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageMonthlyPrice": "{price}/mo",
+  "@premiumPageMonthlyPrice": {
+    "description": "Compact monthly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPagePriceSaving": "Paying yearly costs {percent}% less than paying monthly.",
+  "@premiumPagePriceSaving": {
+    "description": "Plain line under the yearly price on the premium page. percent is a whole number such as 17.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPagePlanSaving": "Save {percent}%",
+  "@premiumPagePlanSaving": {
+    "description": "Short tag on the yearly option in the premium page bottom bar on phones. percent is a whole number such as 17.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPageSubscribeYearly": "Subscribe yearly",
+  "@premiumPageSubscribeYearly": {
+    "description": "premium page button that starts a yearly subscription purchase."
+  },
+  "premiumPageSubscribeMonthly": "Subscribe monthly",
+  "@premiumPageSubscribeMonthly": {
+    "description": "premium page button that starts a monthly subscription purchase."
+  },
+  "premiumPageRedeemGiftCode": "Redeem a gift code",
+  "@premiumPageRedeemGiftCode": {
+    "description": "premium page link that opens the gift code settings."
+  },
+  "premiumPageGift": "Gift {premiumProductName}",
+  "@premiumPageGift": {
+    "description": "premium page button that opens the gift purchase sheet. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageHeroLead": "{premiumProductName} is the main way people support {productName}. You get higher limits and a few extras on your own account in return.",
+  "@premiumPageHeroLead": {
+    "description": "premium page hero text for people without the paid tier. premiumProductName is the paid tier name and productName is the app name, both set by the instance.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      },
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPagePremiumInfoLink": "Learn more about {premiumProductName}",
+  "@premiumPagePremiumInfoLink": {
+    "description": "Link on the premium page hero on self-hosted instances. premiumProductName is the paid tier name set by the instance. Opens a page chosen by the instance admin.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageMemberThanks": "You're a {premiumProductName} member. Thanks for supporting an independent communication platform.",
+  "@premiumPageMemberThanks": {
+    "description": "premium page text for members. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageMember": "You're a {premiumProductName} member.",
+  "@premiumPageMember": {
+    "description": "premium page text for members on a self-hosted instance. premiumProductName is the paid tier name set by the instance.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageGiftedThanks": "Someone gifted you {premiumProductName}. Your perks stay active until {date}.",
+  "@premiumPageGiftedThanks": {
+    "description": "premium page hero text for members on gifted time. premiumProductName is the paid tier name. date is a formatted calendar date.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageLapsed": "Your {premiumProductName} perks have ended. Subscribe again to bring them back.",
+  "@premiumPageLapsed": {
+    "description": "premium page hero text when a subscription has ended. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageGrace": "We could not renew your subscription. Update your payment method to keep your perks.",
+  "@premiumPageGrace": {
+    "description": "premium page hero text while a failed renewal is in its grace period."
+  },
+  "premiumPageGiftGrace": "Your gift time has ended. Subscribe to keep {premiumProductName}.",
+  "@premiumPageGiftGrace": {
+    "description": "premium page hero text while gifted time is in its short grace period after ending. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageAboutCompany": "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it.",
+  "@premiumPageAboutCompany": {
+    "description": "Quote from the founder of Fluxer on the premium page, shown above his photo and name. Keep Fluxer Platform AB unchanged."
+  },
+  "premiumPageAboutFounderRole": "Creator of Fluxer",
+  "@premiumPageAboutFounderRole": {
+    "description": "Role shown under the name of the founder of Fluxer, below his quote on the premium page."
+  },
+  "premiumPageAboutLink": "Why {productName} has {premiumProductName}",
+  "@premiumPageAboutLink": {
+    "description": "Link at the end of the premium page section about the company. Opens a help article on the website. productName is the app name and premiumProductName is the paid tier name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageAddsTitle": "What {premiumProductName} adds",
+  "@premiumPageAddsTitle": {
+    "description": "Heading of the premium page list of everything the paid tier changes on your account. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageShowcaseStream": "Screen share in up to {resolution} at {fps} fps",
+  "@premiumPageShowcaseStream": {
+    "description": "Caption under a premium page illustration of a screen share. resolution is a video size such as 4K or 1080p, fps is a number such as 120.",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageShowcaseStreamIos": "Screen share in up to {resolution} at {fps} fps in the desktop app",
+  "@premiumPageShowcaseStreamIos": {
+    "description": "Caption under a premium page illustration of a screen share in the iOS app. resolution is a video size such as 4K, fps is a number such as 120.",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageShowcaseUpload": "Send files up to {size}",
+  "@premiumPageShowcaseUpload": {
+    "description": "Caption on the premium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageStreamBadge": "{resolution} {fps} FPS",
+  "@premiumPageStreamBadge": {
+    "description": "Badge on the premium page screen share illustration. resolution is a technical token such as 4K. FPS is a technical token.",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageVideoQualityValue": "{resolution} at {fps} fps",
+  "@premiumPageVideoQualityValue": {
+    "description": "Video quality value on the premium page, such as \"720p at 30 fps\".",
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPagePerkCustomTag": "Pick the 4-digit number after your username",
+  "@premiumPagePerkCustomTag": {
+    "description": "premium page list item for the custom username tag perk."
+  },
+  "premiumPagePerkScreenShare": "Screen share quality",
+  "@premiumPagePerkScreenShare": {
+    "description": "premium page list item for screen share resolution and frame rate."
+  },
+  "premiumPagePerkCamera": "Camera quality",
+  "@premiumPagePerkCamera": {
+    "description": "premium page list item for camera video resolution."
+  },
+  "premiumPagePerkEntranceSound": "An entrance sound that plays when you join a voice channel",
+  "@premiumPagePerkEntranceSound": {
+    "description": "premium page list item for the voice channel entrance sound perk."
+  },
+  "premiumPageTagFootnoteMarker": "Footnote about custom tags",
+  "@premiumPageTagFootnoteMarker": {
+    "description": "Screen reader label for the asterisk that jumps to the custom tag footnote on the premium page."
+  },
+  "premiumPageFreeTitle": "Free for everyone",
+  "@premiumPageFreeTitle": {
+    "description": "Heading of the premium page section about what every account and every community gets for free."
+  },
+  "premiumPageFreeAccountTitle": "Your account",
+  "@premiumPageFreeAccountTitle": {
+    "description": "premium page heading over the list of what every account gets for free."
+  },
+  "premiumPageFreeCommunityTitle": "Every community",
+  "@premiumPageFreeCommunityTitle": {
+    "description": "premium page heading over the list of what every community gets for free."
+  },
+  "premiumPageFreeCommunities": "{count, plural, one {Join up to {countText} community} other {Join up to {countText} communities}}",
+  "@premiumPageFreeCommunities": {
+    "description": "premium page item in the list of what every account gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeMessageLength": "{count, plural, one {Messages up to {countText} character long} other {Messages up to {countText} characters long}}",
+  "@premiumPageFreeMessageLength": {
+    "description": "premium page item in the list of what every account gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeCalls": "Voice and video calls and screen sharing",
+  "@premiumPageFreeCalls": {
+    "description": "premium page item in the list of what every account gets for free."
+  },
+  "premiumPageFreeEmojis": "{count, plural, one {{countText} custom emoji} other {{countText} custom emojis}}",
+  "@premiumPageFreeEmojis": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeStickers": "{count, plural, one {{countText} sticker} other {{countText} stickers}}",
+  "@premiumPageFreeStickers": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeRoleIcons": "Role icons",
+  "@premiumPageFreeRoleIcons": {
+    "description": "premium page item in the list of what every community gets for free."
+  },
+  "premiumPageFreeAnimatedIcon": "An animated icon and banner",
+  "@premiumPageFreeAnimatedIcon": {
+    "description": "premium page item in the list of what every community gets for free. Means the community icon and banner."
+  },
+  "premiumPageFreeRoles": "{count, plural, one {{countText} role} other {{countText} roles}}",
+  "@premiumPageFreeRoles": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeChannels": "{count, plural, one {{countText} channel} other {{countText} channels}}",
+  "@premiumPageFreeChannels": {
+    "description": "premium page item in the list of what every community gets for free. countText is count formatted as a number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageFreeNoBoosts": "There are no boosts. {premiumProductName} only changes your own account.",
+  "@premiumPageFreeNoBoosts": {
+    "description": "Note under the list of what every community gets for free on the premium page. Boosts means paying to upgrade a community. premiumProductName is the paid tier name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSupportTitle": "Other ways to support {productName}",
+  "@premiumPageSupportTitle": {
+    "description": "Heading of the premium page section about the Operator Pass and donations. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageSupportLead": "If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support {productName}.",
+  "@premiumPageSupportLead": {
+    "description": "Text under the premium page heading about other ways to support the app. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageOperatorPassBody": "A one-time purchase that comes with a numbered certificate.",
+  "@premiumPageOperatorPassBody": {
+    "description": "Short description of the Operator Pass on the premium page."
+  },
+  "premiumPageDonateTitle": "Donate",
+  "@premiumPageDonateTitle": {
+    "description": "Link on the premium page that opens the donation page on the website."
+  },
+  "premiumPageDonateBody": "Give any amount, once, every month or every year.",
+  "@premiumPageDonateBody": {
+    "description": "Short description of donations on the premium page."
+  },
+  "premiumPageClosing": "If you choose to support {productName}, thank you.",
+  "@premiumPageClosing": {
+    "description": "Line at the end of the premium page. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumPageClosingGift": "Your remaining gift time is added after your paid period.",
+  "@premiumPageClosingGift": {
+    "description": "Line at the end of the premium page for members on gifted time."
   },
   "storePlutoniumVisionaryStatus": "Visionary already includes permanent access, so a recurring subscription isn't needed.",
   "userSettingsNavPrivacyDashboard": "Privacy dashboard",
@@ -14367,25 +14968,49 @@
   "@notificationsMentionNoPreferenceName": {
     "description": "Mention preference option: no preference."
   },
-  "notificationsMentionNoPreferenceDescription": "Respect the sender's intent, with no warning when they toggle the @ mention",
-  "@notificationsMentionNoPreferenceDescription": {
-    "description": "Description for the no preference mention option."
+  "notificationsMentionNoPreferenceBody": "People choose whether to @mention you when they reply.",
+  "@notificationsMentionNoPreferenceBody": {
+    "description": "Description of the \"No preference\" reply mention option. The @ character is literal."
   },
   "notificationsMentionPreferMentionName": "Prefer @mention",
   "@notificationsMentionPreferMentionName": {
-    "description": "Mention preference option: prefer @mention."
+    "description": "Reply mention preference option. Replies @mention the user by default and people can turn it off without a warning. The @ is literal. Keep it concise."
   },
-  "notificationsMentionPreferMentionDescription": "Default replies to @mention you, and warn the sender if they disable it",
-  "@notificationsMentionPreferMentionDescription": {
-    "description": "Description for the prefer @mention option."
+  "notificationsMentionPreferMentionBody": "Replies @mention you by default. People can turn it off without a warning.",
+  "@notificationsMentionPreferMentionBody": {
+    "description": "Description of the \"Prefer @mention\" reply mention option. The @ character is literal."
+  },
+  "notificationsMentionPreferMentionWarnName": "Prefer @mention, with a warning",
+  "@notificationsMentionPreferMentionWarnName": {
+    "description": "Reply mention preference option. Replies @mention the user by default and people are warned before turning it off. The @ is literal. Keep it concise."
+  },
+  "notificationsMentionPreferMentionWarnBody": "Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.",
+  "@notificationsMentionPreferMentionWarnBody": {
+    "description": "Description of the \"Prefer @mention, with a warning\" option. The @ button is the mention toggle above the message box. The @ character is literal."
   },
   "notificationsMentionPreferNoMentionName": "Prefer no @mention",
   "@notificationsMentionPreferNoMentionName": {
-    "description": "Mention preference option: prefer no @mention."
+    "description": "Reply mention preference option. Replies do not @mention the user by default and people can turn it on without a warning. The @ is literal. Keep it concise."
   },
-  "notificationsMentionPreferNoMentionDescription": "Default replies to omit the @mention, and warn the sender if they enable it",
-  "@notificationsMentionPreferNoMentionDescription": {
-    "description": "Description for the prefer no @mention option."
+  "notificationsMentionPreferNoMentionBody": "Replies don't @mention you by default. People can turn it on without a warning.",
+  "@notificationsMentionPreferNoMentionBody": {
+    "description": "Description of the \"Prefer no @mention\" reply mention option. The @ character is literal."
+  },
+  "notificationsMentionPreferNoMentionWarnName": "Prefer no @mention, with a warning",
+  "@notificationsMentionPreferNoMentionWarnName": {
+    "description": "Reply mention preference option. Replies do not @mention the user by default and people are warned before turning it on. The @ is literal. Keep it concise."
+  },
+  "notificationsMentionPreferNoMentionWarnBody": "Replies don't @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.",
+  "@notificationsMentionPreferNoMentionWarnBody": {
+    "description": "Description of the \"Prefer no @mention, with a warning\" option. The @ button is the mention toggle above the message box. The @ character is literal."
+  },
+  "notificationsMentionPreferenceSearchWarning": "Warning",
+  "@notificationsMentionPreferenceSearchWarning": {
+    "description": "Settings search synonym for the reply mention preference. Used to match this term when the user types it in the settings search bar."
+  },
+  "notificationsMentionPreferenceSearchLock": "Lock",
+  "@notificationsMentionPreferenceSearchLock": {
+    "description": "Settings search synonym for the lock shown on the reply @mention button. Used to match this term when the user types it in the settings search bar."
   },
   "notificationsTtsSectionTitle": "Text-to-speech notifications",
   "@notificationsTtsSectionTitle": {
@@ -15270,10 +15895,22 @@
   "@quickSwitcherFooterPrefixHint": {
     "description": "Footer hint in the desktop quick switcher. Each placeholder is a prefix symbol shown as a small key chip.",
     "placeholders": {
-      "peoplePrefix": {"type": "String", "example": "@"},
-      "textChannelPrefix": {"type": "String", "example": "#"},
-      "voiceChannelPrefix": {"type": "String", "example": "!"},
-      "communityPrefix": {"type": "String", "example": "*"}
+      "peoplePrefix": {
+        "type": "String",
+        "example": "@"
+      },
+      "textChannelPrefix": {
+        "type": "String",
+        "example": "#"
+      },
+      "voiceChannelPrefix": {
+        "type": "String",
+        "example": "!"
+      },
+      "communityPrefix": {
+        "type": "String",
+        "example": "*"
+      }
     }
   },
   "discoverySidebarApps": "Apps",
@@ -15292,24 +15929,19 @@
   "@discoverySidebarComingSoonItem": {
     "description": "Accessible label for a disabled Explore sidebar navigation item.",
     "placeholders": {
-      "itemLabel": {"type": "String", "example": "Apps"}
+      "itemLabel": {
+        "type": "String",
+        "example": "Apps"
+      }
     }
   },
   "quickSwitcherSectionPeople": "People",
   "@quickSwitcherSectionPeople": {
     "description": "Quick switcher section header for user results."
   },
-  "quickSwitcherSectionGroupMessages": "Group messages",
-  "@quickSwitcherSectionGroupMessages": {
-    "description": "Quick switcher section header for group DM results."
-  },
   "quickSwitcherSectionTextChannels": "Text channels",
   "@quickSwitcherSectionTextChannels": {
     "description": "Quick switcher section header for text channel results."
-  },
-  "quickSwitcherSectionThreads": "Threads",
-  "@quickSwitcherSectionThreads": {
-    "description": "Quick switcher section header for thread and forum post results."
   },
   "quickSwitcherSectionVoiceChannels": "Voice channels",
   "@quickSwitcherSectionVoiceChannels": {
@@ -15318,10 +15950,6 @@
   "quickSwitcherSectionCommunities": "Communities",
   "@quickSwitcherSectionCommunities": {
     "description": "Quick switcher section header for guild results."
-  },
-  "quickSwitcherSectionSettings": "Settings",
-  "@quickSwitcherSectionSettings": {
-    "description": "Quick switcher section header for settings results."
   },
   "quickSwitcherHomeLabel": "Home",
   "@quickSwitcherHomeLabel": {
@@ -15390,42 +16018,6 @@
   "quickSwitcherFriendsNoMatchHint": "Try a different name.",
   "@quickSwitcherFriendsNoMatchHint": {
     "description": "Empty state hint when friends tab search has no matches."
-  },
-  "quickSwitcherSearchAliasUser": "User",
-  "@quickSwitcherSearchAliasUser": {
-    "description": "Quick switcher search alias for user settings."
-  },
-  "quickSwitcherSearchAliasYou": "You",
-  "@quickSwitcherSearchAliasYou": {
-    "description": "Quick switcher search alias for user settings."
-  },
-  "quickSwitcherSearchAliasDm": "DM",
-  "@quickSwitcherSearchAliasDm": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasDms": "DMs",
-  "@quickSwitcherSearchAliasDms": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasMessages": "Messages",
-  "@quickSwitcherSearchAliasMessages": {
-    "description": "Quick switcher search alias for the home DM list."
-  },
-  "quickSwitcherSearchAliasFav": "Fav",
-  "@quickSwitcherSearchAliasFav": {
-    "description": "Quick switcher search alias for favorites."
-  },
-  "quickSwitcherSearchAliasStarred": "Starred",
-  "@quickSwitcherSearchAliasStarred": {
-    "description": "Quick switcher search alias for favorites."
-  },
-  "quickSwitcherSearchAliasInbox": "Inbox",
-  "@quickSwitcherSearchAliasInbox": {
-    "description": "Quick switcher search alias for notifications."
-  },
-  "quickSwitcherSearchAliasSaved": "Saved",
-  "@quickSwitcherSearchAliasSaved": {
-    "description": "Quick switcher search alias for bookmarks."
   },
   "uiClose": "Close",
   "@uiClose": {
@@ -20183,6 +20775,14 @@
   "channelDetailsAnnouncementChannel": "Announcement channel",
   "channelSettingsAnnouncementChannel": "Announcement channel",
   "channelSettingsAnnouncementChannelDescription": "Lets other communities follow this channel and get copies of what you publish.",
+  "channelSettingsModeratorsSeeAnonymousVotes": "Moderators can see anonymous votes",
+  "@channelSettingsModeratorsSeeAnonymousVotes": {
+    "description": "Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel."
+  },
+  "channelSettingsModeratorsSeeAnonymousVotesDescription": "Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted.",
+  "@channelSettingsModeratorsSeeAnonymousVotesDescription": {
+    "description": "Description under the Moderators can see anonymous votes switch in channel settings. \"See votes on anonymous polls\" is the name of a permission and must match its translation."
+  },
   "channelSettingsStopAnnouncementTitle": "Stop being an announcement channel?",
   "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 channel follows this channel. Converting it to a text channel removes that follow.} other{{count} channels follow this channel. Converting it to a text channel removes those follows.}}",
   "@channelSettingsStopAnnouncementBody": {
@@ -22183,6 +22783,18 @@
   "@desktopBadgeUnreadMessagesNoCount": {
     "description": "Accessible description of the taskbar badge dot shown when there are unread messages but no mentions."
   },
+  "notificationsInAppLabel": "Show in-app notifications",
+  "@notificationsInAppLabel": {
+    "description": "Notification setting toggle on mobile. Shows a banner at the top of the app when a message arrives while the app is open."
+  },
+  "notificationsInAppDescription": "Show a banner at the top of the app when a new message arrives while you're using it.",
+  "@notificationsInAppDescription": {
+    "description": "Description for the in-app notifications toggle on mobile."
+  },
+  "inAppNotificationSemanticsHint": "Double tap to open. Swipe left for the next notification.",
+  "@inAppNotificationSemanticsHint": {
+    "description": "Screen reader hint for the in-app message notification banner shown at the top of the app."
+  },
   "notificationsUnreadMessageBadgeLabel": "Enable unread message badge",
   "@notificationsUnreadMessageBadgeLabel": {
     "description": "Notification setting toggle on desktop. Shows a dot on the app icon when there are unread messages without mentions."
@@ -23163,6 +23775,82 @@
   "@searchProviderDefaultHint": {
     "description": "Hint next to the default search provider in a provider submenu."
   },
+  "searchProviderPickerWebSearchTitle": "Pick a web search provider",
+  "@searchProviderPickerWebSearchTitle": {
+    "description": "Title of the dialog that asks the user to choose a web search provider the first time they search the web."
+  },
+  "searchProviderPickerReverseImageTitle": "Pick a reverse image search provider",
+  "@searchProviderPickerReverseImageTitle": {
+    "description": "Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image."
+  },
+  "searchProviderPickerTranslationTitle": "Pick a translation provider",
+  "@searchProviderPickerTranslationTitle": {
+    "description": "Title of the dialog that asks the user to choose a translation provider the first time they translate text."
+  },
+  "searchProviderPickerWebSearchLabel": "Web search provider",
+  "@searchProviderPickerWebSearchLabel": {
+    "description": "Label of the provider select in the web search provider picker dialog."
+  },
+  "searchProviderPickerReverseImageLabel": "Reverse image search provider",
+  "@searchProviderPickerReverseImageLabel": {
+    "description": "Label of the provider select in the reverse image search provider picker dialog."
+  },
+  "searchProviderPickerTranslationLabel": "Translation provider",
+  "@searchProviderPickerTranslationLabel": {
+    "description": "Label of the provider select in the translation provider picker dialog."
+  },
+  "searchProviderPickerWebSearchDescription": "Choose where {productName} should search highlighted text. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerWebSearchDescription": {
+    "description": "Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerReverseImageDescription": "Choose where {productName} should send images for reverse image search. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerReverseImageDescription": {
+    "description": "Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerTranslationDescription": "Choose where {productName} should send highlighted text for translation. We'll remember your pick. You can change it or add your own provider later in {settingsPath}.",
+  "@searchProviderPickerTranslationDescription": {
+    "description": "Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "settingsPath": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerSettingsPath": "{settings} > {section}",
+  "@searchProviderPickerSettingsPath": {
+    "description": "Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.",
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProviderPickerSearchAction": "Search",
+  "@searchProviderPickerSearchAction": {
+    "description": "Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search."
+  },
   "chatMessageCopySelection": "Copy",
   "@chatMessageCopySelection": {
     "description": "Message context menu action that copies the selected text."
@@ -23720,6 +24408,91 @@
   "quickSwitcherAccountSessionExpired": "Session expired",
   "@quickSwitcherAccountSessionExpired": {
     "description": "Quick switcher row subtitle for another account whose session expired."
+  },
+  "quickSwitcherSectionPreviousChannels": "Previous channels",
+  "@quickSwitcherSectionPreviousChannels": {
+    "description": "Quick switcher section header above the channels the user visited most recently."
+  },
+  "quickSwitcherSectionUnreadChannels": "Unread channels",
+  "@quickSwitcherSectionUnreadChannels": {
+    "description": "Quick switcher section header above the unread channels of the current community."
+  },
+  "quickSwitcherSearchingTextChannels": "Searching text channels",
+  "@quickSwitcherSearchingTextChannels": {
+    "description": "Quick switcher header shown while the query starts with # and only text channels are searched."
+  },
+  "quickSwitcherSearchingVoiceChannels": "Searching voice channels",
+  "@quickSwitcherSearchingVoiceChannels": {
+    "description": "Quick switcher header shown while the query starts with ! and only voice channels are searched."
+  },
+  "quickSwitcherSearchingCommunities": "Searching communities",
+  "@quickSwitcherSearchingCommunities": {
+    "description": "Quick switcher header shown while the query starts with * and only communities are searched."
+  },
+  "quickSwitcherGoToMessage": "Go to message",
+  "@quickSwitcherGoToMessage": {
+    "description": "Quick switcher result title shown when the query is a pasted channel or message link."
+  },
+  "quickSwitcherOpenLink": "Open link",
+  "@quickSwitcherOpenLink": {
+    "description": "Quick switcher result title shown when the query is a pasted app deep link."
+  },
+  "quickSwitcherSearchingPeople": "Searching for people...",
+  "@quickSwitcherSearchingPeople": {
+    "description": "Screen reader announcement while the quick switcher is fetching community members for an @ search."
+  },
+  "quickSwitcherSuggestionForQuery": "Autocomplete suggestion for {query}: {label}, {position} of {count}",
+  "@quickSwitcherSuggestionForQuery": {
+    "description": "Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherSuggestion": "Autocomplete suggestion: {label}, {position} of {count}",
+  "@quickSwitcherSuggestion": {
+    "description": "Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherResultPosition": "{position} of {count}",
+  "@quickSwitcherResultPosition": {
+    "description": "Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSwitcherRecentChannelsEmpty": "Your recent channels show up here",
+  "@quickSwitcherRecentChannelsEmpty": {
+    "description": "Empty state title in the quick switcher before typing, when there are no recent channels to list yet."
+  },
+  "quickSwitcherNoOtherAccounts": "No other accounts are signed in",
+  "@quickSwitcherNoOtherAccounts": {
+    "description": "Empty state title in the quick switcher scoped to other accounts when no other account is signed in."
   },
   "keybindsMoreOptions": "More keybind options",
   "@keybindsMoreOptions": {
@@ -24406,6 +25179,18 @@
   "@permissionRequestToSpeakChannelDescription": {
     "description": "Permission description at channel scope."
   },
+  "permissionModerateStage": "Moderate stage",
+  "@permissionModerateStage": {
+    "description": "Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens."
+  },
+  "permissionModerateStageDescription": "Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.",
+  "@permissionModerateStageDescription": {
+    "description": "Permission description at community scope."
+  },
+  "permissionModerateStageChannelDescription": "Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.",
+  "@permissionModerateStageChannelDescription": {
+    "description": "Permission description at channel scope."
+  },
   "permissionCategoryStage": "Stage",
   "@permissionCategoryStage": {
     "description": "Permission editor section for stage channel permissions."
@@ -24836,6 +25621,15 @@
       }
     }
   },
+  "stageOtherDevicesLimitPrompt": "{limit, plural, =1{You're already in this stage on another device. Switch to this device or cancel.} other{You're already using all {limit} allowed connections for this stage. Switch to this device or cancel.}}",
+  "@stageOtherDevicesLimitPrompt": {
+    "description": "Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "a11yRecording": "recording",
   "@a11yRecording": {
     "description": "Spoken after a button's name while it is recording, e.g. 'Voice message, recording'."
@@ -24852,6 +25646,10 @@
   "a11yMoreOptions": "More options",
   "@a11yMoreOptions": {
     "description": "Screen reader action that opens an item's context menu."
+  },
+  "a11yOpensMenu": "Opens a menu",
+  "@a11yOpensMenu": {
+    "description": "Screen reader hint on a button that opens a pop-up menu, such as the options button inside a search field."
   },
   "channelA11yTextKind": "text channel",
   "@channelA11yTextKind": {
@@ -26148,6 +26946,10 @@
   "@stageMusicTurnOn": {
     "description": "Button that turns on the stage waiting music."
   },
+  "stageMusicLive": "Music is off while the stage is live",
+  "@stageMusicLive": {
+    "description": "Tooltip shown when the stage waiting music is blocked because the stage is live."
+  },
   "stageMusicDeafened": "Music is off while you are deafened",
   "@stageMusicDeafened": {
     "description": "Tooltip shown when the stage waiting music is blocked because you are deafened."
@@ -26314,5 +27116,1993 @@
   "navA11yTyping": "typing",
   "@navA11yTyping": {
     "description": "Spoken after a person's or conversation's name while they are typing, e.g. 'Alice, typing'."
+  },
+  "composerPlusCreatePoll": "Create poll",
+  "@composerPlusCreatePoll": {
+    "description": "Menu item that opens the form for creating a poll in the current channel."
+  },
+  "pollCreateTitle": "Create a poll",
+  "@pollCreateTitle": {
+    "description": "Title of the dialog for creating a poll."
+  },
+  "pollCreatePost": "Post",
+  "@pollCreatePost": {
+    "description": "Button that posts a new poll in the channel."
+  },
+  "pollCreateQuestionLabel": "Question",
+  "@pollCreateQuestionLabel": {
+    "description": "Label of the question field when creating a poll."
+  },
+  "pollCreateQuestionHint": "What do you want to ask?",
+  "@pollCreateQuestionHint": {
+    "description": "Placeholder of the question field when creating a poll."
+  },
+  "pollCreateQuestionRequired": "Enter a question.",
+  "@pollCreateQuestionRequired": {
+    "description": "Error shown when someone tries to post a poll without a question."
+  },
+  "pollCreateAnswersLabel": "Answers",
+  "@pollCreateAnswersLabel": {
+    "description": "Label of the answer fields when creating a poll."
+  },
+  "pollCreateAnswerHint": "Answer {number}",
+  "@pollCreateAnswerHint": {
+    "description": "Placeholder of one answer field when creating a poll. number is the position of the answer.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollCreateAnswerRequired": "Add at least one answer.",
+  "@pollCreateAnswerRequired": {
+    "description": "Error shown when someone tries to post a poll without any answers."
+  },
+  "pollCreateAddAnswer": "Add answer",
+  "@pollCreateAddAnswer": {
+    "description": "Button that adds another answer field when creating a poll."
+  },
+  "pollCreateRemoveAnswer": "Remove answer {number}",
+  "@pollCreateRemoveAnswer": {
+    "description": "Accessible label of the button that removes an answer field. number is the position of the answer.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollCreateAddEmoji": "Add emoji",
+  "@pollCreateAddEmoji": {
+    "description": "Button that picks an emoji for a poll answer."
+  },
+  "pollCreateAddEmojiToQuestion": "Add emoji to question",
+  "@pollCreateAddEmojiToQuestion": {
+    "description": "Button next to the poll question field that inserts an emoji into the question."
+  },
+  "pollCreateChangeEmoji": "Change emoji",
+  "@pollCreateChangeEmoji": {
+    "description": "Button that picks a different emoji for a poll answer."
+  },
+  "pollCreateRemoveEmoji": "Remove emoji",
+  "@pollCreateRemoveEmoji": {
+    "description": "Button that removes the emoji from a poll answer."
+  },
+  "pollCreateDurationLabel": "Duration",
+  "@pollCreateDurationLabel": {
+    "description": "Label of the field that sets how long a poll stays open."
+  },
+  "pollCreateAllowMultiple": "Allow multiple answers",
+  "@pollCreateAllowMultiple": {
+    "description": "Switch that lets voters pick more than one answer on a poll."
+  },
+  "pollCreateVotesLabel": "Votes",
+  "@pollCreateVotesLabel": {
+    "description": "Label of the choice between public and anonymous votes when creating a poll."
+  },
+  "pollCreateVotesPublic": "Public",
+  "@pollCreateVotesPublic": {
+    "description": "Option when creating a poll. Everyone who can see the poll can see who voted for each answer."
+  },
+  "pollCreateVotesAnonymous": "Anonymous",
+  "@pollCreateVotesAnonymous": {
+    "description": "Option when creating a poll. Other members only see the vote counts, not who voted for which answer."
+  },
+  "pollCreateMoreOptions": "More options",
+  "@pollCreateMoreOptions": {
+    "description": "Title of the collapsed section with the less common poll settings, such as when results are shown."
+  },
+  "pollCreateShowResultsLabel": "Show results",
+  "@pollCreateShowResultsLabel": {
+    "description": "Label of the choice of when the vote counts of a poll are shown, when creating a poll."
+  },
+  "pollCreateResultsAlways": "Always",
+  "@pollCreateResultsAlways": {
+    "description": "Option when creating a poll. The vote counts are shown at any time."
+  },
+  "pollCreateResultsAlwaysHint": "Everyone can see the counts while the poll is open.",
+  "@pollCreateResultsAlwaysHint": {
+    "description": "Hint under the Always option of Show results when creating a poll."
+  },
+  "pollCreateResultsAfterVoting": "After voting",
+  "@pollCreateResultsAfterVoting": {
+    "description": "Option when creating a poll. Each person sees the vote counts once they have voted."
+  },
+  "pollCreateResultsAfterVotingHint": "People see the counts once they vote.",
+  "@pollCreateResultsAfterVotingHint": {
+    "description": "Hint under the After voting option of Show results when creating a poll."
+  },
+  "pollCreateResultsAfterEnd": "When the poll ends",
+  "@pollCreateResultsAfterEnd": {
+    "description": "Option when creating a poll. The vote counts are shown once the poll has ended."
+  },
+  "pollCreateResultsAfterEndHint": "Counts stay hidden until the poll ends.",
+  "@pollCreateResultsAfterEndHint": {
+    "description": "Hint under the When the poll ends option of Show results when creating a poll."
+  },
+  "pollCreateResultsSummaryAlways": "Results always shown",
+  "@pollCreateResultsSummaryAlways": {
+    "description": "Summary next to More options when creating a poll. The vote counts are shown at any time."
+  },
+  "pollCreateResultsSummaryAfterVoting": "Results shown after voting",
+  "@pollCreateResultsSummaryAfterVoting": {
+    "description": "Summary next to More options when creating a poll. Each person sees the vote counts once they have voted."
+  },
+  "pollCreateResultsSummaryAfterEnd": "Results shown when the poll ends",
+  "@pollCreateResultsSummaryAfterEnd": {
+    "description": "Summary next to More options when creating a poll. The vote counts are shown once the poll has ended."
+  },
+  "pollCreateSummaryWithMultiple": "{results}, multiple answers allowed",
+  "@pollCreateSummaryWithMultiple": {
+    "description": "Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as \"Results shown when the poll ends\".",
+    "placeholders": {
+      "results": {
+        "type": "String",
+        "example": "Results shown when the poll ends"
+      }
+    }
+  },
+  "pollCreateSettingsFixed": "You can't change these after posting.",
+  "@pollCreateSettingsFixed": {
+    "description": "Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted."
+  },
+  "pollDurationHours": "{count, plural, =1{{count} hour} other{{count} hours}}",
+  "@pollDurationHours": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDurationDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@pollDurationDays": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDurationWeeks": "{count, plural, =1{{count} week} other{{count} weeks}}",
+  "@pollDurationWeeks": {
+    "description": "Poll duration option.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollSelectOneAnswer": "Select one answer",
+  "@pollSelectOneAnswer": {
+    "description": "Hint under a poll question when only one answer can be picked."
+  },
+  "pollSelectMultipleAnswers": "Select one or more answers",
+  "@pollSelectMultipleAnswers": {
+    "description": "Hint under a poll question when more than one answer can be picked."
+  },
+  "pollPrivacyPublic": "Public poll. Everyone in this channel can see how you vote.",
+  "@pollPrivacyPublic": {
+    "description": "Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what."
+  },
+  "pollPrivacyModerators": "Anonymous poll. Moderators can see how you vote, other members can't.",
+  "@pollPrivacyModerators": {
+    "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
+  },
+  "pollPrivacyAnonymous": "Anonymous poll. Other members and moderators can't see how you vote.",
+  "@pollPrivacyAnonymous": {
+    "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
+  },
+  "pollPrivacyAnonymousGroup": "Anonymous poll. Other people in this group can't see how you vote.",
+  "@pollPrivacyAnonymousGroup": {
+    "description": "Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts."
+  },
+  "pollPrivacySmallGroup": "In a small group, the count changing can give your vote away.",
+  "@pollPrivacySmallGroup": {
+    "description": "Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up."
+  },
+  "pollResultsAfterVoting": "Results show after you vote.",
+  "@pollResultsAfterVoting": {
+    "description": "Line on a poll whose vote counts are shown to each person once they have voted."
+  },
+  "pollResultsAfterEnd": "Results show when the poll ends.",
+  "@pollResultsAfterEnd": {
+    "description": "Line on a poll whose vote counts are shown to everyone once the poll has ended."
+  },
+  "pollClosed": "Poll closed",
+  "@pollClosed": {
+    "description": "Footer text on a poll that no longer takes votes."
+  },
+  "pollVote": "Vote",
+  "@pollVote": {
+    "description": "Button that sends the selected poll answers."
+  },
+  "pollRemoveVote": "Remove vote",
+  "@pollRemoveVote": {
+    "description": "Button that removes your vote from a poll so you can vote again."
+  },
+  "pollShowResults": "Show results",
+  "@pollShowResults": {
+    "description": "Button that shows the poll results before you vote."
+  },
+  "pollGoBack": "Go back",
+  "@pollGoBack": {
+    "description": "Button that leaves the poll results and returns to voting."
+  },
+  "pollShowVoters": "Show voters for {answer}",
+  "@pollShowVoters": {
+    "description": "Accessible label of the vote count button on a poll answer. answer is the answer text.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "pollYourVote": "Your vote",
+  "@pollYourVote": {
+    "description": "Accessible label for the check mark on the poll answer you voted for."
+  },
+  "pollWinningAnswer": "Winning answer",
+  "@pollWinningAnswer": {
+    "description": "Label for the answer that got the most votes when the poll closed."
+  },
+  "pollTiedForMostVotes": "Tied for most votes",
+  "@pollTiedForMostVotes": {
+    "description": "Accessible label for an answer that shares the most votes with another answer when the poll closed."
+  },
+  "pollVoteCount": "{count, plural, =1{{count} vote} other{{count} votes}}",
+  "@pollVoteCount": {
+    "description": "Number of votes on a poll or on one answer of a poll.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollNoVotesYet": "No votes yet",
+  "@pollNoVotesYet": {
+    "description": "Empty state in the list of people who voted for a poll answer."
+  },
+  "pollAnswerVotes": "{answer}, {votes}",
+  "@pollAnswerVotes": {
+    "description": "Accessible label of a poll answer in the votes list. answer is the answer text, votes is how many votes it has.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "String"
+      }
+    }
+  },
+  "pollLessThanAMinuteLeft": "Less than a minute left",
+  "@pollLessThanAMinuteLeft": {
+    "description": "Time left before a poll closes, when it closes within a minute."
+  },
+  "pollMinutesLeft": "{count, plural, =1{{count} minute left} other{{count} minutes left}}",
+  "@pollMinutesLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollHoursLeft": "{count, plural, =1{{count} hour left} other{{count} hours left}}",
+  "@pollHoursLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollDaysLeft": "{count, plural, =1{{count} day left} other{{count} days left}}",
+  "@pollDaysLeft": {
+    "description": "Time left before a poll closes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pollEnd": "End poll now",
+  "@pollEnd": {
+    "description": "Message menu item that closes your poll before its set end time."
+  },
+  "pollEndTitle": "End poll now?",
+  "@pollEndTitle": {
+    "description": "Title of the dialog that asks the poll author to confirm ending their poll early."
+  },
+  "pollEndBody": "Voting stops right away and everyone sees the final results.",
+  "@pollEndBody": {
+    "description": "Body of the dialog that asks the poll author to confirm ending their poll early."
+  },
+  "pollEndConfirm": "End poll",
+  "@pollEndConfirm": {
+    "description": "Confirm button in the dialog that ends a poll early."
+  },
+  "pollEndFailed": "The poll couldn't be ended. Try again.",
+  "@pollEndFailed": {
+    "description": "Toast shown when ending a poll early fails."
+  },
+  "pollVoteTimedOut": "You can't vote in polls while you're timed out.",
+  "@pollVoteTimedOut": {
+    "description": "Toast shown when someone who is timed out tries to vote in a poll."
+  },
+  "pollVoteEnded": "This poll has ended.",
+  "@pollVoteEnded": {
+    "description": "Toast shown when someone votes on a poll that closed before the server got the vote."
+  },
+  "pollVoteUnknownAnswer": "That answer isn't part of this poll.",
+  "@pollVoteUnknownAnswer": {
+    "description": "Toast shown when a vote is for an answer the poll does not have."
+  },
+  "pollVoteSingleAnswer": "This poll only allows one answer.",
+  "@pollVoteSingleAnswer": {
+    "description": "Toast shown when someone picks more than one answer on a poll that allows one."
+  },
+  "pollVoteLimitReached": "That answer already has the most votes it can get.",
+  "@pollVoteLimitReached": {
+    "description": "Toast shown when an answer already has the most votes a poll answer can hold."
+  },
+  "pollVoteFailed": "Your vote didn't go through. Try again.",
+  "@pollVoteFailed": {
+    "description": "Toast shown when a poll vote fails for an unexpected reason."
+  },
+  "pollVoteAddEmail": "Add an email to vote in polls.",
+  "@pollVoteAddEmail": {
+    "description": "Toast shown when someone without an email tries to vote in a poll."
+  },
+  "pollVoteConfirmEmail": "Confirm your email to vote in polls.",
+  "@pollVoteConfirmEmail": {
+    "description": "Toast shown when someone with an unconfirmed email tries to vote in a poll."
+  },
+  "pollsUnavailable": "Polls aren't available for your account.",
+  "@pollsUnavailable": {
+    "description": "Shown when the server refuses to send a poll because polls are not turned on for this account."
+  },
+  "pollResultTied": "The results were tied",
+  "@pollResultTied": {
+    "description": "Shown in the message posted when a poll ends and more than one answer got the most votes."
+  },
+  "pollResultTiedAnswers": "Tied answers",
+  "@pollResultTiedAnswers": {
+    "description": "Label under \"The results were tied\" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it."
+  },
+  "pollResultTiedPercent": "{percent} each",
+  "@pollResultTiedPercent": {
+    "description": "Shown next to \"Tied answers\" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "pollResultNoVotes": "There were no votes",
+  "@pollResultNoVotes": {
+    "description": "Shown in the message posted when a poll ends without any votes."
+  },
+  "pollResultViewPoll": "View poll",
+  "@pollResultViewPoll": {
+    "description": "Button that jumps to the poll from the message posted when the poll ends."
+  },
+  "systemPollClosed": "{username}'s poll {question} has closed.",
+  "@systemPollClosed": {
+    "description": "System message posted when a poll ends. question is the poll question.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollPreview": "Poll: {question}",
+  "@notificationPollPreview": {
+    "description": "Notification body shown for a message that is a poll. question is the poll question.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollClosedPreview": "Poll closed: {question}",
+  "@notificationPollClosedPreview": {
+    "description": "Notification body shown when a poll ends. question is the poll question.",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionCreatePolls": "Create polls",
+  "@permissionCreatePolls": {
+    "description": "Permission name: allows posting polls in text channels."
+  },
+  "permissionCreatePollsDescription": "Post polls that members can vote on.",
+  "@permissionCreatePollsDescription": {
+    "description": "Permission description for the Create polls permission at community scope."
+  },
+  "permissionCreatePollsChannelDescription": "Post polls in this channel.",
+  "@permissionCreatePollsChannelDescription": {
+    "description": "Permission description in the channel permissions editor for the Create polls permission."
+  },
+  "permissionSeeVotesOnAnonymousPolls": "See votes on anonymous polls",
+  "@permissionSeeVotesOnAnonymousPolls": {
+    "description": "Permission name: allows seeing who voted for each answer on anonymous polls."
+  },
+  "permissionSeeVotesOnAnonymousPollsDescription": "See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on.",
+  "@permissionSeeVotesOnAnonymousPollsDescription": {
+    "description": "Permission description at community scope. The quoted name \"Moderators can see anonymous votes\" is a channel setting. Reuse its translation."
+  },
+  "permissionSeeVotesOnAnonymousPollsChannelDescription": "See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on.",
+  "@permissionSeeVotesOnAnonymousPollsChannelDescription": {
+    "description": "Permission description at channel scope. The quoted name \"Moderators can see anonymous votes\" is a channel setting. Reuse its translation."
+  },
+  "selfAssignableRolesPageTitle": "Roles",
+  "@selfAssignableRolesPageTitle": {
+    "description": "Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page."
+  },
+  "selfAssignableRolesNotAvailableTitle": "There's nothing to pick here",
+  "@selfAssignableRolesNotAvailableTitle": {
+    "description": "Title of the Roles page when the community has turned off self-assignable roles or has none set up for members."
+  },
+  "selfAssignableRolesNotAvailableBody": "This community doesn't have any roles you can pick.",
+  "@selfAssignableRolesNotAvailableBody": {
+    "description": "Description of the Roles page when there are no self-assignable roles for the current member."
+  },
+  "selfAssignableRolesIntro": "Pick roles for yourself. You can change them at any time.",
+  "@selfAssignableRolesIntro": {
+    "description": "Intro text at the top of the Roles page, where members give themselves self-assignable roles."
+  },
+  "selfAssignableRolesEmptySectionHint": "Members can't see this section until it has a role.",
+  "@selfAssignableRolesEmptySectionHint": {
+    "description": "Shown on the Roles page under a self-assignable role section whose roles were all deleted."
+  },
+  "selfAssignableRolesPickOne": "Pick one",
+  "@selfAssignableRolesPickOne": {
+    "description": "Hint on the Roles page above the roles of a self-assignable role section where members can only have one role. Picking another role swaps it."
+  },
+  "selfAssignableRolesPickUpTo": "Pick up to {count}",
+  "@selfAssignableRolesPickUpTo": {
+    "description": "Hint on the Roles page above the roles of a self-assignable role section that limits how many of its roles a member can have. count is the limit and is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesLockedSectionHint": "Only members with a required role can see this section.",
+  "@selfAssignableRolesLockedSectionHint": {
+    "description": "Shown on the Roles page under a self-assignable role section that only members with certain roles can see."
+  },
+  "selfAssignableRolesNoSectionsForEditors": "Add a section with some text and roles, and members can pick those roles here.",
+  "@selfAssignableRolesNoSectionsForEditors": {
+    "description": "Empty state of the Roles page for community managers when no self-assignable role sections exist."
+  },
+  "selfAssignableRolesNoRolesToPick": "There are no roles to pick right now.",
+  "@selfAssignableRolesNoRolesToPick": {
+    "description": "Empty state of the Roles page for members when the community has no self-assignable roles."
+  },
+  "selfAssignableRolesAddSection": "Add section",
+  "@selfAssignableRolesAddSection": {
+    "description": "Button that adds a new section to the self-assignable role editor."
+  },
+  "selfAssignableRolesEditSections": "Edit sections",
+  "@selfAssignableRolesEditSections": {
+    "description": "Label of the pencil button on the Roles page, and of the button in the community roles settings, that opens the editor for self-assignable role sections."
+  },
+  "selfAssignableRolesCantPickYetTitle": "You can't pick roles yet",
+  "@selfAssignableRolesCantPickYetTitle": {
+    "description": "Title of the notice on the Roles page when the member doesn't meet the community's verification level yet. The roles are shown but can't be picked."
+  },
+  "selfAssignableRolesAccountTooNew": "Your account is too new to pick roles in this community.",
+  "@selfAssignableRolesAccountTooNew": {
+    "description": "Notice on the Roles page when the community requires accounts to be a few minutes old. A countdown next to it shows when the member can pick roles."
+  },
+  "selfAssignableRolesNotMemberLongEnough": "You haven't been a member of this community long enough to pick roles.",
+  "@selfAssignableRolesNotMemberLongEnough": {
+    "description": "Notice on the Roles page when the community requires members to have joined a few minutes ago. A countdown next to it shows when the member can pick roles."
+  },
+  "selfAssignableRolesTimedOut": "You can't pick roles while you're timed out.",
+  "@selfAssignableRolesTimedOut": {
+    "description": "Notice on the Roles page when a moderator has timed out the member. A countdown next to it shows when the timeout ends."
+  },
+  "selfAssignableRolesFinishAccount": "Finish setting up your account to pick roles in this community.",
+  "@selfAssignableRolesFinishAccount": {
+    "description": "Notice on the Roles page when the community requires a finished account. A button next to it starts the missing step, such as adding or confirming an email."
+  },
+  "selfAssignableRolesRoleElevated": "Roles with moderation or admin permissions can't be self-assignable.",
+  "@selfAssignableRolesRoleElevated": {
+    "description": "Error under a self-assignable role section in the editor when one of its roles has moderation or admin permissions, in the community or in a channel. The section cannot be saved until that role is removed."
+  },
+  "selfAssignableRolesRoleAboveModerators": "Self-assignable roles must be below every role with moderation permissions.",
+  "@selfAssignableRolesRoleAboveModerators": {
+    "description": "Error under a self-assignable role section in the editor when one of its roles is not below every role with moderation permissions in the role list. The section cannot be saved until that role is moved down or removed."
+  },
+  "selfAssignableRolesSectionNumber": "Section {sectionNumber}",
+  "@selfAssignableRolesSectionNumber": {
+    "description": "Heading of one section card in the self-assignable role section editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesMoveSectionUp": "Move section {sectionNumber} up",
+  "@selfAssignableRolesMoveSectionUp": {
+    "description": "Accessible label of the button that moves a section one place up in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesMoveSectionDown": "Move section {sectionNumber} down",
+  "@selfAssignableRolesMoveSectionDown": {
+    "description": "Accessible label of the button that moves a section one place down in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesDeleteSection": "Delete section {sectionNumber}",
+  "@selfAssignableRolesDeleteSection": {
+    "description": "Accessible label of the button that removes a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesAddRoleToSection": "Add role to section {sectionNumber}",
+  "@selfAssignableRolesAddRoleToSection": {
+    "description": "Accessible label of the Add role button under the roles of a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesAddRequiredRoleToSection": "Add role to the required roles of section {sectionNumber}",
+  "@selfAssignableRolesAddRequiredRoleToSection": {
+    "description": "Accessible label of the Add role button under the required roles of a section in the self-assignable role editor. Members need one of the required roles to use the section. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesCantOpenSection": "Some roles in this section are above your highest role. You can't open it to more members.",
+  "@selfAssignableRolesCantOpenSection": {
+    "description": "Shown under the required roles of a section in the self-assignable role editor when the section has roles the editor cannot manage. They cannot add required roles or remove the last one."
+  },
+  "selfAssignableRolesSectionTextPlaceholder": "Tell members what these roles are for",
+  "@selfAssignableRolesSectionTextPlaceholder": {
+    "description": "Placeholder of the text box in a self-assignable role section in the editor."
+  },
+  "selfAssignableRolesRemoveRoleFromSection": "Remove {roleName} from this section",
+  "@selfAssignableRolesRemoveRoleFromSection": {
+    "description": "Accessible label of the button that takes a role out of a self-assignable role section. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesMoveRole": "Move {roleName}",
+  "@selfAssignableRolesMoveRole": {
+    "description": "Accessible label of the drag handle that moves a role up or down in a self-assignable role section. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesRoleDescriptionLabel": "Description for {roleName}",
+  "@selfAssignableRolesRoleDescriptionLabel": {
+    "description": "Accessible label of the text box next to a role in the self-assignable role section editor. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesRoleDescriptionPlaceholder": "Description (optional)",
+  "@selfAssignableRolesRoleDescriptionPlaceholder": {
+    "description": "Placeholder of the text box next to a role in the self-assignable role section editor. Members see the text with the role when they choose it."
+  },
+  "selfAssignableRolesAddAtLeastOneRole": "Add at least one role.",
+  "@selfAssignableRolesAddAtLeastOneRole": {
+    "description": "Error under a self-assignable role section that has no roles. The section cannot be saved like this."
+  },
+  "selfAssignableRolesRoleLimitLabel": "Members can pick",
+  "@selfAssignableRolesRoleLimitLabel": {
+    "description": "Label of the slider in a self-assignable role section that sets how many of its roles each member can choose. The chosen value shows next to it, for example \"Only one role\"."
+  },
+  "selfAssignableRolesRoleLimitAny": "Any number of roles",
+  "@selfAssignableRolesRoleLimitAny": {
+    "description": "Value of the self-assignable role section slider at its lowest point, meaning no limit on how many of its roles a member can choose."
+  },
+  "selfAssignableRolesRoleLimitOne": "Only one role",
+  "@selfAssignableRolesRoleLimitOne": {
+    "description": "Value of the self-assignable role section slider that limits each member to one role from the section. Choosing another role swaps it."
+  },
+  "selfAssignableRolesRoleLimitUpTo": "Up to {count, plural, =1{{count} role} other{{count} roles}}",
+  "@selfAssignableRolesRoleLimitUpTo": {
+    "description": "Value of the self-assignable role section slider that limits how many of its roles each member can choose. count is the limit and is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesRequiredRolesLabel": "Only show to members with",
+  "@selfAssignableRolesRequiredRolesLabel": {
+    "description": "Label above the roles a member needs one of to see a self-assignable role section and choose its roles. Leave it empty to show the section to everyone."
+  },
+  "selfAssignableRolesEveryoneCanSee": "Everyone can see this section.",
+  "@selfAssignableRolesEveryoneCanSee": {
+    "description": "Shown under the required roles of a self-assignable role section in the editor when none are set."
+  },
+  "selfAssignableRolesStopRequiringRole": "Stop requiring {roleName}",
+  "@selfAssignableRolesStopRequiringRole": {
+    "description": "Accessible label of the button that removes a role from the roles members need to see a self-assignable role section. roleName is the role name.",
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesNoSectionsYet": "No sections yet. Add one to let members pick roles for themselves.",
+  "@selfAssignableRolesNoSectionsYet": {
+    "description": "Shown in the self-assignable role editor when there are no sections."
+  },
+  "selfAssignableRolesNoRolesToAdd": "No roles to add",
+  "@selfAssignableRolesNoRolesToAdd": {
+    "description": "Shown in the role picker of the self-assignable role section editor when every role is already used or none exist."
+  },
+  "selfAssignableRolesSwitchLabel": "Self-assignable roles",
+  "@selfAssignableRolesSwitchLabel": {
+    "description": "Switch label in the community roles settings. When on, members can give themselves the roles that managers list on the Roles page."
+  },
+  "selfAssignableRolesSwitchDescription": "Members can pick roles for themselves on the Roles page.",
+  "@selfAssignableRolesSwitchDescription": {
+    "description": "Help text under the self-assignable roles switch in the community roles settings. \"Roles page\" is the page where members give themselves self-assignable roles."
+  },
+  "selfAssignableRolesRoleIsSelfAssignable": "Members can pick this role on the Roles page.",
+  "@selfAssignableRolesRoleIsSelfAssignable": {
+    "description": "Info note at the top of the role editor in community settings, shown when the role is listed as a self-assignable role."
+  },
+  "selfAssignableRolesRoleBlockedElevated": "This role is on the Roles page, but members can't pick it while it has moderation permissions.",
+  "@selfAssignableRolesRoleBlockedElevated": {
+    "description": "Warning at the top of the role editor in community settings when a self-assignable role has moderation or admin permissions, in the community or in a channel. Members no longer see the role on the Roles page."
+  },
+  "selfAssignableRolesRoleBlockedAboveModerators": "This role is on the Roles page, but members can't pick it until it's below every role with moderation permissions.",
+  "@selfAssignableRolesRoleBlockedAboveModerators": {
+    "description": "Warning at the top of the role editor in community settings when a self-assignable role is above a role with moderation permissions in the role list. Members no longer see the role on the Roles page."
+  },
+  "selfAssignableRolesPageLinkHint": "Opens the Roles page",
+  "@selfAssignableRolesPageLinkHint": {
+    "description": "Screen reader hint of a clickable mention in a message that opens the community Roles page, where members pick roles for themselves."
+  },
+  "auditLogGuildSelfAssignableRolesTurnedOn": "Turned on self-assignable roles",
+  "@auditLogGuildSelfAssignableRolesTurnedOn": {
+    "description": "Activity log detail line under a community settings update, shown when self-assignable roles were turned on and members can give themselves the roles on the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader."
+  },
+  "auditLogGuildSelfAssignableRolesTurnedOff": "Turned off self-assignable roles",
+  "@auditLogGuildSelfAssignableRolesTurnedOff": {
+    "description": "Activity log detail line under a community settings update, shown when self-assignable roles were turned off and members can no longer give themselves roles from the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader."
+  },
+  "auditLogGuildSelfAssignableRoleSectionsChanged": "Changed the self-assignable role sections",
+  "@auditLogGuildSelfAssignableRoleSectionsChanged": {
+    "description": "Activity log detail line under a community settings update, shown when the sections of roles that members can give themselves were edited (text, roles or order). It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader."
+  },
+  "selfAssignableRolesSectionDescriptionLabel": "Description",
+  "@selfAssignableRolesSectionDescriptionLabel": {
+    "description": "Label of the text box in a self-assignable role section in the editor. Members see the text above the roles of the section."
+  },
+  "selfAssignableRolesAddRole": "Add role",
+  "@selfAssignableRolesAddRole": {
+    "description": "Button under the roles of a self-assignable role section in the editor that adds a role to the section."
+  },
+  "selfAssignableRolesRolesLabel": "Roles",
+  "@selfAssignableRolesRolesLabel": {
+    "description": "Label above the roles of a self-assignable role section in the editor."
+  },
+  "auditLogSummaryMemberOwnRolesUpdate": "{actor} updated their roles.",
+  "@auditLogSummaryMemberOwnRolesUpdate": {
+    "description": "Activity log entry summary for a member who changed their own roles outside the Roles page, for example a moderator who can manage roles. \"Their\" means the same member as actor.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummaryMemberSelfAssignedRolesUpdate": "{actor} updated their self-assigned roles.",
+  "@auditLogSummaryMemberSelfAssignedRolesUpdate": {
+    "description": "Activity log entry summary for a member who gave themselves or took away roles on the Roles page, where members pick roles for themselves. \"Their\" means the same member as actor.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "selfAssignableRolesSectionOptions": "Options for section {sectionNumber}",
+  "@selfAssignableRolesSectionOptions": {
+    "description": "Accessible label of the button that opens the move and delete options of a section in the self-assignable role editor on touch screens. sectionNumber is the 1-based position of the section.",
+    "placeholders": {
+      "sectionNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "selfAssignableRolesEditRoleHint": "Edit description or remove",
+  "@selfAssignableRolesEditRoleHint": {
+    "description": "Screen reader hint on a role in a self-assignable role section in the editor on touch screens. Tapping it opens a sheet to edit the role's description or remove it from the section."
+  },
+  "favoriteItemsAutoNameImageFrom": "Image from {name}",
+  "@favoriteItemsAutoNameImageFrom": {
+    "description": "Name given to a new favorite image when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameGifFrom": "GIF from {name}",
+  "@favoriteItemsAutoNameGifFrom": {
+    "description": "Name given to a new favorite GIF when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameVideoFrom": "Video from {name}",
+  "@favoriteItemsAutoNameVideoFrom": {
+    "description": "Name given to a new favorite video when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameAudioFrom": "Audio from {name}",
+  "@favoriteItemsAutoNameAudioFrom": {
+    "description": "Name given to a new favorite audio clip when its file name says nothing. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameStickerFrom": "Sticker from {name}",
+  "@favoriteItemsAutoNameStickerFrom": {
+    "description": "Name given to a new favorite sticker when it has no name. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAutoNameLinkFrom": "Link from {name}",
+  "@favoriteItemsAutoNameLinkFrom": {
+    "description": "Name given to a new favorite link when the page has no title. name is the person who posted it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsKindImage": "Image",
+  "@favoriteItemsKindImage": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite image."
+  },
+  "favoriteItemsKindGif": "GIF",
+  "@favoriteItemsKindGif": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite GIF."
+  },
+  "favoriteItemsKindVideo": "Video",
+  "@favoriteItemsKindVideo": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite video."
+  },
+  "favoriteItemsKindAudio": "Audio",
+  "@favoriteItemsKindAudio": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite audio clip."
+  },
+  "favoriteItemsKindSticker": "Sticker",
+  "@favoriteItemsKindSticker": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite sticker."
+  },
+  "favoriteItemsKindLink": "Link",
+  "@favoriteItemsKindLink": {
+    "description": "Type of a favorite, shown in its details line. Also the fallback name of a new favorite link."
+  },
+  "favoriteItemsAddedToast": "Added to Favorites",
+  "@favoriteItemsAddedToast": {
+    "description": "Toast shown after adding something to Favorites. Followed by an Open action."
+  },
+  "favoriteItemsOpenAction": "Open",
+  "@favoriteItemsOpenAction": {
+    "description": "Action in the Added to Favorites toast that opens the Favorites tab of the picker."
+  },
+  "favoriteItemsRemovedToast": "Removed from Favorites",
+  "@favoriteItemsRemovedToast": {
+    "description": "Toast shown after an item was removed from Favorites. Followed by an Undo action."
+  },
+  "favoriteItemsRemovedManyToast": "{count, plural, =1{Removed {count} favorite} other{Removed {count} favorites}}",
+  "@favoriteItemsRemovedManyToast": {
+    "description": "Toast shown after several items were removed from Favorites at once. Followed by an Undo action.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsUndo": "Undo",
+  "@favoriteItemsUndo": {
+    "description": "Action in the toast after removing favorites that puts them back."
+  },
+  "favoriteItemsCouldNotAdd": "Couldn't add that to Favorites. Try again.",
+  "@favoriteItemsCouldNotAdd": {
+    "description": "Toast shown when adding an image, GIF, video, sticker or link to Favorites failed."
+  },
+  "favoriteItemsCouldNotRemove": "Couldn't remove that from Favorites. Try again.",
+  "@favoriteItemsCouldNotRemove": {
+    "description": "Toast shown when removing an item from Favorites failed."
+  },
+  "favoriteItemsCouldNotRemoveMany": "{count, plural, =1{Couldn't remove {count} favorite. Try again.} other{Couldn't remove {count} favorites. Try again.}}",
+  "@favoriteItemsCouldNotRemoveMany": {
+    "description": "Toast shown when removing several selected favorites failed for some of them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsCouldNotSave": "Couldn't save your changes. Try again.",
+  "@favoriteItemsCouldNotSave": {
+    "description": "Toast shown when renaming or tagging a favorite failed."
+  },
+  "favoriteItemsRestoredToast": "Restored {name}",
+  "@favoriteItemsRestoredToast": {
+    "description": "Toast shown after a missing file of a favorite was uploaded again from this device. name is the favorite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreMismatch": "Couldn't restore {name}. The copy on this computer is a different file.",
+  "@favoriteItemsRestoreMismatch": {
+    "description": "Toast shown when the local copy of a favorite does not match the file it had. name is the favorite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreTooLarge": "{name} is too large to restore. The limit is {limit}.",
+  "@favoriteItemsRestoreTooLarge": {
+    "description": "Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreFailed": "Couldn't restore {name}. Try again.",
+  "@favoriteItemsRestoreFailed": {
+    "description": "Toast shown when restoring the missing file of a favorite failed. name is the favorite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsSizeUnitByte": "B",
+  "@favoriteItemsSizeUnitByte": {
+    "description": "Short unit for bytes in a file size such as 512 B."
+  },
+  "favoriteItemsSizeUnitKilobyte": "kB",
+  "@favoriteItemsSizeUnitKilobyte": {
+    "description": "Short unit for kilobytes in a file size such as 39.1 kB."
+  },
+  "favoriteItemsSizeUnitMegabyte": "MB",
+  "@favoriteItemsSizeUnitMegabyte": {
+    "description": "Short unit for megabytes in a file size such as 2.4 MB."
+  },
+  "favoriteItemsSizeUnitGigabyte": "GB",
+  "@favoriteItemsSizeUnitGigabyte": {
+    "description": "Short unit for gigabytes in a file size such as 1.2 GB."
+  },
+  "favoriteItemsSizeUnitTerabyte": "TB",
+  "@favoriteItemsSizeUnitTerabyte": {
+    "description": "Short unit for terabytes in a file size such as 1.0 TB."
+  },
+  "favoriteItemsAddToFavorites": "Add to Favorites",
+  "@favoriteItemsAddToFavorites": {
+    "description": "Menu item and button that adds an image, GIF, video, sticker or link to Favorites."
+  },
+  "favoriteItemsRemoveFromFavorites": "Remove from Favorites",
+  "@favoriteItemsRemoveFromFavorites": {
+    "description": "Menu item and button that removes an item from Favorites."
+  },
+  "favoritesChannelsTitle": "Favorite channels",
+  "@favoritesChannelsTitle": {
+    "description": "Name of the list of channels and DMs someone starred, shown in the community list and its header."
+  },
+  "favoritesAddToFavoriteChannels": "Add to Favorite channels",
+  "@favoritesAddToFavoriteChannels": {
+    "description": "Tooltip and menu item that adds the current channel or DM to the Favorite channels list in the community list."
+  },
+  "favoritesRemoveFromFavoriteChannels": "Remove from Favorite channels",
+  "@favoritesRemoveFromFavoriteChannels": {
+    "description": "Tooltip and menu item that removes the current channel or DM from the Favorite channels list."
+  },
+  "emojiMenuPinToTop": "Pin to top",
+  "@emojiMenuPinToTop": {
+    "description": "Emoji context menu action that keeps the emoji at the top of the emoji picker."
+  },
+  "emojiMenuUnpinFromTop": "Unpin from top",
+  "@emojiMenuUnpinFromTop": {
+    "description": "Emoji context menu action that stops keeping the emoji at the top of the emoji picker."
+  },
+  "stickerMenuPinToTop": "Pin to top",
+  "@stickerMenuPinToTop": {
+    "description": "Sticker context menu action that keeps the sticker at the top of the sticker picker."
+  },
+  "stickerMenuUnpinFromTop": "Unpin from top",
+  "@stickerMenuUnpinFromTop": {
+    "description": "Sticker context menu action that stops keeping the sticker at the top of the sticker picker."
+  },
+  "bookmarksSearchPlaceholder": "Search bookmarks",
+  "@bookmarksSearchPlaceholder": {
+    "description": "Placeholder and label of the search field above the list of bookmarked messages."
+  },
+  "bookmarksOnlyWithFiles": "Only with files",
+  "@bookmarksOnlyWithFiles": {
+    "description": "Tooltip and label of the toggle button next to the bookmark search field that hides bookmarks without attached files."
+  },
+  "bookmarksNoLongerAvailable": "No longer available",
+  "@bookmarksNoLongerAvailable": {
+    "description": "Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason."
+  },
+  "bookmarksEditedAfterSave": "Edited after you saved it",
+  "@bookmarksEditedAfterSave": {
+    "description": "Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text."
+  },
+  "bookmarksSavedOn": "Saved {date}",
+  "@bookmarksSavedOn": {
+    "description": "When a message was bookmarked. {date} is a date such as 9 Dec 2026.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksCopyTakenOn": "Copy taken {date}",
+  "@bookmarksCopyTakenOn": {
+    "description": "For an older bookmark whose copy of the message was taken later than the bookmark itself. {date} is a date such as 9 Dec 2026.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksPoll": "Poll",
+  "@bookmarksPoll": {
+    "description": "Shown before the question of a poll on a bookmarked message. The bookmark keeps only the question, not the answers or votes."
+  },
+  "bookmarksFromAdultChannel": "From an 18+ channel",
+  "@bookmarksFromAdultChannel": {
+    "description": "Shown in place of the message text of a bookmark from an 18+ channel that the person cannot see."
+  },
+  "bookmarksEditLabel": "Edit label",
+  "@bookmarksEditLabel": {
+    "description": "Action on a bookmarked message that lets the person give it a short label of their own."
+  },
+  "bookmarksAddALabel": "Add a label",
+  "@bookmarksAddALabel": {
+    "description": "Placeholder of the text field for the label of a bookmarked message."
+  },
+  "bookmarksPartialSearch": "Only your newest bookmarks were searched.",
+  "@bookmarksPartialSearch": {
+    "description": "Footer under bookmark search results when search is limited to the newest bookmarks."
+  },
+  "bookmarksLoadFailed": "Couldn't load bookmarks",
+  "@bookmarksLoadFailed": {
+    "description": "Shown when the list of bookmarked messages failed to load. A Try again button follows."
+  },
+  "bookmarksCouldNotChange": "Couldn't change the bookmark. Try again.",
+  "@bookmarksCouldNotChange": {
+    "description": "Error toast when removing or relabelling a bookmarked message failed."
+  },
+  "bookmarksEmptyTitle": "No bookmarks yet",
+  "@bookmarksEmptyTitle": {
+    "description": "Title of the empty state in the list of bookmarked messages."
+  },
+  "bookmarksEndTitle": "You're at the end",
+  "@bookmarksEndTitle": {
+    "description": "Title at the end of the list of bookmarked messages."
+  },
+  "bookmarksEndText": "That's all of them.",
+  "@bookmarksEndText": {
+    "description": "End-of-list line in the list of bookmarked messages after every bookmark has been shown."
+  },
+  "bookmarksCopyText": "Copy text",
+  "@bookmarksCopyText": {
+    "description": "Menu item that copies the text of a bookmarked message."
+  },
+  "bookmarksLostAccess": "You lost access to this saved message. Remove?",
+  "@bookmarksLostAccess": {
+    "description": "Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it."
+  },
+  "bookmarksRemove": "Remove",
+  "@bookmarksRemove": {
+    "description": "Button on a saved message card the user lost access to. Removes the bookmark."
+  },
+  "bookmarksJumpTo": "Jump to {name}",
+  "@bookmarksJumpTo": {
+    "description": "Screen reader label of the channel name above a group of bookmarked messages. Opens that channel. {name} is the channel or conversation name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookmarksGroupMembers": "{count, plural, =1{{count} member} other{{count} members}}",
+  "@bookmarksGroupMembers": {
+    "description": "Member count of a group DM shown under its name above bookmarked messages from it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarksDirectMessage": "Direct message",
+  "@bookmarksDirectMessage": {
+    "description": "Fallback name of a direct message conversation above bookmarked messages from it."
+  },
+  "bookmarksLabel": "Label: {label}",
+  "@bookmarksLabel": {
+    "description": "Screen reader text for the label a person gave a bookmarked message. {label} is that label.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsTab": "Favorites",
+  "@favoriteItemsTab": {
+    "description": "Name of the Favorites tab of the expression picker, its button next to the message box, and the label of the Favorites category list."
+  },
+  "favoriteItemsSearchPlaceholder": "Search favorites",
+  "@favoriteItemsSearchPlaceholder": {
+    "description": "Placeholder of the search box in the Favorites tab and in Favorites settings."
+  },
+  "favoriteItemsOptions": "Favorites options",
+  "@favoriteItemsOptions": {
+    "description": "Tooltip and accessible label of the menu button next to the Favorites search box."
+  },
+  "favoriteItemsSend": "Send",
+  "@favoriteItemsSend": {
+    "description": "Menu item that sends a favorite in the current chat."
+  },
+  "favoriteItemsRename": "Rename",
+  "@favoriteItemsRename": {
+    "description": "Menu item that renames a favorite in place."
+  },
+  "favoriteItemsEditTags": "Edit tags",
+  "@favoriteItemsEditTags": {
+    "description": "Menu item that opens a small editor for the search tags of a favorite."
+  },
+  "favoriteItemsCopyLink": "Copy link",
+  "@favoriteItemsCopyLink": {
+    "description": "Menu item that copies the link of a favorite."
+  },
+  "favoriteItemsJumpToMessage": "Jump to message",
+  "@favoriteItemsJumpToMessage": {
+    "description": "Menu item that opens the message a favorite came from."
+  },
+  "favoriteItemsShowInFolder": "Show in folder",
+  "@favoriteItemsShowInFolder": {
+    "description": "Desktop app menu item that shows the copy of a favorite in the folder on this computer."
+  },
+  "favoriteItemsDownload": "Download",
+  "@favoriteItemsDownload": {
+    "description": "Menu item that downloads the file of a favorite."
+  },
+  "favoriteItemsDownloadFailed": "Couldn't download that. Try again.",
+  "@favoriteItemsDownloadFailed": {
+    "description": "Toast shown when downloading the file of a favorite failed."
+  },
+  "favoriteItemsRestore": "Restore",
+  "@favoriteItemsRestore": {
+    "description": "Button and menu item on a favorite whose original file is no longer available. It uploads the copy on this computer again."
+  },
+  "favoriteItemsUploadAgain": "Upload again",
+  "@favoriteItemsUploadAgain": {
+    "description": "Button and menu item on a favorite whose file is no longer available. It opens a picker to upload the same file again from this device."
+  },
+  "favoriteItemsFileMissing": "File missing",
+  "@favoriteItemsFileMissing": {
+    "description": "Shown on a favorite whose original file is no longer available, for example because its message was deleted. Used on tiles, in lists and in the details line."
+  },
+  "favoriteItemsNamedFileMissing": "{name}, file missing",
+  "@favoriteItemsNamedFileMissing": {
+    "description": "Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsMeta": "{kind}, {detail}",
+  "@favoriteItemsMeta": {
+    "description": "Details line of a favorite. kind is its type, such as Image or GIF. detail is its file size, such as 39.1 kB, or the website of a link.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsAddedOn": "Added {date}",
+  "@favoriteItemsAddedOn": {
+    "description": "Shown in the favorite editor. date is the day it was added, such as Dec 8.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreItem": "Restore {name}",
+  "@favoriteItemsRestoreItem": {
+    "description": "Accessible label of a tile in the Favorites tab whose original file is no longer available. Activating it uploads the copy on this computer again. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsSendItem": "Send {name}",
+  "@favoriteItemsSendItem": {
+    "description": "Accessible label of a tile in the Favorites tab. Activating it sends the item. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsName": "Name",
+  "@favoriteItemsName": {
+    "description": "Label of the name field of a favorite."
+  },
+  "favoriteItemsTags": "Tags",
+  "@favoriteItemsTags": {
+    "description": "Label of the tags field of a favorite."
+  },
+  "favoriteItemsAltText": "Alt text",
+  "@favoriteItemsAltText": {
+    "description": "Label of the field that describes a favorite for people using screen readers."
+  },
+  "favoriteItemsAltTextPlaceholder": "Describe it for people using screen readers",
+  "@favoriteItemsAltTextPlaceholder": {
+    "description": "Placeholder of the alt text field of a favorite."
+  },
+  "favoriteItemsTagsPlaceholder": "Separate tags with commas",
+  "@favoriteItemsTagsPlaceholder": {
+    "description": "Placeholder of the tags field of a favorite. Tags are typed as one line with commas between them."
+  },
+  "favoriteItemsSortBy": "Sort by",
+  "@favoriteItemsSortBy": {
+    "description": "Menu that changes the order of favorites."
+  },
+  "favoriteItemsType": "Type",
+  "@favoriteItemsType": {
+    "description": "Menu that filters favorites by type, such as only GIFs. Used on phones."
+  },
+  "favoriteItemsExport": "Export favorites",
+  "@favoriteItemsExport": {
+    "description": "Menu item and button that saves every favorite with its file, name and tags in one .zip file."
+  },
+  "favoriteItemsImport": "Import favorites",
+  "@favoriteItemsImport": {
+    "description": "Button in the empty Favorites tab and in Favorites settings that adds favorites from an exported .zip file."
+  },
+  "favoriteItemsSettings": "Favorites settings",
+  "@favoriteItemsSettings": {
+    "description": "Menu item that opens the Favorites tab in settings."
+  },
+  "favoriteItemsOpenFavorites": "Open Favorites",
+  "@favoriteItemsOpenFavorites": {
+    "description": "Shown next to the keyboard shortcut that opens the Favorites tab."
+  },
+  "favoriteItemsEmptyTitle": "No favorites yet",
+  "@favoriteItemsEmptyTitle": {
+    "description": "Empty state title of the Favorites tab and settings."
+  },
+  "favoriteItemsEmptyHintDesktop": "Hover any media and select the star, or right-click it",
+  "@favoriteItemsEmptyHintDesktop": {
+    "description": "Text in the empty Favorites tab on computers. Media means an image, GIF or video in chat."
+  },
+  "favoriteItemsEmptyHintTouch": "Press and hold any media, then tap Add to Favorites",
+  "@favoriteItemsEmptyHintTouch": {
+    "description": "Text in the empty Favorites tab on phones and tablets. Media means an image, GIF or video in chat."
+  },
+  "favoriteItemsNoResults": "No results",
+  "@favoriteItemsNoResults": {
+    "description": "Title when a search or filter in Favorites or in bookmarked messages finds nothing."
+  },
+  "favoriteItemsTryAnotherSearch": "Try another word or show all types.",
+  "@favoriteItemsTryAnotherSearch": {
+    "description": "Text when a search in Favorites finds nothing while a type filter such as GIFs is on."
+  },
+  "favoriteItemsTryAnotherWord": "Try another word.",
+  "@favoriteItemsTryAnotherWord": {
+    "description": "Text when a search in Favorites or in bookmarked messages finds nothing and every type is shown."
+  },
+  "favoriteItemsCheckConnection": "Check your connection and try again.",
+  "@favoriteItemsCheckConnection": {
+    "description": "Shown under the title when favorites or bookmarks failed to load. A Try again button follows."
+  },
+  "favoriteItemsLoadFailed": "Couldn't load favorites",
+  "@favoriteItemsLoadFailed": {
+    "description": "Shown in the Favorites tab and in Favorites settings when the list of favorites failed to load."
+  },
+  "favoriteItemsLoadStale": "Couldn't refresh favorites. What you see may be out of date.",
+  "@favoriteItemsLoadStale": {
+    "description": "Note above favorites saved on this device when loading the latest list failed. Followed by Try again."
+  },
+  "favoriteItemsTryAgain": "Try again",
+  "@favoriteItemsTryAgain": {
+    "description": "Button shown after Favorites or bookmarked messages failed to load. It loads them again."
+  },
+  "favoriteItemsDone": "Done",
+  "@favoriteItemsDone": {
+    "description": "Button that closes the tags editor of a favorite and saves the tags."
+  },
+  "favoriteItemsResultsFor": "{count, plural, =1{{count} result for \"{query}\" in names and tags} other{{count} results for \"{query}\" in names and tags}}",
+  "@favoriteItemsResultsFor": {
+    "description": "Line above Favorites search results. query is what the person typed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsFirstTitle": "Your first favorite is here",
+  "@favoriteItemsFirstTitle": {
+    "description": "Title of the one-time hint shown after someone adds their first favorite."
+  },
+  "favoriteItemsFirstText": "Everything you add shows up in this tab. Select one to send it, or rename and tag it from its menu.",
+  "@favoriteItemsFirstText": {
+    "description": "Text of the one-time hint shown after someone adds their first favorite."
+  },
+  "favoriteItemsFirstTextTouch": "Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.",
+  "@favoriteItemsFirstTextTouch": {
+    "description": "Text of the one-time hint shown on touch devices after someone adds their first favorite."
+  },
+  "favoriteItemsUploadFile": "Upload file",
+  "@favoriteItemsUploadFile": {
+    "description": "Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites."
+  },
+  "favoriteItemsDropToAdd": "Drop files to add them to Favorites",
+  "@favoriteItemsDropToAdd": {
+    "description": "Shown over Favorites while someone drags files from their device over it."
+  },
+  "favoriteItemsUploadingOne": "Uploading {name} ({percent})",
+  "@favoriteItemsUploadingOne": {
+    "description": "Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "favoriteItemsUploadingMany": "Uploading {done} of {total} ({percent})",
+  "@favoriteItemsUploadingMany": {
+    "description": "Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
+  "favoriteItemsUploadingSpoken": "Uploading files to Favorites",
+  "@favoriteItemsUploadingSpoken": {
+    "description": "Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing."
+  },
+  "favoriteItemsUploaded": "{count, plural, =1{Added {count} file to Favorites} other{Added {count} files to Favorites}}",
+  "@favoriteItemsUploaded": {
+    "description": "Toast after files were uploaded to Favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsUploadAlreadyFavorite": "{count, plural, =1{{count} file was already in your Favorites} other{{count} files were already in your Favorites}}",
+  "@favoriteItemsUploadAlreadyFavorite": {
+    "description": "Toast after an upload to Favorites where some files were favorites already.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsUploadTooLarge": "{name} is too large to add to Favorites. The limit is {limit}.",
+  "@favoriteItemsUploadTooLarge": {
+    "description": "Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsUploadUnsupported": "{name} can't be added to Favorites. Choose an image, GIF, video or audio file.",
+  "@favoriteItemsUploadUnsupported": {
+    "description": "Toast when a file chosen for Favorites is not media that Fluxer can show.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsUploadFailed": "Couldn't add {name} to Favorites. Try again.",
+  "@favoriteItemsUploadFailed": {
+    "description": "Toast when uploading a file to Favorites failed. name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsUploadCancelled": "Upload cancelled",
+  "@favoriteItemsUploadCancelled": {
+    "description": "Toast after someone cancelled an upload of files to Favorites."
+  },
+  "favoriteItemsAddFromLink": "Add from link",
+  "@favoriteItemsAddFromLink": {
+    "description": "Menu item, button and dialog title for adding a web link to Favorites."
+  },
+  "favoriteItemsLinkLabel": "Link",
+  "@favoriteItemsLinkLabel": {
+    "description": "Form field label for the address of a link to add to Favorites."
+  },
+  "favoriteItemsLinkAdd": "Add",
+  "@favoriteItemsLinkAdd": {
+    "description": "Submit button in the dialog that adds a link to Favorites."
+  },
+  "favoriteItemsLinkInvalid": "Enter a link that starts with http:// or https://.",
+  "@favoriteItemsLinkInvalid": {
+    "description": "Error under the link field when the text is not a web address."
+  },
+  "favoriteItemsOpenPreview": "Open {title}",
+  "@favoriteItemsOpenPreview": {
+    "description": "Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsGotIt": "Got it",
+  "@favoriteItemsGotIt": {
+    "description": "Button that closes the first favorite hint."
+  },
+  "favoriteItemsShowingNewest": "Showing results from your newest {count} favorites",
+  "@favoriteItemsShowingNewest": {
+    "description": "Note under search results when only part of a very large collection could be searched.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "favoriteItemsFilterAll": "All favorites",
+  "@favoriteItemsFilterAll": {
+    "description": "Filter that shows every favorite."
+  },
+  "favoriteItemsFilterImages": "Images",
+  "@favoriteItemsFilterImages": {
+    "description": "Filter that shows only image favorites."
+  },
+  "favoriteItemsFilterGifs": "GIFs",
+  "@favoriteItemsFilterGifs": {
+    "description": "Filter that shows only GIF favorites."
+  },
+  "favoriteItemsFilterVideos": "Videos",
+  "@favoriteItemsFilterVideos": {
+    "description": "Filter that shows only video favorites."
+  },
+  "favoriteItemsFilterStickers": "Stickers",
+  "@favoriteItemsFilterStickers": {
+    "description": "Filter that shows only sticker favorites."
+  },
+  "favoriteItemsFilterLinks": "Links",
+  "@favoriteItemsFilterLinks": {
+    "description": "Filter that shows only link favorites."
+  },
+  "favoriteItemsFilterAudio": "Audio",
+  "@favoriteItemsFilterAudio": {
+    "description": "Filter that shows only audio favorites."
+  },
+  "favoriteItemsRecentlyUsed": "Recently used",
+  "@favoriteItemsRecentlyUsed": {
+    "description": "Filter and sort option for favorites, the ones sent most recently first."
+  },
+  "favoriteItemsSortAdded": "Recently added",
+  "@favoriteItemsSortAdded": {
+    "description": "Sort option for favorites, newest first."
+  },
+  "favoriteItemsSortName": "Name",
+  "@favoriteItemsSortName": {
+    "description": "Sort option for favorites, by name A to Z."
+  },
+  "favoriteItemsSortSize": "Size",
+  "@favoriteItemsSortSize": {
+    "description": "Sort option for favorites, largest first."
+  },
+  "favoriteItemsToggleShortcut": "Toggle Favorites",
+  "@favoriteItemsToggleShortcut": {
+    "description": "Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case."
+  },
+  "favoriteItemsShowButton": "Show Favorites button",
+  "@favoriteItemsShowButton": {
+    "description": "Switch that shows the Favorites button next to the message box."
+  },
+  "favoriteItemsPinned": "Pinned",
+  "@favoriteItemsPinned": {
+    "description": "Heading of the emojis or stickers someone pinned to the top of the emoji or sticker picker."
+  },
+  "favoriteItemsCopiesOnThisComputer": "Copies on this computer",
+  "@favoriteItemsCopiesOnThisComputer": {
+    "description": "Heading of the desktop app feature that keeps a copy of every favorite in a folder."
+  },
+  "favoriteItemsCopiesOffTitle": "Copies on this computer are off",
+  "@favoriteItemsCopiesOffTitle": {
+    "description": "Status of the desktop app feature that keeps a copy of every favorite in a folder."
+  },
+  "favoriteItemsCopiesOffDetail": "Keep a copy of each favorite in a folder you choose.",
+  "@favoriteItemsCopiesOffDetail": {
+    "description": "Second line of the status when copies on this computer are off."
+  },
+  "favoriteItemsCopiesCopying": "Copying {done} of {total}",
+  "@favoriteItemsCopiesCopying": {
+    "description": "Status while favorites are being copied to this computer.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "favoriteItemsCopiesUpToDateTitle": "Copies on this computer are up to date",
+  "@favoriteItemsCopiesUpToDateTitle": {
+    "description": "Status when every favorite has a copy on this computer."
+  },
+  "favoriteItemsCopiesUpToDate": "Up to date",
+  "@favoriteItemsCopiesUpToDate": {
+    "description": "Short status when every favorite has a copy on this computer."
+  },
+  "favoriteItemsCopiesCountAndSize": "{count, plural, =1{{count} file, {size}} other{{count} files, {size}}}",
+  "@favoriteItemsCopiesCountAndSize": {
+    "description": "How many favorites have a copy on this computer and how much space they use, such as 26 files, 4.2 MB.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsCopiesUpToDateCopied": "Up to date, last copied {when}",
+  "@favoriteItemsCopiesUpToDateCopied": {
+    "description": "Short status when every favorite has a copy on this computer. when is a time such as 2 minutes ago.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsCopiesPausedTitle": "Copies paused",
+  "@favoriteItemsCopiesPausedTitle": {
+    "description": "Status when copying favorites is paused."
+  },
+  "favoriteItemsCopiesPausedDetail": "Resume from Favorites settings",
+  "@favoriteItemsCopiesPausedDetail": {
+    "description": "Second line when copying favorites was paused by the person."
+  },
+  "favoriteItemsCopiesOfflineTitle": "Waiting for a connection",
+  "@favoriteItemsCopiesOfflineTitle": {
+    "description": "Status when favorites cannot be copied because the computer is offline."
+  },
+  "favoriteItemsCopiesOfflineDetail": "Copying resumes when you're back online",
+  "@favoriteItemsCopiesOfflineDetail": {
+    "description": "Second line when favorites cannot be copied because the computer is offline."
+  },
+  "favoriteItemsCopiesDiskFull": "Your disk is full. Free up some space and try again.",
+  "@favoriteItemsCopiesDiskFull": {
+    "description": "Error when copies of favorites cannot be written because the disk is full."
+  },
+  "favoriteItemsCopiesMissingFolder": "Fluxer can't find the folder. Reconnect the drive or choose another folder.",
+  "@favoriteItemsCopiesMissingFolder": {
+    "description": "Error when the folder for copies of favorites is gone, for example an unplugged drive."
+  },
+  "favoriteItemsCopiesNoPermission": "Fluxer isn't allowed to write to this folder. Choose another folder or change its permissions.",
+  "@favoriteItemsCopiesNoPermission": {
+    "description": "Error when the folder for copies of favorites cannot be written to."
+  },
+  "favoriteItemsCopiesOtherAccount": "This folder has another account's favorites. Choose another folder.",
+  "@favoriteItemsCopiesOtherAccount": {
+    "description": "Error when the chosen folder already holds copies for a different account."
+  },
+  "favoriteItemsOpenFolder": "Open folder",
+  "@favoriteItemsOpenFolder": {
+    "description": "Button that opens the folder with copies of favorites."
+  },
+  "favoriteItemsChooseFolder": "Choose folder",
+  "@favoriteItemsChooseFolder": {
+    "description": "Button that picks the folder for copies of favorites."
+  },
+  "favoriteItemsCopiesPause": "Pause",
+  "@favoriteItemsCopiesPause": {
+    "description": "Button that pauses copying favorites to this computer."
+  },
+  "favoriteItemsCopiesResume": "Resume",
+  "@favoriteItemsCopiesResume": {
+    "description": "Button that resumes copying favorites to this computer."
+  },
+  "favoriteItemsCopiesOnThisPhone": "Copies on this phone",
+  "@favoriteItemsCopiesOnThisPhone": {
+    "description": "Heading of the phone app feature that keeps a copy of every favorite on the phone."
+  },
+  "favoriteItemsCopiesOffTitlePhone": "Copies on this phone are off",
+  "@favoriteItemsCopiesOffTitlePhone": {
+    "description": "Status of the phone app feature that keeps a copy of every favorite on the phone."
+  },
+  "favoriteItemsCopiesOffDetailPhone": "Keep a copy of each favorite on this phone.",
+  "@favoriteItemsCopiesOffDetailPhone": {
+    "description": "Detail under the status when copies on this phone are off."
+  },
+  "favoriteItemsCopiesUpToDateTitlePhone": "Copies on this phone are up to date",
+  "@favoriteItemsCopiesUpToDateTitlePhone": {
+    "description": "Status when every favorite has a copy on this phone."
+  },
+  "favoriteItemsKeepCopiesPhone": "Keep copies on this phone",
+  "@favoriteItemsKeepCopiesPhone": {
+    "description": "Switch in Favorites settings in the phone app."
+  },
+  "favoriteItemsKeepCopiesTextPhone": "Fluxer saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+  "@favoriteItemsKeepCopiesTextPhone": {
+    "description": "Description of the switch that keeps copies of favorites on this phone."
+  },
+  "favoriteItemsCopiesTurnedOffPhone": "Copying is off. The copies already on this phone are still there.",
+  "@favoriteItemsCopiesTurnedOffPhone": {
+    "description": "Description of the copies switch on a phone after someone turned copying off."
+  },
+  "favoriteItemsCopiesRemovedNotePhone": "When you remove a favorite, its copy on this phone is kept for 30 days and then deleted.",
+  "@favoriteItemsCopiesRemovedNotePhone": {
+    "description": "Note in Favorites settings on a phone about what happens to copies of removed favorites."
+  },
+  "favoriteItemsCopiesDiskFullPhone": "This phone is out of storage. Free up some space and try again.",
+  "@favoriteItemsCopiesDiskFullPhone": {
+    "description": "Error when copies of favorites can't be saved because the phone is full."
+  },
+  "favoriteItemsCopiesSaveFailedPhone": "Fluxer couldn't save copies on this phone. Try again.",
+  "@favoriteItemsCopiesSaveFailedPhone": {
+    "description": "Error when copies of favorites can't be saved on a phone for another reason."
+  },
+  "favoriteItemsRestoreMismatchPhone": "Couldn't restore {name}. The copy on this phone is a different file.",
+  "@favoriteItemsRestoreMismatchPhone": {
+    "description": "Error when a favorite's copy on this phone doesn't match the original file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsRestoreBannerPhone": "{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this phone.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this phone.}}",
+  "@favoriteItemsRestoreBannerPhone": {
+    "description": "Banner in Favorites settings on a phone when files are missing and copies on the phone exist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsCopiesStorageUsed": "Storage used",
+  "@favoriteItemsCopiesStorageUsed": {
+    "description": "Label in Favorites settings on a phone for how much storage the copies of favorites use."
+  },
+  "favoriteItemsKeepCopies": "Keep copies on this computer",
+  "@favoriteItemsKeepCopies": {
+    "description": "Switch in Favorites settings in the desktop app."
+  },
+  "favoriteItemsKeepCopiesText": "Fluxer saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.",
+  "@favoriteItemsKeepCopiesText": {
+    "description": "Description of the switch that keeps copies of favorites on this computer."
+  },
+  "favoriteItemsCopiesTurnedOff": "Copying is off. Your folder and the files in it are still there.",
+  "@favoriteItemsCopiesTurnedOff": {
+    "description": "Shown under the copies switch while it is off and a folder exists."
+  },
+  "favoriteItemsCopiesRemovedNote": "When you remove a favorite, its copy moves to the Removed folder in this folder and is deleted after 30 days.",
+  "@favoriteItemsCopiesRemovedNote": {
+    "description": "Note under the copies folder in Favorites settings."
+  },
+  "favoriteItemsCopiesStatus": "Status",
+  "@favoriteItemsCopiesStatus": {
+    "description": "Label of the copies status in Favorites settings."
+  },
+  "favoriteItemsCopiesFiles": "Files",
+  "@favoriteItemsCopiesFiles": {
+    "description": "Label of how many copies are on this computer."
+  },
+  "favoriteItemsCopiesOnDisk": "On disk",
+  "@favoriteItemsCopiesOnDisk": {
+    "description": "Label of how much space the copies use."
+  },
+  "favoriteItemsCopiesLastCopied": "Last copied",
+  "@favoriteItemsCopiesLastCopied": {
+    "description": "Label of when the copies on this computer were last brought up to date."
+  },
+  "favoriteItemsCopiesNever": "Not yet",
+  "@favoriteItemsCopiesNever": {
+    "description": "Shown when the copies were never brought up to date."
+  },
+  "favoriteItemsRestoreBannerTitle": "Missing files",
+  "@favoriteItemsRestoreBannerTitle": {
+    "description": "Title of the banner in Favorites settings in the desktop app when original files of favorites are gone."
+  },
+  "favoriteItemsRestoreBanner": "{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this computer.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this computer.}}",
+  "@favoriteItemsRestoreBanner": {
+    "description": "Banner in Favorites settings in the desktop app when files are missing and local copies exist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsRestoreAll": "Restore all",
+  "@favoriteItemsRestoreAll": {
+    "description": "Button that uploads every missing favorite file again from this computer."
+  },
+  "favoriteItemsRestoring": "Restoring {done} of {total}",
+  "@favoriteItemsRestoring": {
+    "description": "Progress while missing favorite files are uploaded again.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsRestoredFiles": "{count, plural, =1{Restored {count} file} other{Restored {count} files}}",
+  "@favoriteItemsRestoredFiles": {
+    "description": "Toast after missing favorite files were uploaded again from this computer or from an imported file.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsRestoredFilesSentence": "{count, plural, =1{Restored {count} file.} other{Restored {count} files.}}",
+  "@favoriteItemsRestoredFilesSentence": {
+    "description": "Sentence in a longer toast after an import, saying how many missing favorite files were uploaded again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsTransferTitle": "Export and import",
+  "@favoriteItemsTransferTitle": {
+    "description": "Heading in Favorites settings."
+  },
+  "favoriteItemsTransferText": "An export is a single .zip with every file and a list of names, tags and where each one came from. Importing it doesn't need the original messages or links and skips anything you already have.",
+  "@favoriteItemsTransferText": {
+    "description": "Description of export and import in Favorites settings."
+  },
+  "favoriteItemsShowInSuggestions": "Show favorites in suggestions",
+  "@favoriteItemsShowInSuggestions": {
+    "description": "Switch that shows favorites next to emojis when typing a colon."
+  },
+  "favoriteItemsShowInSuggestionsText": "When you type a colon and a word in the message box, matching favorites show up next to emojis.",
+  "@favoriteItemsShowInSuggestionsText": {
+    "description": "Description of the switch Show favorites in suggestions."
+  },
+  "favoriteItemsShowButtonText": "Shows a star button next to the message box. Select it to open Favorites.",
+  "@favoriteItemsShowButtonText": {
+    "description": "Description of the switch Show Favorites button."
+  },
+  "favoriteItemsHowItWorks": "How Favorites works",
+  "@favoriteItemsHowItWorks": {
+    "description": "Link to the help article about Favorites."
+  },
+  "favoriteItemsLearnMore": "Learn more",
+  "@favoriteItemsLearnMore": {
+    "description": "Link to the section of the Favorites help article about this setting."
+  },
+  "favoriteItemsYourFavorites": "Your favorites",
+  "@favoriteItemsYourFavorites": {
+    "description": "Heading of the list of favorites in Favorites settings, also its entry in the settings sidebar."
+  },
+  "favoriteItemsExportPreparing": "Getting your favorites ready",
+  "@favoriteItemsExportPreparing": {
+    "description": "Shown while an export of favorites collects the list of favorites, before the progress count starts."
+  },
+  "favoriteItemsImportPreparing": "Reading the file",
+  "@favoriteItemsImportPreparing": {
+    "description": "Shown while an import of favorites reads the chosen file, before the progress count starts."
+  },
+  "favoriteItemsExportRunning": "Exporting favorites",
+  "@favoriteItemsExportRunning": {
+    "description": "Read out by screen readers when an export of favorites starts, in place of the count that keeps changing."
+  },
+  "favoriteItemsImportRunning": "Importing favorites",
+  "@favoriteItemsImportRunning": {
+    "description": "Read out by screen readers when an import of favorites starts, in place of the count that keeps changing."
+  },
+  "favoriteItemsExportProgress": "Exporting {done} of {total}",
+  "@favoriteItemsExportProgress": {
+    "description": "Progress of an export of favorites.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportProgress": "Importing {done} of {total}",
+  "@favoriteItemsImportProgress": {
+    "description": "Progress of an import of favorites.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsAllTypes": "All types",
+  "@favoriteItemsAllTypes": {
+    "description": "Type filter in Favorites settings that shows everything."
+  },
+  "favoriteItemsSelect": "Select",
+  "@favoriteItemsSelect": {
+    "description": "Button that turns on selecting several favorites at once."
+  },
+  "favoriteItemsListView": "List",
+  "@favoriteItemsListView": {
+    "description": "Shows favorites as a list in settings."
+  },
+  "favoriteItemsGridView": "Grid",
+  "@favoriteItemsGridView": {
+    "description": "Shows favorites as a grid in settings."
+  },
+  "favoriteItemsLayout": "Layout",
+  "@favoriteItemsLayout": {
+    "description": "Label of the List and Grid switch above the favorites in settings."
+  },
+  "favoriteItemsSelectedCount": "{count, plural, =1{{count} selected} other{{count} selected}}",
+  "@favoriteItemsSelectedCount": {
+    "description": "How many favorites are selected in settings.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsExportSelected": "Export",
+  "@favoriteItemsExportSelected": {
+    "description": "Button that exports the selected favorites to an archive."
+  },
+  "favoriteItemsMore": "More",
+  "@favoriteItemsMore": {
+    "description": "Accessible label of the button that opens the menu of a favorite."
+  },
+  "favoriteItemsSelectAll": "Select all",
+  "@favoriteItemsSelectAll": {
+    "description": "Checkbox that selects every visible favorite."
+  },
+  "favoriteItemsExported": "{count, plural, =1{Exported {count} favorite} other{Exported {count} favorites}}",
+  "@favoriteItemsExported": {
+    "description": "Toast after an export of favorites finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsExportedSentence": "{count, plural, =1{Exported {count} favorite.} other{Exported {count} favorites.}}",
+  "@favoriteItemsExportedSentence": {
+    "description": "First sentence of a toast after an export of favorites finished where some files could not be fetched.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsMissingFilesSentence": "{count, plural, =1{{count} file was no longer available.} other{{count} files were no longer available.}}",
+  "@favoriteItemsMissingFilesSentence": {
+    "description": "Second sentence of a toast after an export of favorites, saying how many files could not be fetched.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsExportFailed": "Couldn't export your favorites. Try again.",
+  "@favoriteItemsExportFailed": {
+    "description": "Toast when building the favorites archive failed."
+  },
+  "favoriteItemsNothingToExport": "There are no favorites to export yet",
+  "@favoriteItemsNothingToExport": {
+    "description": "Toast when someone exports favorites but has none."
+  },
+  "favoriteItemsImported": "{count, plural, =1{Imported {count} favorite} other{Imported {count} favorites}}",
+  "@favoriteItemsImported": {
+    "description": "Toast after an import of favorites finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportedSentence": "{count, plural, =1{Imported {count} favorite.} other{Imported {count} favorites.}}",
+  "@favoriteItemsImportedSentence": {
+    "description": "Part of a longer toast after an import of favorites finished.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsAlreadyHereSentence": "{count, plural, =1{{count} was already in your favorites.} other{{count} were already in your favorites.}}",
+  "@favoriteItemsAlreadyHereSentence": {
+    "description": "Part of a longer toast after an import of favorites, saying how many items were already favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsNothingNew": "{count, plural, =1{Nothing new to import. It is already in your favorites.} other{Nothing new to import. All {count} are already in your favorites.}}",
+  "@favoriteItemsNothingNew": {
+    "description": "Toast after an import of favorites where every item in the file was already a favorite.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportSkipped": "{count, plural, =1{{count} item couldn't be added} other{{count} items couldn't be added}}",
+  "@favoriteItemsImportSkipped": {
+    "description": "Second toast after an import when some items in the archive were damaged or refused.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsImportUnreadable": "That file can't be read. Choose a Fluxer favorites archive (.zip) or a list of links (.txt).",
+  "@favoriteItemsImportUnreadable": {
+    "description": "Toast when the chosen import file is not a favorites archive."
+  },
+  "favoriteItemsImportNewer": "This archive was made by a newer version of Fluxer. Update the app and try again.",
+  "@favoriteItemsImportNewer": {
+    "description": "Toast when the favorites archive has a newer format version."
+  },
+  "favoriteItemsExportCancelled": "Export cancelled",
+  "@favoriteItemsExportCancelled": {
+    "description": "Toast after someone cancelled an export of favorites."
+  },
+  "favoriteItemsImportCancelled": "Import cancelled",
+  "@favoriteItemsImportCancelled": {
+    "description": "Toast after someone cancelled an import of favorites."
+  },
+  "favoriteItemsImportCancelledSentence": "Import cancelled.",
+  "@favoriteItemsImportCancelledSentence": {
+    "description": "First sentence of a toast after someone cancelled an import of favorites, followed by how many were imported before that."
+  },
+  "favoriteItemsSentenceJoin": "{first} {second}",
+  "@favoriteItemsSentenceJoin": {
+    "description": "Joins two sentences in one toast. Leave out the space in languages that do not put one between sentences.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteItemsTransferBusy": "An export or import is still running. Try again when it finishes.",
+  "@favoriteItemsTransferBusy": {
+    "description": "Toast when an export or import is started while another one runs."
+  },
+  "favoriteItemsKeywordExport": "Export",
+  "@favoriteItemsKeywordExport": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "favoriteItemsKeywordImport": "Import",
+  "@favoriteItemsKeywordImport": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "favoriteItemsKeywordFolder": "Folder",
+  "@favoriteItemsKeywordFolder": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "favoriteItemsKeywordRestore": "Restore",
+  "@favoriteItemsKeywordRestore": {
+    "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
   }
 }

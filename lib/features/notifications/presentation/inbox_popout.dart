@@ -6,12 +6,18 @@ import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/bookmarks/domain/bookmark_item.dart';
+import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/feed.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_messages_body.dart';
+import 'package:fluxer_app/features/bookmarks/utils/item_actions.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
+import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mention_filters_sheet.dart';
-import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_mentions_body.dart';
-import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_unreads_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/unreads_body.dart';
+import 'package:fluxer_app/features/notifications/providers/inbox_tab_request_provider.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -26,8 +32,6 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
-enum InboxTab { unreads, bookmarks, mentions }
-
 typedef InboxPopoutAnchorBuilder =
     Widget Function(
       BuildContext context, {
@@ -35,16 +39,16 @@ typedef InboxPopoutAnchorBuilder =
       required VoidCallback toggle,
     });
 
-class InboxPopoutButton extends StatefulWidget {
+class InboxPopoutButton extends ConsumerStatefulWidget {
   const InboxPopoutButton({required this.anchorBuilder, super.key});
 
   final InboxPopoutAnchorBuilder anchorBuilder;
 
   @override
-  State<InboxPopoutButton> createState() => _InboxPopoutButtonState();
+  ConsumerState<InboxPopoutButton> createState() => _InboxPopoutButtonState();
 }
 
-class _InboxPopoutButtonState extends State<InboxPopoutButton>
+class _InboxPopoutButtonState extends ConsumerState<InboxPopoutButton>
     with SingleTickerProviderStateMixin {
   static const double _kDefaultHeight = 900;
   static const double _kDefaultWidth = 600;
@@ -53,6 +57,8 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
   static const double _kAnchorGap = 8;
 
   final OverlayPortalController _overlayController = OverlayPortalController();
+  InboxTab? _initialTab;
+  int _openCount = 0;
 
   late final AnimationController _animationController;
   late final Animation<double> _fadeAnimation;
@@ -68,6 +74,25 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
       parent: _animationController,
       curve: Curves.easeOut,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openRequestedTab());
+  }
+
+  void _openRequestedTab() {
+    if (!mounted || !TickerMode.valuesOf(context).enabled) {
+      return;
+    }
+    final InboxTab? tab = ref.read(inboxTabRequestProvider.notifier).consume();
+    if (tab == null) {
+      return;
+    }
+    setState(() {
+      _initialTab = tab;
+      _openCount++;
+      if (!_overlayController.isShowing) {
+        _overlayController.show();
+      }
+    });
+    _animationController.forward();
   }
 
   @override
@@ -87,7 +112,11 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
       _close();
       return;
     }
-    setState(_overlayController.show);
+    setState(() {
+      _initialTab = null;
+      _openCount++;
+      _overlayController.show();
+    });
     _animationController.forward();
   }
 
@@ -179,7 +208,11 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
               ),
               child: ClipRRect(
                 borderRadius: layout.radiusLg,
-                child: InboxPopout(onClose: _close),
+                child: InboxPopout(
+                  key: ValueKey<int>(_openCount),
+                  initialTab: _initialTab,
+                  onClose: _close,
+                ),
               ),
             ),
           ),
@@ -190,6 +223,13 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<InboxTab?>(inboxTabRequestProvider, (_, InboxTab? next) {
+      if (next != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _openRequestedTab(),
+        );
+      }
+    });
     final bool isOpen = _overlayController.isShowing;
     return OverlayPortal.overlayChildLayoutBuilder(
       controller: _overlayController,
@@ -206,9 +246,10 @@ class _InboxPopoutButtonState extends State<InboxPopoutButton>
 }
 
 class InboxPopout extends ConsumerStatefulWidget {
-  const InboxPopout({this.onClose, super.key});
+  const InboxPopout({this.onClose, this.initialTab, super.key});
 
   final VoidCallback? onClose;
+  final InboxTab? initialTab;
 
   @override
   ConsumerState<InboxPopout> createState() => _InboxPopoutState();
@@ -217,7 +258,14 @@ class InboxPopout extends ConsumerStatefulWidget {
 class _InboxPopoutState extends ConsumerState<InboxPopout> {
   static const double _kSidebarWidth = 46;
 
-  InboxTab _activeTab = InboxTab.unreads;
+  late InboxTab _activeTab = widget.initialTab ?? InboxTab.unreads;
+
+  void _jumpToBookmark(BookmarkItem item) {
+    final ProviderContainer container = ref.container;
+    widget.onClose?.call();
+    jumpToBookmark(container, item);
+  }
+
   Future<void> _confirmAndMarkAllAsRead() async {
     final bool skipConfirmation = ref.read(
       advancedPreferencesProvider.select(
@@ -266,6 +314,7 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
       orElse: () => false,
     );
     final bool desktop = usesDesktopPointerUi(context);
+    final bool bookmarks = ref.watch(favoritesEnabledProvider);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,7 +342,9 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
                 const SizedBox(height: 8),
                 _InboxSidebarTab(
                   tooltip: l10n.notificationsBookmarksTooltip,
-                  icon: desktop
+                  icon: bookmarks
+                      ? PhosphorIconsFill.bookmarkSimple
+                      : desktop
                       ? PhosphorIconsRegular.bookmarkSimple
                       : PhosphorIconsBold.bookmarkSimple,
                   isActive: _activeTab == InboxTab.bookmarks,
@@ -349,6 +400,10 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
         Expanded(
           child: switch (_activeTab) {
             InboxTab.unreads => const NotificationsUnreadsBody(),
+            InboxTab.bookmarks when bookmarks => BookmarksList(
+              mobile: !desktop,
+              onJump: _jumpToBookmark,
+            ),
             InboxTab.bookmarks => SavedMessagesBody(onClose: widget.onClose),
             InboxTab.mentions => const NotificationsMentionsBody(),
           },

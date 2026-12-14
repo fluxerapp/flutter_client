@@ -87,11 +87,12 @@ void main() {
         ),
       );
 
-      expect(await container.read(rankedEmojiUsageKeysProvider.future), [
-        'unicode:heart',
-        'unicode:sweat_smile',
-        'custom:1:2',
-      ]);
+      expect(
+        await container.read(
+          rankedEmojiUsageKeysProvider(EmojiUsageHistory.general).future,
+        ),
+        ['unicode:heart', 'unicode:sweat_smile', 'custom:1:2'],
+      );
     });
 
     test('a live remote usage update replaces the ranking', () async {
@@ -101,9 +102,12 @@ void main() {
           _emojiPicker(usage: {'unicode:heart': _stat(1, now)}),
         ),
       );
-      expect(await container.read(rankedEmojiUsageKeysProvider.future), [
-        'unicode:heart',
-      ]);
+      expect(
+        await container.read(
+          rankedEmojiUsageKeysProvider(EmojiUsageHistory.general).future,
+        ),
+        ['unicode:heart'],
+      );
 
       await store.hydrateFromUserSettings(
         syncedPreferencesUserSettings(
@@ -116,10 +120,12 @@ void main() {
         ),
       );
 
-      expect(await container.read(rankedEmojiUsageKeysProvider.future), [
-        'unicode:tada',
-        'unicode:heart',
-      ]);
+      expect(
+        await container.read(
+          rankedEmojiUsageKeysProvider(EmojiUsageHistory.general).future,
+        ),
+        ['unicode:tada', 'unicode:heart'],
+      );
     });
 
     test(
@@ -133,11 +139,11 @@ void main() {
 
         await container
             .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-            .track('unicode:tada');
+            .record(['unicode:fire']);
         await flushSyncedPreferencesDebounce(store);
 
         final pushed = api.lastPush;
-        expect(pushed.emojiPicker.usage['unicode:tada']?.count, 1);
+        expect(pushed.emojiPicker.usage['unicode:fire']?.count, 1);
         expect(pushed.emojiPicker.favoriteEmojiIds, ['unicode:heart']);
         expect(pushed.emojiPicker.collapsedCategoryIds, ['people']);
         expect(pushed.sidebar.inlineDmsCollapsed, isTrue);
@@ -150,53 +156,136 @@ void main() {
       );
       await container
           .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-          .track('heart');
+          .record(['heart']);
 
       expect(
-        await container.read(
+        (await container.read(
           expressionUsageProvider(ExpressionUsageKind.emoji).future,
-        ),
-        isEmpty,
+        )).keys,
+        kDefaultEmojiUsageKeys,
       );
     });
 
-    test('remote usage is max-merged with unpushed local usage', () async {
-      final now = _nowMs();
-      await database.userPreferencesDao.setEmojiUsage(_userId, {
-        'unicode:heart': UsageEntry(count: 7, lastUsedMs: now - 1000),
-        'unicode:local': UsageEntry(count: 1, lastUsedMs: now),
-      });
+    test(
+      'an account without usage starts with the default emoji for both histories',
+      () async {
+        await store.hydrateFromUserSettings(
+          syncedPreferencesUserSettings(_emojiPicker()),
+        );
+        await flushSyncedPreferencesDebounce(store);
 
-      await store.hydrateFromUserSettings(
-        syncedPreferencesUserSettings(
-          _emojiPicker(
-            usage: {
-              'unicode:heart': _stat(2, now),
-              'unicode:remote': _stat(4, now),
-            },
+        final pushed = api.lastPush.emojiPicker;
+        expect(pushed.usage.keys, kDefaultEmojiUsageKeys);
+        expect(pushed.reactionUsage.keys, kDefaultEmojiUsageKeys);
+        expect(pushed.usage['unicode:heart']?.count, 1);
+        expect(
+          await container.read(
+            rankedEmojiUsageKeysProvider(EmojiUsageHistory.reaction).future,
           ),
-        ),
-      );
-      await flushSyncedPreferencesDebounce(store);
+          kDefaultEmojiUsageKeys,
+        );
 
-      expect(
-        await container.read(
-          expressionUsageProvider(ExpressionUsageKind.emoji).future,
-        ),
-        {
-          'unicode:heart': UsageEntry(count: 7, lastUsedMs: now),
-          'unicode:local': UsageEntry(count: 1, lastUsedMs: now),
-          'unicode:remote': UsageEntry(count: 4, lastUsedMs: now),
-        },
-      );
-      final pushedUsage = api.lastPush.emojiPicker.usage;
-      expect(pushedUsage.keys.toSet(), {
-        'unicode:heart',
-        'unicode:local',
-        'unicode:remote',
-      });
-      expect(pushedUsage['unicode:heart']?.count, 7);
-    });
+        final int pushes = api.pushes.length;
+        await store.hydrateFromUserSettings(
+          syncedPreferencesUserSettings(_emojiPicker()),
+        );
+        await flushSyncedPreferencesDebounce(store);
+        expect(api.pushes.length, pushes);
+      },
+    );
+
+    test(
+      'remote usage replaces saved usage and replays unpushed uses',
+      () async {
+        final now = _nowMs();
+        final dao = database.userPreferencesDao;
+        await dao.setEmojiUsage(_userId, {
+          'unicode:heart': UsageEntry(count: 7, recentUsesMs: [now - 1000]),
+          'unicode:local': UsageEntry(count: 1, recentUsesMs: [now]),
+        });
+        await ExpressionUsageKind.emoji.writePending(dao, _userId, [
+          PendingUse('unicode:local', now),
+        ]);
+
+        await store.hydrateFromUserSettings(
+          syncedPreferencesUserSettings(
+            _emojiPicker(
+              usage: {
+                'unicode:heart': _stat(2, now),
+                'unicode:remote': _stat(4, now),
+              },
+            ),
+          ),
+        );
+        await flushSyncedPreferencesDebounce(store);
+
+        expect(
+          await container.read(
+            expressionUsageProvider(ExpressionUsageKind.emoji).future,
+          ),
+          {
+            'unicode:heart': UsageEntry(count: 2, recentUsesMs: [now, now]),
+            'unicode:remote': UsageEntry(
+              count: 4,
+              recentUsesMs: [now, now, now, now],
+            ),
+            'unicode:local': UsageEntry(count: 1, recentUsesMs: [now]),
+          },
+        );
+        final pushedUsage = api.lastPush.emojiPicker.usage;
+        expect(pushedUsage.keys.toSet(), {
+          'unicode:heart',
+          'unicode:local',
+          'unicode:remote',
+        });
+        expect(pushedUsage['unicode:local']?.recentUsesMs, [Int64(now)]);
+        expect(
+          await ExpressionUsageKind.emoji.readPending(dao, _userId),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'reactions sync their own history, seeded from general usage',
+      () async {
+        final now = _nowMs();
+        await store.hydrateFromUserSettings(
+          syncedPreferencesUserSettings(
+            _emojiPicker(usage: {'unicode:heart': _stat(3, now)}),
+          ),
+        );
+        expect(
+          await container.read(
+            rankedEmojiUsageKeysProvider(EmojiUsageHistory.reaction).future,
+          ),
+          ['unicode:heart'],
+        );
+
+        await container
+            .read(
+              expressionUsageProvider(
+                ExpressionUsageKind.emojiReaction,
+              ).notifier,
+            )
+            .record(['unicode:tada']);
+        await flushSyncedPreferencesDebounce(store);
+
+        final pushed = api.lastPush.emojiPicker;
+        expect(pushed.usage.keys, ['unicode:heart']);
+        expect(pushed.reactionUsage.keys.toSet(), {
+          'unicode:heart',
+          'unicode:tada',
+        });
+        expect(
+          await ExpressionUsageKind.emojiReaction.readPending(
+            database.userPreferencesDao,
+            _userId,
+          ),
+          isEmpty,
+        );
+      },
+    );
 
     test('usage-heavy picker fields wait 1500ms before pushing', () async {
       await store.hydrateFromUserSettings(
@@ -204,7 +293,7 @@ void main() {
       );
       await container
           .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-          .track('unicode:tada');
+          .record(['unicode:tada']);
 
       expect(
         store.scheduledPushDelayForTest,
@@ -242,12 +331,18 @@ void main() {
     test('a remote reorder of favourites is applied', () async {
       await store.hydrateFromUserSettings(
         syncedPreferencesUserSettings(
-          _emojiPicker(favorites: ['unicode:heart', 'unicode:tada']),
+          _emojiPicker(
+            favorites: ['unicode:heart', 'unicode:tada'],
+            usage: {'unicode:fire': _stat(1, _nowMs())},
+          ),
         ),
       );
       await store.hydrateFromUserSettings(
         syncedPreferencesUserSettings(
-          _emojiPicker(favorites: ['unicode:tada', 'unicode:heart']),
+          _emojiPicker(
+            favorites: ['unicode:tada', 'unicode:heart'],
+            usage: {'unicode:fire': _stat(1, _nowMs())},
+          ),
         ),
       );
 
@@ -377,7 +472,7 @@ void main() {
       api.offline = true;
       await container
           .read(expressionUsageProvider(ExpressionUsageKind.emoji).notifier)
-          .track('unicode:tada');
+          .record(['unicode:fire']);
       await store.hydrateFromUserSettings(
         syncedPreferencesUserSettings(sidebarOnly(collapsed: false)),
       );
@@ -387,16 +482,20 @@ void main() {
       api.offline = false;
       await flushSyncedPreferencesDebounce(store);
 
-      expect((await database.userPreferencesDao.getEmojiUsage(_userId)).keys, [
-        'unicode:tada',
-      ]);
-      expect(api.lastPush.emojiPicker.usage['unicode:tada']?.count, 1);
+      expect(
+        (await database.userPreferencesDao.getEmojiUsage(_userId)).keys,
+        contains('unicode:fire'),
+      );
+      expect(api.lastPush.emojiPicker.usage['unicode:fire']?.count, 1);
     });
 
     test('upgraded usage reaches a server that never had the field', () async {
       final int now = _nowMs();
       await database.userPreferencesDao.setEmojiUsage(_userId, {
-        'unicode:sweat_smile': UsageEntry(count: 3, lastUsedMs: now),
+        'unicode:sweat_smile': UsageEntry(
+          count: 3,
+          recentUsesMs: [now, now, now],
+        ),
       });
       await database.userPreferencesDao.setSyncedPreferencesDirtyFields(
         _userId,
@@ -446,12 +545,14 @@ void main() {
         await container.read(
           expressionUsageProvider(ExpressionUsageKind.sticker).future,
         ),
-        {'1:2': UsageEntry(count: 3, lastUsedMs: now)},
+        {
+          '1:2': UsageEntry(count: 3, recentUsesMs: [now, now, now]),
+        },
       );
 
       await container
           .read(expressionUsageProvider(ExpressionUsageKind.sticker).notifier)
-          .track('1:5');
+          .record(['1:5']);
       await flushSyncedPreferencesDebounce(store);
 
       expect(api.lastPush.stickerPicker.usage.keys.toSet(), {'1:2', '1:5'});
@@ -473,12 +574,14 @@ void main() {
         await container.read(
           expressionUsageProvider(ExpressionUsageKind.meme).future,
         ),
-        {'m1': UsageEntry(count: 2, lastUsedMs: now)},
+        {
+          'm1': UsageEntry(count: 2, recentUsesMs: [now, now]),
+        },
       );
 
       await container
           .read(expressionUsageProvider(ExpressionUsageKind.meme).notifier)
-          .track('m2');
+          .record(['m2']);
       await flushSyncedPreferencesDebounce(store);
 
       final pushed = api.lastPush.memesPicker;

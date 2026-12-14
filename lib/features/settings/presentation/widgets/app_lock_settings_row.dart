@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_biometric_authenticator.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
-import 'package:fluxer_app/features/app_lock/presentation/app_lock_biometric_label.dart';
-import 'package:fluxer_app/features/app_lock/presentation/app_lock_timeout_label.dart';
+import 'package:fluxer_app/core/app_lock/biometric_authenticator.dart';
+import 'package:fluxer_app/features/app_lock/presentation/biometric_label.dart';
+import 'package:fluxer_app/features/app_lock/presentation/timeout_label.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/app_lock_sheet.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_settings_configure_row.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

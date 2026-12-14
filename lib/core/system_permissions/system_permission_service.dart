@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/desktop/notifications/desktop_notification_permission.dart';
+import 'package:fluxer_app/core/desktop/notifications/notification_permission.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_result.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_status.dart';
 import 'package:fluxer_app/features/ui/mac_permissions/mac_permission_modal.dart';
-import 'package:fluxer_app/features/ui/system_permissions/system_permission_settings_prompt.dart';
+import 'package:fluxer_app/features/ui/system_permissions/settings_prompt.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 import 'package:permission_handler/permission_handler.dart';

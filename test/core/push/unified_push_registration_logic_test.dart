@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_registration_logic.dart';
+import 'package:fluxer_app/core/push/unified_push/registration_logic.dart';
 
 void main() {
   group('shouldSkipMobilePushRegistration', () {

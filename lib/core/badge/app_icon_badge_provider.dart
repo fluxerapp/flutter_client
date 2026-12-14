@@ -4,8 +4,8 @@ import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_read_state_ready_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/read_state_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/read_state_ready_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/synced_extras_preferences_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

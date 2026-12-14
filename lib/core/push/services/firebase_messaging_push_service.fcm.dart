@@ -1,5 +1,5 @@
 import 'package:fluxer_app/core/push/android/pipeline.dart';
-import 'package:fluxer_app/core/push/fcm/fcm_tap_binding_host.dart';
+import 'package:fluxer_app/core/push/fcm/tap_binding_host.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 import 'package:fluxer_app/core/push/push_service.dart';
 import 'package:fluxer_fcm/fluxer_fcm_push_service.dart';

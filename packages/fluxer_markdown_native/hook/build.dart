@@ -11,7 +11,7 @@ void main(List<String> args) async {
     final code = input.config.code;
     final triple = _rustTriple(code);
     final crateRoot = input.packageRoot.resolve(
-      '../../fluxer/packages/markdown_parser/rust/',
+      '../../fluxer/fluxer_common/js/fluxer-markdown-parser/rust/',
     );
     final targetDir = input.outputDirectoryShared.resolve('cargo-target/');
 

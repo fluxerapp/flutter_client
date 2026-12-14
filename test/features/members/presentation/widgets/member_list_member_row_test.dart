@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/member_list_member_row.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/member_list_shared_widgets.dart';
+import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -53,6 +54,67 @@ Widget _app(Widget child) {
 }
 
 void main() {
+  group('memberListRowPresence', () {
+    test('prefers the member list presence without reading the store', () {
+      var reads = 0;
+      final UserPresence presence = memberListRowPresence(
+        MemberListMember(member: _member('u1'), status: 'offline'),
+        isSelf: false,
+        readStored: () {
+          reads++;
+          return const UserPresence(status: 'online');
+        },
+      );
+      expect(presence.status, 'offline');
+      expect(reads, 0);
+    });
+
+    test('uses the list custom status and mobile flag', () {
+      final UserPresence presence = memberListRowPresence(
+        MemberListMember(
+          member: _member('u1'),
+          status: 'idle',
+          customStatus: 'brb',
+          mobile: true,
+        ),
+        isSelf: false,
+        readStored: () =>
+            const UserPresence(status: 'online', customStatus: 'old'),
+      );
+      expect(presence.status, 'idle');
+      expect(presence.customStatus, 'brb');
+      expect(presence.mobile, isTrue);
+    });
+
+    test('keeps the local presence for the current user', () {
+      final UserPresence presence = memberListRowPresence(
+        MemberListMember(member: _member('self'), status: 'online'),
+        isSelf: true,
+        readStored: () => const UserPresence(status: 'dnd'),
+      );
+      expect(presence.status, 'dnd');
+    });
+
+    test('falls back to the stored presence without a list status', () {
+      expect(
+        memberListRowPresence(
+          MemberListMember(member: _member('u1')),
+          isSelf: false,
+          readStored: () => const UserPresence(status: 'idle'),
+        ).status,
+        'idle',
+      );
+      expect(
+        memberListRowPresence(
+          MemberListMember(member: _member('u1')),
+          isSelf: false,
+          readStored: () => null,
+        ).status,
+        'offline',
+      );
+    });
+  });
+
   testWidgets('sidebar member rows show the offline dot', (tester) async {
     await tester.pumpWidget(
       _app(

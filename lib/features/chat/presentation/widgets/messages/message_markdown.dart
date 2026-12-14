@@ -2,9 +2,9 @@ import 'package:flutter/rendering.dart' show SelectionRegistrar;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_selection_area.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_list_selection_area.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_selection_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/selection_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection_area.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/markdown_timestamp_format.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -25,6 +25,7 @@ class MessageMarkdown extends ConsumerWidget {
     this.mentionChannels = const [],
     this.markdownContext = FluxerMarkdownContext.standardWithJumbo,
     this.revealSpoilers = false,
+    this.interactive = true,
     this.spoilerSyncController,
     this.maxLines,
     this.overflow,
@@ -42,6 +43,7 @@ class MessageMarkdown extends ConsumerWidget {
   final List<MessageChannelMention> mentionChannels;
   final FluxerMarkdownContext markdownContext;
   final bool revealSpoilers;
+  final bool interactive;
   final FluxerSpoilerSyncController? spoilerSyncController;
   final int? maxLines;
   final TextOverflow? overflow;
@@ -65,6 +67,7 @@ class MessageMarkdown extends ConsumerWidget {
         alwaysUnderlineLinks: settings.alwaysUnderlineLinks,
         dimStrikethroughText: settings.dimStrikethroughText,
         animateCustomEmoji: settings.animateCustomEmoji,
+        interactive: interactive,
         timestampFormatter: (DateTime localDateTime, String style) {
           return formatMarkdownTimestamp(
             localDateTime,

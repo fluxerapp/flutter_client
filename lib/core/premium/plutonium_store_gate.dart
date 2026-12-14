@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
@@ -26,6 +27,35 @@ bool isPremiumStorePageActive() {
     desktopOs: isFluxerDesktopOs,
     pushProvider: AppBuildConfig.pushProvider,
   );
+}
+
+bool resolvePremiumExternalSupportVisible({
+  required bool isAndroid,
+  required bool isIOS,
+  required PushProviderKind pushProvider,
+}) {
+  if (isIOS) {
+    return false;
+  }
+  if (isAndroid) {
+    return pushProvider != PushProviderKind.firebaseMessaging;
+  }
+  return true;
+}
+
+bool isPremiumExternalSupportVisible() {
+  return resolvePremiumExternalSupportVisible(
+    isAndroid: defaultTargetPlatform == TargetPlatform.android,
+    isIOS: defaultTargetPlatform == TargetPlatform.iOS,
+    pushProvider: AppBuildConfig.pushProvider,
+  );
+}
+
+bool resolvePremiumPurchaseSurfaceVisible({
+  required bool officialInstance,
+  required bool externalSupportVisible,
+}) {
+  return officialInstance || externalSupportVisible;
 }
 
 bool resolvePremiumStorePurchasesEnabled({

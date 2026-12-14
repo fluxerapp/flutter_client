@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_live_counts.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';

@@ -543,7 +543,7 @@
     "@forgotPasswordBackToLogin": {
         "description": "Link to go back to login from forgot password."
     },
-    "verificationResendEmail": "আবার ইমেইল পাঠান",
+    "verificationResendEmail": "আবার ই-মেইল পাঠান",
     "@verificationResendEmail": {
         "description": "Button that sends the email verification link again. Shown in the verify email bar, the add friend screen and \"Security & login\"."
     },
@@ -680,6 +680,212 @@
         "placeholders": {
             "channelName": {
                 "type": "String"
+            }
+        }
+    },
+    "userSettingsNavWhatsNew": "নতুন কী আছে দেখুন",
+    "@userSettingsNavWhatsNew": {
+        "description": "User settings navigation item for release notes."
+    },
+    "chatViewingOlderMessages": "আপনি পুরোনো মেসেজগুলো দেখছেন",
+    "@chatViewingOlderMessages": {
+        "description": "Bottom bar text shown while the message list is detached from the present."
+    },
+    "gatewayReconnectTryAgain": "আবার চেষ্টা করুন",
+    "@gatewayReconnectTryAgain": {
+        "description": "Screen reader hint on the reconnecting banner. Tapping the banner retries the connection right away."
+    },
+    "needAccountPrompt": "আপনি কি একটি নতুন অ্যাকাউন্ট খুলতে চান? ",
+    "@needAccountPrompt": {
+        "description": "Lead text before a register link; trailing space keeps spacing before the link."
+    },
+    "loginHeading": "{productName}-এ সাইন-ইন করুন",
+    "@loginHeading": {
+        "description": "Heading on the sign-in screen. {productName} is the name of the instance the user is signing in to, for example Fluxer.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "loginNewAccountPrompt": "আপনি কি {productName}-এ নতুন? ",
+    "@loginNewAccountPrompt": {
+        "description": "Lead text before the create account link on the sign-in screen. The trailing space keeps spacing before the link.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "gifPickerSearchKlipy": "Klipy-তে খুঁজুন",
+    "@gifPickerSearchKlipy": {
+        "description": "GIF picker search placeholder for Klipy."
+    },
+    "gifPickerSearchTenor": "Tenor-এ খুঁজুন",
+    "@gifPickerSearchTenor": {
+        "description": "GIF picker search placeholder for Tenor."
+    },
+    "notificationNothing": "কোনোটিই নয়",
+    "@notificationNothing": {
+        "description": "Radio option for receiving no notifications."
+    },
+    "userSettingsGiveFeedback": "আপনার মূল্যবান মতামত আমাদেরকে জানান",
+    "@userSettingsGiveFeedback": {
+        "description": "User settings navigation action to open the Fluxer feedback site."
+    },
+    "registerSubmit": "অ্যাকাউন্ট খুলুন",
+    "@registerSubmit": {
+        "description": "Button to submit the registration form."
+    },
+    "emojiCategoryPeople": "লোকজন",
+    "@emojiCategoryPeople": {
+        "description": "People & smileys category."
+    },
+    "emojiCategoryNature": "প্রকৃতি",
+    "@emojiCategoryNature": {
+        "description": "Animals & nature category."
+    },
+    "emojiCategoryFood": "খাদ্য ও পানীয়",
+    "@emojiCategoryFood": {
+        "description": "Food & drink category."
+    },
+    "emojiCategoryActivity": "কার্যক্রম",
+    "@emojiCategoryActivity": {
+        "description": "Activities & sports category."
+    },
+    "emojiCategoryTravel": "ভ্রমণ ও স্থান",
+    "@emojiCategoryTravel": {
+        "description": "Travel & places category."
+    },
+    "emojiCategoryObjects": "জিনিস",
+    "@emojiCategoryObjects": {
+        "description": "Objects category."
+    },
+    "emojiCategorySymbols": "প্রতীক/চিহ্ন",
+    "@emojiCategorySymbols": {
+        "description": "Symbols category."
+    },
+    "emojiCategoryFlags": "পতাকা",
+    "@emojiCategoryFlags": {
+        "description": "Flags category."
+    },
+    "profileTabMenuFriends": "আপনার বন্ধুরা",
+    "@profileTabMenuFriends": {
+        "description": "Menu item on the profile tab that opens the friends list."
+    },
+    "pollCreateQuestionLabel": "প্রশ্ন",
+    "@pollCreateQuestionLabel": {
+        "description": "Label of the question field when creating a poll."
+    },
+    "pollCreateQuestionHint": "আপনি কী জিজ্ঞাসা করতে চান?",
+    "@pollCreateQuestionHint": {
+        "description": "Placeholder of the question field when creating a poll."
+    },
+    "pollCreateQuestionRequired": "একটি প্রশ্ন লিখুন।",
+    "@pollCreateQuestionRequired": {
+        "description": "Error shown when someone tries to post a poll without a question."
+    },
+    "pollCreateAddEmojiToQuestion": "প্রশ্নে একটি ইমোজি যোগ করুন",
+    "@pollCreateAddEmojiToQuestion": {
+        "description": "Button next to the poll question field that inserts an emoji into the question."
+    },
+    "pollCreateAnswersLabel": "আপনার উত্তরগুলি হলো",
+    "@pollCreateAnswersLabel": {
+        "description": "Label of the answer fields when creating a poll."
+    },
+    "pollCreateAnswerHint": "উত্তর {number}",
+    "@pollCreateAnswerHint": {
+        "description": "Placeholder of one answer field when creating a poll. number is the position of the answer.",
+        "placeholders": {
+            "number": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollCreateAnswerRequired": "কমপক্ষে একটি উত্তর যোগ করুন।",
+    "@pollCreateAnswerRequired": {
+        "description": "Error shown when someone tries to post a poll without any answers."
+    },
+    "pollCreateAddAnswer": "উত্তর যোগ করুন",
+    "@pollCreateAddAnswer": {
+        "description": "Button that adds another answer field when creating a poll."
+    },
+    "pollCreateRemoveAnswer": "উত্তর {number}-কে মুছে ফেলুন",
+    "@pollCreateRemoveAnswer": {
+        "description": "Accessible label of the button that removes an answer field. number is the position of the answer.",
+        "placeholders": {
+            "number": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollCreateAddEmoji": "ইমোজি যোগ করুন",
+    "@pollCreateAddEmoji": {
+        "description": "Button that picks an emoji for a poll answer."
+    },
+    "pollCreateChangeEmoji": "ইমোজি বদলান",
+    "@pollCreateChangeEmoji": {
+        "description": "Button that picks a different emoji for a poll answer."
+    },
+    "pollCreateRemoveEmoji": "ইমোজি মুছে ফেলুন",
+    "@pollCreateRemoveEmoji": {
+        "description": "Button that removes the emoji from a poll answer."
+    },
+    "pollCreateDurationLabel": "সময়",
+    "@pollCreateDurationLabel": {
+        "description": "Label of the field that sets how long a poll stays open."
+    },
+    "pollCreateAllowMultiple": "আরো উত্তর যোগ করুন",
+    "@pollCreateAllowMultiple": {
+        "description": "Switch that lets voters pick more than one answer on a poll."
+    },
+    "pollDurationHours": "{count, plural, =1{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
+    "@pollDurationHours": {
+        "description": "Poll duration option.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollDurationDays": "{count, plural, =1{{count} দিন} other{{count} দিন}}",
+    "@pollDurationDays": {
+        "description": "Poll duration option.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollDurationWeeks": "{count, plural, =1{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
+    "@pollDurationWeeks": {
+        "description": "Poll duration option.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollSelectOneAnswer": "একটি উত্তর বাছুন",
+    "@pollSelectOneAnswer": {
+        "description": "Hint under a poll question when only one answer can be picked."
+    },
+    "pollSelectMultipleAnswers": "এক বা তার বেশি উত্তর বাছুন",
+    "@pollSelectMultipleAnswers": {
+        "description": "Hint under a poll question when more than one answer can be picked."
+    },
+    "typingIndicatorPeopleCount": "{count, plural, =1{{count} জন লিখছেন...} other{{count} জন লিখছেন...}}",
+    "@typingIndicatorPeopleCount": {
+        "description": "Short label in the composer typing row when the names of the people typing do not fit. count is how many people are typing. Keep it as short as possible.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "3"
             }
         }
     }

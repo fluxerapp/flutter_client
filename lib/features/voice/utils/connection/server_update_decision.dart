@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/channel_join_guard.dart';
 
 bool isServerInitiatedVoiceMove({

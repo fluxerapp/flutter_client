@@ -2,7 +2,8 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/sheets/mute_duration_sheet.dart';
-import 'package:fluxer_app/features/channels/utils/channel_invite_capability.dart';
+import 'package:fluxer_app/features/channels/utils/invite_capability.dart';
+import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/utils/content_warning_utils.dart';
@@ -12,6 +13,7 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 enum ChannelMenuAction {
   openChat,
@@ -87,6 +89,7 @@ class ChannelMenuState {
     this.mutedHint,
     this.vanityUrlCode,
     this.forumNewPostsUnread,
+    this.favoritesEnabled = false,
   });
 
   final bool isTextChannel;
@@ -116,6 +119,7 @@ class ChannelMenuState {
   final String? mutedHint;
   final String? vanityUrlCode;
   final bool? forumNewPostsUnread;
+  final bool favoritesEnabled;
 }
 
 ChannelMenuState resolveChannelMenuState({
@@ -136,6 +140,7 @@ ChannelMenuState resolveChannelMenuState({
   bool canFollow = false,
   bool canOfferP2pCall = false,
   bool? forumNewPostsUnread,
+  bool favoritesEnabled = false,
 }) {
   final bool isTextChannel = isAnnouncementConvertibleChannel(channel.type);
   final bool isVoiceChannel = channel.type.isVoiceLike;
@@ -144,9 +149,12 @@ ChannelMenuState resolveChannelMenuState({
   final bool isGuildChannel =
       isTextChannel || isVoiceChannel || isLinkChannel || isThreadOnlyChannel;
   final int bits = permissionBits ?? 0;
-  final bool canManageChannels = hasPermission(bits, Permission.manageChannels);
+  final bool canManageChannels = hasPermission(
+    bits,
+    PermissionBits.manageChannels,
+  );
   final bool canUpdateRtcRegion =
-      isVoiceChannel && hasPermission(bits, Permission.updateRtcRegion);
+      isVoiceChannel && hasPermission(bits, PermissionBits.updateRtcRegion);
   final bool canEditChannel = canManageChannels || canUpdateRtcRegion;
   final bool channelIsNsfw =
       isGuildChannel &&
@@ -155,8 +163,13 @@ ChannelMenuState resolveChannelMenuState({
         guild: guild,
         parentCategory: parentCategory,
       );
+  final bool guildClosedToMinor =
+      isGuildChannel &&
+      (guild?.nsfw ?? false) &&
+      matureAccess == MatureAccess.minor;
   final bool nsfwBlockedForMinor =
-      channelIsNsfw && matureAccess != MatureAccess.allowed;
+      guildClosedToMinor ||
+      (channelIsNsfw && matureAccess != MatureAccess.allowed);
   final ChannelInviteCapability inviteCapability =
       resolveChannelInviteCapability(
         permissionBits: permissionBits,
@@ -178,10 +191,11 @@ ChannelMenuState resolveChannelMenuState({
         isVoiceChannel &&
         canOfferP2pCall &&
         !channel.rtcP2p &&
-        hasPermission(bits, Permission.connect),
+        hasPermission(bits, PermissionBits.connect),
     showMarkAsRead: isGuildChannel && hasUnread,
     showFavorites: showFavorites && !isThreadOnlyChannel,
     isFavorite: isFavorite,
+    favoritesEnabled: favoritesEnabled,
     canInvite: inviteCapability.canInvite && !isThreadOnlyChannel,
     useVanityInvite: inviteCapability.useVanityUrl,
     vanityUrlCode: inviteCapability.vanityUrlCode,
@@ -244,9 +258,11 @@ List<ChannelMenuGroup> buildChannelMenuGroups({
   if (state.showFavorites) {
     metaItems.add(
       ChannelMenuEntry(
-        label: state.isFavorite
-            ? l10n.favoritesRemoveFromFavorites
-            : l10n.favoritesAddToFavorites,
+        label: toggleFavoriteChannelLabel(
+          l10n,
+          favorited: state.isFavorite,
+          favoritesEnabled: state.favoritesEnabled,
+        ),
         icon: state.isFavorite
             ? PhosphorIconsFill.star
             : PhosphorIconsBold.star,

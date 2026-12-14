@@ -17,7 +17,7 @@ import 'package:fluxer_app/features/channels/utils/navigation/link_channel_navig
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_access_denied_sheet.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
-import 'package:fluxer_app/features/shell/utils/shell_popup_navigation.dart';
+import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
 
 String buildChannelJumpRoutePath({
@@ -213,8 +213,11 @@ Future<void> _applyChannelJumpResolution({
   required ChannelJumpResolution resolution,
   required bool dismissCoveringPages,
   BuildContext? context,
+  Future<void> Function()? onAccessDenied,
 }) async {
   switch (resolution) {
+    case ChannelJumpAccessDenied() when onAccessDenied != null:
+      await onAccessDenied();
     case ChannelJumpAccessDenied():
       final BuildContext? sheetContext = (context != null && context.mounted)
           ? context
@@ -317,12 +320,14 @@ Future<void> navigateToChannelJumpLink({
   required ChannelJumpLink link,
   BuildContext? context,
   bool dismissCoveringPages = false,
+  Future<void> Function()? onAccessDenied,
 }) {
   return _navigateToChannelJumpLink(
     container: container,
     context: context,
     link: link,
     dismissCoveringPages: dismissCoveringPages,
+    onAccessDenied: onAccessDenied,
   );
 }
 
@@ -347,6 +352,7 @@ Future<void> _navigateToChannelJumpLink({
   required ChannelJumpLink link,
   required bool dismissCoveringPages,
   BuildContext? context,
+  Future<void> Function()? onAccessDenied,
 }) async {
   talker.debug('[ChannelJump] link=$link');
   final ChannelJumpResolution resolution = await resolveChannelJumpLink(
@@ -358,6 +364,7 @@ Future<void> _navigateToChannelJumpLink({
     resolution: resolution,
     dismissCoveringPages: dismissCoveringPages,
     context: (context != null && context.mounted) ? context : null,
+    onAccessDenied: onAccessDenied,
   );
 }
 

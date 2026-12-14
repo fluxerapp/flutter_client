@@ -10,6 +10,7 @@ const double kMessageAvatarColumnWidth =
 
 const double kMessageRowPaddingHorizontal = 16;
 const double kMessageRowPaddingVertical = 8;
+const double kMessagePreviewRowPadding = 8;
 const double kMessageAvatarTopPadding = 4;
 
 const double kSystemMessageIconSize = 18;

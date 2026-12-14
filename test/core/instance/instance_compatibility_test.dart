@@ -1,5 +1,5 @@
+import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/core/instance/instance_compatibility.dart';
-import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
 import 'package:test/test.dart';
 
 void main() {

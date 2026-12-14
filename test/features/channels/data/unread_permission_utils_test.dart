@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/data/unread_permission_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/open_test_database.dart';
 
@@ -35,7 +35,7 @@ Future<Channel> _seedGuildChannel({
       id: 'role-view',
       guildId: guildId,
       name: 'Viewers',
-      permissions: Value(Permission.viewChannel.value.toString()),
+      permissions: Value(PermissionBits.viewChannel.toString()),
     ),
   ]);
   if (includeMember) {

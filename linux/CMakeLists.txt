@@ -44,7 +44,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # The channel is the APP_ENVIRONMENT dart define, defaulting to stable like
 # AppBuildConfig.environment. Ids and names follow the macOS bundles and must
 # match linuxApplicationIdFor in
-# lib/core/desktop/linux/linux_desktop_integration.dart, which checks the id at
+# lib/core/desktop/linux/desktop_integration.dart, which checks the id at
 # startup. The Flutter tool configures on every build, so a channel switch in
 # the same build directory takes effect.
 get_directory_property(FLUTTER_TOOL_ENVIRONMENT DIRECTORY "${FLUTTER_MANAGED_DIR}"
@@ -118,6 +118,15 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop"
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
+
+# install(TARGETS), unlike install(FILES), replaces the build-tree RUNPATH
+# with INSTALL_RPATH.
+foreach(plugin ${FLUTTER_PLUGIN_LIST})
+  list(REMOVE_ITEM PLUGIN_BUNDLED_LIBRARIES "$<TARGET_FILE:${plugin}_plugin>")
+  set_target_properties(${plugin}_plugin PROPERTIES INSTALL_RPATH "$ORIGIN")
+  install(TARGETS ${plugin}_plugin LIBRARY DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+endforeach(plugin)
 
 foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
   install(FILES "${bundled_library}"

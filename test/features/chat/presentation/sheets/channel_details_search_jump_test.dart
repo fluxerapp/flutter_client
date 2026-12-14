@@ -15,14 +15,20 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/data/channel_pins_repository.dart';
-import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
+import 'package:fluxer_app/features/chat/domain/channel_details_jump_request.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_details_drawer_overlay.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_drag_bridge.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_drawer_provider.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_details_providers.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/details_drawer_overlay.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_preview_tile.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_drawer_drag_bridge.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_drawer_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
 import 'package:fluxer_app/features/members/providers/member_list_subscription_provider.dart';
+import 'package:fluxer_app/features/search/domain/query.dart';
+import 'package:fluxer_app/features/search/domain/result_entry.dart';
+import 'package:fluxer_app/features/search/domain/results_state.dart';
+import 'package:fluxer_app/features/search/presentation/pages/mobile_page.dart';
+import 'package:fluxer_app/features/search/providers/results_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -48,10 +54,10 @@ class _FakeAppearance extends AppearancePreferences {
       const AppearancePreferencesState(showFavorites: false);
 }
 
-class _SeededSearch extends ChannelSearch {
+class _SeededSearch extends SearchResults {
   @override
-  ChannelSearchState build(String channelId, String? guildId) {
-    return ChannelSearchState(
+  SearchResultsState build(String channelId, String? guildId) {
+    return SearchResultsState(
       query: MessageSearchQuery(
         channelId: channelId,
         guildId: guildId,
@@ -143,7 +149,7 @@ void main() {
           _channelId,
           true,
         ).overrideWith((ref) {}),
-        channelSearchProvider(
+        searchResultsProvider(
           _channelId,
           _guildId,
         ).overrideWith(_SeededSearch.new),

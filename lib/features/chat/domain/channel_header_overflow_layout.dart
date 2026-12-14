@@ -1,5 +1,5 @@
 import 'package:fluxer_app/features/chat/domain/channel_header_overflow_slot.dart';
-import 'package:fluxer_app/features/chat/domain/channel_header_search_size.dart';
+import 'package:fluxer_app/features/search/domain/header_field_size.dart';
 
 class ChannelHeaderOverflowLayout {
   const ChannelHeaderOverflowLayout({

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/channel_settings_tab.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   const String guildId = 'guild-1';
@@ -34,7 +34,7 @@ void main() {
     test('shows overview with manageChannels', () {
       final List<ChannelSettingsTab> tabs = visibleChannelSettingsTabs(
         channel: textChannel,
-        permissions: Permission.manageChannels.value,
+        permissions: PermissionBits.manageChannels,
       );
       expect(tabs, contains(ChannelSettingsTab.overview));
       expect(tabs, contains(ChannelSettingsTab.invites));
@@ -44,7 +44,7 @@ void main() {
     test('shows overview with updateRtcRegion on voice only', () {
       final List<ChannelSettingsTab> tabs = visibleChannelSettingsTabs(
         channel: voiceChannel,
-        permissions: Permission.updateRtcRegion.value,
+        permissions: PermissionBits.updateRtcRegion,
       );
       expect(tabs, equals(<ChannelSettingsTab>[ChannelSettingsTab.overview]));
     });
@@ -52,7 +52,7 @@ void main() {
     test('shows permissions with manageRoles', () {
       final List<ChannelSettingsTab> tabs = visibleChannelSettingsTabs(
         channel: textChannel,
-        permissions: Permission.manageRoles.value,
+        permissions: PermissionBits.manageRoles,
       );
       expect(
         tabs,
@@ -61,8 +61,8 @@ void main() {
     });
 
     test('hides webhooks for link channels', () {
-      final int permissions =
-          Permission.manageChannels.value | Permission.manageWebhooks.value;
+      const int permissions =
+          PermissionBits.manageChannels | PermissionBits.manageWebhooks;
       final List<ChannelSettingsTab> tabs = visibleChannelSettingsTabs(
         channel: linkChannel,
         permissions: permissions,
@@ -73,8 +73,8 @@ void main() {
     });
 
     test('shows webhooks for text channels with manageWebhooks', () {
-      final int permissions =
-          Permission.manageChannels.value | Permission.manageWebhooks.value;
+      const int permissions =
+          PermissionBits.manageChannels | PermissionBits.manageWebhooks;
       final List<ChannelSettingsTab> tabs = visibleChannelSettingsTabs(
         channel: textChannel,
         permissions: permissions,
@@ -83,10 +83,10 @@ void main() {
     });
 
     test('categories only get overview and permissions', () {
-      final int permissions =
-          Permission.manageChannels.value |
-          Permission.manageRoles.value |
-          Permission.manageWebhooks.value;
+      const int permissions =
+          PermissionBits.manageChannels |
+          PermissionBits.manageRoles |
+          PermissionBits.manageWebhooks;
       final List<ChannelSettingsTab> tabs = visibleChannelSettingsTabs(
         channel: categoryChannel,
         permissions: permissions,
@@ -106,7 +106,7 @@ void main() {
       expect(
         canAccessChannelSettings(
           channel: textChannel,
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
         ),
         isTrue,
       );
@@ -116,12 +116,12 @@ void main() {
       expect(
         canAccessChannelSettings(
           channel: textChannel,
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
         ),
         isTrue,
       );
       expect(
-        canDeleteChannel(permissions: Permission.manageChannels.value),
+        canDeleteChannel(permissions: PermissionBits.manageChannels),
         isTrue,
       );
     });
@@ -140,7 +140,7 @@ void main() {
         canAccessChannelSettingsTab(
           channel: textChannel,
           tab: ChannelSettingsTab.overview,
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
         ),
         isTrue,
       );
@@ -151,7 +151,7 @@ void main() {
         canAccessChannelSettingsTab(
           channel: textChannel,
           tab: ChannelSettingsTab.webhooks,
-          permissions: Permission.manageChannels.value,
+          permissions: PermissionBits.manageChannels,
         ),
         isFalse,
       );
@@ -169,9 +169,9 @@ void main() {
         visibleChannelSettingsTabs(
           channel: unknownChannel,
           permissions:
-              Permission.manageChannels.value |
-              Permission.manageRoles.value |
-              Permission.manageWebhooks.value,
+              PermissionBits.manageChannels |
+              PermissionBits.manageRoles |
+              PermissionBits.manageWebhooks,
         ),
         <ChannelSettingsTab>[ChannelSettingsTab.overview],
       );
@@ -183,7 +183,7 @@ void main() {
           channel: linkChannel,
           tab: ChannelSettingsTab.webhooks,
           permissions:
-              Permission.manageChannels.value | Permission.manageWebhooks.value,
+              PermissionBits.manageChannels | PermissionBits.manageWebhooks,
         ),
         isFalse,
       );

@@ -1,6 +1,6 @@
+import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
-import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_consolidation.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';

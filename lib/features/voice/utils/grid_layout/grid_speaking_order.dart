@@ -1,5 +1,5 @@
-import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 

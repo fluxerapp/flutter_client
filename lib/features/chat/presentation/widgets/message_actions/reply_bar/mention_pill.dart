@@ -1,16 +1,21 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/chat/domain/reply_mention_lock.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/mention_icon.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/reply_bar/mention_tooltip.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class ReplyMentionPill extends StatelessWidget {
   const ReplyMentionPill({
     required this.mentioning,
     required this.label,
-    required this.tooltip,
+    required this.tooltipLines,
     required this.semanticLabel,
     required this.onPressed,
+    required this.lockBackground,
+    this.lock = ReplyMentionLock.none,
+    this.semanticHint,
     super.key,
   });
 
@@ -23,18 +28,22 @@ class ReplyMentionPill extends StatelessWidget {
 
   final bool mentioning;
   final String label;
-  final String tooltip;
+  final List<String> tooltipLines;
   final String semanticLabel;
+  final String? semanticHint;
   final VoidCallback onPressed;
+  final ReplyMentionLock lock;
+  final Color lockBackground;
 
   @override
   Widget build(BuildContext context) {
     return FluxerTooltip(
-      message: tooltip,
+      richMessage: ReplyMentionTooltipContent(lines: tooltipLines),
       child: FluxerTappable(
         onTap: onPressed,
         toggled: mentioning,
         semanticLabel: semanticLabel,
+        semanticHint: semanticHint,
         excludeChildSemantics: true,
         focusRingRadius: BorderRadius.circular(_kHeight / 2),
         builder: (BuildContext context, Set<WidgetState> states) {
@@ -54,10 +63,11 @@ class ReplyMentionPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                PhosphorIcon(
-                  PhosphorIconsBold.at,
+                ReplyMentionIcon(
                   size: _kIconSize,
                   color: color,
+                  lock: lock,
+                  lockBackground: lockBackground,
                 ),
                 const SizedBox(width: _kIconGap),
                 Text(

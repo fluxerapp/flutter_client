@@ -10,6 +10,8 @@ on:
       - ".github/workflows/dart-analyze.yml"
       - "fluxer"
       - "tool/generate_protos.sh"
+      - "tool/generate_limit_defaults.*"
+      - "tool/generate_color_themes.sh"
       - "tool/protoc_gen_dart.dart"
       - "pubspec.yaml"
       - "pubspec.lock"
@@ -64,6 +66,12 @@ jobs:
       - name: Verify generated protobuf code
         run: bash tool/generate_protos.sh --check
 
+      - name: Verify generated limit defaults
+        run: bash tool/generate_limit_defaults.sh --check
+
+      - name: Verify generated color themes
+        run: bash tool/generate_color_themes.sh --check
+
       - name: Verify generated localizations
         run: |
           flutter gen-l10n
@@ -91,6 +99,11 @@ jobs:
 
       - name: Analyze project source
         run: bash tool/flutter_analyze.sh
+
+      - name: Install GTK, X11 and Xi headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libx11-dev libxi-dev pkg-config
 
       - name: Verify build profile configuration
         run: flutter test --reporter failures-only test/build/configure_build_test.dart
@@ -147,6 +160,11 @@ jobs:
 
       - name: Run code generation
         run: dart run build_runner build
+
+      - name: Install GTK, X11 and Xi headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libx11-dev libxi-dev pkg-config
 
       - name: Run tests
         run: bash tool/flutter_test_ci.sh

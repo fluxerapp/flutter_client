@@ -23,13 +23,13 @@ import 'package:fluxer_app/features/gifts/presentation/sheets/send/bulk_result.d
 import 'package:fluxer_app/features/gifts/presentation/sheets/send/form.dart';
 import 'package:fluxer_app/features/gifts/presentation/sheets/send/sent.dart';
 import 'package:fluxer_app/features/gifts/presentation/widgets/sheet_frame.dart';
-import 'package:fluxer_app/features/gifts/providers/gift_inventory_provider.dart';
+import 'package:fluxer_app/features/gifts/providers/inventory_provider.dart';
 import 'package:fluxer_app/features/gifts/providers/viewer_provider.dart';
 import 'package:fluxer_app/features/gifts/services/link_service.dart';
 import 'package:fluxer_app/features/gifts/services/link_sharing.dart';
 import 'package:fluxer_app/features/gifts/utils/claim_rules.dart';
+import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
 import 'package:fluxer_app/features/gifts/utils/send_channel.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';

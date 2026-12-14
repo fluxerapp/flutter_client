@@ -42,7 +42,6 @@ class NagbarDismissalsSyncedField
       premiumExpiredDismissed: proto.premiumExpired,
       premiumOnboardingDismissed: proto.premiumOnboarding,
       giftInventoryDismissed: proto.giftInventory,
-      guildMembershipCtaDismissed: proto.guildMembershipCta,
       visionaryMfaDismissed: proto.visionaryMfa,
       guildMfaRequirementDismissed: <String>{
         for (final MapEntry<String, bool> entry
@@ -60,7 +59,6 @@ class NagbarDismissalsSyncedField
       ..premiumExpired = local.premiumExpiredDismissed
       ..premiumOnboarding = local.premiumOnboardingDismissed
       ..giftInventory = local.giftInventoryDismissed
-      ..guildMembershipCta = local.guildMembershipCtaDismissed
       ..visionaryMfa = local.visionaryMfaDismissed;
     proto.guildMfaRequirement
       ..clear()
@@ -86,7 +84,6 @@ class NagbarDismissalsSyncedField
         a.premiumExpiredDismissed == b.premiumExpiredDismissed &&
         a.premiumOnboardingDismissed == b.premiumOnboardingDismissed &&
         a.giftInventoryDismissed == b.giftInventoryDismissed &&
-        a.guildMembershipCtaDismissed == b.guildMembershipCtaDismissed &&
         a.visionaryMfaDismissed == b.visionaryMfaDismissed &&
         a.guildMfaRequirementDismissed.length ==
             b.guildMfaRequirementDismissed.length &&

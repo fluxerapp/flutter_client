@@ -1,7 +1,7 @@
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/features/shell/foldable/device_fold_posture.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/shell/presentation/shell_sidebar_width.dart';
+import 'package:fluxer_app/features/shell/presentation/sidebar_width.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const double _creaseMargin = 8;

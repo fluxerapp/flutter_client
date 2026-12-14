@@ -7,6 +7,8 @@ enum RouteKind {
 
   guildMembers,
 
+  guildRoles,
+
   dmCall,
 
   discover,
@@ -16,6 +18,7 @@ enum RouteKind {
 
 final _channelsRootPattern = RegExp(r'^/channels/[^/]+$');
 final _guildMembersPattern = RegExp(r'^/channels/[^@/][^/]*/members$');
+final _guildRolesPattern = RegExp(r'^/channels/[^@/][^/]*/roles$');
 final _dmCallPattern = RegExp(r'^/channels/@me/[^/]+/call$');
 final _chatPattern = RegExp(r'^/channels/[^/]+/.+$');
 
@@ -34,6 +37,9 @@ RouteKind classifyRoute(String location) {
   }
   if (_guildMembersPattern.hasMatch(location)) {
     return RouteKind.guildMembers;
+  }
+  if (_guildRolesPattern.hasMatch(location)) {
+    return RouteKind.guildRoles;
   }
   if (_chatPattern.hasMatch(location)) {
     return RouteKind.chat;
@@ -72,7 +78,9 @@ String? extractChannelId(String location) {
     return favMatch.group(1);
   }
   final guildMatch = _guildChannelIdPattern.firstMatch(location);
-  if (guildMatch != null && guildMatch.group(1) != 'members') {
+  if (guildMatch != null &&
+      guildMatch.group(1) != 'members' &&
+      guildMatch.group(1) != 'roles') {
     return guildMatch.group(1);
   }
   return null;

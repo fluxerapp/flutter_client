@@ -3,7 +3,7 @@ import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.da
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/modals/show_channel_invite_modal.dart';
-import 'package:fluxer_app/features/channels/utils/channel_invite_capability.dart';
+import 'package:fluxer_app/features/channels/utils/invite_capability.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/material_ui.dart';
 

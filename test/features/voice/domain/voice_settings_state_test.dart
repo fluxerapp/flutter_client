@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/voice/domain/voice_output_route.dart';
+import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 
 void main() {

@@ -49,7 +49,7 @@ class BackgroundPluginRegistryTest {
         }
     }
 
-    private val excluded = setOf(DroppedPlugin::class.java.name)
+    private val excluded: Set<Class<out FlutterPlugin>> = setOf(DroppedPlugin::class.java)
 
     @Test
     fun skipsExcludedPlugins() {

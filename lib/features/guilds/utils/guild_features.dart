@@ -17,6 +17,10 @@ abstract final class GuildFeatures {
   static const String memberDmsDisabled = 'MEMBER_DMS_DISABLED';
   static const String stageChannels = 'STAGE_CHANNELS';
   static const String stageChannelsDisabled = 'STAGE_CHANNELS_DISABLED';
+  static const String polls = 'POLLS';
+  static const String selfAssignableRoles = 'SELF_ASSIGNABLE_ROLES';
+  static const String selfAssignableRolesEnabled =
+      'SELF_ASSIGNABLE_ROLES_ENABLED';
 }
 
 bool isCloneEmojiAllowed(List<String> features) {

@@ -3,12 +3,14 @@ package com.fluxer.voice
 import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.telecom.CallAudioState
 import com.hiennv.flutter_callkit_incoming.CallkitConnection
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -64,6 +66,7 @@ class VoiceAudioSessionTest {
     private var now = 0L
     private var calls: List<CallkitConnection> = emptyList()
     private val events = mutableListOf<NativeVoiceSessionState>()
+    private val telecomRequests = mutableListOf<Pair<String, VoiceOutputRoute>>()
 
     @Before
     fun setUp() {
@@ -83,6 +86,7 @@ class VoiceAudioSessionTest {
             registerPlatformListeners = false,
             keepalive = keepalive,
             wifiLock = wifiLock,
+            telecomRequest = { connection, route, _, _ -> telecomRequests.add(connection.callId to route) },
         )
     }
 
@@ -457,7 +461,7 @@ class VoiceAudioSessionTest {
         session.hasListeners = true
         activate(VoiceOutputRoute.Speaker)
 
-        session.onMicrophoneSilenced(true)
+        session.onRecordingChanged(true, AudioDeviceInfo.TYPE_BUILTIN_MIC)
 
         assertEquals("micSilenced", events.last().type)
         assertEquals(true, events.last().micSilenced)
@@ -551,5 +555,158 @@ class VoiceAudioSessionTest {
 
         assertTrue(session.isActive)
         assertTrue(session.diagnostics(), session.diagnostics().contains("telecomOwnsRoute=true"))
+    }
+
+    private fun buds(id: Int = 9, type: Int = AudioDeviceInfo.TYPE_BLE_HEADSET): AudioDeviceInfo {
+        val buds = device(type, id = id, name = "Buds")
+        shadowOf(audioManager).setAvailableCommunicationDevices(listOf(speaker, earpiece, buds))
+        return buds
+    }
+
+    private fun setTelecomRoute(connection: CallkitConnection, route: Int) {
+        val state = CallAudioState(
+            false,
+            route,
+            CallAudioState.ROUTE_EARPIECE or
+                CallAudioState.ROUTE_SPEAKER or
+                CallAudioState.ROUTE_BLUETOOTH,
+        )
+        ReflectionHelpers.callInstanceMethod<Unit>(
+            connection,
+            "setCallAudioState",
+            ReflectionHelpers.ClassParameter.from(CallAudioState::class.java, state),
+        )
+    }
+
+    @Test
+    fun automaticBluetoothIsPushedBackWhenTheSystemMovesItToThePhone() {
+        val buds = buds()
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+        assertEquals(buds.id, audioManager.communicationDevice?.id)
+
+        drift(speaker)
+
+        assertEquals(buds.id, audioManager.communicationDevice?.id)
+        assertTrue(session.diagnostics(), session.diagnostics().contains("autoBluetooth pushBack"))
+    }
+
+    @Test
+    fun automaticBluetoothFollowsOnceTheBudsAreGone() {
+        buds()
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+        shadowOf(audioManager).setAvailableCommunicationDevices(listOf(speaker, earpiece))
+
+        drift(speaker)
+
+        assertEquals(speaker.id, audioManager.communicationDevice?.id)
+        assertFalse(session.diagnostics(), session.diagnostics().contains("autoBluetooth pushBack"))
+    }
+
+    @Test
+    fun automaticBluetoothGivesUpAfterItsBudgetAndRetriesAfterADeviceChange() {
+        val buds = buds()
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+        repeat(3) { drift(speaker) }
+        assertEquals(buds.id, audioManager.communicationDevice?.id)
+
+        drift(speaker)
+
+        assertEquals(1, audioManager.communicationDevice?.id)
+        assertTrue(session.diagnostics(), session.diagnostics().contains("autoBluetooth gave up"))
+
+        context.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+        idle(400)
+        assertEquals(buds.id, audioManager.communicationDevice?.id)
+
+        drift(speaker)
+
+        assertEquals(buds.id, audioManager.communicationDevice?.id)
+        assertTrue(session.diagnostics(), session.diagnostics().contains("gaveUp:false"))
+    }
+
+    @Test
+    fun automaticBluetoothUnderTelecomAsksTelecomForBluetooth() {
+        buds()
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+        val connection = CallkitConnection(context, "live", Bundle())
+        setTelecomRoute(connection, CallAudioState.ROUTE_EARPIECE)
+        calls = listOf(connection)
+
+        session.refreshRoute("test")
+
+        assertEquals(listOf("live" to VoiceOutputRoute.Bluetooth), telecomRequests)
+        assertNull(audioManager.communicationDevice)
+    }
+
+    @Test
+    fun automaticBluetoothUnderTelecomIsPushedBackByTheWatchWithinBudget() {
+        buds()
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+        val connection = CallkitConnection(context, "live", Bundle())
+        setTelecomRoute(connection, CallAudioState.ROUTE_BLUETOOTH)
+        calls = listOf(connection)
+        session.refreshRoute("test")
+        assertTrue(telecomRequests.isEmpty())
+
+        setTelecomRoute(connection, CallAudioState.ROUTE_SPEAKER)
+        idle(12_000)
+
+        assertEquals(3, telecomRequests.size)
+        assertTrue(session.diagnostics(), session.diagnostics().contains("autoBluetooth gave up"))
+    }
+
+    @Test
+    fun telecomIsGivenTimeToFinishMovingToBluetooth() {
+        buds()
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+        val connection = CallkitConnection(context, "live", Bundle())
+        setTelecomRoute(connection, CallAudioState.ROUTE_EARPIECE)
+        calls = listOf(connection)
+        session.refreshRoute("test")
+        assertEquals(1, telecomRequests.size)
+
+        idle(2_500)
+
+        assertEquals(1, telecomRequests.size)
+    }
+
+    @Test
+    fun explicitSpeakerUnderTelecomIsNotPulledToBluetooth() {
+        buds()
+        activate(VoiceOutputRoute.Speaker, explicit = true)
+        val connection = CallkitConnection(context, "live", Bundle())
+        setTelecomRoute(connection, CallAudioState.ROUTE_SPEAKER)
+        calls = listOf(connection)
+
+        session.refreshRoute("test")
+        idle(3_000)
+
+        assertTrue(telecomRequests.all { it.second == VoiceOutputRoute.Speaker })
+    }
+
+    @Test
+    fun builtInMicrophoneOnBluetoothIsReportedAsAMismatch() {
+        buds()
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Bluetooth, explicit = false)
+
+        session.onRecordingChanged(false, AudioDeviceInfo.TYPE_BUILTIN_MIC)
+
+        assertEquals("recordingChanged", events.last().type)
+        assertEquals(true, events.last().inputMismatch)
+
+        session.onRecordingChanged(false, AudioDeviceInfo.TYPE_BLE_HEADSET)
+
+        assertEquals(false, events.last().inputMismatch)
+    }
+
+    @Test
+    fun builtInMicrophoneOnTheSpeakerIsNotAMismatch() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+
+        session.onRecordingChanged(false, AudioDeviceInfo.TYPE_BUILTIN_MIC)
+
+        assertEquals(false, events.last().inputMismatch)
     }
 }

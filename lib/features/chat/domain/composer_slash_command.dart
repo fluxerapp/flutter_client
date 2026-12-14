@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 
 enum ComposerCommandOptionType {
   string,
@@ -67,7 +66,7 @@ class ComposerActionSlashCommand extends ComposerSlashCommand {
     this.options = const <ComposerCommandOption>[],
   });
 
-  final Permission? permission;
+  final int? permission;
   final bool requiresGuild;
   final List<ComposerCommandOption> options;
 }

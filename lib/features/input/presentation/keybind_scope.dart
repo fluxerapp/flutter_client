@@ -7,7 +7,6 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
-import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_press_deduper.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
@@ -18,6 +17,7 @@ import 'package:fluxer_app/features/input/domain/keyboard_layout_hints.dart';
 import 'package:fluxer_app/features/input/domain/mouse_button_tracker.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
+import 'package:fluxer_app/features/input/providers/default_keybinds_provider.dart';
 import 'package:fluxer_app/features/input/providers/focused_message_provider.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
@@ -33,7 +33,7 @@ import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.da
 import 'package:fluxer_app/features/ui/input/text_editing_shortcuts.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer_stack.dart';
 import 'package:fluxer_app/features/ui/roving_focus/fluxer_roving_focus_list.dart';
-import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
+import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -72,7 +72,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       ..read(viewedChannelHistoryProvider)
       ..read(keyboardLayoutHintsProvider);
     KeyboardLayoutHints.current.addListener(_handleLayoutHintsChanged);
-    _applyKeybindPreferences(ref.read(keybindPreferencesProvider));
+    ref.listenManual<List<DefaultKeybind>>(
+      defaultKeybindsProvider,
+      (_, _) => _applyKeybindPreferences(ref.read(keybindPreferencesProvider)),
+      fireImmediately: true,
+    );
     ref.listenManual<KeybindPreferencesState>(
       keybindPreferencesProvider,
       (_, KeybindPreferencesState next) => _applyKeybindPreferences(next),
@@ -129,7 +133,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
 
   void _applyKeybindPreferences(KeybindPreferencesState preferences) {
     _dispatcher.entries = resolveEffectiveKeybinds(
-      defaults: buildDefaultKeybinds(),
+      defaults: ref.read(defaultKeybindsProvider),
       customKeybinds: preferences.customKeybinds,
       disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
     );

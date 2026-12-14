@@ -51,6 +51,7 @@ class NativeVoiceSessionState {
     required this.telecom,
     required this.micSilenced,
     this.activeDeviceId,
+    this.inputMismatch,
   });
 
   String type;
@@ -61,7 +62,10 @@ class NativeVoiceSessionState {
   int? activeDeviceId;
   bool telecom;
   bool micSilenced;
+  bool? inputMismatch;
 }
+
+enum NativeTelecomCallStatus { active, inactive, missing }
 
 class NativeVoiceActiveRoute {
   NativeVoiceActiveRoute({required this.route, this.name});
@@ -152,6 +156,9 @@ abstract class VoiceAudioSessionHostApi {
 
   @async
   List<NativeVoiceDevice> outputDevices();
+
+  @async
+  NativeTelecomCallStatus ensureTelecomCallActive(String callId);
 }
 
 @HostApi()

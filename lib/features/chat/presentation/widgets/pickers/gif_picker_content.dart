@@ -4,11 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/l10n/api_locale.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/data/favorite_media_repository.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_gif_entry.dart';
@@ -18,41 +17,48 @@ import 'package:fluxer_app/features/chat/domain/picker_grid_metrics.dart';
 import 'package:fluxer_app/features/chat/presentation/modals/import_favorite_gifs_modal.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/favorite_gif_first_time_prompt_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_composer_layout.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/fluxer_animated_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
+import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_category_grid_layout.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_media_selection.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_preview_playback_policy.dart';
 import 'package:fluxer_app/features/chat/utils/media/klipy_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_favorite_state.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_proxy_url.dart';
+import 'package:fluxer_app/features/favorites/domain/collection.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/toggle_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/gif_targets.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
-import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
+import 'package:fluxer_app/features/ui/media/gif_tile_media.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 
 const _kSearchDebounce = Duration(milliseconds: 400);
 const _kMaxSearchLength = 100;
 const _kMasonryCacheExtent = 700.0;
-const _kGifTileFadeInDuration = Duration(milliseconds: 100);
 const _kGifCategoryPressHold = Duration(milliseconds: 60);
 const Color _kGifCategoryPressDim = Color.fromRGBO(0, 0, 0, 0.42);
 const Color _kGifFavoritesTileOverlay = Color.fromRGBO(76, 70, 218, 0.6);
+const Color _kGifFavoritesTileHoverOverlay = Color.fromRGBO(76, 70, 218, 0.8);
 const Color _kGifFavoritesEmptyTileOverlay = Color.fromRGBO(76, 70, 218, 1);
 const double _kCategoryTileAspectRatio = 200 / 96;
 const double _kCompactCategoryTileAspectRatio = 189 / 82;
@@ -90,6 +96,7 @@ class _GifFavoriteLookup {
     required List<FavoriteMeme> memes,
     required Iterable<FavoriteGifEntry> urlFavorites,
     required this.saveAsSavedMedia,
+    this.favoriteItems,
   }) : _urlFavoriteUrls = urlFavorites.map((entry) => entry.url).toSet(),
        _klipyBySlug = <String, FavoriteMeme>{},
        _tenorBySlugId = <String, FavoriteMeme>{} {
@@ -107,11 +114,20 @@ class _GifFavoriteLookup {
   }
 
   final bool saveAsSavedMedia;
+  final FavoritesCollection? favoriteItems;
   final Set<String> _urlFavoriteUrls;
   final Map<String, FavoriteMeme> _klipyBySlug;
   final Map<String, FavoriteMeme> _tenorBySlugId;
 
+  bool get usesFavoriteItems => favoriteItems != null;
+
+  FavoriteItem? favoriteItemForGif(GifPickerGif gif) =>
+      favoriteItems?.findByKeys(gifPickerFavoriteTarget(gif).keys);
+
   bool isFavorite(GifPickerGif gif) {
+    if (usesFavoriteItems) {
+      return favoriteItemForGif(gif) != null;
+    }
     return isGifFavoriteActive(
       hasUrlOnlyFavorite: hasUrlFavorite(favoriteGifUrl(gif)),
       hasSavedMediaFavorite: favoriteMemeForGif(gif) != null,
@@ -144,9 +160,11 @@ class GifPickerContent extends ConsumerStatefulWidget {
     this.searchHeaderDecorator,
     this.desktopPopout = false,
     this.scrollController,
+    this.onFavoriteItemSelect,
     super.key,
   });
 
+  final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelect;
   final VoidCallback onClose;
   final VoidCallback? onShowSavedMedia;
   final ValueChanged<FluxerSelectedGif>? onGifSelect;
@@ -279,9 +297,9 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
   }
 
   void _onFavoritesTileTap() {
-    final bool saveAsSavedMedia = ref
-        .read(advancedPreferencesProvider)
-        .saveGifFavoritesAsSavedMedia;
+    final bool saveAsSavedMedia =
+        !ref.read(favoritesEnabledProvider) &&
+        ref.read(advancedPreferencesProvider).saveGifFavoritesAsSavedMedia;
     final bool hasUrlFavorites = ref
         .read(favoriteGifsProvider)
         .entries
@@ -368,7 +386,8 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
                   ),
                 ),
               ),
-              if (_view == _GifPickerView.favorites) ...<Widget>[
+              if (_view == _GifPickerView.favorites &&
+                  !ref.watch(favoritesEnabledProvider)) ...<Widget>[
                 WideComposerMouseButton(
                   icon: PhosphorIconsRegular.uploadSimple,
                   tooltip: l10n.gifPickerImportFavorites,
@@ -437,11 +456,41 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       ),
     );
     final urlFavorites = ref.watch(favoriteGifsProvider).entries;
+    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
+    final FavoritesCollection? favoriteItems = favoritesEnabled
+        ? ref.watch(favoriteItemsProvider)
+        : null;
+    final FavoriteItem? newestFavoriteGif = favoriteItems?.items
+        .where((FavoriteItem item) => item.kind == sdk.FavoriteKind.gif)
+        .firstOrNull;
     final favoriteLookup = _GifFavoriteLookup(
       memes: favoriteMemes,
       urlFavorites: urlFavorites,
       saveAsSavedMedia: saveAsSavedMedia,
+      favoriteItems: favoriteItems,
     );
+    if (_view == _GifPickerView.favorites && favoriteItems != null) {
+      final Map<GifPickerGif, FavoriteItem> byGif =
+          <GifPickerGif, FavoriteItem>{
+            for (final FavoriteItem item in favoriteItems.items)
+              if (item.kind == sdk.FavoriteKind.gif)
+                gifPickerGifFromFavorite(item): item,
+          };
+      if (byGif.isEmpty) {
+        final l10n = FluxerLocalizations.of(context);
+        return _GifEmptyState(
+          title: l10n.gifPickerFavoritesEmptyTitle,
+          description: l10n.gifPickerFavoritesEmptyDescription,
+        );
+      }
+      return _GifGrid(
+        scrollController: widget.scrollController,
+        gifs: byGif.keys.toList(),
+        onGifTap: (GifPickerGif gif) => _selectFavoriteItem(byGif[gif]!),
+        isGifFavorite: favoriteLookup.isFavorite,
+        onGifLongPress: (gif) => _showGifActions(gif, favoriteLookup),
+      );
+    }
     if (_view == _GifPickerView.favorites) {
       if (urlFavorites.isEmpty) {
         final l10n = FluxerLocalizations.of(context);
@@ -499,7 +548,11 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       data: (data) => _FeaturedGifLanding(
         scrollController: widget.scrollController,
         featured: data,
-        favoritePreview: urlFavorites.isEmpty
+        favoritePreview: favoriteItems != null
+            ? (newestFavoriteGif == null
+                  ? null
+                  : gifPickerGifFromFavorite(newestFavoriteGif))
+            : urlFavorites.isEmpty
             ? null
             : _favoriteEntryToPickerGif(urlFavorites.last),
         onFavoritesTap: _onFavoritesTileTap,
@@ -538,7 +591,20 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       height: preview.height > 0 ? preview.height : entry.height,
       slug: slug,
       media: media,
+      placeholder: entry.placeholder,
     );
+  }
+
+  void _selectFavoriteItem(FavoriteItem item) {
+    final bool autoSend =
+        ref.read(chatPreferencesProvider).autoSendKlipyGifs &&
+        !HardwareKeyboard.instance.isShiftPressed;
+    widget.onFavoriteItemSelect?.call(
+      FavoriteItemSelection(item: item, autoSend: autoSend),
+    );
+    if (autoSend) {
+      widget.onClose();
+    }
   }
 
   void _selectGif(GifPickerGif gif, sdk.Locale locale) {
@@ -586,6 +652,7 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
         builder: (sheetContext, close) => _GifActionsSheet(
           gif: gif,
           isFavorite: favoriteLookup.isFavorite(gif),
+          usesFavoriteItems: favoriteLookup.usesFavoriteItems,
           onToggleFavorite: () {
             close();
             unawaited(_toggleGifFavorite(gif, favoriteLookup));
@@ -603,6 +670,14 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
     GifPickerGif gif,
     _GifFavoriteLookup favoriteLookup,
   ) async {
+    if (favoriteLookup.usesFavoriteItems) {
+      toggleFavoriteTarget(
+        ref,
+        FluxerLocalizations.of(context),
+        gifPickerFavoriteTarget(gif),
+      );
+      return;
+    }
     try {
       final String url = favoriteGifUrl(gif);
       final notifier = ref.read(favoriteGifsProvider.notifier);
@@ -685,6 +760,9 @@ class _FeaturedGifLanding extends StatelessWidget {
         overlayColor: favoritePreview == null
             ? _kGifFavoritesEmptyTileOverlay
             : _kGifFavoritesTileOverlay,
+        hoverOverlayColor: favoritePreview == null
+            ? _kGifFavoritesEmptyTileOverlay
+            : _kGifFavoritesTileHoverOverlay,
         onTap: onFavoritesTap,
       ),
       _GifCategoryData(
@@ -824,6 +902,7 @@ class _GifGrid extends StatelessWidget {
         title: title,
         previewUrl: gif.proxySrc.isNotEmpty ? gif.proxySrc : gif.src,
         sourceUrl: gif.src,
+        placeholder: gif.placeholder,
         allowAnimatedImagePlayback: isAnimatedImagePlaybackAllowed,
         isFavorite: isGifFavorite(gif),
         onTap: () => onGifTap(gif),
@@ -996,6 +1075,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
           icon: category.icon,
           isCategory: true,
           categoryOverlayColor: category.overlayColor,
+          categoryHoverOverlayColor: category.hoverOverlayColor,
           allowAnimatedImagePlayback: allowAnimatedImagePlayback,
           dimmed: index == _pressedIndex,
           onTap: () => _onCategoryTap(index),
@@ -1363,6 +1443,7 @@ class _GifCategoryData {
     required this.onTap,
     this.icon,
     this.overlayColor,
+    this.hoverOverlayColor,
   });
 
   final String title;
@@ -1371,6 +1452,7 @@ class _GifCategoryData {
   final VoidCallback onTap;
   final IconData? icon;
   final Color? overlayColor;
+  final Color? hoverOverlayColor;
 }
 
 class _GifTile extends StatelessWidget {
@@ -1379,33 +1461,78 @@ class _GifTile extends StatelessWidget {
     required this.previewUrl,
     required this.sourceUrl,
     required this.onTap,
+    this.placeholder,
     this.onLongPress,
     this.icon,
     this.isCategory = false,
     this.categoryOverlayColor,
+    this.categoryHoverOverlayColor,
     this.isFavorite = false,
     this.allowAnimatedImagePlayback = true,
     this.dimmed = false,
   });
 
+  static const double _kDesktopRadius = 6;
+  static const double _kBorderWidth = 1;
+  static const double _kDesktopTitleSize = 16;
+  static const double _kDesktopIconSize = 20;
+  static const double _kDesktopTitleGap = 4;
+  static const double _kTouchTitleSize = 15;
+  static const double _kTouchIconSize = 16;
+  static const double _kTouchTitleGap = 6;
+
   final String title;
   final String previewUrl;
   final String sourceUrl;
+  final String? placeholder;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final IconData? icon;
   final bool isCategory;
   final Color? categoryOverlayColor;
+  final Color? categoryHoverOverlayColor;
   final bool isFavorite;
   final bool allowAnimatedImagePlayback;
   final bool dimmed;
+
+  Color _overlayColor({required bool isLight, required bool highlighted}) {
+    final Color? custom = highlighted
+        ? categoryHoverOverlayColor ?? categoryOverlayColor
+        : categoryOverlayColor;
+    if (custom != null) {
+      return custom;
+    }
+    if (isCategory) {
+      if (highlighted) {
+        return isLight
+            ? const Color.fromRGBO(255, 255, 255, 0.36)
+            : const Color.fromRGBO(0, 0, 0, 0.5);
+      }
+      return isLight
+          ? const Color.fromRGBO(255, 255, 255, 0.56)
+          : const Color.fromRGBO(0, 0, 0, 0.6);
+    }
+    if (highlighted) {
+      return isLight
+          ? const Color.fromRGBO(255, 255, 255, 0.04)
+          : const Color.fromRGBO(0, 0, 0, 0.04);
+    }
+    return isLight
+        ? const Color.fromRGBO(255, 255, 255, 0.16)
+        : const Color.fromRGBO(0, 0, 0, 0.18);
+  }
 
   @override
   Widget build(BuildContext context) {
     final layout = context.layout;
     final colors = context.colors;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final borderRadius = layout.radiusSm;
+    final bool desktop = usesDesktopPointerUi(context);
+    final BorderRadius outerRadius = desktop
+        ? BorderRadius.circular(_kDesktopRadius)
+        : layout.radiusSm;
+    final BorderRadius innerRadius =
+        outerRadius - BorderRadius.circular(_kBorderWidth);
 
     final VoidCallback? longPress = onLongPress;
     return FluxerTappable(
@@ -1422,42 +1549,46 @@ class _GifTile extends StatelessWidget {
               ): longPress,
             },
       excludeChildSemantics: true,
+      focusRingRadius: outerRadius,
       builder: (context, states) {
-        final isHovered = states.contains(WidgetState.hovered);
-        final overlayColor =
-            categoryOverlayColor ??
-            (isCategory
-                ? (isLight
-                      ? const Color.fromRGBO(255, 255, 255, 0.56)
-                      : const Color.fromRGBO(0, 0, 0, 0.6))
-                : (isLight
-                      ? const Color.fromRGBO(255, 255, 255, 0.16)
-                      : const Color.fromRGBO(0, 0, 0, 0.18)));
+        final bool hovered = states.contains(WidgetState.hovered);
+        final bool focused = states.contains(WidgetState.focused);
+        final bool highlighted = desktop && (hovered || focused);
+        final Color overlayColor = _overlayColor(
+          isLight: isLight,
+          highlighted: highlighted,
+        );
         final textColor = categoryOverlayColor != null
             ? Colors.white
             : isCategory && isLight
             ? colors.textPrimary
             : Colors.white;
 
-        return DecoratedBox(
+        return Container(
+          padding: const EdgeInsets.all(_kBorderWidth),
           decoration: BoxDecoration(
             color: colors.backgroundSecondary,
-            borderRadius: borderRadius,
+            borderRadius: outerRadius,
             border: Border.all(
-              color: isHovered
+              color: highlighted
+                  ? colors.brandPrimaryLight
+                  : hovered
                   ? colors.backgroundModifierAccentFocus
                   : Colors.transparent,
             ),
           ),
           child: ClipRRect(
-            borderRadius: borderRadius,
+            borderRadius: innerRadius,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                _GifMediaPreview(
-                  url: previewUrl,
+                FluxerGifTileMedia(
+                  proxySrc: previewUrl,
                   sourceUrl: sourceUrl,
-                  allowAnimatedImagePlayback: allowAnimatedImagePlayback,
+                  placeholder: placeholder,
+                  hovered: hovered,
+                  focused: focused,
+                  inViewport: allowAnimatedImagePlayback,
                 ),
                 ColoredBox(color: overlayColor),
                 if (isCategory)
@@ -1467,11 +1598,16 @@ class _GifTile extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: desktop ? _kDesktopTitleGap : _kTouchTitleGap,
                         children: [
-                          if (icon != null) ...[
-                            PhosphorIcon(icon!, size: 16, color: textColor),
-                            const SizedBox(width: 6),
-                          ],
+                          if (icon != null)
+                            PhosphorIcon(
+                              icon!,
+                              size: desktop
+                                  ? _kDesktopIconSize
+                                  : _kTouchIconSize,
+                              color: textColor,
+                            ),
                           Flexible(
                             child: Text(
                               title,
@@ -1480,7 +1616,9 @@ class _GifTile extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: context.textStyles.channelName.copyWith(
                                 color: textColor,
-                                fontSize: 15,
+                                fontSize: desktop
+                                    ? _kDesktopTitleSize
+                                    : _kTouchTitleSize,
                                 fontWeight: FontWeight.w600,
                                 height: 1,
                                 shadows: isLight
@@ -1523,38 +1661,6 @@ class _GifTile extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _GifMediaPreview extends ConsumerWidget {
-  const _GifMediaPreview({
-    required this.url,
-    required this.sourceUrl,
-    required this.allowAnimatedImagePlayback,
-  });
-
-  final String url;
-  final String sourceUrl;
-  final bool allowAnimatedImagePlayback;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bool animatePicker = ref.watch(
-      interfaceExtrasPreferencesProvider.select(
-        (InterfaceExtrasState state) =>
-            state[InterfaceExtraFlag.animateGifPicker],
-      ),
-    );
-    final base = url.isNotEmpty ? url : sourceUrl;
-    if (base.isEmpty) {
-      return const _GifMediaPlaceholder();
-    }
-    return FluxerAnimatedImage(
-      animatedUrl: buildMediaProxyUrl(base, format: 'webp', animated: true),
-      playing: allowAnimatedImagePlayback && animatePicker,
-      placeholder: const _GifMediaPlaceholder(),
-      fadeInDuration: _kGifTileFadeInDuration,
     );
   }
 }
@@ -1660,14 +1766,6 @@ class _GifEmptyState extends StatelessWidget {
   }
 }
 
-class _GifMediaPlaceholder extends StatelessWidget {
-  const _GifMediaPlaceholder();
-
-  @override
-  Widget build(BuildContext context) =>
-      ColoredBox(color: expressionTabsTrackColor(context));
-}
-
 class _PoweredByLabel extends StatelessWidget {
   const _PoweredByLabel(this.label);
 
@@ -1694,12 +1792,14 @@ class _GifActionsSheet extends StatelessWidget {
     required this.isFavorite,
     required this.onToggleFavorite,
     required this.onCopyLink,
+    this.usesFavoriteItems = false,
   });
 
   final GifPickerGif gif;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
   final VoidCallback onCopyLink;
+  final bool usesFavoriteItems;
 
   @override
   Widget build(BuildContext context) {
@@ -1717,10 +1817,10 @@ class _GifActionsSheet extends StatelessWidget {
               aspectRatio: _aspectRatioFromDimensions(gif.width, gif.height),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: _GifMediaPreview(
-                  url: gif.proxySrc,
+                child: FluxerGifTileMedia(
+                  proxySrc: gif.proxySrc,
                   sourceUrl: gif.src,
-                  allowAnimatedImagePlayback: true,
+                  placeholder: gif.placeholder,
                 ),
               ),
             ),
@@ -1728,13 +1828,17 @@ class _GifActionsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           if (isFavorite)
             FluxerButton.secondary(
-              label: l10n.favoritesRemoveFromFavorites,
+              label: usesFavoriteItems
+                  ? l10n.favoriteItemsRemoveFromFavorites
+                  : l10n.favoritesRemoveFromFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             )
           else
             FluxerButton.primary(
-              label: l10n.favoritesAddToFavorites,
+              label: usesFavoriteItems
+                  ? l10n.favoriteItemsAddToFavorites
+                  : l10n.favoritesAddToFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),

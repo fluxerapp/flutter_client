@@ -5,12 +5,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/premium/plutonium_store_gate.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_page.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/banner.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/banner_button.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/page.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plan_bar.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_security_login.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/plutonium_store_provider.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/store_billing_context_provider.dart';
@@ -27,19 +31,20 @@ import '../../../helpers/instance_runtime_config_override.dart';
 import '../../../helpers/test_account_user_id.dart';
 import '../../../helpers/test_l10n.dart';
 
+const String _kProductName = InstanceConstants.defaultProductName;
+
 class _FakeStoreClient implements PremiumStorePurchaseClient {
-  _FakeStoreClient(this.storefront);
+  _FakeStoreClient(this.storefront, this.billingStore);
 
   final String? storefront;
+  @override
+  final PremiumBillingStore billingStore;
   final StreamController<List<PremiumStorePurchaseUpdate>> updates =
       StreamController<List<PremiumStorePurchaseUpdate>>.broadcast();
   int quietRestores = 0;
 
   @override
   bool get supportsPurchases => true;
-
-  @override
-  PremiumBillingStore get billingStore => PremiumBillingStore.appStore;
 
   @override
   Future<bool> isStoreAvailable() async => true;
@@ -106,9 +111,20 @@ class _FixedBillingContext extends StoreBillingContextNotifier {
         ],
       ),
       googlePlay: StoreBillingContextResponseGooglePlay(
-        enabled: false,
-        packageNames: <String>[],
-        products: <StoreBillingGooglePlayProductResponse>[],
+        enabled: true,
+        packageNames: <String>['com.fluxer'],
+        products: <StoreBillingGooglePlayProductResponse>[
+          StoreBillingGooglePlayProductResponse(
+            productId: 'plutonium',
+            basePlanId: 'monthly',
+            slot: StoreSlot.monthly,
+          ),
+          StoreBillingGooglePlayProductResponse(
+            productId: 'plutonium',
+            basePlanId: 'yearly',
+            slot: StoreSlot.yearly,
+          ),
+        ],
       ),
       purchaseBlockedReason: null,
       blockingProvider: null,
@@ -231,12 +247,15 @@ Future<_FakeStoreClient> _pumpPage(
   bool billingFails = false,
   bool billingSlow = false,
   bool verified = true,
+  bool official = true,
+  Size physicalSize = const Size(1179, 2556),
+  PremiumBillingStore billingStore = PremiumBillingStore.appStore,
 }) async {
   tester.view
-    ..physicalSize = const Size(1179, 2556)
+    ..physicalSize = physicalSize
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final _FakeStoreClient client = _FakeStoreClient(storefront);
+  final _FakeStoreClient client = _FakeStoreClient(storefront, billingStore);
   addTearDown(client.updates.close);
   final colorTheme = buildDarkColorTheme();
   await tester.pumpWidget(
@@ -244,7 +263,7 @@ Future<_FakeStoreClient> _pumpPage(
       overrides: [
         instanceRuntimeConfigOverride(),
         fluxerClientProvider.overrideWithValue(_OfflineClient()),
-        isActiveInstanceOfficialProvider.overrideWithValue(true),
+        isActiveInstanceOfficialProvider.overrideWithValue(official),
         premiumStorePurchasesEnabledProvider.overrideWithValue(true),
         premiumStorePurchaseClientProvider.overrideWithValue(client),
         storeBillingContextProvider.overrideWith(
@@ -288,17 +307,52 @@ Future<void> _unmount(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('iOS hides the donate link in every storefront', (
+  testWidgets('iOS never mentions gift codes, the Operator Pass or donating', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    for (final String storefront in <String>['USA', 'SWE']) {
+      await _pumpPage(tester, storefront: storefront);
+      expect(find.text(testL10n.premiumPageDonateTitle), findsNothing);
+      expect(find.text(testL10n.operatorPassName), findsNothing);
+      expect(find.text(testL10n.premiumPageRedeemGiftCode), findsNothing);
+      expect(
+        find.text(testL10n.premiumPageSupportTitle(_kProductName)),
+        findsNothing,
+      );
+      expect(find.text(testL10n.storePlutoniumAppleEula), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    await _unmount(tester);
+  });
+
+  testWidgets('iOS shows both plans with their store prices', (
     WidgetTester tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await _pumpPage(tester, storefront: 'USA');
-    expect(find.textContaining('Donate instead.'), findsNothing);
-    expect(find.text(testL10n.storePlutoniumAppleEula), findsOneWidget);
+    expect(find.text(r'$49.99'), findsOneWidget);
+    expect(find.text(r'$4.99'), findsOneWidget);
+    expect(find.text(testL10n.premiumPageSubscribeYearly), findsWidgets);
+    expect(find.text(testL10n.premiumPageSubscribeMonthly), findsOneWidget);
+    expect(
+      find.text(testL10n.premiumPageSummaryLead(_kProductName)),
+      findsOneWidget,
+    );
+    expect(find.text(testL10n.storePlutoniumRestorePurchases), findsOneWidget);
+    await _unmount(tester);
+  });
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pumpPage(tester, storefront: 'SWE');
-    expect(find.textContaining('Donate instead.'), findsNothing);
+  testWidgets('iOS offers nothing to buy on another instance', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _pumpPage(tester, storefront: 'USA', official: false);
+    expect(find.text(testL10n.premiumPageSubscribeYearly), findsNothing);
+    expect(find.text(testL10n.premiumPageSubscribeMonthly), findsNothing);
+    expect(find.text(testL10n.storePlutoniumRestorePurchases), findsNothing);
+    expect(find.text(testL10n.premiumPageRedeemGiftCode), findsNothing);
+    expect(find.text(testL10n.premiumPageAboutCompany), findsNothing);
     await _unmount(tester);
   });
 
@@ -341,11 +395,104 @@ void main() {
     final Finder openSettings = find.text(testL10n.nagbarOpenSettings);
     expect(openSettings, findsOneWidget);
 
+    await tester.ensureVisible(openSettings);
+    await tester.pump();
     await tester.tap(openSettings);
     for (int i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(UserSecurityLogin), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets('phones pin both plans and the store terms to the bottom', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await _pumpPage(tester, storefront: 'USA');
+    final String yearlyPrice = testL10n.premiumPageYearlyPrice(r'$49.99');
+    final String monthlyPrice = testL10n.premiumPageMonthlyPrice(r'$4.99');
+    final int savings = plutoniumYearlySavingsPercent(
+      monthlyRawPrice: 4.99,
+      yearlyRawPrice: 49.99,
+    )!;
+    final String tag = testL10n.premiumPagePlanSaving(savings);
+    final Finder bar = find.byType(PremiumStorePlanBar);
+    Finder inBar(String text) =>
+        find.descendant(of: bar, matching: find.text(text));
+
+    expect(bar, findsOneWidget);
+    expect(find.byType(PremiumStoreBanner), findsNothing);
+    expect(inBar(yearlyPrice), findsOneWidget);
+    expect(inBar(monthlyPrice), findsOneWidget);
+    expect(inBar(tag), findsOneWidget);
+    expect(inBar(testL10n.storePlutoniumRenewsThroughAppStore), findsOneWidget);
+    expect(inBar(testL10n.storePlutoniumAppleEula), findsOneWidget);
+    expect(find.text(testL10n.storePlutoniumAppleEula), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        '${testL10n.premiumPageSubscribeYearly}, $yearlyPrice, $tag',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        '${testL10n.premiumPageSubscribeMonthly}, $monthlyPrice',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -1600),
+    );
+    for (int i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(bar, findsOneWidget);
+    expect(find.byType(PremiumStoreBanner), findsNothing);
+    semantics.dispose();
+    await _unmount(tester);
+  });
+
+  testWidgets('wide layouts keep the banner button and skip the bottom bar', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _pumpPage(
+      tester,
+      storefront: 'USA',
+      physicalSize: const Size(3840, 2400),
+    );
+    expect(find.byType(PremiumStorePlanBar), findsNothing);
+    expect(find.byType(PremiumStoreBanner), findsOneWidget);
+    expect(find.byType(PremiumStoreBannerButton), findsOneWidget);
+    expect(find.text(testL10n.storePlutoniumAppleEula), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets('the Play bar shows the Play renewal line and no Apple EULA', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await _pumpPage(
+      tester,
+      storefront: 'USA',
+      billingStore: PremiumBillingStore.googlePlay,
+    );
+    final Finder bar = find.byType(PremiumStorePlanBar);
+    expect(bar, findsOneWidget);
+    expect(
+      find.descendant(
+        of: bar,
+        matching: find.text(testL10n.storePlutoniumRenewsThroughPlay),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(testL10n.storePlutoniumAppleEula), findsNothing);
+    expect(find.text(testL10n.storePlutoniumRestorePurchases), findsNothing);
+    expect(find.byType(PremiumStoreBanner), findsNothing);
     await _unmount(tester);
   });
 }

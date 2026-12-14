@@ -1,7 +1,8 @@
-import 'package:fluxer_app/core/deep_links/deep_link_path_policy.dart';
+import 'package:fluxer_app/core/deep_links/path_policy.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
+import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -88,12 +89,16 @@ void navigateToAppPage(BuildContext context, AppPageId page) {
   }
 }
 
-String appPageLabel(FluxerLocalizations l10n, AppPageId page) {
+String appPageLabel(
+  FluxerLocalizations l10n,
+  AppPageId page, {
+  required bool favoritesEnabled,
+}) {
   switch (page) {
     case AppPageId.discovery:
       return l10n.guildMenuSettingsDiscovery;
     case AppPageId.favorites:
-      return l10n.favoritesTitle;
+      return favoriteChannelsLabel(l10n, favoritesEnabled: favoritesEnabled);
     case AppPageId.directMessages:
       return l10n.guildNavbarDirectMessages;
   }

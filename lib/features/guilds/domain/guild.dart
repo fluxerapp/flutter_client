@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/features/guilds/domain/self_assignable_role_section.dart';
 
 export 'package:fluxer_app/core/media/fluxer_media_cdn.dart'
     show fluxerMediaCdn;
@@ -29,6 +30,7 @@ class Guild {
   final int contentWarningLevel;
   final String? contentWarningText;
   final String? vanityUrlCode;
+  final List<SelfAssignableRoleSection> selfAssignableRoleSections;
 
   const Guild({
     required this.id,
@@ -51,6 +53,7 @@ class Guild {
     this.contentWarningLevel = 0,
     this.contentWarningText,
     this.vanityUrlCode,
+    this.selfAssignableRoleSections = const <SelfAssignableRoleSection>[],
   });
 
   factory Guild.fromRow(db.Server row) {
@@ -75,6 +78,9 @@ class Guild {
       contentWarningLevel: row.contentWarningLevel,
       contentWarningText: row.contentWarningText,
       vanityUrlCode: row.vanityUrlCode,
+      selfAssignableRoleSections: decodeSelfAssignableRoleSections(
+        row.selfAssignableRoleSectionsJson,
+      ),
     );
   }
 
@@ -101,11 +107,15 @@ class Guild {
             other.nsfw == nsfw &&
             other.contentWarningLevel == contentWarningLevel &&
             other.contentWarningText == contentWarningText &&
-            other.vanityUrlCode == vanityUrlCode;
+            other.vanityUrlCode == vanityUrlCode &&
+            listEquals(
+              other.selfAssignableRoleSections,
+              selfAssignableRoleSections,
+            );
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll(<Object?>[
     id,
     name,
     icon,
@@ -126,7 +136,8 @@ class Guild {
     contentWarningLevel,
     contentWarningText,
     vanityUrlCode,
-  );
+    Object.hashAll(selfAssignableRoleSections),
+  ]);
 
   bool get isVerified => features.contains('VERIFIED');
   bool get isPartnered => features.contains('PARTNERED');

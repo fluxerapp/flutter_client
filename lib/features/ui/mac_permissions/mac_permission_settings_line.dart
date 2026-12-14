@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
+import 'package:fluxer_app/core/desktop/tray/tray.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_relaunch.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';

@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/providers/chat_wallpaper_provider.dart';
-import 'package:fluxer_app/features/chat/wallpaper/chat_wallpaper.dart';
+import 'package:fluxer_app/features/chat/providers/wallpaper_provider.dart';
+import 'package:fluxer_app/features/chat/wallpaper/wallpaper.dart';
 import 'package:fluxer_app/features/settings/utils/chat_wallpaper_preset_name.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

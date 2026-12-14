@@ -67,13 +67,7 @@ class _MessageListSettingsLayer extends ConsumerWidget {
         userSettingsViewModelProvider.select((s) => s.inlineAttachmentMedia),
       ),
       renderSpoilers: renderSpoilers,
-      revealSpoilers: switch (renderSpoilers) {
-        RenderSpoilers.always => true,
-        RenderSpoilers.ifModerator =>
-          channelId.isNotEmpty &&
-              (ref.watch(spoilerAutoRevealProvider(channelId)).value ?? false),
-        RenderSpoilers.onClick || RenderSpoilers.$unknown => false,
-      },
+      revealSpoilers: watchRevealSpoilers(ref, channelId),
       chatPreferences: _watchChatMediaPreferences(ref),
       messageGroupSpacing: ref.watch(
         appearancePreferencesProvider.select(

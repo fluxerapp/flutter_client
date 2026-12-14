@@ -1,4 +1,4 @@
-name-template: "v$RESOLVED_VERSION (Beta)"
+name-template: "$RESOLVED_VERSION (Beta)"
 tag-template: "v$RESOLVED_VERSION"
 tag-prefix: v
 commitish: beta

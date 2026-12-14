@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
+import 'package:fluxer_app/features/ui/media_viewer/drag_recognizers.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismiss.dart';
-import 'package:fluxer_app/features/ui/media_viewer/media_viewer_drag_recognizers.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class MediaViewerDismissible extends StatefulWidget {

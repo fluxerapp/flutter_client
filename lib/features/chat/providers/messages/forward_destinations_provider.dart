@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'forward_destinations_provider.g.dart';
@@ -292,14 +293,14 @@ ForwardDestinationDisable _resolveDisable({
   required bool hasEmbeds,
   required bool hasAttachments,
 }) {
-  final bool canSend = hasPermission(bits, Permission.sendMessages);
+  final bool canSend = hasPermission(bits, PermissionBits.sendMessages);
   if (!canSend) {
     return ForwardDestinationDisable.noSendPermission;
   }
-  if (hasEmbeds && !hasPermission(bits, Permission.embedLinks)) {
+  if (hasEmbeds && !hasPermission(bits, PermissionBits.embedLinks)) {
     return ForwardDestinationDisable.noEmbedPermission;
   }
-  if (hasAttachments && !hasPermission(bits, Permission.attachFiles)) {
+  if (hasAttachments && !hasPermission(bits, PermissionBits.attachFiles)) {
     return ForwardDestinationDisable.noAttachPermission;
   }
   return ForwardDestinationDisable.none;

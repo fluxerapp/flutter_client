@@ -136,6 +136,7 @@ class Channel {
   final int? bitrate;
   final String? rtcRegion;
   final bool rtcP2p;
+  final bool moderatorsSeeAnonymousVotes;
   final int? voiceConnectionLimit;
   final int? storedTypeWire;
   final String? ownerId;
@@ -177,6 +178,7 @@ class Channel {
     this.bitrate,
     this.rtcRegion,
     this.rtcP2p = false,
+    this.moderatorsSeeAnonymousVotes = false,
     this.voiceConnectionLimit,
     this.storedTypeWire,
     this.ownerId,
@@ -221,6 +223,7 @@ class Channel {
     int? bitrate,
     String? rtcRegion,
     bool? rtcP2p,
+    bool? moderatorsSeeAnonymousVotes,
     int? voiceConnectionLimit,
     int? typeWire,
     String? ownerId,
@@ -270,6 +273,8 @@ class Channel {
       bitrate: bitrate ?? this.bitrate,
       rtcRegion: rtcRegion ?? this.rtcRegion,
       rtcP2p: rtcP2p ?? this.rtcP2p,
+      moderatorsSeeAnonymousVotes:
+          moderatorsSeeAnonymousVotes ?? this.moderatorsSeeAnonymousVotes,
       voiceConnectionLimit: voiceConnectionLimit ?? this.voiceConnectionLimit,
       ownerId: ownerId ?? this.ownerId,
       flags: flags ?? this.flags,
@@ -320,6 +325,7 @@ class Channel {
       bitrate: row.bitrate,
       rtcRegion: row.rtcRegion,
       rtcP2p: row.rtcP2p,
+      moderatorsSeeAnonymousVotes: row.moderatorsSeeAnonymousVotes,
       voiceConnectionLimit: row.voiceConnectionLimit,
       ownerId: row.ownerId,
       flags: row.flags,
@@ -363,6 +369,7 @@ class Channel {
       bitrate: Value(bitrate),
       rtcRegion: Value(rtcRegion),
       rtcP2p: Value(rtcP2p),
+      moderatorsSeeAnonymousVotes: Value(moderatorsSeeAnonymousVotes),
       voiceConnectionLimit: Value(voiceConnectionLimit),
       ownerId: Value(ownerId),
       flags: Value(flags),
@@ -418,6 +425,7 @@ class Channel {
         other.bitrate == bitrate &&
         other.rtcRegion == rtcRegion &&
         other.rtcP2p == rtcP2p &&
+        other.moderatorsSeeAnonymousVotes == moderatorsSeeAnonymousVotes &&
         other.voiceConnectionLimit == voiceConnectionLimit &&
         other.ownerId == ownerId &&
         other.flags == flags &&
@@ -461,6 +469,7 @@ class Channel {
     bitrate,
     rtcRegion,
     rtcP2p,
+    moderatorsSeeAnonymousVotes,
     voiceConnectionLimit,
     ownerId,
     flags,

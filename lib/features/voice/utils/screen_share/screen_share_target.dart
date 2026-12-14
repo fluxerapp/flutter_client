@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -102,7 +102,7 @@ class ScreenShareBitrateBudget {
   const ScreenShareBitrateBudget({required this.ceilingBps, this.chosenBps});
 
   static const ScreenShareBitrateBudget automatic = ScreenShareBitrateBudget(
-    ceilingBps: kMaxScreenShareBitrateBps,
+    ceilingBps: StockLimitDefaults.maxScreenShareBitrate,
   );
 
   final int ceilingBps;
@@ -204,7 +204,7 @@ int screenShareBitrateBps({
   final int rate = resolveScreenShareFrameRate(frameRate);
   final double scale = math.max(
     1,
-    budget.ceilingBps / kMaxScreenShareBitrateBps,
+    budget.ceilingBps / StockLimitDefaults.maxScreenShareBitrate,
   );
   final double floor = _kBitrateFloorKbps[rung]![rate]! * 1000 * scale;
   final double computed = _kBitsPerPixelPerFrame * pixels * rate * scale;

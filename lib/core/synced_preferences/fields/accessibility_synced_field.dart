@@ -11,7 +11,7 @@ import 'package:fluxer_app/features/accessibility/domain/motion_preferences.dart
 import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
-import 'package:fluxer_app/features/voice/tts/tts_rate_utils.dart';
+import 'package:fluxer_app/features/voice/tts/rate_utils.dart';
 import 'package:fluxer_dart/export.dart' show StickerAnimationOptions;
 import 'package:protobuf/protobuf.dart' as $pb;
 

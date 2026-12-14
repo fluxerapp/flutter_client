@@ -4,7 +4,6 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/premium/should_show_premium_commerce_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -13,26 +12,30 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/embed_animated_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_category_rail_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker_chrome.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/plutonium_upsell_banner.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_menu.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/plutonium_upsell/fluxer_plutonium_upsell.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const _kDesktopStickerColumns = 4;
 const _kMobileStickerColumns = 5;
@@ -138,6 +141,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       ExpressionGridNavigator<StickerEntry>();
   Map<String, double> _categoryTops = const <String, double>{};
   String _navQuery = '';
+  bool _defaultSelectionScheduled = false;
 
   @override
   ExpressionGridKeyboard? gridKeyboardOf(StickerPickerContent widget) =>
@@ -148,7 +152,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     event,
     scrollController: _scrollController,
     onHighlight: _setHoveredSticker,
-    onPick: (StickerEntry sticker) => unawaited(_selectSticker(sticker)),
+    onPick: _selectSticker,
   );
 
   List<ExpressionGridRow<StickerEntry>> _gridRows(
@@ -343,12 +347,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     );
   }
 
-  Future<void> _selectSticker(StickerEntry sticker) async {
-    unawaited(
-      ref
-          .read(expressionUsageProvider(ExpressionUsageKind.sticker).notifier)
-          .track(sticker.favoriteKey),
-    );
+  void _selectSticker(StickerEntry sticker) {
     widget.onSelect?.call(sticker);
   }
 
@@ -379,11 +378,18 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         builder: (sheetContext, close) => _StickerActionsSheet(
           sticker: sticker,
           isFavorite: favoriteKeys.contains(key),
+          pinLabels: ref.read(favoritesEnabledProvider),
           onToggleFavorite: () {
             close();
             unawaited(
               ref.read(favoriteStickerKeysProvider.notifier).toggle(key),
             );
+          },
+          runOnHost: (SearchProviderHostTask task) {
+            close();
+            if (mounted) {
+              unawaited(task(context));
+            }
           },
         ),
       ),
@@ -391,14 +397,51 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
   }
 
   void _setHoveredSticker(StickerEntry? sticker) {
-    if (widget.isMobile) {
+    if (widget.isMobile || _hoveredSticker == sticker) {
       return;
     }
     setState(() => _hoveredSticker = sticker);
   }
 
+  void _selectHoveredSticker(StickerEntry sticker) {
+    _nav.hoveredItem = sticker;
+    _setHoveredSticker(sticker);
+  }
+
+  void _scheduleDefaultSelection() {
+    if (_defaultSelectionScheduled || widget.isMobile) {
+      return;
+    }
+    _defaultSelectionScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _defaultSelectionScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      final StickerEntry? sticker = _nav.applyDefaultSelection(
+        _searchQuery.trim(),
+      );
+      if (sticker == null) {
+        if (_nav.rows.isEmpty) {
+          _setHoveredSticker(null);
+        }
+        return;
+      }
+      _setHoveredSticker(sticker);
+      final ExpressionGridRow<StickerEntry> row = _nav.rows.first;
+      ensureExpressionGridRowVisible(
+        _scrollController,
+        top: row.top,
+        height: row.height,
+      );
+    });
+  }
+
+  bool get _pinnedFavorites => ref.read(favoritesEnabledProvider);
+
   @override
   Widget build(BuildContext context) {
+    ref.watch(favoritesEnabledProvider);
     final colors = context.colors;
     final data = _watchPickerData();
 
@@ -423,6 +466,16 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     );
   }
 
+  Widget _buildBody(
+    BuildContext context,
+    FluxerColorTheme colors,
+    _StickerPickerData data,
+  ) {
+    final Widget body = _buildBodyContent(context, colors, data);
+    _scheduleDefaultSelection();
+    return body;
+  }
+
   Widget _wrapSearchHeader(Widget child) {
     final Widget Function(Widget child)? decorator =
         widget.searchHeaderDecorator;
@@ -434,13 +487,14 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     return handlers.wrapChrome(decorated);
   }
 
-  Widget _buildBody(
+  Widget _buildBodyContent(
     BuildContext context,
     FluxerColorTheme colors,
     _StickerPickerData data,
   ) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     if (data.allStickers.isEmpty) {
+      _nav.rows = const [];
       return _StickerEmptyState(
         icon: PhosphorIconsDuotone.sticker,
         title: l10n.stickerPickerEmptyNoCommunitiesTitle,
@@ -450,6 +504,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
 
     final visibleStickers = data.visibleStickers;
     if (visibleStickers.isEmpty) {
+      _nav.rows = const [];
       return _StickerEmptyState(
         icon: PhosphorIconsDuotone.sticker,
         title: l10n.stickerPickerEmptyHereTitle,
@@ -654,7 +709,9 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     final label =
         labelOverride ??
         (category == 'favorites'
-            ? FluxerLocalizations.of(context).favoritesTitle
+            ? (_pinnedFavorites
+                  ? FluxerLocalizations.of(context).favoriteItemsPinned
+                  : FluxerLocalizations.of(context).favoritesTitle)
             : FluxerLocalizations.of(context).emojiFrequentlyUsed);
     if (widget.isMobile) {
       return ExpressionSectionHeader(
@@ -672,7 +729,9 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         ? ExpressionGuildIcon(guild: guild, size: 16)
         : category == 'favorites'
         ? PhosphorIcon(
-            PhosphorIconsFill.star,
+            _pinnedFavorites
+                ? PhosphorIconsFill.pushPin
+                : PhosphorIconsFill.star,
             size: 16,
             color: colors.textPrimaryMuted,
           )
@@ -765,21 +824,21 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         ),
       );
     }
-    final content = Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isHovered
-            ? colors.backgroundModifierSelected
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+    final content = ExpressionGridHighlight(
+      active: isHovered,
+      child: Center(
+        child: SizedBox(width: _imageSize, height: _imageSize, child: child),
       ),
-      child: SizedBox(width: _imageSize, height: _imageSize, child: child),
     );
 
-    void select() => unawaited(_selectSticker(sticker));
-    void showMenuAt(Offset position) => unawaited(
-      showStickerContextMenu(context, position: position, sticker: sticker),
-    );
+    void select() => _selectSticker(sticker);
+    void showMenuAt(Offset position) {
+      _selectHoveredSticker(sticker);
+      unawaited(
+        showStickerContextMenu(context, position: position, sticker: sticker),
+      );
+    }
+
     final String description = sticker.description.trim();
 
     return Builder(
@@ -817,8 +876,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
             child: widget.isMobile
                 ? content
                 : MouseRegion(
-                    onEnter: (_) => _setHoveredSticker(sticker),
-                    onExit: (_) => _setHoveredSticker(null),
+                    onEnter: (_) => _selectHoveredSticker(sticker),
                     child: content,
                   ),
           ),
@@ -844,8 +902,12 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       children: [
         if (data.favoriteStickers.isNotEmpty)
           ExpressionCategoryRailIconButton(
-            icon: PhosphorIconsFill.star,
-            semanticLabel: FluxerLocalizations.of(context).favoritesTitle,
+            icon: _pinnedFavorites
+                ? PhosphorIconsFill.pushPin
+                : PhosphorIconsFill.star,
+            semanticLabel: _pinnedFavorites
+                ? FluxerLocalizations.of(context).favoriteItemsPinned
+                : FluxerLocalizations.of(context).favoritesTitle,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
@@ -878,8 +940,12 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       children: [
         if (data.favoriteStickers.isNotEmpty)
           ExpressionRailButton(
-            label: FluxerLocalizations.of(context).favoritesTitle,
-            icon: PhosphorIconsFill.star,
+            label: _pinnedFavorites
+                ? FluxerLocalizations.of(context).favoriteItemsPinned
+                : FluxerLocalizations.of(context).favoritesTitle,
+            icon: _pinnedFavorites
+                ? PhosphorIconsFill.pushPin
+                : PhosphorIconsFill.star,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
@@ -1021,20 +1087,38 @@ class _FixedTileGridDelegate extends SliverGridDelegate {
 
 const double _kStickerSheetPreviewSize = 160;
 
-class _StickerActionsSheet extends StatelessWidget {
+class _StickerActionsSheet extends ConsumerWidget {
   const _StickerActionsSheet({
     required this.sticker,
     required this.isFavorite,
     required this.onToggleFavorite,
+    required this.runOnHost,
+    this.pinLabels = false,
   });
+
+  static const int _kReverseSearchSize = 320;
 
   final StickerEntry sticker;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
+  final SearchProviderHostRunner runOnHost;
+  final bool pinLabels;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final List<Widget> reverseSearchItems = buildSearchProviderSheetItems(
+      mode: SearchProviderMode.image,
+      category: ref.watch(
+        advancedPreferencesProvider.select(
+          (AdvancedPreferencesState state) => state.searchEngines.reverseImage,
+        ),
+      ),
+      defaultLabel: l10n.chatMediaReverseImageSearch,
+      icon: PhosphorIconsBold.magnifyingGlass,
+      query: sticker.urlForSize(_kReverseSearchSize),
+      runOnHost: runOnHost,
+    );
     final int requestSize =
         (_kStickerSheetPreviewSize * MediaQuery.devicePixelRatioOf(context))
             .round();
@@ -1083,16 +1167,24 @@ class _StickerActionsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           if (isFavorite)
             FluxerButton.secondary(
-              label: l10n.favoritesRemoveFromFavorites,
+              label: pinLabels
+                  ? l10n.stickerMenuUnpinFromTop
+                  : l10n.favoritesRemoveFromFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             )
           else
             FluxerButton.primary(
-              label: l10n.favoritesAddToFavorites,
+              label: pinLabels
+                  ? l10n.stickerMenuPinToTop
+                  : l10n.favoritesAddToFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),
+          if (reverseSearchItems.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            FluxerMenuGroup(children: reverseSearchItems),
+          ],
         ],
       ),
     );

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_provider.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_state.dart';
-import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/desktop/window/main_window.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';

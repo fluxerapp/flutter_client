@@ -5,9 +5,9 @@ import 'package:fluxer_app/features/ui/input/inline_token_text_editing_controlle
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_sprite_sheet.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart'
     show kSkinToneSurrogates;
+import 'package:fluxer_app/shared/utils/emoji/sprite_sheet.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 const double kInlineEmojiLineHeight = 1.375;

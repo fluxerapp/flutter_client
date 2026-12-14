@@ -15,7 +15,7 @@ enum NotificationEmojiDecoder {
 
   private static var nameToSurrogate: [String: String]?
   private static var emojiRegistry: [String: [[String: Any]]]?
-  private static let registryLock = NSLock()
+  private static let registryLock = NSRecursiveLock()
 
   static func decode(body: String) -> NotificationEmojiDecodeResult {
     var imageUrls: [URL] = []

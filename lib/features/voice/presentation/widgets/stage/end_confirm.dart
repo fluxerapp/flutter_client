@@ -19,7 +19,7 @@ Future<void> confirmVoiceStageEnd(
   final StageCommands commands = StageCommands(ref);
   final bool disconnectAll = ref
       .read(stagePermissionsProvider(channelId))
-      .canEndForEveryone;
+      .canModerate;
   final String body = disconnectAll
       ? l10n.stageEndConfirmBody
       : l10n.stageEndConfirmStayBody;

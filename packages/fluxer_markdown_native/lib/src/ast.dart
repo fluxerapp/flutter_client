@@ -238,7 +238,7 @@ enum MdAlertType { note, tip, important, warning, caution }
 
 enum MdTableAlignment { left, center, right, none }
 
-enum MdGuildNavigationType { customize, browse, guide, linkedRoles }
+enum MdGuildNavigationType { roles }
 
 sealed class MdMentionKind {
   const MdMentionKind();
@@ -260,7 +260,6 @@ sealed class MdMentionKind {
           MdGuildNavigationType.values,
           json['navigationType']! as String,
         ),
-        id: json['id'] as String?,
       ),
       'Everyone' => const MdEveryoneMention(),
       'Here' => const MdHereMention(),
@@ -299,9 +298,8 @@ final class MdCommandMention extends MdMentionKind {
 }
 
 final class MdGuildNavigationMention extends MdMentionKind {
-  const MdGuildNavigationMention(this.navigationType, {this.id});
+  const MdGuildNavigationMention(this.navigationType);
   final MdGuildNavigationType navigationType;
-  final String? id;
 }
 
 final class MdEveryoneMention extends MdMentionKind {

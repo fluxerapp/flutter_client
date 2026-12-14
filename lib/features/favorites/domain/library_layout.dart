@@ -1,0 +1,1 @@
+enum FavoritesLibraryLayout { list, grid }

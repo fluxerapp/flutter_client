@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_mention_query.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
+import 'package:fluxer_app/features/chat/utils/composer/mention_query.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/gifts/domain/recipient.dart';
 import 'package:fluxer_app/features/gifts/presentation/sheets/recipient_picker/recipient_row.dart';

@@ -9,17 +9,18 @@ import 'package:fluxer_app/features/channels/presentation/widgets/sidebar_drag/s
 import 'package:fluxer_app/features/channels/presentation/widgets/sidebar_drag/sidebar_draggable.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/voice_participant_row/status_icons.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/voice_participant_row/voice_participant_row.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/voice/domain/participant_menu_surface.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/participant_menu.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class VoiceChannelParticipantsList extends ConsumerWidget {
   const VoiceChannelParticipantsList({
@@ -219,7 +220,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
           accountUserId,
         ).select((Map<String, int> permissions) => permissions[guildId] ?? 0),
       ),
-      Permission.moveMembers,
+      PermissionBits.moveMembers,
     );
     final Object? activeDrag = SidebarDragScope.activeItemOf(context);
     final bool isDragSource =

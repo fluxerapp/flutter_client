@@ -5,10 +5,11 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/composer_inline_mention.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/composer/inline_mention.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/guilds/domain/self_assignable_role_rules.dart';
 import 'package:fluxer_app/features/guilds/providers/role_providers.dart';
 import 'package:fluxer_app/features/ui/input/emoji_inline_token.dart';
 import 'package:fluxer_app/features/ui/input/inline_token_text_editing_controller.dart';
@@ -90,13 +91,15 @@ class ComposerMentionController extends InlineTokenTextEditingController {
   bool get highlightsMarkdown => true;
 
   static final RegExp _wireMentions = RegExp(
-    '<@&([^>]+)>|<@!?([^>]+)>|<#([^>]+)>',
+    '<@&([^>]+)>|<@!?([^>]+)>|<#([^>]+)>|(<id:roles>)',
   );
+
+  String _rolesPageLabel = kRolesPageMentionPlainText;
 
   int _applyWireTextGeneration = 0;
 
   static final RegExp _typedWireToken = RegExp(
-    r'<@[&!]?\d+>|<#\d+>|<a?:[a-zA-Z0-9_]+:\d+>',
+    r'<@[&!]?\d+>|<#\d+>|<id:roles>|<a?:[a-zA-Z0-9_]+:\d+>',
   );
 
   // Longer than any wire token (a custom emoji with a 32 character name).
@@ -349,6 +352,8 @@ class ComposerMentionController extends InlineTokenTextEditingController {
             ),
           ),
         );
+      } else if (m.group(4) != null) {
+        display.write(allocate(_rolesPageToken()));
       }
       start = m.end;
     }
@@ -392,6 +397,25 @@ class ComposerMentionController extends InlineTokenTextEditingController {
         resolveVisibleText: () =>
             '#${displayName ?? _composerMentionChannelLabel(_ref, channelId)}',
       ),
+      ensureTrailingSpace: true,
+    );
+  }
+
+  MentionInlineToken _rolesPageToken() => MentionInlineToken(
+    wireText: kRolesPageMentionToken,
+    resolveVisibleText: () => _rolesPageLabel,
+  );
+
+  void insertRolesPageMentionPlaceholder({
+    required int matchStart,
+    required int matchEnd,
+    required String displayName,
+  }) {
+    _rolesPageLabel = '#$displayName';
+    replaceRangeWithToken(
+      matchStart,
+      matchEnd,
+      _rolesPageToken(),
       ensureTrailingSpace: true,
     );
   }

@@ -1,6 +1,6 @@
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_deep_link_scope.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/deep_link_scope.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_section_scroll.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart'
     show isMobileLayout;
@@ -26,6 +26,7 @@ class FluxerSettingsSection extends StatelessWidget {
     this.density = FluxerSettingsSectionDensity.comfortable,
     this.sectionId,
     this.titleTrailing,
+    this.titleAccessory,
     this.linkable = true,
   });
 
@@ -36,6 +37,7 @@ class FluxerSettingsSection extends StatelessWidget {
   final FluxerSettingsSectionDensity density;
   final String? sectionId;
   final Widget? titleTrailing;
+  final Widget? titleAccessory;
   final bool linkable;
 
   @override
@@ -93,6 +95,7 @@ class FluxerSettingsSection extends StatelessWidget {
               title: title,
               description: description,
               trailing: headerTrailing,
+              accessory: titleAccessory,
             ),
             SizedBox(height: layout.s2),
             for (int i = 0; i < grouped.length; i++) ...[
@@ -144,6 +147,10 @@ class FluxerSettingsSection extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (titleAccessory != null) ...[
+                          const SizedBox(width: 8),
+                          titleAccessory!,
+                        ],
                         if (sectionLinkButton != null) ...[
                           const SizedBox(width: 8),
                           sectionLinkButton,
@@ -202,14 +209,24 @@ class FluxerSettingsSection extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: textStyles.heading.copyWith(
-                      color: colors.textPrimary,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: textStyles.heading.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (titleAccessory != null) ...[
+                      SizedBox(width: layout.s2),
+                      titleAccessory!,
+                    ],
+                  ],
                 ),
               ),
               ?headerTrailing,
@@ -239,12 +256,14 @@ class FluxerSettingsGroupLabel extends StatelessWidget {
     required this.title,
     this.description,
     this.trailing,
+    this.accessory,
     super.key,
   });
 
   final String title;
   final String? description;
   final Widget? trailing;
+  final Widget? accessory;
 
   @override
   Widget build(BuildContext context) {
@@ -256,9 +275,22 @@ class FluxerSettingsGroupLabel extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(title, style: context.textStyles.categoryName),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: context.textStyles.categoryName,
+                      ),
+                    ),
+                  ),
+                  if (accessory != null) ...[
+                    SizedBox(width: layout.s2),
+                    accessory!,
+                  ],
+                ],
               ),
             ),
             ?trailing,

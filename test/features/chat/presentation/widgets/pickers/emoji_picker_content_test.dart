@@ -2,12 +2,12 @@
 // ProviderScope written inline in pumpWidget.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -16,9 +16,10 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_picker_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_category_rail_button.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_rendering_policy.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
@@ -28,9 +29,10 @@ import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provid
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
-import 'package:fluxer_app/shared/utils/emoji/emoji_sprite_sheet.dart';
+import 'package:fluxer_app/shared/utils/emoji/image_cache.dart';
+import 'package:fluxer_app/shared/utils/emoji/sprite_sheet.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../../../helpers/open_test_database.dart';
 import '../../../../../helpers/test_l10n.dart';
@@ -93,9 +95,9 @@ Widget _buildTestApp({
       allGuildEmojisForPickerProvider.overrideWith(
         (ref) => Stream<List<GuildEmojiEntry>>.value(allGuildEmojis),
       ),
-      rankedEmojiUsageKeysProvider.overrideWithValue(
-        AsyncData<List<String>>(rankedUsageKeys),
-      ),
+      rankedEmojiUsageKeysProvider(
+        EmojiUsageHistory.general,
+      ).overrideWithValue(AsyncData<List<String>>(rankedUsageKeys)),
       favoriteEmojiKeysProvider.overrideWith(_FakeFavoriteEmojiKeys.new),
       guildListViewModelProvider.overrideWith(_FakeGuildListViewModel.new),
       guildByIdProvider('g1').overrideWith(
@@ -420,6 +422,46 @@ void main() {
       ),
     );
     handle.dispose();
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('desktop picker selects the first emoji and keeps the last '
+      'hovered one after the pointer leaves', (tester) async {
+    String? hovered;
+    await tester.pumpWidget(
+      _buildTestApp(
+        allGuildEmojis: const <GuildEmojiEntry>[],
+        rankedUsageKeys: const <String>['unicode:thumbsup'],
+        child: SizedBox(
+          width: 400,
+          height: 400,
+          child: EmojiPickerContent(
+            channelId: 'channel-1',
+            onHoveredEmojiChanged: (String? name) => hovered = name,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(hovered, 'thumbsup');
+
+    final TestGesture gesture = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.addPointer(location: Offset.zero);
+    addTearDown(gesture.removePointer);
+    await gesture.moveTo(tester.getCenter(find.byType(SpriteEmoji).at(3)));
+    await tester.pump();
+    final String? hoveredInGrid = hovered;
+
+    expect(hoveredInGrid, isNot('thumbsup'));
+
+    await gesture.moveTo(Offset.zero);
+    await tester.pump();
+
+    expect(hovered, hoveredInGrid);
     await releaseTestWidgetTree(tester);
   });
 }

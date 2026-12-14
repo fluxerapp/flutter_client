@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_format.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
+import 'package:fluxer_app/features/input/providers/default_keybinds_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 
 class KeybindMenuShortcut {
@@ -21,7 +22,7 @@ Map<KeybindAction, KeybindMenuShortcut> watchKeybindMenuShortcuts(
     keybindPreferencesProvider,
   );
   final List<DefaultKeybind> entries = resolveEffectiveKeybinds(
-    defaults: buildDefaultKeybinds(),
+    defaults: ref.watch(defaultKeybindsProvider),
     customKeybinds: preferences.customKeybinds,
     disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
   );

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invitable_channel.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   const String guildId = 'guild-1';
@@ -30,7 +30,7 @@ void main() {
         channels: <Channel>[announcements, general],
         guildId: guildId,
         permissionBitsFor: (String id) {
-          return id == general.id ? Permission.createInstantInvite.value : 0;
+          return id == general.id ? PermissionBits.createInstantInvite : 0;
         },
         selectedChannelId: general.id,
       );
@@ -43,7 +43,7 @@ void main() {
         channels: <Channel>[announcements, general],
         guildId: guildId,
         permissionBitsFor: (String id) {
-          return id == general.id ? Permission.createInstantInvite.value : 0;
+          return id == general.id ? PermissionBits.createInstantInvite : 0;
         },
         selectedChannelId: announcements.id,
       );
@@ -55,7 +55,7 @@ void main() {
         channels: <Channel>[announcements, general, voice],
         guildId: guildId,
         permissionBitsFor: (String id) {
-          return id == voice.id ? Permission.createInstantInvite.value : 0;
+          return id == voice.id ? PermissionBits.createInstantInvite : 0;
         },
       );
       expect(match?.channel.id, voice.id);
@@ -65,7 +65,7 @@ void main() {
       final InvitableChannelMatch? match = resolveInvitableChannel(
         channels: <Channel>[announcements, general],
         guildId: guildId,
-        permissionBitsFor: (_) => Permission.viewChannel.value,
+        permissionBitsFor: (_) => PermissionBits.viewChannel,
         vanityUrlCode: 'fluxer',
       );
       expect(match?.channel.id, announcements.id);
@@ -78,7 +78,7 @@ void main() {
         channels: <Channel>[announcements, general],
         guildId: guildId,
         permissionBitsFor: (String id) {
-          return id == general.id ? Permission.createInstantInvite.value : null;
+          return id == general.id ? PermissionBits.createInstantInvite : null;
         },
       );
       expect(match?.channel.id, general.id);
@@ -88,7 +88,7 @@ void main() {
       final InvitableChannelMatch? match = resolveInvitableChannel(
         channels: <Channel>[announcements, general],
         guildId: guildId,
-        permissionBitsFor: (_) => Permission.viewChannel.value,
+        permissionBitsFor: (_) => PermissionBits.viewChannel,
       );
       expect(match, isNull);
     });

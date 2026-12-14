@@ -1,0 +1,16 @@
+enum PremiumPerk {
+  uploadSize,
+  messageLength,
+  communities,
+  bookmarks,
+  savedMedia,
+  videoBackgrounds,
+  screenShare,
+  camera,
+  globalExpressions,
+  animatedProfile,
+  perCommunityProfiles,
+  customTag,
+  profileBadge,
+  entranceSound,
+}

@@ -3555,24 +3555,6 @@
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
     },
-    "slowmodeLabel": "Tryb spowolnienia {duration}",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "Jesteś w trybie spowolnienia. Poczekaj przed wysłaniem kolejnej wiadomości.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "Tryb spowolnienia jest włączony, ale jesteś zwolniony/a.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
-    },
     "channelNoSendPermissionHint": "Nie możesz wysyłać wiadomości na tym kanale.",
     "@channelNoSendPermissionHint": {
         "description": "Placeholder text in the channel message input when the user lacks Send Messages permission."
@@ -6107,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Wiadomości grupowe",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Kanały tekstowe",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6122,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "Społeczności",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Ustawienia",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Start",
     "@quickSwitcherHomeLabel": {
@@ -6170,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "Spróbuj innej nazwy.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Użytkownik",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Ty",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "PW",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Wiadomości",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Ulubione",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Oznaczone gwiazdką",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Skrzynka odbiorcza",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Zapisano",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Zamknij",
     "@uiClose": {
@@ -9034,14 +8972,6 @@
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Domyślnie dodawaj wzmiankę o Tobie do odpowiedzi i ostrzegaj nadawcę, jeśli ją wyłączy",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Domyślnie pomijaj wzmiankę o Tobie w odpowiedziach i ostrzegaj nadawcę, jeśli ją włączy",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
-    },
     "notificationsSoundsSectionTitle": "Dźwięki",
     "@notificationsSoundsSectionTitle": {
         "description": "Notifications settings section title for sound controls."
@@ -10274,10 +10204,6 @@
             }
         }
     },
-    "notificationsMentionNoPreferenceDescription": "Uszanuj intencje nadawcy, bez ostrzeżenia, gdy włączy lub wyłączy wzmiankę @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferuj brak wzmianek",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
@@ -10613,15 +10539,6 @@
     "nagbarVisionaryMfa": "Włącz uwierzytelnianie dwuskładnikowe, aby chronić swoje konto Visionary.",
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
-    },
-    "nagbarJoinCommunity": "Dołącz do {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPushNotification": "Włącz powiadomienia, aby nie przegapić wiadomości i wzmianek.",
     "@nagbarPushNotification": {
@@ -11008,15 +10925,6 @@
     "nagbarEnableMfa": "Włącz 2FA",
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
-    },
-    "nagbarGuildMembershipCta": "Dołącz do {communityName}, aby rozmawiać z zespołem i być na bieżąco.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "channelDetailsMutedChannel": "Wyciszony kanał",
     "@channelDetailsMutedChannel": {
@@ -14323,25 +14231,12 @@
     "giftSettingsAlreadyRedeemed": "Ten prezent został odebrany",
     "giftSettingsRedeemForYourself": "Odbierz dla siebie",
     "giftSettingsShareWithFriend": "Udostępnij znajomemu",
-    "premiumPlutoniumTagline": "Odblokuj wyższe limity i ekskluzywne funkcje, wspierając jednocześnie niezależną platformę komunikacyjną.",
-    "premiumPurchaseMode": "Tryb zakupu",
-    "premiumForMe": "Dla mnie",
-    "premiumAsAGift": "Jako prezent",
     "premiumMonthly": "Miesięcznie",
     "premiumYearly": "Rocznie",
-    "premiumPerMonth": "miesięcznie",
-    "premiumPerYear": "rocznie",
-    "premiumOneTimePurchase": "zakup jednorazowy",
-    "premiumSave17": "Oszczędź 17%",
-    "premiumUpgradeNow": "Uaktualnij teraz",
     "premiumBuyGift": "Kup prezent",
-    "premiumOneYearGift": "Prezent na 1 rok",
-    "premiumOneMonthGift": "Prezent: 1 miesiąc",
     "premiumScrollPrompt": "Przewiń w dół, aby zobaczyć wszystkie korzyści związane z Plutonium",
     "premiumFreeVsPlutonium": "Darmowa vs Plutonium",
     "premiumFreeColumn": "Bezpłatnie",
-    "premiumGiftSectionTitle": "Podaruj Plutonium",
-    "premiumGiftSectionDescription": "Podziel się doświadczeniem Plutonium ze znajomymi, kupując subskrypcję w prezencie.",
     "premiumGiftBannerOne": "Czeka na Ciebie nowy kod podarunkowy!",
     "premiumGiftBannerMany": "Masz {count} nowych kodów podarunkowych czekających na Ciebie!",
     "@premiumGiftBannerMany": {
@@ -14472,20 +14367,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/mies.",
-    "storePlutoniumYearSuffix": "/rok",
     "storePlutoniumPriceOr": "lub",
-    "storePlutoniumEmojiTitle": "Twoje emoji, wszędzie",
-    "storePlutoniumEmojiBody": "Dodaj własne emoji i naklejki ze wszystkich swoich społeczności do każdego czatu i społeczności, w których jesteś.",
-    "storePlutoniumProfileTitle": "Profil, który się wyróżnia",
-    "storePlutoniumProfileBody": "Zdobądź animowany awatar i baner, odznakę subskrybenta, wybrany czterocyfrowy tag po nazwie użytkownika* oraz osobny profil dla każdej społeczności.",
-    "storePlutoniumFilesTitle": "Wysyłaj pliki do 500 MB",
-    "storePlutoniumFilesBody": "Udostępniaj pełnowymiarowe filmy i duże pliki bez ich wcześniejszego zmniejszania. Darmowe konta mogą wysyłać do 25 MB.",
-    "storePlutoniumCompareTitle": "Porównaj plan darmowy i Plutonium",
-    "storePlutoniumCompareMobileNote": "Nie wszystkie z tych funkcji są dostępne w aplikacji mobilnej. Niektóre są dostępne tylko na komputerze.",
-    "storePlutoniumNotAvailable": "Niedostępne",
-    "storePlutoniumAvailable": "Dostępne",
-    "storePlutoniumCompareTag": "Wybierz 4-cyfrowy numer po swojej nazwie użytkownika*",
     "storePlutoniumCompareProfile": "Osobny profil dla każdej społeczności",
     "storePlutoniumCompareBadge": "Odznaka subskrybenta na Twoim profilu",
     "storePlutoniumCompareBackgrounds": "Zapisane tła rozmów wideo",
@@ -14496,34 +14378,16 @@
     "storePlutoniumCompareSavedMedia": "Elementy multimedialne, które możesz zapisać na później",
     "storePlutoniumCompareAnimatedEmoji": "Używaj animowanych emoji w wiadomościach",
     "storePlutoniumCompareCustomEmoji": "Używaj niestandardowych emoji i naklejek w każdej społeczności",
-    "storePlutoniumCompareVideo": "Jakość połączeń wideo i udostępniania ekranu",
     "storePlutoniumCompareAvatar": "Animowany awatar i baner profilu",
-    "storePlutoniumCompareEarlyAccess": "Wczesny dostęp do nowych funkcji",
     "storePlutoniumCompareThemes": "Niestandardowe motywy dla aplikacji",
-    "storePlutoniumVideoFree": "Do 720p przy 30 kl./s",
-    "storePlutoniumVideoPlutonium": "Do 4K przy 60 kl./s",
-    "storePlutoniumTagFootnote": "Możesz wybrać tylko taki tag, którego nie ma już nikt inny z tą samą nazwą użytkownika. Nazwy użytkownika nie rozróżniają wielkości liter, więc Mina#4821 i mina#4821 są traktowane jako takie same. Tag #0000 jest zarezerwowany dla członków Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Dowiedz się więcej o Visionary.",
-    "storePlutoniumDonatePrompt": "Chcesz po prostu wesprzeć rozwój Fluxera jako projektu open source? ",
-    "storePlutoniumDonateLink": "Zamiast tego przekaż darowiznę.",
-    "storePlutoniumHighlightsLead": "Subskrypcja finansuje Fluxera i odblokowuje",
     "storePlutoniumHighlightEmoji": "Niestandardowe emoji i naklejki na każdym czacie",
     "storePlutoniumHighlightProfile": "Animowany profil, odznaka i wybrany 4-cyfrowy numer",
-    "storePlutoniumHighlightFiles": "Przesyłanie plików do 500 MB",
-    "storePlutoniumHighlightMessages": "Wysyłaj wiadomości do 4000 znaków",
     "storePlutoniumHighlightCommunityProfile": "Osobny profil dla każdej społeczności",
     "storePlutoniumHighlightsMore": "I więcej",
     "storePlutoniumRenewsThroughPlay": "Odnawia się automatycznie przez Google Play, dopóki nie anulujesz.",
     "storePlutoniumRenewsThroughAppStore": "Automatycznie odnawia się przez App Store, dopóki nie anulujesz.",
     "storePlutoniumAlreadySubscribed": "Masz już subskrypcję Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Oszczędź {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Zakup otrzymany. Plutonium pojawi się tutaj po aktywacji.",
     "storePlutoniumVisionaryStatus": "Visionary już zawiera stały dostęp, więc cykliczna subskrypcja nie jest potrzebna.",
     "userSettingsNavShortcuts": "Skróty klawiszowe",
@@ -16524,10 +16388,6 @@
     "appIconAndroidChangeConfirm": "Zmień ikonę",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "Wątki",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "Rozumiem",
     "@uiUnderstood": {
@@ -19238,10 +19098,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "Ze względu na przepisy dotyczące treści dla dorosłych obowiązujące w Twojej lokalizacji treści dla dorosłych nie są tu dostępne.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "Wiadomość na kanale 18+",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19451,25 +19307,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Strumieniuj w 4K przy 60 FPS",
-    "storePlutoniumStreamBody": "Udostępniaj swój ekran lub kamerę w jakości do 4K przy 60 klatkach na sekundę. Darmowe konta streamują w jakości do 720p przy 30.",
-    "storePlutoniumStreamTitleIos": "Streamuj w wyższej jakości",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Udostępniaj swój ekran lub kamerę w jakości do 1080p przy 60 klatkach na sekundę w aplikacji i do 4K przy 60 w aplikacji na komputer. Darmowe konta streamują w jakości do 720p przy 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Twoja subskrypcja",
-    "storePlutoniumVideoPlutoniumIos": "Do 1080p przy 60 FPS w aplikacji, do 4K przy 60 FPS na komputerze",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Możesz wybrać tylko tag, którego nie ma jeszcze nikt inny z tą samą nazwą użytkownika. Wielkość liter w nazwach użytkowników nie ma znaczenia, więc Mina#4821 i mina#4821 są traktowane jako ta sama nazwa.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Standardowe warunki użytkowania Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

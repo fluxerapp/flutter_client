@@ -1,10 +1,12 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_inline_video_player.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_alt_text.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/alt_text.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/hover_actions/hover_actions.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/inline_video_player.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/menu_target/message_media_menu_region.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -59,14 +61,30 @@ class AttachmentVideo extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: ChatInlineVideoPlayer(
-                  semanticLabel:
-                      resolvedMediaAltText(attachment.description) ??
-                      attachment.filename,
-                  source: launchContext.source,
-                  launchContext: launchContext,
-                  dimensionSize: dimensionSize,
-                  controlsBuilder: controlsBuilder,
+                child: MediaHoverActions(
+                  size:
+                      displaySize ??
+                      Size(dimensions.maxWidth, dimensions.maxHeight),
+                  filename: attachment.filename,
+                  actionScope: videoActionScope,
+                  attachment: attachment,
+                  downloadUrl: attachmentEffectiveDownloadUrl(
+                    url: attachment.url,
+                    isExpired: attachment.expired ?? false,
+                    proxyUrl: attachment.proxyUrl,
+                  ),
+                  contentHash: attachment.contentHash,
+                  isMatureMedia: attachment.isMatureMedia,
+                  favoritesRolloutOnly: true,
+                  child: ChatInlineVideoPlayer(
+                    semanticLabel:
+                        resolvedMediaAltText(attachment.description) ??
+                        attachment.filename,
+                    source: launchContext.source,
+                    launchContext: launchContext,
+                    dimensionSize: dimensionSize,
+                    controlsBuilder: controlsBuilder,
+                  ),
                 ),
               ),
             ),

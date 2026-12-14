@@ -14,12 +14,12 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/medi
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/speaker_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/invite_strip.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_button.dart';
+import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/features/voice/utils/pip/stage_pip_tile.dart';
 import 'package:fluxer_app/material_ui.dart';

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/message_list_page_shell.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mention_filters_sheet.dart';
-import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_mentions_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';

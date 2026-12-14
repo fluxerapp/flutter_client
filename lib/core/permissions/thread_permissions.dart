@@ -1,12 +1,9 @@
 import 'package:fluxer_app/core/permissions/permission.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const int channelTypePrivateThread = 12;
 
-final int threadPermissions =
-    Permission.manageThreads.value |
-    Permission.createPublicThreads.value |
-    Permission.createPrivateThreads.value |
-    Permission.sendMessagesInThreads.value;
+const int threadPermissions = ThreadPermissionBits.all;
 
 enum ThreadDenial {
   missingAccess('MISSING_ACCESS'),
@@ -91,7 +88,7 @@ class ThreadPatch {
 bool _has(int perms, int bit) => (perms & bit) == bit;
 
 int withImplicitThreadBits(int perms) =>
-    _has(perms, Permission.administrator.value)
+    _has(perms, PermissionBits.administrator)
     ? perms | allPermissions | threadPermissions
     : perms;
 
@@ -100,16 +97,16 @@ bool isThreadModerator(
   required bool isOwner,
   required bool timedOut,
 }) {
-  if (isOwner || _has(perms, Permission.administrator.value)) {
+  if (isOwner || _has(perms, PermissionBits.administrator)) {
     return true;
   }
-  return !timedOut && _has(perms, Permission.manageThreads.value);
+  return !timedOut && _has(perms, ThreadPermissionBits.manageThreads);
 }
 
 bool _isCommunicationBlocked(ThreadActor actor) =>
     actor.timedOut &&
     !actor.isOwner &&
-    !_has(actor.permissions, Permission.administrator.value);
+    !_has(actor.permissions, PermissionBits.administrator);
 
 bool _isModerator(ThreadActor actor) => isThreadModerator(
   withImplicitThreadBits(actor.permissions),
@@ -119,9 +116,9 @@ bool _isModerator(ThreadActor actor) => isThreadModerator(
 
 int threadViewPermissions(int parentPerms) {
   final int perms = withImplicitThreadBits(parentPerms);
-  final int withoutSend = perms & ~Permission.sendMessages.value;
-  return _has(perms, Permission.sendMessagesInThreads.value)
-      ? withoutSend | Permission.sendMessages.value
+  final int withoutSend = perms & ~PermissionBits.sendMessages;
+  return _has(perms, ThreadPermissionBits.sendMessagesInThreads)
+      ? withoutSend | PermissionBits.sendMessages
       : withoutSend;
 }
 
@@ -129,7 +126,7 @@ bool isThreadModeratorFor(ThreadActor actor) => _isModerator(actor);
 
 ThreadDenial? canViewThread(ThreadActorContext ctx) {
   final int perms = withImplicitThreadBits(ctx.permissions);
-  if (!ctx.isOwner && !_has(perms, Permission.viewChannel.value)) {
+  if (!ctx.isOwner && !_has(perms, PermissionBits.viewChannel)) {
     return ThreadDenial.missingAccess;
   }
   if (ctx.thread.type == channelTypePrivateThread &&
@@ -282,7 +279,7 @@ ThreadDenial? canAddThreadMember(
   }
   if (!_has(
     threadViewPermissions(ctx.permissions),
-    Permission.sendMessages.value,
+    PermissionBits.sendMessages,
   )) {
     return ThreadDenial.missingPermissions;
   }
@@ -336,24 +333,24 @@ ThreadDenial? canCreateThread(ThreadActor actor, ThreadCreateKind kind) {
   if (actor.isOwner) {
     return null;
   }
-  if (!_has(perms, Permission.viewChannel.value)) {
+  if (!_has(perms, PermissionBits.viewChannel)) {
     return ThreadDenial.missingAccess;
   }
   if (_isCommunicationBlocked(actor)) {
     return ThreadDenial.communicationDisabled;
   }
   final bool allowed = switch (kind) {
-    ThreadCreateKind.forumPost => _has(perms, Permission.sendMessages.value),
+    ThreadCreateKind.forumPost => _has(perms, PermissionBits.sendMessages),
     ThreadCreateKind.fromMessage =>
-      _has(perms, Permission.createPublicThreads.value) &&
-          _has(perms, Permission.readMessageHistory.value),
+      _has(perms, ThreadPermissionBits.createPublicThreads) &&
+          _has(perms, PermissionBits.readMessageHistory),
     ThreadCreateKind.public => _has(
       perms,
-      Permission.createPublicThreads.value,
+      ThreadPermissionBits.createPublicThreads,
     ),
     ThreadCreateKind.private => _has(
       perms,
-      Permission.createPrivateThreads.value,
+      ThreadPermissionBits.createPrivateThreads,
     ),
   };
   return allowed ? null : ThreadDenial.missingPermissions;
@@ -364,7 +361,7 @@ ThreadDenial? canListArchivedThreads(
   required bool privateThreads,
 }) {
   final int perms = withImplicitThreadBits(actor.permissions);
-  if (!actor.isOwner && !_has(perms, Permission.readMessageHistory.value)) {
+  if (!actor.isOwner && !_has(perms, PermissionBits.readMessageHistory)) {
     return ThreadDenial.missingPermissions;
   }
   if (privateThreads && !_isModerator(actor)) {

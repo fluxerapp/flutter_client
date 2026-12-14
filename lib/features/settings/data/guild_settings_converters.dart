@@ -1,8 +1,8 @@
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart' show Channel;
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_audit_log_entry.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_settings_details.dart';
+import 'package:fluxer_app/features/settings/domain/guild/audit_log_entry.dart';
+import 'package:fluxer_app/features/settings/domain/guild/settings_details.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
@@ -79,6 +79,7 @@ GuildAuditLogEntryOptions? guildAuditLogEntryOptionsFromSdk(
     maxAge: sdk.maxAge,
     temporary: sdk.temporary,
     uses: sdk.uses,
+    selfAssignable: sdk.selfAssignable,
   );
 }
 

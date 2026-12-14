@@ -1,8 +1,8 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/pending_attachment.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/attachments/pending_attachment_preview.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/alt_text.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/alt_text_badge.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_alt_text.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/pending_attachment_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';

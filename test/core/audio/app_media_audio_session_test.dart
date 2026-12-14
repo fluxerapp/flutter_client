@@ -4,7 +4,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:audioplayers/audioplayers.dart' as audioplayers;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 
 void main() {
   late List<Object> calls;

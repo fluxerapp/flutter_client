@@ -1,7 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_handler.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_handler.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 
 void main() {
   late ChatAttachmentAudioSession session;

@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/deep_links/app_page_links.dart';
-import 'package:fluxer_app/core/deep_links/deep_link_path_policy.dart';
+import 'package:fluxer_app/core/deep_links/path_policy.dart';
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
-import 'package:fluxer_app/features/channels/utils/channel_mention_utils.dart';
+import 'package:fluxer_app/features/channels/utils/mention_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_alert.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_mention.dart';
@@ -16,7 +16,7 @@ import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/emoji/presentation/widgets/message_emoji/message_emoji_interaction.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -26,6 +26,7 @@ import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/markdown/ansi_palette_from_context.dart';
 import 'package:fluxer_app/shared/markdown/link_destination/link_destination_tooltip.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
+import 'package:fluxer_app/shared/markdown/search_highlight_scope.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_utils.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
@@ -109,12 +110,10 @@ Widget _fluxerCommandMentionBuilder(
 Widget _fluxerGuildNavigationMentionBuilder(
   BuildContext context,
   FluxerGuildNavigationType type,
-  String? navigationId,
   TextStyle style,
 ) {
   return GuildNavigationMention(
-    type: type,
-    navigationId: navigationId,
+    guildId: MessageMarkdownBinding.maybeOf(context)?.guildId,
     baseStyle: style,
   );
 }
@@ -293,8 +292,14 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
   bool alwaysUnderlineLinks = false,
   bool dimStrikethroughText = true,
   bool animateCustomEmoji = true,
+  bool interactive = true,
 }) {
+  final SearchHighlightScope? highlight = context == null
+      ? null
+      : SearchHighlightScope.maybeOf(context);
   return FluxerMarkdownConfig(
+    highlightTerms: highlight?.terms ?? const <String>[],
+    highlightBackgroundColor: highlight?.backgroundColor,
     unicodeEmojiUrlBuilder: getTwemojiUrl,
     customEmojiUrlBuilder: FluxerMediaUrl.customEmoji,
     unicodeEmojiMatcher: EmojiRegistry.unicodeEmojiMatcherSync,
@@ -340,6 +345,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     onCopyCode: _fluxerOnCopyCode,
     selectionContextMenuBuilder: selectionContextMenuBuilder,
     emojiInteractionBuilder: buildMessageEmojiInteraction,
+    disableInteractions: !interactive,
   );
 }
 

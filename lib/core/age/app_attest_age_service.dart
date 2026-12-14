@@ -12,14 +12,35 @@ class AgeRangeAccountChanged implements Exception {
   const AgeRangeAccountChanged();
 }
 
-List<int> appAttestAdultClientData(String challenge) {
+const Set<String> _ageRangeDeclarations = <String>{
+  'confirmed',
+  'self_declared',
+  'guardian_declared',
+};
+
+String? ageRangeDeclarationFromPayload(Map<Object?, Object?>? payload) {
+  final Object? declaration = payload?['ageRangeDeclaration'];
+  return declaration is String && _ageRangeDeclarations.contains(declaration)
+      ? declaration
+      : null;
+}
+
+List<int> appAttestAdultClientData(
+  String challenge, {
+  String? ageRangeDeclaration,
+}) {
   return utf8.encode(
-    jsonEncode(<String, String>{'challenge': challenge, 'age_floor': 'adult'}),
+    jsonEncode(<String, String>{
+      'challenge': challenge,
+      'age_floor': 'adult',
+      'age_range_declaration': ?ageRangeDeclaration,
+    }),
   );
 }
 
 Future<void> sendAppAttestAdultAge(
   Ref ref, {
+  required String? ageRangeDeclaration,
   required bool Function() stillCurrent,
 }) async {
   if (await appAttestChannel.invokeMethod<bool>('isSupported') != true) {
@@ -57,6 +78,7 @@ Future<void> sendAppAttestAdultAge(
       stillCurrent,
       AppAttestChallengeRequestPurposePurpose.valueAssert,
     ),
+    ageRangeDeclaration: ageRangeDeclaration,
   );
   final Uint8List assertion = await _platform<Uint8List>(() async {
     return await appAttestChannel.invokeMethod<Uint8List>(

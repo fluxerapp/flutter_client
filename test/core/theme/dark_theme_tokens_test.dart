@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/theme/color_families.dart';
 import 'package:fluxer_app/core/theme/color_generator.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_mode.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
@@ -10,23 +9,21 @@ void main() {
     test('new dark uses the violet-neutral family from desktop', () {
       final dark = buildDarkColorTheme();
       final expectedPrimary = generateTone(
-        hue: FluxerColorFamilies.neutralDark.hue,
-        saturation: FluxerColorFamilies.neutralDark.saturation,
+        hue: 258,
+        saturation: 10,
         lightness: 5,
       );
       expect(dark.backgroundPrimary, expectedPrimary);
-      expect(FluxerColorFamilies.neutralDark.hue, 258);
     });
 
     test('legacy dark keeps the original gray-neutral family', () {
       final legacy = buildDarkLegacyColorTheme();
       final expectedPrimary = generateTone(
-        hue: FluxerColorFamilies.legacyDark.hue,
-        saturation: FluxerColorFamilies.legacyDark.saturation,
+        hue: 220,
+        saturation: 13,
         lightness: 5,
       );
       expect(legacy.backgroundPrimary, expectedPrimary);
-      expect(FluxerColorFamilies.legacyDark.hue, 220);
     });
 
     test('dark and legacy palettes are distinct', () {

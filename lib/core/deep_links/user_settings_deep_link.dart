@@ -1,8 +1,8 @@
 import 'package:fluxer_app/core/build/app_build_config.dart';
-import 'package:fluxer_app/core/deep_links/deep_link_path_policy.dart';
+import 'package:fluxer_app/core/deep_links/path_policy.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_deep_link_scope.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/deep_link_scope.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
 
 final RegExp _safeSettingsParamRegex = RegExp(r'^[A-Za-z0-9_-]+$');
@@ -20,6 +20,7 @@ const Set<String> _userSettingsTabTypes = {
   'appearance',
   'accessibility',
   'chat_settings',
+  'favorites',
   'voice_video',
   'notifications',
   'desktop_settings',
@@ -205,6 +206,8 @@ UserSettingsSection? mapUserSettingsDeepLinkToSection(
       return UserSettingsSection.accessibility;
     case 'chat_settings':
       return UserSettingsSection.chat;
+    case 'favorites':
+      return UserSettingsSection.favorites;
     case 'voice_video':
       return UserSettingsSection.audioAndVideo;
     case 'notifications':

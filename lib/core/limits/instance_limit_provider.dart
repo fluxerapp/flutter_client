@@ -1,5 +1,5 @@
+import 'package:fluxer_app/core/generated/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_context.dart';
-import 'package:fluxer_app/core/limits/limit_defaults.dart';
 import 'package:fluxer_app/core/limits/limit_resolver.dart';
 import 'package:fluxer_app/core/limits/limit_toggle.dart';
 import 'package:fluxer_app/core/limits/limit_types.dart';
@@ -12,7 +12,7 @@ part 'instance_limit_provider.g.dart';
 @Riverpod(keepAlive: true)
 int instanceLimit(Ref ref, String key) {
   final LimitMatchContext context = ref.watch(currentUserLimitContextProvider);
-  final int fallback = kDefaultFreeLimits[key] ?? -1;
+  final int fallback = RestrictedLimitDefaults.values[key] ?? -1;
   final AsyncValue<WellKnownFluxerResponse> wellKnown = ref.watch(
     wellKnownProvider,
   );

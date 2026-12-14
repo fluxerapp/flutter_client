@@ -106,4 +106,19 @@ void main() {
       batcher.dispose();
     });
   });
+
+  test('PresenceUpdateBatcher discards pending presences', () async {
+    final FluxerDatabase database = openTestDatabase();
+    final PresenceUpdateBatcher batcher = PresenceUpdateBatcher(
+      database: database,
+      currentUserId: 'self',
+      batchDelay: const Duration(milliseconds: 20),
+    );
+    addTearDown(batcher.dispose);
+    batcher
+      ..enqueue(userId: 'u1', status: 'online')
+      ..discardPendingPresences();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(presenceStoreFor(database)['u1'], isNull);
+  });
 }

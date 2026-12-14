@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/push/unified_push/unified_push_background_native.dart';
+import 'package:fluxer_app/core/push/unified_push/background_native.dart';
 
 void main() {
   const Duration quiet = Duration(seconds: 2);

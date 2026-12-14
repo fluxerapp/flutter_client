@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/utils/bounded_lru_cache.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_mention_query.dart';
+import 'package:fluxer_app/features/chat/utils/composer/mention_query.dart';
 import 'package:fluxer_app/features/members/data/member_repository.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/providers/guild_member_chunk_waiter.dart';
+import 'package:fluxer_app/shared/utils/snowflake_id.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 const Duration kGuildMentionGatewayFetchDedup = Duration(milliseconds: 750);
@@ -346,7 +347,7 @@ class GuildMentionMemberSearch {
           trimmed.toLowerCase() == 'here') {
         continue;
       }
-      if (RegExp(r'^\d{17,20}$').hasMatch(trimmed)) {
+      if (isProbablySnowflake(trimmed)) {
         continue;
       }
       if (!await shouldFetchFromGateway(guildId, trimmed)) {
@@ -388,12 +389,14 @@ class GuildMentionMemberSearch {
     final int generation = (_gatewaySearchGeneration[guildId] ?? 0) + 1;
     _gatewaySearchGeneration[guildId] = generation;
     _gatewaySearchUserIds.remove(guildId);
+    final bool byId = isProbablySnowflake(query);
     try {
       final List<String>? userIds = await _chunkWaiter.request(
         send: (String nonce) => _gateway.requestGuildMembers(
           guildId: guildId,
-          query: query,
-          limit: kMentionMemberSearchLimit,
+          query: byId ? null : query,
+          limit: byId ? null : kMentionMemberSearchLimit,
+          userIds: byId ? <String>[query] : null,
           nonce: nonce,
         ),
       );

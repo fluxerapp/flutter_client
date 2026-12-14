@@ -284,9 +284,8 @@ void main() {
     ];
     final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
       current: current,
-      networkPage: [
-        _message(idA),
-        _message(idC, content: 'updated'),
+      networkPages: [
+        [_message(idA), _message(idC, content: 'updated')],
       ],
     );
     expect(actual.map((Message m) => m.id), [idOlder, idA, idC]);
@@ -301,7 +300,9 @@ void main() {
         _message(idB, deliveryState: MessageDeliveryState.sending),
         _message(idC),
       ],
-      networkPage: [_message(idA), _message(idC)],
+      networkPages: [
+        [_message(idA), _message(idC)],
+      ],
     );
     expect(actual.map((Message message) => message.id), [idA, idB, idC]);
     expect(actual[1].deliveryState, MessageDeliveryState.sending);
@@ -324,9 +325,8 @@ void main() {
         ),
         _message(deliveredId, content: 'hi', clientNonce: 'nonce-1'),
       ],
-      networkPage: [
-        _message(idA),
-        _message(deliveredId, content: 'hi'),
+      networkPages: [
+        [_message(idA), _message(deliveredId, content: 'hi')],
       ],
     );
     expect(actual.map((Message message) => message.id), [idA, deliveredId]);
@@ -362,7 +362,7 @@ void main() {
         _message(idB),
         _message(sendingId, deliveryState: MessageDeliveryState.sending),
       ],
-      networkPage: const <Message>[],
+      networkPages: [const <Message>[]],
       isLatestPage: true,
     );
     expect(actual.map((Message message) => message.id), [sendingId]);
@@ -426,7 +426,9 @@ void main() {
         _message(deletedTailId),
         _message(sendingId, deliveryState: MessageDeliveryState.sending),
       ],
-      networkPage: [_message(idA), _message(idB)],
+      networkPages: [
+        [_message(idA), _message(idB)],
+      ],
       isLatestPage: true,
     );
     expect(actual.map((Message message) => message.id), [idA, idB, sendingId]);
@@ -802,44 +804,126 @@ void main() {
       );
     });
 
-    test('returns multiple anchors when the window exceeds maxLimit', () {
-      final List<Message> window = <Message>[
-        for (int i = 0; i < 150; i++)
-          _message(_snowflakeForUtc(DateTime.utc(2026, 5, 10, 0, i))),
-      ];
-      final List<VisibleWindowReconcileParams> params =
-          reconcileParamsListForVisibleWindow(window: window);
-      expect(params.length, greaterThan(1));
-      expect(params.first.aroundId, window.first.id);
-      expect(params.last.aroundId, window.last.id);
-    });
-
-    test('removes edge deletions in a large scrolled window', () {
-      final List<Message> window = <Message>[
-        for (int i = 0; i < 150; i++)
-          _message(_snowflakeForUtc(DateTime.utc(2026, 5, 10, 0, i))),
-      ];
-      final String deletedNearStart = window[10].id;
-      final String deletedNearEnd = window[140].id;
-      final List<Message> networkPage = window
-          .where(
-            (Message message) =>
-                message.id != deletedNearStart && message.id != deletedNearEnd,
-          )
+    List<Message> serverAroundPage(
+      List<Message> channel,
+      VisibleWindowReconcileParams params, {
+      Set<String> deleted = const <String>{},
+    }) {
+      final List<Message> visible = channel
+          .where((Message message) => !deleted.contains(message.id))
           .toList();
+      final int newerLimit = params.limit ~/ 2;
+      final int olderLimit = params.limit - 1 - newerLimit;
+      final List<Message> newer = visible
+          .where((Message m) => compareSnowflakeIds(m.id, params.aroundId) > 0)
+          .take(newerLimit)
+          .toList();
+      final List<Message> older = visible
+          .where((Message m) => compareSnowflakeIds(m.id, params.aroundId) < 0)
+          .toList();
+      return <Message>[
+        ...older.sublist((older.length - olderLimit).clamp(0, older.length)),
+        ...visible.where((Message m) => m.id == params.aroundId),
+        ...newer,
+      ];
+    }
+
+    List<Message> channelMessages(int count) => <Message>[
+      for (int i = 0; i < count; i++)
+        _message(_snowflakeForUtc(DateTime.utc(2026, 5, 10, 0, i))),
+    ];
+
+    for (final int size in <int>[99, 100, 101, 150, 200, 300, 400]) {
+      test('around pages cover every row of a $size-row window', () {
+        final List<Message> channel = channelMessages(size + 200);
+        final List<Message> window = channel.sublist(100, 100 + size);
+        final List<VisibleWindowReconcileParams> params =
+            reconcileParamsListForVisibleWindow(window: window);
+        final Set<String> covered = <String>{
+          for (final VisibleWindowReconcileParams p in params)
+            ...serverAroundPage(channel, p).map((Message m) => m.id),
+        };
+        expect(window.where((Message m) => !covered.contains(m.id)), isEmpty);
+      });
+
+      test('reconcile keeps every row of a $size-row window', () {
+        final List<Message> channel = channelMessages(size + 200);
+        final List<Message> window = channel.sublist(100, 100 + size);
+        final List<List<Message>> pages = <List<Message>>[
+          for (final VisibleWindowReconcileParams p
+              in reconcileParamsListForVisibleWindow(window: window))
+            serverAroundPage(channel, p),
+        ];
+        final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
+          current: window,
+          networkPages: pages,
+        );
+        expect(
+          actual.map((Message m) => m.id),
+          window.map((Message m) => m.id),
+        );
+      });
+
+      test('reconcile drops deletions anywhere in a $size-row window', () {
+        final List<Message> channel = channelMessages(size + 200);
+        final List<Message> window = channel.sublist(100, 100 + size);
+        final Set<String> deleted = <String>{
+          window.first.id,
+          window[size ~/ 3].id,
+          window[(size * 2) ~/ 3].id,
+          window[size - 2].id,
+        };
+        final List<List<Message>> pages = <List<Message>>[
+          for (final VisibleWindowReconcileParams p
+              in reconcileParamsListForVisibleWindow(window: window))
+            serverAroundPage(channel, p, deleted: deleted),
+        ];
+        final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
+          current: window,
+          networkPages: pages,
+        );
+        expect(
+          actual.map((Message m) => m.id),
+          window
+              .where((Message m) => !deleted.contains(m.id))
+              .map((Message m) => m.id),
+        );
+      });
+    }
+
+    test('rows between two non-contiguous pages are kept', () {
+      final List<Message> window = channelMessages(200);
       final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
         current: window,
-        networkPage: networkPage,
+        networkPages: <List<Message>>[
+          window.sublist(0, 50),
+          window.sublist(150),
+        ],
       );
-      expect(
-        actual.any((Message message) => message.id == deletedNearStart),
-        isFalse,
+      expect(actual, hasLength(200));
+    });
+
+    test('reconcile fills a hole inside the loaded window', () {
+      final List<Message> channel = channelMessages(120);
+      final List<Message> holed = <Message>[
+        ...channel.sublist(0, 40),
+        ...channel.sublist(80),
+      ];
+      final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
+        current: holed,
+        networkPages: <List<Message>>[channel.sublist(30, 90)],
       );
-      expect(
-        actual.any((Message message) => message.id == deletedNearEnd),
-        isFalse,
+      expect(actual.map((Message m) => m.id), channel.map((Message m) => m.id));
+    });
+
+    test('reconcile never adds rows outside the loaded window', () {
+      final List<Message> channel = channelMessages(120);
+      final List<Message> window = channel.sublist(40, 80);
+      final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
+        current: window,
+        networkPages: <List<Message>>[channel],
       );
-      expect(actual.length, 148);
+      expect(actual.map((Message m) => m.id), window.map((Message m) => m.id));
     });
   });
 
@@ -920,7 +1004,7 @@ void main() {
           .toList();
       final List<Message> actual = reconcileStaleDeletionsInLoadedWindow(
         current: window,
-        networkPage: networkPage,
+        networkPages: [networkPage],
       );
       expect(actual.length, 4999);
       expect(actual.any((Message message) => message.id == deletedId), isFalse);

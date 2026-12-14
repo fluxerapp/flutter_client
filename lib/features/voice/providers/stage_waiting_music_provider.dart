@@ -40,21 +40,15 @@ class StageWaitingMusicState extends _$StageWaitingMusicState {
       return;
     }
     state = StageWaitingMusic(
-      autoOn: state.autoOn,
       choice: !state.on,
       connection: state.connection,
       blocked: state.blocked,
     );
   }
 
-  void setConnection(
-    String? connection, {
-    required bool autoOn,
-    required StageMusicBlock? blocked,
-  }) {
+  void setConnection(String? connection, {required StageMusicBlock? blocked}) {
     final bool changed = connection != state.connection;
     state = StageWaitingMusic(
-      autoOn: autoOn,
       choice: changed ? null : state.choice,
       connection: connection,
       blocked: blocked,
@@ -98,6 +92,9 @@ class StageWaitingMusicState extends _$StageWaitingMusicState {
         _playing = true;
       }
       if (generation != _generation) {
+        if (!_wanted) {
+          _stop(_generation);
+        }
         return;
       }
       _rampTo(max(_kSilentGain, _volume), _kFadeIn);

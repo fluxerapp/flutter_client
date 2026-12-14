@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/notifications/data/unread_inbox_calculator.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -155,7 +155,7 @@ void main() {
         id: guildId,
         guildId: guildId,
         name: '@everyone',
-        permissions: Value(Permission.viewChannel.value.toString()),
+        permissions: Value(PermissionBits.viewChannel.toString()),
       ),
     ]);
     await db.memberDao.upsertMember(
@@ -690,7 +690,7 @@ void main() {
         id: guildId,
         guildId: guildId,
         name: '@everyone',
-        permissions: Value(Permission.viewChannel.value.toString()),
+        permissions: Value(PermissionBits.viewChannel.toString()),
       ),
     ]);
     await db.memberDao.upsertMember(
@@ -701,7 +701,7 @@ void main() {
         'id': guildId,
         'type': 0,
         'allow': '0',
-        'deny': '${Permission.viewChannel.value}',
+        'deny': '${PermissionBits.viewChannel}',
       },
     ]);
     await db.channelDao.upsertChannel(

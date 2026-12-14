@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/channels/presentation/channel_settings/widgets/channel_add_override_popout.dart';
+import 'package:fluxer_app/features/channels/presentation/settings/widgets/add_override_popout.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -22,6 +21,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 const int kDefaultVoiceConnectionLimit = 5;
@@ -293,7 +293,7 @@ class _ChannelDraft extends ChangeNotifier {
     if (!_isPrivate || everyoneId == null) {
       return const <CreateChannelOverwrite>[];
     }
-    final String view = Permission.viewChannel.value.toString();
+    final String view = PermissionBits.viewChannel.toString();
     final Map<String, int> viewers = <String, int>{
       ..._access,
       if (currentUserId case final String selfId) selfId: 1,

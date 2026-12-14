@@ -23,6 +23,10 @@ void main() {
       expect(extractChannelId('/channels/guild-1/members'), isNull);
     });
 
+    test('returns null for guild roles route', () {
+      expect(extractChannelId('/channels/guild-1/roles'), isNull);
+    });
+
     test('returns null for discover route', () {
       expect(extractChannelId('/channels/@explore'), isNull);
       expect(extractChannelId('/channels/@discover'), isNull);
@@ -32,6 +36,10 @@ void main() {
   group('classifyRoute', () {
     test('classifies discover route', () {
       expect(classifyRoute('/channels/@explore'), RouteKind.discover);
+    });
+
+    test('classifies the guild roles route', () {
+      expect(classifyRoute('/channels/guild-1/roles'), RouteKind.guildRoles);
     });
 
     test('classifies the legacy discover route', () {

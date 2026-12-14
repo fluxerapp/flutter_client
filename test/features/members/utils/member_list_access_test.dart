@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/members/utils/member_list_access.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   const Guild guildWithDisabledMemberList = Guild(
@@ -28,7 +28,7 @@ void main() {
   test('updates disabled when user can view members', () {
     final MemberListAccess access = resolveMemberListAccess(
       currentUserId: 'user-1',
-      permissionBits: Permission.viewChannelMembers.value,
+      permissionBits: PermissionBits.viewChannelMembers,
       permissionBitsResolved: true,
       guild: guildWithDisabledMemberList,
     );
@@ -43,7 +43,7 @@ void main() {
   test('allows subscription when permission and updates are available', () {
     final MemberListAccess access = resolveMemberListAccess(
       currentUserId: 'user-1',
-      permissionBits: Permission.viewChannelMembers.value,
+      permissionBits: PermissionBits.viewChannelMembers,
       permissionBitsResolved: true,
       guild: const Guild(id: 'guild-1', name: 'Test Guild'),
     );

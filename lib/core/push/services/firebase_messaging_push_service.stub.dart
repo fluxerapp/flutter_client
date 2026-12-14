@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fluxer_app/core/push/fcm/fcm_tap_binding_host.dart';
+import 'package:fluxer_app/core/push/fcm/tap_binding_host.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 import 'package:fluxer_app/core/push/push_service.dart';
 

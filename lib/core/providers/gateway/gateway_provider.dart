@@ -2,24 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_dispatcher.dart';
-import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/gateway/event_dispatcher.dart';
+import 'package:fluxer_app/core/gateway/event_handler.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/gateway/session_reset_scheduler.dart';
 import 'package:fluxer_app/core/observability/startup_timeline.dart';
+import 'package:fluxer_app/core/permissions/cache_reset.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
-import 'package:fluxer_app/core/permissions/permission_cache_reset.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -28,26 +29,31 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/current_auth_session_provider.dart';
+import 'package:fluxer_app/features/bookmarks/providers/bookmark_items_provider.dart';
 import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
+import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_repository_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/abandoned_message_sends_provider.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/poll_votes_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_sync_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
-import 'package:fluxer_app/features/forum/providers/forum_post_unreads_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/forum/providers/post_unreads_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/channel_member_count_cache_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_availability_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
-import 'package:fluxer_app/features/members/data/member_cache_evictor.dart';
+import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
+import 'package:fluxer_app/features/members/data/cache_evictor.dart';
 import 'package:fluxer_app/features/members/data/member_list_update_batcher.dart';
 import 'package:fluxer_app/features/members/providers/guild_member_chunk_waiter.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
@@ -64,26 +70,24 @@ import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinat
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_watch_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/shared/providers/user_profile.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-export 'gateway_connection_provider.dart';
-export 'gateway_reconnect_provider.dart';
+export 'connection_provider.dart';
+export 'reconnect_provider.dart';
 
 part 'gateway_provider.g.dart';
 
 const Duration _kGuildPermissionsRecomputeDelay = Duration(milliseconds: 16);
-
-const Duration _kSessionInvalidationCooldown = Duration(seconds: 30);
 
 @Riverpod(keepAlive: true)
 void gatewayConnectBinding(Ref ref) {
@@ -91,8 +95,7 @@ void gatewayConnectBinding(Ref ref) {
   ref.onDispose(() => unawaited(backgroundDropGuard?.cancel()));
 
   bool mayHoldGateway() =>
-      ref.read(appUiForegroundProvider) ||
-      shouldKeepGatewayConnectedForVoice(ref);
+      ref.read(appUiForegroundProvider) || shouldHoldGatewayInBackground(ref);
 
   ref.listen<GatewayConnection>(gatewayConnectionProvider, (
     GatewayConnection? previous,
@@ -140,9 +143,14 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
   ({String? guildId})? pendingReadyHeavyWork;
   final Set<String> pendingPermissionGuildIds = <String>{};
   Timer? permissionRecomputeTimer;
-  DateTime? lastSessionInvalidation;
+  final SessionResetScheduler sessionResetScheduler = SessionResetScheduler(
+    resetSession: connection.invalidateSession,
+  );
   int? lastOperatorPassCount;
-  ref.onDispose(() => permissionRecomputeTimer?.cancel());
+  ref.onDispose(() {
+    permissionRecomputeTimer?.cancel();
+    sessionResetScheduler.dispose();
+  });
 
   void ifMounted(void Function() action) {
     if (!ref.mounted) {
@@ -205,14 +213,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     if (!ref.mounted || event is TypingStartEvent) {
       return;
     }
-    final DateTime now = DateTime.now();
-    final DateTime? last = lastSessionInvalidation;
-    if (last != null && now.difference(last) < _kSessionInvalidationCooldown) {
-      return;
-    }
-    lastSessionInvalidation = now;
-    talker.warning('[Gateway] Invalidating session to resync state');
-    connection.invalidateSession();
+    sessionResetScheduler.handleFailure();
   }
 
   void runReadyGuildSync(String? guildId) {
@@ -298,6 +299,20 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     currentUserId: currentUserId,
     isAtLiveTail: (channelId) => _ackPlacement(ref, channelId).live,
     isAutoAckActive: (channelId) => _ackPlacement(ref, channelId).auto,
+    loadedTailBehindServer:
+        ({
+          required String channelId,
+          required String messageId,
+          required String? previousChannelLastMessageId,
+        }) =>
+            ref.mounted &&
+            ref
+                .read(chatViewModelProvider.notifier)
+                .loadedTailBehindServer(
+                  channelId: channelId,
+                  messageId: messageId,
+                  previousChannelLastMessageId: previousChannelLastMessageId,
+                ),
     onReady: () => ifMounted(() {
       talker.info('[Gateway] Setting gatewayReady = true');
       if (!kReleaseMode) {
@@ -337,6 +352,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(gatewayFullRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
+      ref.read(favoritesCopiesProvider.notifier).start();
+      ref.read(bookmarkItemsProvider.notifier).invalidate();
+      forgetSavedStateChecks();
       unawaited(
         ref
             .read(messageRepositoryProvider)
@@ -356,6 +374,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       unawaited(markShellCacheLive());
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
+      forgetSavedStateChecks();
       ref.read(voiceSessionProvider.notifier).handleGatewayResumed();
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
@@ -595,6 +614,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onGuildRemove: (guildId) => ifMounted(() {
       forgetGuildSessionState(guildId);
+      ref.read(bookmarkItemsProvider.notifier).markGuildGone(guildId);
       DrawerNavigationCoordinator.leaveDeletedGuild(ref.container, guildId);
     }),
     onThreadGuildsReady: (active, unavailable) => ifMounted(() {
@@ -628,6 +648,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(chatViewModelProvider.notifier).forgetChannel(channelId);
       ref.read(slowmodeTrackerProvider.notifier).clearChannel(channelId);
       ref.read(savedMessagesProvider.notifier).handleChannelDelete(channelId);
+      ref.read(bookmarkItemsProvider.notifier).markChannelGone(channelId);
       DrawerNavigationCoordinator.leaveDeletedChannel(ref.container, channelId);
     }),
     onSavedMessageCreate: (message) => ifMounted(() {
@@ -666,6 +687,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(savedMessagesProvider.notifier)
           .handleMessageDelete(event.messageId);
+      ref.read(bookmarkItemsProvider.notifier).markMessagesGone(<String>[
+        event.messageId,
+      ]);
       messageBus.emit(MessageDeleted(event));
     }),
     onMessageDeleteBulk: (event) => ifMounted(() {
@@ -673,6 +697,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
         savedMessagesProvider.notifier,
       );
       event.ids.forEach(saved.handleMessageDelete);
+      ref.read(bookmarkItemsProvider.notifier).markMessagesGone(event.ids);
       messageBus.emit(MessagesDeletedBulk(event));
     }),
     onMessageReactionChange: (channelId, messageId, {reactionsJson}) =>
@@ -683,6 +708,38 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
               messageId: messageId,
               reactionsJson: reactionsJson,
             ),
+          );
+        }),
+    onMessagePollChange: (channelId, messageId, poll) => ifMounted(() {
+      messageBus.emit(
+        MessagePollChanged(
+          channelId: channelId,
+          messageId: messageId,
+          poll: poll,
+        ),
+      );
+    }),
+    onPollOwnVotes: (channelId, messageId, answerIds) => ifMounted(() {
+      unawaited(
+        ref
+            .read(pollVotesProvider)
+            .handleOwnVotes(
+              channelId: channelId,
+              messageId: messageId,
+              answerIds: answerIds,
+            ),
+      );
+    }),
+    onPollAnswerlessVotes: (channelId, messageId, {required int change}) =>
+        ifMounted(() {
+          unawaited(
+            ref
+                .read(pollVotesProvider)
+                .handleAnswerlessVotes(
+                  channelId: channelId,
+                  messageId: messageId,
+                  change: change,
+                ),
           );
         }),
     onOwnMessageCreated: (channelId, sentAt) => ifMounted(() {
@@ -841,6 +898,46 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
         ref.read(voiceSessionProvider.notifier).handleChannelUpdated(channelId),
       );
     }),
+    onFavoritesReady: (state) => ifMounted(() {
+      ref.read(favoriteItemsProvider.notifier).handleReady(state);
+    }),
+    onFavoriteItemCreate: (event) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleItemCreate(event.item, event.version, event.nonce);
+    }),
+    onFavoriteItemsChange: (items, version) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleItemsUpdate(items, version);
+    }),
+    onFavoriteItemDelete: (event) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleItemDelete(event.itemIds, event.version);
+    }),
+    onFavoritesStateUpdate: (event) => ifMounted(() {
+      ref
+          .read(favoriteItemsProvider.notifier)
+          .handleStateUpdate(event.state, resync: event.resync);
+    }),
+    onSavedMessageItemCreate: (item) => ifMounted(() {
+      ref.read(bookmarkItemsProvider.notifier).upsert(item);
+    }),
+    onSavedMessageItemUpdate: (item) => ifMounted(() {
+      ref.read(bookmarkItemsProvider.notifier).replace(item);
+    }),
+    onSavedMessageItemDelete: (event) => ifMounted(() {
+      final BookmarkItemsNotifier bookmarks = ref.read(
+        bookmarkItemsProvider.notifier,
+      );
+      if (event.resync) {
+        bookmarks.invalidate();
+        forgetSavedStateChecks();
+      } else {
+        bookmarks.removeIds(event.itemIds);
+      }
+    }),
     onOperatorPassUpdate: (passes) => ifMounted(() {
       final int? previousCount = lastOperatorPassCount;
       lastOperatorPassCount = passes.count;
@@ -859,7 +956,12 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
   );
 
   final dispatcher = GatewayEventDispatcher(
-    onEvent: handler.handle,
+    onEvent: (GatewayEvent event) {
+      if (event is ReadyEvent) {
+        sessionResetScheduler.handleSessionStarted();
+      }
+      return handler.handle(event);
+    },
     onFlushWriteBatchers: ref.read(gatewayWriteBatcherFlushAllProvider),
     onEventFailed: handleEventFailure,
   );
@@ -959,7 +1061,11 @@ bool _userHasPremium(UserPrivateResponse user) {
     hasMoreNewerMessages: chat.hasMoreNewerMessages,
     currentTailId: newestServerBackedMessageId(chat.messages),
   );
-  return (live: live, auto: live && viewport.canAutoAck);
+  final bool windowSettled =
+      !chat.isLoading &&
+      !chat.isSyncingMessages &&
+      !ref.read(chatViewModelProvider.notifier).resyncPending;
+  return (live: live, auto: live && windowSettled && viewport.canAutoAck);
 }
 
 bool _sameTraits(List<String> previous, List<String> next) {

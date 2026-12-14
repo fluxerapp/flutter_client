@@ -5,7 +5,7 @@ import 'package:flutter_local_notifications_linux/src/model/hint.dart'
     show LinuxHintStringValue, LinuxNotificationCustomHint;
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
-import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
+import 'package:fluxer_app/core/desktop/linux/desktop_integration.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 /// Linux details naming this build's channel, null on other platforms.

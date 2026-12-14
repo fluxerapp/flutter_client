@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_sto
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/preferences.pb.dart'
     as pb;
 import 'package:fluxer_app/core/synced_preferences/mention_frecency.dart';
-import 'package:fluxer_app/features/channels/providers/channel_frecency_provider.dart';
+import 'package:fluxer_app/features/channels/providers/frecency_provider.dart';
 import 'package:fluxer_app/features/chat/providers/composer/mention_frecency_provider.dart';
 
 import '../../helpers/open_test_database.dart';

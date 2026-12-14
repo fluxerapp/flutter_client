@@ -62,6 +62,7 @@ void main() {
       createdBy: user('me'),
       rules: rules(),
       createdAt: createdAt,
+      purchasedAt: createdAt,
       state: state,
       shareCode: null,
       linkExpiresAt: null,

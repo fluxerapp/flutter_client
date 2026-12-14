@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/channel_permission_resolver.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 class ChannelUnreadPermissionOutcome {
   const ChannelUnreadPermissionOutcome({
@@ -83,7 +84,7 @@ Future<ChannelUnreadPermissionOutcome> evaluateChannelUnreadPermission({
     overwriteJsonLayersRootToLeaf: layers,
   );
   return ChannelUnreadPermissionOutcome(
-    canRead: hasPermission(bits, Permission.viewChannel),
+    canRead: hasPermission(bits, PermissionBits.viewChannel),
     isDefinitive: true,
   );
 }
@@ -242,7 +243,7 @@ ChannelUnreadPermissionSeedCache buildChannelUnreadPermissionSeedCache({
       overwriteJsonLayersRootToLeaf: layers,
     );
     byChannelId[channel.id] = ChannelUnreadPermissionOutcome(
-      canRead: hasPermission(bits, Permission.viewChannel),
+      canRead: hasPermission(bits, PermissionBits.viewChannel),
       isDefinitive: true,
     );
   }

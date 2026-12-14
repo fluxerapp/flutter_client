@@ -1,5 +1,5 @@
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 
 class VoiceGridTile {

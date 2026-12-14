@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_biometric_authenticator.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
+import 'package:fluxer_app/core/app_lock/biometric_authenticator.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/app_lock/presentation/app_lock_biometric_label.dart';
-import 'package:fluxer_app/features/app_lock/presentation/app_lock_pin_input.dart';
-import 'package:fluxer_app/features/app_lock/presentation/app_lock_timeout_label.dart';
-import 'package:fluxer_app/features/auth/presentation/widgets/auth_form_error_text.dart';
+import 'package:fluxer_app/features/app_lock/presentation/biometric_label.dart';
+import 'package:fluxer_app/features/app_lock/presentation/pin_input.dart';
+import 'package:fluxer_app/features/app_lock/presentation/timeout_label.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/form_error_text.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_confirm_sheet.dart';
 import 'package:fluxer_app/features/ui/ui.dart';

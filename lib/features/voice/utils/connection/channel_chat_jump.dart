@@ -1,5 +1,5 @@
 import 'package:fluxer_app/core/router/route_state_providers.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_chat_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_content.dart';
 
 String? resolveVoiceChannelChatJumpTarget({
   required String channelId,

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase, MessagesCompanion, ReadState;
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
@@ -16,13 +15,14 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
 import 'package:fluxer_app/features/threads/presentation/create_thread_sheet.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:go_router/go_router.dart';
 
@@ -203,13 +203,13 @@ void main() {
               chatViewModelProvider.overrideWith(() => chat),
               currentRevealSideProvider.overrideWith(_MainRevealSide.new),
               parentThreadActorProvider(_guildId, _parentId).overrideWithValue(
-                ThreadActor(
+                const ThreadActor(
                   permissions:
-                      Permission.viewChannel.value |
-                      Permission.sendMessages.value |
-                      Permission.readMessageHistory.value |
-                      Permission.createPublicThreads.value |
-                      Permission.sendMessagesInThreads.value,
+                      PermissionBits.viewChannel |
+                      PermissionBits.sendMessages |
+                      PermissionBits.readMessageHistory |
+                      ThreadPermissionBits.createPublicThreads |
+                      ThreadPermissionBits.sendMessagesInThreads,
                 ),
               ),
             ],

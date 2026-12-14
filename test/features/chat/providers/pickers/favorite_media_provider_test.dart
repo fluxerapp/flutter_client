@@ -114,21 +114,18 @@ void main() {
     ]);
   });
 
-  test('sortFavoriteMemesForSearchFrecency orders by score like web', () {
+  test('sortFavoriteMemesByUsageRank orders by usage rank like web', () {
     final memes = [_meme(id: '100'), _meme(id: '300'), _meme(id: '200')];
 
     expect(
-      sortFavoriteMemesForSearchFrecency(memes, const {
-        '200': 2.0,
-        '300': 0.5,
+      sortFavoriteMemesByUsageRank(memes, const {
+        '200': 20,
+        '300': 5,
       }).map((meme) => meme.id),
       ['200', '300', '100'],
     );
     expect(
-      sortFavoriteMemesForSearchFrecency(
-        memes,
-        const {},
-      ).map((meme) => meme.id),
+      sortFavoriteMemesByUsageRank(memes, const {}).map((meme) => meme.id),
       ['100', '300', '200'],
     );
   });

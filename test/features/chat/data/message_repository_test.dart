@@ -11,7 +11,8 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_attachment_update.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
@@ -176,6 +177,12 @@ void main() {
     expect(body, {'favorite_meme_id': 'meme-1'});
   });
 
+  test('buildMessageCreateBody sends a favorite item id', () {
+    final body = buildMessageCreateBody(content: '', favoriteItemId: 'item-1');
+
+    expect(body, {'favorite_item_id': 'item-1'});
+  });
+
   test('buildMessageCreateBody keeps normal text message body minimal', () {
     final body = buildMessageCreateBody(content: 'hello');
 
@@ -212,20 +219,20 @@ void main() {
     final body = buildMessageCreateBody(
       content: 'hi',
       favoriteMemeId: 'meme-1',
-      messageFlags: messageFlagSuppressNotifications,
+      messageFlags: MessageFlagBits.suppressNotifications,
     );
 
     expect(body['favorite_meme_id'], 'meme-1');
-    expect(body['flags'], messageFlagSuppressNotifications);
+    expect(body['flags'], MessageFlagBits.suppressNotifications);
   });
 
   test('buildMessageCreateBody passes explicit message flags through', () {
     final body = buildMessageCreateBody(
       content: 'hi',
-      messageFlags: messageFlagSuppressNotifications,
+      messageFlags: MessageFlagBits.suppressNotifications,
     );
 
-    expect(body['flags'], messageFlagSuppressNotifications);
+    expect(body['flags'], MessageFlagBits.suppressNotifications);
     expect(body.containsKey('favorite_meme_id'), isFalse);
   });
 
@@ -259,6 +266,62 @@ void main() {
     ]);
     expect(adapter.getMessagesCount, 4);
   });
+
+  test(
+    'loadMessagePage keeps saved states when Favorites asks for them',
+    () async {
+      final db = openTestDatabase();
+      await db.savedMessageDao.addSavedMessage('2000000000000000002');
+      Map<String, Object?> message(String id, {required bool saved}) =>
+          <String, Object?>{
+            ...MessageResponseSchema(
+              id: id,
+              channelId: 'channel-1',
+              author: const UserPartialResponse(
+                id: 'other',
+                username: 'other',
+                discriminator: '0001',
+                globalName: null,
+                avatar: null,
+                avatarColor: null,
+                flags: 0,
+              ),
+              type: MessageType.valueDefault,
+              flags: 0,
+              content: id,
+              timestamp: DateTime.utc(2026, 5, 6, 12),
+              pinned: false,
+              mentionEveryone: false,
+              tts: false,
+              mentions: const [],
+              mentionRoles: const [],
+            ).toJson(),
+            'saved': saved,
+          };
+      final _RecordingAdapter adapter = _RecordingAdapter(
+        jsonEncode(<Map<String, Object?>>[
+          message('2000000000000000001', saved: true),
+          message('2000000000000000002', saved: false),
+        ]),
+      );
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+        ..httpClientAdapter = adapter;
+      final client = FluxerClient(dio, baseUrl: 'https://api.fluxer.app/v1');
+      final repo = MessageRepository(
+        client,
+        dio,
+        db,
+        'me',
+        withSavedState: () => true,
+      );
+
+      await repo.loadMessagePage(channelId: 'channel-1');
+
+      expect(adapter.requests.single.uri.queryParameters['with_saved'], 'true');
+      expect(await db.savedMessageDao.isSaved('2000000000000000001'), isTrue);
+      expect(await db.savedMessageDao.isSaved('2000000000000000002'), isFalse);
+    },
+  );
 
   test('a fresh load never joins an in-flight identical latest page', () async {
     final db = openTestDatabase();
@@ -484,6 +547,38 @@ void main() {
     expect(page.messages, isEmpty);
     expect(await db.messageDao.getMessage('channel-1', messageId), isNull);
   });
+
+  test(
+    'empty latest page keeps the cache when the tail still exists',
+    () async {
+      final db = openTestDatabase();
+      const messageId = '1501554121113600000';
+      await db.messageDao.upsertMessage(
+        MessagesCompanion.insert(
+          id: messageId,
+          channelId: 'channel-1',
+          authorId: 'other',
+          content: messageId,
+          timestamp: DateTime.utc(2026, 5, 6, 12),
+        ),
+      );
+      final adapter = _StubMessagesAdapter(
+        jsonEncode(<Map<String, dynamic>>[]),
+        singleMessageStatus: 403,
+      );
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+        ..httpClientAdapter = adapter;
+      final client = FluxerClient(dio, baseUrl: 'https://api.fluxer.app/v1');
+      final repo = MessageRepository(client, dio, db, 'me');
+
+      final MessageListLoadResult page = await repo.loadMessagePage(
+        channelId: 'channel-1',
+      );
+
+      expect(page.messages, isEmpty);
+      expect(await db.messageDao.getMessage('channel-1', messageId), isNotNull);
+    },
+  );
 
   test(
     'empty latest page keeps a row persisted while it was in flight',
@@ -854,6 +949,9 @@ class _PreloadAdapter implements HttpClientAdapter {
 }
 
 class _RecordingAdapter implements HttpClientAdapter {
+  _RecordingAdapter([this.body]);
+
+  final String? body;
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
@@ -863,7 +961,17 @@ class _RecordingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    return ResponseBody.fromString('', 204);
+    final String? response = body;
+    if (response == null) {
+      return ResponseBody.fromString('', 204);
+    }
+    return ResponseBody.fromString(
+      response,
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
   }
 
   @override
@@ -920,10 +1028,15 @@ class _DeleteMessageAdapter implements HttpClientAdapter {
 }
 
 class _StubMessagesAdapter implements HttpClientAdapter {
-  _StubMessagesAdapter(this.body, {this.onMessagesRequest});
+  _StubMessagesAdapter(
+    this.body, {
+    this.onMessagesRequest,
+    this.singleMessageStatus = 404,
+  });
 
   final String body;
   final Future<void> Function()? onMessagesRequest;
+  final int singleMessageStatus;
 
   @override
   Future<ResponseBody> fetch(
@@ -942,7 +1055,7 @@ class _StubMessagesAdapter implements HttpClientAdapter {
         },
       );
     }
-    return ResponseBody.fromString('nf', 404);
+    return ResponseBody.fromString('nf', singleMessageStatus);
   }
 
   @override

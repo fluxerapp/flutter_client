@@ -208,7 +208,7 @@
     "@mfaUseBackupCode": {
         "description": "Link under the two-factor code field that switches the keyboard so a backup code with letters can be typed."
     },
-    "mfaUseAuthenticatorCode": "Usar um código do aplicativo autenticador",
+    "mfaUseAuthenticatorCode": "Usar um código da aplicação autenticadora",
     "@mfaUseAuthenticatorCode": {
         "description": "Link under the two-factor code field that switches back to the number keyboard for a code from an authenticator app."
     },
@@ -2546,7 +2546,7 @@
     "@authorizedAppsTitle": {
         "description": "Title for the Authorized Applications settings section."
     },
-    "authorizedAppsDescription": "Estes aplicativos receberam acesso à sua conta {productName}.",
+    "authorizedAppsDescription": "Estas aplicações receberam acesso à tua conta {productName}.",
     "@authorizedAppsDescription": {
         "description": "Description under the Authorized Applications section title.",
         "placeholders": {
@@ -3185,7 +3185,7 @@
     "@durationCustom": {
         "description": "Duration option label for a user-specified custom duration."
     },
-    "typingIndicatorOne": "{name} está digitando...",
+    "typingIndicatorOne": "{name} está a escrever...",
     "@typingIndicatorOne": {
         "description": "Typing indicator shown above the chat input when exactly one other user is typing.",
         "placeholders": {
@@ -3194,7 +3194,7 @@
             }
         }
     },
-    "typingIndicatorTwo": "{name1} e {name2} estão digitando...",
+    "typingIndicatorTwo": "{name1} e {name2} estão a escrever...",
     "@typingIndicatorTwo": {
         "description": "Typing indicator shown above the chat input when two other users are typing.",
         "placeholders": {
@@ -3206,7 +3206,7 @@
             }
         }
     },
-    "typingIndicatorThree": "{name1}, {name2} e {name3} estão digitando...",
+    "typingIndicatorThree": "{name1}, {name2} e {name3} estão a escrever...",
     "@typingIndicatorThree": {
         "description": "Typing indicator shown above the chat input when three other users are typing.",
         "placeholders": {
@@ -3221,11 +3221,11 @@
             }
         }
     },
-    "typingIndicatorMultiple": "Várias pessoas estão digitando...",
+    "typingIndicatorMultiple": "Várias pessoas estão a escrever...",
     "@typingIndicatorMultiple": {
         "description": "Typing indicator shown when exactly four other users are typing."
     },
-    "typingIndicatorHandful": "Um punhado de guerreiros do teclado está se reunindo...",
+    "typingIndicatorHandful": "Um punhado de guerreiros do teclado está a reunir-se...",
     "@typingIndicatorHandful": {
         "description": "Typing indicator shown when 5-9 other users are typing."
     },
@@ -3554,24 +3554,6 @@
     "linkedDevicesUnknownPlatform": "Plataforma desconhecida",
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
-    },
-    "slowmodeLabel": "{duration} modo lento",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "Estás em modo lento. Por favor, espera antes de enviar outra mensagem.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "O modo lento está ativado, mas tu és imune.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
     },
     "channelNoSendPermissionHint": "Não podes enviar mensagens neste canal.",
     "@channelNoSendPermissionHint": {
@@ -5954,7 +5936,7 @@
     "@userSettingsGroupYourAccount": {
         "description": "Section heading for account-related items in user settings navigation."
     },
-    "userSettingsGroupApplication": "Aplicativo",
+    "userSettingsGroupApplication": "Aplicação",
     "@userSettingsGroupApplication": {
         "description": "Section heading for app preference items in user settings navigation."
     },
@@ -5986,7 +5968,7 @@
     "@userSettingsNavPrivacyDashboard": {
         "description": "User settings navigation item for the privacy dashboard."
     },
-    "userSettingsNavAuthorizedApps": "Aplicativos Autorizados",
+    "userSettingsNavAuthorizedApps": "Aplicações autorizadas",
     "@userSettingsNavAuthorizedApps": {
         "description": "User settings navigation item for authorized applications."
     },
@@ -6093,7 +6075,7 @@
     "@userSettingsNavApplications": {
         "description": "User settings navigation item for developer applications."
     },
-    "userSettingsNavAppLogs": "Logs do Aplicativo",
+    "userSettingsNavAppLogs": "Registos da aplicação",
     "@userSettingsNavAppLogs": {
         "description": "User settings navigation item for in-app logs."
     },
@@ -6146,10 +6128,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Mensagens em grupo",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Canais de texto",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6161,10 +6139,6 @@
     "quickSwitcherSectionCommunities": "Comunidades",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Configurações",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Início",
     "@quickSwitcherHomeLabel": {
@@ -6209,42 +6183,6 @@
     "quickSwitcherFriendsNoMatchHint": "Tente um nome diferente.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Utilizador",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Tu",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "DMs",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Mensagens",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Fav",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Marcados",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Caixa de entrada",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Salvos",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Fechar",
     "@uiClose": {
@@ -8424,7 +8362,7 @@
     "@userProfileLocalTime": {
         "description": "Profile section title for a user's local time."
     },
-    "userProfileSameTimeAsYou": "Mesmo fuso horário de tu",
+    "userProfileSameTimeAsYou": "Mesmo fuso horário que tu",
     "@userProfileSameTimeAsYou": {
         "description": "Profile timezone difference when the target matches the viewer."
     },
@@ -8843,24 +8781,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Junta-te a {communityName} para falar com a equipa e para te manteres em dia.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Entrar em {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Liga as notificações para não perderes mensagens e menções.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -9265,11 +9185,11 @@
             }
         }
     },
-    "applicationsTitle": "Aplicativos",
+    "applicationsTitle": "Aplicações",
     "@applicationsTitle": {
         "description": "Title for the developer Applications settings tab."
     },
-    "applicationsCreate": "Criar aplicativo",
+    "applicationsCreate": "Criar aplicação",
     "@applicationsCreate": {
         "description": "Button that opens the create-application sheet."
     },
@@ -9277,7 +9197,7 @@
     "@applicationsCreateSubmit": {
         "description": "Primary submit label in the create-application sheet."
     },
-    "applicationsCreateClaimTooltip": "Reivindique sua conta para criar aplicativos.",
+    "applicationsCreateClaimTooltip": "Reclama a tua conta para criar aplicações.",
     "@applicationsCreateClaimTooltip": {
         "description": "Tooltip on the disabled create button for unclaimed accounts."
     },
@@ -9290,7 +9210,7 @@
             }
         }
     },
-    "applicationsLoadError": "Não foi possível carregar os aplicativos",
+    "applicationsLoadError": "Não foi possível carregar as aplicações",
     "@applicationsLoadError": {
         "description": "Error title when the applications list fails to load."
     },
@@ -9298,11 +9218,11 @@
     "@applicationsLoadErrorDescription": {
         "description": "Error body when the applications list fails to load."
     },
-    "applicationsEmptyTitle": "Nenhum aplicativo ainda",
+    "applicationsEmptyTitle": "Ainda não há aplicações",
     "@applicationsEmptyTitle": {
         "description": "Empty-state title when the user has no developer applications."
     },
-    "applicationsEmptyDescription": "Crie seu primeiro aplicativo para começar a usar a {apiName}.",
+    "applicationsEmptyDescription": "Cria a tua primeira aplicação para começar a usar a {apiName}.",
     "@applicationsEmptyDescription": {
         "description": "Empty-state body. apiName is the product API display name.",
         "placeholders": {
@@ -9320,15 +9240,15 @@
             }
         }
     },
-    "applicationsName": "Nome do aplicativo",
+    "applicationsName": "Nome da aplicação",
     "@applicationsName": {
         "description": "Label for the application name field."
     },
-    "applicationsNameHint": "Meu aplicativo",
+    "applicationsNameHint": "A minha aplicação",
     "@applicationsNameHint": {
         "description": "Placeholder for the application name field."
     },
-    "applicationsNameRequired": "O nome do aplicativo é obrigatório",
+    "applicationsNameRequired": "O nome da aplicação é obrigatório",
     "@applicationsNameRequired": {
         "description": "Validation error when the application name is empty."
     },
@@ -9336,15 +9256,15 @@
     "@applicationsBackToList": {
         "description": "Button that returns from application details to the list."
     },
-    "applicationsDetailLoadError": "Não foi possível carregar este aplicativo",
+    "applicationsDetailLoadError": "Não foi possível carregar esta aplicação",
     "@applicationsDetailLoadError": {
         "description": "Error title when a single application fails to load."
     },
-    "applicationsDetailLoadErrorDescription": "Tente novamente ou volte para a lista de aplicativos.",
+    "applicationsDetailLoadErrorDescription": "Tenta novamente ou volta à lista de aplicações.",
     "@applicationsDetailLoadErrorDescription": {
         "description": "Error body when a single application fails to load."
     },
-    "applicationsId": "ID do aplicativo",
+    "applicationsId": "ID da aplicação",
     "@applicationsId": {
         "description": "Label for the read-only application ID field."
     },
@@ -9400,7 +9320,7 @@
     "@applicationsRegenerateFailed": {
         "description": "Error toast when rotating a secret or token fails."
     },
-    "applicationsInfoTitle": "Informações do aplicativo",
+    "applicationsInfoTitle": "Informações da aplicação",
     "@applicationsInfoTitle": {
         "description": "Section title for basic application settings."
     },
@@ -9548,15 +9468,15 @@
     "@applicationsDangerTitle": {
         "description": "Section title for deleting an application."
     },
-    "applicationsDangerSubtitle": "Isso não pode ser desfeito. Remover o aplicativo também exclui o bot dele.",
+    "applicationsDangerSubtitle": "Isto não pode ser revertido. Remover a aplicação também apagará o bot dela.",
     "@applicationsDangerSubtitle": {
         "description": "Section subtitle for deleting an application."
     },
-    "applicationsDangerHelper": "Depois da exclusão, o aplicativo e suas credenciais são removidos permanentemente.",
+    "applicationsDangerHelper": "Depois da eliminação, a aplicação e as respetivas credenciais são removidas permanentemente.",
     "@applicationsDangerHelper": {
         "description": "Helper text in the application danger zone."
     },
-    "applicationsDelete": "Excluir aplicativo",
+    "applicationsDelete": "Eliminar aplicação",
     "@applicationsDelete": {
         "description": "Button that deletes the current application."
     },
@@ -9569,11 +9489,11 @@
             }
         }
     },
-    "applicationsDeleteFailed": "Não foi possível excluir o aplicativo",
+    "applicationsDeleteFailed": "Não foi possível eliminar a aplicação",
     "@applicationsDeleteFailed": {
         "description": "Error toast when deleting an application fails."
     },
-    "applicationsUpdated": "Aplicativo atualizado com sucesso",
+    "applicationsUpdated": "Aplicação atualizada com sucesso",
     "@applicationsUpdated": {
         "description": "Toast after saving application changes."
     },
@@ -9581,15 +9501,15 @@
     "@applicationsNoChanges": {
         "description": "Toast when save is pressed with no dirty fields."
     },
-    "applicationsSearchBots": "Aplicativos e bots",
+    "applicationsSearchBots": "Aplicações e bots",
     "@applicationsSearchBots": {
         "description": "Settings search entry for the Applications tab."
     },
-    "applicationsSearchBotsDescription": "Crie e gerencie aplicativos e bots da sua conta",
+    "applicationsSearchBotsDescription": "Cria e gere aplicações e bots para a tua conta",
     "@applicationsSearchBotsDescription": {
         "description": "Settings search description for the Applications tab."
     },
-    "applicationsSearchInfoDescription": "Edite as informações básicas do aplicativo e os URIs de redirecionamento",
+    "applicationsSearchInfoDescription": "Editar as informações básicas da aplicação e os URIs de redirecionamento",
     "@applicationsSearchInfoDescription": {
         "description": "Settings search description for application information."
     },
@@ -10105,11 +10025,11 @@
     "@lookAndFeelChatFontSizeLabel": {
         "description": "Label for the chat font size select in Look & Feel."
     },
-    "lookAndFeelAppZoomTitle": "Nível de zoom do aplicativo",
+    "lookAndFeelAppZoomTitle": "Nível de zoom da aplicação",
     "@lookAndFeelAppZoomTitle": {
         "description": "Section title for the app zoom slider."
     },
-    "lookAndFeelAppZoomDescription": "Ajuste o nível de zoom do aplicativo.",
+    "lookAndFeelAppZoomDescription": "Ajusta o nível de zoom da aplicação.",
     "@lookAndFeelAppZoomDescription": {
         "description": "Section description for the app zoom slider."
     },
@@ -10178,7 +10098,7 @@
     "@guildNotFoundDescription": {
         "description": "Body shown when the active community is missing."
     },
-    "guildStaffOnlyAccessibleNagbar": "{communityName} está acessível no momento apenas para membros da equipe do {productName}",
+    "guildStaffOnlyAccessibleNagbar": "{communityName} só está acessível, de momento, para a equipa do {productName}.",
     "@guildStaffOnlyAccessibleNagbar": {
         "description": "Nagbar shown when a community is only accessible to staff.",
         "placeholders": {
@@ -10286,7 +10206,7 @@
     "@messagesMediaCameraUploadsSectionTitle": {
         "description": "Section title for camera capture upload settings."
     },
-    "messagesMediaCameraUploadsSectionDescription": "Escolha se as fotos e vídeos feitos com a câmera do aplicativo ficam salvos no seu dispositivo",
+    "messagesMediaCameraUploadsSectionDescription": "Escolhe se queres manter no teu dispositivo as fotografias e os vídeos captados com a câmara da aplicação",
     "@messagesMediaCameraUploadsSectionDescription": {
         "description": "Section description for camera capture upload settings."
     },
@@ -10497,7 +10417,7 @@
     "@accessibilityReducedMotionOverrideSyncedDescription": {
         "description": "Reduce motion description while synced with system."
     },
-    "accessibilityReducedMotionOverrideManualDescription": "Desativa animações e transições em todo o aplicativo.",
+    "accessibilityReducedMotionOverrideManualDescription": "Desativar animações e transições em toda a aplicação.",
     "@accessibilityReducedMotionOverrideManualDescription": {
         "description": "Reduce motion description when not synced with system."
     },
@@ -12727,7 +12647,7 @@
     "@channelSettingsWebhooksEmpty": {
         "description": "Empty state title for channel webhooks."
     },
-    "channelSettingsWebhooksEmptyDescription": "Não há webhooks configurados para este canal. Crie um webhook para permitir que aplicativos externos postem mensagens.",
+    "channelSettingsWebhooksEmptyDescription": "Não há webhooks configurados para este canal. Cria um webhook para permitir que aplicações externas publiquem mensagens.",
     "@channelSettingsWebhooksEmptyDescription": {
         "description": "Empty state description for channel webhooks."
     },
@@ -14006,25 +13926,12 @@
     "giftSettingsAlreadyRedeemed": "Este presente já foi resgatado",
     "giftSettingsRedeemForYourself": "Resgatar para você",
     "giftSettingsShareWithFriend": "Compartilhar com um amigo",
-    "premiumPlutoniumTagline": "Desbloqueie limites maiores e recursos exclusivos enquanto apoia uma plataforma de comunicação independente.",
-    "premiumPurchaseMode": "Modo de compra",
-    "premiumForMe": "Para mim",
-    "premiumAsAGift": "Como presente",
     "premiumMonthly": "Mensal",
     "premiumYearly": "Anual",
-    "premiumPerMonth": "por mês",
-    "premiumPerYear": "por ano",
-    "premiumOneTimePurchase": "compra única",
-    "premiumSave17": "Economize 17%",
-    "premiumUpgradeNow": "Fazer upgrade agora",
     "premiumBuyGift": "Comprar presente",
-    "premiumOneYearGift": "Presente de 1 ano",
-    "premiumOneMonthGift": "Presente de 1 mês",
     "premiumScrollPrompt": "Role para baixo para ver todas as vantagens incluídas no Plutonium",
     "premiumFreeVsPlutonium": "Grátis vs. Plutonium",
     "premiumFreeColumn": "Grátis",
-    "premiumGiftSectionTitle": "Presentear Plutonium",
-    "premiumGiftSectionDescription": "Compartilhe a experiência Plutonium com seus amigos comprando uma assinatura de presente.",
     "premiumGiftBannerOne": "Você tem um novo código de presente esperando por você!",
     "premiumGiftBannerMany": "Você tem {count} novos códigos de presente esperando por você!",
     "@premiumGiftBannerMany": {
@@ -14155,20 +14062,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/mês",
-    "storePlutoniumYearSuffix": "/ano",
     "storePlutoniumPriceOr": "ou",
-    "storePlutoniumEmojiTitle": "Seus emojis em todo lugar",
-    "storePlutoniumEmojiBody": "Leve emojis e stickers personalizados de qualquer uma das suas comunidades para todos os chats e comunidades em que você está.",
-    "storePlutoniumProfileTitle": "Um perfil que se destaca",
-    "storePlutoniumProfileBody": "Tenha avatar e banner animados, um selo de assinante, a tag de quatro dígitos que você quiser depois do seu nome de usuário* e um perfil separado para cada comunidade.",
-    "storePlutoniumFilesTitle": "Envie arquivos de até 500 MB",
-    "storePlutoniumFilesBody": "Compartilhe vídeos completos e arquivos grandes sem precisar reduzi-los antes. Contas gratuitas podem enviar até 25 MB.",
-    "storePlutoniumCompareTitle": "Compare o Gratuito e o Plutonium",
-    "storePlutoniumCompareMobileNote": "Nem todos esses recursos estão no app para celular. Alguns só estão disponíveis no desktop.",
-    "storePlutoniumNotAvailable": "Indisponível",
-    "storePlutoniumAvailable": "Disponível",
-    "storePlutoniumCompareTag": "Escolha o número de 4 dígitos depois do seu nome de usuário*",
     "storePlutoniumCompareProfile": "Um perfil separado para cada comunidade",
     "storePlutoniumCompareBadge": "Selo de assinante no seu perfil",
     "storePlutoniumCompareBackgrounds": "Fundos de chamada de vídeo que você pode salvar",
@@ -14179,21 +14073,11 @@
     "storePlutoniumCompareSavedMedia": "Itens de mídia que você pode salvar para depois",
     "storePlutoniumCompareAnimatedEmoji": "Usar emojis animados em mensagens",
     "storePlutoniumCompareCustomEmoji": "Usar emojis e stickers personalizados em qualquer comunidade",
-    "storePlutoniumCompareVideo": "Qualidade de chamada de vídeo e compartilhamento de tela",
     "storePlutoniumCompareAvatar": "Avatar e banner de perfil animados",
-    "storePlutoniumCompareEarlyAccess": "Acesso antecipado a novos recursos",
     "storePlutoniumCompareThemes": "Temas personalizados para o app",
-    "storePlutoniumVideoFree": "Até 720p a 30 FPS",
-    "storePlutoniumVideoPlutonium": "Até 4K a 60 FPS",
-    "storePlutoniumTagFootnote": "Você só pode escolher uma tag que ninguém mais com o mesmo nome de usuário já tenha. Nomes de usuário não diferenciam maiúsculas de minúsculas, então Mina#4821 e mina#4821 contam como o mesmo. A tag #0000 é reservada para membros do Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Saber mais sobre o Visionary.",
-    "storePlutoniumDonatePrompt": "Só quer apoiar o desenvolvimento de código aberto do Fluxer? ",
-    "storePlutoniumDonateLink": "Faça uma doação.",
-    "storePlutoniumHighlightsLead": "Assinar financia o Fluxer e desbloqueia",
     "storePlutoniumHighlightEmoji": "Emojis e stickers personalizados em qualquer chat",
     "storePlutoniumHighlightProfile": "Perfil animado, selo e número de 4 dígitos personalizado",
-    "storePlutoniumHighlightFiles": "Envios de até 500 MB",
-    "storePlutoniumHighlightMessages": "Envie mensagens de até 4.000 caracteres",
     "storePlutoniumHighlightCommunityProfile": "Um perfil separado para cada comunidade",
     "storePlutoniumHighlightsMore": "E muito mais",
     "storePlutoniumRenewsThroughPlay": "Renovada automaticamente pelo Google Play até você cancelar.",
@@ -14203,14 +14087,6 @@
         "description": "Button on the iOS Plutonium store page that restores App Store subscriptions bought with the same Apple ID."
     },
     "storePlutoniumAlreadySubscribed": "Você já tem uma assinatura do Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Economize {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Compra recebida. O Plutonium aparecerá aqui assim que for ativado.",
     "storePlutoniumVisionaryStatus": "O Visionary já inclui acesso permanente, então uma assinatura recorrente não é necessária.",
     "userSettingsNavShortcuts": "Atalhos",
@@ -14453,25 +14329,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Respeitar a intenção de quem envia, sem aviso quando ativar ou desativar a @menção",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Preferir @menção",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Respostas para você usam @menção por padrão, e quem envia é avisado se desativá-la",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Preferir sem @menção",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Respostas para você omitem a @menção por padrão, e quem envia é avisado se ativá-la",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Notificações de texto para fala",
     "@notificationsTtsSectionTitle": {
@@ -14763,7 +14627,7 @@
     "@languageAndTimeLanguageSectionTitle": {
         "description": "Settings section title for interface language preference."
     },
-    "languageAndTimeLanguageSectionDescription": "Escolha o idioma usado em todo o aplicativo",
+    "languageAndTimeLanguageSectionDescription": "Escolhe o idioma usado na app",
     "@languageAndTimeLanguageSectionDescription": {
         "description": "Settings section description for interface language preference."
     },
@@ -14771,7 +14635,7 @@
     "@languageAndTimeTimeFormatSectionTitle": {
         "description": "Settings section title for time format preference."
     },
-    "languageAndTimeTimeFormatSectionDescription": "Escolha como as horas são exibidas em todo o aplicativo",
+    "languageAndTimeTimeFormatSectionDescription": "Escolhe como as horas são exibidas em toda a aplicação",
     "@languageAndTimeTimeFormatSectionDescription": {
         "description": "Settings section description for time format preference."
     },
@@ -14791,7 +14655,7 @@
     "@languageAndTimeTimeFormat24Hour": {
         "description": "Time format option for 24-hour display."
     },
-    "languageAndTimeTimeFormatAppLanguage": "Idioma do aplicativo: {format}",
+    "languageAndTimeTimeFormatAppLanguage": "Idioma da app: {format}",
     "@languageAndTimeTimeFormatAppLanguage": {
         "description": "Auto time format description using the app interface language.",
         "placeholders": {
@@ -14817,7 +14681,7 @@
     "@languageAndTimeTimeFormatSyncFailed": {
         "description": "Toast shown when saving the time format preference fails."
     },
-    "userSettingsNavDefaultApps": "Aplicativos padrão",
+    "userSettingsNavDefaultApps": "Apps de padrão",
     "@userSettingsNavDefaultApps": {
         "description": "User settings navigation item for default app preferences."
     },
@@ -14829,7 +14693,7 @@
     "@defaultAppsWebBrowserSectionDescription": {
         "description": "Description for the default web browser settings section."
     },
-    "defaultAppsWebBrowserNativeAppNote": "Se houver um aplicativo instalado para um site, os links serão abertos primeiro nesse aplicativo.",
+    "defaultAppsWebBrowserNativeAppNote": "Se houver uma aplicação instalada para um site, os links serão abertos primeiro nessa aplicação.",
     "@defaultAppsWebBrowserNativeAppNote": {
         "description": "Footnote explaining that installed native apps take priority over the chosen browser."
     },
@@ -14841,11 +14705,11 @@
     "@defaultAppsWebBrowserExternal": {
         "description": "Default web browser option for the system default browser."
     },
-    "userSettingsNavAppIcon": "Ícone do aplicativo",
+    "userSettingsNavAppIcon": "Ícone da aplicação",
     "@userSettingsNavAppIcon": {
         "description": "User settings navigation item for choosing the home screen app icon."
     },
-    "appIconSectionTitle": "Ícone do aplicativo",
+    "appIconSectionTitle": "Ícone da aplicação",
     "@appIconSectionTitle": {
         "description": "Title for the app icon settings section."
     },
@@ -14853,11 +14717,11 @@
     "@appIconSectionDescription": {
         "description": "Description for the app icon settings section."
     },
-    "appIconSectionDescriptionAndroid": "Escolha qual ícone aparece na sua tela inicial. Alterar o ícone reinicia o aplicativo.",
+    "appIconSectionDescriptionAndroid": "Escolhe qual o ícone que aparece no teu ecrã inicial. Alterar o ícone reinicia a aplicação.",
     "@appIconSectionDescriptionAndroid": {
         "description": "Description for the app icon settings section on Android."
     },
-    "appIconAndroidChangeTitle": "Alterar o ícone do aplicativo?",
+    "appIconAndroidChangeTitle": "Alterar o ícone da aplicação?",
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
@@ -14905,11 +14769,11 @@
     "@appIconOptionGreyscaleBrutalist": {
         "description": "App icon option for the greyscale brutalist alternate icon."
     },
-    "appIconUnsupported": "Não é possível alterar o ícone do aplicativo neste dispositivo.",
+    "appIconUnsupported": "Não é possível alterar o ícone da aplicação neste dispositivo.",
     "@appIconUnsupported": {
         "description": "Shown when alternate app icons cannot be used on the current platform."
     },
-    "advancedCrashReportingSectionDescription": "Ajude a Fluxer a corrigir bugs neste aplicativo compartilhando dados de falhas e de desempenho. Isso fica desativado por padrão.",
+    "advancedCrashReportingSectionDescription": "Ajuda a Fluxer a corrigir bugs nesta aplicação partilhando dados de falhas e de desempenho. Isto está desativado por padrão.",
     "@advancedCrashReportingSectionDescription": {
         "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
     },
@@ -14947,7 +14811,7 @@
     "advancedSettingsCategoryVoice": "Voz",
     "advancedSettingsCategoryDeveloper": "Programador",
     "advancedSettingEnableTextSelectionLabel": "Ativar seleção de texto",
-    "advancedSettingEnableTextSelectionDescription": "Permitir selecionar texto no aplicativo",
+    "advancedSettingEnableTextSelectionDescription": "Permitir selecionar texto na aplicação",
     "advancedSettingVideoSeekThumbnailsLabel": "Ativar miniaturas ao avançar o vídeo",
     "advancedSettingVideoSeekThumbnailsDescription": "Miniatura ou quadro ao vivo ao percorrer o vídeo",
     "advancedSettingHapticFeedbackLabel": "Resposta tátil",
@@ -14966,7 +14830,7 @@
     "advancedSettingKeyboardHintsLabel": "Dicas de teclado",
     "advancedSettingKeyboardHintsDescription": "Dicas de atalhos de teclado nas dicas de ferramenta",
     "advancedSettingEnableFavoritesLabel": "Ativar favoritos",
-    "advancedSettingEnableFavoritesDescription": "Mostrar favoritos em todo o aplicativo",
+    "advancedSettingEnableFavoritesDescription": "Mostrar favoritos em toda a aplicação",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Comportamento ao entrar em canais de voz",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Confirmação ou clique duplo para entrar em canais de voz da comunidade",
     "advancedSettingRequireDoubleClickJoinLabel": "Exigir clique duplo para entrar em canais de voz",
@@ -15101,15 +14965,15 @@
     "@userSettingsGiveFeedback": {
         "description": "User settings navigation action to open the Fluxer feedback site."
     },
-    "userSettingsNavAppLicenses": "Licenças do aplicativo",
+    "userSettingsNavAppLicenses": "Licenças da aplicação",
     "@userSettingsNavAppLicenses": {
         "description": "User settings navigation item to open open-source app licenses."
     },
-    "userSettingsAppLicensesDescription": "Software de código aberto usado por este aplicativo. Este aplicativo é feito com Flutter.",
+    "userSettingsAppLicensesDescription": "Software de código aberto usado por esta aplicação. Esta aplicação é feita com Flutter.",
     "@userSettingsAppLicensesDescription": {
         "description": "Description shown at the top of the app licenses settings page."
     },
-    "userSettingsAppLicensesLoadError": "Não foi possível carregar as licenças do aplicativo.",
+    "userSettingsAppLicensesLoadError": "Não foi possível carregar as licenças da aplicação.",
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
@@ -15129,10 +14993,6 @@
     "userSettingsLogOutConfirmDescription": "Você pode entrar novamente a qualquer momento.",
     "@userSettingsLogOutConfirmDescription": {
         "description": "Body of the confirmation shown before logging out from user settings."
-    },
-    "quickSwitcherSectionThreads": "Tópicos",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "savedMessagesEmptyTitle": "Nenhum item salvo",
     "@savedMessagesEmptyTitle": {
@@ -15223,7 +15083,7 @@
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
     },
-    "instanceOutdatedForClient": "Esta instância está desatualizada para este aplicativo. Peça a quem administra {domain} para atualizar o Fluxer.",
+    "instanceOutdatedForClient": "Esta instância está desatualizada para esta aplicação. Pede a quem administra {domain} para atualizar o Fluxer.",
     "@instanceOutdatedForClient": {
         "description": "Error when the instance api_code_version is below what this client requires.",
         "placeholders": {
@@ -15232,7 +15092,7 @@
             }
         }
     },
-    "instanceRequiresNewerClient": "{domain} usa uma versão do Fluxer mais recente que este aplicativo. Atualize o aplicativo e tente novamente.",
+    "instanceRequiresNewerClient": "{domain} usa uma versão do Fluxer mais recente que esta aplicação. Atualiza a aplicação e tenta de novo.",
     "@instanceRequiresNewerClient": {
         "description": "Error when the instance speaks a protocol generation this client does not support.",
         "placeholders": {
@@ -15249,7 +15109,7 @@
     "@instanceCompatibilityRetry": {
         "description": "Button to re-fetch instance discovery on the compatibility blocker."
     },
-    "instanceCompatibilityUpdateApp": "Atualizar aplicativo",
+    "instanceCompatibilityUpdateApp": "Atualizar aplicação",
     "@instanceCompatibilityUpdateApp": {
         "description": "Button to open the app store or download page when the client is too old."
     },
@@ -19238,10 +19098,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "Devido às leis sobre conteúdo adulto no lugar onde você está, o conteúdo adulto não está disponível a partir daqui.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "Mensagem em um canal 18+",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19451,25 +19307,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Transmita em 4K a 60 FPS",
-    "storePlutoniumStreamBody": "Compartilhe sua tela ou câmera em até 4K a 60 quadros por segundo. Contas gratuitas transmitem em até 720p a 30.",
-    "storePlutoniumStreamTitleIos": "Transmita em qualidade mais alta",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Compartilhe sua tela ou câmera em até 1080p a 60 quadros por segundo no app, e em até 4K a 60 no app para desktop. Contas gratuitas transmitem em até 720p a 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Sua assinatura",
-    "storePlutoniumVideoPlutoniumIos": "Até 1080p a 60 FPS no app, até 4K a 60 FPS no desktop",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Você só pode escolher uma tag que ninguém mais com o mesmo nome de usuário já tenha. Nomes de usuário não diferenciam maiúsculas de minúsculas, então Mina#4821 e mina#4821 contam como o mesmo.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Termos de Uso padrão da Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."
@@ -19922,22 +19760,6 @@
     "@ageRangeUnderMinimumBodyGoogle": {
         "description": "Body of the full-screen page shown on Android when the age range shared through Google Play is under 13."
     },
-    "ageRangeUnlockBody": "Onde te encontras, a lei determina que a data de nascimento que escreves não é suficiente para o acesso a conteúdo para adultos, e podes usar a faixa etária na tua conta Apple para o desbloqueares. O Fluxer só obtém a faixa etária se esta for de 18 anos ou mais. Uma faixa etária de abaixo de 18 mantém-se apenas neste dispositivo.",
-    "@ageRangeUnlockBody": {
-        "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over."
-    },
-    "ageRangeUnlockBodyGoogle": "Onde te encontras, a lei determina que a data de nascimento que escreves não é suficiente para o acesso a conteúdo para adultos, e podes usar a faixa etária na tua conta Google para o desbloqueares. O Fluxer só obtém a faixa etária se esta for de 18 anos ou mais. Uma faixa etária de abaixo de 18 mantém-se apenas neste dispositivo.",
-    "@ageRangeUnlockBodyGoogle": {
-        "description": "Text above the \"Unlock mature content\" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over."
-    },
-    "ageRangeUnlockHelpLink": "Como funciona o desbloqueio de conteúdo para adultos",
-    "@ageRangeUnlockHelpLink": {
-        "description": "Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings."
-    },
-    "ageRangeUnlockButton": "Desbloquear conteúdo para adultos",
-    "@ageRangeUnlockButton": {
-        "description": "Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first."
-    },
     "ageRangeUnlockUnderAdult": "O conteúdo para adultos mantém-se desativado porque a faixa etária na tua conta Apple é de abaixo dos 18 anos. A faixa etária mantém-se neste dispositivo e não é enviada para o Fluxer.",
     "@ageRangeUnlockUnderAdult": {
         "description": "Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it."
@@ -19946,21 +19768,9 @@
     "@ageRangeUnlockUnderAdultGoogle": {
         "description": "Shown in the sensitive content settings on Android when the age range from the Google Account is under 18. The app keeps it on the device and never sends it."
     },
-    "ageRangeUnlockFailed": "O Fluxer não pôde desbloquear o conteúdo para adultos. Por favor tenta de novo mais tarde.",
-    "@ageRangeUnlockFailed": {
-        "description": "Shown under the \"Unlock mature content\" button when sending an age range of 18 or over to Fluxer failed."
-    },
     "ageRangeUnlockDateOfBirthRequired": "A tua conta precisa de uma data de nascimento antes de o Fluxer poder usar a tua faixa etária.",
     "@ageRangeUnlockDateOfBirthRequired": {
         "description": "Shown under the \"Unlock mature content\" button when the account has no date of birth, which Fluxer needs before it accepts an age range."
-    },
-    "sensitiveContentInstallFromPlayHint": "Desbloquear conteúdo para adultos com a tua conta Google requer a versão Google Play do Fluxer.",
-    "@sensitiveContentInstallFromPlayHint": {
-        "description": "Hint under the \"Unlock mature content\" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play."
-    },
-    "sensitiveContentFinishInPlayHint": "O Google Play requer mais um passo antes de poder partilhar uma faixa etária. Abre a Play Store para terminares, e depois volta e pressiona \"Desbloquear conteúdo para adultos\" de novo.",
-    "@sensitiveContentFinishInPlayHint": {
-        "description": "Hint under the \"Unlock mature content\" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton."
     },
     "connectionsEmptyDescriptionAccounts": "Liga as tuas contas ou confirma que o domínio te pertence para as mostrares no teu perfil.",
     "@connectionsEmptyDescriptionAccounts": {
@@ -20030,5 +19840,9 @@
     "lookAndFeelUseSystemDynamicColorsDescription": "Colorir o tema com as cores de sistema do teu dispositivo.",
     "@lookAndFeelUseSystemDynamicColorsDescription": {
         "description": "Description for the Material You dynamic colors toggle."
+    },
+    "giftInventorySendSeveral": "Enviar vários",
+    "@giftInventorySendSeveral": {
+        "description": "Button on a gift length in the gift list. Opens the send dialog to make links for several gifts at once."
     }
 }

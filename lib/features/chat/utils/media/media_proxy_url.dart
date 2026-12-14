@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 String buildMediaProxyUrl(

@@ -2,14 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:fluxer_markdown/src/utils/ansi_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum FluxerGuildNavigationType { customize, browse, guide, linkedRoles }
+enum FluxerGuildNavigationType { roles }
 
 FluxerGuildNavigationType? parseFluxerGuildNavigationType(String raw) {
   return switch (raw) {
-    'customize' => FluxerGuildNavigationType.customize,
-    'browse' => FluxerGuildNavigationType.browse,
-    'guide' => FluxerGuildNavigationType.guide,
-    'linked-roles' => FluxerGuildNavigationType.linkedRoles,
+    'roles' => FluxerGuildNavigationType.roles,
     _ => null,
   };
 }
@@ -49,7 +46,6 @@ typedef FluxerGuildNavigationMentionBuilder =
     Widget Function(
       BuildContext context,
       FluxerGuildNavigationType type,
-      String? navigationId,
       TextStyle style,
     );
 typedef FluxerLinkWidgetBuilder =
@@ -177,7 +173,10 @@ class FluxerMarkdownConfig {
     this.emojiInteractionBuilder,
     this.alwaysUnderlineLinks = false,
     this.dimStrikethroughText = true,
+    this.disableInteractions = false,
     this.ansiPalette,
+    this.highlightTerms = const <String>[],
+    this.highlightBackgroundColor,
   });
 
   final FluxerUnicodeEmojiUrlBuilder unicodeEmojiUrlBuilder;
@@ -220,7 +219,10 @@ class FluxerMarkdownConfig {
   final FluxerEmojiInteractionBuilder? emojiInteractionBuilder;
   final bool alwaysUnderlineLinks;
   final bool dimStrikethroughText;
+  final bool disableInteractions;
   final AnsiPalette? ansiPalette;
+  final List<String> highlightTerms;
+  final Color? highlightBackgroundColor;
 
   Object get layoutCacheKey => (
     animateCustomEmoji,
@@ -242,10 +244,13 @@ class FluxerMarkdownConfig {
     spoilerHiddenSemanticsLabel,
     alwaysUnderlineLinks,
     dimStrikethroughText,
+    disableInteractions,
     ansiPalette,
     spoilerSyncController,
     unicodeEmojiMatcher,
     internalLinkPattern,
     selectionContextMenuBuilder,
+    highlightTerms.join('\u0000'),
+    highlightBackgroundColor,
   );
 }

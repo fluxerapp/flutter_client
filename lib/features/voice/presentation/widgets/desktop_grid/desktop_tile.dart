@@ -1,5 +1,5 @@
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
-import 'package:fluxer_app/features/ui/voice/voice_speaking_ring.dart';
+import 'package:fluxer_app/features/ui/voice/speaking_ring.dart';
 import 'package:fluxer_app/features/ui/voice/voice_tile_metrics.dart';
 import 'package:fluxer_app/features/voice/domain/desktop_tile_presentation.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_device_pill.dart';

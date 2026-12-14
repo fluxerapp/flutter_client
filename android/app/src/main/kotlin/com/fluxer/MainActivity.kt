@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.fluxer.handoff.FluxerHandoff
@@ -48,6 +49,7 @@ class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
         restoredFromSavedState = savedInstanceState != null
         engineRanBeforeActivity =
             FlutterEngineCache.getInstance().contains(AudioServicePlugin.getFlutterEngineId())
+        registerBackToBackgroundFallback()
         super.onCreate(savedInstanceState)
         showLaunchCover()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -60,6 +62,19 @@ class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
             }
         }
         FlutterCallkitIncomingPlugin.registerEventCallback(callkitEventCallback)
+    }
+
+    private fun registerBackToBackgroundFallback() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return
+        }
+        onBackPressedDispatcher.addCallback(
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    moveTaskToBack(true)
+                }
+            },
+        )
     }
 
     override fun onNewIntent(intent: Intent) {

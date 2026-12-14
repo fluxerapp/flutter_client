@@ -70,6 +70,7 @@ mixin _ChannelMenuActions {
       hasUnread: hasUnread,
       showFavorites: showFavorites,
       isFavorite: isFavorite,
+      favoritesEnabled: ref.read(favoritesEnabledProvider),
       isMuted: isMuted,
       developerMode: developerMode,
       matureAccess: matureAccess,

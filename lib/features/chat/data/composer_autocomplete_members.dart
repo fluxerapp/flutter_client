@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
+import 'package:fluxer_dart/constants.dart';
 
 Member dmRecipientMentionMember({
   required DmConversation dm,
@@ -108,7 +109,7 @@ List<Member> filterMembersByViewChannelWithContext({
       memberRecordPresent: true,
       overwriteJsonLayersRootToLeaf: context.overwriteJsonLayersRootToLeaf,
     );
-    if (hasPermission(bits, Permission.viewChannel)) {
+    if (hasPermission(bits, PermissionBits.viewChannel)) {
       visible.add(m);
     }
   }

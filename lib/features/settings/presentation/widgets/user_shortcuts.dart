@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_format.dart';
@@ -26,13 +27,16 @@ class DefaultShortcutsList extends ConsumerWidget {
     ref.watch(keybindPreferencesProvider);
     final String normalized = searchQuery.trim().toLowerCase();
     final List<ShortcutSectionRows> sections = groupShortcutRowsBySection(
-      visibleDefaultKeybinds().where((DefaultKeybind entry) {
+      visibleDefaultKeybinds(
+        favorites: ref.watch(favoritesEnabledProvider),
+      ).where((DefaultKeybind entry) {
         if (normalized.isEmpty) {
           return true;
         }
         final String label = keybindActionLabel(
           l10n,
           entry.action,
+          favorites: ref.watch(favoritesEnabledProvider),
         ).toLowerCase();
         return label.contains(normalized) ||
             formatDefaultKeybindChips(
@@ -181,7 +185,11 @@ class _ShortcutRow extends ConsumerWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  keybindActionLabel(l10n, primary.action),
+                  keybindActionLabel(
+                    l10n,
+                    primary.action,
+                    favorites: ref.watch(favoritesEnabledProvider),
+                  ),
                   style: textStyles.bodySmall.copyWith(
                     color: colors.textPrimary,
                   ),

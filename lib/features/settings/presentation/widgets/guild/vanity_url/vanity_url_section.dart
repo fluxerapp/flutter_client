@@ -9,11 +9,12 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_settings_tab_providers.dart';
-import 'package:fluxer_app/features/settings/utils/guild/guild_invites_utils.dart';
+import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
+import 'package:fluxer_app/features/settings/utils/guild/invites_utils.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 final RegExp _kVanityCodePattern = RegExp(
@@ -149,7 +150,7 @@ class _GuildVanityUrlSectionState extends ConsumerState<GuildVanityUrlSection> {
     );
     final Guild? guild = ref.watch(guildByIdProvider(widget.guildId)).value;
     if (guild == null ||
-        !hasPermission(permissions, Permission.manageGuild) ||
+        !hasPermission(permissions, PermissionBits.manageGuild) ||
         !hasGuildFeature(guild.features, GuildFeatures.vanityUrl)) {
       return const SizedBox.shrink();
     }

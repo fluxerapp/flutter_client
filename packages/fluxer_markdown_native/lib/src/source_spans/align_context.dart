@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:fluxer_markdown_native/src/source_spans/source_span.dart';
 
 final class AlignContext {
-  AlignContext(this.source);
+  AlignContext(this.source, {this.implicit = MdSpanFormat.none});
 
   final String source;
+  final int implicit;
   int pos = 0;
   final List<MdSourceSpan> spans = <MdSourceSpan>[];
   bool failed = false;

@@ -11,9 +11,9 @@ import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channe
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/input/providers/viewed_channel_history_provider.dart';
-import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_channel.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class LastGuildBeforeDmsNotifier extends Notifier<String?> {

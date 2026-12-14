@@ -8,10 +8,6 @@ Source package (upstream version): license
 gst-plugins-bad1.0 (1.20.3), opusparse plugin only: LGPL-2-or-later
 gst-plugins-base1.0 (1.20.1), libgstgl only: LGPL-2-or-later
 libsoup3 (3.0.7): LGPL-2-or-later
-libdbusmenu (16.04.1): LGPL-2.1 or LGPL-3
-libayatana-appindicator (0.5.90): LGPL-2.1 or LGPL-3, some files GPL-3
-ayatana-ido (0.9.1): LGPL-2.1 or LGPL-3, some files GPL-3
-libayatana-indicator (0.9.1): GPL-3
 fribidi (1.0.8): LGPL-2.1-or-later
 libgudev (237): LGPL-2-or-later
 libseccomp (2.5.3): LGPL-2.1

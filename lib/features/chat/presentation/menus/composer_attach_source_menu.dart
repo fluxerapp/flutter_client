@@ -3,11 +3,12 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
-enum ComposerAttachSource { gallery, files }
+enum ComposerAttachSource { gallery, files, poll }
 
 Future<ComposerAttachSource?> showComposerAttachSourceMenu(
-  BuildContext context,
-) async {
+  BuildContext context, {
+  bool canCreatePoll = false,
+}) async {
   final RenderBox? box = context.findRenderObject() as RenderBox?;
   final Offset position = box != null && box.hasSize
       ? box.localToGlobal(Offset(0, box.size.height))
@@ -35,6 +36,15 @@ Future<ComposerAttachSource?> showComposerAttachSourceMenu(
             close();
           },
         ),
+        if (canCreatePoll)
+          FluxerMenuItem(
+            label: l10n.composerPlusCreatePoll,
+            icon: PhosphorIconsFill.chartBarHorizontal,
+            onPressed: () {
+              selected = ComposerAttachSource.poll;
+              close();
+            },
+          ),
       ];
     },
   );

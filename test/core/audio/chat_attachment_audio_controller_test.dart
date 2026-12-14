@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_controller.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_controller.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 
 const Attachment _attachment = Attachment(

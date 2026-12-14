@@ -14,6 +14,7 @@ class FluxerGuildIconAvatar extends StatelessWidget {
     this.isUnavailable = false,
     this.isCircle = false,
     this.initialsColor,
+    this.backgroundColor,
     this.size = 36,
     super.key,
   });
@@ -23,6 +24,7 @@ class FluxerGuildIconAvatar extends StatelessWidget {
   final bool isUnavailable;
   final bool isCircle;
   final Color? initialsColor;
+  final Color? backgroundColor;
   final double size;
 
   @override
@@ -36,7 +38,7 @@ class FluxerGuildIconAvatar extends StatelessWidget {
       height: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.serverIconBackground,
+          color: backgroundColor ?? colors.serverIconBackground,
           borderRadius: radius,
         ),
         child: ClipRRect(borderRadius: radius, child: _buildContent(context)),

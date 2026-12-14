@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/features/members/providers/guild_member_chunk_waiter.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_audit_log_entry.dart';
+import 'package:fluxer_app/features/settings/domain/guild/audit_log_entry.dart';
 import 'package:fluxer_app/shared/utils/guild_member_prefetch.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';

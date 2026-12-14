@@ -7,7 +7,7 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_shared.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_video.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_inline_video_player.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/inline_video_player.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../helpers/core_test_provider_overrides.dart';

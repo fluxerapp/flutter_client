@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/settings/data/guild_settings_converters.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_audit_log_entry.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/guild/audit_log/guild_audit_log_summary_builder.dart';
+import 'package:fluxer_app/features/settings/domain/guild/audit_log_entry.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/audit_log/summary_builder.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
 import '../../../helpers/test_l10n.dart';

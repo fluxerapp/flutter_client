@@ -1,5 +1,5 @@
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/media/klipy_utils.dart';
 
@@ -26,6 +26,8 @@ class MessageMediaFavoriteTarget {
     this.defaultAltText,
     this.gifInfo,
     this.isAudioOnly = false,
+    this.message,
+    this.attachment,
   });
 
   final String? attachmentId;
@@ -35,6 +37,8 @@ class MessageMediaFavoriteTarget {
   final String? defaultAltText;
   final MessageMediaGifInfo? gifInfo;
   final bool isAudioOnly;
+  final Message? message;
+  final Attachment? attachment;
 
   FavoriteMeme? findExisting(Iterable<FavoriteMeme> savedMedia) {
     return findFavoritedMedia(
@@ -50,11 +54,11 @@ class MessageMediaFavoriteTarget {
     int? embedIndex,
     String? filename,
     String? fallbackContentHash,
+    Attachment? fallbackAttachment,
   }) {
-    final Attachment? attachment = resolveMessageAttachment(
-      message,
-      attachmentId,
-    );
+    final Attachment? attachment =
+        resolveMessageAttachment(message, attachmentId) ??
+        (fallbackAttachment?.id == attachmentId ? fallbackAttachment : null);
     final EmbedMedia? embedMedia = resolveMessageEmbedMedia(
       message,
       embedIndex,
@@ -89,10 +93,15 @@ class MessageMediaFavoriteTarget {
         embedMedia: embedMedia,
       ),
       isAudioOnly: attachment?.isAudio ?? false,
+      message: message,
+      attachment: attachment,
     );
   }
 
-  factory MessageMediaFavoriteTarget.forAttachment(Attachment attachment) {
+  factory MessageMediaFavoriteTarget.forAttachment(
+    Attachment attachment, {
+    Message? message,
+  }) {
     return MessageMediaFavoriteTarget(
       attachmentId: attachment.id,
       contentHash: attachment.contentHash,
@@ -100,6 +109,8 @@ class MessageMediaFavoriteTarget {
       defaultAltText: attachment.description,
       gifInfo: gifInfoForMessageMedia(attachment: attachment),
       isAudioOnly: attachment.isAudio,
+      message: message,
+      attachment: attachment,
     );
   }
 }
@@ -128,6 +139,7 @@ MessageMediaFavoriteTarget? favoriteTargetForMessageMedia({
     embedIndex: embedIndex,
     filename: filename,
     fallbackContentHash: fallbackContentHash,
+    fallbackAttachment: attachment,
   );
 }
 

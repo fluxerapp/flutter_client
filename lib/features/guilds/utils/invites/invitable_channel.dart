@@ -1,6 +1,6 @@
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/domain/guild_channel_ordering.dart';
-import 'package:fluxer_app/features/channels/utils/channel_invite_capability.dart';
+import 'package:fluxer_app/features/channels/utils/invite_capability.dart';
 
 class InvitableChannelMatch {
   const InvitableChannelMatch({

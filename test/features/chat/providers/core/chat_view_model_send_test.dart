@@ -14,30 +14,31 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/daos/composer_draft_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/data/ack_batcher.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/data/attachment_upload_client.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
-import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
+import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/slowmode/immunity_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_command.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
+import 'package:fluxer_app/features/chat/utils/composer/upload_file.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_send_failure_messages.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/chat/utils/messages/send_failure_messages.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -51,6 +52,7 @@ import 'package:riverpod/src/framework.dart' show Override;
 import '../../../../helpers/message_realtime_test_helpers.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../favorites/support/favorite_fixtures.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -1020,6 +1022,35 @@ void main() {
     await _flushAsync();
 
     expect(adapter.lastBody?['favorite_meme_id'], 'meme-1');
+  });
+
+  test('retrying a failed favorite item send resends the item id', () async {
+    final _SendAdapter adapter = _SendAdapter(
+      serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
+      failureCode: 'UNKNOWN_CHANNEL',
+    );
+    final (container, _, _) = await setUpChannel(adapter: adapter);
+    final notifier = container.read(chatViewModelProvider.notifier);
+
+    await notifier.sendFavoriteItemMessage(
+      FavoriteItem(favoriteWireFixture(id: 'item-1')),
+    );
+    await _flushAsync();
+
+    final Message failed = container
+        .read(chatViewModelProvider)
+        .messages
+        .firstWhere((Message m) => m.hasFailed);
+    expect(adapter.lastBody?['favorite_item_id'], 'item-1');
+    expect(adapter.lastBody?.containsKey('favorite_meme_id'), isFalse);
+    adapter
+      ..failureCode = null
+      ..lastBody = null;
+
+    await notifier.retryMessageSend(failed.id);
+    await _flushAsync();
+
+    expect(adapter.lastBody?['favorite_item_id'], 'item-1');
   });
 
   test(

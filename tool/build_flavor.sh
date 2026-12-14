@@ -51,14 +51,14 @@ cd "${ROOT}"
     done
   done
   shopt -u nullglob
-} | tr '\0' '\n' | sort -u | while IFS= read -r file; do
+} | tr '\0' '\n' | LC_ALL=C sort -u | while IFS= read -r file; do
   if [[ -n "${file}" && -f "${file}" ]]; then
     printf '%s\n' "${file}"
   fi
 done > "${NEW_MANIFEST}"
 
 if [[ -f "${MANIFEST}" ]]; then
-  comm -23 "${MANIFEST}" "${NEW_MANIFEST}" | while IFS= read -r stale; do
+  LC_ALL=C comm -23 "${MANIFEST}" "${NEW_MANIFEST}" | while IFS= read -r stale; do
     rm -f "${MIRROR}/${stale}"
   done
 fi

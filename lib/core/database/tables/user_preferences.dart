@@ -106,6 +106,10 @@ class UserPreferencesTable extends Table {
   TextColumn get emojiUsageJson => text().withDefault(const Constant('{}'))();
   TextColumn get stickerUsageJson => text().withDefault(const Constant('{}'))();
   TextColumn get memeUsageJson => text().withDefault(const Constant('{}'))();
+  TextColumn get emojiReactionUsageJson =>
+      text().withDefault(const Constant('{}'))();
+  TextColumn get pendingExpressionUsesJson =>
+      text().withDefault(const Constant('{}'))();
   TextColumn get favoriteMemeIdsJson =>
       text().withDefault(const Constant('[]'))();
   TextColumn get collapsedMemePickerCategoriesJson =>

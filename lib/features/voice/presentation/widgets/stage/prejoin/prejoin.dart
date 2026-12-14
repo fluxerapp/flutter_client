@@ -12,13 +12,13 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/wait
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/prejoin/preview_tiles.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_join_eligibility_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/features/voice/utils/stage/speaker_line.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

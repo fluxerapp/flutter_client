@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_dart/constants.dart';
 
 final BigInt _channelPermissionMask = BigInt.from(allPermissions);
 
@@ -134,7 +135,7 @@ int evaluateChannelPermissionBitsWithOverwrites({
   for (final MemberRole r in memberRoles) {
     baseInt |= r.permissions;
   }
-  if ((baseInt & Permission.administrator.value) != 0) {
+  if ((baseInt & PermissionBits.administrator) != 0) {
     return applyGuildMfaRestriction(
       allPermissions,
       restricted: guildMfaRestricted,

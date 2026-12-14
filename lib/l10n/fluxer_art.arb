@@ -28,5 +28,21 @@
     "typingIndicatorMultiple": "jan mute li sitelen...",
     "@typingIndicatorMultiple": {
         "description": "Typing indicator shown when exactly four other users are typing."
+    },
+    "notificationsPageTitle": "ijo sin",
+    "@notificationsPageTitle": {
+        "description": "Title on the Notifications tab header."
+    },
+    "quickSwitcherNotificationsLabel": "ijo sin",
+    "@quickSwitcherNotificationsLabel": {
+        "description": "Quick switcher settings entry for notifications."
+    },
+    "navNotifications": "ijo sin",
+    "@navNotifications": {
+        "description": "Bottom navigation label for the notifications tab."
+    },
+    "userSettingsNavNotifications": "ijo sin",
+    "@userSettingsNavNotifications": {
+        "description": "User settings navigation item for notification settings."
     }
 }

@@ -1,14 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/focus_ring/fluxer_focus_ring.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/hidden_items.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_image.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class MediaViewerThumbnailCarousel extends StatelessWidget {
+class MediaViewerThumbnailCarousel extends ConsumerWidget {
   const MediaViewerThumbnailCarousel({
     required this.items,
     required this.currentIndex,
@@ -37,7 +39,12 @@ class MediaViewerThumbnailCarousel extends StatelessWidget {
   final String? channelId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Set<int> hiddenIndexes = watchHiddenMediaViewerItems(
+      ref,
+      items: items,
+      channelId: channelId,
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: math.max(0, math.min(_kMaxWidth, availableWidth)),
@@ -59,7 +66,7 @@ class MediaViewerThumbnailCarousel extends StatelessWidget {
                     selected: index == currentIndex,
                     isFirst: index == 0,
                     isLast: index == items.length - 1,
-                    hideMature: items[index].isMatureMedia && channelId != null,
+                    hideMature: hiddenIndexes.contains(index),
                     onSelect: () => onSelectIndex(index),
                   ),
               ],

@@ -5,7 +5,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/deskt
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage_insets.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_visibility.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class VoiceDesktopStage extends ConsumerWidget {

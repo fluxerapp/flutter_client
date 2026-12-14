@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_scope.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_shell_scaffold.dart';
-import 'package:fluxer_app/features/shell/presentation/shell_route_listeners.dart';
+import 'package:fluxer_app/features/shell/presentation/route_listeners.dart';
 import 'package:fluxer_app/features/shell/presentation/splash_shell_settle.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/channel_switch_announcer.dart';
 import 'package:fluxer_app/material_ui.dart';

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:fluxer_app/core/desktop/linux/linux_desktop_integration.dart';
+import 'package:fluxer_app/core/desktop/linux/desktop_integration.dart';
 import 'package:fluxer_app/core/talker.dart';
 
 bool _relaunching = false;

@@ -3,21 +3,23 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/attachment_alt_text_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/delete_message_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/message_bottom_sheet.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_download_service.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_favorite_state.dart';
+import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
@@ -130,6 +132,7 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     final MediaFavoriteState favoriteState = watchMediaFavoriteState(
       ref,
       target: favoriteTarget,
+      l10n: l10n,
     );
     final List<Widget> mediaItems = <Widget>[
       ...buildMediaFavoriteMenuItems(
@@ -163,21 +166,14 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
           onTap: () => unawaited(_download(downloadUrl)),
         ),
       if (reverseImageSearchUrl.isNotEmpty)
-        for (final SearchProviderEngine engine in _reverseImageEnginesInOrder(
-          reverseImageEngines,
-        ))
-          FluxerBottomSheetMenuItem(
-            icon: PhosphorIconsBold.magnifyingGlass,
-            label: l10n.searchProviderSearchWith(engine.name),
-            onTap: () => unawaited(
-              _openLink(
-                buildSearchProviderUrl(
-                  urlTemplate: engine.urlTemplate,
-                  value: reverseImageSearchUrl,
-                ),
-              ),
-            ),
-          ),
+        ...buildSearchProviderSheetItems(
+          mode: SearchProviderMode.image,
+          category: reverseImageEngines,
+          defaultLabel: l10n.chatMediaReverseImageSearch,
+          icon: PhosphorIconsBold.magnifyingGlass,
+          query: reverseImageSearchUrl,
+          runOnHost: _runOnHost,
+        ),
     ];
     final VoidCallback? onViewPost = launchContext.onViewPost;
     final List<Widget> groups = <Widget>[
@@ -258,23 +254,6 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     );
   }
 
-  List<SearchProviderEngine> _reverseImageEnginesInOrder(
-    SearchProviderCategoryState category,
-  ) {
-    final List<SearchProviderEngine> engines = category.enabledEngines;
-    final int defaultIndex = engines.indexWhere(
-      (SearchProviderEngine engine) => engine.id == category.defaultEngineId,
-    );
-    if (defaultIndex <= 0) {
-      return engines;
-    }
-    return <SearchProviderEngine>[
-      engines[defaultIndex],
-      ...engines.take(defaultIndex),
-      ...engines.skip(defaultIndex + 1),
-    ];
-  }
-
   void _viewPost(VoidCallback onViewPost) {
     onCloseSheet();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -299,12 +278,11 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     await openAttachmentInBrowser(hostContext, linkUrl, useRootNavigator: true);
   }
 
-  Future<void> _openLink(String linkUrl) async {
+  void _runOnHost(SearchProviderHostTask task) {
     onCloseSheet();
-    if (!hostContext.mounted) {
-      return;
+    if (hostContext.mounted) {
+      unawaited(task(hostContext));
     }
-    await handleExternalLinkTap(hostContext, linkUrl, useRootNavigator: true);
   }
 
   Future<void> _download(String downloadUrl) async {

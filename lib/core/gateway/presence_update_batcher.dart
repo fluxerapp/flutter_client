@@ -78,6 +78,13 @@ class PresenceUpdateBatcher {
     }
   }
 
+  void discardPendingPresences() {
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    _pending.clear();
+    _pendingUsers.clear();
+  }
+
   void dispose() {
     _disposed = true;
     _flushTimer?.cancel();

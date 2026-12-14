@@ -92,7 +92,6 @@ List<Override> stageTestOverrides({
         canModerate: manageSpeakers,
         canManageSpeakers: manageSpeakers,
         canRequestToSpeak: true,
-        canMoveMembers: manageSpeakers,
         canMentionEveryone: manageSpeakers,
         canConnect: true,
         canStream: true,

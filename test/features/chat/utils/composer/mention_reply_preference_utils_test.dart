@@ -3,112 +3,150 @@ import 'package:fluxer_app/features/chat/utils/composer/mention_reply_preference
 import 'package:fluxer_dart/export.dart';
 
 void main() {
-  group('resolveMentionReplyPreference', () {
+  group('resolveMentionReplyFlags', () {
     test('uses guild member override when set', () {
-      final MentionReplyPreferences actual = resolveMentionReplyPreference(
-        memberMentionFlags: MentionReplyPreferences.preferNoMention,
-        userMentionFlags: MentionReplyPreferences.preferMention,
+      expect(
+        resolveMentionReplyFlags(memberMentionFlags: 6, userMentionFlags: 1),
+        6,
       );
-
-      expect(actual, MentionReplyPreferences.preferNoMention);
     });
 
     test('falls back to user preference when member has no preference', () {
-      final MentionReplyPreferences actual = resolveMentionReplyPreference(
-        memberMentionFlags: MentionReplyPreferences.noPreference,
-        userMentionFlags: MentionReplyPreferences.preferMention,
+      expect(
+        resolveMentionReplyFlags(memberMentionFlags: 0, userMentionFlags: 5),
+        5,
       );
+      expect(
+        resolveMentionReplyFlags(memberMentionFlags: null, userMentionFlags: 2),
+        2,
+      );
+    });
 
-      expect(actual, MentionReplyPreferences.preferMention);
+    test('is zero when nothing is stored', () {
+      expect(
+        resolveMentionReplyFlags(
+          memberMentionFlags: null,
+          userMentionFlags: null,
+        ),
+        0,
+      );
     });
   });
 
-  group('getReplyMentionPreferenceConflict', () {
-    test('returns prefersMention when disabling against preferMention', () {
-      final ReplyMentionPreferenceConflict? actual =
-          getReplyMentionPreferenceConflict(
-            mentioning: false,
-            preference: MentionReplyPreferences.preferMention,
-          );
-
-      expect(actual, ReplyMentionPreferenceConflict.prefersMention);
+  group('MentionReplyRule', () {
+    test('reads every defined preference from its bitfield', () {
+      final Map<MentionReplyPreferences, (bool?, bool)> expected =
+          <MentionReplyPreferences, (bool?, bool)>{
+            MentionReplyPreferences.noPreference: (null, false),
+            MentionReplyPreferences.preferMention: (true, true),
+            MentionReplyPreferences.preferNoMention: (false, true),
+            MentionReplyPreferences.preferMentionNoWarning: (true, false),
+            MentionReplyPreferences.preferNoMentionNoWarning: (false, false),
+          };
+      for (final MapEntry<MentionReplyPreferences, (bool?, bool)> entry
+          in expected.entries) {
+        final MentionReplyRule rule = MentionReplyRule.fromFlags(
+          entry.key.json!,
+        );
+        expect(
+          (rule.defaultMention, rule.strict),
+          entry.value,
+          reason: '${entry.key}',
+        );
+      }
     });
 
-    test('returns prefersNoMention when enabling against preferNoMention', () {
-      final ReplyMentionPreferenceConflict? actual =
-          getReplyMentionPreferenceConflict(
-            mentioning: true,
-            preference: MentionReplyPreferences.preferNoMention,
-          );
-
-      expect(actual, ReplyMentionPreferenceConflict.prefersNoMention);
+    test('a lone no-warning bit has no preference', () {
+      final MentionReplyRule rule = MentionReplyRule.fromFlags(
+        MentionReplyFlags.noWarning,
+      );
+      expect(rule.defaultMention, isNull);
+      expect(rule.strict, isFalse);
     });
 
-    test('returns null when toggle matches preference', () {
-      final ReplyMentionPreferenceConflict? actual =
-          getReplyMentionPreferenceConflict(
-            mentioning: true,
-            preference: MentionReplyPreferences.preferMention,
-          );
-
-      expect(actual, isNull);
+    test('only strict preferences conflict with the opposite toggle', () {
+      expect(
+        MentionReplyRule.fromFlags(1).conflictsWith(mentioning: false),
+        isTrue,
+      );
+      expect(
+        MentionReplyRule.fromFlags(1).conflictsWith(mentioning: true),
+        isFalse,
+      );
+      expect(
+        MentionReplyRule.fromFlags(2).conflictsWith(mentioning: true),
+        isTrue,
+      );
+      expect(
+        MentionReplyRule.fromFlags(5).conflictsWith(mentioning: false),
+        isFalse,
+      );
+      expect(
+        MentionReplyRule.fromFlags(6).conflictsWith(mentioning: true),
+        isFalse,
+      );
+      expect(
+        MentionReplyRule.fromFlags(0).conflictsWith(mentioning: false),
+        isFalse,
+      );
     });
   });
 
   group('getDefaultReplyMention', () {
     test('returns false for own messages', () {
       expect(
-        getDefaultReplyMention(
-          isOwnMessage: true,
-          guildId: '1',
-          preference: MentionReplyPreferences.noPreference,
-        ),
+        getDefaultReplyMention(isOwnMessage: true, guildId: '1', flags: 1),
         isFalse,
       );
     });
 
     test('returns false for direct messages', () {
       expect(
-        getDefaultReplyMention(
-          isOwnMessage: false,
-          guildId: null,
-          preference: MentionReplyPreferences.noPreference,
-        ),
+        getDefaultReplyMention(isOwnMessage: false, guildId: null, flags: 1),
         isFalse,
       );
     });
 
-    test('returns true when recipient prefers mention', () {
+    test('follows the recipient default with or without a warning', () {
+      for (final (int flags, bool mention) in <(int, bool)>[
+        (1, true),
+        (5, true),
+        (2, false),
+        (6, false),
+      ]) {
+        expect(
+          getDefaultReplyMention(
+            isOwnMessage: false,
+            guildId: '1',
+            flags: flags,
+          ),
+          mention,
+          reason: 'flags $flags',
+        );
+      }
+    });
+
+    test('mentions when there is no preference', () {
       expect(
-        getDefaultReplyMention(
-          isOwnMessage: false,
-          guildId: '1',
-          preference: MentionReplyPreferences.preferMention,
-        ),
+        getDefaultReplyMention(isOwnMessage: false, guildId: '1', flags: 0),
         isTrue,
       );
     });
+  });
 
-    test('returns false when recipient prefers no mention', () {
+  group('mentionReplyPreferenceFromFlags', () {
+    test('maps stored flags to settings values', () {
       expect(
-        getDefaultReplyMention(
-          isOwnMessage: false,
-          guildId: '1',
-          preference: MentionReplyPreferences.preferNoMention,
-        ),
-        isFalse,
+        mentionReplyPreferenceFromFlags(5),
+        MentionReplyPreferences.preferMentionNoWarning,
       );
-    });
-
-    test('uses fallback when recipient has no preference', () {
       expect(
-        getDefaultReplyMention(
-          isOwnMessage: false,
-          guildId: '1',
-          preference: MentionReplyPreferences.noPreference,
-          fallbackMention: false,
-        ),
-        isFalse,
+        mentionReplyPreferenceFromFlags(null),
+        MentionReplyPreferences.noPreference,
+      );
+      expect(
+        mentionReplyPreferenceFromFlags(3),
+        MentionReplyPreferences.noPreference,
       );
     });
   });

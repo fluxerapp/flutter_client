@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
-import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_icon_field_update.dart';
-import 'package:fluxer_app/features/settings/domain/guild/roles/guild_role_order.dart';
+import 'package:fluxer_app/features/settings/domain/guild/roles/role_icon_field_update.dart';
+import 'package:fluxer_app/features/settings/domain/guild/roles/role_order.dart';
 import 'package:fluxer_dart/export.dart';
 
 class GuildRoleSettingsRepository {

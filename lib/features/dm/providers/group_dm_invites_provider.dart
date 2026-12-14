@@ -1,6 +1,6 @@
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_invite_entry.dart';
-import 'package:fluxer_app/features/settings/domain/guild/guild_invites_state.dart';
+import 'package:fluxer_app/features/settings/domain/guild/invite_entry.dart';
+import 'package:fluxer_app/features/settings/domain/guild/invites_state.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

@@ -557,23 +557,11 @@ abstract class FluxerLocalizations {
   /// **'Enable 2FA'**
   String get nagbarEnableMfa;
 
-  /// Official community membership nagbar body.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {communityName} to chat with the team and stay up to date.'**
-  String nagbarGuildMembershipCta(String communityName);
-
   /// Community banner shown when moderation actions in that community require two-factor authentication and the account has none set up.
   ///
   /// In en, this message translates to:
   /// **'Moderation actions in {communityName} require two-factor authentication. Enable 2FA to kick, ban, time out, or delete messages here.'**
   String nagbarGuildMfaRequirement(String communityName);
-
-  /// Official community membership nagbar CTA.
-  ///
-  /// In en, this message translates to:
-  /// **'Join {communityName}'**
-  String nagbarJoinCommunity(String communityName);
 
   /// Push notification permission nagbar body.
   ///
@@ -3695,6 +3683,12 @@ abstract class FluxerLocalizations {
   /// **'You can use links, emoji, and Markdown.'**
   String get aboutMeHelperText;
 
+  /// Placeholder for the bio text area.
+  ///
+  /// In en, this message translates to:
+  /// **'Doc, I\'m from the future. I came here in a time machine that you invented. Now, I need your help to get back to the year 1985.'**
+  String get aboutMePlaceholder;
+
   /// Title for the emoji picker sheet.
   ///
   /// In en, this message translates to:
@@ -6371,6 +6365,12 @@ abstract class FluxerLocalizations {
   /// **'Several people are typing...'**
   String get typingIndicatorMultiple;
 
+  /// Short label in the composer typing row when the names of the people typing do not fit. count is how many people are typing. Keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} person is typing...} other{{count} people are typing...}}'**
+  String typingIndicatorPeopleCount(int count);
+
   /// Typing indicator shown when 5-9 other users are typing.
   ///
   /// In en, this message translates to:
@@ -6725,24 +6725,6 @@ abstract class FluxerLocalizations {
   /// **'Unknown'**
   String get linkedDevicesUnknown;
 
-  /// Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} slowmode'**
-  String slowmodeLabel(String duration);
-
-  /// Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown.
-  ///
-  /// In en, this message translates to:
-  /// **'You are in slowmode. Please wait before sending another message.'**
-  String get slowmodeTooltipActive;
-
-  /// Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it.
-  ///
-  /// In en, this message translates to:
-  /// **'Slowmode is enabled, but you are immune.'**
-  String get slowmodeTooltipImmune;
-
   /// Short label in the wide composer slowmode indicator when the reader is free to send.
   ///
   /// In en, this message translates to:
@@ -6772,6 +6754,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Slowmode is set to {durationLabel} for this channel.'**
   String slowmodeTooltipSetChannel(String durationLabel);
+
+  /// Abbreviated seconds part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sec'**
+  String slowmodeDurationSeconds(int count);
+
+  /// Abbreviated minutes part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String slowmodeDurationMinutes(int count);
+
+  /// Abbreviated hours part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr'**
+  String slowmodeDurationHours(int count);
+
+  /// Days part of the slowmode duration shown in the composer slowmode indicator and its tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String slowmodeDurationDays(int count);
 
   /// Placeholder text in the channel message input when the user lacks Send Messages permission.
   ///
@@ -7313,12 +7319,6 @@ abstract class FluxerLocalizations {
   /// **'18+ content is off on iPhone and iPad. To view communities and channels marked 18+ here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
   String get matureContentAppLockedBody;
 
-  /// Body of the gate shown in place of an 18+ community or channel when local law blocks it.
-  ///
-  /// In en, this message translates to:
-  /// **'Due to mature content laws where you are, mature content is not available from here.'**
-  String get matureContentRegionLockedBody;
-
   /// Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device.
   ///
   /// In en, this message translates to:
@@ -7343,30 +7343,6 @@ abstract class FluxerLocalizations {
   /// **'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.'**
   String get ageRangeUnderMinimumBodyGoogle;
 
-  /// Text above the "Unlock mature content" button in the sensitive content settings on iPhone and iPad, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Apple for the age range on the Apple Account, and the app sends it to Fluxer only if it is 18 or over.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
-  String get ageRangeUnlockBody;
-
-  /// Text above the "Unlock mature content" button in the sensitive content settings on Android, shown only on fluxer.com accounts in places where the law says a date of birth typed into the app isn't enough for mature content. The button asks Google Play for the age range on the Google Account, and the app sends it to Fluxer only if it is 18 or over.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
-  String get ageRangeUnlockBodyGoogle;
-
-  /// Link to the help article about unlocking mature content with the age range from Apple or Google, shown in the sensitive content settings.
-  ///
-  /// In en, this message translates to:
-  /// **'How unlocking mature content works'**
-  String get ageRangeUnlockHelpLink;
-
-  /// Button in the sensitive content settings that asks Apple or Google Play for the age range on the account. Apple or Google shows its own prompt first.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock mature content'**
-  String get ageRangeUnlockButton;
-
   /// Shown in the sensitive content settings on iPhone and iPad when the age range from the Apple Account is under 18. The app keeps it on the device and never sends it.
   ///
   /// In en, this message translates to:
@@ -7379,11 +7355,65 @@ abstract class FluxerLocalizations {
   /// **'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.'**
   String get ageRangeUnlockUnderAdultGoogle;
 
-  /// Shown under the "Unlock mature content" button when sending an age range of 18 or over to Fluxer failed.
+  /// Title of the optional setting in the sensitive content settings that stops images and videos in 18+ channels from starting blurred.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer couldn\'t unlock mature content. Please try again later.'**
-  String get ageRangeUnlockFailed;
+  /// **'Show images and videos in 18+ channels without the blur'**
+  String get matureMediaBlurSkipTitle;
+
+  /// Helper text under "Show images and videos in 18+ channels without the blur" in the sensitive content settings on iPhone and iPad.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Apple Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
+  String get matureMediaBlurSkipBody;
+
+  /// Helper text under "Show images and videos in 18+ channels without the blur" in the sensitive content settings on Android.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, images and videos in 18+ channels start blurred and you tap each one to show it. To skip the tapping, you can share the age range on your Google Account. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.'**
+  String get matureMediaBlurSkipBodyGoogle;
+
+  /// Link to the help article about 18+ content, shown in the sensitive content settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more about 18+ content'**
+  String get matureMediaBlurSkipHelpLink;
+
+  /// Button under "Show images and videos in 18+ channels without the blur" that asks Apple or Google for the age range on the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Share age range'**
+  String get matureMediaBlurSkipButton;
+
+  /// Hint under the "Share age range" button when sending the age range failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t use your age range. Please try again later.'**
+  String get matureMediaBlurSkipFailed;
+
+  /// Hint under the "Share age range" button on Android when the age on the Google Account was only typed in by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Google hasn\'t verified the age on your Google Account, so Fluxer can\'t use it to skip the blur. You can still tap each image or video to show it.'**
+  String get matureMediaBlurSkipSourceNotVerified;
+
+  /// Hint under the "Share age range" button on Android when the app was not installed from Google Play.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing the age range on your Google Account needs the copy of Fluxer from Google Play.'**
+  String get matureMediaBlurSkipInstallFromPlayHint;
+
+  /// Hint under the "Share age range" button on Android when Google Play needs the user to finish a step in the Play Store first. The quoted label must match the "Share age range" button.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Share age range\" again.'**
+  String get matureMediaBlurSkipFinishInPlayHint;
+
+  /// Error dialog text when someone who is not an adult tries to join a community marked 18+.
+  ///
+  /// In en, this message translates to:
+  /// **'This community is for adults only.'**
+  String get communityAdultsOnlyMessage;
 
   /// Shown under the "Unlock mature content" button when the account has no date of birth, which Fluxer needs before it accepts an age range.
   ///
@@ -7462,18 +7492,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'To choose \"Show\" here, open Fluxer on the web or on desktop, go to \"Privacy\" in your settings and turn on \"Allow 18+ content on iPhone and iPad\".'**
   String get sensitiveContentAppLockedHint;
-
-  /// Hint under the "Unlock mature content" button on Android when the app was downloaded from outside Google Play, which can't get the age range from Google Play.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.'**
-  String get sensitiveContentInstallFromPlayHint;
-
-  /// Hint under the "Unlock mature content" button on Android when Google Play needs the user to finish a step in the Play Store before it shares an age range. The quoted label must match ageRangeUnlockButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.'**
-  String get sensitiveContentFinishInPlayHint;
 
   /// Filename-like progress label for a temporary message attachment while multiple selected files are uploading.
   ///
@@ -9971,6 +9989,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{You\'re already connected to this voice channel from 1 other device. What would you like to do?} other{You\'re already connected to this voice channel from {count} other devices. What would you like to do?}}'**
   String voiceConnectionConfirmDescription(int count);
+
+  /// Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You\'re already using the one allowed connection for this voice channel. Switch to this device or cancel.} other{You\'re already using all {limit} allowed connections for this voice channel. Switch to this device or cancel.}}'**
+  String voiceConnectionConfirmLimitDescription(int limit);
 
   /// Primary action: disconnect other devices and use this one.
   ///
@@ -13126,6 +13150,42 @@ abstract class FluxerLocalizations {
   /// **'Click to enable pinging the user you\'re replying to.'**
   String get chatReplyMentionEnableTooltip;
 
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for an @mention on replies and you are warned before turning it off. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} wants to be @mentioned on replies.'**
+  String chatReplyMentionWantsMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to asked for no @mention on replies and you are warned before turning it on. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} doesn\'t want to be @mentioned on replies.'**
+  String chatReplyMentionWantsNoMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes an @mention on replies, and turning it off shows no warning. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} prefers to be @mentioned on replies but is fine if you turn it off.'**
+  String chatReplyMentionLikesMentionTooltip(String authorNickname);
+
+  /// Tooltip line and screen reader hint on the reply bar mention toggle. The person you are replying to likes replies without an @mention, and turning it on shows no warning. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'{authorNickname} prefers replies without an @mention but is fine if you turn it on.'**
+  String chatReplyMentionLikesNoMentionTooltip(String authorNickname);
+
+  /// Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to wants an @mention. "it" is the @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to confirm before turning it off.'**
+  String get chatReplyMentionConfirmTurnOffTooltip;
+
+  /// Tooltip line on the reply bar mention toggle, shown under a line saying the person you are replying to doesn't want an @mention. "it" is the @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to confirm before turning it on.'**
+  String get chatReplyMentionConfirmTurnOnTooltip;
+
   /// Accessibility label for the reply bar mention toggle.
   ///
   /// In en, this message translates to:
@@ -15336,6 +15396,90 @@ abstract class FluxerLocalizations {
   /// **'{label} ({count})'**
   String channelSearchTabCount(String label, int count);
 
+  /// Title of the error dialog shown when a message search result can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open search result'**
+  String get channelSearchOpenFailedTitle;
+
+  /// Body of the error dialog shown when a message search result can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is gone, or you lost access to the conversation.'**
+  String get channelSearchOpenFailedBody;
+
+  /// Heading shown above the error message when a message search fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get channelSearchErrorTitle;
+
+  /// Fallback error message shown when a message search fails without a server message.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while searching.'**
+  String get channelSearchErrorFallback;
+
+  /// Error shown at the end of the mobile search results list when loading the next page fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more results.'**
+  String get channelSearchLoadMoreFailed;
+
+  /// Button that retries a failed message search.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get channelSearchTryAgain;
+
+  /// Heading shown when the submitted search query produced no filter and no text the server could search on.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to search for'**
+  String get channelSearchNothingToSearchTitle;
+
+  /// Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'No part of {query} could be applied. Fix the underlined value or add something to search for.'**
+  String channelSearchNothingToSearchBody(String query);
+
+  /// Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {maxPages} pages of results can be shown. Try a more specific search.'**
+  String channelSearchPageLimitNotice(int maxPages);
+
+  /// Accessible label of each pagination page button. Preserve {page}.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page {page}'**
+  String uiPaginationGoToPage(int page);
+
+  /// Accessible label of the pagination ellipsis button that reveals a page number input.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to page'**
+  String get uiPaginationJumpToPage;
+
+  /// Accessible label of the pagination page number input.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page'**
+  String get uiPaginationPageInputLabel;
+
+  /// Accessible label of the search results scope button announcing the current scope. Preserve {label}.
+  ///
+  /// In en, this message translates to:
+  /// **'Search scope: {label}'**
+  String channelSearchScopeStatus(String label);
+
+  /// Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort mode: {label}'**
+  String channelSearchSortStatus(String label);
+
   /// Description for the from: search filter.
   ///
   /// In en, this message translates to:
@@ -15425,6 +15569,84 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'asc or desc'**
   String get channelHeaderSearchFilterDescOrder;
+
+  /// Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a user'**
+  String get channelHeaderSearchFilterDescExcludeUser;
+
+  /// Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude {values}'**
+  String channelHeaderSearchFilterDescExcludeHas(String values);
+
+  /// Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a channel'**
+  String get channelHeaderSearchFilterDescExcludeIn;
+
+  /// Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a hostname, e.g. example.com'**
+  String get channelHeaderSearchFilterDescExcludeLink;
+
+  /// Description for the -filename: search filter. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude part of an attachment filename'**
+  String get channelHeaderSearchFilterDescExcludeFileName;
+
+  /// Description for the -ext: search filter. Sentence case, no trailing punctuation.
+  ///
+  /// In en, this message translates to:
+  /// **'exclude a file extension, e.g. png'**
+  String get channelHeaderSearchFilterDescExcludeFileType;
+
+  /// Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.
+  ///
+  /// In en, this message translates to:
+  /// **'Search scope: {label}'**
+  String channelHeaderSearchScopeButtonLabel(String label);
+
+  /// Accessible label of the message search suggestions list; not visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suggestions'**
+  String get channelHeaderSearchSuggestionsLabel;
+
+  /// Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow keys review suggestions. Enter selects, Escape clears, Tab moves on.'**
+  String get channelHeaderSearchShortcutsHint;
+
+  /// Screen reader announcement of how many message search suggestions are shown. Preserve {count}.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 suggestion available} other{{count} suggestions available}}'**
+  String channelHeaderSearchSuggestionsAvailable(int count);
+
+  /// Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion {position} of {total}'**
+  String channelHeaderSearchSuggestionPosition(int position, int total);
+
+  /// Fallback name for a channel without a name in the message search suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get channelHeaderSearchUnnamedChannel;
+
+  /// Date suggestion in message search for the before, after and on filters that inserts the current date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get channelSearchDateNow;
 
   /// Result count label in channel message search.
   ///
@@ -17223,12 +17445,6 @@ abstract class FluxerLocalizations {
   /// **'Gifts aren\'t available right now.'**
   String get giftPurchaseUnavailable;
 
-  /// Title of the six-month gift card in the Plutonium settings.
-  ///
-  /// In en, this message translates to:
-  /// **'6 month gift'**
-  String get premiumSixMonthGift;
-
   /// Question above the message box after buying a gift from a direct message.
   ///
   /// In en, this message translates to:
@@ -17307,30 +17523,6 @@ abstract class FluxerLocalizations {
   /// **'Never'**
   String get giftCsvNever;
 
-  /// No description provided for @premiumPlutoniumTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock higher limits and exclusive features while supporting an independent communication platform.'**
-  String get premiumPlutoniumTagline;
-
-  /// No description provided for @premiumPurchaseMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase mode'**
-  String get premiumPurchaseMode;
-
-  /// No description provided for @premiumForMe.
-  ///
-  /// In en, this message translates to:
-  /// **'For me'**
-  String get premiumForMe;
-
-  /// No description provided for @premiumAsAGift.
-  ///
-  /// In en, this message translates to:
-  /// **'As a gift'**
-  String get premiumAsAGift;
-
   /// No description provided for @premiumMonthly.
   ///
   /// In en, this message translates to:
@@ -17343,53 +17535,11 @@ abstract class FluxerLocalizations {
   /// **'Yearly'**
   String get premiumYearly;
 
-  /// No description provided for @premiumPerMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'per month'**
-  String get premiumPerMonth;
-
-  /// No description provided for @premiumPerYear.
-  ///
-  /// In en, this message translates to:
-  /// **'per year'**
-  String get premiumPerYear;
-
-  /// No description provided for @premiumOneTimePurchase.
-  ///
-  /// In en, this message translates to:
-  /// **'one-time purchase'**
-  String get premiumOneTimePurchase;
-
-  /// No description provided for @premiumSave17.
-  ///
-  /// In en, this message translates to:
-  /// **'Save 17%'**
-  String get premiumSave17;
-
-  /// No description provided for @premiumUpgradeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade now'**
-  String get premiumUpgradeNow;
-
   /// No description provided for @premiumBuyGift.
   ///
   /// In en, this message translates to:
   /// **'Buy gift'**
   String get premiumBuyGift;
-
-  /// No description provided for @premiumOneYearGift.
-  ///
-  /// In en, this message translates to:
-  /// **'1 year gift'**
-  String get premiumOneYearGift;
-
-  /// No description provided for @premiumOneMonthGift.
-  ///
-  /// In en, this message translates to:
-  /// **'1 month gift'**
-  String get premiumOneMonthGift;
 
   /// No description provided for @premiumScrollPrompt.
   ///
@@ -17408,18 +17558,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Free'**
   String get premiumFreeColumn;
-
-  /// No description provided for @premiumGiftSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gift Plutonium'**
-  String get premiumGiftSectionTitle;
-
-  /// No description provided for @premiumGiftSectionDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Share the Plutonium experience with your friends by purchasing a gift subscription.'**
-  String get premiumGiftSectionDescription;
 
   /// No description provided for @premiumGiftBannerOne.
   ///
@@ -17805,119 +17943,17 @@ abstract class FluxerLocalizations {
   /// **'{monthly} or {yearly}'**
   String storePlutoniumPriceLine(String monthly, String yearly);
 
-  /// No description provided for @storePlutoniumMonthSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'/mo'**
-  String get storePlutoniumMonthSuffix;
-
-  /// No description provided for @storePlutoniumYearSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'/yr'**
-  String get storePlutoniumYearSuffix;
-
   /// No description provided for @storePlutoniumPriceOr.
   ///
   /// In en, this message translates to:
   /// **'or'**
   String get storePlutoniumPriceOr;
 
-  /// No description provided for @storePlutoniumEmojiTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your emojis, everywhere'**
-  String get storePlutoniumEmojiTitle;
-
-  /// No description provided for @storePlutoniumEmojiBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Bring custom emojis and stickers from any of your communities into every chat and community you\'re in.'**
-  String get storePlutoniumEmojiBody;
-
-  /// No description provided for @storePlutoniumProfileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A profile that stands out'**
-  String get storePlutoniumProfileTitle;
-
-  /// No description provided for @storePlutoniumProfileBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Get an animated avatar and banner, a subscriber badge, the four-digit tag you want after your username*, and a separate profile for each community.'**
-  String get storePlutoniumProfileBody;
-
-  /// No description provided for @storePlutoniumFilesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send files up to 500 MB'**
-  String get storePlutoniumFilesTitle;
-
-  /// No description provided for @storePlutoniumFilesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Share full-length videos and big files without shrinking them first. Free accounts can send up to 25 MB.'**
-  String get storePlutoniumFilesBody;
-
-  /// No description provided for @storePlutoniumStreamTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream in 4K at 60 FPS'**
-  String get storePlutoniumStreamTitle;
-
-  /// No description provided for @storePlutoniumStreamBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Share your screen or camera in up to 4K at 60 frames per second. Free accounts stream in up to 720p at 30.'**
-  String get storePlutoniumStreamBody;
-
-  /// Title of the streaming perk on the iOS Plutonium page.
-  ///
-  /// In en, this message translates to:
-  /// **'Stream in higher quality'**
-  String get storePlutoniumStreamTitleIos;
-
-  /// Body of the streaming perk on the iOS Plutonium page.
-  ///
-  /// In en, this message translates to:
-  /// **'Share your screen or camera in up to 1080p at 60 frames per second in the app, and in up to 4K at 60 in the desktop app. Free accounts stream in up to 720p at 30.'**
-  String get storePlutoniumStreamBodyIos;
-
   /// No description provided for @storePlutoniumManageHeading.
   ///
   /// In en, this message translates to:
   /// **'Your subscription'**
   String get storePlutoniumManageHeading;
-
-  /// No description provided for @storePlutoniumCompareTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare Free and Plutonium'**
-  String get storePlutoniumCompareTitle;
-
-  /// No description provided for @storePlutoniumCompareMobileNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Not all of these features are in the mobile app. Some are only available on desktop.'**
-  String get storePlutoniumCompareMobileNote;
-
-  /// No description provided for @storePlutoniumNotAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available'**
-  String get storePlutoniumNotAvailable;
-
-  /// No description provided for @storePlutoniumAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get storePlutoniumAvailable;
-
-  /// No description provided for @storePlutoniumCompareTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the 4-digit number after your username*'**
-  String get storePlutoniumCompareTag;
 
   /// No description provided for @storePlutoniumCompareProfile.
   ///
@@ -17979,23 +18015,11 @@ abstract class FluxerLocalizations {
   /// **'Use custom emojis and stickers in any community'**
   String get storePlutoniumCompareCustomEmoji;
 
-  /// No description provided for @storePlutoniumCompareVideo.
-  ///
-  /// In en, this message translates to:
-  /// **'Video call and screen share quality'**
-  String get storePlutoniumCompareVideo;
-
   /// No description provided for @storePlutoniumCompareAvatar.
   ///
   /// In en, this message translates to:
   /// **'Animated avatar and profile banner'**
   String get storePlutoniumCompareAvatar;
-
-  /// No description provided for @storePlutoniumCompareEarlyAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Early access to new features'**
-  String get storePlutoniumCompareEarlyAccess;
 
   /// No description provided for @storePlutoniumCompareThemes.
   ///
@@ -18003,35 +18027,17 @@ abstract class FluxerLocalizations {
   /// **'Custom themes for the app'**
   String get storePlutoniumCompareThemes;
 
-  /// No description provided for @storePlutoniumVideoFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 720p at 30 FPS'**
-  String get storePlutoniumVideoFree;
-
-  /// No description provided for @storePlutoniumVideoPlutonium.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 4K at 60 FPS'**
-  String get storePlutoniumVideoPlutonium;
-
-  /// Plutonium cell of the video quality row in the iOS Plutonium comparison table.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 1080p at 60 FPS in the app, up to 4K at 60 FPS on desktop'**
-  String get storePlutoniumVideoPlutoniumIos;
-
-  /// No description provided for @storePlutoniumTagFootnote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same. The #0000 tag is reserved for Fluxer Visionary members.'**
-  String get storePlutoniumTagFootnote;
-
-  /// Footnote about the custom tag on the iOS Plutonium page.
+  /// Footnote on the premium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged.
   ///
   /// In en, this message translates to:
   /// **'You can only pick a tag that nobody else with the same username already has. Usernames aren\'t case sensitive, so Mina#4821 and mina#4821 count as the same.'**
-  String get storePlutoniumTagFootnoteIos;
+  String get premiumPageTagFootnoteTags;
+
+  /// Second sentence of the premium page footnote about custom username tags, followed by a link to learn more about Visionary. Keep #0000 unchanged. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'The #0000 tag is reserved for {productName} Visionary members.'**
+  String premiumPageTagFootnoteVisionary(String productName);
 
   /// No description provided for @storePlutoniumLearnVisionary.
   ///
@@ -18039,23 +18045,23 @@ abstract class FluxerLocalizations {
   /// **'Learn more about Visionary.'**
   String get storePlutoniumLearnVisionary;
 
-  /// No description provided for @storePlutoniumDonatePrompt.
+  /// Heading of the summary card in the premium page hero, followed by a short list of perks. productName is the app name.
   ///
   /// In en, this message translates to:
-  /// **'Just want to support Fluxer\'s open source development? '**
-  String get storePlutoniumDonatePrompt;
+  /// **'Subscribing funds {productName} and unlocks'**
+  String premiumPageSummaryLead(String productName);
 
-  /// No description provided for @storePlutoniumDonateLink.
+  /// Item in the summary card on the premium page hero. size is a formatted size such as 500 MB.
   ///
   /// In en, this message translates to:
-  /// **'Donate instead.'**
-  String get storePlutoniumDonateLink;
+  /// **'Uploads up to {size}'**
+  String premiumPageSummaryFiles(String size);
 
-  /// No description provided for @storePlutoniumHighlightsLead.
+  /// Item in the summary card on the premium page hero. countText is count formatted as a number.
   ///
   /// In en, this message translates to:
-  /// **'Subscribing funds Fluxer and unlocks'**
-  String get storePlutoniumHighlightsLead;
+  /// **'{count, plural, one {Send messages up to {countText} character} other {Send messages up to {countText} characters}}'**
+  String premiumPageSummaryMessages(int count, String countText);
 
   /// No description provided for @storePlutoniumHighlightEmoji.
   ///
@@ -18068,18 +18074,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Animated profile and badge, and a custom tag number'**
   String get storePlutoniumHighlightProfile;
-
-  /// No description provided for @storePlutoniumHighlightFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploads up to 500 MB'**
-  String get storePlutoniumHighlightFiles;
-
-  /// No description provided for @storePlutoniumHighlightMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'Send messages up to 4,000 characters'**
-  String get storePlutoniumHighlightMessages;
 
   /// No description provided for @storePlutoniumHighlightCommunityProfile.
   ///
@@ -18159,12 +18153,6 @@ abstract class FluxerLocalizations {
   /// **'The App Store confirmed your purchase, but Plutonium couldn\'t be added to this account. Tap \"Restore purchases\" to try again, or contact support if it still doesn\'t work.'**
   String get storePlutoniumClaimFailedBody;
 
-  /// No description provided for @storePlutoniumSavePercent.
-  ///
-  /// In en, this message translates to:
-  /// **'Save {percent}%'**
-  String storePlutoniumSavePercent(int percent);
-
   /// No description provided for @storePlutoniumWaiting.
   ///
   /// In en, this message translates to:
@@ -18188,6 +18176,306 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get storePlutoniumRetry;
+
+  /// Compact yearly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/yr'**
+  String premiumPageYearlyPrice(String price);
+
+  /// Compact monthly price on the premium page. price is a formatted price. The price is shown bold and the text around it lighter, so keep the period words outside the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/mo'**
+  String premiumPageMonthlyPrice(String price);
+
+  /// Plain line under the yearly price on the premium page. percent is a whole number such as 17.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying yearly costs {percent}% less than paying monthly.'**
+  String premiumPagePriceSaving(int percent);
+
+  /// Short tag on the yearly option in the premium page bottom bar on phones. percent is a whole number such as 17.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String premiumPagePlanSaving(int percent);
+
+  /// premium page button that starts a yearly subscription purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe yearly'**
+  String get premiumPageSubscribeYearly;
+
+  /// premium page button that starts a monthly subscription purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe monthly'**
+  String get premiumPageSubscribeMonthly;
+
+  /// premium page link that opens the gift code settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem a gift code'**
+  String get premiumPageRedeemGiftCode;
+
+  /// premium page button that opens the gift purchase sheet. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift {premiumProductName}'**
+  String premiumPageGift(String premiumProductName);
+
+  /// premium page hero text for people without the paid tier. premiumProductName is the paid tier name and productName is the app name, both set by the instance.
+  ///
+  /// In en, this message translates to:
+  /// **'{premiumProductName} is the main way people support {productName}. You get higher limits and a few extras on your own account in return.'**
+  String premiumPageHeroLead(String premiumProductName, String productName);
+
+  /// Link on the premium page hero on self-hosted instances. premiumProductName is the paid tier name set by the instance. Opens a page chosen by the instance admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more about {premiumProductName}'**
+  String premiumPagePremiumInfoLink(String premiumProductName);
+
+  /// premium page text for members. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a {premiumProductName} member. Thanks for supporting an independent communication platform.'**
+  String premiumPageMemberThanks(String premiumProductName);
+
+  /// premium page text for members on a self-hosted instance. premiumProductName is the paid tier name set by the instance.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a {premiumProductName} member.'**
+  String premiumPageMember(String premiumProductName);
+
+  /// premium page hero text for members on gifted time. premiumProductName is the paid tier name. date is a formatted calendar date.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone gifted you {premiumProductName}. Your perks stay active until {date}.'**
+  String premiumPageGiftedThanks(String premiumProductName, String date);
+
+  /// premium page hero text when a subscription has ended. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {premiumProductName} perks have ended. Subscribe again to bring them back.'**
+  String premiumPageLapsed(String premiumProductName);
+
+  /// premium page hero text while a failed renewal is in its grace period.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not renew your subscription. Update your payment method to keep your perks.'**
+  String get premiumPageGrace;
+
+  /// premium page hero text while gifted time is in its short grace period after ending. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gift time has ended. Subscribe to keep {premiumProductName}.'**
+  String premiumPageGiftGrace(String premiumProductName);
+
+  /// Quote from the founder of Fluxer on the premium page, shown above his photo and name. Keep Fluxer Platform AB unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won\'t take any. Fluxer is paid for by the people who use it and choose to support it.'**
+  String get premiumPageAboutCompany;
+
+  /// Role shown under the name of the founder of Fluxer, below his quote on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator of Fluxer'**
+  String get premiumPageAboutFounderRole;
+
+  /// Link at the end of the premium page section about the company. Opens a help article on the website. productName is the app name and premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {productName} has {premiumProductName}'**
+  String premiumPageAboutLink(String productName, String premiumProductName);
+
+  /// Heading of the premium page list of everything the paid tier changes on your account. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'What {premiumProductName} adds'**
+  String premiumPageAddsTitle(String premiumProductName);
+
+  /// Caption under a premium page illustration of a screen share. resolution is a video size such as 4K or 1080p, fps is a number such as 120.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share in up to {resolution} at {fps} fps'**
+  String premiumPageShowcaseStream(String resolution, String fps);
+
+  /// Caption under a premium page illustration of a screen share in the iOS app. resolution is a video size such as 4K, fps is a number such as 120.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share in up to {resolution} at {fps} fps in the desktop app'**
+  String premiumPageShowcaseStreamIos(String resolution, String fps);
+
+  /// Caption on the premium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'Send files up to {size}'**
+  String premiumPageShowcaseUpload(String size);
+
+  /// Badge on the premium page screen share illustration. resolution is a technical token such as 4K. FPS is a technical token.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolution} {fps} FPS'**
+  String premiumPageStreamBadge(String resolution, String fps);
+
+  /// Video quality value on the premium page, such as "720p at 30 fps".
+  ///
+  /// In en, this message translates to:
+  /// **'{resolution} at {fps} fps'**
+  String premiumPageVideoQualityValue(String resolution, String fps);
+
+  /// premium page list item for the custom username tag perk.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the 4-digit number after your username'**
+  String get premiumPagePerkCustomTag;
+
+  /// premium page list item for screen share resolution and frame rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share quality'**
+  String get premiumPagePerkScreenShare;
+
+  /// premium page list item for camera video resolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera quality'**
+  String get premiumPagePerkCamera;
+
+  /// premium page list item for the voice channel entrance sound perk.
+  ///
+  /// In en, this message translates to:
+  /// **'An entrance sound that plays when you join a voice channel'**
+  String get premiumPagePerkEntranceSound;
+
+  /// Screen reader label for the asterisk that jumps to the custom tag footnote on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnote about custom tags'**
+  String get premiumPageTagFootnoteMarker;
+
+  /// Heading of the premium page section about what every account and every community gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for everyone'**
+  String get premiumPageFreeTitle;
+
+  /// premium page heading over the list of what every account gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get premiumPageFreeAccountTitle;
+
+  /// premium page heading over the list of what every community gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Every community'**
+  String get premiumPageFreeCommunityTitle;
+
+  /// premium page item in the list of what every account gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Join up to {countText} community} other {Join up to {countText} communities}}'**
+  String premiumPageFreeCommunities(int count, String countText);
+
+  /// premium page item in the list of what every account gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Messages up to {countText} character long} other {Messages up to {countText} characters long}}'**
+  String premiumPageFreeMessageLength(int count, String countText);
+
+  /// premium page item in the list of what every account gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice and video calls and screen sharing'**
+  String get premiumPageFreeCalls;
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} custom emoji} other {{countText} custom emojis}}'**
+  String premiumPageFreeEmojis(int count, String countText);
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} sticker} other {{countText} stickers}}'**
+  String premiumPageFreeStickers(int count, String countText);
+
+  /// premium page item in the list of what every community gets for free.
+  ///
+  /// In en, this message translates to:
+  /// **'Role icons'**
+  String get premiumPageFreeRoleIcons;
+
+  /// premium page item in the list of what every community gets for free. Means the community icon and banner.
+  ///
+  /// In en, this message translates to:
+  /// **'An animated icon and banner'**
+  String get premiumPageFreeAnimatedIcon;
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} role} other {{countText} roles}}'**
+  String premiumPageFreeRoles(int count, String countText);
+
+  /// premium page item in the list of what every community gets for free. countText is count formatted as a number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{countText} channel} other {{countText} channels}}'**
+  String premiumPageFreeChannels(int count, String countText);
+
+  /// Note under the list of what every community gets for free on the premium page. Boosts means paying to upgrade a community. premiumProductName is the paid tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no boosts. {premiumProductName} only changes your own account.'**
+  String premiumPageFreeNoBoosts(String premiumProductName);
+
+  /// Heading of the premium page section about the Operator Pass and donations. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to support {productName}'**
+  String premiumPageSupportTitle(String productName);
+
+  /// Text under the premium page heading about other ways to support the app. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support {productName}.'**
+  String premiumPageSupportLead(String productName);
+
+  /// Short description of the Operator Pass on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'A one-time purchase that comes with a numbered certificate.'**
+  String get premiumPageOperatorPassBody;
+
+  /// Link on the premium page that opens the donation page on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get premiumPageDonateTitle;
+
+  /// Short description of donations on the premium page.
+  ///
+  /// In en, this message translates to:
+  /// **'Give any amount, once, every month or every year.'**
+  String get premiumPageDonateBody;
+
+  /// Line at the end of the premium page. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'If you choose to support {productName}, thank you.'**
+  String premiumPageClosing(String productName);
+
+  /// Line at the end of the premium page for members on gifted time.
+  ///
+  /// In en, this message translates to:
+  /// **'Your remaining gift time is added after your paid period.'**
+  String get premiumPageClosingGift;
 
   /// No description provided for @storePlutoniumVisionaryStatus.
   ///
@@ -18843,35 +19131,71 @@ abstract class FluxerLocalizations {
   /// **'No preference'**
   String get notificationsMentionNoPreferenceName;
 
-  /// Description for the no preference mention option.
+  /// Description of the "No preference" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Respect the sender\'s intent, with no warning when they toggle the @ mention'**
-  String get notificationsMentionNoPreferenceDescription;
+  /// **'People choose whether to @mention you when they reply.'**
+  String get notificationsMentionNoPreferenceBody;
 
-  /// Mention preference option: prefer @mention.
+  /// Reply mention preference option. Replies @mention the user by default and people can turn it off without a warning. The @ is literal. Keep it concise.
   ///
   /// In en, this message translates to:
   /// **'Prefer @mention'**
   String get notificationsMentionPreferMentionName;
 
-  /// Description for the prefer @mention option.
+  /// Description of the "Prefer @mention" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Default replies to @mention you, and warn the sender if they disable it'**
-  String get notificationsMentionPreferMentionDescription;
+  /// **'Replies @mention you by default. People can turn it off without a warning.'**
+  String get notificationsMentionPreferMentionBody;
 
-  /// Mention preference option: prefer no @mention.
+  /// Reply mention preference option. Replies @mention the user by default and people are warned before turning it off. The @ is literal. Keep it concise.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer @mention, with a warning'**
+  String get notificationsMentionPreferMentionWarnName;
+
+  /// Description of the "Prefer @mention, with a warning" option. The @ button is the mention toggle above the message box. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies @mention you by default. People see a lock on the @ button and are asked to confirm before turning it off.'**
+  String get notificationsMentionPreferMentionWarnBody;
+
+  /// Reply mention preference option. Replies do not @mention the user by default and people can turn it on without a warning. The @ is literal. Keep it concise.
   ///
   /// In en, this message translates to:
   /// **'Prefer no @mention'**
   String get notificationsMentionPreferNoMentionName;
 
-  /// Description for the prefer no @mention option.
+  /// Description of the "Prefer no @mention" reply mention option. The @ character is literal.
   ///
   /// In en, this message translates to:
-  /// **'Default replies to omit the @mention, and warn the sender if they enable it'**
-  String get notificationsMentionPreferNoMentionDescription;
+  /// **'Replies don\'t @mention you by default. People can turn it on without a warning.'**
+  String get notificationsMentionPreferNoMentionBody;
+
+  /// Reply mention preference option. Replies do not @mention the user by default and people are warned before turning it on. The @ is literal. Keep it concise.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer no @mention, with a warning'**
+  String get notificationsMentionPreferNoMentionWarnName;
+
+  /// Description of the "Prefer no @mention, with a warning" option. The @ button is the mention toggle above the message box. The @ character is literal.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies don\'t @mention you by default. People see a lock on the @ button and are asked to confirm before turning it on.'**
+  String get notificationsMentionPreferNoMentionWarnBody;
+
+  /// Settings search synonym for the reply mention preference. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get notificationsMentionPreferenceSearchWarning;
+
+  /// Settings search synonym for the lock shown on the reply @mention button. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get notificationsMentionPreferenceSearchLock;
 
   /// Notifications settings section title for TTS controls.
   ///
@@ -20740,23 +21064,11 @@ abstract class FluxerLocalizations {
   /// **'People'**
   String get quickSwitcherSectionPeople;
 
-  /// Quick switcher section header for group DM results.
-  ///
-  /// In en, this message translates to:
-  /// **'Group messages'**
-  String get quickSwitcherSectionGroupMessages;
-
   /// Quick switcher section header for text channel results.
   ///
   /// In en, this message translates to:
   /// **'Text channels'**
   String get quickSwitcherSectionTextChannels;
-
-  /// Quick switcher section header for thread and forum post results.
-  ///
-  /// In en, this message translates to:
-  /// **'Threads'**
-  String get quickSwitcherSectionThreads;
 
   /// Quick switcher section header for voice channel results.
   ///
@@ -20769,12 +21081,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Communities'**
   String get quickSwitcherSectionCommunities;
-
-  /// Quick switcher section header for settings results.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get quickSwitcherSectionSettings;
 
   /// Quick switcher label for navigating to the home DM list.
   ///
@@ -20877,60 +21183,6 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Try a different name.'**
   String get quickSwitcherFriendsNoMatchHint;
-
-  /// Quick switcher search alias for user settings.
-  ///
-  /// In en, this message translates to:
-  /// **'User'**
-  String get quickSwitcherSearchAliasUser;
-
-  /// Quick switcher search alias for user settings.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get quickSwitcherSearchAliasYou;
-
-  /// Quick switcher search alias for the home DM list.
-  ///
-  /// In en, this message translates to:
-  /// **'DM'**
-  String get quickSwitcherSearchAliasDm;
-
-  /// Quick switcher search alias for the home DM list.
-  ///
-  /// In en, this message translates to:
-  /// **'DMs'**
-  String get quickSwitcherSearchAliasDms;
-
-  /// Quick switcher search alias for the home DM list.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages'**
-  String get quickSwitcherSearchAliasMessages;
-
-  /// Quick switcher search alias for favorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Fav'**
-  String get quickSwitcherSearchAliasFav;
-
-  /// Quick switcher search alias for favorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Starred'**
-  String get quickSwitcherSearchAliasStarred;
-
-  /// Quick switcher search alias for notifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Inbox'**
-  String get quickSwitcherSearchAliasInbox;
-
-  /// Quick switcher search alias for bookmarks.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get quickSwitcherSearchAliasSaved;
 
   /// Accessible label for icon-only close buttons.
   ///
@@ -27537,6 +27789,18 @@ abstract class FluxerLocalizations {
   /// **'Lets other communities follow this channel and get copies of what you publish.'**
   String get channelSettingsAnnouncementChannelDescription;
 
+  /// Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderators can see anonymous votes'**
+  String get channelSettingsModeratorsSeeAnonymousVotes;
+
+  /// Description under the Moderators can see anonymous votes switch in channel settings. "See votes on anonymous polls" is the name of a permission and must match its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted.'**
+  String get channelSettingsModeratorsSeeAnonymousVotesDescription;
+
   /// No description provided for @channelSettingsStopAnnouncementTitle.
   ///
   /// In en, this message translates to:
@@ -30345,6 +30609,24 @@ abstract class FluxerLocalizations {
   /// **'Unread messages'**
   String get desktopBadgeUnreadMessagesNoCount;
 
+  /// Notification setting toggle on mobile. Shows a banner at the top of the app when a message arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in-app notifications'**
+  String get notificationsInAppLabel;
+
+  /// Description for the in-app notifications toggle on mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a banner at the top of the app when a new message arrives while you\'re using it.'**
+  String get notificationsInAppDescription;
+
+  /// Screen reader hint for the in-app message notification banner shown at the top of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to open. Swipe left for the next notification.'**
+  String get inAppNotificationSemanticsHint;
+
   /// Notification setting toggle on desktop. Shows a dot on the app icon when there are unread messages without mentions.
   ///
   /// In en, this message translates to:
@@ -31600,6 +31882,81 @@ abstract class FluxerLocalizations {
   /// **'Default'**
   String get searchProviderDefaultHint;
 
+  /// Title of the dialog that asks the user to choose a web search provider the first time they search the web.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a web search provider'**
+  String get searchProviderPickerWebSearchTitle;
+
+  /// Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reverse image search provider'**
+  String get searchProviderPickerReverseImageTitle;
+
+  /// Title of the dialog that asks the user to choose a translation provider the first time they translate text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a translation provider'**
+  String get searchProviderPickerTranslationTitle;
+
+  /// Label of the provider select in the web search provider picker dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search provider'**
+  String get searchProviderPickerWebSearchLabel;
+
+  /// Label of the provider select in the reverse image search provider picker dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse image search provider'**
+  String get searchProviderPickerReverseImageLabel;
+
+  /// Label of the provider select in the translation provider picker dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation provider'**
+  String get searchProviderPickerTranslationLabel;
+
+  /// Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where {productName} should search highlighted text. We\'ll remember your pick. You can change it or add your own provider later in {settingsPath}.'**
+  String searchProviderPickerWebSearchDescription(
+    String productName,
+    String settingsPath,
+  );
+
+  /// Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where {productName} should send images for reverse image search. We\'ll remember your pick. You can change it or add your own provider later in {settingsPath}.'**
+  String searchProviderPickerReverseImageDescription(
+    String productName,
+    String settingsPath,
+  );
+
+  /// Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where {productName} should send highlighted text for translation. We\'ll remember your pick. You can change it or add your own provider later in {settingsPath}.'**
+  String searchProviderPickerTranslationDescription(
+    String productName,
+    String settingsPath,
+  );
+
+  /// Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.
+  ///
+  /// In en, this message translates to:
+  /// **'{settings} > {section}'**
+  String searchProviderPickerSettingsPath(String settings, String section);
+
+  /// Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchProviderPickerSearchAction;
+
   /// Message context menu action that copies the selected text.
   ///
   /// In en, this message translates to:
@@ -32289,6 +32646,89 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Session expired'**
   String get quickSwitcherAccountSessionExpired;
+
+  /// Quick switcher section header above the channels the user visited most recently.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous channels'**
+  String get quickSwitcherSectionPreviousChannels;
+
+  /// Quick switcher section header above the unread channels of the current community.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread channels'**
+  String get quickSwitcherSectionUnreadChannels;
+
+  /// Quick switcher header shown while the query starts with # and only text channels are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching text channels'**
+  String get quickSwitcherSearchingTextChannels;
+
+  /// Quick switcher header shown while the query starts with ! and only voice channels are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching voice channels'**
+  String get quickSwitcherSearchingVoiceChannels;
+
+  /// Quick switcher header shown while the query starts with * and only communities are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching communities'**
+  String get quickSwitcherSearchingCommunities;
+
+  /// Quick switcher result title shown when the query is a pasted channel or message link.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to message'**
+  String get quickSwitcherGoToMessage;
+
+  /// Quick switcher result title shown when the query is a pasted app deep link.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get quickSwitcherOpenLink;
+
+  /// Screen reader announcement while the quick switcher is fetching community members for an @ search.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for people...'**
+  String get quickSwitcherSearchingPeople;
+
+  /// Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete suggestion for {query}: {label}, {position} of {count}'**
+  String quickSwitcherSuggestionForQuery(
+    String query,
+    String label,
+    int position,
+    int count,
+  );
+
+  /// Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete suggestion: {label}, {position} of {count}'**
+  String quickSwitcherSuggestion(String label, int position, int count);
+
+  /// Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count}'**
+  String quickSwitcherResultPosition(int position, int count);
+
+  /// Empty state title in the quick switcher before typing, when there are no recent channels to list yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent channels show up here'**
+  String get quickSwitcherRecentChannelsEmpty;
+
+  /// Empty state title in the quick switcher scoped to other accounts when no other account is signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'No other accounts are signed in'**
+  String get quickSwitcherNoOtherAccounts;
 
   /// Accessibility label for the options button on a built-in keybind row.
   ///
@@ -33100,6 +33540,24 @@ abstract class FluxerLocalizations {
   /// **'Ask to speak in this stage. Stage moderators decide who becomes a speaker.'**
   String get permissionRequestToSpeakChannelDescription;
 
+  /// Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate stage'**
+  String get permissionModerateStage;
+
+  /// Permission description at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels.'**
+  String get permissionModerateStageDescription;
+
+  /// Permission description at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel.'**
+  String get permissionModerateStageChannelDescription;
+
   /// Permission editor section for stage channel permissions.
   ///
   /// In en, this message translates to:
@@ -33550,6 +34008,12 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, one {You\'re already in this stage on {count} other device. What would you like to do?} other {You\'re already in this stage on {count} other devices. What would you like to do?}}'**
   String stageOtherDevicesPrompt(int count);
 
+  /// Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, =1{You\'re already in this stage on another device. Switch to this device or cancel.} other{You\'re already using all {limit} allowed connections for this stage. Switch to this device or cancel.}}'**
+  String stageOtherDevicesLimitPrompt(int limit);
+
   /// Spoken after a button's name while it is recording, e.g. 'Voice message, recording'.
   ///
   /// In en, this message translates to:
@@ -33567,6 +34031,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'More options'**
   String get a11yMoreOptions;
+
+  /// Screen reader hint on a button that opens a pop-up menu, such as the options button inside a search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a menu'**
+  String get a11yOpensMenu;
 
   /// Spoken channel kind after a channel name.
   ///
@@ -34850,6 +35320,12 @@ abstract class FluxerLocalizations {
   /// **'Turn on music'**
   String get stageMusicTurnOn;
 
+  /// Tooltip shown when the stage waiting music is blocked because the stage is live.
+  ///
+  /// In en, this message translates to:
+  /// **'Music is off while the stage is live'**
+  String get stageMusicLive;
+
   /// Tooltip shown when the stage waiting music is blocked because you are deafened.
   ///
   /// In en, this message translates to:
@@ -35047,6 +35523,2268 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'typing'**
   String get navA11yTyping;
+
+  /// Menu item that opens the form for creating a poll in the current channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create poll'**
+  String get composerPlusCreatePoll;
+
+  /// Title of the dialog for creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a poll'**
+  String get pollCreateTitle;
+
+  /// Button that posts a new poll in the channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get pollCreatePost;
+
+  /// Label of the question field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get pollCreateQuestionLabel;
+
+  /// Placeholder of the question field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to ask?'**
+  String get pollCreateQuestionHint;
+
+  /// Error shown when someone tries to post a poll without a question.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a question.'**
+  String get pollCreateQuestionRequired;
+
+  /// Label of the answer fields when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get pollCreateAnswersLabel;
+
+  /// Placeholder of one answer field when creating a poll. number is the position of the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer {number}'**
+  String pollCreateAnswerHint(int number);
+
+  /// Error shown when someone tries to post a poll without any answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one answer.'**
+  String get pollCreateAnswerRequired;
+
+  /// Button that adds another answer field when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add answer'**
+  String get pollCreateAddAnswer;
+
+  /// Accessible label of the button that removes an answer field. number is the position of the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove answer {number}'**
+  String pollCreateRemoveAnswer(int number);
+
+  /// Button that picks an emoji for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji'**
+  String get pollCreateAddEmoji;
+
+  /// Button next to the poll question field that inserts an emoji into the question.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji to question'**
+  String get pollCreateAddEmojiToQuestion;
+
+  /// Button that picks a different emoji for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change emoji'**
+  String get pollCreateChangeEmoji;
+
+  /// Button that removes the emoji from a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove emoji'**
+  String get pollCreateRemoveEmoji;
+
+  /// Label of the field that sets how long a poll stays open.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get pollCreateDurationLabel;
+
+  /// Switch that lets voters pick more than one answer on a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow multiple answers'**
+  String get pollCreateAllowMultiple;
+
+  /// Label of the choice between public and anonymous votes when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get pollCreateVotesLabel;
+
+  /// Option when creating a poll. Everyone who can see the poll can see who voted for each answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get pollCreateVotesPublic;
+
+  /// Option when creating a poll. Other members only see the vote counts, not who voted for which answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get pollCreateVotesAnonymous;
+
+  /// Title of the collapsed section with the less common poll settings, such as when results are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get pollCreateMoreOptions;
+
+  /// Label of the choice of when the vote counts of a poll are shown, when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get pollCreateShowResultsLabel;
+
+  /// Option when creating a poll. The vote counts are shown at any time.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get pollCreateResultsAlways;
+
+  /// Hint under the Always option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see the counts while the poll is open.'**
+  String get pollCreateResultsAlwaysHint;
+
+  /// Option when creating a poll. Each person sees the vote counts once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'After voting'**
+  String get pollCreateResultsAfterVoting;
+
+  /// Hint under the After voting option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'People see the counts once they vote.'**
+  String get pollCreateResultsAfterVotingHint;
+
+  /// Option when creating a poll. The vote counts are shown once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'When the poll ends'**
+  String get pollCreateResultsAfterEnd;
+
+  /// Hint under the When the poll ends option of Show results when creating a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts stay hidden until the poll ends.'**
+  String get pollCreateResultsAfterEndHint;
+
+  /// Summary next to More options when creating a poll. The vote counts are shown at any time.
+  ///
+  /// In en, this message translates to:
+  /// **'Results always shown'**
+  String get pollCreateResultsSummaryAlways;
+
+  /// Summary next to More options when creating a poll. Each person sees the vote counts once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'Results shown after voting'**
+  String get pollCreateResultsSummaryAfterVoting;
+
+  /// Summary next to More options when creating a poll. The vote counts are shown once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Results shown when the poll ends'**
+  String get pollCreateResultsSummaryAfterEnd;
+
+  /// Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as "Results shown when the poll ends".
+  ///
+  /// In en, this message translates to:
+  /// **'{results}, multiple answers allowed'**
+  String pollCreateSummaryWithMultiple(String results);
+
+  /// Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change these after posting.'**
+  String get pollCreateSettingsFixed;
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour} other{{count} hours}}'**
+  String pollDurationHours(int count);
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day} other{{count} days}}'**
+  String pollDurationDays(int count);
+
+  /// Poll duration option.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} week} other{{count} weeks}}'**
+  String pollDurationWeeks(int count);
+
+  /// Hint under a poll question when only one answer can be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one answer'**
+  String get pollSelectOneAnswer;
+
+  /// Hint under a poll question when more than one answer can be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more answers'**
+  String get pollSelectMultipleAnswers;
+
+  /// Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what.
+  ///
+  /// In en, this message translates to:
+  /// **'Public poll. Everyone in this channel can see how you vote.'**
+  String get pollPrivacyPublic;
+
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous poll. Moderators can see how you vote, other members can\'t.'**
+  String get pollPrivacyModerators;
+
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous poll. Other members and moderators can\'t see how you vote.'**
+  String get pollPrivacyAnonymous;
+
+  /// Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous poll. Other people in this group can\'t see how you vote.'**
+  String get pollPrivacyAnonymousGroup;
+
+  /// Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
+  ///
+  /// In en, this message translates to:
+  /// **'In a small group, the count changing can give your vote away.'**
+  String get pollPrivacySmallGroup;
+
+  /// Line on a poll whose vote counts are shown to each person once they have voted.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show after you vote.'**
+  String get pollResultsAfterVoting;
+
+  /// Line on a poll whose vote counts are shown to everyone once the poll has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show when the poll ends.'**
+  String get pollResultsAfterEnd;
+
+  /// Footer text on a poll that no longer takes votes.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll closed'**
+  String get pollClosed;
+
+  /// Button that sends the selected poll answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get pollVote;
+
+  /// Button that removes your vote from a poll so you can vote again.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vote'**
+  String get pollRemoveVote;
+
+  /// Button that shows the poll results before you vote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get pollShowResults;
+
+  /// Button that leaves the poll results and returns to voting.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get pollGoBack;
+
+  /// Accessible label of the vote count button on a poll answer. answer is the answer text.
+  ///
+  /// In en, this message translates to:
+  /// **'Show voters for {answer}'**
+  String pollShowVoters(String answer);
+
+  /// Accessible label for the check mark on the poll answer you voted for.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote'**
+  String get pollYourVote;
+
+  /// Label for the answer that got the most votes when the poll closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Winning answer'**
+  String get pollWinningAnswer;
+
+  /// Accessible label for an answer that shares the most votes with another answer when the poll closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tied for most votes'**
+  String get pollTiedForMostVotes;
+
+  /// Number of votes on a poll or on one answer of a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} vote} other{{count} votes}}'**
+  String pollVoteCount(int count);
+
+  /// Empty state in the list of people who voted for a poll answer.
+  ///
+  /// In en, this message translates to:
+  /// **'No votes yet'**
+  String get pollNoVotesYet;
+
+  /// Accessible label of a poll answer in the votes list. answer is the answer text, votes is how many votes it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{answer}, {votes}'**
+  String pollAnswerVotes(String answer, String votes);
+
+  /// Time left before a poll closes, when it closes within a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute left'**
+  String get pollLessThanAMinuteLeft;
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} minute left} other{{count} minutes left}}'**
+  String pollMinutesLeft(int count);
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour left} other{{count} hours left}}'**
+  String pollHoursLeft(int count);
+
+  /// Time left before a poll closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} day left} other{{count} days left}}'**
+  String pollDaysLeft(int count);
+
+  /// Message menu item that closes your poll before its set end time.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll now'**
+  String get pollEnd;
+
+  /// Title of the dialog that asks the poll author to confirm ending their poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll now?'**
+  String get pollEndTitle;
+
+  /// Body of the dialog that asks the poll author to confirm ending their poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'Voting stops right away and everyone sees the final results.'**
+  String get pollEndBody;
+
+  /// Confirm button in the dialog that ends a poll early.
+  ///
+  /// In en, this message translates to:
+  /// **'End poll'**
+  String get pollEndConfirm;
+
+  /// Toast shown when ending a poll early fails.
+  ///
+  /// In en, this message translates to:
+  /// **'The poll couldn\'t be ended. Try again.'**
+  String get pollEndFailed;
+
+  /// Toast shown when someone who is timed out tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t vote in polls while you\'re timed out.'**
+  String get pollVoteTimedOut;
+
+  /// Toast shown when someone votes on a poll that closed before the server got the vote.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll has ended.'**
+  String get pollVoteEnded;
+
+  /// Toast shown when a vote is for an answer the poll does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer isn\'t part of this poll.'**
+  String get pollVoteUnknownAnswer;
+
+  /// Toast shown when someone picks more than one answer on a poll that allows one.
+  ///
+  /// In en, this message translates to:
+  /// **'This poll only allows one answer.'**
+  String get pollVoteSingleAnswer;
+
+  /// Toast shown when an answer already has the most votes a poll answer can hold.
+  ///
+  /// In en, this message translates to:
+  /// **'That answer already has the most votes it can get.'**
+  String get pollVoteLimitReached;
+
+  /// Toast shown when a poll vote fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote didn\'t go through. Try again.'**
+  String get pollVoteFailed;
+
+  /// Toast shown when someone without an email tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an email to vote in polls.'**
+  String get pollVoteAddEmail;
+
+  /// Toast shown when someone with an unconfirmed email tries to vote in a poll.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email to vote in polls.'**
+  String get pollVoteConfirmEmail;
+
+  /// Shown when the server refuses to send a poll because polls are not turned on for this account.
+  ///
+  /// In en, this message translates to:
+  /// **'Polls aren\'t available for your account.'**
+  String get pollsUnavailable;
+
+  /// Shown in the message posted when a poll ends and more than one answer got the most votes.
+  ///
+  /// In en, this message translates to:
+  /// **'The results were tied'**
+  String get pollResultTied;
+
+  /// Label under "The results were tied" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Tied answers'**
+  String get pollResultTiedAnswers;
+
+  /// Shown next to "Tied answers" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} each'**
+  String pollResultTiedPercent(String percent);
+
+  /// Shown in the message posted when a poll ends without any votes.
+  ///
+  /// In en, this message translates to:
+  /// **'There were no votes'**
+  String get pollResultNoVotes;
+
+  /// Button that jumps to the poll from the message posted when the poll ends.
+  ///
+  /// In en, this message translates to:
+  /// **'View poll'**
+  String get pollResultViewPoll;
+
+  /// System message posted when a poll ends. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'{username}\'s poll {question} has closed.'**
+  String systemPollClosed(String username, String question);
+
+  /// Notification body shown for a message that is a poll. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll: {question}'**
+  String notificationPollPreview(String question);
+
+  /// Notification body shown when a poll ends. question is the poll question.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll closed: {question}'**
+  String notificationPollClosedPreview(String question);
+
+  /// Permission name: allows posting polls in text channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Create polls'**
+  String get permissionCreatePolls;
+
+  /// Permission description for the Create polls permission at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Post polls that members can vote on.'**
+  String get permissionCreatePollsDescription;
+
+  /// Permission description in the channel permissions editor for the Create polls permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Post polls in this channel.'**
+  String get permissionCreatePollsChannelDescription;
+
+  /// Permission name: allows seeing who voted for each answer on anonymous polls.
+  ///
+  /// In en, this message translates to:
+  /// **'See votes on anonymous polls'**
+  String get permissionSeeVotesOnAnonymousPolls;
+
+  /// Permission description at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on.'**
+  String get permissionSeeVotesOnAnonymousPollsDescription;
+
+  /// Permission description at channel scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
+  ///
+  /// In en, this message translates to:
+  /// **'See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on.'**
+  String get permissionSeeVotesOnAnonymousPollsChannelDescription;
+
+  /// Title of the Roles page and the Roles row at the top of the channel list. Members pick self-assignable roles on that page.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get selfAssignableRolesPageTitle;
+
+  /// Title of the Roles page when the community has turned off self-assignable roles or has none set up for members.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s nothing to pick here'**
+  String get selfAssignableRolesNotAvailableTitle;
+
+  /// Description of the Roles page when there are no self-assignable roles for the current member.
+  ///
+  /// In en, this message translates to:
+  /// **'This community doesn\'t have any roles you can pick.'**
+  String get selfAssignableRolesNotAvailableBody;
+
+  /// Intro text at the top of the Roles page, where members give themselves self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick roles for yourself. You can change them at any time.'**
+  String get selfAssignableRolesIntro;
+
+  /// Shown on the Roles page under a self-assignable role section whose roles were all deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can\'t see this section until it has a role.'**
+  String get selfAssignableRolesEmptySectionHint;
+
+  /// Hint on the Roles page above the roles of a self-assignable role section where members can only have one role. Picking another role swaps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one'**
+  String get selfAssignableRolesPickOne;
+
+  /// Hint on the Roles page above the roles of a self-assignable role section that limits how many of its roles a member can have. count is the limit and is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to {count}'**
+  String selfAssignableRolesPickUpTo(int count);
+
+  /// Shown on the Roles page under a self-assignable role section that only members with certain roles can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members with a required role can see this section.'**
+  String get selfAssignableRolesLockedSectionHint;
+
+  /// Empty state of the Roles page for community managers when no self-assignable role sections exist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a section with some text and roles, and members can pick those roles here.'**
+  String get selfAssignableRolesNoSectionsForEditors;
+
+  /// Empty state of the Roles page for members when the community has no self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no roles to pick right now.'**
+  String get selfAssignableRolesNoRolesToPick;
+
+  /// Button that adds a new section to the self-assignable role editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add section'**
+  String get selfAssignableRolesAddSection;
+
+  /// Label of the pencil button on the Roles page, and of the button in the community roles settings, that opens the editor for self-assignable role sections.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sections'**
+  String get selfAssignableRolesEditSections;
+
+  /// Title of the notice on the Roles page when the member doesn't meet the community's verification level yet. The roles are shown but can't be picked.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t pick roles yet'**
+  String get selfAssignableRolesCantPickYetTitle;
+
+  /// Notice on the Roles page when the community requires accounts to be a few minutes old. A countdown next to it shows when the member can pick roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is too new to pick roles in this community.'**
+  String get selfAssignableRolesAccountTooNew;
+
+  /// Notice on the Roles page when the community requires members to have joined a few minutes ago. A countdown next to it shows when the member can pick roles.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t been a member of this community long enough to pick roles.'**
+  String get selfAssignableRolesNotMemberLongEnough;
+
+  /// Notice on the Roles page when a moderator has timed out the member. A countdown next to it shows when the timeout ends.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t pick roles while you\'re timed out.'**
+  String get selfAssignableRolesTimedOut;
+
+  /// Notice on the Roles page when the community requires a finished account. A button next to it starts the missing step, such as adding or confirming an email.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setting up your account to pick roles in this community.'**
+  String get selfAssignableRolesFinishAccount;
+
+  /// Error under a self-assignable role section in the editor when one of its roles has moderation or admin permissions, in the community or in a channel. The section cannot be saved until that role is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles with moderation or admin permissions can\'t be self-assignable.'**
+  String get selfAssignableRolesRoleElevated;
+
+  /// Error under a self-assignable role section in the editor when one of its roles is not below every role with moderation permissions in the role list. The section cannot be saved until that role is moved down or removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assignable roles must be below every role with moderation permissions.'**
+  String get selfAssignableRolesRoleAboveModerators;
+
+  /// Heading of one section card in the self-assignable role section editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Section {sectionNumber}'**
+  String selfAssignableRolesSectionNumber(int sectionNumber);
+
+  /// Accessible label of the button that moves a section one place up in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Move section {sectionNumber} up'**
+  String selfAssignableRolesMoveSectionUp(int sectionNumber);
+
+  /// Accessible label of the button that moves a section one place down in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Move section {sectionNumber} down'**
+  String selfAssignableRolesMoveSectionDown(int sectionNumber);
+
+  /// Accessible label of the button that removes a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete section {sectionNumber}'**
+  String selfAssignableRolesDeleteSection(int sectionNumber);
+
+  /// Accessible label of the Add role button under the roles of a section in the self-assignable role editor. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role to section {sectionNumber}'**
+  String selfAssignableRolesAddRoleToSection(int sectionNumber);
+
+  /// Accessible label of the Add role button under the required roles of a section in the self-assignable role editor. Members need one of the required roles to use the section. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role to the required roles of section {sectionNumber}'**
+  String selfAssignableRolesAddRequiredRoleToSection(int sectionNumber);
+
+  /// Shown under the required roles of a section in the self-assignable role editor when the section has roles the editor cannot manage. They cannot add required roles or remove the last one.
+  ///
+  /// In en, this message translates to:
+  /// **'Some roles in this section are above your highest role. You can\'t open it to more members.'**
+  String get selfAssignableRolesCantOpenSection;
+
+  /// Placeholder of the text box in a self-assignable role section in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell members what these roles are for'**
+  String get selfAssignableRolesSectionTextPlaceholder;
+
+  /// Accessible label of the button that takes a role out of a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {roleName} from this section'**
+  String selfAssignableRolesRemoveRoleFromSection(String roleName);
+
+  /// Accessible label of the drag handle that moves a role up or down in a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {roleName}'**
+  String selfAssignableRolesMoveRole(String roleName);
+
+  /// Accessible label of the text box next to a role in the self-assignable role section editor. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Description for {roleName}'**
+  String selfAssignableRolesRoleDescriptionLabel(String roleName);
+
+  /// Placeholder of the text box next to a role in the self-assignable role section editor. Members see the text with the role when they choose it.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get selfAssignableRolesRoleDescriptionPlaceholder;
+
+  /// Error under a self-assignable role section that has no roles. The section cannot be saved like this.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one role.'**
+  String get selfAssignableRolesAddAtLeastOneRole;
+
+  /// Label of the slider in a self-assignable role section that sets how many of its roles each member can choose. The chosen value shows next to it, for example "Only one role".
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick'**
+  String get selfAssignableRolesRoleLimitLabel;
+
+  /// Value of the self-assignable role section slider at its lowest point, meaning no limit on how many of its roles a member can choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Any number of roles'**
+  String get selfAssignableRolesRoleLimitAny;
+
+  /// Value of the self-assignable role section slider that limits each member to one role from the section. Choosing another role swaps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one role'**
+  String get selfAssignableRolesRoleLimitOne;
+
+  /// Value of the self-assignable role section slider that limits how many of its roles each member can choose. count is the limit and is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count, plural, =1{{count} role} other{{count} roles}}'**
+  String selfAssignableRolesRoleLimitUpTo(int count);
+
+  /// Label above the roles a member needs one of to see a self-assignable role section and choose its roles. Leave it empty to show the section to everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only show to members with'**
+  String get selfAssignableRolesRequiredRolesLabel;
+
+  /// Shown under the required roles of a self-assignable role section in the editor when none are set.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see this section.'**
+  String get selfAssignableRolesEveryoneCanSee;
+
+  /// Accessible label of the button that removes a role from the roles members need to see a self-assignable role section. roleName is the role name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop requiring {roleName}'**
+  String selfAssignableRolesStopRequiringRole(String roleName);
+
+  /// Shown in the self-assignable role editor when there are no sections.
+  ///
+  /// In en, this message translates to:
+  /// **'No sections yet. Add one to let members pick roles for themselves.'**
+  String get selfAssignableRolesNoSectionsYet;
+
+  /// Shown in the role picker of the self-assignable role section editor when every role is already used or none exist.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles to add'**
+  String get selfAssignableRolesNoRolesToAdd;
+
+  /// Switch label in the community roles settings. When on, members can give themselves the roles that managers list on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assignable roles'**
+  String get selfAssignableRolesSwitchLabel;
+
+  /// Help text under the self-assignable roles switch in the community roles settings. "Roles page" is the page where members give themselves self-assignable roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick roles for themselves on the Roles page.'**
+  String get selfAssignableRolesSwitchDescription;
+
+  /// Info note at the top of the role editor in community settings, shown when the role is listed as a self-assignable role.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can pick this role on the Roles page.'**
+  String get selfAssignableRolesRoleIsSelfAssignable;
+
+  /// Warning at the top of the role editor in community settings when a self-assignable role has moderation or admin permissions, in the community or in a channel. Members no longer see the role on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is on the Roles page, but members can\'t pick it while it has moderation permissions.'**
+  String get selfAssignableRolesRoleBlockedElevated;
+
+  /// Warning at the top of the role editor in community settings when a self-assignable role is above a role with moderation permissions in the role list. Members no longer see the role on the Roles page.
+  ///
+  /// In en, this message translates to:
+  /// **'This role is on the Roles page, but members can\'t pick it until it\'s below every role with moderation permissions.'**
+  String get selfAssignableRolesRoleBlockedAboveModerators;
+
+  /// Screen reader hint of a clickable mention in a message that opens the community Roles page, where members pick roles for themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the Roles page'**
+  String get selfAssignableRolesPageLinkHint;
+
+  /// Activity log detail line under a community settings update, shown when self-assignable roles were turned on and members can give themselves the roles on the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on self-assignable roles'**
+  String get auditLogGuildSelfAssignableRolesTurnedOn;
+
+  /// Activity log detail line under a community settings update, shown when self-assignable roles were turned off and members can no longer give themselves roles from the Roles page. It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off self-assignable roles'**
+  String get auditLogGuildSelfAssignableRolesTurnedOff;
+
+  /// Activity log detail line under a community settings update, shown when the sections of roles that members can give themselves were edited (text, roles or order). It continues the entry summary and has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed the self-assignable role sections'**
+  String get auditLogGuildSelfAssignableRoleSectionsChanged;
+
+  /// Label of the text box in a self-assignable role section in the editor. Members see the text above the roles of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get selfAssignableRolesSectionDescriptionLabel;
+
+  /// Button under the roles of a self-assignable role section in the editor that adds a role to the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Add role'**
+  String get selfAssignableRolesAddRole;
+
+  /// Label above the roles of a self-assignable role section in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get selfAssignableRolesRolesLabel;
+
+  /// Activity log entry summary for a member who changed their own roles outside the Roles page, for example a moderator who can manage roles. "Their" means the same member as actor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated their roles.'**
+  String auditLogSummaryMemberOwnRolesUpdate(String actor);
+
+  /// Activity log entry summary for a member who gave themselves or took away roles on the Roles page, where members pick roles for themselves. "Their" means the same member as actor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated their self-assigned roles.'**
+  String auditLogSummaryMemberSelfAssignedRolesUpdate(String actor);
+
+  /// Accessible label of the button that opens the move and delete options of a section in the self-assignable role editor on touch screens. sectionNumber is the 1-based position of the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for section {sectionNumber}'**
+  String selfAssignableRolesSectionOptions(int sectionNumber);
+
+  /// Screen reader hint on a role in a self-assignable role section in the editor on touch screens. Tapping it opens a sheet to edit the role's description or remove it from the section.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit description or remove'**
+  String get selfAssignableRolesEditRoleHint;
+
+  /// Name given to a new favorite image when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Image from {name}'**
+  String favoriteItemsAutoNameImageFrom(String name);
+
+  /// Name given to a new favorite GIF when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'GIF from {name}'**
+  String favoriteItemsAutoNameGifFrom(String name);
+
+  /// Name given to a new favorite video when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Video from {name}'**
+  String favoriteItemsAutoNameVideoFrom(String name);
+
+  /// Name given to a new favorite audio clip when its file name says nothing. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio from {name}'**
+  String favoriteItemsAutoNameAudioFrom(String name);
+
+  /// Name given to a new favorite sticker when it has no name. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker from {name}'**
+  String favoriteItemsAutoNameStickerFrom(String name);
+
+  /// Name given to a new favorite link when the page has no title. name is the person who posted it.
+  ///
+  /// In en, this message translates to:
+  /// **'Link from {name}'**
+  String favoriteItemsAutoNameLinkFrom(String name);
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite image.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get favoriteItemsKindImage;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite GIF.
+  ///
+  /// In en, this message translates to:
+  /// **'GIF'**
+  String get favoriteItemsKindGif;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get favoriteItemsKindVideo;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite audio clip.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get favoriteItemsKindAudio;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker'**
+  String get favoriteItemsKindSticker;
+
+  /// Type of a favorite, shown in its details line. Also the fallback name of a new favorite link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get favoriteItemsKindLink;
+
+  /// Toast shown after adding something to Favorites. Followed by an Open action.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Favorites'**
+  String get favoriteItemsAddedToast;
+
+  /// Action in the Added to Favorites toast that opens the Favorites tab of the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get favoriteItemsOpenAction;
+
+  /// Toast shown after an item was removed from Favorites. Followed by an Undo action.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Favorites'**
+  String get favoriteItemsRemovedToast;
+
+  /// Toast shown after several items were removed from Favorites at once. Followed by an Undo action.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed {count} favorite} other{Removed {count} favorites}}'**
+  String favoriteItemsRemovedManyToast(int count);
+
+  /// Action in the toast after removing favorites that puts them back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get favoriteItemsUndo;
+
+  /// Toast shown when adding an image, GIF, video, sticker or link to Favorites failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add that to Favorites. Try again.'**
+  String get favoriteItemsCouldNotAdd;
+
+  /// Toast shown when removing an item from Favorites failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove that from Favorites. Try again.'**
+  String get favoriteItemsCouldNotRemove;
+
+  /// Toast shown when removing several selected favorites failed for some of them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Couldn\'t remove {count} favorite. Try again.} other{Couldn\'t remove {count} favorites. Try again.}}'**
+  String favoriteItemsCouldNotRemoveMany(int count);
+
+  /// Toast shown when renaming or tagging a favorite failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your changes. Try again.'**
+  String get favoriteItemsCouldNotSave;
+
+  /// Toast shown after a missing file of a favorite was uploaded again from this device. name is the favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {name}'**
+  String favoriteItemsRestoredToast(String name);
+
+  /// Toast shown when the local copy of a favorite does not match the file it had. name is the favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore {name}. The copy on this computer is a different file.'**
+  String favoriteItemsRestoreMismatch(String name);
+
+  /// Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is too large to restore. The limit is {limit}.'**
+  String favoriteItemsRestoreTooLarge(String name, String limit);
+
+  /// Toast shown when restoring the missing file of a favorite failed. name is the favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore {name}. Try again.'**
+  String favoriteItemsRestoreFailed(String name);
+
+  /// Short unit for bytes in a file size such as 512 B.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get favoriteItemsSizeUnitByte;
+
+  /// Short unit for kilobytes in a file size such as 39.1 kB.
+  ///
+  /// In en, this message translates to:
+  /// **'kB'**
+  String get favoriteItemsSizeUnitKilobyte;
+
+  /// Short unit for megabytes in a file size such as 2.4 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'MB'**
+  String get favoriteItemsSizeUnitMegabyte;
+
+  /// Short unit for gigabytes in a file size such as 1.2 GB.
+  ///
+  /// In en, this message translates to:
+  /// **'GB'**
+  String get favoriteItemsSizeUnitGigabyte;
+
+  /// Short unit for terabytes in a file size such as 1.0 TB.
+  ///
+  /// In en, this message translates to:
+  /// **'TB'**
+  String get favoriteItemsSizeUnitTerabyte;
+
+  /// Menu item and button that adds an image, GIF, video, sticker or link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorites'**
+  String get favoriteItemsAddToFavorites;
+
+  /// Menu item and button that removes an item from Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorites'**
+  String get favoriteItemsRemoveFromFavorites;
+
+  /// Name of the list of channels and DMs someone starred, shown in the community list and its header.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite channels'**
+  String get favoritesChannelsTitle;
+
+  /// Tooltip and menu item that adds the current channel or DM to the Favorite channels list in the community list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorite channels'**
+  String get favoritesAddToFavoriteChannels;
+
+  /// Tooltip and menu item that removes the current channel or DM from the Favorite channels list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorite channels'**
+  String get favoritesRemoveFromFavoriteChannels;
+
+  /// Emoji context menu action that keeps the emoji at the top of the emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get emojiMenuPinToTop;
+
+  /// Emoji context menu action that stops keeping the emoji at the top of the emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from top'**
+  String get emojiMenuUnpinFromTop;
+
+  /// Sticker context menu action that keeps the sticker at the top of the sticker picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get stickerMenuPinToTop;
+
+  /// Sticker context menu action that stops keeping the sticker at the top of the sticker picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from top'**
+  String get stickerMenuUnpinFromTop;
+
+  /// Placeholder and label of the search field above the list of bookmarked messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Search bookmarks'**
+  String get bookmarksSearchPlaceholder;
+
+  /// Tooltip and label of the toggle button next to the bookmark search field that hides bookmarks without attached files.
+  ///
+  /// In en, this message translates to:
+  /// **'Only with files'**
+  String get bookmarksOnlyWithFiles;
+
+  /// Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer available'**
+  String get bookmarksNoLongerAvailable;
+
+  /// Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited after you saved it'**
+  String get bookmarksEditedAfterSave;
+
+  /// When a message was bookmarked. {date} is a date such as 9 Dec 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {date}'**
+  String bookmarksSavedOn(String date);
+
+  /// For an older bookmark whose copy of the message was taken later than the bookmark itself. {date} is a date such as 9 Dec 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy taken {date}'**
+  String bookmarksCopyTakenOn(String date);
+
+  /// Shown before the question of a poll on a bookmarked message. The bookmark keeps only the question, not the answers or votes.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll'**
+  String get bookmarksPoll;
+
+  /// Shown in place of the message text of a bookmark from an 18+ channel that the person cannot see.
+  ///
+  /// In en, this message translates to:
+  /// **'From an 18+ channel'**
+  String get bookmarksFromAdultChannel;
+
+  /// Action on a bookmarked message that lets the person give it a short label of their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit label'**
+  String get bookmarksEditLabel;
+
+  /// Placeholder of the text field for the label of a bookmarked message.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a label'**
+  String get bookmarksAddALabel;
+
+  /// Footer under bookmark search results when search is limited to the newest bookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your newest bookmarks were searched.'**
+  String get bookmarksPartialSearch;
+
+  /// Shown when the list of bookmarked messages failed to load. A Try again button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load bookmarks'**
+  String get bookmarksLoadFailed;
+
+  /// Error toast when removing or relabelling a bookmarked message failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the bookmark. Try again.'**
+  String get bookmarksCouldNotChange;
+
+  /// Title of the empty state in the list of bookmarked messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get bookmarksEmptyTitle;
+
+  /// Title at the end of the list of bookmarked messages.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re at the end'**
+  String get bookmarksEndTitle;
+
+  /// End-of-list line in the list of bookmarked messages after every bookmark has been shown.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s all of them.'**
+  String get bookmarksEndText;
+
+  /// Menu item that copies the text of a bookmarked message.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get bookmarksCopyText;
+
+  /// Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost access to this saved message. Remove?'**
+  String get bookmarksLostAccess;
+
+  /// Button on a saved message card the user lost access to. Removes the bookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bookmarksRemove;
+
+  /// Screen reader label of the channel name above a group of bookmarked messages. Opens that channel. {name} is the channel or conversation name.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to {name}'**
+  String bookmarksJumpTo(String name);
+
+  /// Member count of a group DM shown under its name above bookmarked messages from it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} member} other{{count} members}}'**
+  String bookmarksGroupMembers(int count);
+
+  /// Fallback name of a direct message conversation above bookmarked messages from it.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct message'**
+  String get bookmarksDirectMessage;
+
+  /// Screen reader text for the label a person gave a bookmarked message. {label} is that label.
+  ///
+  /// In en, this message translates to:
+  /// **'Label: {label}'**
+  String bookmarksLabel(String label);
+
+  /// Name of the Favorites tab of the expression picker, its button next to the message box, and the label of the Favorites category list.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoriteItemsTab;
+
+  /// Placeholder of the search box in the Favorites tab and in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search favorites'**
+  String get favoriteItemsSearchPlaceholder;
+
+  /// Tooltip and accessible label of the menu button next to the Favorites search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites options'**
+  String get favoriteItemsOptions;
+
+  /// Menu item that sends a favorite in the current chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get favoriteItemsSend;
+
+  /// Menu item that renames a favorite in place.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get favoriteItemsRename;
+
+  /// Menu item that opens a small editor for the search tags of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tags'**
+  String get favoriteItemsEditTags;
+
+  /// Menu item that copies the link of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get favoriteItemsCopyLink;
+
+  /// Menu item that opens the message a favorite came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to message'**
+  String get favoriteItemsJumpToMessage;
+
+  /// Desktop app menu item that shows the copy of a favorite in the folder on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get favoriteItemsShowInFolder;
+
+  /// Menu item that downloads the file of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get favoriteItemsDownload;
+
+  /// Toast shown when downloading the file of a favorite failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download that. Try again.'**
+  String get favoriteItemsDownloadFailed;
+
+  /// Button and menu item on a favorite whose original file is no longer available. It uploads the copy on this computer again.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get favoriteItemsRestore;
+
+  /// Button and menu item on a favorite whose file is no longer available. It opens a picker to upload the same file again from this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload again'**
+  String get favoriteItemsUploadAgain;
+
+  /// Shown on a favorite whose original file is no longer available, for example because its message was deleted. Used on tiles, in lists and in the details line.
+  ///
+  /// In en, this message translates to:
+  /// **'File missing'**
+  String get favoriteItemsFileMissing;
+
+  /// Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, file missing'**
+  String favoriteItemsNamedFileMissing(String name);
+
+  /// Details line of a favorite. kind is its type, such as Image or GIF. detail is its file size, such as 39.1 kB, or the website of a link.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}, {detail}'**
+  String favoriteItemsMeta(String kind, String detail);
+
+  /// Shown in the favorite editor. date is the day it was added, such as Dec 8.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String favoriteItemsAddedOn(String date);
+
+  /// Accessible label of a tile in the Favorites tab whose original file is no longer available. Activating it uploads the copy on this computer again. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore {name}'**
+  String favoriteItemsRestoreItem(String name);
+
+  /// Accessible label of a tile in the Favorites tab. Activating it sends the item. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {name}'**
+  String favoriteItemsSendItem(String name);
+
+  /// Label of the name field of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get favoriteItemsName;
+
+  /// Label of the tags field of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get favoriteItemsTags;
+
+  /// Label of the field that describes a favorite for people using screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Alt text'**
+  String get favoriteItemsAltText;
+
+  /// Placeholder of the alt text field of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe it for people using screen readers'**
+  String get favoriteItemsAltTextPlaceholder;
+
+  /// Placeholder of the tags field of a favorite. Tags are typed as one line with commas between them.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate tags with commas'**
+  String get favoriteItemsTagsPlaceholder;
+
+  /// Menu that changes the order of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get favoriteItemsSortBy;
+
+  /// Menu that filters favorites by type, such as only GIFs. Used on phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get favoriteItemsType;
+
+  /// Menu item and button that saves every favorite with its file, name and tags in one .zip file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export favorites'**
+  String get favoriteItemsExport;
+
+  /// Button in the empty Favorites tab and in Favorites settings that adds favorites from an exported .zip file.
+  ///
+  /// In en, this message translates to:
+  /// **'Import favorites'**
+  String get favoriteItemsImport;
+
+  /// Menu item that opens the Favorites tab in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites settings'**
+  String get favoriteItemsSettings;
+
+  /// Shown next to the keyboard shortcut that opens the Favorites tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Favorites'**
+  String get favoriteItemsOpenFavorites;
+
+  /// Empty state title of the Favorites tab and settings.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get favoriteItemsEmptyTitle;
+
+  /// Text in the empty Favorites tab on computers. Media means an image, GIF or video in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hover any media and select the star, or right-click it'**
+  String get favoriteItemsEmptyHintDesktop;
+
+  /// Text in the empty Favorites tab on phones and tablets. Media means an image, GIF or video in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold any media, then tap Add to Favorites'**
+  String get favoriteItemsEmptyHintTouch;
+
+  /// Title when a search or filter in Favorites or in bookmarked messages finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get favoriteItemsNoResults;
+
+  /// Text when a search in Favorites finds nothing while a type filter such as GIFs is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or show all types.'**
+  String get favoriteItemsTryAnotherSearch;
+
+  /// Text when a search in Favorites or in bookmarked messages finds nothing and every type is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word.'**
+  String get favoriteItemsTryAnotherWord;
+
+  /// Shown under the title when favorites or bookmarks failed to load. A Try again button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get favoriteItemsCheckConnection;
+
+  /// Shown in the Favorites tab and in Favorites settings when the list of favorites failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load favorites'**
+  String get favoriteItemsLoadFailed;
+
+  /// Note above favorites saved on this device when loading the latest list failed. Followed by Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh favorites. What you see may be out of date.'**
+  String get favoriteItemsLoadStale;
+
+  /// Button shown after Favorites or bookmarked messages failed to load. It loads them again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get favoriteItemsTryAgain;
+
+  /// Button that closes the tags editor of a favorite and saves the tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get favoriteItemsDone;
+
+  /// Line above Favorites search results. query is what the person typed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} result for \"{query}\" in names and tags} other{{count} results for \"{query}\" in names and tags}}'**
+  String favoriteItemsResultsFor(int count, String query);
+
+  /// Title of the one-time hint shown after someone adds their first favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first favorite is here'**
+  String get favoriteItemsFirstTitle;
+
+  /// Text of the one-time hint shown after someone adds their first favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you add shows up in this tab. Select one to send it, or rename and tag it from its menu.'**
+  String get favoriteItemsFirstText;
+
+  /// Text of the one-time hint shown on touch devices after someone adds their first favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.'**
+  String get favoriteItemsFirstTextTouch;
+
+  /// Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get favoriteItemsUploadFile;
+
+  /// Shown over Favorites while someone drags files from their device over it.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files to add them to Favorites'**
+  String get favoriteItemsDropToAdd;
+
+  /// Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name} ({percent})'**
+  String favoriteItemsUploadingOne(String name, double percent);
+
+  /// Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {done} of {total} ({percent})'**
+  String favoriteItemsUploadingMany(int done, int total, double percent);
+
+  /// Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading files to Favorites'**
+  String get favoriteItemsUploadingSpoken;
+
+  /// Toast after files were uploaded to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added {count} file to Favorites} other{Added {count} files to Favorites}}'**
+  String favoriteItemsUploaded(int count);
+
+  /// Toast after an upload to Favorites where some files were favorites already.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file was already in your Favorites} other{{count} files were already in your Favorites}}'**
+  String favoriteItemsUploadAlreadyFavorite(int count);
+
+  /// Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is too large to add to Favorites. The limit is {limit}.'**
+  String favoriteItemsUploadTooLarge(String name, String limit);
+
+  /// Toast when a file chosen for Favorites is not media that Fluxer can show.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can\'t be added to Favorites. Choose an image, GIF, video or audio file.'**
+  String favoriteItemsUploadUnsupported(String name);
+
+  /// Toast when uploading a file to Favorites failed. name is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add {name} to Favorites. Try again.'**
+  String favoriteItemsUploadFailed(String name);
+
+  /// Toast after someone cancelled an upload of files to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cancelled'**
+  String get favoriteItemsUploadCancelled;
+
+  /// Menu item, button and dialog title for adding a web link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from link'**
+  String get favoriteItemsAddFromLink;
+
+  /// Form field label for the address of a link to add to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get favoriteItemsLinkLabel;
+
+  /// Submit button in the dialog that adds a link to Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get favoriteItemsLinkAdd;
+
+  /// Error under the link field when the text is not a web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a link that starts with http:// or https://.'**
+  String get favoriteItemsLinkInvalid;
+
+  /// Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {title}'**
+  String favoriteItemsOpenPreview(String title);
+
+  /// Button that closes the first favorite hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get favoriteItemsGotIt;
+
+  /// Note under search results when only part of a very large collection could be searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing results from your newest {count} favorites'**
+  String favoriteItemsShowingNewest(int count);
+
+  /// Filter that shows every favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'All favorites'**
+  String get favoriteItemsFilterAll;
+
+  /// Filter that shows only image favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get favoriteItemsFilterImages;
+
+  /// Filter that shows only GIF favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'GIFs'**
+  String get favoriteItemsFilterGifs;
+
+  /// Filter that shows only video favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get favoriteItemsFilterVideos;
+
+  /// Filter that shows only sticker favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get favoriteItemsFilterStickers;
+
+  /// Filter that shows only link favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get favoriteItemsFilterLinks;
+
+  /// Filter that shows only audio favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get favoriteItemsFilterAudio;
+
+  /// Filter and sort option for favorites, the ones sent most recently first.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get favoriteItemsRecentlyUsed;
+
+  /// Sort option for favorites, newest first.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get favoriteItemsSortAdded;
+
+  /// Sort option for favorites, by name A to Z.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get favoriteItemsSortName;
+
+  /// Sort option for favorites, largest first.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get favoriteItemsSortSize;
+
+  /// Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Favorites'**
+  String get favoriteItemsToggleShortcut;
+
+  /// Switch that shows the Favorites button next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Favorites button'**
+  String get favoriteItemsShowButton;
+
+  /// Heading of the emojis or stickers someone pinned to the top of the emoji or sticker picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get favoriteItemsPinned;
+
+  /// Heading of the desktop app feature that keeps a copy of every favorite in a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this computer'**
+  String get favoriteItemsCopiesOnThisComputer;
+
+  /// Status of the desktop app feature that keeps a copy of every favorite in a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this computer are off'**
+  String get favoriteItemsCopiesOffTitle;
+
+  /// Second line of the status when copies on this computer are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of each favorite in a folder you choose.'**
+  String get favoriteItemsCopiesOffDetail;
+
+  /// Status while favorites are being copied to this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {done} of {total}'**
+  String favoriteItemsCopiesCopying(int done, int total);
+
+  /// Status when every favorite has a copy on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this computer are up to date'**
+  String get favoriteItemsCopiesUpToDateTitle;
+
+  /// Short status when every favorite has a copy on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get favoriteItemsCopiesUpToDate;
+
+  /// How many favorites have a copy on this computer and how much space they use, such as 26 files, 4.2 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file, {size}} other{{count} files, {size}}}'**
+  String favoriteItemsCopiesCountAndSize(int count, String size);
+
+  /// Short status when every favorite has a copy on this computer. when is a time such as 2 minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date, last copied {when}'**
+  String favoriteItemsCopiesUpToDateCopied(String when);
+
+  /// Status when copying favorites is paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies paused'**
+  String get favoriteItemsCopiesPausedTitle;
+
+  /// Second line when copying favorites was paused by the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume from Favorites settings'**
+  String get favoriteItemsCopiesPausedDetail;
+
+  /// Status when favorites cannot be copied because the computer is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a connection'**
+  String get favoriteItemsCopiesOfflineTitle;
+
+  /// Second line when favorites cannot be copied because the computer is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying resumes when you\'re back online'**
+  String get favoriteItemsCopiesOfflineDetail;
+
+  /// Error when copies of favorites cannot be written because the disk is full.
+  ///
+  /// In en, this message translates to:
+  /// **'Your disk is full. Free up some space and try again.'**
+  String get favoriteItemsCopiesDiskFull;
+
+  /// Error when the folder for copies of favorites is gone, for example an unplugged drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer can\'t find the folder. Reconnect the drive or choose another folder.'**
+  String get favoriteItemsCopiesMissingFolder;
+
+  /// Error when the folder for copies of favorites cannot be written to.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer isn\'t allowed to write to this folder. Choose another folder or change its permissions.'**
+  String get favoriteItemsCopiesNoPermission;
+
+  /// Error when the chosen folder already holds copies for a different account.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has another account\'s favorites. Choose another folder.'**
+  String get favoriteItemsCopiesOtherAccount;
+
+  /// Button that opens the folder with copies of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get favoriteItemsOpenFolder;
+
+  /// Button that picks the folder for copies of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get favoriteItemsChooseFolder;
+
+  /// Button that pauses copying favorites to this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get favoriteItemsCopiesPause;
+
+  /// Button that resumes copying favorites to this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get favoriteItemsCopiesResume;
+
+  /// Heading of the phone app feature that keeps a copy of every favorite on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this phone'**
+  String get favoriteItemsCopiesOnThisPhone;
+
+  /// Status of the phone app feature that keeps a copy of every favorite on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this phone are off'**
+  String get favoriteItemsCopiesOffTitlePhone;
+
+  /// Detail under the status when copies on this phone are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of each favorite on this phone.'**
+  String get favoriteItemsCopiesOffDetailPhone;
+
+  /// Status when every favorite has a copy on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies on this phone are up to date'**
+  String get favoriteItemsCopiesUpToDateTitlePhone;
+
+  /// Switch in Favorites settings in the phone app.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep copies on this phone'**
+  String get favoriteItemsKeepCopiesPhone;
+
+  /// Description of the switch that keeps copies of favorites on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer saves every favorite as a file on this phone and updates the copies when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.'**
+  String get favoriteItemsKeepCopiesTextPhone;
+
+  /// Description of the copies switch on a phone after someone turned copying off.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying is off. The copies already on this phone are still there.'**
+  String get favoriteItemsCopiesTurnedOffPhone;
+
+  /// Note in Favorites settings on a phone about what happens to copies of removed favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'When you remove a favorite, its copy on this phone is kept for 30 days and then deleted.'**
+  String get favoriteItemsCopiesRemovedNotePhone;
+
+  /// Error when copies of favorites can't be saved because the phone is full.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is out of storage. Free up some space and try again.'**
+  String get favoriteItemsCopiesDiskFullPhone;
+
+  /// Error when copies of favorites can't be saved on a phone for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t save copies on this phone. Try again.'**
+  String get favoriteItemsCopiesSaveFailedPhone;
+
+  /// Error when a favorite's copy on this phone doesn't match the original file.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore {name}. The copy on this phone is a different file.'**
+  String favoriteItemsRestoreMismatchPhone(String name);
+
+  /// Banner in Favorites settings on a phone when files are missing and copies on the phone exist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this phone.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this phone.}}'**
+  String favoriteItemsRestoreBannerPhone(int count);
+
+  /// Label in Favorites settings on a phone for how much storage the copies of favorites use.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get favoriteItemsCopiesStorageUsed;
+
+  /// Switch in Favorites settings in the desktop app.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep copies on this computer'**
+  String get favoriteItemsKeepCopies;
+
+  /// Description of the switch that keeps copies of favorites on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy.'**
+  String get favoriteItemsKeepCopiesText;
+
+  /// Shown under the copies switch while it is off and a folder exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying is off. Your folder and the files in it are still there.'**
+  String get favoriteItemsCopiesTurnedOff;
+
+  /// Note under the copies folder in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'When you remove a favorite, its copy moves to the Removed folder in this folder and is deleted after 30 days.'**
+  String get favoriteItemsCopiesRemovedNote;
+
+  /// Label of the copies status in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get favoriteItemsCopiesStatus;
+
+  /// Label of how many copies are on this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get favoriteItemsCopiesFiles;
+
+  /// Label of how much space the copies use.
+  ///
+  /// In en, this message translates to:
+  /// **'On disk'**
+  String get favoriteItemsCopiesOnDisk;
+
+  /// Label of when the copies on this computer were last brought up to date.
+  ///
+  /// In en, this message translates to:
+  /// **'Last copied'**
+  String get favoriteItemsCopiesLastCopied;
+
+  /// Shown when the copies were never brought up to date.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get favoriteItemsCopiesNever;
+
+  /// Title of the banner in Favorites settings in the desktop app when original files of favorites are gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing files'**
+  String get favoriteItemsRestoreBannerTitle;
+
+  /// Banner in Favorites settings in the desktop app when files are missing and local copies exist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The original file of {count} favorite is no longer available. You can restore it from the copy on this computer.} other{The original files of {count} favorites are no longer available. You can restore them from the copies on this computer.}}'**
+  String favoriteItemsRestoreBanner(int count);
+
+  /// Button that uploads every missing favorite file again from this computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore all'**
+  String get favoriteItemsRestoreAll;
+
+  /// Progress while missing favorite files are uploaded again.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring {done} of {total}'**
+  String favoriteItemsRestoring(int done, int total);
+
+  /// Toast after missing favorite files were uploaded again from this computer or from an imported file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restored {count} file} other{Restored {count} files}}'**
+  String favoriteItemsRestoredFiles(int count);
+
+  /// Sentence in a longer toast after an import, saying how many missing favorite files were uploaded again.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Restored {count} file.} other{Restored {count} files.}}'**
+  String favoriteItemsRestoredFilesSentence(int count);
+
+  /// Heading in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import'**
+  String get favoriteItemsTransferTitle;
+
+  /// Description of export and import in Favorites settings.
+  ///
+  /// In en, this message translates to:
+  /// **'An export is a single .zip with every file and a list of names, tags and where each one came from. Importing it doesn\'t need the original messages or links and skips anything you already have.'**
+  String get favoriteItemsTransferText;
+
+  /// Switch that shows favorites next to emojis when typing a colon.
+  ///
+  /// In en, this message translates to:
+  /// **'Show favorites in suggestions'**
+  String get favoriteItemsShowInSuggestions;
+
+  /// Description of the switch Show favorites in suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'When you type a colon and a word in the message box, matching favorites show up next to emojis.'**
+  String get favoriteItemsShowInSuggestionsText;
+
+  /// Description of the switch Show Favorites button.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a star button next to the message box. Select it to open Favorites.'**
+  String get favoriteItemsShowButtonText;
+
+  /// Link to the help article about Favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'How Favorites works'**
+  String get favoriteItemsHowItWorks;
+
+  /// Link to the section of the Favorites help article about this setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get favoriteItemsLearnMore;
+
+  /// Heading of the list of favorites in Favorites settings, also its entry in the settings sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites'**
+  String get favoriteItemsYourFavorites;
+
+  /// Shown while an export of favorites collects the list of favorites, before the progress count starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your favorites ready'**
+  String get favoriteItemsExportPreparing;
+
+  /// Shown while an import of favorites reads the chosen file, before the progress count starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the file'**
+  String get favoriteItemsImportPreparing;
+
+  /// Read out by screen readers when an export of favorites starts, in place of the count that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting favorites'**
+  String get favoriteItemsExportRunning;
+
+  /// Read out by screen readers when an import of favorites starts, in place of the count that keeps changing.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing favorites'**
+  String get favoriteItemsImportRunning;
+
+  /// Progress of an export of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting {done} of {total}'**
+  String favoriteItemsExportProgress(int done, int total);
+
+  /// Progress of an import of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing {done} of {total}'**
+  String favoriteItemsImportProgress(int done, int total);
+
+  /// Type filter in Favorites settings that shows everything.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get favoriteItemsAllTypes;
+
+  /// Button that turns on selecting several favorites at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get favoriteItemsSelect;
+
+  /// Shows favorites as a list in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get favoriteItemsListView;
+
+  /// Shows favorites as a grid in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get favoriteItemsGridView;
+
+  /// Label of the List and Grid switch above the favorites in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get favoriteItemsLayout;
+
+  /// How many favorites are selected in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} selected} other{{count} selected}}'**
+  String favoriteItemsSelectedCount(int count);
+
+  /// Button that exports the selected favorites to an archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get favoriteItemsExportSelected;
+
+  /// Accessible label of the button that opens the menu of a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get favoriteItemsMore;
+
+  /// Checkbox that selects every visible favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get favoriteItemsSelectAll;
+
+  /// Toast after an export of favorites finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported {count} favorite} other{Exported {count} favorites}}'**
+  String favoriteItemsExported(int count);
+
+  /// First sentence of a toast after an export of favorites finished where some files could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported {count} favorite.} other{Exported {count} favorites.}}'**
+  String favoriteItemsExportedSentence(int count);
+
+  /// Second sentence of a toast after an export of favorites, saying how many files could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} file was no longer available.} other{{count} files were no longer available.}}'**
+  String favoriteItemsMissingFilesSentence(int count);
+
+  /// Toast when building the favorites archive failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export your favorites. Try again.'**
+  String get favoriteItemsExportFailed;
+
+  /// Toast when someone exports favorites but has none.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no favorites to export yet'**
+  String get favoriteItemsNothingToExport;
+
+  /// Toast after an import of favorites finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported {count} favorite} other{Imported {count} favorites}}'**
+  String favoriteItemsImported(int count);
+
+  /// Part of a longer toast after an import of favorites finished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported {count} favorite.} other{Imported {count} favorites.}}'**
+  String favoriteItemsImportedSentence(int count);
+
+  /// Part of a longer toast after an import of favorites, saying how many items were already favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} was already in your favorites.} other{{count} were already in your favorites.}}'**
+  String favoriteItemsAlreadyHereSentence(int count);
+
+  /// Toast after an import of favorites where every item in the file was already a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing new to import. It is already in your favorites.} other{Nothing new to import. All {count} are already in your favorites.}}'**
+  String favoriteItemsNothingNew(int count);
+
+  /// Second toast after an import when some items in the archive were damaged or refused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} item couldn\'t be added} other{{count} items couldn\'t be added}}'**
+  String favoriteItemsImportSkipped(int count);
+
+  /// Toast when the chosen import file is not a favorites archive.
+  ///
+  /// In en, this message translates to:
+  /// **'That file can\'t be read. Choose a Fluxer favorites archive (.zip) or a list of links (.txt).'**
+  String get favoriteItemsImportUnreadable;
+
+  /// Toast when the favorites archive has a newer format version.
+  ///
+  /// In en, this message translates to:
+  /// **'This archive was made by a newer version of Fluxer. Update the app and try again.'**
+  String get favoriteItemsImportNewer;
+
+  /// Toast after someone cancelled an export of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled'**
+  String get favoriteItemsExportCancelled;
+
+  /// Toast after someone cancelled an import of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled'**
+  String get favoriteItemsImportCancelled;
+
+  /// First sentence of a toast after someone cancelled an import of favorites, followed by how many were imported before that.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled.'**
+  String get favoriteItemsImportCancelledSentence;
+
+  /// Joins two sentences in one toast. Leave out the space in languages that do not put one between sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second}'**
+  String favoriteItemsSentenceJoin(String first, String second);
+
+  /// Toast when an export or import is started while another one runs.
+  ///
+  /// In en, this message translates to:
+  /// **'An export or import is still running. Try again when it finishes.'**
+  String get favoriteItemsTransferBusy;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get favoriteItemsKeywordExport;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get favoriteItemsKeywordImport;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get favoriteItemsKeywordFolder;
+
+  /// Settings search synonym. Used to match this term when the user types it in the settings search bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get favoriteItemsKeywordRestore;
 }
 
 class _FluxerLocalizationsDelegate

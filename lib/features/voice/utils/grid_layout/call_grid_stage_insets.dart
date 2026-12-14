@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/ui/voice/voice_channel_control_bar.dart';
+import 'package:fluxer_app/features/ui/voice/channel_control_bar.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 double voiceCallHandheldControlBottomReserve(BuildContext context) {

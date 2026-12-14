@@ -4,8 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
@@ -53,12 +53,14 @@ ProviderContainer _container(
   _RecordingGatewayConnection connection, {
   required bool foreground,
   bool callKitIncoming = false,
+  bool desktop = false,
 }) {
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       gatewayConnectionProvider.overrideWithValue(connection),
       blockedUserIdsProvider.overrideWithValue(const <String>{}),
       appUiForegroundProvider.overrideWith(AppUiForeground.new),
+      gatewayHeldInBackgroundProvider.overrideWithValue(desktop),
     ],
   );
   container.read(appUiForegroundProvider.notifier).setResumed(foreground);
@@ -120,6 +122,34 @@ void main() {
       connection.emit(GatewayState.reconnecting);
 
       expect(connection.suspendCalls, 1);
+    });
+
+    test('connects on desktop when started with a hidden window', () {
+      final connection = _RecordingGatewayConnection();
+      final container = _container(
+        connection,
+        foreground: false,
+        desktop: true,
+      );
+      addTearDown(container.dispose);
+
+      container.read(gatewayConnectBindingProvider);
+
+      expect(connection.connectCalls, 1);
+      expect(connection.suspendCalls, 0);
+    });
+
+    test('lets a desktop socket dropped while hidden reconnect', () {
+      final connection = _RecordingGatewayConnection();
+      final container = _container(connection, foreground: true, desktop: true);
+      addTearDown(container.dispose);
+
+      container.read(gatewayConnectBindingProvider);
+      connection.emit(GatewayState.connected);
+      container.read(appUiForegroundProvider.notifier).setResumed(false);
+      connection.emit(GatewayState.reconnecting);
+
+      expect(connection.suspendCalls, 0);
     });
 
     test('lets a foreground socket drop reconnect', () {

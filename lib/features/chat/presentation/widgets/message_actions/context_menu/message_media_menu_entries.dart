@@ -1,17 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_kind.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_download_service.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_favorite_state.dart';
+import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
+import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -48,6 +49,7 @@ class MessageMediaMenuEntries {
     required this.danger,
     required this.reverseImageEngines,
     this.reverseImageQuery,
+    this.favoritesEnabled = false,
   });
 
   final List<MessageMediaMenuEntry> primary;
@@ -57,6 +59,7 @@ class MessageMediaMenuEntries {
   final List<MessageMediaMenuEntry> danger;
   final SearchProviderCategoryState reverseImageEngines;
   final String? reverseImageQuery;
+  final bool favoritesEnabled;
 }
 
 MessageMediaMenuEntries watchMessageMediaMenuEntries({
@@ -68,6 +71,7 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
   required MessageActionCallbacks callbacks,
 }) {
   final String kind = target.kind.name;
+  final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
   final bool matureHidden = watchMatureMediaHidden(
     ref,
     channelId: message.channelId,
@@ -96,6 +100,7 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
   final MediaFavoriteState favoriteState = watchMediaFavoriteState(
     ref,
     target: favoriteTarget,
+    l10n: l10n,
   );
   final bool showMediaDeleteButton = ref.watch(
     appearancePreferencesProvider.select(
@@ -112,8 +117,10 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
       !AttachmentRequestAuth.isApiAttachmentUrl(url);
 
   return MessageMediaMenuEntries(
+    favoritesEnabled: favoritesEnabled,
     primary: <MessageMediaMenuEntry>[
-      if (!downloadsHidden)
+      if (!downloadsHidden &&
+          (!favoritesEnabled || target.kind == MessageMediaKind.image))
         MessageMediaMenuEntry(
           label: l10n.chatMediaCopy(kind),
           icon: PhosphorIconsFill.copy,
@@ -212,6 +219,22 @@ List<MessageMediaMenuEntry> _favoriteEntries({
 }) {
   if (!state.canFavorite || state.target == null) {
     return const <MessageMediaMenuEntry>[];
+  }
+  if (state.usesFavoriteItems) {
+    return <MessageMediaMenuEntry>[
+      MessageMediaMenuEntry(
+        label: mediaFavoriteToggleLabel(l10n, state),
+        icon: PhosphorIconsFill.star,
+        task: (BuildContext host, WidgetRef hostRef) =>
+            handleMediaFavoriteMenuAction(
+              ref: hostRef,
+              context: host,
+              message: message,
+              state: state,
+              action: MediaFavoriteMenuAction.toggleFavoriteItem,
+            ),
+      ),
+    ];
   }
   MessageMediaMenuEntry entry({
     required bool active,

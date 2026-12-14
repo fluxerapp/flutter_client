@@ -91,7 +91,18 @@ class FluxerAvatarStack extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: ringColor,
                   ),
-                  child: SizedBox.square(dimension: ringSize),
+                  child: SizedBox.square(
+                    dimension: ringSize,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: context.colors.backgroundModifierAccent,
+                        ),
+                        child: SizedBox.square(dimension: size),
+                      ),
+                    ),
+                  ),
                 ),
               ),
           for (var i = 0; i < visibleAvatars.length; i++)

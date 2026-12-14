@@ -16,6 +16,10 @@ abstract class SyncedFieldAdapter<T> {
 
   Future<void> applyRemote(T value);
 
+  Future<void> didPush(pb.SyncedPreferences pushed) async {}
+
+  Future<bool> didLoadServerCopy() async => false;
+
   T? readFromProto(pb.SyncedPreferences message);
 
   $pb.GeneratedMessage toProtoMessage(T local);

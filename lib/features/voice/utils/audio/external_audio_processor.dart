@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
+import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
 
 final List<(String, RegExp)> _kProcessors = <(String, RegExp)>[
   (

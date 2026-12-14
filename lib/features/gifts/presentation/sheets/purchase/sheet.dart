@@ -11,7 +11,7 @@ import 'package:fluxer_app/features/gifts/presentation/widgets/quantity_stepper.
 import 'package:fluxer_app/features/gifts/presentation/widgets/sheet_frame.dart';
 import 'package:fluxer_app/features/gifts/providers/chat_send_provider.dart';
 import 'package:fluxer_app/features/gifts/providers/purchase_choice_provider.dart';
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
+import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_purchase_disclaimer.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/premium_settings_state_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';

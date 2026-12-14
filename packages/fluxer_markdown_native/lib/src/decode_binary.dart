@@ -160,10 +160,8 @@ final class _Cursor {
       ),
       4 => () {
         final navigationType = MdGuildNavigationType.values[readByte()];
-        return MdGuildNavigationMention(
-          navigationType,
-          id: readOptionalString(),
-        );
+        readOptionalString();
+        return MdGuildNavigationMention(navigationType);
       }(),
       5 => const MdEveryoneMention(),
       6 => const MdHereMention(),

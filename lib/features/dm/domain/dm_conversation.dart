@@ -4,7 +4,10 @@ import 'package:flutter/foundation.dart' show immutable;
 
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/instance/instance_constants.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
+import 'package:fluxer_app/features/chat/domain/poll_result.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/utils/group_dm_display_name.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
@@ -47,6 +50,7 @@ class DmConversation {
   final String? lastMessageId;
   final int lastMessageType;
   final bool lastMessageHasAttachments;
+  final String? lastMessagePollQuestion;
   final String? lastMessageAuthorId;
   final String? lastMessageAuthorName;
   final String? lastMessageMentionedUserId;
@@ -71,6 +75,7 @@ class DmConversation {
     this.lastMessageId,
     this.lastMessageType = 0,
     this.lastMessageHasAttachments = false,
+    this.lastMessagePollQuestion,
     this.recipientUsername,
     this.recipientDiscriminator,
     this.lastMessageAuthorId,
@@ -112,6 +117,7 @@ class DmConversation {
       lastMessageId: lastMessageId,
       lastMessageType: lastMessageType,
       lastMessageHasAttachments: lastMessageHasAttachments,
+      lastMessagePollQuestion: lastMessagePollQuestion,
       lastMessageAuthorId: lastMessageAuthorId,
       lastMessageAuthorName: lastMessageAuthorName,
       lastMessageMentionedUserId: lastMessageMentionedUserId,
@@ -225,6 +231,7 @@ class DmConversation {
       lastMessageId: cachedLastMessage?.id ?? row.lastMessageId,
       lastMessageType: cachedLastMessage?.type ?? 0,
       lastMessageHasAttachments: _hasAttachments(cachedLastMessage),
+      lastMessagePollQuestion: _pollQuestion(cachedLastMessage),
       lastMessageAuthorId: cachedLastMessage?.authorId,
       lastMessageAuthorName: lastMessageAuthor == null
           ? null
@@ -248,6 +255,16 @@ class DmConversation {
 
   static String? mentionedUserIdFromMessage(db.Message message) {
     return _firstMentionedUserId(message);
+  }
+
+  static String? _pollQuestion(db.Message? message) {
+    if (message == null) {
+      return null;
+    }
+    if (message.type == messageTypePollResult) {
+      return PollResult.fromEmbeds(Message.fromRow(message).embeds)?.question;
+    }
+    return MessagePoll.tryDecode(message.pollJson)?.question;
   }
 
   static bool _hasAttachments(db.Message? message) {

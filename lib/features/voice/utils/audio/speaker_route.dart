@@ -93,6 +93,11 @@ bool showNativeVoiceAudioRoutePicker() {
   return defaultTargetPlatform == TargetPlatform.iOS;
 }
 
+bool canChangeVoiceAudioOutput() {
+  return showNativeVoiceAudioRoutePicker() ||
+      AudioManager.instance.canSwitchSpeakerphone;
+}
+
 Future<void> applyNativeVoiceOutputRoute(
   VoiceOutputRoute route, {
   int? deviceId,
@@ -139,6 +144,35 @@ Future<void> _logVoiceRoute(VoiceOutputRoute route, Duration delay) async {
   } on Object catch (error) {
     talker.warning('[VoiceRoute] diagnostics failed: $error');
   }
+}
+
+Future<void> logNativeVoiceRouteDiagnostics(String reason) async {
+  if (!_isAndroid) {
+    return;
+  }
+  try {
+    final String diagnostics = await _voiceAudioSession.diagnostics();
+    talker.info('[VoiceRoute] $reason $diagnostics');
+  } on Object catch (error) {
+    talker.warning('[VoiceRoute] diagnostics failed: $error');
+  }
+}
+
+Future<bool> ensureAndroidTelecomCallActive(String callKitId) async {
+  if (!_isAndroid) {
+    return true;
+  }
+  final NativeTelecomCallStatus status;
+  try {
+    status = await _voiceAudioSession.ensureTelecomCallActive(callKitId);
+  } on Object catch (error) {
+    talker.warning('[VoiceCallKit] telecom activation failed: $error');
+    return false;
+  }
+  if (status != NativeTelecomCallStatus.active) {
+    talker.warning('[VoiceCallKit] telecom call $callKitId is ${status.name}');
+  }
+  return status != NativeTelecomCallStatus.inactive;
 }
 
 Future<VoiceActiveOutputRoute?> readNativeActiveVoiceOutputRoute() async {

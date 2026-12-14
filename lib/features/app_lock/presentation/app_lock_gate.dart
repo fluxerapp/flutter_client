@@ -111,13 +111,11 @@ class _AppLockNavigatorState extends ConsumerState<_AppLockNavigator> {
         ..addCallback(_onBack)
         ..takePriority();
     }
-    unawaited(SystemNavigator.setFrameworkHandlesBack(true));
   }
 
   @override
   void dispose() {
     _backDispatcher?.removeCallback(_onBack);
-    unawaited(SystemNavigator.setFrameworkHandlesBack(true));
     super.dispose();
   }
 

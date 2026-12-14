@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/invite_embed_provider.dart';
-import 'package:fluxer_app/features/gifts/providers/gift_embed_provider.dart';
+import 'package:fluxer_app/features/gifts/providers/embed_provider.dart';
 import 'package:fluxer_dart/export.dart';
 
 DioException _dioError(String path, {int? statusCode}) {

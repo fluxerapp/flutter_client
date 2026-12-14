@@ -1,11 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
+import 'package:fluxer_app/features/ui/media_viewer/hud/hidden_items.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_image.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class MediaViewerThumbnailStrip extends StatelessWidget {
+class MediaViewerThumbnailStrip extends ConsumerWidget {
   const MediaViewerThumbnailStrip({
     required this.items,
     required this.currentIndex,
@@ -23,7 +25,12 @@ class MediaViewerThumbnailStrip extends StatelessWidget {
   final ValueChanged<int> onSelectIndex;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Set<int> hiddenIndexes = watchHiddenMediaViewerItems(
+      ref,
+      items: items,
+      channelId: channelId,
+    );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return SizedBox(
       height: kHeight,
@@ -33,8 +40,7 @@ class MediaViewerThumbnailStrip extends StatelessWidget {
         itemBuilder: (BuildContext context, int index) {
           final bool isSelected = index == currentIndex;
           final AttachmentMediaViewerItem item = items[index];
-          final bool hideMatureThumbnail =
-              item.isMatureMedia && channelId != null;
+          final bool hideMatureThumbnail = hiddenIndexes.contains(index);
           return Semantics(
             button: true,
             selected: isSelected,

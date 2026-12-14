@@ -6,30 +6,23 @@ import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/chat/data/reaction_delta_utils.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/link_parser.dart';
 import 'package:fluxer_app/features/themes/utils/shared_theme_links.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/sdk_converters.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
-enum EmbedType { rich, image, gifv, link, video, audio }
+enum EmbedType { rich, image, gifv, link, video, audio, pollResult }
 
 enum MessageDeliveryState { sending, sent, failed }
 
-const int messageFlagCrossposted = 1 << 0;
-const int messageFlagIsCrosspost = 1 << 1;
-const int messageFlagSuppressEmbeds = 1 << 2;
-const int messageFlagSourceMessageDeleted = 1 << 3;
-const int messageFlagSuppressNotifications = 1 << 12;
-const int messageFlagStageEndedAutomatically = 1 << 24;
 const int messageFlagHasThread = 1 << 5;
 const int messageFlagFailedToMentionSomeRolesInThread = 1 << 8;
-const int attachmentFlagIsSpoiler = 1 << 3;
-const int attachmentFlagContainsExplicitMedia = 1 << 4;
-const int attachmentFlagIsAnimated = 1 << 5;
 
 const int messageTypeDefault = 0;
 const int messageTypeRecipientAdd = 1;
@@ -48,6 +41,7 @@ const int messageTypeStageEnd = 28;
 const int messageTypeStageSpeaker = 29;
 const int messageTypeStageRaiseHand = 30;
 const int messageTypeStageTopic = 31;
+const int messageTypePollResult = 46;
 const int messageTypeClientSystem = 99;
 
 class EmbedAuthor {
@@ -365,6 +359,7 @@ class Embed {
     'link' => EmbedType.link,
     'video' => EmbedType.video,
     'audio' => EmbedType.audio,
+    'poll_result' || 'pollResult' => EmbedType.pollResult,
     _ => EmbedType.rich,
   };
 }
@@ -521,7 +516,7 @@ class Attachment {
   bool get isAnimated =>
       contentType?.toLowerCase() == 'image/gif' ||
       filename.toLowerCase().endsWith('.gif') ||
-      ((flags & attachmentFlagIsAnimated) != 0 && !isVideo);
+      ((flags & MessageAttachmentFlagBits.isAnimated) != 0 && !isVideo);
 
   bool get isVideo {
     if (contentType?.startsWith('video/') ?? false) {
@@ -535,9 +530,10 @@ class Attachment {
   bool get hasRenderableDimensions => (width ?? 0) > 0 && (height ?? 0) > 0;
   bool get isInlineMedia => isPreviewMedia && hasRenderableDimensions;
   bool get isSavableMedia => isImage || isVideo || isAudio;
-  bool get isSpoiler => (flags & attachmentFlagIsSpoiler) != 0;
+  bool get isSpoiler => (flags & MessageAttachmentFlagBits.isSpoiler) != 0;
   bool get isMatureMedia =>
-      (nsfw ?? false) || (flags & attachmentFlagContainsExplicitMedia) != 0;
+      (nsfw ?? false) ||
+      (flags & MessageAttachmentFlagBits.containsExplicitMedia) != 0;
 }
 
 class MessageSticker {
@@ -592,7 +588,7 @@ class Reaction {
       emojiId: sdk.emoji.id,
       animated: sdk.emoji.animated ?? false,
       count: sdk.count,
-      hasReacted: sdk.me ?? false,
+      hasReacted: sdk.me,
     );
   }
 
@@ -667,17 +663,6 @@ class MessageReference {
 
   factory MessageReference.fromPinSdk(
     ChannelPinResponseMessageMessageReference sdk,
-  ) {
-    return MessageReference(
-      channelId: sdk.channelId,
-      messageId: sdk.messageId ?? '',
-      guildId: sdk.guildId,
-      type: sdk.type,
-    );
-  }
-
-  factory MessageReference.fromSearchSdk(
-    MessageSearchResultsResponseMessagesMessageReference sdk,
   ) {
     return MessageReference(
       channelId: sdk.channelId,
@@ -933,18 +918,6 @@ MessageCall? messageCallFromReferencedSdk(
   );
 }
 
-MessageCall? messageCallFromSearchSdk(
-  MessageSearchResultsResponseMessagesCall? call,
-) {
-  if (call == null) {
-    return null;
-  }
-  return MessageCall.fromSdk(
-    participants: call.participants,
-    endedTimestamp: call.endedTimestamp,
-  );
-}
-
 String? _encodeThread(ThreadChannelResponse? thread) =>
     thread == null ? null : jsonEncode(thread.toJson());
 
@@ -962,10 +935,20 @@ bool isKnownSystemMessageType(int type) {
     messageTypeStageEnd ||
     messageTypeStageSpeaker ||
     messageTypeStageRaiseHand ||
-    messageTypeStageTopic => true,
+    messageTypeStageTopic ||
+    messageTypePollResult => true,
     _ => false,
   };
 }
+
+bool countsAsOwnMessage({
+  required String authorId,
+  required int? type,
+  required String? currentUserId,
+}) =>
+    currentUserId != null &&
+    authorId == currentUserId &&
+    type != messageTypePollResult;
 
 class Message {
   final String id;
@@ -1005,6 +988,7 @@ class Message {
   final String? threadJson;
   final bool tts;
   final MessageTranslation? translation;
+  final MessagePoll? poll;
 
   const Message({
     required this.id,
@@ -1044,6 +1028,7 @@ class Message {
     this.threadJson,
     this.tts = false,
     this.translation,
+    this.poll,
   });
 
   factory Message.fromSdk(MessageResponseSchema sdk, {String? currentUserId}) {
@@ -1100,6 +1085,7 @@ class Message {
       clientNonce: sdk.nonce,
       call: messageCallFromSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
+      poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
       tts: sdk.tts,
     );
   }
@@ -1161,6 +1147,7 @@ class Message {
       clientNonce: sdk.nonce,
       call: messageCallFromReferencedSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
+      poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
     );
   }
 
@@ -1220,66 +1207,7 @@ class Message {
       clientNonce: sdk.nonce,
       call: messageCallFromPinSdk(sdk.call),
       threadJson: _encodeThread(sdk.thread),
-    );
-  }
-
-  factory Message.fromSearchResult(
-    MessageSearchResultsResponseMessages sdk, {
-    String? currentUserId,
-  }) {
-    final isMentioned =
-        sdk.mentionEveryone ||
-        (currentUserId != null &&
-            (sdk.mentions.any((u) => u.id == currentUserId)));
-    final ({
-      bool mentionEveryone,
-      List<String> mentionedUserIds,
-      List<String> mentionRoles,
-    })
-    mentionMetadata = messageMentionMetadataFromSdk(
-      mentionEveryone: sdk.mentionEveryone,
-      mentionedUserIds: sdk.mentions.map((user) => user.id),
-      mentionRoles: sdk.mentionRoles,
-    );
-
-    return Message(
-      id: sdk.id,
-      channelId: sdk.channelId,
-      authorId: sdk.author.id,
-      authorName: resolveMessageAuthorName(sdk.author),
-      authorAvatar: sdk.author.avatar,
-      authorAvatarColor: sdk.author.avatarColor,
-      authorIsBot: sdk.author.bot ?? false,
-      authorIsSystem: sdk.author.system ?? false,
-      authorPublicFlags: sdk.author.flags,
-      webhookId: sdk.webhookId,
-      content: sdk.content,
-      timestamp: sdk.timestamp,
-      editedTimestamp: sdk.editedTimestamp,
-      embeds: sdk.embeds?.map(Embed.fromSdk).toList() ?? const [],
-      attachments:
-          sdk.attachments?.map(Attachment.fromSdk).toList() ?? const [],
-      stickers: sdk.stickers?.map(MessageSticker.fromSdk).toList() ?? const [],
-      reactions: sdk.reactions?.map(Reaction.fromSdk).toList() ?? const [],
-      replyToId: sdk.messageReference?.messageId,
-      messageReference: sdk.messageReference != null
-          ? MessageReference.fromSearchSdk(sdk.messageReference!)
-          : null,
-      messageSnapshots:
-          sdk.messageSnapshots?.map(MessageSnapshot.fromSdk).toList() ??
-          const [],
-      isPinned: sdk.pinned,
-      isMentioned: isMentioned,
-      mentionEveryone: mentionMetadata.mentionEveryone,
-      mentionedUserIds: mentionMetadata.mentionedUserIds,
-      mentionRoles: mentionMetadata.mentionRoles,
-      supplementalUserIds: supplementalUserIdsFromSdk(sdk.users),
-      mentionChannels: parseMessageChannelMentions(sdk.mentionChannels),
-      type: sdk.type.json ?? 0,
-      flags: sdk.flags,
-      clientNonce: sdk.nonce,
-      call: messageCallFromSearchSdk(sdk.call),
-      threadJson: _encodeThread(sdk.thread),
+      poll: sdk.poll == null ? null : MessagePoll.fromSdk(sdk.poll!),
     );
   }
 
@@ -1332,6 +1260,7 @@ class Message {
             ),
       threadJson: row.threadJson,
       translation: translationFromRow(row),
+      poll: MessagePoll.tryDecode(row.pollJson),
     );
   }
 
@@ -1394,6 +1323,7 @@ class Message {
         sendError == other.sendError &&
         _callEquals(call, other.call) &&
         threadJson == other.threadJson &&
+        poll == other.poll &&
         _encodedListEquals<Embed>(embeds, other.embeds, (e) => e.toJson()) &&
         _encodedListEquals<Attachment>(
           attachments,
@@ -1569,6 +1499,7 @@ class Message {
       sendError: Value(sendError),
       callJson: Value(call == null ? null : jsonEncode(call!.toJson())),
       threadJson: Value(threadJson),
+      pollJson: Value(poll?.encode()),
     );
   }
 
@@ -1610,6 +1541,7 @@ class Message {
     Object? threadJson = _unset,
     bool? tts,
     Object? translation = _unset,
+    Object? poll = _unset,
   }) {
     return Message(
       id: id ?? this.id,
@@ -1657,6 +1589,7 @@ class Message {
       translation: translation == _unset
           ? this.translation
           : translation as MessageTranslation?,
+      poll: poll == _unset ? this.poll : poll as MessagePoll?,
     );
   }
 
@@ -1695,6 +1628,7 @@ class Message {
       call: incoming.call ?? call,
       threadJson: incoming.threadJson ?? threadJson,
       translation: contentChanged ? null : _unset,
+      poll: MessagePoll.merge(poll, incoming.poll),
     );
   }
 
@@ -1735,6 +1669,10 @@ class Message {
 
   bool get hasForwardSnapshots => messageSnapshots.isNotEmpty;
 
+  bool get isPoll => poll != null;
+
+  bool get hasEditableContent => messageSnapshots.isEmpty && poll == null;
+
   MessageSnapshot toForwardSnapshot({
     List<String>? attachmentIds,
     List<int>? embedIndices,
@@ -1772,11 +1710,11 @@ class Message {
     );
   }
 
-  bool get suppressEmbeds => (flags & messageFlagSuppressEmbeds) != 0;
-  bool get isCrossposted => (flags & messageFlagCrossposted) != 0;
-  bool get isCrosspostCopy => (flags & messageFlagIsCrosspost) != 0;
+  bool get suppressEmbeds => (flags & MessageFlagBits.suppressEmbeds) != 0;
+  bool get isCrossposted => (flags & MessageFlagBits.crossposted) != 0;
+  bool get isCrosspostCopy => (flags & MessageFlagBits.isCrosspost) != 0;
   bool get isCrosspostSourceDeleted =>
-      isCrosspostCopy && (flags & messageFlagSourceMessageDeleted) != 0;
+      isCrosspostCopy && (flags & MessageFlagBits.sourceMessageDeleted) != 0;
 
   String get embedsCopyableText {
     if (suppressEmbeds) {
@@ -1876,6 +1814,7 @@ class Message {
     'attachments': attachments.map((a) => a.toJson()).toList(),
     'stickers': stickers.map((s) => s.toJson()).toList(),
     'reactions': reactions.map((r) => r.toJson()).toList(),
+    'poll': poll?.toJson(),
     'delivery_state': deliveryState.name,
     'client_nonce': clientNonce,
     'send_error': sendError,

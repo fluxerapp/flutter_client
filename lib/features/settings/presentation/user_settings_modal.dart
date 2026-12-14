@@ -10,18 +10,20 @@ import 'package:fluxer_app/core/platform/alternate_app_icon_settings.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/premium/plutonium_store_gate.dart';
 import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/settings/page.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
+import 'package:fluxer_app/features/settings/domain/premium_page_palette.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_nav.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_search_query.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/app_licenses.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/desktop_settings_modal_header.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_page.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_style.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/page.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/settings_sidebar.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_accessibility.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_advanced_settings.dart';
@@ -52,16 +54,17 @@ import 'package:fluxer_app/features/settings/presentation/widgets/user_theme_col
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_modal_frame.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/operator_pass_settings_provider.dart';
+import 'package:fluxer_app/features/settings/providers/commerce/premium_page_palette_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_utils.dart';
 import 'package:fluxer_app/features/settings/utils/sign_out_current_account.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/confirm_user_settings_logout.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_deep_link_scope.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_nav_l10n.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/deep_link_scope.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/nav_l10n.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/staff_only_utils.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_section_scroll.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_staff_only_utils.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -116,11 +119,19 @@ class UserSettingsModal extends ConsumerStatefulWidget {
     String? guildId,
     bool sectionOnly = false,
   }) {
+    final UserSettingsSection? section =
+        initialSection == UserSettingsSection.favorites &&
+            !ProviderScope.containerOf(
+              context,
+              listen: false,
+            ).read(favoritesEnabledProvider)
+        ? null
+        : initialSection;
     if (isMobileLayout(context)) {
-      if (sectionOnly && initialSection != null) {
+      if (sectionOnly && section != null) {
         return _showMobileSettingsSection(
           context,
-          section: initialSection,
+          section: section,
           initialFieldId: initialFieldId,
           presentation: FluxerPageSheetPresentation.root,
         );
@@ -129,7 +140,7 @@ class UserSettingsModal extends ConsumerStatefulWidget {
         context,
         openProfileSection: openProfileSection,
         openSecuritySection: openSecuritySection,
-        initialSection: initialSection,
+        initialSection: section,
         initialFieldId: initialFieldId,
         guildId: guildId,
       );
@@ -140,7 +151,7 @@ class UserSettingsModal extends ConsumerStatefulWidget {
       child: UserSettingsModal(
         openProfileSection: openProfileSection,
         openSecuritySection: openSecuritySection,
-        initialSection: initialSection,
+        initialSection: section,
         initialFieldId: initialFieldId,
         guildId: guildId,
       ),
@@ -225,6 +236,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
             showJoinFluxerLabs: showJoinFluxerLabs,
             isTouchPrimary: isTouchPrimary,
             showAppLogs: _showAppLogs(),
+            showFavorites: ref.read(favoritesEnabledProvider),
           );
     if (sectionIndex != null) {
       _selectedIndex = sectionIndex;
@@ -292,7 +304,11 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
               (instance) => instance.termsUrl != null,
             ),
           ),
+          showFavorites: ref.watch(favoritesEnabledProvider),
         );
+    if (_selectedIndex >= desktopNav.length) {
+      _selectedIndex = 1;
+    }
 
     return FluxerUnsavedChangesGuard(
       controller: _unsavedChanges,
@@ -326,6 +342,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
       showBilling: showBilling,
       showGifts: userSettingsShowGiftBillingNav(ref),
       isTouchPrimary: isTouchPrimaryInput(ref),
+      showFavorites: ref.watch(favoritesEnabledProvider),
       productName: ref.watch(
         instanceRuntimeConfigProvider.select((config) => config.productName),
       ),
@@ -395,7 +412,9 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                   children: [
                     ColoredBox(
                       color: storePane
-                          ? PremiumStoreStyle.of(context).heroTop
+                          ? ref
+                                .watch(premiumPagePaletteProvider)
+                                .bandTop(Theme.of(context).brightness)
                           : Colors.transparent,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
@@ -412,9 +431,9 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                                 selectedEntry.displayLabel(l10n),
                                 style: storePane
                                     ? context.textStyles.heading.copyWith(
-                                        color: PremiumStoreStyle.of(
-                                          context,
-                                        ).ink,
+                                        color: ref
+                                            .watch(premiumPagePaletteProvider)
+                                            .bandInk,
                                       )
                                     : context.textStyles.heading,
                               ),
@@ -446,7 +465,9 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                             const Spacer(),
                             _buildCloseButton(
                               color: storePane
-                                  ? PremiumStoreStyle.of(context).ink
+                                  ? ref
+                                        .watch(premiumPagePaletteProvider)
+                                        .bandInk
                                   : null,
                             ),
                           ],
@@ -456,7 +477,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                     Expanded(
                       child: storePane
                           ? ColoredBox(
-                              color: PremiumStoreStyle.of(context).page,
+                              color: context.colors.backgroundPrimary,
                               child: _buildContent(state, desktopNav),
                             )
                           : Padding(
@@ -573,10 +594,12 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                   DesktopSettingsModalHeader(
                     title: selectedEntry.displayLabel(l10n),
                     backgroundColor: storePane
-                        ? PremiumStoreStyle.of(context).heroTop
+                        ? ref
+                              .watch(premiumPagePaletteProvider)
+                              .bandTop(Theme.of(context).brightness)
                         : contentBackground,
                     foregroundColor: storePane
-                        ? PremiumStoreStyle.of(context).ink
+                        ? ref.watch(premiumPagePaletteProvider).bandInk
                         : null,
                     titleTrailing: pageLink == null
                         ? null
@@ -589,7 +612,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
                   Expanded(
                     child: storePane
                         ? ColoredBox(
-                            color: PremiumStoreStyle.of(context).page,
+                            color: context.colors.backgroundPrimary,
                             child: _buildContent(state, desktopNav),
                           )
                         : FluxerSectionOutlineListener(
@@ -739,6 +762,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
       showJoinFluxerLabs: showJoinFluxerLabs,
       isTouchPrimary: isTouchPrimary,
       showAppLogs: _showAppLogs(),
+      showFavorites: ref.read(favoritesEnabledProvider),
     );
     if (index == null) {
       return;
@@ -799,6 +823,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
           showJoinFluxerLabs: showJoinFluxerLabs,
           isTouchPrimary: isTouchPrimary,
           showAppLogs: _showAppLogs(),
+          showFavorites: ref.read(favoritesEnabledProvider),
         );
         if (index != null) {
           _selectIndex(index, fieldId: fieldId);
@@ -912,6 +937,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
       showBilling: showBilling,
       showGifts: userSettingsShowGiftBillingNav(ref),
       isTouchPrimary: isTouchPrimary,
+      showFavorites: ref.watch(favoritesEnabledProvider),
       productName: ref.watch(
         instanceRuntimeConfigProvider.select((config) => config.productName),
       ),
@@ -986,6 +1012,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
               showHelp: showHelp,
               showJoinFluxerLabs: showJoinFluxerLabs,
               isTouchPrimary: isTouchPrimary,
+              showFavorites: ref.watch(favoritesEnabledProvider),
             ),
       empty: isSettingsSearchActive
           ? Padding(
@@ -1018,6 +1045,10 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
     }
     if (section == UserSettingsSection.shortcuts &&
         ref.read(inputModalityProvider)) {
+      return;
+    }
+    if (section == UserSettingsSection.favorites &&
+        !ref.read(favoritesEnabledProvider)) {
       return;
     }
     unawaited(
@@ -1090,6 +1121,10 @@ Future<void> _showMobileSettingsSection(
   final bool storePage =
       section == UserSettingsSection.fluxerPlutonium &&
       isPremiumStorePageActive();
+  final PremiumPagePalette palette = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(premiumPagePaletteProvider);
   final String? pageLink = userSettingsPageDeepLinkHref(section);
   final canDismiss = ValueNotifier<bool>(true);
   return FluxerPageSheet.showScrollable<void>(
@@ -1101,8 +1136,10 @@ Future<void> _showMobileSettingsSection(
             href: pageLink,
             target: FluxerSettingsHeadingLinkTarget.page,
           ),
-    backgroundColor: storePage ? PremiumStoreStyle.of(context).heroTop : null,
-    foregroundColor: storePage ? PremiumStoreStyle.of(context).ink : null,
+    backgroundColor: storePage
+        ? palette.bandTop(Theme.of(context).brightness)
+        : null,
+    foregroundColor: storePage ? palette.bandInk : null,
     presentation: presentation,
     canDismissNotifier: canDismiss,
     builder: (sheetContext, scrollController, close) =>
@@ -1259,6 +1296,11 @@ Widget _buildUserSettingsSectionBody({
       return scrollController == null
           ? const UserMessagesMedia()
           : UserMessagesMedia(scrollController: scrollController);
+    case UserSettingsSection.favorites:
+      if (!ref.watch(favoritesEnabledProvider)) {
+        return const SizedBox.shrink();
+      }
+      return FavoritesSettingsPage(scrollController: scrollController);
     case UserSettingsSection.authorizedApps:
       return scrollController == null
           ? const UserAuthorizedApps()
@@ -1306,7 +1348,12 @@ Widget _buildUserSettingsSectionBody({
           : UserLanguageAndTime(scrollController: scrollController);
     case UserSettingsSection.fluxerPlutonium:
       if (isPremiumStorePageActive()) {
-        return PremiumStorePage(scrollController: scrollController);
+        return PremiumStorePage(
+          scrollController: scrollController,
+          onOpenGifts: onNavigateSection == null
+              ? null
+              : () => onNavigateSection(UserSettingsSection.giftsAndCodes),
+        );
       }
       return UserPlutoniumSettings(
         scrollController: scrollController,

@@ -11,6 +11,7 @@ class FluxerAccordion extends StatefulWidget {
     required this.child,
     this.description,
     this.initiallyExpanded = false,
+    this.compact = false,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class FluxerAccordion extends StatefulWidget {
   final String? description;
   final Widget child;
   final bool initiallyExpanded;
+  final bool compact;
 
   @override
   State<FluxerAccordion> createState() => _FluxerAccordionState();
@@ -78,6 +80,7 @@ class _FluxerAccordionState extends State<FluxerAccordion>
         FluxerTappable(
           onTap: _toggle,
           semanticLabel: widget.title,
+          semanticValue: widget.description,
           expanded: _isExpanded,
           excludeChildSemantics: true,
           builder: (context, states) {
@@ -89,9 +92,16 @@ class _FluxerAccordionState extends State<FluxerAccordion>
                     Expanded(
                       child: Text(
                         widget.title,
-                        style: textStyles.label.copyWith(
-                          color: colors.textPrimary,
-                        ),
+                        style: widget.compact
+                            ? textStyles.bodySmall.copyWith(
+                                color: colors.textPrimary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                height: 20 / 14,
+                              )
+                            : textStyles.label.copyWith(
+                                color: colors.textPrimary,
+                              ),
                       ),
                     ),
                     AnimatedRotation(
@@ -107,12 +117,19 @@ class _FluxerAccordionState extends State<FluxerAccordion>
                   ],
                 ),
                 if (widget.description != null) ...[
-                  SizedBox(height: context.layout.s1),
+                  SizedBox(height: widget.compact ? 2 : context.layout.s1),
                   Text(
                     widget.description!,
-                    style: textStyles.smallText.copyWith(
-                      color: colors.textSecondary,
-                    ),
+                    style: widget.compact
+                        ? textStyles.bodySmall.copyWith(
+                            color: colors.textSecondary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            height: 20 / 13,
+                          )
+                        : textStyles.smallText.copyWith(
+                            color: colors.textSecondary,
+                          ),
                   ),
                 ],
               ],
@@ -122,7 +139,13 @@ class _FluxerAccordionState extends State<FluxerAccordion>
         SizeTransition(
           sizeFactor: _sizeFactor,
           alignment: AlignmentDirectional.topStart,
-          child: widget.child,
+          child: ExcludeFocus(
+            excluding: !_isExpanded,
+            child: ExcludeSemantics(
+              excluding: !_isExpanded,
+              child: widget.child,
+            ),
+          ),
         ),
       ],
     );

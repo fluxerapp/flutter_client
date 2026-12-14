@@ -13,10 +13,9 @@ import 'package:fluxer_app/features/shell/domain/nagbar_dismissals_state.dart';
 import 'package:fluxer_app/features/shell/domain/nagbar_state.dart';
 import 'package:fluxer_app/features/shell/domain/nagbar_type.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_maintenance.dart';
-import 'package:fluxer_app/features/shell/providers/nagbar/guild_membership_cta_visibility_provider.dart';
 import 'package:fluxer_app/features/shell/providers/nagbar/push_notification_permission_status_provider.dart';
+import 'package:fluxer_app/features/shell/providers/service_status/maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/scheduled_maintenance_dismissal_provider.dart';
-import 'package:fluxer_app/features/shell/providers/service_status/service_status_maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/shell/utils/nagbar_selection.dart';
 import 'package:fluxer_dart/export.dart';
@@ -71,13 +70,6 @@ class NagbarDismissals extends _$NagbarDismissals {
     await _setDismissed(
       (NagbarDismissalsState value) =>
           value.copyWith(giftInventoryDismissed: true),
-    );
-  }
-
-  Future<void> dismissGuildMembershipCta() async {
-    await _setDismissed(
-      (NagbarDismissalsState value) =>
-          value.copyWith(guildMembershipCtaDismissed: true),
     );
   }
 
@@ -192,10 +184,6 @@ Future<NagbarConditions> nagbarConditions(Ref ref) async {
     showPremiumCommerce: showPremiumCommerce,
     isSelfHosted: isSelfHosted,
   );
-  final bool canShowGuildMembershipCta =
-      !isSelfHosted &&
-      !dismissals.guildMembershipCtaDismissed &&
-      await ref.watch(guildMembershipCtaVisibleProvider.future);
   final AsyncValue<bool> pushPermission = ref.watch(
     pushNotificationPermissionGrantedProvider,
   );
@@ -214,7 +202,6 @@ Future<NagbarConditions> nagbarConditions(Ref ref) async {
     canShowVoiceSessionRestore: false,
     canShowPremiumOnboarding: canShowPremiumOnboarding,
     canShowGiftInventory: canShowGiftInventory,
-    canShowGuildMembershipCta: canShowGuildMembershipCta,
     canShowVisionaryMfa: canShowVisionaryMfa,
     canShowPushNotification: canShowPushNotification,
     canShowLinuxInputAccess: false,
@@ -292,12 +279,6 @@ Future<List<NagbarState>> visibleNagbars(Ref ref) async {
       type: NagbarType.giftInventory,
       priority: 5,
       visible: conditions.canShowGiftInventory,
-      dismissible: true,
-    ),
-    NagbarState(
-      type: NagbarType.guildMembershipCta,
-      priority: 6,
-      visible: conditions.canShowGuildMembershipCta,
       dismissible: true,
     ),
     NagbarState(

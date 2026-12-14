@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/settings/utils/oauth_authorize_url.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('resolveOAuthAuthorizeOrigin', () {
@@ -85,8 +85,8 @@ void main() {
 
     test('includes OR of selected bot permission bits', () {
       final int bits = oauthBotPermissionsValue([
-        Permission.sendMessages.value,
-        Permission.manageGuild.value,
+        PermissionBits.sendMessages,
+        PermissionBits.manageGuild,
       ]);
       final Uri uri = Uri.parse(
         buildOAuthAuthorizeUrl(
@@ -99,8 +99,7 @@ void main() {
       );
       expect(
         uri.queryParameters['permissions'],
-        (Permission.sendMessages.value | Permission.manageGuild.value)
-            .toString(),
+        (PermissionBits.sendMessages | PermissionBits.manageGuild).toString(),
       );
     });
   });

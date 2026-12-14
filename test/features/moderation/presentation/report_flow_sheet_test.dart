@@ -10,7 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
-import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -22,8 +21,8 @@ import 'package:fluxer_app/features/accessibility/providers/effective_motion_pre
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/friends/data/friend_repository.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
@@ -32,7 +31,7 @@ import 'package:fluxer_app/features/moderation/data/report_flow_repository.dart'
 import 'package:fluxer_app/features/moderation/domain/iar_context.dart';
 import 'package:fluxer_app/features/moderation/domain/report_flow.dart';
 import 'package:fluxer_app/features/moderation/presentation/report_flow/open_report_flow.dart';
-import 'package:fluxer_app/features/moderation/presentation/report_flow/report_flow_option_list.dart';
+import 'package:fluxer_app/features/moderation/presentation/report_flow/option_list.dart';
 import 'package:fluxer_app/features/moderation/providers/report_flow_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_security_login.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
@@ -43,8 +42,9 @@ import 'package:fluxer_app/features/settings/providers/view_models/webauthn_cred
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/external_links/external_link_warning_sheet.dart';
+import 'package:fluxer_app/shared/external_links/warning_sheet.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 import '../../../helpers/instance_runtime_config_override.dart';
 import '../../../helpers/message_item_test_overrides.dart';
@@ -938,6 +938,7 @@ void main() {
         expect(post.path, '/reports/flows/message/submissions');
         expect(post.body['channel_id'], '111111111111111111');
         expect(post.body['message_id'], '222222222222222222');
+        expect(post.body.containsKey('saved_item_id'), isFalse);
         expect(
           find.text(l10n.reportFlowThankYouBody('Fluxer')),
           findsOneWidget,
@@ -946,6 +947,27 @@ void main() {
         expect(harness.friends.blocked, isEmpty);
       },
     );
+
+    messageItemTestWidgets('a bookmark report sends the saved item id', (
+      tester,
+    ) async {
+      final _Harness harness = _Harness(tester);
+      await harness.open(
+        IarMessageContext(
+          message: _message(),
+          guildId: null,
+          savedItemId: '333333333333333333',
+        ),
+      );
+
+      await harness.option('spam');
+      await harness.submit();
+
+      final _Post post = harness.server.posts.single;
+      expect(post.path, '/reports/flows/message/submissions');
+      expect(post.body['message_id'], '222222222222222222');
+      expect(post.body['saved_item_id'], '333333333333333333');
+    });
 
     messageItemTestWidgets(
       'a bot message shows the bot tag and offers Block after filing',

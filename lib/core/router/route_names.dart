@@ -16,6 +16,7 @@ abstract final class RouteNames {
   static const discover = 'discover';
   static const guild = 'guild';
   static const guildMembers = 'guild-members';
+  static const guildRoles = 'guild-roles';
   static const channel = 'channel';
   static const message = 'message';
   static const bookmarks = 'bookmarks';
@@ -70,6 +71,7 @@ abstract final class RoutePaths {
   static String guildChannelList(String guildId) =>
       '/channels/$guildId?$guildStayOnListQuery=1';
   static String guildMembers(String guildId) => '/channels/$guildId/members';
+  static String guildRoles(String guildId) => '/channels/$guildId/roles';
   static String guildChannel(String guildId, String channelId) =>
       '/channels/$guildId/$channelId';
   static String guildChannelMessage(

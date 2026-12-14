@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/chat/providers/composer/composer_watch_provider.dart';
+import 'package:fluxer_app/features/chat/providers/composer/watch_provider.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 
 void main() {

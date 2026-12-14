@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_nav.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/deep_link_scope.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/nav_l10n.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_deep_link_scope.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_nav_l10n.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -74,6 +75,7 @@ List<Widget> buildSettingsMenuItems(
     showJoinFluxerLabs: false,
     showWhatsNew: false,
     isTouchPrimary: isTouchPrimaryInput(ref),
+    showFavorites: ref.watch(favoritesEnabledProvider),
   );
   final List<List<Widget>> groups = <List<Widget>>[<Widget>[]];
   for (final UserSettingsDesktopNavEntry entry in nav) {

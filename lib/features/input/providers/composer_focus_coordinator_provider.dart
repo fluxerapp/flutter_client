@@ -91,6 +91,9 @@ class ComposerFocusCoordinator {
 
   bool get hasComposer => _active != null;
 
+  bool isActiveComposer(VoidCallback requestFocus) =>
+      identical(_active?.requestFocus, requestFocus);
+
   void requestComposerFocus() => _active?.requestFocus();
 
   String readComposerText() => _active?.readText() ?? '';

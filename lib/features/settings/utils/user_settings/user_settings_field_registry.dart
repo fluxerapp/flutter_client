@@ -1,5 +1,6 @@
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_nav_l10n.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/nav_l10n.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 const Set<String> _advancedCategorySectionIds = {
@@ -57,6 +58,13 @@ Set<String> knownUserSettingsFieldIdsForTab(String tab) {
       };
     case 'chat_settings':
       return {'display', 'gestures', 'input', 'media'};
+    case 'favorites':
+      return {
+        'favorites-picker',
+        'favorites-copies',
+        'favorites-transfer',
+        'favorites-library',
+      };
     case 'voice_video':
       return {'audio', 'video', 'in-call-behavior'};
     case 'notifications':
@@ -171,6 +179,16 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.lookAndFeelChannelListSectionTitle;
     case 'active-now':
       return l10n.lookAndFeelActiveNowSectionTitle;
+    case 'favorites-picker':
+      return l10n.messagesMediaDisplayGroupTitle;
+    case 'favorites-copies':
+      return isFluxerMobileOs
+          ? l10n.favoriteItemsCopiesOnThisPhone
+          : l10n.favoriteItemsCopiesOnThisComputer;
+    case 'favorites-transfer':
+      return l10n.favoriteItemsTransferTitle;
+    case 'favorites-library':
+      return l10n.favoriteItemsYourFavorites;
     case 'display':
       return l10n.messagesMediaDisplayGroupTitle;
     case 'media':
@@ -269,6 +287,8 @@ bool isUserSettingsScrollFieldVisible({
       return false;
     case 'keyboard':
       return !isTouchPrimary;
+    case 'favorites-copies':
+      return isFluxerDesktopOs;
     default:
       return true;
   }
@@ -314,6 +334,8 @@ String userSettingsTabLabel(FluxerLocalizations l10n, String tab) {
       return userSettingsSectionLabel(l10n, UserSettingsSection.accessibility);
     case 'chat_settings':
       return userSettingsSectionLabel(l10n, UserSettingsSection.chat);
+    case 'favorites':
+      return userSettingsSectionLabel(l10n, UserSettingsSection.favorites);
     case 'voice_video':
       return userSettingsSectionLabel(l10n, UserSettingsSection.audioAndVideo);
     case 'notifications':

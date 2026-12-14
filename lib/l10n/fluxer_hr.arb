@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Pridružite se zajednici {communityName} kako biste razgovarali s timom i bili u tijeku.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Pridružite se {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Omogući obavijesti kako ne bi propustio/la poruke i spominjanja.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -4338,24 +4320,6 @@
     "linkedDevicesUnknownPlatform": "Nepoznata platforma",
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
-    },
-    "slowmodeLabel": "{duration} spora poruka",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "Usporen je način rada. Pričekajte prije slanja nove poruke.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "Usporeni način rada je omogućen, ali ste imuni.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
     },
     "slowmodeStatusEnabled": "Usporeni način rada je omogućen",
     "@slowmodeStatusEnabled": {
@@ -10555,25 +10519,12 @@
     "giftSettingsAlreadyRedeemed": "Ovaj je poklon iskorišten",
     "giftSettingsRedeemForYourself": "Iskoristi za sebe",
     "giftSettingsShareWithFriend": "Podijeli s prijateljem",
-    "premiumPlutoniumTagline": "Otključajte veća ograničenja i ekskluzivne značajke, a istovremeno podržite neovisnu komunikacijsku platformu.",
-    "premiumPurchaseMode": "Način kupnje",
-    "premiumForMe": "Za mene",
-    "premiumAsAGift": "Kao poklon",
     "premiumMonthly": "Mjesečno",
     "premiumYearly": "Godišnje",
-    "premiumPerMonth": "mjesečno",
-    "premiumPerYear": "godišnje",
-    "premiumOneTimePurchase": "jednokratna kupnja",
-    "premiumSave17": "Uštedite 17 %",
-    "premiumUpgradeNow": "Nadogradi sada",
     "premiumBuyGift": "Kupi poklon",
-    "premiumOneYearGift": "Poklon za 1 godinu",
-    "premiumOneMonthGift": "Poklon za 1 mjesec",
     "premiumScrollPrompt": "Pomaknite se prema dolje da biste vidjeli sve pogodnosti uključene u Plutonium",
     "premiumFreeVsPlutonium": "Besplatno ili Plutonium",
     "premiumFreeColumn": "Besplatno",
-    "premiumGiftSectionTitle": "Poklonite Plutonium",
-    "premiumGiftSectionDescription": "Podijelite Plutonium iskustvo s prijateljima kupnjom poklon pretplate.",
     "premiumGiftBannerOne": "Čeka te novi kod za poklon!",
     "premiumGiftBannerMany": "Čeka vas {count} novih kodova za poklon!",
     "@premiumGiftBannerMany": {
@@ -10704,20 +10655,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/mj.",
-    "storePlutoniumYearSuffix": "/god.",
     "storePlutoniumPriceOr": "ili",
-    "storePlutoniumEmojiTitle": "Vaši emojiji posvuda",
-    "storePlutoniumEmojiBody": "Koristite prilagođene emojije i naljepnice iz bilo koje svoje zajednice u svakom chatu i zajednici u kojoj se nalazite.",
-    "storePlutoniumProfileTitle": "Profil koji se ističe",
-    "storePlutoniumProfileBody": "Nabavite animirani avatar i naslovnu sliku, značku pretplatnika, željenu četveroznamenkastu oznaku nakon korisničkog imena* i zaseban profil za svaku zajednicu.",
-    "storePlutoniumFilesTitle": "Šaljite datoteke do 500 MB",
-    "storePlutoniumFilesBody": "Dijelite videozapise pune duljine i velike datoteke bez prethodnog smanjivanja. Besplatni računi mogu slati do 25 MB.",
-    "storePlutoniumCompareTitle": "Usporedite besplatni plan i Plutonium",
-    "storePlutoniumCompareMobileNote": "Nisu sve ove značajke dostupne u mobilnoj aplikaciji. Neke su dostupne samo na stolnom računalu.",
-    "storePlutoniumNotAvailable": "Nije dostupno",
-    "storePlutoniumAvailable": "Dostupno",
-    "storePlutoniumCompareTag": "Odaberite četveroznamenkasti broj nakon vašeg korisničkog imena*",
     "storePlutoniumCompareProfile": "Zaseban profil za svaku zajednicu",
     "storePlutoniumCompareBadge": "Značka pretplatnika na vašem profilu",
     "storePlutoniumCompareBackgrounds": "Pozadine videopoziva koje možete spremiti",
@@ -10728,34 +10666,16 @@
     "storePlutoniumCompareSavedMedia": "Medijske stavke koje možete spremiti za kasnije",
     "storePlutoniumCompareAnimatedEmoji": "Koristite animirane emojije u porukama",
     "storePlutoniumCompareCustomEmoji": "Koristite prilagođene emojije i naljepnice u bilo kojoj zajednici",
-    "storePlutoniumCompareVideo": "Kvaliteta videopoziva i dijeljenja zaslona",
     "storePlutoniumCompareAvatar": "Animirani avatar i naslovna slika profila",
-    "storePlutoniumCompareEarlyAccess": "Rani pristup novim značajkama",
     "storePlutoniumCompareThemes": "Prilagođene teme za aplikaciju",
-    "storePlutoniumVideoFree": "Do 720p pri 30 FPS",
-    "storePlutoniumVideoPlutonium": "Do 4K pri 60 FPS",
-    "storePlutoniumTagFootnote": "Možete odabrati samo oznaku koju nitko drugi s istim korisničkim imenom već nema. Korisnička imena ne razlikuju velika i mala slova, tako da se Mina#4821 i mina#4821 smatraju istima. Oznaka #0000 rezervirana je za članove Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Saznajte više o programu Visionary.",
-    "storePlutoniumDonatePrompt": "Želite li samo podržati razvoj Fluxera otvorenog koda? ",
-    "storePlutoniumDonateLink": "Donirajte umjesto toga.",
-    "storePlutoniumHighlightsLead": "Pretplatom financirate Fluxer i otključavate",
     "storePlutoniumHighlightEmoji": "Prilagođeni emojiji i naljepnice u bilo kojem chatu",
     "storePlutoniumHighlightProfile": "Animirani profil, značka i odabrani četveroznamenkasti broj",
-    "storePlutoniumHighlightFiles": "Prijenosi do 500 MB",
-    "storePlutoniumHighlightMessages": "Šaljite poruke do 4000 znakova",
     "storePlutoniumHighlightCommunityProfile": "Zaseban profil za svaku zajednicu",
     "storePlutoniumHighlightsMore": "I više",
     "storePlutoniumRenewsThroughPlay": "Automatski se obnavlja putem Google Playa dok ne otkažete.",
     "storePlutoniumRenewsThroughAppStore": "Automatski se obnavlja putem App Storea dok ne otkažete.",
     "storePlutoniumAlreadySubscribed": "Već imate pretplatu na Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Uštedite {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Primili smo kupnju. Plutonium će se prikazati ovdje nakon aktivacije.",
     "storePlutoniumVisionaryStatus": "Visionary već uključuje trajni pristup, tako da ponavljajuća pretplata nije potrebna.",
     "userSettingsNavPrivacyDashboard": "Nadzorna ploča privatnosti",
@@ -11034,25 +10954,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Poštujte namjeru pošiljatelja, bez upozorenja kada uključi/isključi spominjanje s @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Uz @spominjanje",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Zadani odgovori uključuju spominjanje s @, a pošiljatelja se upozorava ako ga isključi",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Bez @spominjanja",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Zadani odgovori izostavljaju spominjanje s @, a pošiljatelja se upozorava ako ga omogući",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Obavijesti putem govora",
     "@notificationsTtsSectionTitle": {
@@ -11705,10 +11613,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Grupne poruke",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Tekstualni kanali",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -11720,10 +11624,6 @@
     "quickSwitcherSectionCommunities": "Zajednice",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Postavke",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Početna",
     "@quickSwitcherHomeLabel": {
@@ -11784,42 +11684,6 @@
     "quickSwitcherFriendsNoMatchHint": "Pokušajte s drugim imenom.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Korisnik",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Vi",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "Privatne poruke",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Poruke",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Omiljeni",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Označenim",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Pristigla pošta",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Spremljeno",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Zatvori",
     "@uiClose": {
@@ -16542,10 +16406,6 @@
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
     },
-    "quickSwitcherSectionThreads": "Niti",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
-    },
     "uiUnderstood": "Razumijem",
     "@uiUnderstood": {
         "description": "Label of the single button that dismisses an error or info dialog after reading it."
@@ -19255,10 +19115,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "Zbog zakona o sadržaju za odrasle na vašem području sadržaj za odrasle nije dostupan s vaše lokacije.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "Poruka u kanalu 18+",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19468,25 +19324,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Strimaj u 4K pri 60 FPS",
-    "storePlutoniumStreamBody": "Dijelite svoj zaslon ili kameru u 4K pri 60 sličica u sekundi. Besplatni računi dijele u 720p pri 30.",
-    "storePlutoniumStreamTitleIos": "Strimajte u višoj kvaliteti",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Dijelite svoj zaslon ili kameru u do 1080p pri 60 sličica u sekundi u aplikaciji te u do 4K pri 60 u desktop aplikaciji. Besplatni računi strimaju u do 720p pri 30.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Vaša pretplata",
-    "storePlutoniumVideoPlutoniumIos": "Do 1080p pri 60 FPS u aplikaciji, do 4K pri 60 FPS na računalu",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Možete odabrati samo oznaku koju nitko drugi s istim korisničkim imenom već nema. Korisnička imena ne razlikuju velika i mala slova, pa se Mina#4821 i mina#4821 smatraju istima.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Appleovi standardni Uvjeti korištenja (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

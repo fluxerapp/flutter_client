@@ -20,10 +20,8 @@ GuildEmojiEntry custom(
   String guildId = 'g1',
 }) => GuildEmojiEntry(id: id, name: name, animated: false, guildId: guildId);
 
-double Function(String) scores([
-  Map<String, double> m = const <String, double>{},
-]) =>
-    (String key) => m[key] ?? 0.0;
+int Function(String) scores([Map<String, int> m = const <String, int>{}]) =>
+    (String key) => m[key] ?? 0;
 
 String label(EmojiAutocompleteResult r) => switch (r) {
   UnicodeEmojiResult(:final EmojiEntry entry) => 'u:${entry.primaryName}',
@@ -39,7 +37,7 @@ void main() {
           uni(<String>['smile']),
         ],
         custom: <GuildEmojiEntry>[custom('blobsmile')],
-        score: scores(),
+        usageScore: scores(),
         limit: 10,
       );
       expect(results.length, 2);
@@ -53,7 +51,7 @@ void main() {
           uni(<String>['xsmile']),
         ],
         custom: <GuildEmojiEntry>[custom('smile')],
-        score: scores(),
+        usageScore: scores(),
         limit: 10,
       );
       expect(label(results.first), 'c:smile');
@@ -70,7 +68,7 @@ void main() {
           custom('smiley', id: 'c1'),
           custom('asmile', id: 'c2'),
         ],
-        score: scores(),
+        usageScore: scores(),
         limit: 10,
       );
       expect(results.map(label).toList(), <String>[
@@ -81,7 +79,7 @@ void main() {
       ]);
     });
 
-    test('frecency breaks ties within the same tier', () {
+    test('a high usage score lifts an emoji above equal matches', () {
       final List<EmojiAutocompleteResult> results = searchEmojiAutocomplete(
         matchedText: 'smile',
         unicode: <EmojiEntry>[
@@ -89,10 +87,27 @@ void main() {
           uni(<String>['ysmile']),
         ],
         custom: const <GuildEmojiEntry>[],
-        score: scores(<String, double>{'unicode:ysmile': 5}),
+        usageScore: scores(<String, int>{'unicode:ysmile': 300}),
         limit: 10,
       );
       expect(label(results.first), 'u:ysmile');
+    });
+
+    test('matches custom emoji by their display name', () {
+      final List<EmojiAutocompleteResult> results = searchEmojiAutocomplete(
+        matchedText: 'blob~1',
+        unicode: const <EmojiEntry>[],
+        custom: <GuildEmojiEntry>[
+          custom('blob', id: '1'),
+          custom('blob', id: '2', guildId: 'g2'),
+        ],
+        usageScore: scores(),
+        limit: 10,
+        customDisplayNames: const {'1': 'blob', '2': 'blob~1'},
+      );
+      expect(results.map((r) => (r as CustomEmojiResult).entry.id).toList(), [
+        '2',
+      ]);
     });
 
     test('respects the result limit', () {
@@ -104,7 +119,7 @@ void main() {
           uni(<String>['smile3']),
         ],
         custom: const <GuildEmojiEntry>[],
-        score: scores(),
+        usageScore: scores(),
         limit: 2,
       );
       expect(results.length, 2);
@@ -118,7 +133,7 @@ void main() {
           uni(<String>['smile']),
         ],
         custom: const <GuildEmojiEntry>[],
-        score: scores(),
+        usageScore: scores(),
         limit: 10,
       );
       expect(results.length, 1);
@@ -133,7 +148,7 @@ void main() {
           uni(<String>['happy_face']),
         ],
         custom: const <GuildEmojiEntry>[],
-        score: scores(),
+        usageScore: scores(),
         limit: 10,
       );
       expect(results.map(label).toList(), <String>['u:happy_face', 'u:joy']);
@@ -147,7 +162,7 @@ void main() {
             uni(<String>['smile']),
           ],
           custom: const <GuildEmojiEntry>[],
-          score: scores(),
+          usageScore: scores(),
           limit: 10,
         ),
         isEmpty,
@@ -162,7 +177,7 @@ void main() {
             uni(<String>['smile']),
           ],
           custom: const <GuildEmojiEntry>[],
-          score: scores(),
+          usageScore: scores(),
           limit: 10,
         ),
         isEmpty,

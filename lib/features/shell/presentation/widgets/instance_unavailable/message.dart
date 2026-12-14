@@ -1,10 +1,10 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
-import 'package:fluxer_app/core/providers/instance/instance_maintenance_active_provider.dart';
+import 'package:fluxer_app/core/providers/instance/maintenance_active_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_maintenance.dart';
-import 'package:fluxer_app/features/shell/providers/service_status/service_status_maintenance_provider.dart';
+import 'package:fluxer_app/features/shell/providers/service_status/maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/utils/maintenance_expected_end.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

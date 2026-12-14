@@ -10,10 +10,15 @@ sealed class IarContext {
 }
 
 class IarMessageContext extends IarContext {
-  const IarMessageContext({required this.message, required this.guildId});
+  const IarMessageContext({
+    required this.message,
+    required this.guildId,
+    this.savedItemId,
+  });
 
   final Message message;
   final String? guildId;
+  final String? savedItemId;
 
   @override
   ReportFlowTargetType get targetType => ReportFlowTargetType.message;

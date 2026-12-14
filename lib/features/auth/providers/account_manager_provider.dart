@@ -4,10 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/session_authorization_header.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
-import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
+import 'package:fluxer_app/core/providers/app/startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/push/account/lifecycle.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
@@ -17,6 +18,8 @@ import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'account_manager_provider.g.dart';
@@ -176,6 +179,7 @@ class AccountManager extends _$AccountManager {
       ref,
       mode: LeavePushAccountMode.signOut,
     );
+    await _clearFavoritesCache(userId);
     await repo.logout(userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
@@ -191,6 +195,20 @@ class AccountManager extends _$AccountManager {
 
     ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
     ref.read(authStateProvider.notifier).setAuthenticated(value: false);
+  }
+
+  Future<void> _clearFavoritesCache(String userId) async {
+    if (!readFavoritesEnabledFor(
+      ref.read(localSettingsStoreProvider),
+      userId,
+    )) {
+      return;
+    }
+    try {
+      await ref.read(favoriteItemsRepositoryProvider).clearCache();
+    } on Object catch (error) {
+      talker.warning('[Favorites] Could not clear the cache: $error');
+    }
   }
 
   Future<bool> expireSessionIfInvalid() async {

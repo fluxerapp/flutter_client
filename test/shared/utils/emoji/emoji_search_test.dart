@@ -1,105 +1,116 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_search.dart';
 
-int? tierOf(
-  List<String> names,
+typedef _Emoji = ({String name, List<String> keywords});
+
+List<String> _search(
+  List<_Emoji> emojis,
   String query, {
-  List<String> keywords = const <String>[],
-}) {
-  return emojiMatchTier(
-    names: names,
-    namesLower: names.map((String n) => n.toLowerCase()).toList(),
-    keywordsLower: keywords.map((String k) => k.toLowerCase()).toList(),
-    query: query,
-  );
-}
+  Map<String, int> usage = const {},
+}) => searchEmojis<_Emoji>(
+  emojis,
+  query: query,
+  names: (e) => [e.name],
+  namesLower: (e) => [e.name.toLowerCase()],
+  keywordsLower: (e) => e.keywords,
+  usageScore: (e) => usage[e.name] ?? 0,
+).map((e) => e.name).toList();
+
+_Emoji _e(String name, [List<String> keywords = const []]) =>
+    (name: name, keywords: keywords);
 
 void main() {
-  group('emojiMatchTier', () {
-    test('ignores underscores and hyphens in names', () {
-      expect(tierOf(<String>['foo_bar'], 'foobar'), emojiTierNameStartsWith);
-      expect(tierOf(<String>['t_rex'], 'trex'), emojiTierNameStartsWith);
-      expect(tierOf(<String>['x-ray'], 'xray'), emojiTierNameStartsWith);
-      expect(tierOf(<String>['big_foo_bar'], 'foobar'), emojiTierNameContains);
-      expect(tierOf(<String>['foo_bar'], 'foob_ar'), emojiTierNameStartsWith);
-      expect(tierOf(<String>['foo_bar'], 'foo_bar'), emojiTierExactName);
-      expect(tierOf(<String>['foo_bar'], 'qux'), isNull);
+  group('emojiMatchesQuery', () {
+    bool matches(
+      List<String> names,
+      String query, [
+      List<String> kw = const [],
+    ]) => emojiMatchesQuery(namesLower: names, keywordsLower: kw, query: query);
+
+    test('ignores underscores and spaces in names and keywords', () {
+      expect(matches(['foo_bar'], 'foobar'), isTrue);
+      expect(matches(['big_foo_bar'], 'foo_bar'), isTrue);
+      expect(matches(['smile'], 'sm', ['happy face']), isTrue);
+      expect(matches(['grin'], 'happyface', ['happy face']), isTrue);
+      expect(matches(['x-ray'], 'xray'), isFalse);
     });
 
-    test('returns ascending tiers from exact to keyword-contains', () {
-      expect(tierOf(<String>['smile'], 'smile'), emojiTierExactName);
-      expect(tierOf(<String>['smiley'], 'smile'), emojiTierNameStartsWith);
-      expect(tierOf(<String>['sweat_smile'], 'smile'), emojiTierNameBoundary);
-      expect(tierOf(<String>['grimacing'], 'maci'), emojiTierNameContains);
+    test('only matches dash-led queries by exact name', () {
+      expect(matches(['-1'], '-1'), isTrue);
+      expect(matches(['-10'], '-1'), isFalse);
+    });
+  });
+
+  group('emojiHasWholeWordMatch', () {
+    test('matches whole words split by underscores or capitals', () {
       expect(
-        tierOf(<String>['grinning'], 'hap', keywords: <String>['happy']),
-        emojiTierKeywordStartsWith,
+        emojiHasWholeWordMatch('sweat_smile', 'sweat_smile', 'smile'),
+        isTrue,
       );
-      expect(
-        tierOf(<String>['grinning'], 'happy', keywords: <String>['unhappy']),
-        emojiTierKeywordContains,
-      );
+      expect(emojiHasWholeWordMatch('catSmile', 'catsmile', 'smile'), isTrue);
+      expect(emojiHasWholeWordMatch('catsmile', 'catsmile', 'smile'), isFalse);
     });
 
-    test('the tier constants are strictly ordered', () {
+    test('allows a trailing plural s only at a word end', () {
       expect(
-        <int>[
-          emojiTierExactName,
-          emojiTierNameStartsWith,
-          emojiTierNameBoundary,
-          emojiTierNameContains,
-          emojiTierKeywordStartsWith,
-          emojiTierKeywordContains,
-        ],
-        <int>[0, 1, 2, 3, 4, 5],
+        emojiHasWholeWordMatch('cat_smiles', 'cat_smiles', 'smile'),
+        isTrue,
       );
-    });
-
-    test('exact name beats a keyword that also matches', () {
       expect(
-        tierOf(<String>['joy'], 'joy', keywords: <String>['joy', 'laugh']),
-        emojiTierExactName,
-      );
-    });
-
-    test('name start beats keyword start', () {
-      expect(
-        tierOf(<String>['joyful'], 'joy', keywords: <String>['joyous']),
-        emojiTierNameStartsWith,
-      );
-    });
-
-    test('returns null when nothing matches', () {
-      expect(tierOf(<String>['grinning'], 'zzz'), isNull);
-      expect(
-        tierOf(<String>['grinning'], 'zzz', keywords: <String>['happy']),
-        isNull,
+        emojiHasWholeWordMatch('catsmiles', 'catsmiles', 'smile'),
+        isFalse,
       );
     });
   });
 
-  group('emojiHasBoundaryMatch', () {
-    test('matches at an underscore boundary', () {
+  group('searchEmojis', () {
+    test(
+      'scores exact names, whole words, then prefixes above plain matches',
+      () {
+        expect(
+          _search([
+            _e('grimacing_smile_x'),
+            _e('smiley'),
+            _e('sweat_smile'),
+            _e('smile'),
+            _e('xsmilex'),
+          ], 'smile'),
+          ['smile', 'grimacing_smile_x', 'sweat_smile', 'smiley', 'xsmilex'],
+        );
+      },
+    );
+
+    test('boosts heavily used emoji by their usage score', () {
       expect(
-        emojiHasBoundaryMatch('sweat_smile', 'sweat_smile', 'smile'),
-        true,
+        _search(
+          [_e('smile'), _e('xsmilex')],
+          'smile',
+          usage: {'xsmilex': 1000},
+        ),
+        ['xsmilex', 'smile'],
+      );
+      expect(
+        _search([_e('smile'), _e('xsmilex')], 'smile', usage: {'xsmilex': 100}),
+        ['smile', 'xsmilex'],
       );
     });
 
-    test('does not match inside a word', () {
-      expect(emojiHasBoundaryMatch('catsmile', 'catsmile', 'smile'), false);
-    });
-
-    test('matches a trailing plural "s" at a boundary', () {
-      expect(emojiHasBoundaryMatch('cat_smiles', 'cat_smiles', 'smile'), true);
-    });
-
-    test('matches when preceded by an uppercase ASCII letter', () {
-      expect(emojiHasBoundaryMatch('aBsmile', 'absmile', 'smile'), true);
-    });
-
-    test('plural rule only applies at a boundary', () {
-      expect(emojiHasBoundaryMatch('catsmiles', 'catsmiles', 'smile'), false);
+    test('matches keywords and respects the limit', () {
+      expect(
+        searchEmojis<_Emoji>(
+          [
+            _e('grin', ['happy']),
+            _e('happy_face'),
+            _e('cry'),
+          ],
+          query: 'happy',
+          names: (e) => [e.name],
+          namesLower: (e) => [e.name],
+          keywordsLower: (e) => e.keywords,
+          limit: 1,
+        ).map((e) => e.name),
+        ['happy_face'],
+      );
     });
   });
 

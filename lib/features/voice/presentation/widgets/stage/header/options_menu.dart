@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
-import 'package:fluxer_app/features/channels/presentation/sheets/channel_notification_settings_sheet.dart';
-import 'package:fluxer_app/features/channels/utils/channel_invite_capability.dart';
+import 'package:fluxer_app/features/channels/presentation/sheets/notification_settings_sheet.dart';
+import 'package:fluxer_app/features/channels/utils/invite_capability.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/hud_tone.dart';
 import 'package:fluxer_app/features/voice/domain/stage_menu_placement.dart';
@@ -17,12 +17,12 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/end_confirm
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/header/button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/topic.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_waiting_music_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/invite.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';

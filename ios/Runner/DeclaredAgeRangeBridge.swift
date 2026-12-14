@@ -76,6 +76,9 @@ final class DeclaredAgeRangeBridge {
         if let upper = range.upperBound {
           payload["upperBound"] = upper
         }
+        if let declaration = declarationValue(range.ageRangeDeclaration) {
+          payload["ageRangeDeclaration"] = declaration
+        }
         return payload
       case .declinedSharing:
         return ["status": "declined"]
@@ -84,6 +87,30 @@ final class DeclaredAgeRangeBridge {
       }
     } catch {
       return ["status": "unavailable"]
+    }
+  }
+
+  @available(iOS 26.2, *)
+  private static func declarationValue(
+    _ declaration: AgeRangeService.AgeRangeDeclaration?
+  ) -> String? {
+    guard let declaration else {
+      return nil
+    }
+    if #available(iOS 26.5, *), declaration == .confirmed {
+      return "confirmed"
+    }
+    switch declaration {
+    case .selfDeclared:
+      return "self_declared"
+    case .guardianDeclared:
+      return "guardian_declared"
+    case .checkedByOtherMethod, .guardianCheckedByOtherMethod,
+      .governmentIDChecked, .guardianGovernmentIDChecked,
+      .paymentChecked, .guardianPaymentChecked:
+      return "confirmed"
+    default:
+      return nil
     }
   }
 

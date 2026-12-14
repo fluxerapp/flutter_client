@@ -1,21 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
-import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
+import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
-import 'package:fluxer_app/features/chat/utils/composer/composer_expression_tabs.dart';
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_precache.dart';
+import 'package:fluxer_app/features/chat/utils/composer/expression_tabs.dart';
+import 'package:fluxer_app/features/favorites/domain/selection.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -36,6 +38,7 @@ class ExpressionPanelContent extends ConsumerStatefulWidget {
     this.onGifSelect,
     this.onStickerSelect,
     this.onFavoriteMemeSelect,
+    this.onFavoriteItemSelect,
     this.onSearchActivated,
     this.sheetDragHandlers,
     this.onBackspace,
@@ -48,6 +51,7 @@ class ExpressionPanelContent extends ConsumerStatefulWidget {
   final ValueChanged<FluxerSelectedGif>? onGifSelect;
   final ValueChanged<StickerEntry>? onStickerSelect;
   final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelect;
+  final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelect;
   final VoidCallback? onSearchActivated;
   final FocusNode searchFocusNode;
   final ExpandableSheetDragHandlers? sheetDragHandlers;
@@ -138,9 +142,6 @@ class _ExpressionPanelContentState extends ConsumerState<ExpressionPanelContent>
     });
   }
 
-  String _tabLabel(ExpressionPickerTab tab) =>
-      expressionTabLabel(tab, FluxerLocalizations.of(context));
-
   @override
   Widget build(BuildContext context) {
     final String skinTone = ref.watch(emojiSkinToneProvider).value ?? '';
@@ -183,6 +184,7 @@ class _ExpressionPanelContentState extends ConsumerState<ExpressionPanelContent>
               onGifSelect: widget.onGifSelect,
               onStickerSelect: widget.onStickerSelect,
               onFavoriteMemeSelect: widget.onFavoriteMemeSelect,
+              onFavoriteItemSelect: widget.onFavoriteItemSelect,
               onTabChanged: (ExpressionPickerTab tab) {
                 if (tab != selectedTab) {
                   if (widget.scrollController.hasClients) {
@@ -248,10 +250,13 @@ class _ExpressionPanelContentState extends ConsumerState<ExpressionPanelContent>
     ExpressionPickerTab selectedTab,
     List<ExpressionPickerTab> visibleTabs,
   ) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool favorites = ref.watch(favoritesEnabledProvider);
     return ExpressionSegmentedTabs(
       tabs: visibleTabs,
       selected: selectedTab,
-      labelOf: _tabLabel,
+      labelOf: (ExpressionPickerTab tab) =>
+          expressionTabLabel(tab, l10n, favorites: favorites),
       onSelected: (ExpressionPickerTab tab) {
         if (widget.scrollController.hasClients) {
           widget.scrollController.jumpTo(0);

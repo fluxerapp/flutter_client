@@ -17,9 +17,10 @@ import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_attachment_update.dart';
+import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
-import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_app/shared/utils/sdk_converters.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
@@ -52,9 +53,11 @@ Map<String, dynamic> buildMessageCreateBody({
   String? clientNonce,
   List<String> stickerIds = const [],
   String? favoriteMemeId,
+  String? favoriteItemId,
   List<ApiAttachmentMetadata>? attachments,
   int? messageFlags,
   bool tts = false,
+  PollCreateRequest? poll,
 }) {
   final body = <String, dynamic>{};
   if (content.isNotEmpty) {
@@ -67,7 +70,9 @@ Map<String, dynamic> buildMessageCreateBody({
   if (stickerIds.isNotEmpty) {
     body['sticker_ids'] = stickerIds;
   }
-  if (favoriteMemeId != null) {
+  if (favoriteItemId != null) {
+    body['favorite_item_id'] = favoriteItemId;
+  } else if (favoriteMemeId != null) {
     body['favorite_meme_id'] = favoriteMemeId;
   }
   if (messageFlags != null && messageFlags != 0) {
@@ -75,6 +80,9 @@ Map<String, dynamic> buildMessageCreateBody({
   }
   if (tts) {
     body['tts'] = true;
+  }
+  if (poll != null) {
+    body['poll'] = jsonDecode(jsonEncode(poll));
   }
   if (attachments != null && attachments.isNotEmpty) {
     body['attachments'] = attachments
@@ -127,6 +135,7 @@ class MessageRepository {
   final String? _currentUserId;
   final MessageMentionContextCache? _mentionContextCache;
   final String? Function()? _gatewaySessionId;
+  final bool Function()? _withSavedState;
   late final FluxerWorkerApi _workerApi = FluxerWorkerApi(_dio);
   final Map<String, Future<MessageListLoadResult>> _inFlightPages =
       <String, Future<MessageListLoadResult>>{};
@@ -138,6 +147,7 @@ class MessageRepository {
     this._currentUserId, {
     this._mentionContextCache,
     this._gatewaySessionId,
+    this._withSavedState,
   });
 
   Future<List<Message>> getCachedMessages(
@@ -248,14 +258,22 @@ class MessageRepository {
         : null;
 
     try {
+      final bool withSaved = _withSavedState?.call() ?? false;
       final List<MessageResponseSchema> data = await _workerApi.listMessages(
         channelId: channelId,
         limit: limit.toString(),
         before: before,
         after: after,
         around: around,
+        withSaved: withSaved,
       );
       mark('http');
+      if (withSaved) {
+        await _db.savedMessageDao.applySavedStates(<String, bool>{
+          for (final MessageResponseSchema sdk in data)
+            if (sdk.saved case final bool saved) sdk.id: saved,
+        });
+      }
 
       final List<Message> embeddedReplyParents = <Message>[];
       for (final sdk in data) {
@@ -312,6 +330,11 @@ class MessageRepository {
           pageUsersById[user.id] = userFromPartialSdk(user);
         }
       }
+      final bool emptyLatestConfirmed =
+          isLatestPage &&
+          messages.isEmpty &&
+          localTailBeforeFetch != null &&
+          await _serverConfirmsMessageGone(channelId, localTailBeforeFetch);
       late final List<Message> persisted;
       await _db.transaction(() async {
         if (pageUsersById.isNotEmpty) {
@@ -324,6 +347,13 @@ class MessageRepository {
           persisted,
           isLatestPage: isLatestPage,
           localTailBeforeFetch: localTailBeforeFetch,
+          emptyLatestConfirmed: emptyLatestConfirmed,
+        );
+        await _recordPageSegment(
+          channelId,
+          persisted,
+          before: before,
+          after: after,
         );
         mark('persist');
 
@@ -341,10 +371,14 @@ class MessageRepository {
       });
 
       if (persisted.any((m) => m.isMentioned)) {
-        await ReadStateRepository(_client, _db).recomputeMentionsAfterBackfill(
+        final ReadStateRepository readStates = ReadStateRepository(
+          _client,
+          _db,
+        );
+        await readStates.recomputeMentionsAfterBackfill(
           channelId: channelId,
           currentUserId: _currentUserId,
-          allowDecrease: true,
+          allowDecrease: await readStates.cacheCoversAckToTail(channelId),
         );
         mark('mentions');
       }
@@ -526,14 +560,6 @@ class MessageRepository {
     );
     final data = response.data;
     if (data == null) {
-      if (isLatestPage) {
-        await _pruneStaleMessagesForNetworkPage(
-          channelId,
-          const <Message>[],
-          isLatestPage: true,
-          localTailBeforeFetch: localTailBeforeFetch,
-        );
-      }
       return [];
     }
 
@@ -637,16 +663,25 @@ class MessageRepository {
       }
     }
 
+    final bool parsedWholePage = messages.length == data.length;
     if (messages.isNotEmpty) {
       final List<Message> persisted = await _upsertKeepingTranslations(
         messages,
       );
-      await _pruneStaleMessagesForNetworkPage(
-        channelId,
-        persisted,
-        isLatestPage: isLatestPage,
-        localTailBeforeFetch: localTailBeforeFetch,
-      );
+      if (parsedWholePage) {
+        await _pruneStaleMessagesForNetworkPage(
+          channelId,
+          persisted,
+          isLatestPage: isLatestPage,
+          localTailBeforeFetch: localTailBeforeFetch,
+        );
+        await _recordPageSegment(
+          channelId,
+          persisted,
+          before: before,
+          after: after,
+        );
+      }
 
       final last = persisted.last;
       await _db.dmChannelDao.updateLastMessage(
@@ -657,24 +692,74 @@ class MessageRepository {
         last.timestamp,
       );
       if (persisted.any((m) => m.isMentioned)) {
-        await ReadStateRepository(_client, _db).recomputeMentionsAfterBackfill(
+        final ReadStateRepository readStates = ReadStateRepository(
+          _client,
+          _db,
+        );
+        await readStates.recomputeMentionsAfterBackfill(
           channelId: channelId,
           currentUserId: _currentUserId,
-          allowDecrease: true,
+          allowDecrease: await readStates.cacheCoversAckToTail(channelId),
         );
       }
       return persisted;
     }
 
-    if (isLatestPage) {
+    if (isLatestPage &&
+        data.isEmpty &&
+        localTailBeforeFetch != null &&
+        await _serverConfirmsMessageGone(channelId, localTailBeforeFetch)) {
       await _pruneStaleMessagesForNetworkPage(
         channelId,
         messages,
         isLatestPage: true,
         localTailBeforeFetch: localTailBeforeFetch,
+        emptyLatestConfirmed: true,
       );
     }
     return messages;
+  }
+
+  Future<bool> _serverConfirmsMessageGone(
+    String channelId,
+    String messageId,
+  ) async {
+    try {
+      await _client.channels.getMessage(
+        channelId: channelId,
+        messageId: messageId,
+      );
+      return false;
+    } on DioException catch (e) {
+      return e.response?.statusCode == 404;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<void> _recordPageSegment(
+    String channelId,
+    List<Message> page, {
+    String? before,
+    String? after,
+  }) async {
+    if (page.isEmpty) {
+      return;
+    }
+    int? oldest = int.tryParse(page.first.id);
+    int? newest = int.tryParse(page.last.id);
+    if (oldest == null || newest == null) {
+      return;
+    }
+    final int? beforeCursor = int.tryParse(before ?? '');
+    if (beforeCursor != null && beforeCursor > newest) {
+      newest = beforeCursor;
+    }
+    final int? afterCursor = int.tryParse(after ?? '');
+    if (afterCursor != null && afterCursor < oldest) {
+      oldest = afterCursor;
+    }
+    await _db.messageSegmentDao.addRange(channelId, oldest, newest);
   }
 
   Future<Set<String>> _composerDraftReplyMessageIds(String channelId) async {
@@ -692,9 +777,12 @@ class MessageRepository {
     List<Message> networkPage, {
     required bool isLatestPage,
     String? localTailBeforeFetch,
+    bool emptyLatestConfirmed = false,
   }) async {
     if (networkPage.isEmpty) {
-      if (isLatestPage && localTailBeforeFetch != null) {
+      if (isLatestPage &&
+          emptyLatestConfirmed &&
+          localTailBeforeFetch != null) {
         final Set<String> preserveMessageIds =
             await _composerDraftReplyMessageIds(channelId);
         await _db.messageDao.deleteSentMessagesForChannel(
@@ -775,6 +863,30 @@ class MessageRepository {
     );
   }
 
+  Future<void> setPollVotes({
+    required String channelId,
+    required String messageId,
+    required List<int> answerIds,
+  }) async {
+    await _client.channels.setPollVotes(
+      channelId: channelId,
+      messageId: messageId,
+      body: PollVoteRequest(answerIds: answerIds),
+      sessionId: _gatewaySessionId?.call(),
+    );
+  }
+
+  Future<Message> endPoll({
+    required String channelId,
+    required String messageId,
+  }) async {
+    final MessageResponseSchema schema = await _client.channels.endPoll(
+      channelId: channelId,
+      messageId: messageId,
+    );
+    return Message.fromSdk(schema, currentUserId: _currentUserId);
+  }
+
   Future<void> removeAllReactionsForEmoji({
     required String channelId,
     required String messageId,
@@ -805,10 +917,12 @@ class MessageRepository {
     String? clientNonce,
     List<String> stickerIds = const [],
     String? favoriteMemeId,
+    String? favoriteItemId,
     List<ApiAttachmentMetadata>? attachmentMetadata,
     List<XFile>? attachmentFiles,
     int? messageFlags,
     bool tts = false,
+    PollCreateRequest? poll,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
   }) async {
@@ -820,9 +934,11 @@ class MessageRepository {
         clientNonce: clientNonce,
         stickerIds: stickerIds,
         favoriteMemeId: favoriteMemeId,
+        favoriteItemId: favoriteItemId,
         attachments: attachmentMetadata,
         messageFlags: messageFlags,
         tts: tts,
+        poll: poll,
       );
 
       if (attachmentFiles != null && attachmentFiles.isNotEmpty) {
@@ -1126,6 +1242,17 @@ class MessageRepository {
     }
   }
 
+  Future<Message> _withStoredPollResults(Message message) async {
+    if (!(message.poll?.needsStoredResults ?? false)) {
+      return message;
+    }
+    final MessagePoll? stored = await _db.messageDao.getPoll(
+      message.channelId,
+      message.id,
+    );
+    return stored == null ? message : message.copyWith(poll: stored);
+  }
+
   Future<List<Message>> _upsertKeepingTranslations(
     List<Message> messages,
   ) async {
@@ -1144,7 +1271,7 @@ class MessageRepository {
     );
     return <Message>[
       for (final Message message in messages)
-        message.withStoredTranslation(
+        (await _withStoredPollResults(message)).withStoredTranslation(
           snapshots[(channelId: message.channelId, id: message.id)],
         ),
     ];

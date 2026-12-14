@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/profile/domain/profile_badge_variant_field.dart';
-import 'package:fluxer_app/features/profile/presentation/widgets/profile_badge_image.dart';
-import 'package:fluxer_app/features/profile/providers/own_profile_badges_provider.dart';
-import 'package:fluxer_app/features/profile/utils/profile_badge_media.dart';
+import 'package:fluxer_app/features/profile/domain/badge_variant_field.dart';
+import 'package:fluxer_app/features/profile/presentation/widgets/badge_image.dart';
+import 'package:fluxer_app/features/profile/providers/own_badges_provider.dart';
+import 'package:fluxer_app/features/profile/utils/badge_media.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/profile_badge_settings_config.dart';
 import 'package:fluxer_app/features/ui/ui.dart';

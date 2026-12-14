@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/domain/forum_settings.dart';
-import 'package:fluxer_app/features/forum/presentation/sheets/forum_post_composer_sheet.dart';
+import 'package:fluxer_app/features/forum/presentation/sheets/post_composer_sheet.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 Channel _forum({
@@ -277,6 +277,20 @@ void main() {
       expect(
         buildForumSettingsPatch(forum: forum, original: form, current: form),
         isEmpty,
+      );
+    });
+
+    test('sends the anonymous votes setting when it changes', () {
+      final Channel forum = _forum();
+      final ForumSettingsForm original = ForumSettingsForm.fromChannel(forum);
+      expect(original.moderatorsSeeAnonymousVotes, isFalse);
+      expect(
+        buildForumSettingsPatch(
+          forum: forum,
+          original: original,
+          current: original.copyWith(moderatorsSeeAnonymousVotes: true),
+        ),
+        <String, Object?>{'moderators_see_anonymous_votes': true},
       );
     });
 

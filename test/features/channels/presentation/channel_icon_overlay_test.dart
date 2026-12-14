@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   group('resolveChannelIconAccessOverlay', () {
@@ -30,7 +30,7 @@ void main() {
       'returns noConnect for voice channel when channel-local deny CONNECT',
       () {
         final channel = makeVoiceChannel();
-        final int deniedBits = Permission.viewChannel.value;
+        const int deniedBits = PermissionBits.viewChannel;
 
         final overlay = resolveChannelIconAccessOverlay(
           channel: channel,
@@ -44,8 +44,8 @@ void main() {
       'returns none for voice channel when channel-local allows CONNECT',
       () {
         final channel = makeVoiceChannel();
-        final int allowedBits =
-            Permission.viewChannel.value | Permission.connect.value;
+        const int allowedBits =
+            PermissionBits.viewChannel | PermissionBits.connect;
 
         final overlay = resolveChannelIconAccessOverlay(
           channel: channel,
@@ -58,18 +58,18 @@ void main() {
     test(
       'returns lock for voice channel with @everyone deny CONNECT even with a role grant',
       () {
-        final String everyoneDenyConnect =
+        const String everyoneDenyConnect =
             '''
-[{"id":"guild-1","type":0,"allow":"0","deny":"${Permission.connect.value}"}]
+[{"id":"guild-1","type":0,"allow":"0","deny":"${PermissionBits.connect}"}]
 ''';
-        final channel = Channel(
+        const channel = Channel(
           id: 'voice-locked',
           guildId: 'guild-1',
           name: 'Locked Voice',
           type: ChannelType.guildVoice,
           permissionOverwritesJson: everyoneDenyConnect,
         );
-        final int allowedBits = Permission.connect.value;
+        const int allowedBits = PermissionBits.connect;
 
         final overlay = resolveChannelIconAccessOverlay(
           channel: channel,
@@ -82,11 +82,11 @@ void main() {
     test(
       'returns noConnect when channel-level overwrites deny user connect',
       () {
-        final String everyoneDenyConnect =
+        const String everyoneDenyConnect =
             '''
-[{"id":"guild-1","type":0,"allow":"0","deny":"${Permission.connect.value}"}]
+[{"id":"guild-1","type":0,"allow":"0","deny":"${PermissionBits.connect}"}]
 ''';
-        final channel = Channel(
+        const channel = Channel(
           id: 'voice-nodenyc',
           guildId: 'guild-1',
           name: 'Deny Voice',
@@ -121,7 +121,7 @@ void main() {
       'falls back to effectivePermissionBits when canConnectPermissionBits is null',
       () {
         final channel = makeVoiceChannel();
-        final int deniedBits = Permission.viewChannel.value;
+        const int deniedBits = PermissionBits.viewChannel;
 
         final overlay = resolveChannelIconAccessOverlay(
           channel: channel,
@@ -133,7 +133,7 @@ void main() {
 
     test('voice noConnect triggers with denied connect bits', () {
       final channel = makeVoiceChannel();
-      final int deniedBits = Permission.viewChannel.value;
+      const int deniedBits = PermissionBits.viewChannel;
 
       final overlay = resolveChannelIconAccessOverlay(
         channel: channel,
@@ -145,12 +145,12 @@ void main() {
     test(
       'returns lock for everyone-private voice when connect bits are unknown',
       () {
-        final String everyoneDenyConnect =
+        const String everyoneDenyConnect =
             '''
-[{"id":"guild-1","type":0,"allow":"0","deny":"${Permission.connect.value}"}]
+[{"id":"guild-1","type":0,"allow":"0","deny":"${PermissionBits.connect}"}]
 ''';
         final overlay = resolveChannelIconAccessOverlay(
-          channel: Channel(
+          channel: const Channel(
             id: 'voice-private',
             guildId: 'guild-1',
             name: 'Private Voice',

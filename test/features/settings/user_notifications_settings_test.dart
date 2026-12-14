@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/build/push_provider_kind.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/push/delivery/display.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
@@ -173,14 +173,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('General'), findsOneWidget);
-    expect(find.text('Mention preference'), findsOneWidget);
-    expect(find.text('Sounds'), findsOneWidget);
     expect(
-      find.text(
-        "Respect the sender's intent, with no warning when they toggle the @ mention",
-      ),
+      find.text(testL10n.notificationsMentionPreferenceSectionTitle),
       findsOneWidget,
     );
+    expect(find.text('Sounds'), findsOneWidget);
+    for (final String text in <String>[
+      testL10n.notificationsMentionNoPreferenceName,
+      testL10n.notificationsMentionNoPreferenceBody,
+      testL10n.notificationsMentionPreferMentionName,
+      testL10n.notificationsMentionPreferMentionBody,
+      testL10n.notificationsMentionPreferMentionWarnName,
+      testL10n.notificationsMentionPreferMentionWarnBody,
+      testL10n.notificationsMentionPreferNoMentionName,
+      testL10n.notificationsMentionPreferNoMentionBody,
+      testL10n.notificationsMentionPreferNoMentionWarnName,
+      testL10n.notificationsMentionPreferNoMentionWarnBody,
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
     expect(
       find.text(
         'Sets the level for every sound effect. Per-sound overrides ignore this.',

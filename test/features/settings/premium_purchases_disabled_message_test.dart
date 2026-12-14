@@ -3,18 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/constants/contact_emails.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_bar.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/plutonium_store_provider.dart';
 import 'package:fluxer_app/features/settings/services/premium_checkout_service.dart';
-import 'package:fluxer_app/features/settings/utils/commerce/plutonium_store_bar_mode.dart';
+import 'package:fluxer_app/features/settings/utils/commerce/premium_page_copy.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_purchases_disabled_l10n.dart';
-import 'package:fluxer_app/features/settings/utils/commerce/premium_subscription_status.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -42,24 +40,6 @@ const InstanceRuntimeConfig _selfHostedConfig = InstanceRuntimeConfig(
   registrationClosed: false,
   adminRegistrationUrlsEnabled: false,
   collectDateOfBirth: true,
-);
-
-const PremiumSubscriptionStatus _status = PremiumSubscriptionStatus(
-  isPremium: false,
-  isVisionary: false,
-  hasEverPurchased: false,
-  premiumWillCancel: false,
-  billingCycle: null,
-  actualPremiumUntil: null,
-  isGiftSubscription: false,
-  gracePeriodInfo: PremiumGracePeriodInfo(
-    isInGracePeriod: false,
-    isExpired: false,
-    showExpiredState: false,
-  ),
-  shouldShowPremiumCard: false,
-  shouldUseCancelQuickAction: false,
-  shouldUseReactivateQuickAction: false,
 );
 
 class _PurchaseDisabledBillingApi implements BillingApi {
@@ -118,20 +98,9 @@ Future<void> _pump(
   );
 }
 
-Widget _storeBar() {
-  return PremiumStoreBar(
-    mode: PremiumStoreBarMode.subscribe,
-    status: _status,
-    store: const PremiumStoreState(
-      purchaseBlockedReason: StorePurchaseBlockedReason.purchaseDisabled,
-    ),
-    purchaseDisabled: false,
-    purchaseDisabledMessage: null,
-    onBuy: (_) {},
-    onRetry: () {},
-    onManage: null,
-  );
-}
+const PremiumStoreState _disabledStore = PremiumStoreState(
+  purchaseBlockedReason: StorePurchaseBlockedReason.purchaseDisabled,
+);
 
 Widget _checkoutTrigger() {
   return Consumer(
@@ -210,22 +179,27 @@ void main() {
     },
   );
 
-  testWidgets('the store bar names the support mailbox when hosted', (
-    tester,
-  ) async {
-    await _pump(tester, _storeBar(), config: InstanceRuntimeConfig.defaults);
-
-    expect(find.text(_hostedBody), findsOneWidget);
-    expect(find.text(_selfHostedBody), findsNothing);
+  test('the store page names the support mailbox when hosted', () {
+    expect(
+      premiumStoreBlockMessage(
+        testL10n,
+        _disabledStore,
+        selfHosted: false,
+        otherStoreBlocked: false,
+      ),
+      _hostedBody,
+    );
   });
 
-  testWidgets('the store bar names the administrators when self-hosted', (
-    tester,
-  ) async {
-    await _pump(tester, _storeBar(), config: _selfHostedConfig);
-
-    expect(find.text(_selfHostedBody), findsOneWidget);
-    expect(find.textContaining('@fluxer'), findsNothing);
+  test('the store page names the administrators when self-hosted', () {
+    final String? message = premiumStoreBlockMessage(
+      testL10n,
+      _disabledStore,
+      selfHosted: true,
+      otherStoreBlocked: false,
+    );
+    expect(message, _selfHostedBody);
+    expect(message, isNot(contains('@fluxer')));
   });
 
   testWidgets('the checkout error names the support mailbox when hosted', (

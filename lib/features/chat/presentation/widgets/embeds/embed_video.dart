@@ -1,13 +1,16 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_shared.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_youtube.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_inline_video_player.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
-import 'package:fluxer_app/features/chat/utils/embeds/embed_youtube_utils.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/hover_actions/hover_actions.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/inline_video_player.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/wallpaper_text_theme.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/media_viewer_utils.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/youtube_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -85,6 +88,10 @@ class EmbedVideo extends StatelessWidget {
         final Widget media = MatureMediaOverlay(
           channelId: channelId,
           isMatureMedia: embed.isMatureMedia,
+          mediaUrl: embedVideoRevealUrl(embed),
+          isVisual: youtubeLaunchContext == null,
+          placeholderSize: embedVideoPlaceholderSize(embed, dimensions),
+          thumbHash: embed.thumbnail?.placeholder ?? embed.video?.placeholder,
           borderRadius: BorderRadius.circular(mediaRadius),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(mediaRadius),
@@ -93,6 +100,21 @@ class EmbedVideo extends StatelessWidget {
         );
 
         if (isMediaOnly) {
+          final EmbedMedia? video = embed.video;
+          final Widget hoverMedia =
+              youtubeLaunchContext != null || video == null
+              ? media
+              : MediaHoverActions(
+                  size: embedVideoPlaceholderSize(embed, dimensions),
+                  filename: filenameFromUrl(video.url) ?? '',
+                  actionScope: videoActionScope,
+                  embedIndex: embedIndex,
+                  downloadUrl: video.proxyUrl ?? video.url,
+                  contentHash: video.contentHash,
+                  isMatureMedia: embed.isMatureMedia,
+                  favoritesRolloutOnly: true,
+                  child: media,
+                );
           return Container(
             margin: const EdgeInsets.only(top: 4, bottom: 3),
             constraints: BoxConstraints(
@@ -103,7 +125,7 @@ class EmbedVideo extends StatelessWidget {
               color: context.colors.backgroundSecondaryAlt,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: media,
+            child: hoverMedia,
           );
         }
 

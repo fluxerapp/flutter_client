@@ -12,6 +12,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
+import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -32,6 +33,9 @@ private const val REASSERT_MAX_COUNT = 6
 private const val REASSERT_WINDOW_MS = 10_000L
 private const val EVENT_LOG_CAPACITY = 40
 private const val TELECOM_WATCH_MS = 1_000L
+private const val AUTO_BLUETOOTH_MAX_COUNT = 3
+private const val AUTO_BLUETOOTH_WINDOW_MS = 60_000L
+private const val TELECOM_ROUTE_GRACE_MS = 3_000L
 
 private val externalCallModes = setOf(
     AudioManager.MODE_IN_CALL,
@@ -48,11 +52,14 @@ internal class VoiceAudioSession(
     private val registerPlatformListeners: Boolean = true,
     private val keepalive: VoiceKeepalive = SilentVoiceKeepalive(context),
     private val wifiLock: VoiceWifiLock = SystemVoiceWifiLock(context),
+    private val telecomRequest: (CallkitConnection, VoiceOutputRoute, String?, Boolean) -> Unit =
+        ::applyTelecomCallRoute,
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val executor = Executor { handler.post(it) }
     private val owners = linkedSetOf<String>()
     private val limiter = ReassertLimiter(REASSERT_MAX_COUNT, REASSERT_WINDOW_MS)
+    private val autoBluetoothBudget = ReassertLimiter(AUTO_BLUETOOTH_MAX_COUNT, AUTO_BLUETOOTH_WINDOW_MS)
     private val eventLog = VoiceRouteEventLog(EVENT_LOG_CAPACITY, clock)
     private val proximity = ProximityScreenLock(context)
 
@@ -93,6 +100,10 @@ internal class VoiceAudioSession(
     private var scoAttempts = 0
     private var bluetoothFailed = false
     private var micSilenced = false
+    private var recordingInputType: Int? = null
+    private var autoBluetoothGaveUp = false
+    private var telecomRoute: VoiceOutputRoute? = null
+    private var telecomBluetoothRequestedAt = Long.MIN_VALUE / 2
     private var api31: Api31Listeners? = null
     private var recordingListener: RecordingListener? = null
 
@@ -141,6 +152,7 @@ internal class VoiceAudioSession(
         savedMicMute = audioManager.isMicrophoneMute
         FluxerRouteOwnership.holdsRoute = true
         limiter.reset()
+        resetAutoBluetooth()
         bluetoothFailed = false
         requestFocus(retry = true)
         registerSessionListeners()
@@ -178,6 +190,7 @@ internal class VoiceAudioSession(
         }
         if (changed) {
             limiter.reset()
+            resetAutoBluetooth()
         }
         applyRoute("preferred", telecomForce = changed)
     }
@@ -221,6 +234,9 @@ internal class VoiceAudioSession(
             " keepalive=${keepalive.isPlaying}" +
             " wifiLock=${wifiLock.isHeld}" +
             " micSilenced=$micSilenced" +
+            " recordingInput=${recordingInputType ?: "none"}" +
+            " inputMismatch=${inputMismatch()}" +
+            " autoBluetooth=wanted:${automaticBluetoothWanted()}/gaveUp:$autoBluetoothGaveUp" +
             " sco=requested:$scoRequested/connected:$scoConnected/failed:$bluetoothFailed" +
             " devices=$devices" +
             " proximity=${proximity.isHeld}" +
@@ -236,6 +252,7 @@ internal class VoiceAudioSession(
         activeDeviceId = (appliedDeviceId ?: activeCommunicationDeviceId(audioManager))?.toLong(),
         telecom = telecomOwnsRoute,
         micSilenced = micSilenced,
+        inputMismatch = inputMismatch(),
     )
 
     fun onActivityVisibilityChanged() {
@@ -312,7 +329,9 @@ internal class VoiceAudioSession(
             return
         }
         if (telecomOwnsRoute) {
-            appliedRoute = telecomActualRoute(connections()) ?: appliedRoute
+            val calls = connections()
+            appliedRoute = telecomActualRoute(calls) ?: appliedRoute
+            pushTelecomBackToBluetooth(calls, "commDevice")
             updateProximity()
             emitState("routeChanged")
             return
@@ -326,6 +345,10 @@ internal class VoiceAudioSession(
         if (desiredExplicit && appliedRoute == desiredRoute) {
             log("commDeviceChanged=${device?.type}:${device?.id} expected=$appliedDeviceId reassert")
             scheduleReassert("commDevice", force = false)
+            return
+        }
+        if (movedOffAutomaticBluetooth(device) && tryAutoBluetooth("commDevice=${device?.type}")) {
+            scheduleAutoBluetoothPushBack()
             return
         }
         appliedDeviceId = device?.id
@@ -355,13 +378,21 @@ internal class VoiceAudioSession(
         }
     }
 
-    internal fun onMicrophoneSilenced(silenced: Boolean) {
-        if (silenced == micSilenced) {
+    internal fun onRecordingChanged(silenced: Boolean, inputType: Int?) {
+        val silencedChanged = silenced != micSilenced
+        val inputChanged = inputType != recordingInputType
+        if (!silencedChanged && !inputChanged) {
             return
         }
         micSilenced = silenced
-        log("micSilenced=$silenced")
-        emitState("micSilenced")
+        recordingInputType = inputType
+        if (silencedChanged) {
+            log("micSilenced=$silenced")
+            emitState("micSilenced")
+            return
+        }
+        log("recordingInput=${inputType ?: "none"} mismatch=${inputMismatch()}")
+        emitState("recordingChanged")
     }
 
     private fun deactivate(owner: String) {
@@ -392,6 +423,8 @@ internal class VoiceAudioSession(
         appliedDeviceId = null
         focusLost = false
         micSilenced = false
+        recordingInputType = null
+        telecomRoute = null
         FluxerRouteOwnership.holdsRoute = false
         proximity.update(false)
         emitState("routeChanged")
@@ -479,18 +512,19 @@ internal class VoiceAudioSession(
             log("handoff to telecom calls=${calls.size}")
             scheduleTelecomWatch()
         }
-        if (desiredExplicit) {
-            val bluetoothAddress = if (hasBluetoothConnectPermission(context)) {
-                requestedBluetoothAddress(audioManager, desiredRoute, desiredDeviceId)
-            } else {
-                null
+        val actual = telecomActualRoute(calls)
+        when {
+            desiredExplicit ->
+                requestTelecomRoute(calls, desiredRoute, desiredDeviceId, force = force || handingOff)
+            handingOff && automaticBluetoothWanted() && actual != VoiceOutputRoute.Bluetooth -> {
+                log("autoBluetooth telecom handoff")
+                requestTelecomRoute(calls, VoiceOutputRoute.Bluetooth, automaticBluetoothDeviceId(), force = false)
             }
-            for (connection in calls) {
-                applyTelecomCallRoute(connection, desiredRoute, bluetoothAddress, force = force || handingOff)
-            }
+            else -> pushTelecomBackToBluetooth(calls, reason)
         }
+        telecomRoute = actual
         appliedDeviceId = null
-        appliedRoute = telecomActualRoute(calls) ?: desiredRoute
+        appliedRoute = telecomRoute ?: desiredRoute
         log("telecom apply reason=$reason explicit=$desiredExplicit route=${appliedRoute?.name}")
         updateProximity()
         emitState("routeChanged")
@@ -516,11 +550,112 @@ internal class VoiceAudioSession(
                 if (reclaimIfTelecomEnded()) {
                     return
                 }
+                checkTelecomRoute()
                 handler.postDelayed(this, TELECOM_WATCH_MS)
             }
         }
         telecomWatch = work
         handler.postDelayed(work, TELECOM_WATCH_MS)
+    }
+
+    private fun checkTelecomRoute() {
+        val calls = connections()
+        val actual = telecomActualRoute(calls)
+        pushTelecomBackToBluetooth(calls, "watch")
+        if (actual != telecomRoute) {
+            log("telecom route=${actual?.name}")
+            telecomRoute = actual
+            appliedRoute = actual ?: appliedRoute
+            updateProximity()
+            emitState("routeChanged")
+        }
+    }
+
+    private fun pushTelecomBackToBluetooth(calls: List<CallkitConnection>, reason: String) {
+        val actual = telecomActualRoute(calls) ?: return
+        if (actual == VoiceOutputRoute.Bluetooth || !automaticBluetoothWanted()) {
+            return
+        }
+        if (clock() - telecomBluetoothRequestedAt < TELECOM_ROUTE_GRACE_MS) {
+            return
+        }
+        if (!tryAutoBluetooth("telecom:$reason route=${actual.name}")) {
+            return
+        }
+        requestTelecomRoute(calls, VoiceOutputRoute.Bluetooth, automaticBluetoothDeviceId(), force = true)
+    }
+
+    private fun requestTelecomRoute(
+        calls: List<CallkitConnection>,
+        route: VoiceOutputRoute,
+        deviceId: Int?,
+        force: Boolean,
+    ) {
+        val bluetoothAddress = if (hasBluetoothConnectPermission(context)) {
+            requestedBluetoothAddress(audioManager, route, deviceId)
+        } else {
+            null
+        }
+        if (route == VoiceOutputRoute.Bluetooth) {
+            telecomBluetoothRequestedAt = clock()
+        }
+        for (connection in calls) {
+            telecomRequest(connection, route, bluetoothAddress, force)
+        }
+    }
+
+    private fun automaticBluetoothWanted(): Boolean {
+        return !desiredExplicit &&
+            desiredRoute == VoiceOutputRoute.Bluetooth &&
+            !bluetoothFailed &&
+            !autoBluetoothGaveUp &&
+            automaticBluetoothDeviceId() != null
+    }
+
+    private fun automaticBluetoothDeviceId(): Int? {
+        return autoSelectableDevices(outputDevices(audioManager))
+            .firstOrNull { it.type in bluetoothCommunicationDeviceTypes }
+            ?.id
+    }
+
+    private fun movedOffAutomaticBluetooth(device: AudioDeviceInfo?): Boolean {
+        if (appliedRoute != VoiceOutputRoute.Bluetooth || !automaticBluetoothWanted()) {
+            return false
+        }
+        return device == null || voiceOutputDeviceKind(device.type)?.route != VoiceOutputRoute.Bluetooth
+    }
+
+    private fun tryAutoBluetooth(reason: String): Boolean {
+        if (autoBluetoothBudget.tryAcquire(clock())) {
+            log("autoBluetooth pushBack $reason")
+            return true
+        }
+        autoBluetoothGaveUp = true
+        log("autoBluetooth gave up $reason")
+        return false
+    }
+
+    private fun scheduleAutoBluetoothPushBack() {
+        cancelReasserts()
+        val work = Runnable {
+            pendingReassert = null
+            applyRoute("autoBluetooth", force = true)
+        }
+        pendingReassert = work
+        handler.postDelayed(work, REASSERT_DEBOUNCE_MS)
+    }
+
+    private fun resetAutoBluetooth() {
+        autoBluetoothBudget.reset()
+        autoBluetoothGaveUp = false
+    }
+
+    private fun inputMismatch(): Boolean {
+        val input = recordingInputType ?: return false
+        if (input in bluetoothInputDeviceTypes || currentRoute() != VoiceOutputRoute.Bluetooth) {
+            return false
+        }
+        return autoSelectableDevices(outputDevices(audioManager)).any { it.type in bluetoothInputDeviceTypes }
     }
 
     private fun telecomActualRoute(calls: List<CallkitConnection>): VoiceOutputRoute? {
@@ -609,6 +744,7 @@ internal class VoiceAudioSession(
             if (added.isNotEmpty()) {
                 bluetoothFailed = false
             }
+            resetAutoBluetooth()
             log("devices $reason")
             if (isActive) {
                 applyRoute("devices")
@@ -694,7 +830,7 @@ internal class VoiceAudioSession(
             ).also { it.register() }
         }
         if (registerPlatformListeners && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && recordingListener == null) {
-            recordingListener = RecordingListener(audioManager, handler, ::onMicrophoneSilenced).also { it.register() }
+            recordingListener = RecordingListener(audioManager, handler, ::onRecordingChanged).also { it.register() }
         }
         if (!receiversRegistered) {
             val filter = IntentFilter().apply {
@@ -820,6 +956,10 @@ internal class VoiceAudioSession(
         work?.let(handler::removeCallbacks)
     }
 
+    internal fun note(message: String) {
+        log(message)
+    }
+
     private fun log(message: String) {
         eventLog.add(message)
     }
@@ -894,11 +1034,14 @@ private class Api31Listeners(
 private class RecordingListener(
     private val audioManager: AudioManager,
     private val handler: Handler,
-    private val onSilenced: (Boolean) -> Unit,
+    private val onChanged: (Boolean, Int?) -> Unit,
 ) {
     private val callback = object : AudioManager.AudioRecordingCallback() {
         override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
-            onSilenced(configs.any { it.isClientSilenced })
+            val voice = configs.firstOrNull {
+                it.clientAudioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION
+            } ?: configs.firstOrNull()
+            onChanged(configs.any { it.isClientSilenced }, voice?.audioDevice?.type)
         }
     }
 

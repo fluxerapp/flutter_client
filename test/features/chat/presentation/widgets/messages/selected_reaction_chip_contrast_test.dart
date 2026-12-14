@@ -17,8 +17,8 @@ import 'package:fluxer_app/core/theme/themes/dark_legacy.dart';
 import 'package:fluxer_app/core/theme/themes/light.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_reactions_bar.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_reactors_provider.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions_bar.dart';
+import 'package:fluxer_app/features/chat/providers/messages/reactors_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../helpers/test_l10n.dart';

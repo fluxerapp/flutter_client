@@ -20,6 +20,7 @@ class VoiceStageMusicToggle extends ConsumerWidget {
 
   String _label(FluxerLocalizations l10n, StageWaitingMusic music) =>
       switch (music.blocked) {
+        StageMusicBlock.live => l10n.stageMusicLive,
         StageMusicBlock.deafened => l10n.stageMusicDeafened,
         StageMusicBlock.mic => l10n.stageMusicMicOn,
         StageMusicBlock.streamer => l10n.stageMusicStreamer,

@@ -9,11 +9,13 @@ class AttachmentPanelSourceBar extends StatelessWidget {
   const AttachmentPanelSourceBar({
     required this.onPhotosPressed,
     required this.onFilesPressed,
+    this.onPollPressed,
     super.key,
   });
 
   final VoidCallback onPhotosPressed;
   final VoidCallback onFilesPressed;
+  final VoidCallback? onPollPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,14 @@ class AttachmentPanelSourceBar extends StatelessWidget {
               fitContent: true,
               onPressed: onFilesPressed,
             ),
+            if (onPollPressed != null)
+              FluxerButton.ghost(
+                icon: PhosphorIconsFill.chartBarHorizontal,
+                label: l10n.composerPlusCreatePoll,
+                size: FluxerButtonSize.small,
+                fitContent: true,
+                onPressed: onPollPressed,
+              ),
           ],
         ),
       ),

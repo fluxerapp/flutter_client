@@ -1,14 +1,12 @@
 import 'package:fluxer_app/features/members/domain/member_list_layout.dart';
 import 'package:fluxer_app/features/members/presentation/widgets/member_list_shared_widgets.dart';
+import 'package:fluxer_dart/constants.dart';
 
-const int kMemberListRangeMaxSpan = 99;
-const int kMemberListRangePageSize = 100;
-const int kMemberListRangeWindowOverscanPages = 1;
 const int kMemberListSubscriptionBufferRows = 12;
 
 const List<MemberListRange> kMemberListInitialSubscriptionRanges =
     <MemberListRange>[
-      <int>[0, kMemberListRangeMaxSpan],
+      <int>[0, GatewayConstants.memberListRangeMaxSpan],
     ];
 
 typedef MemberListRange = List<int>;
@@ -19,7 +17,9 @@ bool isValidMemberListRange(List<int>? range) {
   }
   final int start = range[0];
   final int end = range[1];
-  return start >= 0 && end >= start && end - start <= kMemberListRangeMaxSpan;
+  return start >= 0 &&
+      end >= start &&
+      end - start <= GatewayConstants.memberListRangeMaxSpan;
 }
 
 List<MemberListRange> normalizeMemberListRanges(List<MemberListRange> input) {
@@ -91,13 +91,13 @@ List<MemberListRange> buildMemberListRangeWindow({
   required double rowHeight,
   int bufferRows = kMemberListSubscriptionBufferRows,
   int? totalRows,
-  int overscanPages = kMemberListRangeWindowOverscanPages,
+  int overscanPages = GatewayConstants.memberListRangeWindowOverscanPages,
   List<MemberListGroupLayout>? layouts,
   double groupHeaderHeight = kMemberListGroupHeaderHeight,
 }) {
   if (rowHeight <= 0) {
     return normalizeMemberListRanges(<MemberListRange>[
-      <int>[0, kMemberListRangeMaxSpan],
+      <int>[0, GatewayConstants.memberListRangeMaxSpan],
     ]);
   }
   final int startIndex;
@@ -133,8 +133,10 @@ List<MemberListRange> buildMemberListRangeWindow({
   final int safeEnd = safeTotalRows != null
       ? (endIndex < safeTotalRows - 1 ? endIndex : safeTotalRows - 1)
       : endIndex;
-  final int firstVisiblePage = safeStart ~/ kMemberListRangePageSize;
-  final int lastVisiblePage = safeEnd ~/ kMemberListRangePageSize;
+  final int firstVisiblePage =
+      safeStart ~/ GatewayConstants.memberListRangePageSize;
+  final int lastVisiblePage =
+      safeEnd ~/ GatewayConstants.memberListRangePageSize;
   int firstPage = firstVisiblePage - overscanPages;
   if (firstPage < 0) {
     firstPage = 0;
@@ -144,7 +146,8 @@ List<MemberListRange> buildMemberListRangeWindow({
     lastPage = firstPage;
   }
   if (safeTotalRows != null) {
-    final int maxPage = (safeTotalRows - 1) ~/ kMemberListRangePageSize;
+    final int maxPage =
+        (safeTotalRows - 1) ~/ GatewayConstants.memberListRangePageSize;
     if (firstPage > maxPage) {
       firstPage = maxPage;
     }
@@ -154,8 +157,8 @@ List<MemberListRange> buildMemberListRangeWindow({
   }
   final List<MemberListRange> ranges = <MemberListRange>[];
   for (int page = firstPage; page <= lastPage; page++) {
-    final int pageStart = page * kMemberListRangePageSize;
-    final int maxPageEnd = pageStart + kMemberListRangeMaxSpan;
+    final int pageStart = page * GatewayConstants.memberListRangePageSize;
+    final int maxPageEnd = pageStart + GatewayConstants.memberListRangeMaxSpan;
     final int pageEnd = safeTotalRows != null
         ? (maxPageEnd < safeTotalRows - 1 ? maxPageEnd : safeTotalRows - 1)
         : maxPageEnd;
@@ -201,8 +204,8 @@ MemberListRange? _sanitizeMemberListRange(MemberListRange range) {
   if (start < 0 || end < start) {
     return null;
   }
-  if (end - start > kMemberListRangeMaxSpan) {
-    return <int>[start, start + kMemberListRangeMaxSpan];
+  if (end - start > GatewayConstants.memberListRangeMaxSpan) {
+    return <int>[start, start + GatewayConstants.memberListRangeMaxSpan];
   }
   return <int>[start, end];
 }
@@ -210,7 +213,7 @@ MemberListRange? _sanitizeMemberListRange(MemberListRange range) {
 void _pushRangeBySpan(List<MemberListRange> ranges, int start, int end) {
   int chunkStart = start;
   while (chunkStart <= end) {
-    final int chunkEnd = chunkStart + kMemberListRangeMaxSpan;
+    final int chunkEnd = chunkStart + GatewayConstants.memberListRangeMaxSpan;
     ranges.add(<int>[chunkStart, if (chunkEnd < end) chunkEnd else end]);
     chunkStart = chunkEnd + 1;
   }

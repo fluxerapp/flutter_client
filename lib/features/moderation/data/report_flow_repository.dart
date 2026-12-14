@@ -83,10 +83,12 @@ class ReportFlowRepository {
     required String revisionHash,
     required List<ReportFlowStep> steps,
     required String locale,
+    String? savedItemId,
   }) {
     return _submit(ReportFlowTargetType.message, <String, Object>{
       'channel_id': channelId,
       'message_id': messageId,
+      'saved_item_id': ?savedItemId,
       ..._answers(revisionHash, steps, locale),
     });
   }

@@ -5,8 +5,8 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_api_features.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../helpers/open_test_database.dart';
@@ -66,7 +66,7 @@ void main() {
       buildFluxerApiFeaturesHeaderValue().split(', '),
       contains('channel_threads'),
     );
-    expect(kGatewayChannelThreads, 1 << 2);
+    expect(GatewayIdentifyFlagBits.channelThreads, 1 << 2);
   });
 
   test('a no-op thread settings update answers 204 without failing', () async {

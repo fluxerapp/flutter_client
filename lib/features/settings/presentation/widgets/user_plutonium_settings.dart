@@ -2,27 +2,42 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/premium/current_user_entitlements_provider.dart';
+import 'package:fluxer_app/core/premium/plutonium_store_gate.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/gifts/presentation/sheets/purchase/sheet.dart';
+import 'package:fluxer_app/features/settings/domain/premium_banner_action.dart';
+import 'package:fluxer_app/features/settings/domain/premium_page_info.dart';
+import 'package:fluxer_app/features/settings/domain/premium_plan_offer.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_pricing_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/plutonium/premium_purchase_disclaimer.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/content_width.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_board.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_art.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_band.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_hero_highlights.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/premium_store_style.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/banner.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/button.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/card.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/content.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/fine_print.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/hero_band.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/hero_highlights.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/hero_info_link.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_frame.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_links.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/panel_notice.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plan_bar.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/plans_panel.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/scaffold.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/section_heading.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/sections.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/simple_panel.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/text_button.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_operator_pass_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
+import 'package:fluxer_app/features/settings/providers/commerce/premium_page_info_provider.dart';
 import 'package:fluxer_app/features/settings/providers/commerce/premium_settings_state_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/services/premium_checkout_service.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/open_user_billing_settings.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_formatting.dart';
+import 'package:fluxer_app/features/settings/utils/commerce/premium_hero_art.dart';
+import 'package:fluxer_app/features/settings/utils/commerce/premium_page_copy.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_subscription_manage.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_subscription_status.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -50,7 +65,6 @@ class UserPlutoniumSettings extends ConsumerStatefulWidget {
 }
 
 class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
-  bool _isGiftMode = false;
   PremiumCheckoutPlan? _loadingPlan;
   bool _portalLoading = false;
   bool _cancelLoading = false;
@@ -76,8 +90,6 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
     PremiumStateResponse? premiumState,
   ) {
     final layout = context.layout;
-    final colors = context.colors;
-    final textStyles = context.textStyles;
     final UserSettingsViewState settings = ref.watch(
       userSettingsViewModelProvider,
     );
@@ -108,8 +120,6 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
     final String locale = l10n.localeName;
     final String subscriptionCurrency =
         priceIdsCurrencyCode(priceIds.currency) ?? 'USD';
-    final String giftCurrency =
-        giftCurrencyCode(priceIds.giftCurrency) ?? subscriptionCurrency;
 
     final String monthlyPrice = formatPremiumPriceLabel(
       amountMinor: priceIds.monthlyAmountMinor,
@@ -121,214 +131,268 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
       currency: subscriptionCurrency,
       locale: locale,
     );
+    final int? savings = premiumSavingsPercent(
+      monthlyMinor: priceIds.monthlyAmountMinor,
+      totalMinor: priceIds.yearlyAmountMinor,
+      months: 12,
+    );
     final PriceDistributionResponse? distribution = priceIds.distribution;
-    final Widget? distributionNote = distribution == null
+    final String? distributionNote = distribution == null
         ? null
-        : Text(
-            l10n.premiumDistributionPriceNote(
-              formatBasisPointsPercent(
-                basisPoints: distribution.rateBps,
-                locale: locale,
-              ),
-            ),
-            textAlign: TextAlign.center,
-            style: textStyles.bodySmall.copyWith(
-              color: colors.textPrimaryMuted,
+        : l10n.premiumDistributionPriceNote(
+            formatBasisPointsPercent(
+              basisPoints: distribution.rateBps,
+              locale: locale,
             ),
           );
+    final PremiumPageInfo info = ref.watch(premiumPageInfoProvider);
     final bool showPurchaseGrid =
-        !status.shouldShowPremiumCard || status.canStartSubscription;
+        info.purchasesVisible &&
+        (!status.shouldShowPremiumCard || status.canStartSubscription);
     final PremiumManageAction? manage = _manageAction(status);
     VoidCallback? openManage;
-    if (manage != null) {
+    if (manage != null && info.purchasesVisible) {
       final PremiumManageAction action = manage;
       openManage = () => unawaited(_openManage(context, action));
     }
 
-    final bool selfHosted = ref.watch(
-      instanceRuntimeConfigProvider.select((config) => config.selfHosted),
-    );
-    final String heroAsset = premiumStoreHeroArtAsset(selfHosted: selfHosted);
-    final PremiumStoreStyle storeStyle = PremiumStoreStyle.of(context);
-    final String? heroLead = status.shouldShowPremiumCard
+    final bool selfHosted = info.selfHosted;
+    final bool externalSupport =
+        info.purchasesVisible && isPremiumExternalSupportVisible();
+    final String heroAsset = premiumHeroArtAsset(selfHosted: selfHosted);
+    final String? memberLead = status.shouldShowPremiumCard
+        ? premiumMemberLead(l10n, status, info)
+        : null;
+    final String? heroLead = showPurchaseGrid
+        ? premiumHeroLead(l10n, info, memberLead: memberLead)
+        : null;
+    final VoidCallback? onOpenGifts = externalSupport
+        ? widget.onOpenGifts ??
+              () => openUserBillingSettings(
+                context,
+                UserSettingsSection.giftsAndCodes,
+              )
+        : null;
+    final bool giftPrices =
+        priceIds.gift1Month != null ||
+        priceIds.gift6Month != null ||
+        priceIds.gift1Year != null;
+    final VoidCallback? onGift =
+        externalSupport && giftPrices && !purchaseDisabled
+        ? () => unawaited(showGiftPurchaseSheet(context))
+        : null;
+    final VoidCallback? buyYearly = purchaseDisabled || _loadingPlan != null
         ? null
-        : l10n.premiumPlutoniumTagline;
+        : () => unawaited(
+            _checkout(context, PremiumCheckoutPlan.yearly, priceIds),
+          );
+    final VoidCallback? buyMonthly = purchaseDisabled || _loadingPlan != null
+        ? null
+        : () => unawaited(
+            _checkout(context, PremiumCheckoutPlan.monthly, priceIds),
+          );
 
-    return ColoredBox(
-      color: storeStyle.page,
-      child: SingleChildScrollView(
-        controller: widget.scrollController,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (isMobileLayout(context)) const UserOperatorPassSection(),
-            if (user?.hasUnreadGiftInventory ?? false) ...[
-              Padding(
-                padding: settingsScrollPadding(context),
-                child: PremiumStoreContentWidth(
-                  child: _GiftInventoryBanner(
-                    count: user?.unreadGiftInventoryCount ?? 1,
-                    onViewGifts:
-                        widget.onOpenGifts ??
-                        () => openUserBillingSettings(
-                          context,
-                          UserSettingsSection.giftsAndCodes,
-                        ),
-                  ),
-                ),
-              ),
-              SizedBox(height: layout.s4),
-            ],
-            PremiumStoreHeroBand(
-              heroArtAsset: heroAsset,
-              title: l10n.userSettingsNavFluxerPlutonium,
-              lead: heroLead,
-              scrollController: widget.scrollController,
-              highlights: const PremiumStoreHeroHighlights(),
+    final bool saves = savings != null && savings > 0;
+    final PremiumPlanOffer yearlyOffer = PremiumPlanOffer(
+      name: l10n.premiumYearly,
+      price: yearlyPrice,
+      priceTemplate: l10n.premiumPageYearlyPrice,
+      note: saves ? l10n.premiumPagePriceSaving(savings) : null,
+      buttonLabel: l10n.premiumPageSubscribeYearly,
+      primary: true,
+      onPressed: buyYearly,
+      loading: _loadingPlan == PremiumCheckoutPlan.yearly,
+    );
+    final PremiumPlanOffer monthlyOffer = PremiumPlanOffer(
+      name: l10n.premiumMonthly,
+      price: monthlyPrice,
+      priceTemplate: l10n.premiumPageMonthlyPrice,
+      buttonLabel: l10n.premiumPageSubscribeMonthly,
+      primary: false,
+      onPressed: buyMonthly,
+      loading: _loadingPlan == PremiumCheckoutPlan.monthly,
+    );
+    final bool planBar = showPurchaseGrid && isMobileLayout(context);
+    final Widget legal = Column(
+      children: [
+        if (distributionNote != null) ...[
+          Text(distributionNote),
+          const SizedBox(height: 4),
+        ],
+        if (status.isGiftSubscription) ...[
+          Text(l10n.premiumGiftTimeAddedAfterSubscription),
+          const SizedBox(height: 4),
+        ],
+        PremiumPurchaseDisclaimer(isPremium: status.isPremium),
+      ],
+    );
+
+    final String? fallbackLead = status.shouldShowPremiumCard
+        ? memberLead
+        : null;
+    final Widget? panel;
+    if (!info.purchasesVisible) {
+      panel = fallbackLead == null
+          ? null
+          : PremiumStoreSimplePanel(lead: fallbackLead);
+    } else if (showPurchaseGrid) {
+      final List<Widget> notes = [
+        if (purchaseDisabled && purchaseDisabledMessage != null)
+          PremiumStorePanelNotice(purchaseDisabledMessage),
+        if (!planBar) PremiumStoreFinePrint(child: legal),
+      ];
+      final List<Widget> links = [
+        if (onOpenGifts != null)
+          PremiumStoreTextButton(
+            icon: PhosphorIconsFill.ticket,
+            label: l10n.premiumPageRedeemGiftCode,
+            onPressed: onOpenGifts,
+          ),
+        if (onGift != null)
+          PremiumStoreTextButton(
+            icon: PhosphorIconsFill.gift,
+            label: l10n.premiumPageGift(info.premiumProductName),
+            onPressed: onGift,
+          ),
+      ];
+      panel = PremiumStorePlansPanel(
+        yearly: yearlyOffer,
+        monthly: monthlyOffer,
+        foot: [
+          ...notes,
+          if (links.isNotEmpty)
+            PremiumStorePanelLinks(links: links)
+          else if (notes.isNotEmpty)
+            const SizedBox(height: 10),
+        ],
+      );
+    } else {
+      panel = PremiumStoreSimplePanel(
+        lead: memberLead ?? premiumMemberLead(l10n, status, info),
+        actions: [
+          if (openManage != null)
+            PremiumStoreButton(
+              label: l10n.premiumManageSubscription,
+              primary: true,
+              directional: true,
+              isLoading: _portalLoading,
+              onPressed: openManage,
             ),
-            PremiumStoreContentWidth(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (status.shouldShowPremiumCard) ...[
-                    Text(
-                      l10n.storePlutoniumManageHeading,
-                      textAlign: TextAlign.center,
-                      style: textStyles.heading.copyWith(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: storeStyle.ink,
-                      ),
-                    ),
-                    SizedBox(height: layout.s4),
-                    PremiumStoreBoard(
-                      padding: EdgeInsets.all(layout.s4),
-                      child: _SubscriptionSummary(
-                        status: status,
-                        l10n: l10n,
-                        portalLoading: _portalLoading,
-                        cancelLoading: _cancelLoading,
-                        reactivateLoading: _reactivateLoading,
-                        onManage: openManage,
-                        onCancel: () =>
-                            unawaited(_confirmCancel(context, l10n)),
-                        onReactivate: () => unawaited(_reactivate(context)),
-                        onRedeemGift: widget.onOpenGifts,
-                      ),
-                    ),
-                  ],
-                  if (status.hasEverPurchased &&
-                      premiumState != null &&
-                      status.allowsStripeBilling) ...[
-                    SizedBox(height: layout.s6),
-                    _PurchaseHistorySection(
-                      onManagePayment: () => unawaited(
-                        _openManage(
-                          context,
-                          const PremiumManageAction.portal(),
-                        ),
-                      ),
-                      portalLoading: _portalLoading,
-                    ),
-                    if (premiumState.billing.refundEligibility.eligible) ...[
-                      SizedBox(height: layout.s4),
-                      FluxerButton.secondary(
-                        label: l10n.premiumSelfServeRefundButton,
-                        onPressedAsync: () => _confirmRefund(context, l10n),
-                      ),
-                    ],
-                  ],
-                  if (showPurchaseGrid) ...[
-                    if (status.shouldShowPremiumCard)
-                      SizedBox(height: layout.s6),
-                    _PurchaseModeToggle(
-                      isGiftMode: _isGiftMode,
-                      onChanged: (bool value) =>
-                          setState(() => _isGiftMode = value),
-                    ),
-                    SizedBox(height: layout.s6),
-                    _PremiumPricingGrid(
-                      children: _isGiftMode
-                          ? _giftPricingCards(
-                              l10n: l10n,
-                              priceIds: priceIds,
-                              giftCurrency: giftCurrency,
-                              purchaseDisabled: purchaseDisabled,
-                            )
-                          : _subscriptionPricingCards(
-                              l10n: l10n,
-                              priceIds: priceIds,
-                              monthlyPrice: monthlyPrice,
-                              yearlyPrice: yearlyPrice,
-                              purchaseDisabled: purchaseDisabled,
-                            ),
-                    ),
-                    if (distributionNote != null) ...[
-                      SizedBox(height: layout.s2),
-                      distributionNote,
-                    ],
-                    if (status.isGiftSubscription && !_isGiftMode) ...[
-                      SizedBox(height: layout.s2),
-                      Text(
-                        l10n.premiumGiftTimeAddedAfterSubscription,
-                        textAlign: TextAlign.center,
-                        style: textStyles.bodySmall.copyWith(
-                          color: colors.textPrimaryMuted,
-                        ),
-                      ),
-                    ],
-                    if (purchaseDisabled &&
-                        purchaseDisabledMessage != null) ...[
-                      SizedBox(height: layout.s2),
-                      Text(
-                        purchaseDisabledMessage,
-                        textAlign: TextAlign.center,
-                        style: textStyles.bodySmall.copyWith(
-                          color: colors.textPrimaryMuted,
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: layout.s4),
-                    PremiumPurchaseDisclaimer(isPremium: status.isPremium),
-                  ],
-                  if (!showPurchaseGrid) ...[
-                    SizedBox(height: layout.s6),
-                    Text(
-                      l10n.premiumGiftSectionTitle,
-                      style: textStyles.heading.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: storeStyle.ink,
-                      ),
-                    ),
-                    SizedBox(height: layout.s2),
-                    Text(
-                      l10n.premiumGiftSectionDescription,
-                      style: textStyles.bodySmall.copyWith(
-                        color: storeStyle.inkMuted,
-                      ),
-                    ),
-                    SizedBox(height: layout.s4),
-                    _PremiumPricingGrid(
-                      children: _giftPricingCards(
-                        l10n: l10n,
-                        priceIds: priceIds,
-                        giftCurrency: giftCurrency,
-                        purchaseDisabled: purchaseDisabled,
-                      ),
-                    ),
-                    if (distributionNote != null) ...[
-                      SizedBox(height: layout.s2),
-                      distributionNote,
-                    ],
-                  ],
-                ],
-              ),
+          if (onGift != null)
+            PremiumStoreButton(
+              label: l10n.premiumPageGift(info.premiumProductName),
+              primary: false,
+              onPressed: onGift,
             ),
-            const PremiumStoreMarketingSections(),
-          ],
+        ],
+      );
+    }
+
+    final List<Widget> management = [
+      if (isMobileLayout(context)) const UserOperatorPassSection(),
+      if (user?.hasUnreadGiftInventory ?? false)
+        _GiftInventoryBanner(
+          count: user?.unreadGiftInventoryCount ?? 1,
+          onViewGifts:
+              widget.onOpenGifts ??
+              () => openUserBillingSettings(
+                context,
+                UserSettingsSection.giftsAndCodes,
+              ),
         ),
+      if (status.shouldShowPremiumCard) ...[
+        PremiumStoreSectionHeading(l10n.storePlutoniumManageHeading),
+        _SubscriptionSummary(
+          status: status,
+          l10n: l10n,
+          title: info.fullName,
+          portalLoading: _portalLoading,
+          cancelLoading: _cancelLoading,
+          reactivateLoading: _reactivateLoading,
+          onManage: openManage,
+          onCancel: () => unawaited(_confirmCancel(context, l10n)),
+          onReactivate: () => unawaited(_reactivate(context)),
+          onRedeemGift: widget.onOpenGifts,
+        ),
+      ],
+      if (status.hasEverPurchased &&
+          premiumState != null &&
+          status.allowsStripeBilling) ...[
+        _PurchaseHistorySection(
+          onManagePayment: () => unawaited(
+            _openManage(context, const PremiumManageAction.portal()),
+          ),
+          portalLoading: _portalLoading,
+        ),
+        if (premiumState.billing.refundEligibility.eligible)
+          FluxerButton.secondary(
+            label: l10n.premiumSelfServeRefundButton,
+            onPressedAsync: () => _confirmRefund(context, l10n),
+          ),
+      ],
+    ];
+
+    PremiumBannerAction? bannerAction;
+    String? bannerStatus;
+    if (showPurchaseGrid) {
+      bannerAction = PremiumBannerAction(
+        label: l10n.premiumPageSubscribeYearly,
+        onPressed: buyYearly,
+      );
+      bannerStatus = l10n.premiumPageYearlyPrice(yearlyPrice);
+    } else if (openManage != null) {
+      bannerAction = PremiumBannerAction(
+        label: l10n.premiumManageSubscription,
+        onPressed: openManage,
+      );
+    }
+
+    final String? closing = showPurchaseGrid
+        ? premiumClosingLine(l10n, info, status)
+        : null;
+
+    return PremiumStoreScaffold(
+      scrollController: widget.scrollController,
+      hero: PremiumStoreHeroBand(
+        heroArtAsset: heroAsset,
+        title: info.fullName,
+        lead: heroLead,
+        below: PremiumStoreHeroInfoLink.forInfo(info),
+        summary: const PremiumStoreHeroHighlights(),
       ),
+      panel: panel,
+      body: [
+        if (management.isNotEmpty)
+          PremiumStoreContent(
+            maxWidth: PremiumStorePanelFrame.kWidth + 96,
+            top: 32,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < management.length; i++) ...[
+                  if (i > 0) SizedBox(height: layout.s4),
+                  management[i],
+                ],
+              ],
+            ),
+          ),
+        PremiumStoreSections(closing: closing),
+      ],
+      banner: (bool shown) => PremiumStoreBanner(
+        shown: shown,
+        artAsset: heroAsset,
+        title: info.premiumProductName,
+        status: bannerStatus,
+        action: bannerAction,
+      ),
+      bottomBar: planBar
+          ? PremiumStorePlanBar(
+              yearly: yearlyOffer,
+              monthly: monthlyOffer,
+              yearlyTag: saves ? l10n.premiumPagePlanSaving(savings) : null,
+              finePrint: legal,
+            )
+          : null,
     );
   }
 
@@ -452,134 +516,6 @@ class _UserPlutoniumSettingsState extends ConsumerState<UserPlutoniumSettings> {
       setState(() => _cancelLoading = false);
     }
   }
-
-  List<Widget> _subscriptionPricingCards({
-    required FluxerLocalizations l10n,
-    required PriceIdsResponse priceIds,
-    required String monthlyPrice,
-    required String yearlyPrice,
-    required bool purchaseDisabled,
-  }) {
-    return [
-      PremiumPricingCard(
-        title: l10n.premiumMonthly,
-        price: monthlyPrice,
-        period: l10n.premiumPerMonth,
-        buttonLabel: l10n.premiumUpgradeNow,
-        isLoading: _loadingPlan == PremiumCheckoutPlan.monthly,
-        disabled: purchaseDisabled,
-        onSelect: () => unawaited(
-          _checkout(context, PremiumCheckoutPlan.monthly, priceIds),
-        ),
-      ),
-      PremiumPricingCard(
-        title: l10n.premiumYearly,
-        price: yearlyPrice,
-        period: l10n.premiumPerYear,
-        badge: l10n.premiumSave17,
-        isPopular: true,
-        buttonLabel: l10n.premiumUpgradeNow,
-        isLoading: _loadingPlan == PremiumCheckoutPlan.yearly,
-        disabled: purchaseDisabled,
-        onSelect: () =>
-            unawaited(_checkout(context, PremiumCheckoutPlan.yearly, priceIds)),
-      ),
-    ];
-  }
-
-  List<Widget> _giftPricingCards({
-    required FluxerLocalizations l10n,
-    required PriceIdsResponse priceIds,
-    required String giftCurrency,
-    required bool purchaseDisabled,
-  }) {
-    final String locale = l10n.localeName;
-    Widget card({
-      required PremiumCheckoutPlan plan,
-      required String title,
-      required int? amountMinor,
-      required int months,
-      bool isPopular = false,
-    }) {
-      final int? savings = premiumSavingsPercent(
-        monthlyMinor: priceIds.gift1MonthAmountMinor,
-        totalMinor: amountMinor,
-        months: months,
-      );
-      return PremiumPricingCard(
-        title: title,
-        price: formatPremiumPriceLabel(
-          amountMinor: amountMinor,
-          currency: giftCurrency,
-          locale: locale,
-        ),
-        period: l10n.premiumOneTimePurchase,
-        badge: savings == null ? null : l10n.giftPurchaseSavePercent(savings),
-        isPopular: isPopular,
-        buttonLabel: l10n.premiumBuyGift,
-        disabled: purchaseDisabled,
-        onSelect: () =>
-            unawaited(showGiftPurchaseSheet(context, initialPlan: plan)),
-      );
-    }
-
-    return [
-      if (priceIds.gift1Year != null)
-        card(
-          plan: PremiumCheckoutPlan.gift1Year,
-          title: l10n.premiumOneYearGift,
-          amountMinor: priceIds.gift1YearAmountMinor,
-          months: 12,
-          isPopular: true,
-        ),
-      if (priceIds.gift6Month != null)
-        card(
-          plan: PremiumCheckoutPlan.gift6Month,
-          title: l10n.premiumSixMonthGift,
-          amountMinor: priceIds.gift6MonthAmountMinor,
-          months: 6,
-        ),
-      if (priceIds.gift1Month != null)
-        card(
-          plan: PremiumCheckoutPlan.gift1Month,
-          title: l10n.premiumOneMonthGift,
-          amountMinor: priceIds.gift1MonthAmountMinor,
-          months: 1,
-        ),
-    ];
-  }
-}
-
-class _PremiumPricingGrid extends StatelessWidget {
-  const _PremiumPricingGrid({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final layout = context.layout;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 768) {
-          return Column(
-            children: [
-              for (int i = 0; i < children.length; i++) ...[
-                children[i],
-                if (i < children.length - 1) SizedBox(height: layout.s6),
-              ],
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: layout.s6,
-          children: [
-            for (final Widget child in children) Expanded(child: child),
-          ],
-        );
-      },
-    );
-  }
 }
 
 class _GiftInventoryBanner extends StatelessWidget {
@@ -628,99 +564,11 @@ class _GiftInventoryBanner extends StatelessWidget {
   }
 }
 
-class _PurchaseModeToggle extends StatelessWidget {
-  const _PurchaseModeToggle({
-    required this.isGiftMode,
-    required this.onChanged,
-  });
-
-  final bool isGiftMode;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = FluxerLocalizations.of(context);
-    final layout = context.layout;
-    return Column(
-      children: [
-        Text(
-          l10n.premiumPurchaseMode,
-          style: context.textStyles.bodySmall.copyWith(
-            color: context.colors.textPrimaryMuted,
-          ),
-        ),
-        SizedBox(height: layout.s3),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _ModeChip(
-              label: l10n.premiumForMe,
-              selected: !isGiftMode,
-              onTap: () => onChanged(false),
-            ),
-            SizedBox(width: layout.s3),
-            _ModeChip(
-              label: l10n.premiumAsAGift,
-              selected: isGiftMode,
-              onTap: () => onChanged(true),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _ModeChip extends StatelessWidget {
-  const _ModeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final layout = context.layout;
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: Material(
-        color: selected ? colors.brandPrimary : colors.backgroundSecondary,
-        borderRadius: layout.radiusFull,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: layout.radiusFull,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: layout.s4,
-              vertical: layout.s2,
-            ),
-            child: Text(
-              label,
-              style: context.textStyles.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: selected
-                    ? colors.textOnBrandPrimary
-                    : colors.textPrimary,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SubscriptionSummary extends StatelessWidget {
   const _SubscriptionSummary({
     required this.status,
     required this.l10n,
+    required this.title,
     required this.portalLoading,
     required this.cancelLoading,
     required this.reactivateLoading,
@@ -732,6 +580,7 @@ class _SubscriptionSummary extends StatelessWidget {
 
   final PremiumSubscriptionStatus status;
   final FluxerLocalizations l10n;
+  final String title;
   final bool portalLoading;
   final bool cancelLoading;
   final bool reactivateLoading;
@@ -747,11 +596,7 @@ class _SubscriptionSummary extends StatelessWidget {
     final String? until = status.actualPremiumUntil != null
         ? formatPremiumShortDate(status.actualPremiumUntil!, l10n.localeName)
         : null;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: layout.radiusXl,
-        border: Border.all(color: colors.backgroundModifierAccent),
-      ),
+    return PremiumStoreCard(
       child: Padding(
         padding: EdgeInsets.all(layout.s4),
         child: Column(
@@ -769,7 +614,7 @@ class _SubscriptionSummary extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.userSettingsNavFluxerPlutonium,
+                    title,
                     style: context.textStyles.heading.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

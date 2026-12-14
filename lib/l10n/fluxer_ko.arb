@@ -3555,24 +3555,6 @@
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
     },
-    "slowmodeLabel": "{duration} 느린 모드",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "느린 모드입니다. 메시지를 보내기 전에 잠시 기다려 주세요.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "느린 모드가 활성화되었지만 면역 대상입니다.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
-    },
     "channelNoSendPermissionHint": "이 채널에서는 메시지를 보낼 수 없습니다.",
     "@channelNoSendPermissionHint": {
         "description": "Placeholder text in the channel message input when the user lacks Send Messages permission."
@@ -6107,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "그룹 메시지",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "텍스트 채널",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6122,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "커뮤니티",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "설정",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "홈",
     "@quickSwitcherHomeLabel": {
@@ -6170,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "다른 이름을 시도해 보세요.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "사용자",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "나",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "DM",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "메시지",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "즐겨찾기",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "별표 표시",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "받은 메시지함",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "저장됨",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "닫기",
     "@uiClose": {
@@ -8495,17 +8433,9 @@
     "@userSettingsNavNotifications": {
         "description": "User settings navigation item for notification settings."
     },
-    "notificationsMentionNoPreferenceDescription": "보낸 사람의 의도를 존중하여 @멘션 토글 시 경고 없음",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@멘션 받기 선호",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
-    },
-    "notificationsMentionPreferMentionDescription": "기본적으로 @멘션을 포함하고, 발신자가 멘션을 해제하면 경고합니다",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
     },
     "notificationsResetToDefaultVolume": "기본 볼륨으로 재설정",
     "@notificationsResetToDefaultVolume": {
@@ -10940,15 +10870,6 @@
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
     },
-    "nagbarGuildMembershipCta": "{communityName}에 참여하여 팀과 채팅하고 최신 소식을 받아보세요.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "chatSpammerMessagesCollapsed": "{count, plural, =1{스팸 의심 메시지 1개} other{{count}개의 스팸 의심 메시지}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
@@ -11078,15 +10999,6 @@
     "sessionExpiredToast": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "@sessionExpiredToast": {
         "description": "Toast shown when the stored session is rejected by the server and the user is signed out to the login screen."
-    },
-    "nagbarJoinCommunity": "{communityName}에 참여하기",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "nagbarPremiumGracePeriod": "구독 갱신에 실패했지만 {productName} 혜택을 {graceDate}까지 계속 이용할 수 있습니다. 지금 조치를 취하지 않으면 모든 혜택을 잃게 됩니다.",
     "@nagbarPremiumGracePeriod": {
@@ -11575,10 +11487,6 @@
     "notificationsPushInactiveTimeoutLabel": "푸시 알림 비활성 대기 시간",
     "@notificationsPushInactiveTimeoutLabel": {
         "description": "Label for push notification inactive timeout setting."
-    },
-    "notificationsMentionPreferNoMentionDescription": "기본적으로 @멘션을 생략하고, 발신자가 멘션을 사용하면 경고합니다",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "소리",
     "@notificationsSoundsSectionTitle": {
@@ -14323,25 +14231,12 @@
     "giftSettingsAlreadyRedeemed": "선물이 사용되었습니다",
     "giftSettingsRedeemForYourself": "내 계정으로 사용",
     "giftSettingsShareWithFriend": "친구에게 공유하기",
-    "premiumPlutoniumTagline": "독립적인 커뮤니케이션 플랫폼을 후원하면서 더 높은 한도와 전용 기능을 이용해 보세요.",
-    "premiumPurchaseMode": "구매 모드",
-    "premiumForMe": "직접 구매",
-    "premiumAsAGift": "선물하기",
     "premiumMonthly": "월간",
     "premiumYearly": "연간",
-    "premiumPerMonth": "/월",
-    "premiumPerYear": "/년",
-    "premiumOneTimePurchase": "일회성 구매",
-    "premiumSave17": "17% 할인",
-    "premiumUpgradeNow": "지금 업그레이드",
     "premiumBuyGift": "선물 구매",
-    "premiumOneYearGift": "1년 선물",
-    "premiumOneMonthGift": "1개월 선물",
     "premiumScrollPrompt": "Plutonium의 모든 혜택을 보려면 아래로 스크롤하세요.",
     "premiumFreeVsPlutonium": "무료 vs Plutonium",
     "premiumFreeColumn": "무료",
-    "premiumGiftSectionTitle": "Plutonium 선물하기",
-    "premiumGiftSectionDescription": "선물 구독을 구매하여 친구들과 Plutonium 경험을 공유하세요.",
     "premiumGiftBannerOne": "새 선물 코드가 기다리고 있어요!",
     "premiumGiftBannerMany": "새 선물 코드가 {count}개 있습니다!",
     "@premiumGiftBannerMany": {
@@ -14472,20 +14367,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/월",
-    "storePlutoniumYearSuffix": "/년",
     "storePlutoniumPriceOr": "또는",
-    "storePlutoniumEmojiTitle": "어디서든 사용할 수 있는 이모티콘",
-    "storePlutoniumEmojiBody": "모든 커뮤니티의 맞춤 이모티콘과 스티커를 참여 중인 모든 채팅과 커뮤니티에서 사용해 보세요.",
-    "storePlutoniumProfileTitle": "눈에 띄는 프로필",
-    "storePlutoniumProfileBody": "움직이는 아바타와 배너, 구독자 배지, 사용자 이름* 뒤에 원하는 네 자리 태그, 그리고 각 커뮤니티별 개별 프로필을 받으세요.",
-    "storePlutoniumFilesTitle": "최대 500MB 파일 전송",
-    "storePlutoniumFilesBody": "전체 길이 동영상과 대용량 파일을 축소하지 않고 공유하세요. 무료 계정은 최대 25MB까지 보낼 수 있습니다.",
-    "storePlutoniumCompareTitle": "무료 및 Plutonium 비교",
-    "storePlutoniumCompareMobileNote": "이 기능들이 모두 모바일 앱에서 제공되는 것은 아닙니다. 일부 기능은 데스크톱에서만 사용할 수 있습니다.",
-    "storePlutoniumNotAvailable": "사용 불가",
-    "storePlutoniumAvailable": "사용 가능",
-    "storePlutoniumCompareTag": "사용자 이름 뒤 4자리 숫자 선택*",
     "storePlutoniumCompareProfile": "커뮤니티별 별도 프로필",
     "storePlutoniumCompareBadge": "프로필의 구독자 배지",
     "storePlutoniumCompareBackgrounds": "저장할 수 있는 화상 통화 배경",
@@ -14496,34 +14378,16 @@
     "storePlutoniumCompareSavedMedia": "나중에 저장할 수 있는 미디어 항목",
     "storePlutoniumCompareAnimatedEmoji": "메시지에서 애니메이션 이모티콘 사용",
     "storePlutoniumCompareCustomEmoji": "어떤 커뮤니티에서든 맞춤 이모티콘 및 스티커 사용",
-    "storePlutoniumCompareVideo": "영상 통화 및 화면 공유 품질",
     "storePlutoniumCompareAvatar": "애니메이션 아바타 및 프로필 배너",
-    "storePlutoniumCompareEarlyAccess": "새로운 기능 미리 이용하기",
     "storePlutoniumCompareThemes": "앱의 맞춤 테마",
-    "storePlutoniumVideoFree": "최대 720p, 30 FPS",
-    "storePlutoniumVideoPlutonium": "최대 4K, 60 FPS",
-    "storePlutoniumTagFootnote": "동일한 사용자 이름을 가진 다른 사람이 사용하지 않는 태그만 선택할 수 있습니다. 사용자 이름은 대소문자를 구분하지 않으므로 Mina#4821과 mina#4821은 동일하게 간주됩니다. #0000 태그는 Fluxer Visionary 멤버를 위해 예약되어 있습니다.",
     "storePlutoniumLearnVisionary": "Visionary에 대해 자세히 알아보기.",
-    "storePlutoniumDonatePrompt": "Fluxer의 오픈 소스 개발만 후원하고 싶으신가요? ",
-    "storePlutoniumDonateLink": "대신 기부하기",
-    "storePlutoniumHighlightsLead": "구독하시면 Fluxer를 후원하고 다음 기능을 이용하실 수 있습니다",
     "storePlutoniumHighlightEmoji": "모든 채팅에서 사용자 지정 이모티콘 및 스티커",
     "storePlutoniumHighlightProfile": "애니메이션 프로필, 배지, 맞춤 4자리 숫자",
-    "storePlutoniumHighlightFiles": "최대 500MB 업로드",
-    "storePlutoniumHighlightMessages": "최대 4,000자 메시지 전송",
     "storePlutoniumHighlightCommunityProfile": "커뮤니티별 별도 프로필",
     "storePlutoniumHighlightsMore": "그 외 더 많은 혜택",
     "storePlutoniumRenewsThroughPlay": "취소할 때까지 Google Play를 통해 자동 갱신됩니다.",
     "storePlutoniumRenewsThroughAppStore": "취소할 때까지 App Store를 통해 자동 갱신됩니다.",
     "storePlutoniumAlreadySubscribed": "이미 Fluxer Plutonium을 구독 중입니다.",
-    "storePlutoniumSavePercent": "{percent}% 절약",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "구매가 완료되었습니다. Plutonium이 활성화되면 여기에 표시됩니다.",
     "storePlutoniumVisionaryStatus": "Visionary에는 영구 액세스가 포함되어 있으므로 정기 구독은 필요하지 않습니다.",
     "userSettingsNavShortcuts": "단축키",
@@ -16525,10 +16389,6 @@
     "appIconAndroidChangeConfirm": "아이콘 변경",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "스레드",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "확인",
     "@uiUnderstood": {
@@ -19238,10 +19098,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "회원님이 있는 지역의 성인 콘텐츠 관련 법률로 인해 이곳에서는 성인 콘텐츠를 이용할 수 없습니다.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "18+ 채널의 메시지",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19451,25 +19307,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "60FPS로 4K 스트리밍",
-    "storePlutoniumStreamBody": "최대 4K 60fps로 화면이나 카메라를 공유하세요. 무료 계정은 최대 720p 30fps로 스트리밍됩니다.",
-    "storePlutoniumStreamTitleIos": "더 높은 화질로 스트리밍",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "앱에서는 최대 1080p 60fps로, 데스크톱 앱에서는 최대 4K 60fps로 화면이나 카메라를 공유하세요. 무료 계정은 최대 720p 30fps로 스트리밍됩니다.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "내 구독",
-    "storePlutoniumVideoPlutoniumIos": "앱에서 최대 1080p 60 FPS, 데스크톱에서 최대 4K 60 FPS",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "동일한 사용자 이름을 가진 다른 사람이 사용하지 않는 태그만 선택할 수 있습니다. 사용자 이름은 대소문자를 구분하지 않으므로 Mina#4821과 mina#4821은 동일하게 간주됩니다.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Apple 표준 이용 약관(EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

@@ -3,14 +3,14 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/chat_wallpaper_text_theme.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/wallpaper_text_theme.dart';
 import 'package:fluxer_app/features/gifts/domain/claim_status.dart';
-import 'package:fluxer_app/features/gifts/providers/gift_embed_provider.dart';
+import 'package:fluxer_app/features/gifts/providers/embed_provider.dart';
 import 'package:fluxer_app/features/gifts/providers/viewer_provider.dart';
-import 'package:fluxer_app/features/gifts/services/gift_redeem_service.dart';
+import 'package:fluxer_app/features/gifts/services/redeem_service.dart';
 import 'package:fluxer_app/features/gifts/utils/claim_rules.dart';
+import 'package:fluxer_app/features/gifts/utils/duration_text.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
-import 'package:fluxer_app/features/gifts/utils/gift_duration_text.dart';
 import 'package:fluxer_app/features/gifts/utils/open_inventory.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/claim_account_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';

@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "Tham gia {communityName} để trò chuyện với đội ngũ và cập nhật thông tin mới nhất.",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "Tham gia {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "Bật thông báo để bạn không bỏ lỡ tin nhắn và lượt nhắc đến.",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -4338,24 +4320,6 @@
     "linkedDevicesUnknownPlatform": "Nền tảng không xác định",
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
-    },
-    "slowmodeLabel": "{duration} chế độ chậm",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "Bạn đang ở chế độ chậm. Vui lòng đợi trước khi gửi tin nhắn khác.",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "Chế độ làm chậm đã bật, nhưng bạn được miễn trừ.",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
     },
     "slowmodeStatusEnabled": "Chế độ chậm đang bật",
     "@slowmodeStatusEnabled": {
@@ -10555,25 +10519,12 @@
     "giftSettingsAlreadyRedeemed": "Món quà này đã được đổi",
     "giftSettingsRedeemForYourself": "Đổi cho bản thân",
     "giftSettingsShareWithFriend": "Chia sẻ với bạn bè",
-    "premiumPlutoniumTagline": "Mở khóa giới hạn cao hơn và các tính năng độc quyền, đồng thời ủng hộ một nền tảng liên lạc độc lập.",
-    "premiumPurchaseMode": "Chế độ mua hàng",
-    "premiumForMe": "Dành cho tôi",
-    "premiumAsAGift": "Làm quà tặng",
     "premiumMonthly": "Hàng tháng",
     "premiumYearly": "Hàng năm",
-    "premiumPerMonth": "mỗi tháng",
-    "premiumPerYear": "mỗi năm",
-    "premiumOneTimePurchase": "mua một lần",
-    "premiumSave17": "Tiết kiệm 17%",
-    "premiumUpgradeNow": "Nâng cấp ngay",
     "premiumBuyGift": "Mua quà tặng",
-    "premiumOneYearGift": "Gói quà 1 năm",
-    "premiumOneMonthGift": "Gói quà 1 tháng",
     "premiumScrollPrompt": "Cuộn xuống để xem tất cả các đặc quyền đi kèm với Plutonium",
     "premiumFreeVsPlutonium": "Miễn phí và Plutonium",
     "premiumFreeColumn": "Miễn phí",
-    "premiumGiftSectionTitle": "Tặng Plutonium",
-    "premiumGiftSectionDescription": "Chia sẻ trải nghiệm Plutonium với bạn bè bằng cách mua một gói đăng ký quà tặng.",
     "premiumGiftBannerOne": "Bạn có một mã quà tặng mới đang chờ bạn!",
     "premiumGiftBannerMany": "Bạn có {count} mã quà tặng mới đang chờ bạn!",
     "@premiumGiftBannerMany": {
@@ -10704,20 +10655,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/tháng",
-    "storePlutoniumYearSuffix": "/năm",
     "storePlutoniumPriceOr": "hoặc",
-    "storePlutoniumEmojiTitle": "Biểu tượng cảm xúc của bạn, ở mọi nơi",
-    "storePlutoniumEmojiBody": "Mang biểu tượng cảm xúc và nhãn dán tùy chỉnh từ bất kỳ cộng đồng nào của bạn vào mọi cuộc trò chuyện và cộng đồng bạn tham gia.",
-    "storePlutoniumProfileTitle": "Một hồ sơ nổi bật",
-    "storePlutoniumProfileBody": "Nhận ảnh đại diện và ảnh bìa động, huy hiệu người đăng ký, thẻ bốn chữ số bạn muốn sau tên người dùng*, và một hồ sơ riêng cho mỗi cộng đồng.",
-    "storePlutoniumFilesTitle": "Gửi tệp lên đến 500 MB",
-    "storePlutoniumFilesBody": "Chia sẻ video dài và tệp lớn mà không cần nén trước. Tài khoản miễn phí có thể gửi tối đa 25 MB.",
-    "storePlutoniumCompareTitle": "So sánh gói Miễn phí và Plutonium",
-    "storePlutoniumCompareMobileNote": "Không phải tất cả các tính năng này đều có trong ứng dụng di động. Một số chỉ có trên máy tính để bàn.",
-    "storePlutoniumNotAvailable": "Không có sẵn",
-    "storePlutoniumAvailable": "Khả dụng",
-    "storePlutoniumCompareTag": "Chọn số có 4 chữ số sau tên người dùng của bạn*",
     "storePlutoniumCompareProfile": "Một hồ sơ riêng cho mỗi cộng đồng",
     "storePlutoniumCompareBadge": "Huy hiệu người đăng ký trên hồ sơ của bạn",
     "storePlutoniumCompareBackgrounds": "Hình nền cuộc gọi video bạn có thể lưu",
@@ -10728,34 +10666,16 @@
     "storePlutoniumCompareSavedMedia": "Phương tiện bạn có thể lưu lại để xem sau",
     "storePlutoniumCompareAnimatedEmoji": "Sử dụng biểu tượng cảm xúc động trong tin nhắn",
     "storePlutoniumCompareCustomEmoji": "Sử dụng biểu tượng cảm xúc và nhãn dán tùy chỉnh trong mọi cộng đồng",
-    "storePlutoniumCompareVideo": "Chất lượng cuộc gọi video và chia sẻ màn hình",
     "storePlutoniumCompareAvatar": "Ảnh đại diện và banner hồ sơ động",
-    "storePlutoniumCompareEarlyAccess": "Truy cập sớm các tính năng mới",
     "storePlutoniumCompareThemes": "Chủ đề tùy chỉnh cho ứng dụng",
-    "storePlutoniumVideoFree": "Lên đến 720p ở 30 FPS",
-    "storePlutoniumVideoPlutonium": "Lên đến 4K ở 60 FPS",
-    "storePlutoniumTagFootnote": "Bạn chỉ có thể chọn một thẻ mà chưa có ai khác có cùng tên người dùng. Tên người dùng không phân biệt chữ hoa chữ thường, vì vậy Mina#4821 và mina#4821 được tính là giống nhau. Thẻ #0000 được dành riêng cho thành viên Fluxer Visionary.",
     "storePlutoniumLearnVisionary": "Tìm hiểu thêm về Visionary.",
-    "storePlutoniumDonatePrompt": "Chỉ muốn ủng hộ việc phát triển mã nguồn mở của Fluxer? ",
-    "storePlutoniumDonateLink": "Hoặc quyên góp.",
-    "storePlutoniumHighlightsLead": "Đăng ký tài trợ cho Fluxer và mở khóa",
     "storePlutoniumHighlightEmoji": "Biểu tượng cảm xúc và nhãn dán tùy chỉnh trong mọi cuộc trò chuyện",
     "storePlutoniumHighlightProfile": "Hồ sơ động, huy hiệu và số tùy chỉnh gồm 4 chữ số",
-    "storePlutoniumHighlightFiles": "Tải lên tối đa 500 MB",
-    "storePlutoniumHighlightMessages": "Gửi tin nhắn tối đa 4.000 ký tự",
     "storePlutoniumHighlightCommunityProfile": "Một hồ sơ riêng cho mỗi cộng đồng",
     "storePlutoniumHighlightsMore": "Và nhiều hơn nữa",
     "storePlutoniumRenewsThroughPlay": "Tự động gia hạn qua Google Play cho đến khi bạn hủy.",
     "storePlutoniumRenewsThroughAppStore": "Tự động gia hạn qua App Store cho đến khi bạn hủy.",
     "storePlutoniumAlreadySubscribed": "Bạn đã có gói đăng ký Fluxer Plutonium.",
-    "storePlutoniumSavePercent": "Tiết kiệm {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "Đã nhận giao dịch mua. Plutonium sẽ hiển thị ở đây sau khi được kích hoạt.",
     "storePlutoniumVisionaryStatus": "Visionary đã bao gồm quyền truy cập vĩnh viễn, vì vậy không cần gói đăng ký định kỳ.",
     "userSettingsNavPrivacyDashboard": "Bảng điều khiển quyền riêng tư",
@@ -11034,25 +10954,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "Tôn trọng ý định của người gửi, không cảnh báo khi họ bật/tắt nhắc đến @",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "Ưu tiên @nhắc đến",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "Mặc định các trả lời sẽ @nhắc đến bạn, và cảnh báo người gửi nếu họ tắt tùy chọn này",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "Ưu tiên không @nhắc đến",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "Mặc định các trả lời sẽ bỏ @nhắc đến, và cảnh báo người gửi nếu họ bật tùy chọn này",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "Thông báo chuyển văn bản thành giọng nói",
     "@notificationsTtsSectionTitle": {
@@ -11705,10 +11613,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "Tin nhắn nhóm",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "Kênh văn bản",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -11720,10 +11624,6 @@
     "quickSwitcherSectionCommunities": "Cộng đồng",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "Cài đặt",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "Trang chủ",
     "@quickSwitcherHomeLabel": {
@@ -11784,42 +11684,6 @@
     "quickSwitcherFriendsNoMatchHint": "Thử một tên khác.",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "Người dùng",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "Bạn",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "Tin nhắn",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "Tin nhắn",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "Yêu thích",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "Đã ghim",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "Hộp thư đến",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "Đã lưu",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "Đóng",
     "@uiClose": {
@@ -16543,10 +16407,6 @@
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
     },
-    "quickSwitcherSectionThreads": "Luồng",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
-    },
     "uiUnderstood": "Đã hiểu",
     "@uiUnderstood": {
         "description": "Label of the single button that dismisses an error or info dialog after reading it."
@@ -19255,10 +19115,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "Do luật về nội dung người lớn tại nơi bạn ở, nội dung người lớn không khả dụng từ đây.",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "Tin nhắn trong kênh 18+",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19468,25 +19324,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "Phát trực 4K ở 60 FPS",
-    "storePlutoniumStreamBody": "Chia sẻ màn hình hoặc camera của bạn ở độ phân giải lên đến 4K, 60 khung hình/giây. Tài khoản miễn phí truyền phát ở độ phân giải lên đến 720p, 30 khung hình/giây.",
-    "storePlutoniumStreamTitleIos": "Phát trực tiếp chất lượng cao hơn",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "Chia sẻ màn hình hoặc camera của bạn ở độ phân giải lên đến 1080p, 60 khung hình/giây trong ứng dụng, và lên đến 4K, 60 khung hình/giây trong ứng dụng máy tính. Tài khoản miễn phí truyền phát ở độ phân giải lên đến 720p, 30 khung hình/giây.",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "Gói đăng ký của bạn",
-    "storePlutoniumVideoPlutoniumIos": "Lên đến 1080p ở 60 FPS trong ứng dụng, lên đến 4K ở 60 FPS trên máy tính",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "Bạn chỉ có thể chọn thẻ mà chưa ai khác có cùng tên người dùng đang dùng. Tên người dùng không phân biệt chữ hoa, chữ thường, nên Mina#4821 và mina#4821 được tính là một.",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Điều khoản sử dụng tiêu chuẩn của Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

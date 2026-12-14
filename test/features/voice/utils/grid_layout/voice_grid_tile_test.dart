@@ -1,10 +1,10 @@
 import 'dart:ui' show Rect, Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
-import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_config.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_main_tile.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_pinned_layout.dart';

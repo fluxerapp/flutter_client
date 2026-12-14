@@ -222,24 +222,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarGuildMembershipCta": "टीम के साथ चैट करने और अप-टू-डेट रहने के लिए {communityName} से जुड़ें।",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
-    "nagbarJoinCommunity": "{communityName} से जुड़ें",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "सूचनाएं चालू करें ताकि आप संदेश और उल्लेख न चूकें।",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -4338,24 +4320,6 @@
     "linkedDevicesUnknownPlatform": "अज्ञात प्लेटफ़ॉर्म",
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
-    },
-    "slowmodeLabel": "{duration} स्लोमोड",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "आप स्लोमोड में हैं। कृपया अगला संदेश भेजने से पहले प्रतीक्षा करें।",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "स्लोमोड चालू है, लेकिन आप इम्यून हैं।",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
     },
     "slowmodeStatusEnabled": "स्लोमोड चालू है",
     "@slowmodeStatusEnabled": {
@@ -10555,25 +10519,12 @@
     "giftSettingsAlreadyRedeemed": "यह उपहार रिडीम हो चुका है",
     "giftSettingsRedeemForYourself": "अपने लिए रिडीम करें",
     "giftSettingsShareWithFriend": "किसी दोस्त के साथ शेयर करें",
-    "premiumPlutoniumTagline": "एक स्वतंत्र संचार प्लेटफ़ॉर्म को सपोर्ट करते हुए ज़्यादा बड़ी सीमाएँ और खास सुविधाएँ अनलॉक करें।",
-    "premiumPurchaseMode": "खरीदने का तरीका",
-    "premiumForMe": "मेरे लिए",
-    "premiumAsAGift": "उपहार के तौर पर",
     "premiumMonthly": "मासिक",
     "premiumYearly": "सालाना",
-    "premiumPerMonth": "प्रति माह",
-    "premiumPerYear": "प्रति वर्ष",
-    "premiumOneTimePurchase": "एक बार की खरीदारी",
-    "premiumSave17": "17% बचाएँ",
-    "premiumUpgradeNow": "अभी अपग्रेड करें",
     "premiumBuyGift": "उपहार खरीदें",
-    "premiumOneYearGift": "1 साल का उपहार",
-    "premiumOneMonthGift": "1 महीने का उपहार",
     "premiumScrollPrompt": "Plutonium के साथ शामिल सभी सुविधाओं को देखने के लिए नीचे स्क्रॉल करें",
     "premiumFreeVsPlutonium": "मुफ़्त बनाम Plutonium",
     "premiumFreeColumn": "मुफ़्त",
-    "premiumGiftSectionTitle": "Plutonium उपहार में दें",
-    "premiumGiftSectionDescription": "अपने दोस्तों के साथ उपहार सदस्यता खरीदकर Plutonium का अनुभव साझा करें।",
     "premiumGiftBannerOne": "आपके लिए एक नया उपहार कोड इंतज़ार कर रहा है!",
     "premiumGiftBannerMany": "आपके लिए {count} नए उपहार कोड इंतज़ार कर रहे हैं!",
     "@premiumGiftBannerMany": {
@@ -10704,20 +10655,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/माह",
-    "storePlutoniumYearSuffix": "/वर्ष",
     "storePlutoniumPriceOr": "या",
-    "storePlutoniumEmojiTitle": "आपके इमोजी, हर जगह",
-    "storePlutoniumEmojiBody": "अपने किसी भी कम्युनिटी के कस्टम इमोजी और स्टिकर को अपने हर चैट और कम्युनिटी में लाएं।",
-    "storePlutoniumProfileTitle": "एक प्रोफ़ाइल जो सबसे अलग दिखे",
-    "storePlutoniumProfileBody": "एक एनिमेटेड अवतार और बैनर, एक सब्सक्राइबर बैज, अपने यूज़रनेम* के बाद अपनी पसंद का चार अंकों वाला टैग और हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल पाएँ।",
-    "storePlutoniumFilesTitle": "500 MB तक की फ़ाइलें भेजें",
-    "storePlutoniumFilesBody": "बिना छोटा किए पूरे वीडियो और बड़ी फ़ाइलें शेयर करें। मुफ़्त अकाउंट 25 MB तक भेज सकते हैं।",
-    "storePlutoniumCompareTitle": "फ़्री और Plutonium की तुलना करें",
-    "storePlutoniumCompareMobileNote": "इनमें से सभी सुविधाएं मोबाइल ऐप में नहीं हैं। कुछ केवल डेस्कटॉप पर उपलब्ध हैं।",
-    "storePlutoniumNotAvailable": "उपलब्ध नहीं है",
-    "storePlutoniumAvailable": "उपलब्ध",
-    "storePlutoniumCompareTag": "अपने यूज़रनेम के बाद 4 अंकों का नंबर चुनें*",
     "storePlutoniumCompareProfile": "हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल",
     "storePlutoniumCompareBadge": "आपकी प्रोफ़ाइल पर सब्सक्राइबर बैज",
     "storePlutoniumCompareBackgrounds": "सहेजे जा सकने वाले वीडियो कॉल बैकग्राउंड",
@@ -10728,34 +10666,16 @@
     "storePlutoniumCompareSavedMedia": "बाद में सहेजने के लिए मीडिया आइटम",
     "storePlutoniumCompareAnimatedEmoji": "संदेशों में एनिमेटेड इमोजी का उपयोग करें",
     "storePlutoniumCompareCustomEmoji": "किसी भी कम्युनिटी में कस्टम इमोजी और स्टिकर का उपयोग करें",
-    "storePlutoniumCompareVideo": "वीडियो कॉल और स्क्रीन शेयर की क्वालिटी",
     "storePlutoniumCompareAvatar": "एनिमेटेड अवतार और प्रोफ़ाइल बैनर",
-    "storePlutoniumCompareEarlyAccess": "नई सुविधाओं का अर्ली एक्सेस",
     "storePlutoniumCompareThemes": "ऐप के लिए कस्टम थीम",
-    "storePlutoniumVideoFree": "30 FPS पर 720p तक",
-    "storePlutoniumVideoPlutonium": "60 FPS पर 4K तक",
-    "storePlutoniumTagFootnote": "आप केवल एक ऐसा टैग चुन सकते हैं जो उसी यूज़रनेम वाले किसी और के पास पहले से न हो। यूज़रनेम केस-सेंसिटिव नहीं होते हैं, इसलिए Mina#4821 और mina#4821 एक ही माने जाते हैं। #0000 टैग Fluxer Visionary सदस्यों के लिए आरक्षित है।",
     "storePlutoniumLearnVisionary": "Visionary के बारे में और जानें।",
-    "storePlutoniumDonatePrompt": "क्या आप केवल Fluxer के ओपन सोर्स डेवलपमेंट का समर्थन करना चाहते हैं? ",
-    "storePlutoniumDonateLink": "इसके बजाय दान करें।",
-    "storePlutoniumHighlightsLead": "सदस्यता Fluxer को फंड करती है और अनलॉक करती है",
     "storePlutoniumHighlightEmoji": "किसी भी चैट में कस्टम इमोजी और स्टिकर",
     "storePlutoniumHighlightProfile": "एनिमेटेड प्रोफ़ाइल, बैज और कस्टम 4-अंकीय संख्या",
-    "storePlutoniumHighlightFiles": "500 MB तक अपलोड करें",
-    "storePlutoniumHighlightMessages": "4,000 वर्णों तक के मैसेज भेजें",
     "storePlutoniumHighlightCommunityProfile": "हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल",
     "storePlutoniumHighlightsMore": "और भी बहुत कुछ",
     "storePlutoniumRenewsThroughPlay": "जब तक आप रद्द नहीं करते, Google Play के माध्यम से अपने आप नवीनीकृत हो जाता है।",
     "storePlutoniumRenewsThroughAppStore": "जब तक आप रद्द नहीं करते, तब तक App Store के माध्यम से अपने आप नवीनीकृत होता रहता है।",
     "storePlutoniumAlreadySubscribed": "आपके पास पहले से ही Fluxer Plutonium की सदस्यता है।",
-    "storePlutoniumSavePercent": "{percent}% बचाएं",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "खरीद प्राप्त हुई। Plutonium सक्रिय होने के बाद यहां दिखाई देगा।",
     "storePlutoniumVisionaryStatus": "Visionary में पहले से ही स्थायी एक्सेस शामिल है, इसलिए बार-बार सदस्यता लेने की आवश्यकता नहीं है।",
     "userSettingsNavPrivacyDashboard": "निजता डैशबोर्ड",
@@ -11034,25 +10954,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "भेजने वाले के इरादे का सम्मान करें, @मेंशन टॉगल करने पर कोई चेतावनी नहीं",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "@मेंशन चाहिए",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "डिफ़ॉल्ट रूप से जवाब आपको @मेंशन करें, और अगर भेजने वाला इसे बंद करता है, तो उसे चेतावनी दें",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "@मेंशन नहीं चाहिए",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "डिफ़ॉल्ट रूप से @मेंशन को जवाबों से हटा दें, और अगर भेजने वाला इसे चालू करता है, तो उसे चेतावनी दें",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsTtsSectionTitle": "टेक्स्ट-टू-स्पीच सूचनाएं",
     "@notificationsTtsSectionTitle": {
@@ -11705,10 +11613,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "ग्रुप मैसेज",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "टेक्स्ट चैनल",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -11720,10 +11624,6 @@
     "quickSwitcherSectionCommunities": "कम्युनिटी",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "सेटिंग्स",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "होम",
     "@quickSwitcherHomeLabel": {
@@ -11784,42 +11684,6 @@
     "quickSwitcherFriendsNoMatchHint": "कोई दूसरा नाम आज़माएँ।",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "यूज़र",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "आप",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "डीएम",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "मैसेज",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "पसंदीदा",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "पसंदीदा",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "इनबॉक्स",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "सेव किया गया",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "बंद करें",
     "@uiClose": {
@@ -16543,10 +16407,6 @@
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
     },
-    "quickSwitcherSectionThreads": "थ्रेड्स",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
-    },
     "uiUnderstood": "समझ आ गया",
     "@uiUnderstood": {
         "description": "Label of the single button that dismisses an error or info dialog after reading it."
@@ -19255,10 +19115,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "आपके क्षेत्र के वयस्क सामग्री कानूनों के कारण, वयस्क सामग्री यहाँ से उपलब्ध नहीं है।",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "18+ चैनल में मैसेज",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19468,25 +19324,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "60 FPS पर 4K में स्ट्रीम करें",
-    "storePlutoniumStreamBody": "अपनी स्क्रीन या कैमरा 4K 60fps तक स्ट्रीम करें। मुफ़्त खाते 720p 30fps तक स्ट्रीम करते हैं।",
-    "storePlutoniumStreamTitleIos": "बेहतर क्वालिटी में स्ट्रीम करें",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "ऐप में 60 फ़्रेम प्रति सेकंड पर 1080p तक, और डेस्कटॉप ऐप में 60 पर 4K तक अपनी स्क्रीन या कैमरा शेयर करें। मुफ़्त अकाउंट 30 पर 720p तक स्ट्रीम करते हैं।",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "आपकी सदस्यता",
-    "storePlutoniumVideoPlutoniumIos": "ऐप में 60 FPS पर 1080p तक, डेस्कटॉप पर 60 FPS पर 4K तक",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "आप केवल एक ऐसा टैग चुन सकते हैं जो उसी यूज़रनेम वाले किसी और के पास पहले से न हो। यूज़रनेम केस-सेंसिटिव नहीं होते हैं, इसलिए Mina#4821 और mina#4821 एक ही माने जाते हैं।",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "Apple की स्टैंडर्ड उपयोग की शर्तें (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

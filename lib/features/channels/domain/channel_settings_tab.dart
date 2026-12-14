@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 enum ChannelSettingsTab { overview, permissions, invites, webhooks }
 
@@ -13,18 +14,18 @@ List<ChannelSettingsTab> visibleChannelSettingsTabs({
 }) {
   final bool canManageChannels = hasPermission(
     permissions,
-    Permission.manageChannels,
+    PermissionBits.manageChannels,
   );
   final bool canUpdateRtcRegion =
       channel.type.isVoiceLike &&
-      hasPermission(permissions, Permission.updateRtcRegion);
+      hasPermission(permissions, PermissionBits.updateRtcRegion);
   final bool canManageRoles = hasPermission(
     permissions,
-    Permission.manageRoles,
+    PermissionBits.manageRoles,
   );
   final bool canManageWebhooks = hasPermission(
     permissions,
-    Permission.manageWebhooks,
+    PermissionBits.manageWebhooks,
   );
   if (channel.type == ChannelType.unknown) {
     return const <ChannelSettingsTab>[ChannelSettingsTab.overview];
@@ -55,7 +56,7 @@ List<ChannelSettingsTab> visibleChannelSettingsTabs({
 }
 
 bool canDeleteChannel({required int permissions}) {
-  return hasPermission(permissions, Permission.manageChannels);
+  return hasPermission(permissions, PermissionBits.manageChannels);
 }
 
 bool canAccessChannelSettings({

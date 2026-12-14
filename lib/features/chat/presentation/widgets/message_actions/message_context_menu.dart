@@ -2,26 +2,31 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_media_menu_target.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/add_reaction_submenu.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/message_media_menu_groups.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/remove_reactions_submenu.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/context_menu/search_provider_menu_items.dart';
 import 'package:fluxer_app/features/chat/presentation/'
     'widgets/message_actions/message_bottom_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_loader.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
-import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
-import 'package:fluxer_app/features/chat/utils/messages/message_action_permissions.dart';
+import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
+import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/context_menu_item.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
-import 'package:fluxer_app/features/settings/domain/search_provider_engine.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/engines_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -29,6 +34,7 @@ import 'package:fluxer_app/features/threads/presentation/create_thread_sheet.dar
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -222,6 +228,7 @@ class _MessageContextMenuItems extends ConsumerWidget {
     final bool interactive = message.supportsInteractiveActions;
     final bool isSaved =
         ref.watch(isMessageSavedProvider(message.id)).value ?? false;
+    refreshSavedStateIfStale(ref, message);
     final bool canShowSuppressEmbeds = canSuppressEmbedsOnMessage(
       message: message,
       isOwnMessage: permissions.isOwnMessage,
@@ -248,6 +255,31 @@ class _MessageContextMenuItems extends ConsumerWidget {
     final bool hasSelection = selectedText.isNotEmpty;
     final MessageMediaMenuTarget? media = hostRef == null ? null : mediaTarget;
     final String? link = media == null ? linkUrl?.trim() : null;
+    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
+    final List<List<Widget>> mediaGroups = media != null
+        ? buildMessageMediaMenuGroups(
+            context: context,
+            ref: ref,
+            target: media,
+            message: message,
+            permissions: permissions,
+            callbacks: callbacks,
+            runOnHost: (action) => _runOnHost(context, action),
+          )
+        : <List<Widget>>[_buildAttachmentItems(context, showMediaDeleteButton)];
+    final bool mediaFirst = favoritesEnabled && media != null;
+    void closeMenu() => Navigator.of(context).pop();
+    final FavoriteTarget? linkFavorite =
+        favoritesEnabled && link != null && link.isNotEmpty
+        ? messageLinkFavoriteTarget(l10n, message: message, url: link)
+        : null;
+    final List<FavoriteTarget> stickerFavorites =
+        favoritesEnabled && media == null
+        ? <FavoriteTarget>[
+            for (final MessageSticker sticker in message.stickers)
+              ?messageStickerFavoriteTarget(message: message, sticker: sticker),
+          ]
+        : const <FavoriteTarget>[];
 
     Widget shortcutRow({
       required String label,
@@ -346,6 +378,11 @@ class _MessageContextMenuItems extends ConsumerWidget {
               action: MessageAction.viewReactions,
             ),
         ],
+      if (mediaFirst) ...mediaGroups,
+      <Widget>[
+        for (final FavoriteTarget target in stickerFavorites)
+          FavoriteToggleContextMenuItem(target: target, onClose: closeMenu),
+      ],
       if (hasSelection)
         <Widget>[
           shortcutRow(
@@ -364,20 +401,24 @@ class _MessageContextMenuItems extends ConsumerWidget {
       if (hasSelection)
         buildSearchProviderMenuItems(
           l10n: l10n,
+          mode: SearchProviderMode.text,
           category: searchEngines.textSearch,
           defaultLabel: l10n.chatMessageSearchWeb,
           icon: PhosphorIconsBold.magnifyingGlass,
           query: selectedText,
-          onOpenUrl: openExternal,
+          runOnHost: (SearchProviderHostTask task) =>
+              _runWithHostContext(context, task),
         ),
       if (hasSelection)
         buildSearchProviderMenuItems(
           l10n: l10n,
+          mode: SearchProviderMode.translate,
           category: searchEngines.translators,
           defaultLabel: l10n.chatMessageTranslate,
           icon: PhosphorIconsBold.translate,
           query: selectedText,
-          onOpenUrl: openExternal,
+          runOnHost: (SearchProviderHostTask task) =>
+              _runWithHostContext(context, task),
         )
       else
         <Widget>[
@@ -391,12 +432,18 @@ class _MessageContextMenuItems extends ConsumerWidget {
       <Widget>[
         if (permissions.isOwnMessage &&
             isUserMessage &&
-            message.messageSnapshots.isEmpty)
+            message.hasEditableContent)
           item(
             label: l10n.chatMessageEdit,
             icon: PhosphorIconsFill.pencilSimple,
             action: MessageAction.edit,
             keybind: KeybindAction.messageEdit,
+          ),
+        if (canEndPoll(message, isOwnMessage: permissions.isOwnMessage))
+          item(
+            label: l10n.pollEnd,
+            icon: PhosphorIconsFill.chartBarHorizontal,
+            action: MessageAction.endPoll,
           ),
         if (isUserMessage && interactive && permissions.canSendMessages)
           item(
@@ -405,7 +452,7 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.reply,
             keybind: KeybindAction.messageReply,
           ),
-        if (isUserMessage && interactive)
+        if (isUserMessage && interactive && !message.isPoll)
           item(
             label: l10n.chatMessageForward,
             icon: PhosphorIconsFill.arrowBendUpRight,
@@ -425,20 +472,14 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.publish,
           ),
       ],
-      if (media != null)
-        ...buildMessageMediaMenuGroups(
-          context: context,
-          ref: ref,
-          target: media,
-          message: message,
-          permissions: permissions,
-          callbacks: callbacks,
-          runOnHost: (action) => _runOnHost(context, action),
-        )
-      else
-        _buildAttachmentItems(context, showMediaDeleteButton),
+      if (!mediaFirst) ...mediaGroups,
       if (link != null && link.isNotEmpty)
         <Widget>[
+          if (linkFavorite != null)
+            FavoriteToggleContextMenuItem(
+              target: linkFavorite,
+              onClose: closeMenu,
+            ),
           ContextMenuItem(
             label: l10n.chatMessageOpenLink,
             icon: PhosphorIconsFill.arrowSquareOut,

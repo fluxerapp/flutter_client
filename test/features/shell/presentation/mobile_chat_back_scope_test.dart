@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/shell_popup_route_observer.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/attachment_panel_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_chat_back_scope.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
-import 'package:fluxer_app/features/shell/providers/layout/shell_popup_overlay_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/manual_gesture_block_provider.dart';
+import 'package:fluxer_app/features/shell/providers/layout/popup_overlay_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -50,7 +53,7 @@ void main() {
   );
 
   testWidgets('mobile back on the dm list leaves the app', (tester) async {
-    final List<String> platformCalls = _recordPlatformCalls(tester);
+    final _PlatformLog platform = _recordPlatformCalls(tester);
     final router = _routerFor('/channels/@me');
     addTearDown(router.dispose);
     final container = _containerFor(router);
@@ -58,11 +61,13 @@ void main() {
     await tester.pumpWidget(_buildBackScopeApp(container, router));
     await tester.pumpAndSettle();
 
+    expect(platform.frameworkHandlesBack.last, isFalse);
+
     final bool handled = await tester.binding.handlePopRoute();
     await tester.pump();
 
-    expect(handled, isTrue);
-    expect(platformCalls, <String>['SystemNavigator.pop']);
+    expect(handled, isFalse);
+    expect(platform.pops, <String>['SystemNavigator.pop']);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       '/channels/@me',
@@ -72,7 +77,7 @@ void main() {
   testWidgets('mobile back on a community channel list leaves the app', (
     tester,
   ) async {
-    final List<String> platformCalls = _recordPlatformCalls(tester);
+    final _PlatformLog platform = _recordPlatformCalls(tester);
     final router = _routerFor('/channels/guild');
     addTearDown(router.dispose);
     final container = _containerFor(router);
@@ -80,15 +85,17 @@ void main() {
     await tester.pumpWidget(_buildBackScopeApp(container, router));
     await tester.pumpAndSettle();
 
+    expect(platform.frameworkHandlesBack.last, isFalse);
+
     final bool handled = await tester.binding.handlePopRoute();
     await tester.pump();
 
-    expect(handled, isTrue);
-    expect(platformCalls, <String>['SystemNavigator.pop']);
+    expect(handled, isFalse);
+    expect(platform.pops, <String>['SystemNavigator.pop']);
   });
 
   testWidgets('mobile back from chat does not leave the app', (tester) async {
-    final List<String> platformCalls = _recordPlatformCalls(tester);
+    final _PlatformLog platform = _recordPlatformCalls(tester);
     final router = _routerFor('/channels/guild/channel');
     addTearDown(router.dispose);
     final container = _containerFor(router);
@@ -96,10 +103,12 @@ void main() {
     await tester.pumpWidget(_buildBackScopeApp(container, router));
     await tester.pumpAndSettle();
 
+    expect(platform.frameworkHandlesBack.last, isTrue);
+
     await tester.binding.handlePopRoute();
     await tester.pump();
 
-    expect(platformCalls, isEmpty);
+    expect(platform.pops, isEmpty);
     expect(container.read(currentRevealSideProvider), RevealSide.left);
   });
 
@@ -236,15 +245,136 @@ void main() {
       '/channels/guild',
     );
   });
+
+  testWidgets('android takes back on the channel list once a sheet closes', (
+    tester,
+  ) async {
+    final _PlatformLog platform = _recordPlatformCalls(tester);
+    late final ProviderContainer container;
+    final ShellPopupRouteObserver popupObserver = ShellPopupRouteObserver(({
+      required bool hasOverlay,
+    }) {
+      container
+          .read(shellHasPopupOverlayProvider.notifier)
+          .setHasOverlay(value: hasOverlay);
+    });
+    final router = _routerFor(
+      '/channels/guild',
+      navigatorObservers: [popupObserver],
+    );
+    addTearDown(router.dispose);
+    container = _containerFor(router);
+
+    await tester.pumpWidget(_buildBackScopeApp(container, router));
+    await tester.pumpAndSettle();
+
+    expect(platform.frameworkHandlesBack.last, isFalse);
+
+    showModalBottomSheet<void>(
+      context: tester.element(find.text('Select a channel')),
+      builder: (BuildContext context) => const Text('community menu'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(platform.frameworkHandlesBack.last, isTrue);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('community menu'), findsNothing);
+    expect(platform.pops, isEmpty);
+    expect(platform.frameworkHandlesBack.last, isFalse);
+  });
+
+  testWidgets('a gesture lock hands back to the app on the dm list', (
+    tester,
+  ) async {
+    final _PlatformLog platform = _recordPlatformCalls(tester);
+    final router = _routerFor('/channels/@me');
+    addTearDown(router.dispose);
+    final container = _containerFor(router);
+
+    await tester.pumpWidget(_buildBackScopeApp(container, router));
+    await tester.pumpAndSettle();
+
+    expect(platform.frameworkHandlesBack.last, isFalse);
+
+    container
+        .read(shellManualGestureBlockProvider.notifier)
+        .setBlocked(value: true);
+    await tester.pumpAndSettle();
+
+    expect(platform.frameworkHandlesBack.last, isTrue);
+
+    container
+        .read(shellManualGestureBlockProvider.notifier)
+        .setBlocked(value: false);
+    await tester.pumpAndSettle();
+
+    expect(platform.frameworkHandlesBack.last, isFalse);
+  });
+
+  testWidgets('android takes back again after leaving chat for the list', (
+    tester,
+  ) async {
+    final _PlatformLog platform = _recordPlatformCalls(tester);
+    final router = _routerFor('/channels/guild/channel');
+    addTearDown(router.dispose);
+    final container = _containerFor(router);
+
+    await tester.pumpWidget(_buildBackScopeApp(container, router));
+    await tester.pumpAndSettle();
+
+    expect(platform.frameworkHandlesBack.last, isTrue);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    container.read(currentRevealSideProvider.notifier).set(RevealSide.left);
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/channels/guild',
+    );
+    expect(platform.pops, isEmpty);
+    expect(platform.frameworkHandlesBack.last, isFalse);
+  });
+
+  testWidgets('the dm list keeps blocking back outside android', (
+    tester,
+  ) async {
+    final router = _routerFor('/channels/@me');
+    addTearDown(router.dispose);
+    final container = _containerFor(router);
+
+    await tester.pumpWidget(_buildBackScopeApp(container, router));
+    await tester.pumpAndSettle();
+
+    final PopScope<Object?> scope = tester.widget<PopScope<Object?>>(
+      find.byWidgetPredicate((Widget widget) => widget is PopScope),
+    );
+    expect(scope.canPop, isFalse);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
 
-List<String> _recordPlatformCalls(WidgetTester tester) {
-  final List<String> calls = <String>[];
+class _PlatformLog {
+  final List<String> pops = <String>[];
+  final List<bool> frameworkHandlesBack = <bool>[];
+}
+
+_PlatformLog _recordPlatformCalls(WidgetTester tester) {
+  final _PlatformLog log = _PlatformLog();
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     SystemChannels.platform,
     (MethodCall call) async {
       if (call.method == 'SystemNavigator.pop') {
-        calls.add(call.method);
+        log.pops.add(call.method);
+      }
+      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+        log.frameworkHandlesBack.add(call.arguments as bool);
       }
       return null;
     },
@@ -255,7 +385,7 @@ List<String> _recordPlatformCalls(WidgetTester tester) {
       null,
     ),
   );
-  return calls;
+  return log;
 }
 
 GoRouter _routerFor(
@@ -292,6 +422,9 @@ ProviderContainer _containerFor(GoRouter router) {
     overrides: [
       fluxerRouterProvider.overrideWithValue(router),
       blockedUserIdsProvider.overrideWithValue(const <String>{}),
+      channelByIdProvider.overrideWith(
+        (Ref ref, String id) => Stream<Channel?>.value(null),
+      ),
     ],
   );
   addTearDown(container.dispose);

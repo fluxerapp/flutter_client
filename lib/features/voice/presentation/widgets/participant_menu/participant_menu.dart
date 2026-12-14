@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/members/presentation/menus/manage_roles_item.dart';
 import 'package:fluxer_app/features/members/utils/guild_member_menu_state.dart';
@@ -15,7 +15,7 @@ import 'package:fluxer_app/features/profile/presentation/menus/items/relationshi
 import 'package:fluxer_app/features/profile/presentation/menus/items/safety.dart';
 import 'package:fluxer_app/features/profile/presentation/menus/items/scope.dart';
 import 'package:fluxer_app/features/profile/presentation/menus/items/sheet_header.dart';
-import 'package:fluxer_app/features/profile/utils/profile_menu_capabilities.dart';
+import 'package:fluxer_app/features/profile/utils/menu_capabilities.dart';
 import 'package:fluxer_app/features/profile/utils/user_menu_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -27,16 +27,16 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stream_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
+import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_participant_volume_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/participant_volume_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
+import 'package:fluxer_app/features/voice/utils/participant/menu_capabilities.dart';
 import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_app/features/voice/utils/participant/move.dart';
-import 'package:fluxer_app/features/voice/utils/participant/participant_menu_capabilities.dart';
 import 'package:fluxer_app/features/voice/utils/participant/participant_moderation.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/watch_participant_stream.dart';
 import 'package:fluxer_app/features/voice/utils/stage/role.dart';

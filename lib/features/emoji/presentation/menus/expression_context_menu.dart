@@ -9,13 +9,18 @@ import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provid
 import 'package:fluxer_app/features/emoji/domain/emoji_info_data.dart';
 import 'package:fluxer_app/features/emoji/domain/expression_kind.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_info_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_expression_limits_provider.dart';
-import 'package:fluxer_app/features/settings/providers/guild/guild_settings_tab_providers.dart';
-import 'package:fluxer_app/features/settings/utils/guild/guild_expression_limits.dart';
-import 'package:fluxer_app/features/settings/utils/guild/guild_expression_permissions.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
+import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
+import 'package:fluxer_app/features/settings/providers/guild/expression_limits_provider.dart';
+import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/utils/guild/expression_limits.dart';
+import 'package:fluxer_app/features/settings/utils/guild/expression_permissions.dart';
+import 'package:fluxer_app/features/ui/search_provider/menu_items.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -87,6 +92,13 @@ Future<void> _showExpressionContextMenu(
         unawaited(action());
       }
 
+      final FluxerLocalizations l10n = FluxerLocalizations.of(menuContext);
+      final SearchProviderCategoryState reverseImage =
+          ProviderScope.containerOf(
+            menuContext,
+            listen: false,
+          ).read(advancedPreferencesProvider).searchEngines.reverseImage;
+
       final String? id = target.id;
       final String? url = target.url;
       return <Widget>[
@@ -112,6 +124,20 @@ Future<void> _showExpressionContextMenu(
             label: strings.openInBrowser,
             icon: PhosphorIconsBold.arrowSquareOut,
             onPressed: () => run(() => openInBrowserOnly(Uri.parse(url))),
+          ),
+          ...buildSearchProviderMenuItems(
+            l10n: l10n,
+            mode: SearchProviderMode.image,
+            category: reverseImage,
+            defaultLabel: l10n.chatMediaReverseImageSearch,
+            icon: PhosphorIconsBold.magnifyingGlass,
+            query: url,
+            runOnHost: (SearchProviderHostTask task) {
+              close();
+              if (context.mounted) {
+                unawaited(task(context));
+              }
+            },
           ),
         ],
       ];
@@ -227,9 +253,24 @@ class _FavoriteToggleItem extends ConsumerWidget {
             .value ??
         const <String>[];
     final bool isFavorite = favorites.contains(key);
+    final bool pinLabels = ref.watch(favoritesEnabledProvider);
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String label = switch ((pinLabels, sticker, isFavorite)) {
+      (false, _, true) => strings.unfavorite,
+      (false, _, false) => strings.favorite,
+      (true, true, true) => l10n.stickerMenuUnpinFromTop,
+      (true, true, false) => l10n.stickerMenuPinToTop,
+      (true, false, true) => l10n.emojiMenuUnpinFromTop,
+      (true, false, false) => l10n.emojiMenuPinToTop,
+    };
     return FluxerMenuItem(
-      label: isFavorite ? strings.unfavorite : strings.favorite,
-      icon: isFavorite ? PhosphorIconsFill.star : PhosphorIconsBold.star,
+      label: label,
+      icon: switch ((pinLabels, isFavorite)) {
+        (true, true) => PhosphorIconsFill.pushPin,
+        (true, false) => PhosphorIconsBold.pushPin,
+        (false, true) => PhosphorIconsFill.star,
+        (false, false) => PhosphorIconsBold.star,
+      },
       onPressed: () {
         close();
         unawaited(

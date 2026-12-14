@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/utils/content_warning_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 
 const String kChannelHasFollowedChannels = 'CHANNEL_HAS_FOLLOWED_CHANNELS';
 const String kChannelHasThreads = 'CHANNEL_HAS_THREADS';
@@ -61,8 +62,8 @@ bool isAllowedAnnouncementFollowTarget({
 }
 
 bool canManageAnnouncementFollow({required int permissionBits}) {
-  return hasPermission(permissionBits, Permission.manageWebhooks) &&
-      hasPermission(permissionBits, Permission.viewChannel);
+  return hasPermission(permissionBits, PermissionBits.manageWebhooks) &&
+      hasPermission(permissionBits, PermissionBits.viewChannel);
 }
 
 bool canOfferAnnouncementFollow(
@@ -76,7 +77,7 @@ bool canOfferAnnouncementFollow(
     return true;
   }
   for (final int bits in guildPermissions.values) {
-    if (hasPermission(bits, Permission.manageWebhooks)) {
+    if (hasPermission(bits, PermissionBits.manageWebhooks)) {
       return true;
     }
   }

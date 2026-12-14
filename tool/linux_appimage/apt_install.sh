@@ -7,7 +7,7 @@ ICU=$(apt-cache --names-only search '^libicu[0-9]+$' | awk '{print $1}' | sort -
 apt-get install -y --no-install-recommends \
   build-essential ca-certificates clang cmake curl file git jq lld llvm ninja-build pkg-config procps python3 \
   squashfs-tools zstd unzip xz-utils zip patchelf binutils libssl3 zlib1g "$ICU" \
-  libayatana-appindicator3-dev libepoxy-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgtk-3-dev \
+  libepoxy-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgtk-3-dev \
   libicu-dev liblzma-dev "${MPV_RUNTIME[@]}" libpulse-dev libsecret-1-dev libwayland-dev dbus \
   libacl1-dev libbz2-dev liblz4-dev libzstd-dev libxml2-dev libssl-dev libexpat1-dev \
   libsoup-3.0-dev libseccomp2 libwebpmux3 libwebpdemux2 libharfbuzz-icu0 libjpeg-turbo8 libgbm1 libsqlite3-0 \

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
-import 'package:fluxer_app/features/ui/voice/voice_speaking_ring.dart';
+import 'package:fluxer_app/features/ui/voice/speaking_ring.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_actions.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card_data.dart';

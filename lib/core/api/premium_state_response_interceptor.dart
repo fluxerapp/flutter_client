@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:fluxer_app/core/premium/premium_state_response_json.dart';
+import 'package:fluxer_app/core/premium/state_response_json.dart';
 
 class PremiumStateResponseInterceptor extends Interceptor {
   @override

@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/features/chat/domain/message_window.dart';
 import 'package:fluxer_app/features/chat/domain/pagination_pump_policy.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 
 import '../../../../helpers/chat_view_model_pagination_test_harness.dart';
@@ -741,6 +741,50 @@ void main() {
     expect(after.messages.last.id, before.messages.last.id);
     expect(after.hasMoreNewerMessages, isTrue);
     expect(after.isSyncingMessages, isFalse);
+  });
+
+  test('session recovery keeps every row of a large detached window', () async {
+    final db = openTestDatabase();
+    final List<Map<String, Object?>> all = paginationChannelMessages(
+      'channel-1',
+      1000,
+    );
+    await db.channelDao.upsertChannel(
+      ChannelsCompanion.insert(
+        id: 'channel-1',
+        guildId: 'guild-1',
+        name: 'general',
+        lastMessageId: Value(all.last['id']! as String),
+      ),
+    );
+    final adapter = PaginatingAdapter(
+      messagesByChannel: {'channel-1': all},
+      honorRequestLimit: true,
+    );
+    final container = paginationContainer(db, adapter);
+    addTearDown(container.dispose);
+
+    final notifier = container.read(chatViewModelProvider.notifier);
+    await notifier.switchChannel(
+      'channel-1',
+      targetMessageId: all[500]['id']! as String,
+    );
+    await paginationFlushAsync();
+    while (container.read(chatViewModelProvider).messages.length < 200) {
+      await notifier.loadMore();
+      await paginationFlushAsync();
+    }
+
+    final before = container.read(chatViewModelProvider);
+    expect(before.hasMoreNewerMessages, isTrue);
+    expect(before.messages.length, greaterThanOrEqualTo(200));
+
+    await notifier.refreshAfterSessionRecovery();
+    await paginationFlushAsync();
+
+    final after = container.read(chatViewModelProvider);
+    expect(after.messages.map((m) => m.id), before.messages.map((m) => m.id));
+    expect(after.hasMoreNewerMessages, isTrue);
   });
 
   test(

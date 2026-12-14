@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/settings/domain/guild/guild_discovery_application.dart';
+import 'package:fluxer_app/features/settings/domain/guild/discovery_application.dart';
 import 'package:test/test.dart';
 
 void main() {

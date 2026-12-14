@@ -45,7 +45,7 @@ const int kVoiceDeclineCallPriority = 100;
 const int kMessageFocusTextareaPriority = 50;
 const int kChatMarkChannelReadPriority = 10;
 
-List<DefaultKeybind> buildDefaultKeybinds() {
+List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
   return <DefaultKeybind>[
     DefaultKeybind(
       action: KeybindAction.systemToggleShortcutsOverlay,
@@ -415,9 +415,13 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       combo: KeybindCombo(key: 'l', ctrlOrMeta: true, shift: true),
       section: KeybindSection.chat,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.chatToggleSavedMedia,
-      combo: KeybindCombo(key: 'g', ctrlOrMeta: true, shift: true),
+      combo: KeybindCombo(
+        key: favorites ? 'f' : 'g',
+        ctrlOrMeta: true,
+        shift: true,
+      ),
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
@@ -673,10 +677,10 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
   ];
 }
 
-List<DefaultKeybind> visibleDefaultKeybinds() {
-  return buildDefaultKeybinds()
-      .where((DefaultKeybind entry) => !entry.hideFromDefaults)
-      .toList();
+List<DefaultKeybind> visibleDefaultKeybinds({bool favorites = false}) {
+  return buildDefaultKeybinds(
+    favorites: favorites,
+  ).where((DefaultKeybind entry) => !entry.hideFromDefaults).toList();
 }
 
 bool get isMacOsKeybindPlatform => Platform.isMacOS || Platform.isIOS;

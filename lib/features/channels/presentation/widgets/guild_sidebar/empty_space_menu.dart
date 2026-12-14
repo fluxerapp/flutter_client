@@ -7,12 +7,13 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_menu_data.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_navbar.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_people_actions.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/constants.dart';
 
 Future<void> showChannelListContextMenu(
   BuildContext context,
@@ -27,7 +28,7 @@ Future<void> showChannelListContextMenu(
       ref.read(guildPermissionsProvider(readAccountUserId(ref)))[guild.id] ?? 0;
   final bool canManageChannels = hasPermission(
     permissions,
-    Permission.manageChannels,
+    PermissionBits.manageChannels,
   );
   final bool canInvite =
       await resolveGuildInvitableChannel(ref: ref, guildId: guild.id) != null;

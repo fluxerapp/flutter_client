@@ -1,5 +1,6 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -185,7 +186,7 @@ void main() {
             id: 'attachment-1',
             filename: 'secret.png',
             url: 'https://cdn.example/secret.png',
-            flags: attachmentFlagIsSpoiler,
+            flags: MessageAttachmentFlagBits.isSpoiler,
           ),
         ),
         <String>['attachment:message-1:attachment-1'],
@@ -200,7 +201,7 @@ void main() {
             id: '',
             filename: 'secret.png',
             url: 'https://cdn.example/secret.png',
-            flags: attachmentFlagIsSpoiler,
+            flags: MessageAttachmentFlagBits.isSpoiler,
           ),
         ),
         <String>['attachment:message-1:https://cdn.example/secret.png'],
@@ -215,7 +216,7 @@ void main() {
             id: 'attachment-1',
             filename: 'secret.png',
             url: 'https://cdn.example/secret.png',
-            flags: attachmentFlagIsSpoiler,
+            flags: MessageAttachmentFlagBits.isSpoiler,
           ),
         ),
         <String>['attachment:message-1-forward:attachment-1'],

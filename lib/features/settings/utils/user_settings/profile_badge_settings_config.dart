@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/profile/domain/profile_badge_variant_field.dart';
+import 'package:fluxer_app/features/profile/domain/badge_variant_field.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 

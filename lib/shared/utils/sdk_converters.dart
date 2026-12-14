@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/gateway/presence_store.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     as app_channel;
+import 'package:fluxer_app/features/guilds/domain/self_assignable_role_section.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -74,6 +75,9 @@ db.ServersCompanion guildFromSdk(
       sdk.defaultMessageNotifications.json ?? 0,
     ),
     vanityUrlCode: Value(sdk.vanityUrlCode),
+    selfAssignableRoleSectionsJson: Value(
+      encodeSelfAssignableRoleSections(sdk.selfAssignableRoleSections),
+    ),
   );
 }
 
@@ -89,9 +93,13 @@ db.MembersCompanion memberCompanionFromSdk(
     roleIdsJson: Value(jsonEncode(sdk.roles)),
     joinedAt: Value(sdk.joinedAt),
     communicationDisabledUntil: Value(sdk.communicationDisabledUntil),
-    mentionFlags: sdk.mentionFlags == null
-        ? const Value.absent()
-        : Value(sdk.mentionFlags!.json),
+    mentionFlags: switch (readMentionReplyFlags(
+      mentionReplyFlags: sdk.mentionReplyFlags,
+      mentionFlags: sdk.mentionFlags,
+    )) {
+      null => const Value.absent(),
+      final int flags => Value(flags),
+    },
     profileFlags: sdk.profileFlags == null
         ? const Value.absent()
         : Value(sdk.profileFlags),
@@ -127,6 +135,9 @@ db.ChannelsCompanion channelFromSdk(ChannelResponse sdk, String guildId) {
     bitrate: Value(sdk.bitrate),
     rtcRegion: Value(sdk.rtcRegion),
     rtcP2p: Value(sdk.rtcP2p ?? false),
+    moderatorsSeeAnonymousVotes: Value(
+      sdk.moderatorsSeeAnonymousVotes ?? false,
+    ),
     voiceConnectionLimit: Value(sdk.voiceConnectionLimit),
     ownerId: Value(sdk.ownerId),
     flags: Value(sdk.flags),
@@ -207,6 +218,7 @@ ChannelResponse channelResponseFromRow(db.Channel row) {
     bitrate: row.bitrate,
     rtcRegion: row.rtcRegion,
     rtcP2p: row.rtcP2p,
+    moderatorsSeeAnonymousVotes: row.moderatorsSeeAnonymousVotes,
     voiceConnectionLimit: row.voiceConnectionLimit,
   );
 }
@@ -229,6 +241,11 @@ db.RolesCompanion roleFromSdk(GuildRoleResponse sdk, String guildId) {
   );
 }
 
+int? readMentionReplyFlags({
+  required MentionReplyPreferences? mentionReplyFlags,
+  required LegacyMentionReplyPreferences? mentionFlags,
+}) => mentionReplyFlags?.json ?? mentionFlags?.json;
+
 db.UsersCompanion userFromPartialSdk(UserPartialResponse sdk) {
   final bot = sdk.bot;
   final system = sdk.system;
@@ -242,7 +259,12 @@ db.UsersCompanion userFromPartialSdk(UserPartialResponse sdk) {
     bot: bot == null ? const Value.absent() : Value(bot),
     system: system == null ? const Value.absent() : Value(system),
     memberSince: Value(dateTimeFromUserSnowflakeOrNull(sdk.id)),
-    mentionFlags: Value(sdk.mentionFlags?.json),
+    mentionFlags: Value(
+      readMentionReplyFlags(
+        mentionReplyFlags: sdk.mentionReplyFlags,
+        mentionFlags: sdk.mentionFlags,
+      ),
+    ),
   );
 }
 
@@ -276,7 +298,8 @@ Future<void> upsertGuildMembersFromSdk(
   db.FluxerDatabase database,
   String guildId,
   Iterable<GuildMemberResponse> members, {
-  List<PresenceUpdateRecord> presenceUpdates = const <PresenceUpdateRecord>[],
+  List<TransientPresenceRecord> presenceUpdates =
+      const <TransientPresenceRecord>[],
 }) async {
   final List<GuildMemberResponse> memberList = members.toList(growable: false);
   if (guildId.isEmpty || (memberList.isEmpty && presenceUpdates.isEmpty)) {
@@ -290,7 +313,7 @@ Future<void> upsertGuildMembersFromSdk(
     for (final GuildMemberResponse sdk in memberList)
       memberCompanionFromSdk(sdk, guildId: guildId),
   ];
-  presenceStoreFor(database).applyAll(presenceUpdates);
+  presenceStoreFor(database).applyTransient(presenceUpdates);
   await database.transaction(() async {
     await upsertUsersCompanions(database, userCompanions);
     if (memberCompanions.isNotEmpty) {

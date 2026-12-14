@@ -201,6 +201,12 @@ enum NativeVoiceDeviceKind: Int, CaseIterable {
   case hearingAid = 6
 }
 
+enum NativeTelecomCallStatus: Int, CaseIterable {
+  case active = 0
+  case inactive = 1
+  case missing = 2
+}
+
 enum NativePipVideoSourceKind: Int, CaseIterable {
   case webRtcTrack = 0
 }
@@ -265,6 +271,7 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
   var activeDeviceId: Int64? = nil
   var telecom: Bool
   var micSilenced: Bool
+  var inputMismatch: Bool? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -277,6 +284,7 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
     let activeDeviceId: Int64? = nilOrValue(pigeonVar_list[5])
     let telecom = pigeonVar_list[6] as! Bool
     let micSilenced = pigeonVar_list[7] as! Bool
+    let inputMismatch: Bool? = nilOrValue(pigeonVar_list[8])
 
     return NativeVoiceSessionState(
       type: type,
@@ -286,7 +294,8 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
       devices: devices,
       activeDeviceId: activeDeviceId,
       telecom: telecom,
-      micSilenced: micSilenced
+      micSilenced: micSilenced,
+      inputMismatch: inputMismatch
     )
   }
   func toList() -> [Any?] {
@@ -299,13 +308,14 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
       activeDeviceId,
       telecom,
       micSilenced,
+      inputMismatch,
     ]
   }
   static func == (lhs: NativeVoiceSessionState, rhs: NativeVoiceSessionState) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.type, rhs.type) && MessagesPigeonInternal.deepEquals(lhs.active, rhs.active) && MessagesPigeonInternal.deepEquals(lhs.route, rhs.route) && MessagesPigeonInternal.deepEquals(lhs.routes, rhs.routes) && MessagesPigeonInternal.deepEquals(lhs.devices, rhs.devices) && MessagesPigeonInternal.deepEquals(lhs.activeDeviceId, rhs.activeDeviceId) && MessagesPigeonInternal.deepEquals(lhs.telecom, rhs.telecom) && MessagesPigeonInternal.deepEquals(lhs.micSilenced, rhs.micSilenced)
+    return MessagesPigeonInternal.deepEquals(lhs.type, rhs.type) && MessagesPigeonInternal.deepEquals(lhs.active, rhs.active) && MessagesPigeonInternal.deepEquals(lhs.route, rhs.route) && MessagesPigeonInternal.deepEquals(lhs.routes, rhs.routes) && MessagesPigeonInternal.deepEquals(lhs.devices, rhs.devices) && MessagesPigeonInternal.deepEquals(lhs.activeDeviceId, rhs.activeDeviceId) && MessagesPigeonInternal.deepEquals(lhs.telecom, rhs.telecom) && MessagesPigeonInternal.deepEquals(lhs.micSilenced, rhs.micSilenced) && MessagesPigeonInternal.deepEquals(lhs.inputMismatch, rhs.inputMismatch)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -318,10 +328,11 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: activeDeviceId, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: telecom, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: micSilenced, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: inputMismatch, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeVoiceSessionState(type: \(String(describing: type)), active: \(String(describing: active)), route: \(String(describing: route)), routes: \(String(describing: routes)), devices: \(String(describing: devices)), activeDeviceId: \(String(describing: activeDeviceId)), telecom: \(String(describing: telecom)), micSilenced: \(String(describing: micSilenced)))"
+    return "NativeVoiceSessionState(type: \(String(describing: type)), active: \(String(describing: active)), route: \(String(describing: route)), routes: \(String(describing: routes)), devices: \(String(describing: devices)), activeDeviceId: \(String(describing: activeDeviceId)), telecom: \(String(describing: telecom)), micSilenced: \(String(describing: micSilenced)), inputMismatch: \(String(describing: inputMismatch)))"
   }
 }
 
@@ -578,22 +589,28 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
     case 131:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativePipVideoSourceKind(rawValue: enumResultAsInt)
+        return NativeTelecomCallStatus(rawValue: enumResultAsInt)
       }
       return nil
     case 132:
-      return NativeVoiceDevice.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativePipVideoSourceKind(rawValue: enumResultAsInt)
+      }
+      return nil
     case 133:
-      return NativeVoiceSessionState.fromList(self.readValue() as! [Any?])
+      return NativeVoiceDevice.fromList(self.readValue() as! [Any?])
     case 134:
-      return NativeVoiceActiveRoute.fromList(self.readValue() as! [Any?])
+      return NativeVoiceSessionState.fromList(self.readValue() as! [Any?])
     case 135:
-      return NativePipVideoSource.fromList(self.readValue() as! [Any?])
+      return NativeVoiceActiveRoute.fromList(self.readValue() as! [Any?])
     case 136:
-      return NativePipRect.fromList(self.readValue() as! [Any?])
+      return NativePipVideoSource.fromList(self.readValue() as! [Any?])
     case 137:
-      return NativePipConfig.fromList(self.readValue() as! [Any?])
+      return NativePipRect.fromList(self.readValue() as! [Any?])
     case 138:
+      return NativePipConfig.fromList(self.readValue() as! [Any?])
+    case 139:
       return NativePipEvent.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -609,29 +626,32 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NativeVoiceDeviceKind {
       super.writeByte(130)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativePipVideoSourceKind {
+    } else if let value = value as? NativeTelecomCallStatus {
       super.writeByte(131)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeVoiceDevice {
+    } else if let value = value as? NativePipVideoSourceKind {
       super.writeByte(132)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeVoiceSessionState {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeVoiceDevice {
       super.writeByte(133)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeVoiceActiveRoute {
+    } else if let value = value as? NativeVoiceSessionState {
       super.writeByte(134)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipVideoSource {
+    } else if let value = value as? NativeVoiceActiveRoute {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipRect {
+    } else if let value = value as? NativePipVideoSource {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipConfig {
+    } else if let value = value as? NativePipRect {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipEvent {
+    } else if let value = value as? NativePipConfig {
       super.writeByte(138)
+      super.writeValue(value.toList())
+    } else if let value = value as? NativePipEvent {
+      super.writeByte(139)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -666,6 +686,7 @@ protocol VoiceAudioSessionHostApi {
   func diagnostics(completion: @escaping (Result<String, Error>) -> Void)
   func availableRoutes(completion: @escaping (Result<[NativeVoiceRoute], Error>) -> Void)
   func outputDevices(completion: @escaping (Result<[NativeVoiceDevice], Error>) -> Void)
+  func ensureTelecomCallActive(callId: String, completion: @escaping (Result<NativeTelecomCallStatus, Error>) -> Void)
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -801,6 +822,23 @@ class VoiceAudioSessionHostApiSetup {
       }
     } else {
       outputDevicesChannel.setMessageHandler(nil)
+    }
+    let ensureTelecomCallActiveChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.ensureTelecomCallActive\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      ensureTelecomCallActiveChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let callIdArg = args[0] as! String
+        api.ensureTelecomCallActive(callId: callIdArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      ensureTelecomCallActiveChannel.setMessageHandler(nil)
     }
   }
 }

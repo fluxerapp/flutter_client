@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
-import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/desktop/window/main_window.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
@@ -13,7 +13,7 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
-import 'package:fluxer_app/features/settings/utils/sound/sound_sfx_playback.dart';
+import 'package:fluxer_app/features/settings/utils/sound/sfx_playback.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
@@ -29,6 +29,8 @@ import 'package:fluxer_app/features/voice/domain/stage_session_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_waiting_music.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_audience_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
@@ -36,8 +38,6 @@ import 'package:fluxer_app/features/voice/providers/stage_raise_hand_lines_provi
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_waiting_music_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_welcome_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
 import 'package:fluxer_app/features/voice/utils/stage/role.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -93,7 +93,6 @@ StageMusicSignal stageMusicSignal(Ref ref) {
   if (stage == null) {
     return (
       connection: null,
-      live: false,
       speaking: false,
       role: null,
       blocked: null,
@@ -115,7 +114,9 @@ StageMusicSignal stageMusicSignal(Ref ref) {
   final bool streamerSilenced = ref.watch(
     streamerModeProvider.select((StreamerModeState s) => s.shouldDisableSounds),
   );
-  final StageMusicBlock? blocked = audio.effectiveDeaf
+  final StageMusicBlock? blocked = ref.watch(stageLiveProvider(stage.channelId))
+      ? StageMusicBlock.live
+      : audio.effectiveDeaf
       ? StageMusicBlock.deafened
       : streamerSilenced
       ? StageMusicBlock.streamer
@@ -124,7 +125,6 @@ StageMusicSignal stageMusicSignal(Ref ref) {
       : null;
   return (
     connection: stage.channelId,
-    live: ref.watch(stageLiveProvider(stage.channelId)),
     speaking: ref.watch(
       voiceActiveSpeakersProvider.select(
         (VoiceActiveSpeakersState s) => s.speakingKeys.isNotEmpty,
@@ -162,7 +162,6 @@ class StageSessionEffects extends _$StageSessionEffects {
   static const Duration _kSelfActionWindow = Duration(seconds: 10);
   static const double _kMusicUnderVoice = 0.35;
   static const Duration _kMusicFullAfterQuiet = Duration(milliseconds: 3000);
-  static const Duration _kMusicDefaultSettle = Duration(milliseconds: 4000);
 
   LocalPushNotifications? _notifications;
   ({StageRole role, DateTime at})? _expectedSelfRole;
@@ -170,11 +169,7 @@ class StageSessionEffects extends _$StageSessionEffects {
   Set<String>? _requestingUserIds;
   StageAudience? _audience;
   ({String channelId, DateTime at})? _ended;
-  String? _musicKey;
-  bool _musicOn = false;
-  bool _musicSettled = false;
   bool _recentlySpeaking = false;
-  Timer? _musicSettleTimer;
   Timer? _quietTimer;
 
   @override
@@ -183,7 +178,6 @@ class StageSessionEffects extends _$StageSessionEffects {
       stageWaitingMusicStateProvider.notifier,
     );
     ref.onDispose(() {
-      _musicSettleTimer?.cancel();
       _quietTimer?.cancel();
       music.sync(wanted: false, outputVolumePercent: 0);
     });
@@ -218,21 +212,6 @@ class StageSessionEffects extends _$StageSessionEffects {
   }
 
   void _onMusicSignal(StageMusicSignal? previous, StageMusicSignal next) {
-    final String? key = next.connection == null
-        ? null
-        : '${next.connection}:${next.live}';
-    if (key != _musicKey) {
-      _musicKey = key;
-      _musicOn = !next.live || !next.speaking;
-      _musicSettled = false;
-      _musicSettleTimer?.cancel();
-      _musicSettleTimer = Timer(_kMusicDefaultSettle, () {
-        _musicSettled = true;
-      });
-    }
-    if (next.live && next.speaking && _musicOn && !_musicSettled) {
-      _musicOn = false;
-    }
     if (next.speaking) {
       _quietTimer?.cancel();
       _quietTimer = null;
@@ -253,13 +232,8 @@ class StageSessionEffects extends _$StageSessionEffects {
     );
     final StageWaitingMusic current = ref.read(stageWaitingMusicStateProvider);
     if (current.connection != next.connection ||
-        current.autoOn != _musicOn ||
         current.blocked != next.blocked) {
-      music.setConnection(
-        next.connection,
-        autoOn: _musicOn,
-        blocked: next.blocked,
-      );
+      music.setConnection(next.connection, blocked: next.blocked);
     }
     _syncMusic(next);
   }

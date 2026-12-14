@@ -1,19 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_media_semantics.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network_image.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/embeds/media_semantics.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/embed_animated_image.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_load_error_placeholder.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_thumb_hash_placeholder.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/hover_actions/hover_actions.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/load_error_placeholder.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/menu_target/message_media_menu_region.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_double_tap_exemption.dart';
-import 'package:fluxer_app/features/chat/utils/embeds/embed_animated_image_url.dart';
-import 'package:fluxer_app/features/chat/utils/embeds/embed_gallery_utils.dart';
-import 'package:fluxer_app/features/chat/utils/embeds/embed_media_viewer_utils.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_placeholder.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/animated_image_url.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/gallery_utils.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/media_viewer_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/dimension_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
-import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
@@ -101,56 +103,69 @@ class EmbedImage extends ConsumerWidget {
         child: MatureMediaOverlay(
           channelId: channelId,
           isMatureMedia: embed.isMatureMedia,
+          mediaUrl: embedMediaEffectiveUrl(media),
+          placeholderSize: displaySize,
+          thumbHash: media.placeholder,
           borderRadius: BorderRadius.circular(4),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: MessageDoubleTapExempt(
-              child: EmbedMediaSemantics(
-                title: embed.title,
-                canOpen: canOpenEmbedMediaViewer(media),
-                child: FluxerGestureDetector(
-                  onTap: canOpenEmbedMediaViewer(media)
-                      ? () => openEmbedMediaViewer(
-                          context,
-                          media: media,
-                          title: embed.title,
-                          embedPageUrl: embed.url,
-                          animated: animate,
-                          embedIndex: embedIndex,
-                          channelId: channelId,
-                          messageId: messageId,
-                          actionScope: mediaActionScope,
-                        )
-                      : null,
-                  child: animate
-                      ? SizedBox(
-                          width: cellWidth,
-                          height: cellHeight,
-                          child: EmbedAnimatedImage(
-                            animatedUrl: animatedEmbedImageUrl(
-                              embedMediaEffectiveUrl(media),
+            child: MediaHoverActions(
+              size: displaySize,
+              filename: filenameFromUrl(media.url) ?? '',
+              actionScope: mediaActionScope,
+              embedIndex: embedIndex,
+              downloadUrl: media.proxyUrl ?? media.url,
+              contentHash: media.contentHash,
+              isMatureMedia: embed.isMatureMedia,
+              favoritesRolloutOnly: true,
+              child: MessageDoubleTapExempt(
+                child: EmbedMediaSemantics(
+                  title: embed.title,
+                  canOpen: canOpenEmbedMediaViewer(media),
+                  child: FluxerGestureDetector(
+                    onTap: canOpenEmbedMediaViewer(media)
+                        ? () => openEmbedMediaViewer(
+                            context,
+                            media: media,
+                            title: embed.title,
+                            embedPageUrl: embed.url,
+                            animated: animate,
+                            embedIndex: embedIndex,
+                            channelId: channelId,
+                            messageId: messageId,
+                            actionScope: mediaActionScope,
+                          )
+                        : null,
+                    child: animate
+                        ? SizedBox(
+                            width: cellWidth,
+                            height: cellHeight,
+                            child: EmbedAnimatedImage(
+                              animatedUrl: animatedEmbedImageUrl(
+                                embedMediaEffectiveUrl(media),
+                              ),
+                              staticUrl: staticEmbedImageUrl(
+                                embedMediaEffectiveUrl(media),
+                              ),
+                              placeholder: placeholder,
+                              errorPlaceholder: errorPlaceholder,
                             ),
-                            staticUrl: staticEmbedImageUrl(
-                              embedMediaEffectiveUrl(media),
+                          )
+                        : _EmbedStaticImage(
+                            imageUrl: buildHdrAwareImageUrl(
+                              url: embedMediaEffectiveUrl(media),
+                              mode: hdrDisplayMode,
+                              contentType: media.contentType,
                             ),
+                            contentType: media.contentType,
+                            cellWidth: cellWidth,
+                            cellHeight: cellHeight,
+                            sourceWidth: media.width,
+                            sourceHeight: media.height,
                             placeholder: placeholder,
                             errorPlaceholder: errorPlaceholder,
                           ),
-                        )
-                      : _EmbedStaticImage(
-                          imageUrl: buildHdrAwareImageUrl(
-                            url: embedMediaEffectiveUrl(media),
-                            mode: hdrDisplayMode,
-                            contentType: media.contentType,
-                          ),
-                          contentType: media.contentType,
-                          cellWidth: cellWidth,
-                          cellHeight: cellHeight,
-                          sourceWidth: media.width,
-                          sourceHeight: media.height,
-                          placeholder: placeholder,
-                          errorPlaceholder: errorPlaceholder,
-                        ),
+                  ),
                 ),
               ),
             ),

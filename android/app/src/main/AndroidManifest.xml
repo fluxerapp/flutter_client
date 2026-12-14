@@ -86,8 +86,6 @@
             <layout
                 android:defaultWidth="1280dp"
                 android:defaultHeight="800dp"
-                android:minWidth="800dp"
-                android:minHeight="600dp"
                 android:gravity="center" />
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user

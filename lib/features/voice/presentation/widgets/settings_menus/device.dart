@@ -11,7 +11,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/de
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/input_profile_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
-import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
+import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';

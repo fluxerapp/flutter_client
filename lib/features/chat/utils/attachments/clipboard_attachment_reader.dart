@@ -1,9 +1,9 @@
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_filename_utils.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_mime_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_constants.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/filename_utils.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/mime_utils.dart';
 import 'package:fluxer_clipboard/fluxer_clipboard.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;

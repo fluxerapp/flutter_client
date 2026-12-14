@@ -3555,24 +3555,6 @@
     "@linkedDevicesUnknownPlatform": {
         "description": "Fallback shown when the session's platform field is missing."
     },
-    "slowmodeLabel": "{duration} โหมดหน่วงเวลา",
-    "@slowmodeLabel": {
-        "description": "Label shown in the slowmode indicator pill when slowmode is enabled for the channel but no cooldown is actively counting down.",
-        "placeholders": {
-            "duration": {
-                "type": "String",
-                "example": "30s"
-            }
-        }
-    },
-    "slowmodeTooltipActive": "คุณอยู่ในโหมดหน่วงเวลา โปรดรอสักครู่ก่อนส่งข้อความอื่น",
-    "@slowmodeTooltipActive": {
-        "description": "Tooltip shown on the slowmode indicator while the current user is still serving their slowmode cooldown."
-    },
-    "slowmodeTooltipImmune": "เปิดใช้งานโหมดหน่วงเวลาแล้ว แต่คุณได้รับการยกเว้น",
-    "@slowmodeTooltipImmune": {
-        "description": "Tooltip shown on the slowmode indicator when slowmode is on but the current user bypasses it."
-    },
     "channelNoSendPermissionHint": "คุณไม่สามารถส่งข้อความในช่องนี้ได้",
     "@channelNoSendPermissionHint": {
         "description": "Placeholder text in the channel message input when the user lacks Send Messages permission."
@@ -6107,10 +6089,6 @@
     "@quickSwitcherSectionPeople": {
         "description": "Quick switcher section header for user results."
     },
-    "quickSwitcherSectionGroupMessages": "ข้อความกลุ่ม",
-    "@quickSwitcherSectionGroupMessages": {
-        "description": "Quick switcher section header for group DM results."
-    },
     "quickSwitcherSectionTextChannels": "ช่องข้อความ",
     "@quickSwitcherSectionTextChannels": {
         "description": "Quick switcher section header for text channel results."
@@ -6122,10 +6100,6 @@
     "quickSwitcherSectionCommunities": "คอมมูนิตี้",
     "@quickSwitcherSectionCommunities": {
         "description": "Quick switcher section header for guild results."
-    },
-    "quickSwitcherSectionSettings": "การตั้งค่า",
-    "@quickSwitcherSectionSettings": {
-        "description": "Quick switcher section header for settings results."
     },
     "quickSwitcherHomeLabel": "หน้าแรก",
     "@quickSwitcherHomeLabel": {
@@ -6170,42 +6144,6 @@
     "quickSwitcherFriendsNoMatchHint": "ลองใช้ชื่ออื่น",
     "@quickSwitcherFriendsNoMatchHint": {
         "description": "Empty state hint when friends tab search has no matches."
-    },
-    "quickSwitcherSearchAliasUser": "ผู้ใช้",
-    "@quickSwitcherSearchAliasUser": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasYou": "คุณ",
-    "@quickSwitcherSearchAliasYou": {
-        "description": "Quick switcher search alias for user settings."
-    },
-    "quickSwitcherSearchAliasDm": "DM",
-    "@quickSwitcherSearchAliasDm": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasDms": "ข้อความส่วนตัว",
-    "@quickSwitcherSearchAliasDms": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasMessages": "ข้อความ",
-    "@quickSwitcherSearchAliasMessages": {
-        "description": "Quick switcher search alias for the home DM list."
-    },
-    "quickSwitcherSearchAliasFav": "รายการโปรด",
-    "@quickSwitcherSearchAliasFav": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasStarred": "ติดดาว",
-    "@quickSwitcherSearchAliasStarred": {
-        "description": "Quick switcher search alias for favorites."
-    },
-    "quickSwitcherSearchAliasInbox": "กล่องข้อความ",
-    "@quickSwitcherSearchAliasInbox": {
-        "description": "Quick switcher search alias for notifications."
-    },
-    "quickSwitcherSearchAliasSaved": "บันทึกแล้ว",
-    "@quickSwitcherSearchAliasSaved": {
-        "description": "Quick switcher search alias for bookmarks."
     },
     "uiClose": "ปิด",
     "@uiClose": {
@@ -10939,15 +10877,6 @@
     "@nagbarEnableMfa": {
         "description": "Visionary MFA nagbar CTA."
     },
-    "nagbarJoinCommunity": "เข้าร่วม {communityName}",
-    "@nagbarJoinCommunity": {
-        "description": "Official community membership nagbar CTA.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
-    },
     "nagbarPushNotification": "เปิดการแจ้งเตือนเพื่อไม่ให้พลาดข้อความและการกล่าวถึง",
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
@@ -11067,15 +10996,6 @@
     "nagbarVisionaryMfa": "เปิดใช้งานการยืนยันตัวตนสองปัจจัยเพื่อปกป้องบัญชี Visionary ของคุณ",
     "@nagbarVisionaryMfa": {
         "description": "Visionary MFA nagbar body."
-    },
-    "nagbarGuildMembershipCta": "เข้าร่วม {communityName} เพื่อแชทกับทีมและติดตามข่าวสารล่าสุด",
-    "@nagbarGuildMembershipCta": {
-        "description": "Official community membership nagbar body.",
-        "placeholders": {
-            "communityName": {
-                "type": "String"
-            }
-        }
     },
     "systemCallDurationOneYear": "1 ปี",
     "@systemCallDurationOneYear": {
@@ -11570,25 +11490,13 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMentionNoPreferenceDescription": "เคารพการตั้งค่าของผู้ส่ง โดยไม่มีการแจ้งเตือนเมื่อผู้ส่งเปิด/ปิดการกล่าวถึง (@)",
-    "@notificationsMentionNoPreferenceDescription": {
-        "description": "Description for the no preference mention option."
-    },
     "notificationsMentionPreferMentionName": "ต้องการ @mention",
     "@notificationsMentionPreferMentionName": {
         "description": "Mention preference option: prefer @mention."
     },
-    "notificationsMentionPreferMentionDescription": "ให้การตอบกลับกล่าวถึง (@) คุณโดยค่าเริ่มต้น และเตือนผู้ส่งหากพวกเขาปิดไว้",
-    "@notificationsMentionPreferMentionDescription": {
-        "description": "Description for the prefer @mention option."
-    },
     "notificationsMentionPreferNoMentionName": "ไม่ต้องการ @mention",
     "@notificationsMentionPreferNoMentionName": {
         "description": "Mention preference option: prefer no @mention."
-    },
-    "notificationsMentionPreferNoMentionDescription": "ให้การตอบกลับไม่กล่าวถึง (@) โดยค่าเริ่มต้น และเตือนผู้ส่งหากพวกเขาเปิดใช้งาน",
-    "@notificationsMentionPreferNoMentionDescription": {
-        "description": "Description for the prefer no @mention option."
     },
     "notificationsSoundsSectionTitle": "เสียง",
     "@notificationsSoundsSectionTitle": {
@@ -14323,25 +14231,12 @@
     "giftSettingsAlreadyRedeemed": "แลกของขวัญนี้แล้ว",
     "giftSettingsRedeemForYourself": "แลกให้ตัวเอง",
     "giftSettingsShareWithFriend": "แชร์ให้เพื่อน",
-    "premiumPlutoniumTagline": "ปลดล็อกขีดจำกัดที่สูงขึ้นและฟีเจอร์พิเศษ พร้อมสนับสนุนแพลตฟอร์มการสื่อสารอิสระ",
-    "premiumPurchaseMode": "โหมดการซื้อ",
-    "premiumForMe": "สำหรับฉัน",
-    "premiumAsAGift": "เป็นของขวัญ",
     "premiumMonthly": "รายเดือน",
     "premiumYearly": "รายปี",
-    "premiumPerMonth": "/ เดือน",
-    "premiumPerYear": "/ ปี",
-    "premiumOneTimePurchase": "ซื้อครั้งเดียว",
-    "premiumSave17": "ประหยัด 17%",
-    "premiumUpgradeNow": "อัปเกรดเลย",
     "premiumBuyGift": "ซื้อของขวัญ",
-    "premiumOneYearGift": "ของขวัญ 1 ปี",
-    "premiumOneMonthGift": "ของขวัญ 1 เดือน",
     "premiumScrollPrompt": "เลื่อนลงเพื่อดูสิทธิประโยชน์ทั้งหมดที่มีให้สำหรับ Plutonium",
     "premiumFreeVsPlutonium": "ฟรีเทียบกับ Plutonium",
     "premiumFreeColumn": "ฟรี",
-    "premiumGiftSectionTitle": "มอบ Plutonium",
-    "premiumGiftSectionDescription": "มอบประสบการณ์ Plutonium ให้เพื่อนของคุณด้วยการซื้อการสมัครสมาชิกล่วงหน้า",
     "premiumGiftBannerOne": "คุณมีรหัสของขวัญใหม่รอคุณอยู่!",
     "premiumGiftBannerMany": "คุณมีโค้ดของขวัญใหม่ {count} รายการรอคุณอยู่!",
     "@premiumGiftBannerMany": {
@@ -14472,20 +14367,7 @@
             }
         }
     },
-    "storePlutoniumMonthSuffix": "/เดือน",
-    "storePlutoniumYearSuffix": "/ปี",
     "storePlutoniumPriceOr": "หรือ",
-    "storePlutoniumEmojiTitle": "อิโมจิของคุณ ใช้ได้ทุกที่",
-    "storePlutoniumEmojiBody": "นำอิโมจิและสติกเกอร์ที่กำหนดเองจากคอมมูนิตี้ใดก็ได้ของคุณมาใช้ในทุกแชทและทุกคอมมูนิตี้ที่คุณอยู่",
-    "storePlutoniumProfileTitle": "โปรไฟล์ที่โดดเด่น",
-    "storePlutoniumProfileBody": "รับรูปโปรไฟล์และแบนเนอร์แบบเคลื่อนไหว, ป้ายสมาชิก, แท็กสี่หลักที่คุณต้องการต่อท้ายชื่อผู้ใช้ของคุณ* และโปรไฟล์แยกต่างหากสำหรับแต่ละคอมมูนิตี้",
-    "storePlutoniumFilesTitle": "ส่งไฟล์ขนาดสูงสุด 500 MB",
-    "storePlutoniumFilesBody": "แชร์วิดีโอความยาวเต็มและไฟล์ขนาดใหญ่ได้โดยไม่ต้องย่อขนาดก่อน บัญชีฟรีสามารถส่งได้สูงสุด 25 MB",
-    "storePlutoniumCompareTitle": "เปรียบเทียบแบบฟรีและ Plutonium",
-    "storePlutoniumCompareMobileNote": "ฟีเจอร์เหล่านี้บางส่วนไม่มีในแอปมือถือ บางฟีเจอร์ใช้ได้บนเดสก์ท็อปเท่านั้น",
-    "storePlutoniumNotAvailable": "ไม่พร้อมใช้งาน",
-    "storePlutoniumAvailable": "พร้อมใช้งาน",
-    "storePlutoniumCompareTag": "เลือกตัวเลข 4 หลักหลังชื่อผู้ใช้ของคุณ*",
     "storePlutoniumCompareProfile": "โปรไฟล์แยกสำหรับแต่ละคอมมูนิตี้",
     "storePlutoniumCompareBadge": "ป้ายสมาชิกบนโปรไฟล์ของคุณ",
     "storePlutoniumCompareBackgrounds": "พื้นหลังโทรวิดีโอที่คุณบันทึกได้",
@@ -14496,34 +14378,16 @@
     "storePlutoniumCompareSavedMedia": "รายการสื่อที่คุณสามารถบันทึกไว้ดูภายหลังได้",
     "storePlutoniumCompareAnimatedEmoji": "ใช้อิโมจิเคลื่อนไหวในข้อความ",
     "storePlutoniumCompareCustomEmoji": "ใช้อิโมจิและสติกเกอร์ที่กำหนดเองในคอมมูนิตี้ใดก็ได้",
-    "storePlutoniumCompareVideo": "คุณภาพการโทรวิดีโอและการแชร์หน้าจอ",
     "storePlutoniumCompareAvatar": "รูปโปรไฟล์และแบนเนอร์แบบเคลื่อนไหว",
-    "storePlutoniumCompareEarlyAccess": "เข้าถึงฟีเจอร์ใหม่ก่อนใคร",
     "storePlutoniumCompareThemes": "ธีมแบบกำหนดเองสำหรับแอป",
-    "storePlutoniumVideoFree": "สูงสุด 720p ที่ 30 FPS",
-    "storePlutoniumVideoPlutonium": "สูงสุด 4K ที่ 60 FPS",
-    "storePlutoniumTagFootnote": "คุณเลือกได้เฉพาะแท็กที่ยังไม่มีผู้อื่นซึ่งใช้ชื่อผู้ใช้เดียวกันใช้อยู่ ชื่อผู้ใช้ไม่คำนึงถึงตัวพิมพ์เล็กและใหญ่ ดังนั้น Mina#4821 และ mina#4821 จึงถือว่าเป็นชื่อเดียวกัน แท็ก #0000 สงวนไว้สำหรับสมาชิก Fluxer Visionary",
     "storePlutoniumLearnVisionary": "เรียนรู้เพิ่มเติมเกี่ยวกับ Visionary",
-    "storePlutoniumDonatePrompt": "แค่อยากสนับสนุนการพัฒนาโอเพนซอร์สของ Fluxer ใช่ไหม ",
-    "storePlutoniumDonateLink": "บริจาคแทน",
-    "storePlutoniumHighlightsLead": "การสมัครสมาชิกจะช่วยสนับสนุน Fluxer และปลดล็อก",
     "storePlutoniumHighlightEmoji": "อิโมจิและสติกเกอร์ที่กำหนดเองในทุกแชท",
     "storePlutoniumHighlightProfile": "โปรไฟล์เคลื่อนไหว ป้าย และตัวเลข 4 หลักที่เลือกเอง",
-    "storePlutoniumHighlightFiles": "อัปโหลดได้สูงสุด 500 MB",
-    "storePlutoniumHighlightMessages": "ส่งข้อความได้สูงสุด 4,000 ตัวอักษร",
     "storePlutoniumHighlightCommunityProfile": "โปรไฟล์แยกสำหรับแต่ละคอมมูนิตี้",
     "storePlutoniumHighlightsMore": "และอีกมากมาย",
     "storePlutoniumRenewsThroughPlay": "ต่ออายุอัตโนมัติผ่าน Google Play จนกว่าคุณจะยกเลิก",
     "storePlutoniumRenewsThroughAppStore": "ต่ออายุอัตโนมัติผ่าน App Store จนกว่าคุณจะยกเลิก",
     "storePlutoniumAlreadySubscribed": "คุณมีการสมัครสมาชิก Fluxer Plutonium อยู่แล้ว",
-    "storePlutoniumSavePercent": "ประหยัด {percent}%",
-    "@storePlutoniumSavePercent": {
-        "placeholders": {
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
     "storePlutoniumWaiting": "ได้รับคำสั่งซื้อแล้ว Plutonium จะแสดงที่นี่เมื่อเปิดใช้งาน",
     "storePlutoniumVisionaryStatus": "Visionary มีสิทธิ์เข้าถึงถาวรอยู่แล้ว จึงไม่จำเป็นต้องมีการสมัครสมาชิกแบบประจำ",
     "userSettingsNavShortcuts": "ปุ่มลัด",
@@ -16525,10 +16389,6 @@
     "appIconAndroidChangeConfirm": "เปลี่ยนไอคอน",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
-    },
-    "quickSwitcherSectionThreads": "เธรด",
-    "@quickSwitcherSectionThreads": {
-        "description": "Quick switcher section header for thread and forum post results."
     },
     "uiUnderstood": "รับทราบ",
     "@uiUnderstood": {
@@ -19238,10 +19098,6 @@
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
-    "matureContentRegionLockedBody": "เนื่องจากกฎหมายเกี่ยวกับเนื้อหาสำหรับผู้ใหญ่ในพื้นที่ของคุณ เนื้อหาสำหรับผู้ใหญ่จึงไม่พร้อมใช้งานจากที่นี่",
-    "@matureContentRegionLockedBody": {
-        "description": "Body of the gate shown in place of an 18+ community or channel when local law blocks it."
-    },
     "matureMessageHiddenPreview": "ข้อความในช่อง 18+",
     "@matureMessageHiddenPreview": {
         "description": "Shown instead of a message preview in the inbox, mentions, saved messages and the DM list when 18+ content is not available to the account or device."
@@ -19451,25 +19307,7 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumStreamTitle": "สตรีมด้วยคุณภาพ 4K ที่ 60 FPS",
-    "storePlutoniumStreamBody": "แชร์หน้าจอหรือกล้องของคุณด้วยคุณภาพสูงสุด 4K ที่ 60 เฟรมต่อวินาที บัญชีฟรีสตรีมด้วยคุณภาพสูงสุด 720p ที่ 30",
-    "storePlutoniumStreamTitleIos": "สตรีมด้วยคุณภาพที่สูงขึ้น",
-    "@storePlutoniumStreamTitleIos": {
-        "description": "Title of the streaming perk on the iOS Plutonium page."
-    },
-    "storePlutoniumStreamBodyIos": "แชร์หน้าจอหรือกล้องของคุณด้วยคุณภาพสูงสุด 1080p ที่ 60 เฟรมต่อวินาทีในแอป และสูงสุด 4K ที่ 60 ในแอปเดสก์ท็อป บัญชีฟรีสตรีมด้วยคุณภาพสูงสุด 720p ที่ 30",
-    "@storePlutoniumStreamBodyIos": {
-        "description": "Body of the streaming perk on the iOS Plutonium page."
-    },
     "storePlutoniumManageHeading": "การสมัครสมาชิกของคุณ",
-    "storePlutoniumVideoPlutoniumIos": "สูงสุด 1080p ที่ 60 FPS ในแอป และสูงสุด 4K ที่ 60 FPS บนเดสก์ท็อป",
-    "@storePlutoniumVideoPlutoniumIos": {
-        "description": "Plutonium cell of the video quality row in the iOS Plutonium comparison table."
-    },
-    "storePlutoniumTagFootnoteIos": "คุณเลือกได้เฉพาะแท็กที่ยังไม่มีผู้อื่นซึ่งใช้ชื่อผู้ใช้เดียวกันใช้อยู่ ชื่อผู้ใช้ไม่คำนึงถึงตัวพิมพ์เล็กและใหญ่ ดังนั้น Mina#4821 และ mina#4821 จึงนับเป็นชื่อเดียวกัน",
-    "@storePlutoniumTagFootnoteIos": {
-        "description": "Footnote about the custom tag on the iOS Plutonium page."
-    },
     "storePlutoniumAppleEula": "ข้อกำหนดการใช้งานมาตรฐานของ Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."

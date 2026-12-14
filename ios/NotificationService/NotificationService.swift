@@ -21,11 +21,11 @@ final class NotificationService: UNNotificationServiceExtension {
         }
         let resolved = WebPushRecordDecryptor.resolvedUserInfo(request.content.userInfo)
         applyDecryptedFields(to: mutableContent, userInfo: resolved)
+        bestAttemptContent = mutableContent
         if PushNotificationPayload.isCallAlert(from: resolved) {
             mutableContent.sound = nil
             mutableContent.interruptionLevel = .passive
             mutableContent.relevanceScore = 0
-            bestAttemptContent = mutableContent
             deliver(content: mutableContent)
             return
         }
@@ -34,7 +34,6 @@ final class NotificationService: UNNotificationServiceExtension {
         Self.applyNotificationSound(to: mutableContent, userInfo: resolved)
         let emojiResult = NotificationEmojiDecoder.decode(body: mutableContent.body)
         mutableContent.body = emojiResult.body
-        bestAttemptContent = mutableContent
         let messageImageUrl = NotificationPayloadMedia.resolveImageUrl(from: resolved)
         let avatarUrl = NotificationPayloadMedia.resolveAvatarUrl(from: resolved)
         let emojiImageUrl = emojiResult.imageUrls.first
@@ -80,6 +79,9 @@ final class NotificationService: UNNotificationServiceExtension {
         )
         if let preview = PushNotificationPayload.localizedPreviewBody(from: userInfo) {
             content.body = preview
+        }
+        if let badge = PushNotificationPayload.resolveBadgeCount(from: userInfo) {
+            content.badge = NSNumber(value: badge)
         }
     }
 
@@ -247,6 +249,7 @@ private extension NotificationService {
             return content
         }
         updated.userInfo = content.userInfo
+        updated.badge = content.badge
         updated.sound = content.sound
         updated.categoryIdentifier = content.categoryIdentifier
         if !threadId.isEmpty {

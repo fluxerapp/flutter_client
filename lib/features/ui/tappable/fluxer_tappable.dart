@@ -25,6 +25,7 @@ class FluxerTappable extends StatefulWidget {
     this.selected = false,
     this.toggled,
     this.checked,
+    this.inMutuallyExclusiveGroup = false,
     this.expanded,
     this.header = false,
     this.link = false,
@@ -56,6 +57,7 @@ class FluxerTappable extends StatefulWidget {
   final bool selected;
   final bool? toggled;
   final bool? checked;
+  final bool inMutuallyExclusiveGroup;
   final bool? expanded;
   final bool header;
   final bool link;
@@ -222,6 +224,7 @@ class _FluxerTappableState extends State<FluxerTappable>
       selected: widget.selected,
       toggled: widget.toggled,
       checked: widget.checked,
+      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
       expanded: widget.expanded,
       header: widget.header,
       container: widget.container || !widget.enabled,

@@ -5,7 +5,6 @@ class NagbarDismissalsState {
     this.premiumExpiredDismissed = false,
     this.premiumOnboardingDismissed = false,
     this.giftInventoryDismissed = false,
-    this.guildMembershipCtaDismissed = false,
     this.visionaryMfaDismissed = false,
     this.guildMfaRequirementDismissed = const <String>{},
   });
@@ -15,7 +14,6 @@ class NagbarDismissalsState {
   final bool premiumExpiredDismissed;
   final bool premiumOnboardingDismissed;
   final bool giftInventoryDismissed;
-  final bool guildMembershipCtaDismissed;
   final bool visionaryMfaDismissed;
   final Set<String> guildMfaRequirementDismissed;
 
@@ -25,7 +23,6 @@ class NagbarDismissalsState {
     bool? premiumExpiredDismissed,
     bool? premiumOnboardingDismissed,
     bool? giftInventoryDismissed,
-    bool? guildMembershipCtaDismissed,
     bool? visionaryMfaDismissed,
     Set<String>? guildMfaRequirementDismissed,
   }) {
@@ -40,8 +37,6 @@ class NagbarDismissalsState {
           premiumOnboardingDismissed ?? this.premiumOnboardingDismissed,
       giftInventoryDismissed:
           giftInventoryDismissed ?? this.giftInventoryDismissed,
-      guildMembershipCtaDismissed:
-          guildMembershipCtaDismissed ?? this.guildMembershipCtaDismissed,
       visionaryMfaDismissed:
           visionaryMfaDismissed ?? this.visionaryMfaDismissed,
       guildMfaRequirementDismissed:

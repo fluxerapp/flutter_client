@@ -6,6 +6,7 @@ import 'package:fluxer_markdown_native/src/flags.dart';
 import 'package:fluxer_markdown_native/src/parser.dart';
 import 'package:fluxer_markdown_native/src/source_spans/align_context.dart';
 import 'package:fluxer_markdown_native/src/source_spans/align_node.dart';
+import 'package:fluxer_markdown_native/src/source_spans/outer_marker.dart';
 import 'package:fluxer_markdown_native/src/source_spans/source_span.dart';
 
 typedef MdSourceParser = List<MdNode> Function(String source, int flags);
@@ -95,11 +96,43 @@ AlignContext _alignSegment(
   String source,
   List<MdNode> Function(String) parse,
 ) {
-  final ctx = AlignContext(source);
+  final List<MdNode> nodes;
   try {
-    final nodes = parse(source);
+    nodes = parse(source);
+  } on Object {
+    return AlignContext(source)..failed = true;
+  }
+  final attempt = _alignNodes(source, nodes, null);
+  if (!attempt.failed) {
+    return attempt;
+  }
+  final outer = findOuterMarker(source);
+  if (outer == null) {
+    return attempt;
+  }
+  final retry = _alignNodes(source, nodes, outer);
+  return retry.failed ? attempt : retry;
+}
+
+AlignContext _alignNodes(
+  String source,
+  List<MdNode> nodes,
+  OuterMarker? outer,
+) {
+  final ctx = AlignContext(
+    source,
+    implicit: outer?.format ?? MdSpanFormat.none,
+  );
+  try {
     ctx.skipBlankLines(MdSpanFormat.none);
+    if (outer != null) {
+      ctx.pushContent(skipLineSpace(source, ctx.pos), MdSpanFormat.none);
+      ctx.pushMarker(outer.marker.length, outer.format);
+    }
     alignNodeSequence(nodes, MdSpanFormat.none, ctx);
+    if (outer != null && !ctx.failed) {
+      ctx.expectMarker(outer.closer, outer.format);
+    }
   } on Object {
     ctx.failed = true;
     return ctx;

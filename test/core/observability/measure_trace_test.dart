@@ -29,11 +29,11 @@ void main() {
       formatMeasureTraceLogLine(
         name: 'gateway.ready.apply',
         durationMs: 240,
-        caller: 'lib/core/gateway/gateway_event_handler.dart:317',
+        caller: 'lib/core/gateway/event_handler.dart:317',
         detail: 'class=janky',
       ),
       'trace gateway.ready.apply 240ms at '
-      'lib/core/gateway/gateway_event_handler.dart:317 (class=janky)',
+      'lib/core/gateway/event_handler.dart:317 (class=janky)',
     );
   });
 }

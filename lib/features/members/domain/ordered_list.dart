@@ -5,7 +5,6 @@ import 'package:fluxer_app/features/members/domain/member_list_range_utils.dart'
 import 'package:fluxer_dart/gateway.dart';
 
 const int kMemberListOpsProtocol = 1;
-const int _kRangeMaxEnd = 100000;
 
 const int _kFrameMaxRanges = 10;
 const int _kFnvOffsetBasis = 0x811c9dc5;
@@ -109,7 +108,9 @@ class _MalformedFrame implements Exception {
 }
 
 bool _isIndex(int? value) =>
-    value != null && value >= 0 && value <= _kRangeMaxEnd;
+    value != null &&
+    value >= 0 &&
+    value <= GatewayConstants.memberListRangeMaxEnd;
 
 MemberListRange _parseRange(List<int>? value) {
   if (value == null || value.length != 2) {
@@ -120,7 +121,7 @@ MemberListRange _parseRange(List<int>? value) {
   if (!_isIndex(start) ||
       !_isIndex(end) ||
       end < start ||
-      end - start > kMemberListRangeMaxSpan) {
+      end - start > GatewayConstants.memberListRangeMaxSpan) {
     throw const _MalformedFrame();
   }
   return <int>[start, end];

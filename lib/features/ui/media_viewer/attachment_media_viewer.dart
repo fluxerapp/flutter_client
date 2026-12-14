@@ -8,24 +8,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/presentation/allow_image_frame_animation.dart';
-import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
+import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/mobile_media_options_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network_image.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/media/media_load_error_placeholder.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/load_error_placeholder.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/media/network_image.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_download_service.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
 import 'package:fluxer_app/features/mature_content/presentation/widgets/mature_media_overlay.dart';
-import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/foldable/tabletop_hinge_column.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_item.dart';
+import 'package:fluxer_app/features/ui/media_viewer/drag_recognizers.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/action_bar.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/control_button.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/info_bar.dart';
@@ -36,7 +37,6 @@ import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_carousel.dart'
 import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_strip.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/touch_top_bar.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismiss.dart';
-import 'package:fluxer_app/features/ui/media_viewer/media_viewer_drag_recognizers.dart';
 import 'package:fluxer_app/features/ui/media_viewer/touch_media_viewer_page.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
@@ -1136,6 +1136,15 @@ class _AttachmentMediaViewerShellState
     );
   }
 
+  Size? _itemSize(AttachmentMediaViewerItem item) {
+    final int? width = item.width;
+    final int? height = item.height;
+    if (width == null || height == null || width <= 0 || height <= 0) {
+      return null;
+    }
+    return Size(width.toDouble(), height.toDouble());
+  }
+
   String? _buildDimensionsLabel(AttachmentMediaViewerItem item) {
     final int? width = item.width;
     final int? height = item.height;
@@ -1195,6 +1204,9 @@ class _AttachmentMediaViewerShellState
     final Widget media = MatureMediaOverlay(
       channelId: widget.channelId,
       isMatureMedia: item.isMatureMedia,
+      mediaUrl: item.effectiveUrl,
+      placeholderSize: _itemSize(item),
+      thumbHash: item.thumbHash,
       child: image,
     );
     if (useTouchGestures) {

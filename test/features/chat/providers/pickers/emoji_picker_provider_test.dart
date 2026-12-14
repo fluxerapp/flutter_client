@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 
@@ -222,25 +223,25 @@ void main() {
 
     test('returns mixed unicode and custom emojis', () {
       final custom = GuildEmojiEntry(
-        id: 'custom-1',
+        id: '111',
         name: 'party',
         animated: false,
         guildId: 'g1',
       );
       final result = buildPickerFrecentEmojis(
-        rankedUsageKeys: const ['unicode:thumbsup', 'custom:g1:custom-1'],
-        availableCustomEmojisById: {'custom-1': custom},
+        rankedUsageKeys: const ['unicode:thumbsup', 'custom:g1:111'],
+        availableCustomEmojisById: {'111': custom},
       );
 
       expect(result, hasLength(2));
       expect(result.first, isA<FrecentUnicodeEmoji>());
       expect(result.last, isA<FrecentCustomEmoji>());
-      expect((result.last as FrecentCustomEmoji).emoji.id, 'custom-1');
+      expect((result.last as FrecentCustomEmoji).emoji.id, '111');
     });
 
     test('excludes custom emojis that are not available', () {
       final custom = GuildEmojiEntry(
-        id: 'custom-1',
+        id: '111',
         name: 'party',
         animated: false,
         guildId: 'g1',
@@ -248,16 +249,16 @@ void main() {
       final result = buildPickerFrecentEmojis(
         rankedUsageKeys: const [
           'unicode:thumbsup',
-          'custom:g1:missing',
-          'custom:g1:custom-1',
+          'custom:g1:999',
+          'custom:g1:111',
         ],
-        availableCustomEmojisById: {'custom-1': custom},
+        availableCustomEmojisById: {'111': custom},
       );
 
       expect(result, hasLength(2));
       expect(
         result.whereType<FrecentCustomEmoji>().map((item) => item.emoji.id),
-        ['custom-1'],
+        ['111'],
       );
     });
 
@@ -303,8 +304,8 @@ void main() {
       final db = openTestDatabase();
       final now = DateTime.now().millisecondsSinceEpoch;
       await db.userPreferencesDao.setEmojiUsage('user-1', {
-        'unicode:thumbsup': UsageEntry(count: 1, lastUsedMs: now),
-        'custom:g1:custom-1': UsageEntry(count: 3, lastUsedMs: now),
+        'unicode:thumbsup': UsageEntry(count: 1, recentUsesMs: [now]),
+        'custom:g1:111': UsageEntry(count: 3, recentUsesMs: [now, now, now]),
       });
 
       final container = ProviderContainer(
@@ -315,9 +316,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final result = await container.read(rankedEmojiUsageKeysProvider.future);
+      final result = await container.read(
+        rankedEmojiUsageKeysProvider(EmojiUsageHistory.general).future,
+      );
 
-      expect(result, ['custom:g1:custom-1', 'unicode:thumbsup']);
+      expect(result, ['custom:g1:111', 'unicode:thumbsup']);
     });
   });
 
@@ -326,14 +329,14 @@ void main() {
       final db = openTestDatabase();
       final now = DateTime.now().millisecondsSinceEpoch;
       await db.userPreferencesDao.setEmojiUsage('user-1', {
-        'unicode:thumbsup': UsageEntry(count: 2, lastUsedMs: now),
-        'custom:g1:custom-1': UsageEntry(count: 1, lastUsedMs: now),
+        'unicode:thumbsup': UsageEntry(count: 2, recentUsesMs: [now, now]),
+        'custom:g1:111': UsageEntry(count: 1, recentUsesMs: [now]),
       });
       await db
           .into(db.guildEmojis)
           .insert(
             GuildEmojisCompanion.insert(
-              id: 'custom-1',
+              id: '111',
               guildId: 'g1',
               name: 'party',
             ),
@@ -347,9 +350,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final keys = await container.read(rankedEmojiUsageKeysProvider.future);
+      final keys = await container.read(
+        rankedEmojiUsageKeysProvider(EmojiUsageHistory.general).future,
+      );
       final custom = GuildEmojiEntry(
-        id: 'custom-1',
+        id: '111',
         name: 'party',
         animated: false,
         guildId: 'g1',
@@ -362,6 +367,54 @@ void main() {
       expect(result, hasLength(2));
       expect(result.first, isA<FrecentUnicodeEmoji>());
       expect(result.last, isA<FrecentCustomEmoji>());
+    });
+  });
+
+  group('buildCustomEmojiDisplayNames', () {
+    GuildEmojiEntry emoji(String id, String name, String guildId) =>
+        GuildEmojiEntry(id: id, name: name, animated: false, guildId: guildId);
+
+    test('suffixes names that clash with unicode or earlier custom emoji', () {
+      final List<GuildEmojiEntry> emojis = [
+        emoji('1', 'smile', 'g1'),
+        emoji('20', 'blob', 'g1'),
+        emoji('3', 'Blob', 'g1'),
+        emoji('4', 'blob~1', 'g2'),
+        emoji('5', 'blob', 'g2'),
+        emoji('6', 'party', 'g2'),
+      ];
+      expect(
+        buildCustomEmojiDisplayNames(
+          emojis: emojis,
+          guildIds: const ['g1', 'g2'],
+          activeGuildId: null,
+          reservedNamesLower: const {'smile'},
+        ),
+        {
+          '1': 'smile~1',
+          '3': 'Blob',
+          '20': 'blob~1',
+          '4': 'blob~1~1',
+          '5': 'blob~2',
+          '6': 'party',
+        },
+      );
+    });
+
+    test('gives the active guild first pick of plain names', () {
+      final List<GuildEmojiEntry> emojis = [
+        emoji('1', 'blob', 'g1'),
+        emoji('2', 'blob', 'g2'),
+      ];
+      final Map<String, String> names = buildCustomEmojiDisplayNames(
+        emojis: emojis,
+        guildIds: const ['g1', 'g2'],
+        activeGuildId: 'g2',
+        reservedNamesLower: const {},
+      );
+      expect(names, {'2': 'blob', '1': 'blob~1'});
+      expect(customEmojiDisplayName(emojis.first, names), 'blob~1');
+      expect(customEmojiDisplayName(emoji('9', 'other', 'g9'), names), 'other');
     });
   });
 }

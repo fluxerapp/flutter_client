@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_controller.dart';
+import 'package:fluxer_app/core/audio/chat_attachment/audio_controller.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
-import 'package:fluxer_app/features/chat/utils/attachments/attachment_download_service.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/download_service.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -15,9 +15,14 @@ import 'package:fluxer_app/shared/widgets/playback_seek_gesture_target.dart';
 import 'package:fluxer_app/shared/widgets/volume_popout_control.dart';
 
 class AttachmentAudio extends StatefulWidget {
-  const AttachmentAudio({required this.attachment, super.key});
+  const AttachmentAudio({
+    required this.attachment,
+    this.favoriteButton,
+    super.key,
+  });
 
   final Attachment attachment;
+  final Widget? favoriteButton;
 
   @override
   State<AttachmentAudio> createState() => _AttachmentAudioState();
@@ -94,6 +99,7 @@ class _AttachmentAudioState extends State<AttachmentAudio> {
           attachment: widget.attachment,
           onTogglePlayback: _togglePlayback,
           onDownload: _downloadAudio,
+          favoriteButton: widget.favoriteButton,
         );
       },
     );
@@ -106,12 +112,14 @@ class _AttachmentAudioBody extends StatelessWidget {
     required this.attachment,
     required this.onTogglePlayback,
     required this.onDownload,
+    this.favoriteButton,
   });
 
   final ChatAttachmentAudioController controller;
   final Attachment attachment;
   final VoidCallback onTogglePlayback;
   final VoidCallback onDownload;
+  final Widget? favoriteButton;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +296,7 @@ class _AttachmentAudioBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
+                ?favoriteButton,
                 Tooltip(
                   message: FluxerLocalizations.of(context).uiDownload,
                   excludeFromSemantics: true,

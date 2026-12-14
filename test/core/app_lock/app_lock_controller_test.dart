@@ -7,11 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_biometric_authenticator.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
-import 'package:fluxer_app/core/app_lock/app_lock_pin_hasher.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_store.dart';
+import 'package:fluxer_app/core/app_lock/biometric_authenticator.dart';
+import 'package:fluxer_app/core/app_lock/pin_hasher.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 class _MemorySecretStore implements AppLockSecretStore {

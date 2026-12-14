@@ -6,6 +6,7 @@ MatureMediaPolicy resolveMatureMediaPolicy({
   required ClientSensitiveMediaFilterLevel filterLevel,
   required MatureContentGateReason mediaGateReason,
   required bool showLocked,
+  bool regionBlur = false,
 }) {
   if (!isMatureMedia) {
     return MatureMediaPolicy.none;
@@ -14,8 +15,9 @@ MatureMediaPolicy resolveMatureMediaPolicy({
   final bool isFilterBlock =
       filterLevel == ClientSensitiveMediaFilterLevel.block;
   final bool isGateBlur = mediaGateReason != MatureContentGateReason.none;
-  final bool canReveal = isFilterBlur && !isGateBlur && !showLocked;
-  final bool shouldBlur = isGateBlur || isFilterBlur;
+  final bool isRevealableBlur = isFilterBlur || regionBlur;
+  final bool canReveal = isRevealableBlur && !isGateBlur && !showLocked;
+  final bool shouldBlur = isGateBlur || isRevealableBlur;
   return MatureMediaPolicy(
     shouldBlur: shouldBlur,
     shouldBlock: isFilterBlock,
@@ -32,6 +34,13 @@ MatureContentGateReason resolveMediaGateReason({
     return MatureContentGateReason.none;
   }
   return matureGateReasonForAccess(access);
+}
+
+bool isMatureGuildClosed({
+  required ResolvedMatureGateContext context,
+  required MatureAccess access,
+}) {
+  return context.guildMatureContent && access == MatureAccess.minor;
 }
 
 bool hasMatureContentAgreement({
@@ -59,6 +68,9 @@ MatureContentGateReason resolveChannelGateReason({
   required MatureContentAgreementsState agreements,
   bool allowInAppConsent = true,
 }) {
+  if (isMatureGuildClosed(context: context, access: access)) {
+    return MatureContentGateReason.minorBlocked;
+  }
   final bool hasWarning =
       context.effectiveWarningLevel == contentWarningLevelContentWarning;
   if (!context.effectiveMatureContent && !hasWarning) {

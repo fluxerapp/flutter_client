@@ -25,10 +25,14 @@ class UsageStat extends $pb.GeneratedMessage {
   factory UsageStat({
     $core.int? count,
     $fixnum.Int64? lastUsedMs,
+    $core.double? score,
+    $core.Iterable<$fixnum.Int64>? recentUsesMs,
   }) {
     final result = UsageStat._();
     if (count != null) result.count = count;
     if (lastUsedMs != null) result.lastUsedMs = lastUsedMs;
+    if (score != null) result.score = score;
+    if (recentUsesMs != null) result.recentUsesMs.addAll(recentUsesMs);
     return result;
   }
 
@@ -48,6 +52,9 @@ class UsageStat extends $pb.GeneratedMessage {
       createEmptyInstance: UsageStat.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'count', fieldType: $pb.PbFieldType.OU3)
     ..aInt64(2, _omitFieldNames ? '' : 'lastUsedMs')
+    ..aD(3, _omitFieldNames ? '' : 'score')
+    ..p<$fixnum.Int64>(
+        4, _omitFieldNames ? '' : 'recentUsesMs', $pb.PbFieldType.K6)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -87,6 +94,18 @@ class UsageStat extends $pb.GeneratedMessage {
   $core.bool hasLastUsedMs() => $_has(1);
   @$pb.TagNumber(2)
   void clearLastUsedMs() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get score => $_getN(2);
+  @$pb.TagNumber(3)
+  set score($core.double value) => $_setDouble(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasScore() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearScore() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<$fixnum.Int64> get recentUsesMs => $_getList(3);
 }
 
 class EmojiPickerState extends $pb.GeneratedMessage {
@@ -94,6 +113,7 @@ class EmojiPickerState extends $pb.GeneratedMessage {
     $core.Iterable<$core.MapEntry<$core.String, UsageStat>>? usage,
     $core.Iterable<$core.String>? favoriteEmojiIds,
     $core.Iterable<$core.String>? collapsedCategoryIds,
+    $core.Iterable<$core.MapEntry<$core.String, UsageStat>>? reactionUsage,
   }) {
     final result = EmojiPickerState._();
     if (usage != null) result.usage.addEntries(usage);
@@ -101,6 +121,7 @@ class EmojiPickerState extends $pb.GeneratedMessage {
       result.favoriteEmojiIds.addAll(favoriteEmojiIds);
     if (collapsedCategoryIds != null)
       result.collapsedCategoryIds.addAll(collapsedCategoryIds);
+    if (reactionUsage != null) result.reactionUsage.addEntries(reactionUsage);
     return result;
   }
 
@@ -127,6 +148,13 @@ class EmojiPickerState extends $pb.GeneratedMessage {
         packageName: const $pb.PackageName('fluxer.user.preferences.v1'))
     ..pPS(2, _omitFieldNames ? '' : 'favoriteEmojiIds')
     ..pPS(3, _omitFieldNames ? '' : 'collapsedCategoryIds')
+    ..m<$core.String, UsageStat>(4, _omitFieldNames ? '' : 'reactionUsage',
+        entryClassName: 'EmojiPickerState.ReactionUsageEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OM,
+        valueCreator: UsageStat.$_createMessage,
+        valueDefaultOrMaker: UsageStat.getDefault,
+        packageName: const $pb.PackageName('fluxer.user.preferences.v1'))
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -159,6 +187,9 @@ class EmojiPickerState extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(3)
   $pb.PbList<$core.String> get collapsedCategoryIds => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $pb.PbMap<$core.String, UsageStat> get reactionUsage => $_getMap(3);
 }
 
 class StickerPickerState extends $pb.GeneratedMessage {

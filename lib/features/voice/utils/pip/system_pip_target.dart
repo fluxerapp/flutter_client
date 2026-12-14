@@ -1,4 +1,4 @@
-import 'package:fluxer_app/features/voice/utils/pip/pip_featured_selector.dart';
+import 'package:fluxer_app/features/voice/utils/pip/featured_selector.dart';
 
 String? resolveVoiceSystemPipTileId({
   required String? expandedTileId,

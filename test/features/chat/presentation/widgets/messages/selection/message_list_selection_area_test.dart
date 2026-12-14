@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_list_selection_area.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_selection_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/selection_content.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const String _first = 'First message body';

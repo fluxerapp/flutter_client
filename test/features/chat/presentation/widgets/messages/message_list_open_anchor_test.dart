@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_i
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_skeleton.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_viewport.dart';
+import 'package:fluxer_app/features/chat/providers/core/message_list_read_state_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../helpers/open_test_database.dart';

@@ -98,6 +98,16 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(PushNotificationPayload.parseBadgeCount(nil))
   }
 
+  func testResolveBadgeCountReadsTopLevelAndNestedData() {
+    XCTAssertEqual(PushNotificationPayload.resolveBadgeCount(from: ["badge_count": 4]), 4)
+    XCTAssertEqual(
+      PushNotificationPayload.resolveBadgeCount(from: ["data": ["badge_count": 9]]),
+      9
+    )
+    XCTAssertEqual(PushNotificationPayload.resolveBadgeCount(from: ["badge_count": "-2"]), 0)
+    XCTAssertNil(PushNotificationPayload.resolveBadgeCount(from: ["data": ["channel_id": "1"]]))
+  }
+
   func testIsClearPayloadDetectsNestedNotificationData() {
     let nested: [AnyHashable: Any] = [
       "notification": [
@@ -418,6 +428,22 @@ class RunnerTests: XCTestCase {
     let result = NotificationEmojiDecoder.decode(body: "Hello :grinning:")
     XCTAssertTrue(result.body.contains("😀") || result.body == "Hello :grinning:")
     XCTAssertTrue(result.imageUrls.isEmpty)
+  }
+
+  func testDecodeCompletesForBodiesContainingShortcodes() {
+    let bodies = [
+      "nice <:blobcat:99>": "nice :blobcat:",
+      "started 10:30:45": "started 10:30:45",
+      "hi :wave::skin-tone-3:": "hi 👋🏽",
+    ]
+    for (body, expected) in bodies {
+      let decoded = expectation(description: body)
+      DispatchQueue.global().async {
+        XCTAssertEqual(NotificationEmojiDecoder.decode(body: body).body, expected)
+        decoded.fulfill()
+      }
+      wait(for: [decoded], timeout: 5)
+    }
   }
 
   func testForegroundPushPolicyDiscardsAlertPushesWhileAppIsForeground() {

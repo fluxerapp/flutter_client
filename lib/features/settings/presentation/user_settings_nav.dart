@@ -1,20 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
-import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/platform/alternate_app_icon_settings.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/premium/external_purchase_links_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
-import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_nav_group.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/settings_fluxer_logo_icon.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/fluxer_logo_icon.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/settings_sidebar.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_utils.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_nav_l10n.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/nav_l10n.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/staff_only_utils.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search.dart';
-import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_staff_only_utils.dart';
 import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -277,6 +277,9 @@ const _userSettingsDesktopNavApplicationStart = [
     UserSettingsSection.chat,
     icon: PhosphorIconsFill.chatCircle,
   ),
+];
+
+const _userSettingsDesktopNavApplicationVoice = [
   UserSettingsDesktopNavEntry.link(
     UserSettingsSection.audioAndVideo,
     icon: PhosphorIconsFill.microphone,
@@ -346,6 +349,7 @@ List<UserSettingsDesktopNavEntry> buildUserSettingsDesktopNav({
   bool showFluxerAppPrivacyPolicy = false,
   bool showTerms = false,
   bool showWhatsNew = true,
+  bool showFavorites = false,
 }) => [
   ..._userSettingsDesktopNavYourAccount,
   if (showBilling)
@@ -354,6 +358,12 @@ List<UserSettingsDesktopNavEntry> buildUserSettingsDesktopNav({
           showGifts || entry.section != UserSettingsSection.giftsAndCodes,
     ),
   ..._userSettingsDesktopNavApplicationStart,
+  if (showFavorites)
+    const UserSettingsDesktopNavEntry.link(
+      UserSettingsSection.favorites,
+      icon: PhosphorIconsFill.star,
+    ),
+  ..._userSettingsDesktopNavApplicationVoice,
   if (!isTouchPrimary) ..._userSettingsDesktopNavApplicationShortcuts,
   ..._userSettingsDesktopNavApplicationEnd,
   if (isFluxerNativeMobileOs)
@@ -396,6 +406,7 @@ int? indexForUserSettingsSection(
   bool showAppLogs = false,
   bool showGifts = true,
   bool showWhatsNew = true,
+  bool showFavorites = false,
 }) {
   if (!isUserSettingsStaffOnlySectionAvailable(section)) {
     return null;
@@ -416,6 +427,7 @@ int? indexForUserSettingsSection(
     showJoinFluxerLabs: showJoinFluxerLabs,
     isTouchPrimary: isTouchPrimary,
     showAppLogs: showAppLogs,
+    showFavorites: showFavorites,
   );
   for (var i = 0; i < nav.length; i++) {
     if (nav[i].section == section) {
@@ -435,6 +447,9 @@ IconData? iconForUserSettingsSection(
 }) {
   if (section == UserSettingsSection.themeColors) {
     return PhosphorIconsFill.palette;
+  }
+  if (section == UserSettingsSection.favorites) {
+    return PhosphorIconsFill.star;
   }
   for (final UserSettingsDesktopNavEntry entry in buildUserSettingsDesktopNav(
     showBilling: showBilling,
@@ -479,6 +494,7 @@ List<FluxerSettingsNavGroup> buildUserSettingsMobileNavGroups({
   VoidCallback? onOpenFluxerAppPrivacyPolicy,
   VoidCallback? onOpenTerms,
   bool showWhatsNew = true,
+  bool showFavorites = false,
 }) {
   FluxerSettingsNavItem link(UserSettingsSection section, IconData icon) {
     return FluxerSettingsNavItem(
@@ -519,6 +535,8 @@ List<FluxerSettingsNavGroup> buildUserSettingsMobileNavGroups({
           PhosphorIconsFill.personSimpleCircle,
         ),
         link(UserSettingsSection.chat, PhosphorIconsFill.chatCircle),
+        if (showFavorites)
+          link(UserSettingsSection.favorites, PhosphorIconsFill.star),
         link(UserSettingsSection.audioAndVideo, PhosphorIconsFill.microphone),
         if (!isTouchPrimary)
           link(UserSettingsSection.shortcuts, PhosphorIconsFill.keyboard),

@@ -3,18 +3,17 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/constants/user_flags.dart';
-import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
-import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_bot_profile_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_danger_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_header.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_info_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_oauth_builder_section.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/applications/application_secrets_section.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/applications/bot_profile_section.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/applications/danger_section.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/applications/oauth_builder_section.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/applications/secrets_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/image_crop_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/applications_view_model.dart';
@@ -61,7 +60,7 @@ class _ApplicationDetailState extends ConsumerState<ApplicationDetail> {
   bool _clearedAvatar = false;
   bool _clearedBanner = false;
   final Set<String> _builderScopes = <String>{};
-  final Set<Permission> _builderPermissions = <Permission>{};
+  final Set<int> _builderPermissions = <int>{};
   String? _builderRedirectUri;
   String? _nameError;
   String? _usernameError;
@@ -491,7 +490,7 @@ class _ApplicationDetailState extends ConsumerState<ApplicationDetail> {
       botRequireCodeGrant: _botRequireCodeGrant,
       redirectUri: _builderRedirectUri,
       botPermissions: oauthBotPermissionsValue(
-        _builderPermissions.map((perm) => perm.value),
+        _builderPermissions.map((perm) => perm),
       ),
     );
     final String? avatarUrl = _clearedAvatar
