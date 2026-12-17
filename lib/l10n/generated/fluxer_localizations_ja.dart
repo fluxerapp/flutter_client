@@ -21633,7 +21633,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get pollPrivacyAnonymous =>
-      'Anonymous poll. Other members and moderators can\'t see how you vote.';
+      'Anonymous poll. Nobody else can see how you vote.';
 
   @override
   String get pollPrivacyAnonymousGroup =>

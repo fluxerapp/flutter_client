@@ -27313,7 +27313,7 @@
   "@pollPrivacyModerators": {
     "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
   },
-  "pollPrivacyAnonymous": "Anonymous poll. Other members and moderators can't see how you vote.",
+  "pollPrivacyAnonymous": "Anonymous poll. Nobody else can see how you vote.",
   "@pollPrivacyAnonymous": {
     "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
   },

@@ -28095,7 +28095,7 @@
     "@pollPrivacyModerators": {
         "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
     },
-    "pollPrivacyAnonymous": "Anonim anket. Diğer üyeler ve moderatörler nasıl oy verdiğini göremez.",
+    "pollPrivacyAnonymous": "Anonim anket. Başka hiç kimse nasıl oy verdiğini göremez.",
     "@pollPrivacyAnonymous": {
         "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
     },

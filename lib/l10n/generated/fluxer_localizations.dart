@@ -35767,7 +35767,7 @@ abstract class FluxerLocalizations {
   /// Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
   ///
   /// In en, this message translates to:
-  /// **'Anonymous poll. Other members and moderators can\'t see how you vote.'**
+  /// **'Anonymous poll. Nobody else can see how you vote.'**
   String get pollPrivacyAnonymous;
 
   /// Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.

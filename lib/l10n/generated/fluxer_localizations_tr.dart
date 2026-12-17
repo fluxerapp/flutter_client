@@ -22351,7 +22351,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get pollPrivacyAnonymous =>
-      'Anonim anket. Diğer üyeler ve moderatörler nasıl oy verdiğini göremez.';
+      'Anonim anket. Başka hiç kimse nasıl oy verdiğini göremez.';
 
   @override
   String get pollPrivacyAnonymousGroup =>
