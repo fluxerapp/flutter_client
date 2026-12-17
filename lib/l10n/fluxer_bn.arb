@@ -888,5 +888,58 @@
                 "example": "3"
             }
         }
+    },
+    "pollVoteCount": "{count, plural, =1{{count}টি ভোট} other{{count}টি ভোট}}",
+    "@pollVoteCount": {
+        "description": "Number of votes on a poll or on one answer of a poll.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollMinutesLeft": "{count, plural, =1{{count} মিনিট বাকি} other{{count} মিনিট বাকি}}",
+    "@pollMinutesLeft": {
+        "description": "Time left before a poll closes.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollHoursLeft": "{count, plural, =1{{count} ঘণ্টা বাকি} other{{count} ঘণ্টা বাকি}}",
+    "@pollHoursLeft": {
+        "description": "Time left before a poll closes.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollDaysLeft": "{count, plural, =1{{count} দিন বাকি} other{{count} দিন বাকি}}",
+    "@pollDaysLeft": {
+        "description": "Time left before a poll closes.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollLessThanAMinuteLeft": "এক মিনিটেরও কম সময় বাকি",
+    "@pollLessThanAMinuteLeft": {
+        "description": "Time left before a poll closes, when it closes within a minute."
+    },
+    "pollResultTiedPercent": "প্রতিটি {percent} করে",
+    "@pollResultTiedPercent": {
+        "description": "Shown next to \"Tied answers\" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.",
+        "placeholders": {
+            "percent": {
+                "type": "String"
+            }
+        }
     }
 }
