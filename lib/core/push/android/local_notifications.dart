@@ -52,14 +52,17 @@ final class LocalPushNotifications {
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   bool _launchDispatched = false;
+  bool _launchPayloadTaken = false;
   Future<bool>? _initializing;
   Future<void> _publishTail = Future<void>.value();
   void Function(String? payloadJson)? _onNotificationTap;
 
-  Future<String?> peekLaunchPayload() async {
-    if (defaultTargetPlatform != TargetPlatform.android) {
+  Future<String?> takeLaunchPayload() async {
+    if (defaultTargetPlatform != TargetPlatform.android ||
+        _launchPayloadTaken) {
       return null;
     }
+    _launchPayloadTaken = true;
     final bool ready = await _initializePlugin();
     if (!ready) {
       return null;

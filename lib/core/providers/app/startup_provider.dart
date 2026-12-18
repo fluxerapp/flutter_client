@@ -382,7 +382,7 @@ class AppStartup extends _$AppStartup {
         }
         if (PushProviderGuard.isFirebaseMessaging && Platform.isAndroid) {
           final String? payloadJson = await LocalPushNotifications()
-              .peekLaunchPayload();
+              .takeLaunchPayload();
           if (!ref.mounted) {
             return;
           }
