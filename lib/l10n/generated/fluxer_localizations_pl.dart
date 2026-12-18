@@ -2377,7 +2377,7 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Dostosowywanie awatara, banera, koloru akcentu i bio dla poszczególnych społeczności wymaga Plutonium. Pseudonim i zaimki społeczności są bezpłatne dla wszystkich.';
+      'Dostosowywanie banera, koloru akcentu i biogramu dla poszczególnych społeczności wymaga Plutonium. Pseudonimy, awatary i zaimki w społecznościach są bezpłatne dla wszystkich. Animowane awatary wymagają Plutonium.';
 
   @override
   String get avatarModeInherit => 'Użyj profilu globalnego';

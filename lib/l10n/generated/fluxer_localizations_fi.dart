@@ -2347,7 +2347,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Yhteisökohtaisen avatarin, bannerin, tehostevärin ja kuvauksen mukauttaminen vaatii Plutoniumia. Yhteisön lempinimi ja pronominit ovat ilmaisia kaikille.';
+      'Bannerin, korostusvärin ja esittelytekstin mukauttaminen yhteisökohtaisesti edellyttää Plutonium-tilausta. Yhteisökohtaiset lempinimet, profiilikuvat ja pronominit ovat ilmaisia kaikille. Animoidut profiilikuvat edellyttävät Plutonium-tilausta.';
 
   @override
   String get avatarModeInherit => 'Käytä globaalia profiilia';

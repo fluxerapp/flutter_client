@@ -2242,7 +2242,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      '커뮤니티별 아바타, 배너, 강조 색상 및 소개 문구 사용자 지정에는 Plutonium이 필요합니다. 커뮤니티 별칭 및 대명사는 모든 사용자에게 무료입니다.';
+      '개별 커뮤니티에서 배너, 강조 색상, 소개를 맞춤 설정하려면 Plutonium이(가) 필요합니다. 커뮤니티 닉네임, 아바타, 대명사는 모든 사용자에게 무료로 제공됩니다. 움직이는 아바타에는 Plutonium이(가) 필요합니다.';
 
   @override
   String get avatarModeInherit => '글로벌 프로필 사용';

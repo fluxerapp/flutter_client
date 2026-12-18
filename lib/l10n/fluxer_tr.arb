@@ -1962,7 +1962,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Avatarını, afişini, vurgu rengini ve biyografini topluluk bazında özelleştirmek için Plutonium gerekir. Topluluk takma adı ve zamirler herkes için ücretsizdir.",
+    "perGuildPremiumUpsellText": "Afişini, vurgu rengini ve biyografini topluluk bazında özelleştirmek için Plutonium gerekir. Topluluk takma adları, avatarlar ve zamirler herkes için ücretsizdir. Hareketli avatarlar için Plutonium gerekir.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

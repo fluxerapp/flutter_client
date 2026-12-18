@@ -2355,7 +2355,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Personalizar o teu avatar, banner, cor de destaque e biografia para comunidades individuais requer Plutonium. Apelido e pronomes da comunidade são gratuitos para todos.';
+      'A personalização do banner, da cor de destaque e da biografia por comunidade requer o Plutonium. As alcunhas, os avatares e os pronomes por comunidade são gratuitos para todos. Os avatares animados requerem o Plutonium.';
 
   @override
   String get avatarModeInherit => 'Utilizar perfil global';
@@ -26200,7 +26200,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Personalizar seu avatar, banner, cor de destaque e biografia para comunidades individuais requer Plutonium. Apelido e pronomes da comunidade são gratuitos para todos.';
+      'Personalizar seu banner, cor de destaque e biografia para cada comunidade exige Plutonium. Apelidos, avatares e pronomes por comunidade são gratuitos para todos. Avatares animados exigem Plutonium.';
 
   @override
   String get avatarModeInherit => 'Usar perfil global';

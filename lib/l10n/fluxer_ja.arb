@@ -1962,7 +1962,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "コミュニティごとのアバター、バナー、アクセントカラー、自己紹介のカスタマイズにはPlutoniumが必要です。コミュニティのニックネームと代名詞は誰でも無料で利用できます。",
+    "perGuildPremiumUpsellText": "バナー、アクセントカラー、自己紹介をコミュニティごとにカスタマイズするには、Plutoniumが必要です。コミュニティでのニックネーム、アバター、代名詞は、どなたでも無料で利用できます。アニメーションアバターにはPlutoniumが必要です。",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

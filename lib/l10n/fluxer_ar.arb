@@ -1962,7 +1962,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "يتطلب تخصيص صورتك الرمزية، وصورة الغلاف، ولون التمييز، والسيرة الذاتية لمجتمعات معينة Plutonium. أسماء المجتمعات المستعارة والضمائر مجانية للجميع.",
+    "perGuildPremiumUpsellText": "يتطلب تخصيص اللافتة ولون التمييز والنبذة الشخصية لكل مجتمع على حدة Plutonium. الأسماء المستعارة والصور الرمزية والضمائر في المجتمعات مجانية للجميع. تتطلب الصور الرمزية المتحركة Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

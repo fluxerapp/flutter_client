@@ -2317,7 +2317,7 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'התאמה אישית של האווטאר, הבאנר, צבע ההדגשה והביוגרפיה שלך עבור קהילות בודדות דורשת Plutonium. כינוי קהילה וכינויי גוף זמינים בחינם לכולם.';
+      'התאמה אישית של הבאנר, צבע ההדגשה והביוגרפיה לכל קהילה בנפרד דורשת Plutonium. כינוי, תמונת פרופיל וכינויי גוף בקהילה זמינים בחינם לכולם. תמונות פרופיל מונפשות דורשות Plutonium.';
 
   @override
   String get avatarModeInherit => 'שימוש בפרופיל גלובלי';

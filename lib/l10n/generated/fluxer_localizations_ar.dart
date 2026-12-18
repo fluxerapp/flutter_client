@@ -2355,7 +2355,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'يتطلب تخصيص صورتك الرمزية، وصورة الغلاف، ولون التمييز، والسيرة الذاتية لمجتمعات معينة Plutonium. أسماء المجتمعات المستعارة والضمائر مجانية للجميع.';
+      'يتطلب تخصيص اللافتة ولون التمييز والنبذة الشخصية لكل مجتمع على حدة Plutonium. الأسماء المستعارة والصور الرمزية والضمائر في المجتمعات مجانية للجميع. تتطلب الصور الرمزية المتحركة Plutonium.';
 
   @override
   String get avatarModeInherit => 'استخدام الملف الشخصي العام';

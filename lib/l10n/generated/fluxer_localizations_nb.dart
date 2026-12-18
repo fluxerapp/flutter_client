@@ -2342,7 +2342,7 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Tilpasning av din avatar, banner, aksentfarge og biografi for individuelle fellesskap krever Plutonium. Kallenavn og pronomen i fellesskap er gratis for alle.';
+      'For å tilpasse banner, aksentfarge og bio for individuelle fellesskap trenger du Plutonium. Kallenavn, avatarer og pronomen for hvert fellesskap er gratis for alle. Animerte avatarer krever Plutonium.';
 
   @override
   String get avatarModeInherit => 'Bruk global profil';

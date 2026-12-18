@@ -2351,7 +2351,7 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Het aanpassen van je avatar, banner, accentkleur en bio voor individuele communities vereist Plutonium. Community-bijnaam en voornaamwoorden zijn gratis voor iedereen.';
+      'Je banner, accentkleur en bio aanpassen voor afzonderlijke communities vereist Plutonium. Communitybijnamen, avatars en voornaamwoorden zijn gratis voor iedereen. Geanimeerde avatars vereisen Plutonium.';
 
   @override
   String get avatarModeInherit => 'Algemeen profiel gebruiken';

@@ -2355,7 +2355,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Prilagođavanje vašeg avatara, banera, naglasne boje i biografije za pojedinačne zajednice zahtijeva Plutonium. Nadimak i zamjenice zajednice besplatni su za sve.';
+      'Prilagodba vaše naslovne slike, boje naglaska i biografije za pojedine zajednice zahtijeva Plutonium. Nadimci, avatari i zamjenice u zajednici besplatni su za sve. Animirani avatari zahtijevaju Plutonium.';
 
   @override
   String get avatarModeInherit => 'Koristi globalni profil';

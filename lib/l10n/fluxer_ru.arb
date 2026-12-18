@@ -1962,7 +1962,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Настройка вашего аватара, баннера, основного цвета и биографии для отдельных сообществ требует Plutonium. Никнейм и местоимения в сообществе бесплатны для всех.",
+    "perGuildPremiumUpsellText": "Для настройки баннера, акцентного цвета и раздела «О себе» для отдельных сообществ требуется Plutonium. Никнеймы, аватары и местоимения в сообществах доступны всем бесплатно. Для анимированных аватаров требуется Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

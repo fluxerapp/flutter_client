@@ -2329,7 +2329,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'अपने अवतार, बैनर, एक्सेंट रंग और बायो को अलग-अलग कम्युनिटी के लिए कस्टमाइज़ करने के लिए Plutonium की ज़रूरत होती है. कम्युनिटी का निकनेम और प्रोनाउन सभी के लिए मुफ़्त हैं।';
+      'अलग-अलग कम्युनिटी के लिए अपना बैनर, एक्सेंट रंग और बायो कस्टमाइज़ करने के लिए Plutonium ज़रूरी है। कम्युनिटी निकनेम, अवतार और सर्वनाम सभी के लिए मुफ़्त हैं। एनिमेटेड अवतार के लिए Plutonium ज़रूरी है।';
 
   @override
   String get avatarModeInherit => 'ग्लोबल प्रोफ़ाइल का उपयोग करें';

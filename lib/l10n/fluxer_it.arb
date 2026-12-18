@@ -1962,7 +1962,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "La personalizzazione del tuo avatar, banner, colore d'accento e bio per le singole community richiede Plutonium. Soprannome e pronomi della community sono gratuiti per tutti.",
+    "perGuildPremiumUpsellText": "Per personalizzare banner, colore di accento e bio per le singole community serve Plutonium. Soprannomi, avatar e pronomi nelle community sono gratuiti per tutti. Gli avatar animati richiedono Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

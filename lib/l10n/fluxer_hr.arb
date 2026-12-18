@@ -2472,7 +2472,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Prilagođavanje vašeg avatara, banera, naglasne boje i biografije za pojedinačne zajednice zahtijeva Plutonium. Nadimak i zamjenice zajednice besplatni su za sve.",
+    "perGuildPremiumUpsellText": "Prilagodba vaše naslovne slike, boje naglaska i biografije za pojedine zajednice zahtijeva Plutonium. Nadimci, avatari i zamjenice u zajednici besplatni su za sve. Animirani avatari zahtijevaju Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

@@ -2312,7 +2312,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'การปรับแต่งอวาตาร์, แบนเนอร์, สีเน้น และประวัติส่วนตัวสำหรับแต่ละชุมชนต้องใช้ Plutonium ชื่อเล่นและคำสรรพนามในชุมชนนั้นฟรีสำหรับทุกคน';
+      'การปรับแต่งแบนเนอร์ สีเน้น และประวัติส่วนตัวสำหรับแต่ละคอมมูนิตี้ต้องใช้ Plutonium ส่วนชื่อเล่น รูปโปรไฟล์ และคำสรรพนามในคอมมูนิตี้นั้นฟรีสำหรับทุกคน รูปโปรไฟล์แบบเคลื่อนไหวต้องใช้ Plutonium';
 
   @override
   String get avatarModeInherit => 'ใช้โปรไฟล์ส่วนกลาง';

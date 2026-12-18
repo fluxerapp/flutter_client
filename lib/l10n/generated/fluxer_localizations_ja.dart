@@ -2239,7 +2239,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'コミュニティごとのアバター、バナー、アクセントカラー、自己紹介のカスタマイズにはPlutoniumが必要です。コミュニティのニックネームと代名詞は誰でも無料で利用できます。';
+      'バナー、アクセントカラー、自己紹介をコミュニティごとにカスタマイズするには、Plutoniumが必要です。コミュニティでのニックネーム、アバター、代名詞は、どなたでも無料で利用できます。アニメーションアバターにはPlutoniumが必要です。';
 
   @override
   String get avatarModeInherit => 'グローバルプロフィールを使用';

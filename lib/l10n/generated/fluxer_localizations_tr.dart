@@ -2340,7 +2340,7 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Avatarını, afişini, vurgu rengini ve biyografini topluluk bazında özelleştirmek için Plutonium gerekir. Topluluk takma adı ve zamirler herkes için ücretsizdir.';
+      'Afişini, vurgu rengini ve biyografini topluluk bazında özelleştirmek için Plutonium gerekir. Topluluk takma adları, avatarlar ve zamirler herkes için ücretsizdir. Hareketli avatarlar için Plutonium gerekir.';
 
   @override
   String get avatarModeInherit => 'Genel profili kullan';

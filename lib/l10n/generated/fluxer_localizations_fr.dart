@@ -2383,7 +2383,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'La personnalisation de votre avatar, bannière, couleur d\'accent et biographie pour des communautés individuelles nécessite Plutonium. Le pseudonyme et les pronoms de la communauté sont gratuits pour tous.';
+      'La personnalisation de votre bannière, de votre couleur d’accentuation et de votre bio pour chaque communauté nécessite Plutonium. Tout le monde peut personnaliser gratuitement son surnom, son avatar et ses pronoms dans chaque communauté. Les avatars animés nécessitent Plutonium.';
 
   @override
   String get avatarModeInherit => 'Utiliser le profil global';

@@ -2472,7 +2472,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "התאמה אישית של האווטאר, הבאנר, צבע ההדגשה והביוגרפיה שלך עבור קהילות בודדות דורשת Plutonium. כינוי קהילה וכינויי גוף זמינים בחינם לכולם.",
+    "perGuildPremiumUpsellText": "התאמה אישית של הבאנר, צבע ההדגשה והביוגרפיה לכל קהילה בנפרד דורשת Plutonium. כינוי, תמונת פרופיל וכינויי גוף בקהילה זמינים בחינם לכולם. תמונות פרופיל מונפשות דורשות Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

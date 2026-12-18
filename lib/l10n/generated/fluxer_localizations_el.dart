@@ -2367,7 +2367,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Η προσαρμογή του avatar, του banner, του χρώματος τόνου και της περιγραφής σας για μεμονωμένες κοινότητες απαιτεί Plutonium. Το ψευδώνυμο και οι αντωνυμίες της κοινότητας είναι δωρεάν για όλους.';
+      'Για να προσαρμόσετε το banner, το χρώμα έμφασης και το βιογραφικό σας για κάθε κοινότητα, χρειάζεστε το Plutonium. Τα ψευδώνυμα, οι εικόνες προφίλ και οι αντωνυμίες κοινότητας είναι δωρεάν για όλους. Οι κινούμενες εικόνες προφίλ απαιτούν το Plutonium.';
 
   @override
   String get avatarModeInherit => 'Χρήση καθολικού προφίλ';

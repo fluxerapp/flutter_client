@@ -2915,7 +2915,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Каб дапасаваць аватар, банер, акцэнтны колер і звесткі «Пра сябе» для асобных суполак, патрабуецца Plutonium. Псеўданім і займеннікі ў суполцы бясплатныя для ўсіх.",
+    "perGuildPremiumUpsellText": "Каб дапасоўваць банер, акцэнтны колер і звесткі пра сябе для асобных суполак, патрабуецца падпіска Plutonium. Псеўданімы, аватары і займеннікі ў суполках бясплатныя для ўсіх. Для аніміраваных аватараў патрабуецца Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },

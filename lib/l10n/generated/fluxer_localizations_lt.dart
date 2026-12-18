@@ -2371,7 +2371,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Individualinių bendruomenių profilio, reklamjuostės, akcento spalvos ir biografijos tinkinimas reikalauja Plutonium. Bendruomenės slapyvardis ir įvardžiai yra nemokami visiems.';
+      'Norint tinkinti reklamjuostę, akcento spalvą ir skiltį „Apie mane“ atskiroms bendruomenėms, reikalinga Plutonium prenumerata. Bendruomenės slapyvardis, avataras ir įvardžiai nemokami visiems. Animuotiems avatarams reikalinga Plutonium prenumerata.';
 
   @override
   String get avatarModeInherit => 'Naudoti visuotinį profilį';

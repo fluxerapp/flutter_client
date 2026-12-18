@@ -2203,7 +2203,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      '为单个社群自定义头像、横幅、强调色和个人简介需要 Plutonium。社群昵称和代词对所有人免费。';
+      '在不同社区中自定义横幅、主题色和个人简介需要 Plutonium。社区昵称、头像和代词所有人均可免费使用。动态头像需要 Plutonium。';
 
   @override
   String get avatarModeInherit => '使用全局个人资料';
@@ -24822,7 +24822,7 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get perGuildPremiumUpsellText =>
-      '個人化社群的個人頭像、橫幅、強調色和個人簡介需要 Plutonium。社群暱稱和代名詞對所有人免費。';
+      '在個別社群中自訂您的橫幅、強調色和個人簡介，需要訂閱 Plutonium。社群暱稱、頭像和代名詞則開放給所有人免費使用。動態頭像需要訂閱 Plutonium。';
 
   @override
   String get avatarModeInherit => '使用全域個人檔案';

@@ -2357,7 +2357,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Az avatar, a banner, a kiemelőszín és az életrajz testreszabása az egyes közösségekhez Plutoniumot igényel. A közösségi becenév és a névmások mindenki számára ingyenesek.';
+      'A borítóképed, a kiemelőszíned és a bemutatkozásod közösségenkénti testreszabásához Plutonium szükséges. Közösségi becenevet, profilképet és névmásokat mindenki ingyen beállíthat. Az animált profilképekhez Plutonium szükséges.';
 
   @override
   String get avatarModeInherit => 'Globális profil használata';

@@ -540,13 +540,6 @@ class _UserProfileState extends ConsumerState<UserProfile> {
                             disabled: state.needsKnownEmailVerification,
                           ),
                         ],
-                        if (state.isPerGuildProfile &&
-                            !hasPerGuildProfiles &&
-                            shouldShowPremiumCommerce &&
-                            !state.isLoadingGuildProfile) ...[
-                          SizedBox(height: layout.s6),
-                          _buildPerGuildPremiumUpsell(l10n),
-                        ],
                         if (!state.isPerGuildProfile) ...[
                           SizedBox(height: layout.s6),
                           _buildAvatarSection(state, vm, layout, l10n),
@@ -554,18 +547,12 @@ class _UserProfileState extends ConsumerState<UserProfile> {
                           _buildBannerSection(state, vm, layout, l10n),
                         ] else if (!state.isLoadingGuildProfile) ...[
                           SizedBox(height: layout.s6),
-                          Opacity(
-                            opacity: hasPerGuildProfiles ? 1.0 : 0.5,
-                            child: IgnorePointer(
-                              ignoring: !hasPerGuildProfiles,
-                              child: _buildGuildAvatarSection(
-                                state,
-                                vm,
-                                layout,
-                                l10n,
-                              ),
-                            ),
-                          ),
+                          _buildGuildAvatarSection(state, vm, layout, l10n),
+                          if (!hasPerGuildProfiles &&
+                              shouldShowPremiumCommerce) ...[
+                            SizedBox(height: layout.s6),
+                            _buildPerGuildPremiumUpsell(l10n),
+                          ],
                           SizedBox(height: layout.s6),
                           Opacity(
                             opacity: hasPerGuildProfiles ? 1.0 : 0.5,
@@ -708,6 +695,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
     required GuildAssetMode value,
     required ValueChanged<GuildAssetMode> onChanged,
     required FluxerLocalizations l10n,
+    bool customEnabled = true,
   }) {
     return FluxerRadioGroup<GuildAssetMode>(
       value: value,
@@ -720,6 +708,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
         FluxerRadioItem(
           value: GuildAssetMode.custom,
           label: l10n.avatarModeCustom,
+          enabled: customEnabled,
         ),
         FluxerRadioItem(
           value: GuildAssetMode.unset,
@@ -735,6 +724,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
     FluxerLayoutTheme layout,
     FluxerLocalizations l10n,
   ) {
+    final bool uploadLocked = state.needsKnownEmailVerification;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -749,6 +739,7 @@ class _UserProfileState extends ConsumerState<UserProfile> {
           value: state.guildAvatarMode,
           onChanged: vm.setGuildAvatarMode,
           l10n: l10n,
+          customEnabled: !uploadLocked,
         ),
         if (state.guildAvatarMode == GuildAssetMode.custom) ...[
           SizedBox(height: layout.s3),
@@ -756,7 +747,9 @@ class _UserProfileState extends ConsumerState<UserProfile> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FluxerButton.primary(
-                onPressed: () => _handleImageUpload(isAvatar: true),
+                onPressed: uploadLocked
+                    ? null
+                    : () => _handleImageUpload(isAvatar: true),
                 label: l10n.changeAvatar,
               ),
               if (state.guildAvatar != null ||

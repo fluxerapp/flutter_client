@@ -2340,7 +2340,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Tilpasning af din avatar, banner, accentfarve og biografi for individuelle fællesskaber kræver Plutonium. Kaldenavn og pronominer i fællesskaber er gratis for alle.';
+      'Du skal have Plutonium for at tilpasse dit banner, din accentfarve og din bio for de enkelte fællesskaber. Kaldenavne, avatarer og pronominer i fællesskaber er gratis for alle. Animerede avatarer kræver Plutonium.';
 
   @override
   String get avatarModeInherit => 'Brug global profil';

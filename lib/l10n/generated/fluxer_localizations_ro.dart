@@ -2365,7 +2365,7 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Personalizarea avatarului, bannerului, culorii de accent și a biografiei pentru comunități individuale necesită Plutonium. Porecla și pronumele comunității sunt gratuite pentru toată lumea.';
+      'Personalizarea bannerului, culorii de accent și a biografiei pentru comunități individuale necesită Plutonium. Pseudonimul, avatarul și pronumele din comunitate sunt gratuite pentru toată lumea. Avatarurile animate necesită Plutonium.';
 
   @override
   String get avatarModeInherit => 'Folosește profilul global';

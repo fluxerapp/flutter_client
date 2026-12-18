@@ -2327,7 +2327,7 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Tùy chỉnh ảnh đại diện, biểu ngữ, màu sắc chủ đạo và tiểu sử của bạn cho từng cộng đồng yêu cầu Plutonium. Biệt danh cộng đồng và đại từ miễn phí cho mọi người.';
+      'Cần Plutonium để tùy chỉnh ảnh bìa, màu nhấn và tiểu sử cho từng cộng đồng. Biệt danh, ảnh đại diện và đại từ nhân xưng trong cộng đồng miễn phí cho mọi người. Ảnh đại diện động cần Plutonium.';
 
   @override
   String get avatarModeInherit => 'Dùng hồ sơ chung';

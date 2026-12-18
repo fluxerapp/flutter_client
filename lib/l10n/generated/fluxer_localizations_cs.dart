@@ -2360,7 +2360,7 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Přizpůsobení vašeho avatara, banneru, akcentové barvy a biografie pro jednotlivé komunity vyžaduje Plutonium. Přezdívka v komunitě a zájmena jsou zdarma pro všechny.';
+      'Úpravy banneru, barvy zvýraznění a popisu profilu pro jednotlivé komunity vyžadují Plutonium. Přezdívky, avatary a zájmena v komunitách jsou zdarma pro všechny. Animované avatary vyžadují Plutonium.';
 
   @override
   String get avatarModeInherit => 'Použít globální profil';

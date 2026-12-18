@@ -2365,7 +2365,7 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Das Anpassen deines Avatars, Banners, deiner Akzentfarbe und deines Profils für einzelne Communitys erfordert Plutonium. Community-Anzeigenamen und Pronomen sind für alle kostenlos.';
+      'Das Anpassen von Banner, Akzentfarbe und Bio für einzelne Communitys erfordert Plutonium. Community-Spitznamen, Avatare und Pronomen sind für alle kostenlos. Animierte Avatare erfordern Plutonium.';
 
   @override
   String get avatarModeInherit => 'Globales Profil verwenden';

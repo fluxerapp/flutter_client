@@ -2330,7 +2330,7 @@ class FluxerLocalizationsId extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Kustomisasi avatar, banner, warna aksen, dan bio Anda untuk komunitas tertentu memerlukan Plutonium. Nama panggilan dan kata ganti komunitas gratis untuk semua orang.';
+      'Menyesuaikan banner, warna aksen, dan bio untuk masing-masing komunitas memerlukan Plutonium. Nama panggilan, avatar, dan kata ganti komunitas gratis untuk semua orang. Avatar animasi memerlukan Plutonium.';
 
   @override
   String get avatarModeInherit => 'Gunakan profil global';
