@@ -161,14 +161,18 @@ FavoriteItemWire favoriteWireWith(
   String? name,
   String? Function()? altText,
   List<String>? tags,
+  String? url,
+  String? proxyUrl,
+  Map<String, sdk.GifMediaFormat>? media,
+  sdk.FavoriteItemResponseSource? source,
 }) => sdk.FavoriteItemResponse(
   id: id ?? wire.id,
   kind: wire.kind,
   name: name ?? wire.name,
   altText: altText == null ? wire.altText : altText(),
   tags: tags ?? wire.tags,
-  url: wire.url,
-  proxyUrl: wire.proxyUrl,
+  url: url ?? wire.url,
+  proxyUrl: proxyUrl ?? wire.proxyUrl,
   width: wire.width,
   height: wire.height,
   duration: wire.duration,
@@ -177,8 +181,8 @@ FavoriteItemWire favoriteWireWith(
   placeholder: wire.placeholder,
   nsfw: wire.nsfw,
   isGifv: wire.isGifv,
-  media: wire.media,
-  source: wire.source,
+  media: media ?? wire.media,
+  source: source ?? wire.source,
   sendAs: wire.sendAs,
   status: wire.status,
   stored: wire.stored,
@@ -186,3 +190,60 @@ FavoriteItemWire favoriteWireWith(
   favoritedAt: wire.favoritedAt,
   lastUsedAt: wire.lastUsedAt,
 );
+
+Iterable<String> favoriteWireUrls(FavoriteItemWire wire) sync* {
+  yield wire.url;
+  if (wire.proxyUrl case final String proxyUrl) {
+    yield proxyUrl;
+  }
+  if (wire.source.url case final String sourceUrl) {
+    yield sourceUrl;
+  }
+  for (final sdk.GifMediaFormat format
+      in wire.media?.values ?? const <sdk.GifMediaFormat>[]) {
+    yield format.src;
+    yield format.proxySrc;
+  }
+}
+
+FavoriteItemWire favoriteWireWithUrls(
+  FavoriteItemWire wire,
+  Map<String, String> fresh,
+) {
+  if (!favoriteWireUrls(wire).any(fresh.containsKey)) {
+    return wire;
+  }
+  String swap(String url) => fresh[url] ?? url;
+  final sdk.FavoriteItemResponseSource source = wire.source;
+  final String? sourceUrl = source.url;
+  return favoriteWireWith(
+    wire,
+    url: swap(wire.url),
+    proxyUrl: wire.proxyUrl == null ? null : swap(wire.proxyUrl!),
+    media: wire.media?.map(
+      (String key, sdk.GifMediaFormat format) =>
+          MapEntry<String, sdk.GifMediaFormat>(
+            key,
+            sdk.GifMediaFormat(
+              src: swap(format.src),
+              proxySrc: swap(format.proxySrc),
+              width: format.width,
+              height: format.height,
+            ),
+          ),
+    ),
+    source: sourceUrl == null
+        ? null
+        : sdk.FavoriteItemResponseSource(
+            type: source.type,
+            channelId: source.channelId,
+            messageId: source.messageId,
+            attachmentId: source.attachmentId,
+            embedIndex: source.embedIndex,
+            embedMedia: source.embedMedia,
+            provider: source.provider,
+            slug: source.slug,
+            url: swap(sourceUrl),
+          ),
+  );
+}

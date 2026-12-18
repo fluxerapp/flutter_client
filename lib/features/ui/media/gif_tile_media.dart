@@ -19,6 +19,7 @@ class FluxerGifTileMedia extends ConsumerWidget {
     this.focused = false,
     this.inViewport = true,
     this.fit = BoxFit.cover,
+    this.onForbidden,
     super.key,
   });
 
@@ -29,6 +30,7 @@ class FluxerGifTileMedia extends ConsumerWidget {
   final bool focused;
   final bool inViewport;
   final BoxFit fit;
+  final VoidCallback? onForbidden;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,6 +55,7 @@ class FluxerGifTileMedia extends ConsumerWidget {
       fit: fit,
       placeholder: fallback,
       fadeInDuration: _kFadeInDuration,
+      onForbidden: onForbidden,
     );
   }
 }

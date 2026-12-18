@@ -17,6 +17,7 @@ class ChatNetworkImage extends StatelessWidget {
     this.memCacheHeight,
     this.placeholder,
     this.errorPlaceholder = const SizedBox.shrink(),
+    this.onForbidden,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class ChatNetworkImage extends StatelessWidget {
   final int? memCacheHeight;
   final Widget? placeholder;
   final Widget errorPlaceholder;
+  final VoidCallback? onForbidden;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +69,7 @@ class ChatNetworkImage extends StatelessWidget {
       disablePlaceholderOnCacheHit: boxedPlaceholder == null,
       placeholder: boxedPlaceholder,
       errorPlaceholder: errorPlaceholder,
+      onForbidden: onForbidden,
     );
   }
 }

@@ -4,9 +4,11 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/api_exception.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/media/fluxer_media_cdn.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/chat/utils/media/attachment_url_refresh.dart';
 import 'package:fluxer_app/features/favorites/data/items_repository.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
@@ -27,6 +29,7 @@ const Duration _kUndoTimeout = Duration(seconds: 6);
 const Duration _kCacheWriteDelay = Duration(seconds: 1);
 const int _kPutBackConcurrency = 4;
 const int _kBulkDeleteChunk = 100;
+const Duration _kUrlRefreshMinDelay = Duration(minutes: 1);
 
 enum FavoriteRestoreOutcome { restored, unchanged, mismatch, tooLarge, failed }
 
@@ -63,6 +66,9 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
   Map<String, FavoriteItemWire>? _cachedWires;
   int _cacheEpoch = 0;
   Future<void> _cacheWrites = Future<void>.value();
+  Timer? _urlRefreshTimer;
+  bool _refreshingUrls = false;
+  final Set<String> _forbiddenRetried = <String>{};
 
   FavoriteItemsRepository get _repository =>
       ref.read(favoriteItemsRepositoryProvider);
@@ -78,8 +84,15 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     _cacheWriteTimer = null;
     _cachedWires = null;
     _cacheEpoch++;
+    _urlRefreshTimer?.cancel();
+    _urlRefreshTimer = null;
+    _refreshingUrls = false;
+    _forbiddenRetried.clear();
     ref
-      ..onDispose(() => _cacheWriteTimer?.cancel())
+      ..onDispose(() {
+        _cacheWriteTimer?.cancel();
+        _urlRefreshTimer?.cancel();
+      })
       ..listen<bool>(favoritesEnabledProvider, (bool? previous, bool next) {
         if (next && previous == false) {
           unawaited(hydrateFromCache().then((_) => ensureLoaded()));
@@ -154,6 +167,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
       status: FavoritesLoadStatus.loaded,
       loadFailed: finishLoad ? false : null,
     );
+    unawaited(_refreshExpiringUrls());
   }
 
   void _upsertItems(Iterable<FavoriteItemWire> wires, String? version) {
@@ -169,6 +183,9 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
       }
     }
     _setItems(next, removedIds: removed, version: version);
+    if (_urlRefreshTimer == null && !_refreshingUrls) {
+      _scheduleUrlRefresh();
+    }
   }
 
   void _removeItems(Iterable<String> itemIds, String? version) {
@@ -251,6 +268,113 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
         }
       });
     });
+  }
+
+  bool _isAttachmentUrl(String url) => isAttachmentCdnUrl(url, fluxerMediaCdn);
+
+  Future<void> _refreshExpiringUrls() async {
+    if (_refreshingUrls) {
+      return;
+    }
+    _refreshingUrls = true;
+    final int epoch = _cacheEpoch;
+    final DateTime now = DateTime.now();
+    try {
+      await _refreshItemUrls(
+        state.byId.values,
+        (String url) => attachmentUrlNeedsRefresh(url, now),
+      );
+    } finally {
+      if (ref.mounted && epoch == _cacheEpoch) {
+        _refreshingUrls = false;
+        _scheduleUrlRefresh();
+      }
+    }
+  }
+
+  void _scheduleUrlRefresh() {
+    _urlRefreshTimer?.cancel();
+    _urlRefreshTimer = null;
+    DateTime? earliest;
+    for (final FavoriteItem item in state.byId.values) {
+      for (final String url in favoriteWireUrls(item.wire)) {
+        final DateTime? expiry = _isAttachmentUrl(url)
+            ? readAttachmentUrlExpiry(url)
+            : null;
+        if (expiry != null && (earliest == null || expiry.isBefore(earliest))) {
+          earliest = expiry;
+        }
+      }
+    }
+    if (earliest == null) {
+      return;
+    }
+    final Duration until = earliest
+        .subtract(kAttachmentUrlRefreshMargin)
+        .difference(DateTime.now());
+    _urlRefreshTimer = Timer(
+      until < _kUrlRefreshMinDelay ? _kUrlRefreshMinDelay : until,
+      () {
+        _urlRefreshTimer = null;
+        if (ref.mounted) {
+          unawaited(_refreshExpiringUrls());
+        }
+      },
+    );
+  }
+
+  Future<void> _refreshItemUrls(
+    Iterable<FavoriteItem> items,
+    bool Function(String url) stale,
+  ) async {
+    final List<FavoriteItemWire> wires = <FavoriteItemWire>[
+      for (final FavoriteItem item in items)
+        if (!item.optimistic) item.wire,
+    ];
+    final Set<String> urls = <String>{
+      for (final FavoriteItemWire wire in wires)
+        for (final String url in favoriteWireUrls(wire))
+          if (_isAttachmentUrl(url) && stale(url)) url,
+    };
+    if (urls.isEmpty) {
+      return;
+    }
+    final int epoch = _cacheEpoch;
+    final Map<String, String> fresh = await refreshAttachmentUrls(
+      api: ref.read(fluxerClientProvider).messages,
+      urls: urls,
+    );
+    if (!ref.mounted || epoch != _cacheEpoch || fresh.isEmpty) {
+      return;
+    }
+    final Map<String, FavoriteItem> next = <String, FavoriteItem>{
+      ...state.byId,
+    };
+    bool changed = false;
+    for (final FavoriteItemWire wire in wires) {
+      final FavoriteItem? current = next[wire.id];
+      final FavoriteItemWire refreshed = favoriteWireWithUrls(wire, fresh);
+      if (current == null ||
+          !identical(current.wire, wire) ||
+          identical(refreshed, wire)) {
+        continue;
+      }
+      next[wire.id] = FavoriteItem(refreshed, renderKey: current.renderKey);
+      changed = true;
+    }
+    if (!changed) {
+      return;
+    }
+    _setItems(next);
+    _scheduleCacheWrite();
+  }
+
+  Future<void> refreshForbiddenUrls(String itemId) async {
+    final FavoriteItem? item = state.get(itemId);
+    if (item == null || !_forbiddenRetried.add(itemId)) {
+      return;
+    }
+    await _refreshItemUrls(<FavoriteItem>[item], (String _) => true);
   }
 
   Future<void> _syncCollection(

@@ -15,6 +15,7 @@ class FluxerAnimatedImage extends StatelessWidget {
     this.placeholder,
     this.errorPlaceholder,
     this.fadeInDuration = Duration.zero,
+    this.onForbidden,
     super.key,
   });
 
@@ -33,6 +34,8 @@ class FluxerAnimatedImage extends StatelessWidget {
   final Widget? errorPlaceholder;
 
   final Duration fadeInDuration;
+
+  final VoidCallback? onForbidden;
 
   bool get _loadAnimated => loadAnimated ?? playing;
 
@@ -74,6 +77,7 @@ class FluxerAnimatedImage extends StatelessWidget {
                 disablePlaceholderOnCacheHit: placeholder == null,
                 placeholder: fallback,
                 errorPlaceholder: errorChild,
+                onForbidden: onForbidden,
               );
         final Widget loading = poster ?? fallback;
         return SizedBox(
@@ -95,6 +99,7 @@ class FluxerAnimatedImage extends StatelessWidget {
                       fadeInDuration: fadeInDuration,
                       placeholder: loading,
                       errorPlaceholder: poster ?? errorChild,
+                      onForbidden: onForbidden,
                     ),
                   ),
                 ),
