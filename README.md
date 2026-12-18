@@ -1,93 +1,104 @@
 <p align="center">
-  <img src="./docs/media/logo-graphic.png" alt="Fluxer graphic logo" width="400">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fluxerapp/fluxer/main/fluxer_static/marketing/branding/logo-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fluxerapp/fluxer/main/fluxer_static/marketing/branding/logo-color.svg">
+    <img alt="Fluxer" src="https://raw.githubusercontent.com/fluxerapp/fluxer/main/fluxer_static/marketing/branding/logo-color.svg" width="320">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://fluxer.app/donate">
-    <img src="https://img.shields.io/badge/Donate-fluxer.app%2Fdonate-brightgreen" alt="Donate" /></a>
-  <a href="https://docs.fluxer.app">
-    <img src="https://img.shields.io/badge/Docs-docs.fluxer.app-blue" alt="Documentation" /></a>
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-AGPLv3-purple" alt="AGPLv3 License" /></a>
-  <a href="https://github.com/fluxerapp/flutter_client/actions/workflows/dart-analyze.yml">
-    <img src="https://github.com/fluxerapp/flutter_client/actions/workflows/dart-analyze.yml/badge.svg" alt="Dart analyze" /></a>
-  <a href="https://weblate.fluxer.tools/engage/flutter-client/"><img src="https://weblate.fluxer.tools/widget/flutter-client/svg-badge.svg" alt="Translation status"></a>
+  The Fluxer app for iOS and Android, built with Flutter.
 </p>
-
-# Fluxer Mobile / Oxygen
 
 <p align="center">
-  <a href="https://github.com/fluxerapp/flutter_client/releases">
-    <img src="./docs/media/badge_github.png" alt="Get it on GitHub" height="78" align="middle">
-  </a>
-  <a href="https://play.google.com/store/apps/details?id=com.fluxer&amp;referrer=utm_source%3Dgithub-android-readme">
-    <img src="./docs/media/badge_google_play.png" alt="Download at https://play.google.com/store/apps/details?id=com.fluxer" height="78" align="middle">
-  </a>
+  <a href="https://fluxer.com/download">Download</a> ·
+  <a href="https://fluxer.com/roadmap">Roadmap</a> ·
+  <a href="https://feedback.fluxer.com">Feedback</a> ·
+  <a href="https://weblate.fluxer.tools/projects/flutter-client/">Translate</a> ·
+  <a href="./CONTRIBUTING.md">Contributing</a> ·
+  <a href="https://fluxer.com/donate">Donate</a>
 </p>
 
-This is the repo for the official Fluxer mobile, tablet, and desktop app powered by [Flutter framework](https://flutter.dev).
+<p align="center"><sub>Looking for the API, the web and desktop apps or self-hosting? They are in <a href="https://github.com/fluxerapp/fluxer">fluxerapp/fluxer</a>.</sub></p>
 
-You can follow what is planned in the [Fluxer roadmap](https://fluxer.app/blog/roadmap-2026).
+Fluxer is a free and open source chat app with voice and video for friends,
+groups and communities. This repository has the code of its iOS and Android app.
+The API, the web app and the Electron desktop app are in
+[fluxerapp/fluxer](https://github.com/fluxerapp/fluxer).
 
-# Community
-
-For updates, support, and discussion, there is an Fluxer Labs community for all users to be able to join and give feedback.
-
-Join here: [Join Link](https://fluxer.gg/fluxer-labs)
+> [!NOTE]
+> The same code also builds [Fluxer Oxygen](https://fluxer.com/help/fluxer-oxygen),
+> our desktop app for people who want one without Electron. It isn't ready for
+> everyday use, and the open canary builds below will have bugs. We aren't taking
+> bug reports for it yet.
 
 ## Download
 
-> [!WARNING]
-> [Fluxer Oxygen](https://fluxer.com/help/fluxer-oxygen) desktop client is currently in an open Canary (Alpha), we are not accepting bug reports for it at this time. Any reports for Oxygen on the feedback site will be closed.
->
-> This is a Canary so there will be bugs and things can break at any moment.
+| Platform | Get it |
+| --- | --- |
+| iOS | [App Store](https://apps.apple.com/app/id6761338365) |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.fluxer) · [APK or Obtainium](https://fluxer.com/download/android) |
+| Windows x64, Fluxer Oxygen canary | [Installer](https://pkgs.fluxer.com/oxygen/latest/windows) · [Portable](https://pkgs.fluxer.com/oxygen/latest/windows-portable) |
+| macOS on Apple silicon, Fluxer Oxygen canary | [Installer](https://pkgs.fluxer.com/oxygen/latest/macos) · [Portable](https://pkgs.fluxer.com/oxygen/latest/macos-portable) |
+| Linux x64, Fluxer Oxygen canary | [AppImage](https://pkgs.fluxer.com/oxygen/latest/linux-appimage) · [Flatpak](https://pkgs.fluxer.com/oxygen/latest/linux-flatpakref) |
 
-| Platform | Channel | Status | Get it |
-| --- | --- | --- | --- |
-| iOS | App Store | Stable | [Download](https://apps.apple.com/app/id6761338365) |
-| iOS | AltStore PAL | Soon | — |
-| iOS | TestFlight | Active | Invite only |
-| Android | Google Play | Stable / Beta | [Download](https://play.google.com/store/apps/details?id=com.fluxer) |
-| Android | GitHub APK | Stable / Beta | [Releases](https://github.com/fluxerapp/flutter_client/releases) (FCM/OSS below) |
-| Android | Obtainium | Stable / Beta | [Auto-updates from GitHub](#auto-updates-with-obtainium) |
-| Android | F-Droid | Soon | — |
-| Android | Accrescent | Waiting for Accrescent submissions to be open | — |
-| macOS (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/macos) - [Portable](https://pkgs.fluxer.com/oxygen/latest/macos-portable) |
-| Windows (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | [Installer](https://pkgs.fluxer.com/oxygen/latest/windows) - [Portable](https://pkgs.fluxer.com/oxygen/latest/windows-portable) |
-| Linux (Oxygen) | Direct | Open Canary **(not accepting bug reports)** | AppImage: [Download](https://pkgs.fluxer.com/oxygen/latest/linux-appimage) - Flatpak: `flatpak install --from https://pkgs.fluxer.com/oxygen/latest/linux-flatpakref` |
+The APKs on [GitHub releases](https://github.com/fluxerapp/flutter_client/releases)
+come in two kinds. Pick `stablefcm` for phones with Google Play services, or
+`stableoss` for phones without them, such as GrapheneOS, and set up
+[UnifiedPush](https://unifiedpush.org) for notifications. Every APK on GitHub is
+signed with the certificate that has this SHA-256 fingerprint.
 
-### Android (APK)
+```
+91:E4:98:E1:B8:A6:C8:BA:99:41:5E:DB:29:78:29:6B:6C:58:BA:A5:E2:D2:A6:49:CE:C6:2D:A7:A8:29:C7:BC
+```
 
-Download the latest **beta** build from [GitHub releases](https://github.com/fluxerapp/flutter_client/releases).
+The Google Play version is signed with Google's key
+(`2D:DE:2A:9D:3D:13:7C:17:87:31:3D:D8:BB:61:F4:59:3C:2A:97:18:05:B3:ED:F6:B8:39:B0:AA:D2:E7:76:C9`),
+so one can't update the other.
 
-**Most phones (Samsung, Pixel, etc.):** install the **FCM** APK. Look for `betafcm` in the name, e.g. `app-arm64-v8a-betafcm-release.apk`. Not sure which file? Pick the one with `arm64-v8a`, or the universal `app-betafcm-release.apk`.
+## Build from source
 
-**Degoogled phones (GrapheneOS, no Google apps):** install the **OSS** APK (`betaoss`) and set up [UnifiedPush](https://unifiedpush.org) (e.g. Sunup).
+You need Flutter 3.50.2 on the stable channel, which is what CI uses, and
+[rustup](https://rustup.rs) with the stable toolchain. A build hook compiles the
+Rust markdown parser from the `fluxer` submodule.
 
-#### Auto-updates with Obtainium
+```sh
+git clone --recurse-submodules https://github.com/fluxerapp/flutter_client.git
+cd flutter_client
+flutter config --enable-native-assets
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+bash tool/install_hooks.sh
+dart tool/configure_build.dart && flutter pub get
+dart run build_runner build
+tool/dev.sh unifiedpush
+```
 
-**Easiest install:** use [Obtainium](https://obtainium.imranr.dev/) to install and auto-update from GitHub. Beta releases are marked **pre-release** on GitHub, so the link must enable that option — the simple `obtainium://add/...` URL cannot do this.
-
-Use **one** of these one-click links (FCM for most phones, OSS for degoogled). Each enables pre-releases, filters to the correct APK (`betafcm` or `betaoss`), and picks the right CPU architecture automatically:
-
-- **Fluxer Beta (FCM):** [Add to Obtainium](https://apps.obtainium.page/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.fluxer%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffluxerapp%2Fflutter_client%22%2C%22author%22%3A%22fluxerapp%22%2C%22name%22%3A%22Fluxer%20Beta%20%28FCM%29%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22betafcm%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D)
-- **Fluxer Beta (OSS):** [Add to Obtainium](https://apps.obtainium.page/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.fluxer%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffluxerapp%2Fflutter_client%22%2C%22author%22%3A%22fluxerapp%22%2C%22name%22%3A%22Fluxer%20Beta%20%28OSS%29%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22betaoss%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D)
-
-## APK Verification
-
-Stable, beta, and canary Android release builds on GitHub are signed with this SHA-256 certificate fingerprint:
-`91:E4:98:E1:B8:A6:C8:BA:99:41:5E:DB:29:78:29:6B:6C:58:BA:A5:E2:D2:A6:49:CE:C6:2D:A7:A8:29:C7:BC`
-
-Google Play Store builds are signed with Googles key: `2D:DE:2A:9D:3D:13:7C:17:87:31:3D:D8:BB:61:F4:59:3C:2A:97:18:05:B3:ED:F6:B8:39:B0:AA:D2:E7:76:C9`
-
-## Bug reporting
-
-Report bugs and request features at [feedback.fluxer.com](https://feedback.fluxer.com). Sign in with your Fluxer account. GitHub Issues are closed.
+The last command runs the canary app on Android without Firebase.
+[CONTRIBUTING.md](./CONTRIBUTING.md) has the iOS, desktop and release builds and
+the other build profiles.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for developer setup, builds, translations, and pull request guidelines.
+For now we accept fixes for bugs reported on
+[feedback.fluxer.com](https://feedback.fluxer.com). Ask in
+[Fluxer Labs](https://fluxer.gg/fluxer-labs), our community on Fluxer, and we'll
+give you access to open a pull request against `canary`. Every commit needs a DCO
+sign-off and a cryptographic signature. Read [CONTRIBUTING.md](./CONTRIBUTING.md)
+before you start.
 
-## License
+You can translate the app on
+[Weblate](https://weblate.fluxer.tools/projects/flutter-client/) without a pull
+request. Bug reports and feature requests go to
+[feedback.fluxer.com](https://feedback.fluxer.com), since GitHub Issues are closed.
 
-Fluxer Mobile is licensed under the [GNU Affero General Public License v3](./LICENSE) (AGPLv3), together with an [App Store additional permission](./LICENSE-APPSTORE-EXCEPTION) under section 7 of the AGPLv3 that allows the app to be distributed through application stores (such as the Apple App Store and Google Play) without changing the project's public AGPLv3 licensing.
+## Security, licence and trademarks
+
+Report security problems privately through
+[fluxer.com/security](https://fluxer.com/security), never in public.
+
+The app is licensed under the [GNU AGPLv3](./LICENSE), with an
+[additional permission](./LICENSE-APPSTORE-EXCEPTION) under section 7 that lets
+it be distributed through app stores such as the App Store and Google Play.
+
+The [name and marks policy](https://fluxer.com/governance#name-and-marks) sets out
+how you can use the Fluxer name and logo.
