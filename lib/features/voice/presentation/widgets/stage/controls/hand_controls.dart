@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/sl
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/pending_command.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/commands.dart';
+import 'package:fluxer_app/features/voice/utils/stage/permissions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -94,7 +95,10 @@ class _VoiceStageHandControlsState extends ConsumerState<VoiceStageHandControls>
     final Widget Function(BuildContext, StageRoleControl)? builder =
         widget.builder;
     return VoiceStageControlSlot(
-      shown: role == StageRole.audience || role == StageRole.requesting,
+      shown: showsStageHandControl(
+        role: role,
+        canManageSpeakers: permissions.canManageSpeakers,
+      ),
       leadingGap: widget.leadingGap,
       child: builder == null
           ? VoiceStageRoleButton(control: control)

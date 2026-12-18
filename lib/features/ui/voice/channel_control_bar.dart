@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_variant.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/voice/domain/stage_menu_placement.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role_control.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
@@ -33,6 +34,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/features/voice/utils/media/stream_blocked_reason.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
+import 'package:fluxer_app/features/voice/utils/stage/permissions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -97,13 +99,17 @@ double voiceChannelControlMorphingCollapsedWidth({
 
 int voiceChannelControlButtonCount({
   required bool canScreenShare,
-  bool stage = false,
-  bool stageSpeaker = false,
+  StageRole? stageRole,
+  bool canManageSpeakers = false,
 }) {
-  if (stage) {
-    return 4 + (stageSpeaker ? (canScreenShare ? 2 : 1) : 0);
-  }
-  return canScreenShare ? 5 : 4;
+  return switch (stageRole) {
+    null => canScreenShare ? 5 : 4,
+    StageRole.speaker => canScreenShare ? 6 : 5,
+    final StageRole role =>
+      showsStageHandControl(role: role, canManageSpeakers: canManageSpeakers)
+          ? 5
+          : 4,
+  };
 }
 
 double voiceChannelControlMorphingWidthExpansion({
@@ -249,17 +255,23 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     final bool canStream = ref.watch(selfCanStreamProvider);
     final bool isEmbedded = style == VoiceChannelControlBarStyle.embedded;
     final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
-    final bool stageSpeaker =
-        stage != null &&
-        ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)) ==
-            StageRole.speaker;
+    final StageRole? stageRole = stage == null
+        ? null
+        : ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId));
+    final bool stageSpeaker = stageRole == StageRole.speaker;
     final Channel? stageChannel = stage == null
         ? null
         : ref.watch(channelByIdProvider(stage.channelId)).value;
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: canScreenShare,
-      stage: stage != null,
-      stageSpeaker: stageSpeaker,
+      stageRole: stageRole,
+      canManageSpeakers:
+          stage != null &&
+          ref.watch(
+            stagePermissionsProvider(
+              stage.channelId,
+            ).select((StagePermissions p) => p.canManageSpeakers),
+          ),
     );
     final double buttonSize = voiceChannelControlCircleSize(
       buttonCount: buttonCount,
