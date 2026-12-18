@@ -30,6 +30,7 @@ class PremiumSubscriptionStatus {
     this.subscriptionProvider,
     this.manageUrl,
     this.allowsStripeBilling = true,
+    this.hasBlockingStripeSubscription = false,
   });
 
   final bool isPremium;
@@ -48,7 +49,10 @@ class PremiumSubscriptionStatus {
   final PremiumSubscriptionProvider? subscriptionProvider;
   final String? manageUrl;
   final bool allowsStripeBilling;
+  final bool hasBlockingStripeSubscription;
 }
+
+const Duration kPremiumRenewalPendingWindow = Duration(hours: 2);
 
 const Set<String> _blockingStripeSubscriptionStatuses = {
   'active',
@@ -58,6 +62,38 @@ const Set<String> _blockingStripeSubscriptionStatuses = {
   'incomplete',
   'paused',
 };
+
+const Set<String> _renewingStripeSubscriptionStatuses = {'active', 'trialing'};
+
+const Set<String> _failedStripeSubscriptionStatuses = {'past_due', 'unpaid'};
+
+bool isPremiumRenewalPending({
+  required DateTime? premiumUntil,
+  required DateTime? premiumGraceEndsAt,
+  required bool premiumWillCancel,
+  required String? billingCycle,
+  required DateTime now,
+  PremiumBillingSubscriptionResponse? stripeSubscription,
+}) {
+  if (premiumUntil == null ||
+      billingCycle == null ||
+      premiumGraceEndsAt != null ||
+      premiumWillCancel ||
+      !now.isAfter(premiumUntil)) {
+    return false;
+  }
+  final String? stripeStatus = stripeSubscription?.status;
+  if (_failedStripeSubscriptionStatuses.contains(stripeStatus)) {
+    return false;
+  }
+  if (stripeSubscription != null &&
+      _renewingStripeSubscriptionStatuses.contains(stripeStatus) &&
+      !stripeSubscription.cancelAtPeriodEnd &&
+      stripeSubscription.cancelAt == null) {
+    return true;
+  }
+  return !now.isAfter(premiumUntil.add(kPremiumRenewalPendingWindow));
+}
 
 DateTime? _parseOptionalDate(String? value) {
   if (value == null || value.isEmpty) {
@@ -112,8 +148,20 @@ PremiumSubscriptionStatus computePremiumSubscriptionStatus({
       ? null
       : store.manageUrl;
 
+  final PremiumBillingSubscriptionResponse? stripeSubscription =
+      premiumState?.billing.subscription;
+  final DateTime now = DateTime.now();
+  final bool renewalPending = isPremiumRenewalPending(
+    premiumUntil: premiumUntil,
+    premiumGraceEndsAt: premiumGraceEndsAt,
+    premiumWillCancel: premiumWillCancel,
+    billingCycle: billingCycle,
+    now: now,
+    stripeSubscription: stripeSubscription,
+  );
+
   PremiumGracePeriodInfo gracePeriodInfo;
-  if (isVisionary) {
+  if (isVisionary || renewalPending) {
     gracePeriodInfo = const PremiumGracePeriodInfo(
       isInGracePeriod: false,
       isExpired: false,
@@ -130,7 +178,6 @@ PremiumSubscriptionStatus computePremiumSubscriptionStatus({
         showExpiredState: false,
       );
     } else {
-      final DateTime now = DateTime.now();
       final DateTime anchorDate = premiumUntil ?? graceEndDate;
       final DateTime expiredStateEndDate = anchorDate.add(
         const Duration(days: 30),
@@ -152,8 +199,6 @@ PremiumSubscriptionStatus computePremiumSubscriptionStatus({
   final bool isFullyExpired = gracePeriodInfo.isExpired;
   final bool isInGracePeriod = gracePeriodInfo.isInGracePeriod;
   final bool showExpiredState = gracePeriodInfo.showExpiredState;
-  final PremiumBillingSubscriptionResponse? stripeSubscription =
-      premiumState?.billing.subscription;
   final bool stripeSubscriptionBlocks = _blockingStripeSubscriptionStatuses
       .contains(stripeSubscription?.status);
   final bool premiumWithoutBillingCycle =
@@ -218,5 +263,10 @@ PremiumSubscriptionStatus computePremiumSubscriptionStatus({
     subscriptionProvider: subscriptionProvider,
     manageUrl: manageUrl,
     allowsStripeBilling: allowsStripeBilling,
+    hasBlockingStripeSubscription:
+        _renewingStripeSubscriptionStatuses.contains(
+          stripeSubscription?.status,
+        ) ||
+        _failedStripeSubscriptionStatuses.contains(stripeSubscription?.status),
   );
 }
