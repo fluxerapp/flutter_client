@@ -16,7 +16,11 @@ class MessageConfirmPreview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MessagePreviewCard(
       child: message.isSystemMessage
-          ? SystemMessage(message: message, guildId: guildId)
+          ? SystemMessage(
+              message: message,
+              guildId: guildId,
+              hideMentionHighlight: true,
+            )
           : MessageItem(
               message: message,
               inboxPreviewMode: true,

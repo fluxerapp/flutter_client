@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/poll_result.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/crosspost_community_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/message_reactions_sheet.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/mention_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/long_press_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/poll/result_card.dart';
@@ -44,6 +45,7 @@ class SystemMessage extends ConsumerWidget {
   final Future<void> Function()? onLongPress;
   final ReactionToggleCallback? onReaction;
   final bool canAddReactions;
+  final bool hideMentionHighlight;
 
   const SystemMessage({
     required this.message,
@@ -53,8 +55,12 @@ class SystemMessage extends ConsumerWidget {
     this.onLongPress,
     this.onReaction,
     this.canAddReactions = false,
+    this.hideMentionHighlight = false,
     super.key,
   });
+
+  static bool showsMentionHighlight(Message message) =>
+      message.isMentioned && !isStageSystemMessageType(message.type);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -410,6 +416,9 @@ class SystemMessage extends ConsumerWidget {
           ],
         ),
       );
+    }
+    if (!hideMentionHighlight && showsMentionHighlight(message)) {
+      content = MessageMentionHighlight(child: content);
     }
     if (onLongPress != null) {
       content = _PointerLongPressDetector(
