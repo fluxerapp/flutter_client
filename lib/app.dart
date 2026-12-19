@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/age/date_of_birth_required_lock.dart';
 import 'package:fluxer_app/core/age/declared_age_range_lock.dart';
 import 'package:fluxer_app/core/assistant/assistant_binding.dart';
 import 'package:fluxer_app/core/desktop/window/main_window.dart';
@@ -155,9 +156,11 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
                   child: AccountIdentitySync(
                     child: RecoveryKitGate(
                       child: DeclaredAgeRangeLock(
-                        child: IncomingVoiceCallLayer(
-                          child: VoiceCallAccessibilityLayer(
-                            child: VoicePipLayer(child: child!),
+                        child: DateOfBirthRequiredLock(
+                          child: IncomingVoiceCallLayer(
+                            child: VoiceCallAccessibilityLayer(
+                              child: VoicePipLayer(child: child!),
+                            ),
                           ),
                         ),
                       ),

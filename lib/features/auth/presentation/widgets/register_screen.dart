@@ -1,11 +1,5 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoButton,
-        CupertinoDatePicker,
-        CupertinoDatePickerMode,
-        showCupertinoModalPopup;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
@@ -15,6 +9,7 @@ import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/date_of_birth_field.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/form_error_text.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_runtime_config_provider.dart';
@@ -23,17 +18,13 @@ import 'package:fluxer_app/features/auth/providers/login_error_l10n.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
 import 'package:fluxer_app/features/auth/providers/pending_registration_url_code_provider.dart';
 import 'package:fluxer_app/features/auth/providers/registration_draft_provider.dart';
-import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/checkbox/fluxer_checkbox.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
-import 'package:fluxer_app/features/ui/select/fluxer_select.dart';
-import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
 import 'package:fluxer_app/features/ui/warning_alert/fluxer_warning_alert.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:intl/intl.dart';
 
 enum _UsernameAvailability { idle, checking, available, taken }
 
@@ -72,132 +63,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String _availabilityUsername = '';
   _UsernameAvailability _availability = _UsernameAvailability.idle;
 
-  int get _daysInMonth {
-    if (_birthYear != null && _birthMonth != null) {
-      return DateTime(_birthYear!, _birthMonth! + 1, 0).day;
-    }
-    return 31;
-  }
-
-  void _onMonthChanged(int? month) {
-    setState(() {
-      _birthMonth = month;
-      if (_birthDay != null && _birthDay! > _daysInMonth) {
-        _birthDay = null;
-      }
-    });
-    _saveDraft();
-  }
-
-  void _onYearChanged(int? year) {
+  void _onDateOfBirthChanged(int? year, int? month, int? day) {
     setState(() {
       _birthYear = year;
-      if (_birthDay != null && _birthDay! > _daysInMonth) {
-        _birthDay = null;
-      }
+      _birthMonth = month;
+      _birthDay = day;
     });
     _saveDraft();
-  }
-
-  DateTime? get _selectedDateOfBirth =>
-      (_birthYear != null && _birthMonth != null && _birthDay != null)
-      ? DateTime(_birthYear!, _birthMonth!, _birthDay!)
-      : null;
-
-  void _setDateOfBirth(DateTime value) {
-    setState(() {
-      _birthYear = value.year;
-      _birthMonth = value.month;
-      _birthDay = value.day;
-    });
-    _saveDraft();
-  }
-
-  Future<void> _pickDateOfBirth() async {
-    final DateTime now = DateTime.now();
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await _pickDateOfBirthCupertino(now);
-      return;
-    }
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDateOfBirth ?? now,
-      firstDate: DateTime(now.year - 150),
-      lastDate: now,
-      initialDatePickerMode: DatePickerMode.year,
-    );
-    if (picked != null) {
-      _setDateOfBirth(picked);
-    }
-  }
-
-  Future<void> _pickDateOfBirthCupertino(DateTime now) async {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    DateTime? chosen;
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (BuildContext sheetContext) {
-        return Container(
-          height: 300,
-          color: sheetContext.colors.backgroundSecondary,
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: CupertinoButton(
-                    onPressed: () => Navigator.of(sheetContext).pop(),
-                    child: Text(l10n.registerDateOfBirthDone),
-                  ),
-                ),
-                Expanded(
-                  child: CupertinoDatePicker(
-                    mode: CupertinoDatePickerMode.date,
-                    initialDateTime: _selectedDateOfBirth ?? now,
-                    minimumDate: DateTime(now.year - 150),
-                    maximumDate: now,
-                    onDateTimeChanged: (DateTime value) => chosen = value,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    final DateTime? picked = chosen;
-    if (picked != null && mounted) {
-      _setDateOfBirth(picked);
-    }
-  }
-
-  String get _formattedDateOfBirth {
-    if (_birthYear == null || _birthMonth == null || _birthDay == null) {
-      return '';
-    }
-    final locale = Localizations.localeOf(context).toString();
-    final date = DateTime(_birthYear!, _birthMonth!, _birthDay!);
-    return DateFormat.yMMMMd(locale).format(date);
-  }
-
-  static List<String> _dateFieldOrder(String locale) {
-    final pattern = DateFormat.yMd(locale).pattern ?? 'M/d/y';
-    final order = <String>[];
-    for (final char in pattern.codeUnits) {
-      final c = String.fromCharCode(char);
-      if ((c == 'M' || c == 'L') && !order.contains('month')) {
-        order.add('month');
-      } else if (c == 'd' && !order.contains('day')) {
-        order.add('day');
-      } else if (c == 'y' && !order.contains('year')) {
-        order.add('year');
-      }
-    }
-    if (order.length < 3) {
-      return ['month', 'day', 'year'];
-    }
-    return order;
   }
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -355,15 +227,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         _consent;
   }
 
-  String? get _dateOfBirth {
-    if (_birthYear == null || _birthMonth == null || _birthDay == null) {
-      return null;
-    }
-    final y = _birthYear.toString().padLeft(4, '0');
-    final m = _birthMonth.toString().padLeft(2, '0');
-    final d = _birthDay.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
+  String? get _dateOfBirth =>
+      formatDateOfBirth(_birthYear, _birthMonth, _birthDay);
 
   void _submit() {
     final InstanceRuntimeConfig runtime = ref.read(
@@ -621,139 +486,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             SizedBox(height: layout.s5),
 
             if (collectDateOfBirth) ...[
-              Text(
-                l10n.registerDateOfBirth,
-                style: textStyles.label.copyWith(color: colors.textPrimary),
+              DateOfBirthField(
+                year: _birthYear,
+                month: _birthMonth,
+                day: _birthDay,
+                onChanged: _onDateOfBirthChanged,
+                errorText: vm.fieldErrors['date_of_birth'],
               ),
-              SizedBox(height: layout.s2),
-              if (isMobileLayout(context))
-                Semantics(
-                  button: true,
-                  label: l10n.registerDateOfBirth,
-                  value: <String?>[
-                    if (_formattedDateOfBirth.isNotEmpty)
-                      _formattedDateOfBirth
-                    else
-                      l10n.registerDateOfBirthNotSet,
-                    vm.fieldErrors['date_of_birth'],
-                  ].whereType<String>().join(', '),
-                  excludeSemantics: true,
-                  onTap: _pickDateOfBirth,
-                  child: FluxerGestureDetector(
-                    onTap: _pickDateOfBirth,
-                    child: Container(
-                      width: double.infinity,
-                      constraints: const BoxConstraints(minHeight: 44),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.backgroundTertiary,
-                        borderRadius: layout.radiusMd,
-                        border: Border.all(
-                          color: vm.fieldErrors['date_of_birth'] != null
-                              ? colors.textDanger
-                              : colors.backgroundModifierAccent,
-                        ),
-                      ),
-                      child: Text(
-                        _formattedDateOfBirth.isNotEmpty
-                            ? _formattedDateOfBirth
-                            : DateFormat.yMd(
-                                    Localizations.localeOf(context).toString(),
-                                  )
-                                  .format(DateTime(2000, 12, 30))
-                                  .replaceAll('2000', 'yyyy')
-                                  .replaceAll('30', 'dd')
-                                  .replaceAll('12', 'mm'),
-                        style: textStyles.bodySmall.copyWith(
-                          color: _formattedDateOfBirth.isNotEmpty
-                              ? colors.textPrimary
-                              : colors.textTertiary,
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                Builder(
-                  builder: (context) {
-                    final locale = Localizations.localeOf(context).toString();
-                    final fields = <String, Widget>{
-                      'month': Expanded(
-                        flex: 4,
-                        child: FluxerSelect<int>(
-                          hint: l10n.registerMonth,
-                          semanticLabel:
-                              '${l10n.registerDateOfBirth}, ${l10n.registerMonth}',
-                          value: _birthMonth,
-                          onChanged: _onMonthChanged,
-                          items: List.generate(
-                            12,
-                            (i) => FluxerSelectItem(
-                              value: i + 1,
-                              label: _monthName(i + 1),
-                            ),
-                          ),
-                        ),
-                      ),
-                      'day': Expanded(
-                        flex: 3,
-                        child: FluxerSelect<int>(
-                          hint: l10n.registerDay,
-                          semanticLabel:
-                              '${l10n.registerDateOfBirth}, ${l10n.registerDay}',
-                          value: _birthDay,
-                          onChanged: (v) {
-                            setState(() => _birthDay = v);
-                            _saveDraft();
-                          },
-                          items: List.generate(
-                            _daysInMonth,
-                            (i) => FluxerSelectItem(
-                              value: i + 1,
-                              label: '${i + 1}',
-                            ),
-                          ),
-                        ),
-                      ),
-                      'year': Expanded(
-                        flex: 3,
-                        child: FluxerSelect<int>(
-                          hint: l10n.registerYear,
-                          semanticLabel:
-                              '${l10n.registerDateOfBirth}, ${l10n.registerYear}',
-                          value: _birthYear,
-                          onChanged: _onYearChanged,
-                          items: List.generate(150, (i) {
-                            final year = DateTime.now().year - i;
-                            return FluxerSelectItem(
-                              value: year,
-                              label: '$year',
-                            );
-                          }),
-                        ),
-                      ),
-                    };
-                    final order = _dateFieldOrder(locale);
-                    return Row(
-                      children: [
-                        for (var i = 0; i < order.length; i++) ...[
-                          if (i > 0) SizedBox(width: layout.s2),
-                          fields[order[i]]!,
-                        ],
-                      ],
-                    );
-                  },
-                ),
-              if (vm.fieldErrors['date_of_birth'] != null) ...[
-                SizedBox(height: layout.s1),
-                AuthFormErrorText(
-                  vm.fieldErrors['date_of_birth']!,
-                  liveRegion: false,
-                ),
-              ],
               SizedBox(height: layout.s5),
             ],
 
@@ -836,11 +575,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       ),
     );
-  }
-
-  String _monthName(int month) {
-    final locale = Localizations.localeOf(context).toString();
-    return DateFormat.MMMM(locale).format(DateTime(2000, month));
   }
 
   InlineSpan _consentLinkSpan(String label, String url, TextStyle style) {
