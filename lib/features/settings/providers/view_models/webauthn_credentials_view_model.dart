@@ -58,7 +58,7 @@ class WebauthnCredentialsViewModel extends _$WebauthnCredentialsViewModel {
     try {
       final client = ref.read(fluxerClientProvider);
       final response = await client.users.listWebauthnCredentials();
-      if (_updateSeq != seq) {
+      if (!ref.mounted || _updateSeq != seq) {
         return;
       }
       state = state.copyWith(
@@ -68,7 +68,7 @@ class WebauthnCredentialsViewModel extends _$WebauthnCredentialsViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to load WebAuthn credentials', e, st);
-      if (_updateSeq != seq) {
+      if (!ref.mounted || _updateSeq != seq) {
         return;
       }
       state = state.copyWith(isLoading: false, error: e.toString);

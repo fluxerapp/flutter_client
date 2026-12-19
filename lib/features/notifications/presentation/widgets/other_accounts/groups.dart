@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -35,9 +37,12 @@ class _OtherAccountsGroupsState extends ConsumerState<OtherAccountsGroups> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(accountSessionsProvider)?.wakeAccounts(<String>[
-          for (final AccountEntry entry in widget.entries) entry.account.userId,
-        ]);
+        unawaited(
+          ref.read(accountSessionsProvider)?.wakeAccounts(<String>[
+            for (final AccountEntry entry in widget.entries)
+              entry.account.userId,
+          ]),
+        );
       }
     });
   }

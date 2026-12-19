@@ -161,6 +161,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
         searchEngines = SearchEnginesState.defaults();
       }
     }
+    if (!ref.mounted) {
+      return;
+    }
 
     if (prefs != null) {
       state = AdvancedPreferencesState(
@@ -198,6 +201,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   ) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         enableTextSelection: value.enableTextSelection,
@@ -229,6 +235,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   Future<void> applySyncedPrivacy(AdvancedPrivacyLocalState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         preuploadMessageAttachments: value.preuploadMessageAttachments,
@@ -243,6 +252,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   Future<void> applySyncedSearchEngines(SearchEnginesState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         searchEngines: state.searchEngines.mergeSyncedDefaults(
@@ -396,6 +408,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   }) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(saveGifFavoritesAsSavedMedia: value);
       await _persist();

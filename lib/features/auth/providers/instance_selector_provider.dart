@@ -131,6 +131,9 @@ class InstanceSelector extends _$InstanceSelector {
   Future<void> selectKnownInstance(InstanceConfigSnapshot snapshot) async {
     final InstanceSelectorState current = await future;
     ++_connectSeq;
+    if (!ref.mounted) {
+      return;
+    }
     if (!_isolatesActiveInstance) {
       ref.read(activeInstanceProvider.notifier).applySnapshot(snapshot);
     }
@@ -233,6 +236,9 @@ class InstanceSelector extends _$InstanceSelector {
         final String describedUrl = _normalizer.describeApiEndpoint(
           snapshot.apiBaseUrl,
         );
+        if (!ref.mounted) {
+          return false;
+        }
         state = AsyncData(
           current.copyWith(
             instanceUrl: describedUrl,
@@ -248,7 +254,7 @@ class InstanceSelector extends _$InstanceSelector {
       final List<RecentInstance> recentInstances = await ref
           .read(activeInstanceProvider.notifier)
           .connectToEndpoint(url);
-      if (connectId != _connectSeq) {
+      if (!ref.mounted || connectId != _connectSeq) {
         return false;
       }
       final String describedUrl = ref
@@ -272,6 +278,9 @@ class InstanceSelector extends _$InstanceSelector {
         '[InstanceSelector] Discovery failed for "$url": '
         '${error.message}',
       );
+      if (!ref.mounted) {
+        return false;
+      }
       state = AsyncData(
         current
             .copyWith(clearError: true)
@@ -293,6 +302,9 @@ class InstanceSelector extends _$InstanceSelector {
         error,
         stackTrace,
       );
+      if (!ref.mounted) {
+        return false;
+      }
       state = AsyncData(
         current.copyWith(
           instanceUrl: url,
@@ -359,6 +371,9 @@ class InstanceSelector extends _$InstanceSelector {
         .read(deviceDatabaseProvider)
         .recentInstancesDao
         .getRecentInstances();
+    if (!ref.mounted) {
+      return;
+    }
     final InstanceSelectorState? current = state.asData?.value;
     if (current == null) {
       return;

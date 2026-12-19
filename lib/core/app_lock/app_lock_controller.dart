@@ -250,7 +250,9 @@ class AppLockController extends _$AppLockController {
         cooldownUntil: cooldownUntil,
       ),
     );
-    state = state.copyWith(cooldownUntil: cooldownUntil);
+    if (ref.mounted) {
+      state = state.copyWith(cooldownUntil: cooldownUntil);
+    }
     return AppLockUnlockResult.wrongPin;
   }
 
@@ -285,6 +287,9 @@ class AppLockController extends _$AppLockController {
         clearCooldown: true,
       ),
     );
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(enabled: true, isLocked: false, clearCooldown: true);
   }
 
@@ -292,6 +297,9 @@ class AppLockController extends _$AppLockController {
     final AppLockStore store = ref.read(appLockStoreProvider);
     final AppLockSnapshot current = await store.read();
     await store.write(current.copyWith(biometricEnabled: enabled));
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(biometricEnabled: enabled);
   }
 
@@ -299,11 +307,17 @@ class AppLockController extends _$AppLockController {
     final AppLockStore store = ref.read(appLockStoreProvider);
     final AppLockSnapshot current = await store.read();
     await store.write(current.copyWith(timeout: timeout));
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(timeout: timeout);
   }
 
   Future<void> disable() async {
     await ref.read(appLockStoreProvider).clear();
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(
       enabled: false,
       biometricEnabled: false,
@@ -314,12 +328,18 @@ class AppLockController extends _$AppLockController {
   }
 
   Future<void> _markUnlocked() async {
+    if (!ref.mounted) {
+      return;
+    }
     final AppLockStore store = ref.read(appLockStoreProvider);
     final AppLockSnapshot current = await store.read();
     if (current.failedAttempts != 0 || current.cooldownUntil != null) {
       await store.write(
         current.copyWith(failedAttempts: 0, clearCooldown: true),
       );
+    }
+    if (!ref.mounted) {
+      return;
     }
     state = state.copyWith(isLocked: false, clearCooldown: true);
   }

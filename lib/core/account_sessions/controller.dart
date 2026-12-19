@@ -17,6 +17,7 @@ import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/core/talker.dart';
 
@@ -82,10 +83,11 @@ class AccountSessionsController extends ChangeNotifier {
   AccountLoadState loadStateOf(String accountId) =>
       sessionFor(accountId)?.loadState ?? AccountLoadState.unloaded;
 
-  AccountSession open(String? accountId) {
+  AccountSession open(String? accountId, {InstanceConfigSnapshot? instance}) {
     final AccountSession session = _load(
       accountId,
       visibility: SessionVisibility.active,
+      instance: instance,
     );
     _show(session);
     return session;
@@ -100,9 +102,16 @@ class AccountSessionsController extends ChangeNotifier {
       return current!;
     }
     await device.accountDao.setActiveUserId(accountId);
+    final InstanceConfigSnapshot? instance = sessionFor(accountId) == null
+        ? await storedInstance(accountId)
+        : null;
     final AccountSession session =
         sessionFor(accountId) ??
-        _load(accountId, visibility: SessionVisibility.active);
+        _load(
+          accountId,
+          visibility: SessionVisibility.active,
+          instance: instance,
+        );
     if (path != null) {
       hooks.openPath(session, path);
     }
@@ -205,17 +214,18 @@ class AccountSessionsController extends ChangeNotifier {
     });
   }
 
-  void wakeAccounts(Iterable<String> accountIds) {
+  Future<void> wakeAccounts(Iterable<String> accountIds) async {
     if (!hooks.suspendsInactive || !_foreground) {
       return;
     }
     preconnect();
     for (final String accountId in accountIds) {
-      if (_sessions.length >= loadedLimit) {
+      final AccountRow? account = await device.accountDao.getAccount(accountId);
+      if (!_foreground || _sessions.length >= loadedLimit) {
         return;
       }
-      if (sessionFor(accountId) == null) {
-        _load(accountId, visibility: SessionVisibility.warm);
+      if (account != null && sessionFor(accountId) == null) {
+        _loadStored(account);
         notifyListeners();
       }
     }
@@ -253,7 +263,7 @@ class AccountSessionsController extends ChangeNotifier {
         return;
       }
       if (account.isValid && sessionFor(account.userId) == null) {
-        _load(account.userId, visibility: SessionVisibility.warm);
+        _loadStored(account);
         notifyListeners();
         await hooks.whenLoaded(sessionFor(account.userId)!);
       }
@@ -305,9 +315,21 @@ class AccountSessionsController extends ChangeNotifier {
   Iterable<AccountSession> get _inactive =>
       _sessions.where((AccountSession session) => !identical(session, _active));
 
+  Future<InstanceConfigSnapshot?> storedInstance(String accountId) async =>
+      InstanceConfigSnapshot.tryParse(
+        await device.accountDao.getInstanceSnapshotJson(accountId),
+      );
+
+  AccountSession _loadStored(AccountRow account) => _load(
+    account.userId,
+    visibility: SessionVisibility.warm,
+    instance: InstanceConfigSnapshot.tryParse(account.instanceSnapshotJson),
+  );
+
   AccountSession _load(
     String? accountId, {
     required SessionVisibility visibility,
+    InstanceConfigSnapshot? instance,
   }) {
     final FluxerDatabase database =
         _openDatabase?.call(accountId) ??
@@ -317,6 +339,7 @@ class AccountSessionsController extends ChangeNotifier {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         sessionAccountIdProvider.overrideWithValue(accountId),
+        sessionInstanceProvider.overrideWithValue(instance),
         accountSessionsProvider.overrideWithValue(this),
         deviceDatabaseProvider.overrideWithValue(device),
         fluxerDatabaseProvider.overrideWithValue(database),

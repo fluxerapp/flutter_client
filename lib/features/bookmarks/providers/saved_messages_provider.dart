@@ -143,6 +143,9 @@ class SavedMessagesNotifier extends Notifier<SavedMessagesState> {
         return;
       }
       talker.error('[SavedMessages] Fetch failed', error, stackTrace);
+      if (!ref.mounted) {
+        return;
+      }
       if (append) {
         state = state.copyWith(isLoadingMore: false);
         return;
@@ -152,6 +155,9 @@ class SavedMessagesNotifier extends Notifier<SavedMessagesState> {
   }
 
   void _applyPage(SavedMessagesFetchPage page, {required bool append}) {
+    if (!ref.mounted) {
+      return;
+    }
     if (append) {
       final Set<String> knownMessageIds = <String>{
         for (final Message message in state.messages) message.id,
@@ -225,7 +231,7 @@ class SavedMessagesNotifier extends Notifier<SavedMessagesState> {
         .read(fluxerDatabaseProvider)
         .messageDao
         .getMessage(channelId, messageId);
-    if (row == null) {
+    if (!ref.mounted || row == null) {
       return;
     }
     final int latest = state.messages.indexWhere(matches);

@@ -4,6 +4,8 @@ import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_sto
 
 extension SyncedPreferencesDirtyRef on Ref {
   void markSyncedDirty(SyncedPreferenceField field) {
-    read(syncedPreferencesStoreProvider).markDirty(field);
+    if (mounted) {
+      read(syncedPreferencesStoreProvider).markDirty(field);
+    }
   }
 }

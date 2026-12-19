@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/instance/well_known_compat.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -21,6 +22,11 @@ abstract final class InstanceEndpoints {
   static bool selfHosted = false;
   static bool proxyAttachmentsThroughApi = false;
 
+  static final ValueNotifier<(String, String)> _imageHosts =
+      ValueNotifier<(String, String)>((media, staticCdn));
+
+  static ValueListenable<(String, String)> get imageHosts => _imageHosts;
+
   static void apply(WellKnownFluxerResponse response) {
     final InstanceEndpointsSchema endpoints = response.endpoints;
     staticCdn = _normalizeBaseUrl(
@@ -38,6 +44,7 @@ abstract final class InstanceEndpoints {
     gateway = endpoints.gateway.isNotEmpty ? endpoints.gateway : gateway;
     selfHosted = response.features.selfHosted;
     proxyAttachmentsThroughApi = proxiesAttachmentsThroughApi(response);
+    _imageHosts.value = (media, staticCdn);
   }
 
   static String mediaOf(WellKnownFluxerResponse? response) {
@@ -65,5 +72,6 @@ abstract final class InstanceEndpoints {
     gateway = '';
     selfHosted = false;
     proxyAttachmentsThroughApi = false;
+    _imageHosts.value = (media, staticCdn);
   }
 }

@@ -20,6 +20,7 @@ part 'well_known_provider.g.dart';
 class WellKnown extends _$WellKnown {
   @override
   Future<WellKnownFluxerResponse> build() async {
+    final Ref ref = this.ref;
     final InstanceConfigSnapshot snapshot = ref.watch(activeInstanceProvider);
     applyEachActivation(ref, () {
       if (state.value case final WellKnownFluxerResponse response) {
@@ -29,21 +30,23 @@ class WellKnown extends _$WellKnown {
     final WellKnownFluxerResponse? cached = snapshot.wellKnown;
     if (cached != null) {
       InstanceCompatibility.validateWellKnownDocument(cached);
-      _applyIfMounted(cached);
+      _applyWhenShown(cached);
       unawaited(Future<void>.microtask(refresh));
       return cached;
     }
     final WellKnownFluxerResponse response = await _fetch(
       ref.watch(fluxerDioProvider),
     );
-    if (!_applyIfMounted(response)) {
+    if (!ref.mounted) {
       return response;
     }
+    _applyWhenShown(response);
     unawaited(_persistSnapshot(response));
     return response;
   }
 
   Future<void> refresh({bool silent = true}) async {
+    final Ref ref = this.ref;
     if (!ref.mounted) {
       return;
     }
@@ -58,9 +61,7 @@ class WellKnown extends _$WellKnown {
       if (!ref.mounted || ref.read(fluxerBaseUrlProvider) != apiBaseUrl) {
         return;
       }
-      if (!_applyIfMounted(response)) {
-        return;
-      }
+      _applyWhenShown(response);
       state = AsyncData<WellKnownFluxerResponse>(response);
       await _persistSnapshot(response);
     } on InstanceDiscoveryException catch (error, stackTrace) {
@@ -105,14 +106,10 @@ class WellKnown extends _$WellKnown {
     return parsed;
   }
 
-  bool _applyIfMounted(WellKnownFluxerResponse response) {
-    if (!ref.mounted) {
-      return false;
-    }
+  void _applyWhenShown(WellKnownFluxerResponse response) {
     if (isActiveSession(ref)) {
       InstanceEndpoints.apply(response);
     }
-    return true;
   }
 
   Future<void> _persistSnapshot(WellKnownFluxerResponse response) async {
@@ -181,8 +178,8 @@ String instanceStaticCdnBaseUrl(Ref ref) {
   );
   return wellKnown.when(
     data: (WellKnownFluxerResponse response) => response.endpoints.staticCdn,
-    loading: () => InstanceEndpoints.staticCdn,
-    error: (_, _) => InstanceEndpoints.staticCdn,
+    loading: () => ref.watch(activeInstanceProvider).staticCdnBaseUrl,
+    error: (_, _) => ref.watch(activeInstanceProvider).staticCdnBaseUrl,
   );
 }
 
@@ -192,9 +189,9 @@ String instanceMediaBaseUrl(Ref ref) {
     wellKnownProvider,
   );
   return wellKnown.when(
-    data: (WellKnownFluxerResponse response) => response.endpoints.media,
-    loading: () => InstanceEndpoints.media,
-    error: (_, _) => InstanceEndpoints.media,
+    data: InstanceEndpoints.mediaOf,
+    loading: () => ref.watch(activeInstanceProvider).mediaBaseUrl,
+    error: (_, _) => ref.watch(activeInstanceProvider).mediaBaseUrl,
   );
 }
 

@@ -15,7 +15,10 @@ class ChannelInvites extends _$ChannelInvites {
 
   Future<void> reload() async {
     state = const AsyncLoading<GuildInvitesState>();
-    state = AsyncData<GuildInvitesState>(await _loadState());
+    final GuildInvitesState loaded = await _loadState();
+    if (ref.mounted) {
+      state = AsyncData<GuildInvitesState>(loaded);
+    }
   }
 
   Future<void> revokeInvite(String code) async {
@@ -32,13 +35,18 @@ class ChannelInvites extends _$ChannelInvites {
       final List<GuildInviteEntry> updatedInvites = current.invites
           .where((GuildInviteEntry entry) => entry.code != code)
           .toList();
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData<GuildInvitesState>(
         current.copyWith(invites: updatedInvites, clearRevokingCode: true),
       );
     } on Object {
-      state = AsyncData<GuildInvitesState>(
-        current.copyWith(clearRevokingCode: true),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildInvitesState>(
+          current.copyWith(clearRevokingCode: true),
+        );
+      }
       rethrow;
     }
   }

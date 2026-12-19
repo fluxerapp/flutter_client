@@ -76,6 +76,9 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
   }
 
   Future<void> load({bool silent = false}) async {
+    if (!ref.mounted) {
+      return;
+    }
     if (!silent) {
       state = state.copyWith(isLoading: true, error: () => null);
     }
@@ -83,6 +86,9 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
       final client = ref.read(fluxerClientProvider);
       final List<ApplicationResponse> apps = await client.oAuth2
           .listUserApplications();
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         isLoading: false,
         error: () => null,
@@ -102,11 +108,17 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to load applications', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoading: false, error: () => 'failed');
     }
   }
 
   Future<void> openDetail(String appId, {ApplicationResponse? seed}) async {
+    if (!ref.mounted) {
+      return;
+    }
     final ApplicationResponse? cached = seed ?? _appById(appId);
     state = state.copyWith(
       selectedAppId: () => appId,
@@ -156,11 +168,16 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
       final client = ref.read(fluxerClientProvider);
       await client.oAuth2.updateOauthApplication(id: appId, body: body);
       await _fetchDetail(appId, showLoading: false);
+      if (!ref.mounted) {
+        return false;
+      }
       state = state.copyWith(isSaving: false);
       return true;
     } on Object catch (e, st) {
       talker.error('Failed to update application', e, st);
-      state = state.copyWith(isSaving: false);
+      if (ref.mounted) {
+        state = state.copyWith(isSaving: false);
+      }
       rethrow;
     }
   }
@@ -175,11 +192,16 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
       final client = ref.read(fluxerClientProvider);
       await client.oAuth2.updateBotProfile(id: appId, body: body);
       await _fetchDetail(appId, showLoading: false);
+      if (!ref.mounted) {
+        return false;
+      }
       state = state.copyWith(isSaving: false);
       return true;
     } on Object catch (e, st) {
       talker.error('Failed to update bot profile', e, st);
-      state = state.copyWith(isSaving: false);
+      if (ref.mounted) {
+        state = state.copyWith(isSaving: false);
+      }
       rethrow;
     }
   }
@@ -196,6 +218,9 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
         id: appId,
         body: const SudoVerificationSchema(),
       );
+      if (!ref.mounted) {
+        return false;
+      }
       final List<ApplicationResponse> remaining = state.applications
           .where((app) => app.id != appId)
           .toList();
@@ -208,7 +233,9 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
       return true;
     } on Object catch (e, st) {
       talker.error('Failed to delete application', e, st);
-      state = state.copyWith(isDeleting: false);
+      if (ref.mounted) {
+        state = state.copyWith(isDeleting: false);
+      }
       rethrow;
     }
   }
@@ -226,11 +253,16 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
         body: const SudoVerificationSchema(),
       );
       _replaceSelected(updated);
+      if (!ref.mounted) {
+        return false;
+      }
       state = state.copyWith(rotating: () => null);
       return true;
     } on Object catch (e, st) {
       talker.error('Failed to reset client secret', e, st);
-      state = state.copyWith(rotating: () => null);
+      if (ref.mounted) {
+        state = state.copyWith(rotating: () => null);
+      }
       rethrow;
     }
   }
@@ -254,16 +286,24 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
           bot: _copyApplicationBot(current.bot, token: updated.token),
         ),
       );
+      if (!ref.mounted) {
+        return false;
+      }
       state = state.copyWith(rotating: () => null);
       return true;
     } on Object catch (e, st) {
       talker.error('Failed to reset bot token', e, st);
-      state = state.copyWith(rotating: () => null);
+      if (ref.mounted) {
+        state = state.copyWith(rotating: () => null);
+      }
       rethrow;
     }
   }
 
   Future<void> _fetchDetail(String appId, {required bool showLoading}) async {
+    if (!ref.mounted) {
+      return;
+    }
     if (showLoading) {
       state = state.copyWith(isDetailLoading: true, detailError: () => null);
     }
@@ -272,14 +312,14 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
       final ApplicationResponse app = await client.oAuth2.getOauthApplication(
         id: appId,
       );
-      if (state.selectedAppId != appId) {
+      if (!ref.mounted || state.selectedAppId != appId) {
         return;
       }
       _replaceSelected(app);
       state = state.copyWith(isDetailLoading: false, detailError: () => null);
     } on Object catch (e, st) {
       talker.error('Failed to load application details', e, st);
-      if (state.selectedAppId != appId) {
+      if (!ref.mounted || state.selectedAppId != appId) {
         return;
       }
       state = state.copyWith(
@@ -290,6 +330,9 @@ class ApplicationsViewModel extends _$ApplicationsViewModel {
   }
 
   void _replaceSelected(ApplicationResponse app) {
+    if (!ref.mounted) {
+      return;
+    }
     final List<ApplicationResponse> next = <ApplicationResponse>[];
     var found = false;
     for (final ApplicationResponse existing in state.applications) {

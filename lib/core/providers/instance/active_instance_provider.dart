@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
@@ -11,6 +12,9 @@ part 'active_instance_provider.g.dart';
 // ignore: do_not_use_environment -- compile-time override for the API base URL
 const _kFluxerBaseUrl = String.fromEnvironment('FLUXER_BASE_URL');
 
+final Provider<InstanceConfigSnapshot?> sessionInstanceProvider =
+    Provider<InstanceConfigSnapshot?>((Ref ref) => null);
+
 @Riverpod(keepAlive: true)
 class ActiveInstance extends _$ActiveInstance {
   final InstanceEndpointNormalizer _normalizer =
@@ -21,6 +25,13 @@ class ActiveInstance extends _$ActiveInstance {
   @override
   InstanceConfigSnapshot build() {
     applyEachActivation(ref, () => state.apply());
+    final InstanceConfigSnapshot? stored = ref.read(sessionInstanceProvider);
+    if (stored != null) {
+      if (isActiveSession(ref)) {
+        stored.apply();
+      }
+      return stored;
+    }
     final String configuredBaseUrl = _kFluxerBaseUrl.trim();
     if (configuredBaseUrl.isNotEmpty) {
       return InstanceConfigSnapshot(

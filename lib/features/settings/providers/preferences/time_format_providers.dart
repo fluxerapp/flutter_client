@@ -50,7 +50,9 @@ class TimeFormatPreference extends _$TimeFormatPreference {
       _optimisticOverride = null;
     } on Object catch (e, st) {
       _optimisticOverride = null;
-      state = previous;
+      if (ref.mounted) {
+        state = previous;
+      }
       talker.error('[TimeFormatPreference] Push failed', e, st);
       rethrow;
     }
@@ -89,7 +91,9 @@ class RegionalFormatPreference extends _$RegionalFormatPreference {
           );
     } on Object catch (e, st) {
       _override = previous;
-      state = previous;
+      if (ref.mounted) {
+        state = previous;
+      }
       talker.error('[RegionalFormatPreference] Push failed', e, st);
       rethrow;
     } finally {
@@ -128,7 +132,9 @@ class TimestampFormatPreference extends _$TimestampFormatPreference {
             ),
           );
     } on Object catch (e, st) {
-      state = previous;
+      if (ref.mounted) {
+        state = previous;
+      }
       talker.error('[TimestampFormatPreference] Push failed', e, st);
       rethrow;
     } finally {

@@ -116,10 +116,12 @@ class CloudUploadController extends _$CloudUploadController {
         ),
       );
     }
-    state = CloudComposerAttachments(<PendingAttachment>[
-      ...state.items,
-      ...created,
-    ]);
+    if (ref.mounted) {
+      state = CloudComposerAttachments(<PendingAttachment>[
+        ...state.items,
+        ...created,
+      ]);
+    }
     if (directUploads &&
         ref.read(advancedPreferencesProvider).preuploadMessageAttachments) {
       for (final PendingAttachment attachment in created) {

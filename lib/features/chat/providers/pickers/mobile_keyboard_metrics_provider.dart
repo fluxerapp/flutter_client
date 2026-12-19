@@ -577,6 +577,9 @@ class MobileKeyboardMetrics extends _$MobileKeyboardMetrics {
       return;
     }
     final SharedPreferences preferences = await SharedPreferences.getInstance();
+    if (!ref.mounted) {
+      return;
+    }
     final String key = state.isPortrait
         ? _kPortraitAnchorHeightKey
         : _kLandscapeAnchorHeightKey;

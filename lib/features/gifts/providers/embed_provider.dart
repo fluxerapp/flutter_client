@@ -63,7 +63,7 @@ class GiftEmbed extends _$GiftEmbed {
     final client = ref.read(fluxerClientProvider);
     await client.gifts.redeemGiftCode(code: normalizedCode);
 
-    final current = state.value;
+    final current = ref.mounted ? state.value : null;
     if (current is GiftEmbedLoaded) {
       final updated = _giftMarkedRedeemed(current.gift);
       state = AsyncData(GiftEmbedLoaded(updated));
@@ -71,7 +71,9 @@ class GiftEmbed extends _$GiftEmbed {
     }
 
     final refreshed = await _fetch(normalizedCode);
-    state = AsyncData(refreshed);
+    if (ref.mounted) {
+      state = AsyncData(refreshed);
+    }
     if (refreshed is GiftEmbedLoaded) {
       return refreshed.gift;
     }

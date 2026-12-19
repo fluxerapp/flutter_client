@@ -53,6 +53,17 @@ class InstanceConfigSnapshot {
     );
   }
 
+  static InstanceConfigSnapshot? tryParse(String? json) {
+    if (json == null || json.isEmpty) {
+      return null;
+    }
+    try {
+      return InstanceConfigSnapshot.fromJson(json);
+    } on Object {
+      return null;
+    }
+  }
+
   InstanceConfigSnapshot withWellKnown(WellKnownFluxerResponse wellKnown) {
     return InstanceConfigSnapshot(
       apiBaseUrl: apiBaseUrl,

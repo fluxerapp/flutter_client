@@ -728,14 +728,14 @@ class GuildReadState extends _$GuildReadState {
   }
 
   void _publishChannelUnreadPatch(Map<String, UnreadState> patch) {
-    if (patch.isEmpty) {
+    if (!ref.mounted || patch.isEmpty) {
       return;
     }
     ref.read(guildChannelUnreadSnapshotProvider.notifier).apply(patch);
   }
 
   void _emitForGuilds(Set<String> guildIds) {
-    if (guildIds.isEmpty) {
+    if (!ref.mounted || guildIds.isEmpty) {
       return;
     }
     final next = Map<String, GuildReadStateEntry>.from(state);

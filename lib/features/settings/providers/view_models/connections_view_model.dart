@@ -72,7 +72,7 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
     try {
       final client = ref.read(fluxerClientProvider);
       final response = await client.connections.listConnections();
-      if (_updateSeq != seq) {
+      if (!ref.mounted || _updateSeq != seq) {
         return;
       }
       state = state.copyWith(
@@ -85,7 +85,7 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to load connections', e, st);
-      if (_updateSeq != seq) {
+      if (!ref.mounted || _updateSeq != seq) {
         return;
       }
       state = state.copyWith(isLoading: false, error: e.toString);
@@ -114,7 +114,9 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to reorder connections', e, st);
-      state = state.copyWith(connections: previous);
+      if (ref.mounted) {
+        state = state.copyWith(connections: previous);
+      }
       rethrow;
     }
   }
@@ -128,6 +130,9 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
         type: ConnectionType.fromJson(type),
         connectionId: id,
       );
+      if (!ref.mounted) {
+        return;
+      }
       final next = state.connections.where((c) => c.id != id).toList();
       state = state.copyWith(connections: next);
     } on Object catch (e, st) {
@@ -135,7 +140,9 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
       rethrow;
     } finally {
       final next = {...state.pendingIds}..remove(id);
-      state = state.copyWith(pendingIds: next);
+      if (ref.mounted) {
+        state = state.copyWith(pendingIds: next);
+      }
     }
   }
 
@@ -151,6 +158,9 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
         connectionId: id,
         body: UpdateConnectionRequest(visibilityFlags: visibilityFlags),
       );
+      if (!ref.mounted) {
+        return;
+      }
       final next = state.connections.map((c) {
         if (c.id == id) {
           return ConnectionResponse(
@@ -200,6 +210,9 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
         ),
       );
       _updateSeq++;
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(connections: [...state.connections, created]);
     } on Object catch (e, st) {
       talker.error('Failed to verify connection', e, st);

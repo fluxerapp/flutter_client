@@ -45,9 +45,15 @@ class AuthorizedAppsViewModel extends _$AuthorizedAppsViewModel {
     try {
       final client = ref.read(fluxerClientProvider);
       final result = await client.oAuth2.listUserOauth2Authorizations();
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoading: false, authorizations: result);
     } on Object catch (e, st) {
       talker.error('Failed to load authorized apps', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoading: false, error: () => 'failed');
     }
   }
@@ -58,6 +64,9 @@ class AuthorizedAppsViewModel extends _$AuthorizedAppsViewModel {
       await client.oAuth2.deleteUserOauth2Authorization(
         applicationId: applicationId,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         authorizations: state.authorizations
             .where((a) => a.application.id != applicationId)

@@ -50,6 +50,9 @@ class SandboxStorePurchases extends AsyncNotifier<bool> {
   Future<void> setEnabled({required bool value}) async {
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_kSandboxPurchasesKey, value);
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData<bool>(value);
   }
 }

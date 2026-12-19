@@ -28,6 +28,7 @@ import 'package:fluxer_app/core/desktop/linux/desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/tray/tray.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 import 'package:fluxer_app/core/desktop/window/window.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/observability/fluxer_measure_root.dart';
@@ -258,6 +259,7 @@ Future<void> _bootstrapFluxer(List<String> args) async {
     loadedLimit: () => loadedAccountLimit(settings),
   );
   String? launchAccountId;
+  InstanceConfigSnapshot? launchInstance;
   if (Platform.isIOS || Platform.isAndroid) {
     unawaited(
       _bootstrapStep(
@@ -276,6 +278,9 @@ Future<void> _bootstrapFluxer(List<String> args) async {
         settings,
         launchPayload,
       );
+      if (launchAccountId case final String accountId) {
+        launchInstance = await sessions.storedInstance(accountId);
+      }
     }),
     () async {
       await _bootstrapStep(
@@ -289,7 +294,10 @@ Future<void> _bootstrapFluxer(List<String> args) async {
       await _bootstrapStep('app.bootstrap.fcm', bootstrapFcmIfNeeded);
     }(),
   ]);
-  final AccountSession session = sessions.open(launchAccountId);
+  final AccountSession session = sessions.open(
+    launchAccountId,
+    instance: launchInstance,
+  );
   _registerAppLifecycleHandlers(settings, () => sessions.active.container);
   final ProviderContainer container = session.container;
   bool opensFromCache = false;

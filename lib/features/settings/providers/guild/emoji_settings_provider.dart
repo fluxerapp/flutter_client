@@ -58,7 +58,10 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
 
   Future<void> reload() async {
     state = const AsyncLoading<GuildEmojiSettingsState>();
-    state = AsyncData<GuildEmojiSettingsState>(await _loadState());
+    final GuildEmojiSettingsState loaded = await _loadState();
+    if (ref.mounted) {
+      state = AsyncData<GuildEmojiSettingsState>(loaded);
+    }
   }
 
   Future<void> renameEmoji({
@@ -92,6 +95,9 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
         updatedEmojis,
         current.debouncedSearchQuery,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData<GuildEmojiSettingsState>(
         current.copyWith(
           emojis: updatedEmojis,
@@ -100,9 +106,11 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
         ),
       );
     } on Object {
-      state = AsyncData<GuildEmojiSettingsState>(
-        current.copyWith(clearRenamingEmojiId: true),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildEmojiSettingsState>(
+          current.copyWith(clearRenamingEmojiId: true),
+        );
+      }
       rethrow;
     }
   }
@@ -129,6 +137,9 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
         updatedEmojis,
         current.debouncedSearchQuery,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData<GuildEmojiSettingsState>(
         current.copyWith(
           emojis: updatedEmojis,
@@ -137,9 +148,11 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
         ),
       );
     } on Object {
-      state = AsyncData<GuildEmojiSettingsState>(
-        current.copyWith(clearDeletingEmojiId: true),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildEmojiSettingsState>(
+          current.copyWith(clearDeletingEmojiId: true),
+        );
+      }
       rethrow;
     }
   }
@@ -195,6 +208,9 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
         failureCount++;
       }
     }
+    if (!ref.mounted) {
+      return GuildEmojiUploadResult(failureCount: files.length);
+    }
     final GuildExpressionsRepository repository = ref.read(
       guildExpressionsRepositoryProvider,
     );
@@ -211,6 +227,9 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
         failureCount += chunk.length;
       }
     }
+    if (!ref.mounted) {
+      return GuildEmojiUploadResult(failureCount: failureCount);
+    }
     final GuildEmojiSettingsState latest = state.value ?? current;
     final List<GuildEmojiSettingsEntry> merged = _sortNewestFirst(
       await repository.listEmojis(guildId),
@@ -219,13 +238,15 @@ class GuildEmojiSettings extends _$GuildEmojiSettings {
       merged,
       latest.debouncedSearchQuery,
     );
-    state = AsyncData<GuildEmojiSettingsState>(
-      latest.copyWith(
-        emojis: merged,
-        filteredIndices: indices,
-        clearUploadingCount: true,
-      ),
-    );
+    if (ref.mounted) {
+      state = AsyncData<GuildEmojiSettingsState>(
+        latest.copyWith(
+          emojis: merged,
+          filteredIndices: indices,
+          clearUploadingCount: true,
+        ),
+      );
+    }
     return GuildEmojiUploadResult(failureCount: failureCount);
   }
 

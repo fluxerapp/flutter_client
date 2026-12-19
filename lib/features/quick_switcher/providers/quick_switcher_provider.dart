@@ -166,6 +166,9 @@ class QuickSwitcher extends _$QuickSwitcher {
     final (QuickSwitcherCandidateSets sets, QuickSwitcherWarmData warm) =
         warmed;
     _warm = warm;
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(
       candidateSets: sets,
       unreadByChannelId: <String, QuickSwitcherUnreadChannel>{
@@ -297,7 +300,8 @@ class QuickSwitcher extends _$QuickSwitcher {
 
   Future<void> _fetchMemberSearch(String rawSearch) async {
     final List<Member> members = await _loader.searchMembers(rawSearch);
-    if (!state.isOpen ||
+    if (!ref.mounted ||
+        !state.isOpen ||
         state.queryMode != QuickSwitcherQueryMode.user ||
         quickSwitcherQueryModeSearch(state.query) != rawSearch) {
       return;

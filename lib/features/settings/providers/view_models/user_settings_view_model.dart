@@ -1287,6 +1287,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
       applyPrivateProfile(profile);
     } on Exception catch (e) {
       talker.error('Failed to load profile', e);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(error: 'Failed to load profile');
     }
   }
@@ -1299,6 +1302,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
   }
 
   void applyPrivateProfile(UserPrivateResponse profile) {
+    if (!ref.mounted) {
+      return;
+    }
     final bool lacksMfaBefore = state.lacksMfa;
     final db = ref.read(fluxerDatabaseProvider);
     unawaited(
@@ -1501,6 +1507,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
   }
 
   Future<void> selectGuild(String? guildId) async {
+    if (!ref.mounted) {
+      return;
+    }
     if (guildId == null) {
       state = state.copyWith(
         selectedGuildId: null,
@@ -1561,6 +1570,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
       final permissions = await ref
           .read(guildPermissionsProvider(readAccountUserId(ref)).notifier)
           .getPermissions(guildId);
+      if (!ref.mounted) {
+        return;
+      }
 
       state = state.copyWith(
         isLoadingGuildProfile: false,
@@ -1579,6 +1591,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
       );
     } on Exception catch (e) {
       talker.error('Failed to load guild profile', e);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         isLoadingGuildProfile: false,
         error: 'Failed to load guild profile',
@@ -1707,6 +1722,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
       reset();
     } on Exception catch (e) {
       talker.error('Failed to save guild profile', e);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         isSaving: false,
         error: 'Failed to save guild profile',
@@ -1748,18 +1766,27 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
 
       await loadProfile();
       await ref.read(currentUserFullProfileProvider.notifier).refresh();
+      if (!ref.mounted) {
+        return;
+      }
       ref
         ..invalidate(ownProfileBadgesSettingsPreviewProvider)
         ..invalidate(ownProfileBadgesPreviewProvider);
       reset();
     } on Exception catch (e) {
       talker.error('Failed to save profile', e);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isSaving: false, error: 'Failed to save profile');
       unawaited(showApiErrorFromRoot(ApiErrorAction.generic, e));
     }
   }
 
   void reset() {
+    if (!ref.mounted) {
+      return;
+    }
     if (state.isPerGuildProfile) {
       _resetGuildEdits();
       state = state.copyWith(
@@ -1805,7 +1832,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(messageDisplayCompact: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(messageDisplayCompact: previous);
+      if (ref.mounted) {
+        state = state.copyWith(messageDisplayCompact: previous);
+      }
       talker.error('Failed to update messageDisplayCompact', e, st);
       rethrow;
     }
@@ -1841,6 +1870,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
     await client.users.updateCurrentUserSettings(
       body: UserSettingsUpdateRequest(trustedDomains: trustedDomains),
     );
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(trustedDomains: trustedDomains);
   }
 
@@ -1852,7 +1884,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(inlineEmbedMedia: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(inlineEmbedMedia: !value);
+      if (ref.mounted) {
+        state = state.copyWith(inlineEmbedMedia: !value);
+      }
       talker.error('Failed to update inlineEmbedMedia', e, st);
       rethrow;
     }
@@ -1866,7 +1900,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(inlineAttachmentMedia: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(inlineAttachmentMedia: !value);
+      if (ref.mounted) {
+        state = state.copyWith(inlineAttachmentMedia: !value);
+      }
       talker.error('Failed to update inlineAttachmentMedia', e, st);
       rethrow;
     }
@@ -1880,7 +1916,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(renderEmbeds: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(renderEmbeds: !value);
+      if (ref.mounted) {
+        state = state.copyWith(renderEmbeds: !value);
+      }
       talker.error('Failed to update renderEmbeds', e, st);
       rethrow;
     }
@@ -1894,7 +1932,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(renderReactions: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(renderReactions: !value);
+      if (ref.mounted) {
+        state = state.copyWith(renderReactions: !value);
+      }
       talker.error('Failed to update renderReactions', e, st);
       rethrow;
     }
@@ -1911,7 +1951,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         ),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(renderSpoilers: previous);
+      if (ref.mounted) {
+        state = state.copyWith(renderSpoilers: previous);
+      }
       talker.error('Failed to update renderSpoilers', e, st);
       rethrow;
     }
@@ -1925,7 +1967,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(gifAutoPlay: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(gifAutoPlay: !value);
+      if (ref.mounted) {
+        state = state.copyWith(gifAutoPlay: !value);
+      }
       talker.error('Failed to update gifAutoPlay', e, st);
       rethrow;
     }
@@ -1939,7 +1983,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(animateEmoji: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(animateEmoji: !value);
+      if (ref.mounted) {
+        state = state.copyWith(animateEmoji: !value);
+      }
       talker.error('Failed to update animateEmoji', e, st);
       rethrow;
     }
@@ -1958,7 +2004,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         ),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(animateStickers: previous);
+      if (ref.mounted) {
+        state = state.copyWith(animateStickers: previous);
+      }
       talker.error('Failed to update animateStickers', e, st);
       rethrow;
     }
@@ -1972,7 +2020,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(defaultHideMutedChannels: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(defaultHideMutedChannels: !value);
+      if (ref.mounted) {
+        state = state.copyWith(defaultHideMutedChannels: !value);
+      }
       talker.error('Failed to update defaultHideMutedChannels', e, st);
       rethrow;
     }
@@ -1987,7 +2037,9 @@ class UserSettingsViewModel extends _$UserSettingsViewModel {
         body: UserSettingsUpdateRequest(developerMode: value),
       );
     } on Object catch (e, st) {
-      state = state.copyWith(developerMode: previous);
+      if (ref.mounted) {
+        state = state.copyWith(developerMode: previous);
+      }
       talker.error('Failed to update developerMode', e, st);
       rethrow;
     }

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/account_sessions/session.dart';
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 
 class AccountSessionsHost extends StatefulWidget {
   const AccountSessionsHost({
@@ -32,6 +33,7 @@ class _AccountSessionsHostState extends State<AccountSessionsHost>
   void initState() {
     super.initState();
     widget.controller.addListener(_onChanged);
+    InstanceEndpoints.imageHosts.addListener(_onImageHostsChanged);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -39,6 +41,7 @@ class _AccountSessionsHostState extends State<AccountSessionsHost>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_onChanged);
+    InstanceEndpoints.imageHosts.removeListener(_onImageHostsChanged);
     super.dispose();
   }
 
@@ -53,6 +56,25 @@ class _AccountSessionsHostState extends State<AccountSessionsHost>
       _active = active;
       _loaded = loaded;
     });
+  }
+
+  void _onImageHostsChanged() {
+    if (!identical(widget.controller.active, _active)) {
+      return;
+    }
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) {
+          context.visitChildElements(_redraw);
+        }
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _redraw(Element element) {
+    element
+      ..markNeedsBuild()
+      ..visitChildren(_redraw);
   }
 
   bool get _isLeavingApp => switch (_lifecycle) {

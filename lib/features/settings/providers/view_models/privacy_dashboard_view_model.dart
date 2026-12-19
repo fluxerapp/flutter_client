@@ -251,6 +251,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to update profile privacy', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(profilePrivacy: previous);
     }
   }
@@ -273,6 +276,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to update friend source flags', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(friendSourceFlags: previous);
     }
   }
@@ -297,6 +303,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to update default guilds restricted', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(defaultGuildsRestricted: previous);
     }
   }
@@ -321,6 +330,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to update bot default guilds restricted', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(botDefaultGuildsRestricted: previous);
     }
   }
@@ -336,6 +348,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to update incoming call flags', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(incomingCallFlags: previous);
     }
   }
@@ -351,6 +366,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to update group DM add permission flags', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(groupDmAddPermissionFlags: previous);
     }
   }
@@ -365,6 +383,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       final user = await client.users.updateVoiceActivitySharingDefault(
         body: VoiceActivitySharingUpdateRequest(shareVoiceActivity: value),
       );
+      if (!ref.mounted) {
+        return false;
+      }
       state = state.copyWith(
         defaultShareVoiceActivity: value,
         lastVoiceActivitySharingChangeAt: user.lastVoiceActivitySharingChangeAt,
@@ -380,6 +401,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       return true;
     } on Object catch (e, st) {
       talker.error('Failed to update voice activity sharing', e, st);
+      if (!ref.mounted) {
+        return false;
+      }
       ref
           .read(toastProvider.notifier)
           .show(
@@ -439,6 +463,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
               : SensitiveMediaGuildFilterLevelInput.fromJson(guildFilter),
         ),
       );
+      if (!ref.mounted) {
+        return;
+      }
 
       state = state.copyWith(
         sensitiveContentFriendDmFilter:
@@ -454,6 +481,9 @@ class PrivacyDashboardViewModel extends _$PrivacyDashboardViewModel {
       );
     } on Object catch (e, st) {
       talker.error('Failed to save sensitive content settings', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isSavingSensitiveContent: false);
       ref
           .read(toastProvider.notifier)

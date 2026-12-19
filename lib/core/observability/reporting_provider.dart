@@ -32,6 +32,9 @@ class ObservabilityReporting extends _$ObservabilityReporting {
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     final bool isEnabled =
         preferences.getBool(kObservabilityReportingEnabledKey) ?? false;
+    if (!ref.mounted) {
+      return;
+    }
     state = isEnabled;
     if (!isEnabled) {
       return;
@@ -47,12 +50,21 @@ class ObservabilityReporting extends _$ObservabilityReporting {
     if (!value) {
       await _observability.stop();
       await preferences.setBool(kObservabilityReportingEnabledKey, false);
+      if (!ref.mounted) {
+        return;
+      }
       state = false;
       return;
     }
     await preferences.setBool(kObservabilityReportingEnabledKey, true);
+    if (!ref.mounted) {
+      return;
+    }
     state = true;
     await _start();
+    if (!ref.mounted) {
+      return;
+    }
     if (!_observability.isEnabled) {
       state = false;
     }
@@ -64,6 +76,9 @@ class ObservabilityReporting extends _$ObservabilityReporting {
       await _observability.start(runtimeInfo: runtimeInfo);
     } on Object {
       await _observability.start();
+    }
+    if (!ref.mounted) {
+      return;
     }
     if (!_observability.isEnabled) {
       state = false;

@@ -336,8 +336,14 @@ class MentionFeedCoordinator extends _$MentionFeedCoordinator {
         includeGuilds: filters.includeGuilds,
         beforeMessageId: beforeMessageId,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(busy: false, hasMore: hasMore);
     } on Object catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(busy: false, lastError: e);
     }
   }

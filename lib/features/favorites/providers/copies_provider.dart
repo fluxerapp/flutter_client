@@ -393,6 +393,9 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
   }
 
   Future<void> _send() async {
+    if (!ref.mounted) {
+      return;
+    }
     final FavoritesCopier? copier = _copier;
     final String? accountId = _accountId;
     if (copier == null || accountId == null) {
@@ -548,7 +551,7 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
   }
 
   void _maybeScheduleSync() {
-    if (_copier == null || !state.config.enabled) {
+    if (!ref.mounted || _copier == null || !state.config.enabled) {
       return;
     }
     if (ref.read(favoriteItemsProvider).status != FavoritesLoadStatus.loaded) {

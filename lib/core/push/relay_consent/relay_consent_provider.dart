@@ -50,6 +50,9 @@ class PushRelayConsent extends _$PushRelayConsent {
         (preferences.getStringList(_kPushRelayConsentDeclinedUsersKey) ??
                 const <String>[])
             .toSet();
+    if (!ref.mounted) {
+      return;
+    }
     state = preferences.getBool(_kPushRelayConsentGrantedKey) ?? false;
     _isLoaded = true;
   }

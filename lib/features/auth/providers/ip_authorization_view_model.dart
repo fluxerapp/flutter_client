@@ -99,6 +99,9 @@ class IpAuthorizationViewModel extends _$IpAuthorizationViewModel {
       final result = await ref
           .read(authRepositoryProvider)
           .pollIpAuthorization(ticket);
+      if (!ref.mounted) {
+        return;
+      }
       switch (result) {
         case IpAuthCompleted(:final session):
           _pollTimer?.cancel();
@@ -114,6 +117,9 @@ class IpAuthorizationViewModel extends _$IpAuthorizationViewModel {
       }
     } on Exception catch (e) {
       _consecutiveErrors++;
+      if (!ref.mounted) {
+        return;
+      }
       if (_consecutiveErrors >= _maxPollErrors) {
         _pollTimer?.cancel();
         talker.error(
@@ -142,6 +148,9 @@ class IpAuthorizationViewModel extends _$IpAuthorizationViewModel {
   }
 
   void _startCountdown(int seconds) {
+    if (!ref.mounted) {
+      return;
+    }
     _countdownTimer?.cancel();
     if (seconds <= 0) {
       return;
@@ -162,6 +171,9 @@ class IpAuthorizationViewModel extends _$IpAuthorizationViewModel {
     }
     try {
       await ref.read(authRepositoryProvider).resendIpAuthorization(ticket);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(resendUsed: true);
       _startCountdown(30);
     } on Exception catch (e) {

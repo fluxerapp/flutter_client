@@ -324,6 +324,22 @@ void main() {
     );
   });
 
+  test('a waiting switch still runs after its own account closed', () async {
+    final pending = await _heldSwitchToUser2();
+
+    final Future<void> second = pending.manager.switchToAccount('user-3');
+    await pumpEventQueue();
+    pending.container.dispose();
+    pending.sessions.hold!.complete();
+    await pending.first;
+    await second;
+
+    expect(pending.sessions.opened, <(String, String?)>[
+      ('user-2', null),
+      ('user-3', null),
+    ]);
+  });
+
   test('a programmatic switch waits for the pending one, then runs', () async {
     final pending = await _heldSwitchToUser2();
 

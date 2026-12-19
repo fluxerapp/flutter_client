@@ -85,6 +85,9 @@ class EntranceSoundLibrary extends _$EntranceSoundLibrary {
     } else {
       selections[scopeId] = soundId;
     }
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData(_current.copyWith(selections: selections));
   }
 
@@ -104,11 +107,13 @@ class EntranceSoundLibrary extends _$EntranceSoundLibrary {
             audio: base64Encode(bytes),
           ),
         );
-    state = AsyncData(
-      _current.copyWith(
-        sounds: <EntranceSoundResponse>[..._current.sounds, sound],
-      ),
-    );
+    if (ref.mounted) {
+      state = AsyncData(
+        _current.copyWith(
+          sounds: <EntranceSoundResponse>[..._current.sounds, sound],
+        ),
+      );
+    }
     return sound;
   }
 
@@ -117,6 +122,9 @@ class EntranceSoundLibrary extends _$EntranceSoundLibrary {
         .read(fluxerClientProvider)
         .users
         .deleteEntranceSound(soundId: soundId);
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData(
       EntranceSoundLibraryState(
         sounds: _current.sounds

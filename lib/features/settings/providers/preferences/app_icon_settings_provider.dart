@@ -105,6 +105,9 @@ class AppIconSettings extends _$AppIconSettings {
       return;
     }
     await writeAndroidAlternateAppIconPreference(choice.alternateIconName);
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncValue.data(
       AppIconSettingsState(
         supported: current.supported,
@@ -121,6 +124,9 @@ class AppIconSettings extends _$AppIconSettings {
       await writeAndroidAlternateAppIconPreference(
         current.selectedAlternateName,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncValue.data(current);
       return;
     }

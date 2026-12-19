@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/session_authorization_header.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
+import 'package:fluxer_app/core/database/device/daos/account_dao.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -14,6 +15,7 @@ import 'package:fluxer_app/core/quick_actions/pending_home_quick_action_provider
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -61,6 +63,9 @@ class AccountManager extends _$AccountManager {
   Future<void> loadAccounts() async {
     final repo = ref.read(authRepositoryProvider);
     final accounts = await repo.getStoredAccounts();
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(accounts: accounts);
   }
 
@@ -73,6 +78,11 @@ class AccountManager extends _$AccountManager {
       return;
     }
     _requestedUserId = userId;
+    final AccountDao accounts = ref.read(deviceDatabaseProvider).accountDao;
+    final AuthRepository repository = ref.read(authRepositoryProvider);
+    final AccountSessionsController? sessions = ref.read(
+      accountSessionsProvider,
+    );
     for (
       Future<void>? pending = _pendingSwitch;
       pending != null;
@@ -90,10 +100,18 @@ class AccountManager extends _$AccountManager {
         throw const AccountSwitchSupersededFailure();
       }
     }
-    final Future<void> pending = _switchTo(userId, path: path);
+    final Future<void> pending = _switchTo(
+      userId,
+      accounts: accounts,
+      repository: repository,
+      sessions: sessions,
+      path: path,
+    );
     _pendingSwitch = pending;
     _pendingUserId = userId;
-    state = state.copyWith(isSwitchPending: true);
+    if (ref.mounted) {
+      state = state.copyWith(isSwitchPending: true);
+    }
     try {
       await pending;
     } finally {
@@ -105,24 +123,24 @@ class AccountManager extends _$AccountManager {
     }
   }
 
-  Future<void> _switchTo(String userId, {String? path}) async {
-    final AccountRow? account = await ref
-        .read(deviceDatabaseProvider)
-        .accountDao
-        .getAccount(userId);
-    final AuthSession? session = await ref
-        .read(authRepositoryProvider)
-        .getSession(userId);
+  Future<void> _switchTo(
+    String userId, {
+    required AccountDao accounts,
+    required AuthRepository repository,
+    required AccountSessionsController? sessions,
+    String? path,
+  }) async {
+    final AccountRow? account = await accounts.getAccount(userId);
+    final AuthSession? session = await repository.getSession(userId);
     if (account == null || !account.isValid || session == null) {
       throw const AuthFailure('Session is no longer valid.');
     }
-    final AccountSessionsController? sessions = ref.read(
-      accountSessionsProvider,
-    );
     if (sessions == null) {
       throw StateError('Account sessions are not running');
     }
-    ref.read(pendingHomeQuickActionProvider.notifier).clear();
+    if (ref.mounted) {
+      ref.read(pendingHomeQuickActionProvider.notifier).clear();
+    }
     await sessions.activate(userId, path: path);
   }
 

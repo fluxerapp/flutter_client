@@ -8,12 +8,15 @@ import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 
 import '../../helpers/open_test_device_database.dart';
+import '../../helpers/well_known_fixture.dart';
 
 class _Hooks implements SessionHooks {
   _Hooks({this.suspendsInactive = false});
@@ -140,6 +143,37 @@ void main() {
     }
   });
 
+  test('every account starts on its own instance', () async {
+    addTearDown(InstanceEndpoints.resetToDefaults);
+    final InstanceConfigSnapshot hosted = selfHostedInstanceSnapshot();
+    for (final String accountId in <String>['b', 'c']) {
+      await device.accountDao.updateInstance(
+        userId: accountId,
+        instanceSnapshotJson: hosted.toJson(),
+      );
+    }
+    String apiOf(AccountSession session) =>
+        session.container.read(activeInstanceProvider).apiBaseUrl;
+    final AccountSessionsController controller = controllerWith(_Hooks())
+      ..open('a');
+    final String official = apiOf(controller.active);
+    await controller.warmBackgroundAccounts();
+
+    expect(
+      controller.loaded
+          .where((AccountSession s) => s.accountId != 'a')
+          .map((AccountSession s) => (s.accountId, apiOf(s))),
+      contains(('c', hosted.apiBaseUrl)),
+    );
+    expect(InstanceEndpoints.media, InstanceEndpoints.defaultMedia);
+
+    expect(apiOf(await controller.activate('b')), hosted.apiBaseUrl);
+    expect(InstanceEndpoints.media, hosted.mediaBaseUrl);
+
+    expect(apiOf(await controller.activate('a')), official);
+    expect(InstanceEndpoints.media, InstanceEndpoints.defaultMedia);
+  });
+
   test('keeps the limit and unloads the least recent', () async {
     final _Hooks hooks = _Hooks();
     final AccountSessionsController controller = controllerWith(hooks)
@@ -196,22 +230,21 @@ void main() {
       _Hooks(suspendsInactive: true),
       limit: 2,
     )..open('a');
-    controller.wakeAccounts(<String>['c', 'b']);
+    await controller.wakeAccounts(<String>['c', 'b']);
 
     expect(loaded(controller), <String>['a', 'c']);
     expect(visibility(controller, 'c'), SessionVisibility.warm);
     expect(controller.active.accountId, 'a');
 
-    controller
-      ..setForeground(foreground: false)
-      ..wakeAccounts(<String>['c']);
+    controller.setForeground(foreground: false);
+    await controller.wakeAccounts(<String>['c']);
     expect(visibility(controller, 'c'), SessionVisibility.suspended);
   });
 
-  test('on desktop looking at other accounts loads nothing', () {
+  test('on desktop looking at other accounts loads nothing', () async {
     final AccountSessionsController controller = controllerWith(_Hooks())
-      ..open('a')
-      ..wakeAccounts(<String>['b']);
+      ..open('a');
+    await controller.wakeAccounts(<String>['b']);
 
     expect(loaded(controller), <String>['a']);
   });

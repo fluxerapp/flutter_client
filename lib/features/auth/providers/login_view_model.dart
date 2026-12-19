@@ -246,6 +246,9 @@ class LoginViewModel extends _$LoginViewModel {
           );
       final String? code = callbackUri.queryParameters['code'];
       final String? callbackState = callbackUri.queryParameters['state'];
+      if (!ref.mounted) {
+        return;
+      }
       if (code == null ||
           code.isEmpty ||
           callbackState == null ||
@@ -267,6 +270,9 @@ class LoginViewModel extends _$LoginViewModel {
       switch (result) {
         case LoginSuccess(:final session):
           final bool restored = await _completeLoginSuccess(session);
+          if (!ref.mounted) {
+            return;
+          }
           state = state.copyWith(
             email: restored ? '' : state.email,
             password: restored ? '' : state.password,
@@ -281,6 +287,9 @@ class LoginViewModel extends _$LoginViewModel {
           );
       }
     } on SsoAuthCancelledException {
+      if (!ref.mounted) {
+        return;
+      }
       if (isAddingAccount) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -291,6 +300,9 @@ class LoginViewModel extends _$LoginViewModel {
         isStartingSso: false,
       );
     } on SignInBrowserLaunchException {
+      if (!ref.mounted) {
+        return;
+      }
       if (isAddingAccount) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -301,6 +313,9 @@ class LoginViewModel extends _$LoginViewModel {
         isStartingSso: false,
       );
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
       if (isAddingAccount) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -310,6 +325,9 @@ class LoginViewModel extends _$LoginViewModel {
           ? _stateAfterAuthFailure(state, error)
           : state.copyWith(ssoError: error.message, isStartingSso: false);
     } on Object catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       if (isAddingAccount) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -397,6 +415,9 @@ class LoginViewModel extends _$LoginViewModel {
       final suggestions = await ref
           .read(authRepositoryProvider)
           .getUsernameSuggestions(globalName: globalName);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(usernameSuggestions: suggestions);
     } on Exception catch (e) {
       talker.warning('[LoginViewModel] Username suggestions failed: $e');
@@ -436,6 +457,9 @@ class LoginViewModel extends _$LoginViewModel {
             inviteCode: inviteCode,
             registrationUrlCode: registrationUrlCode,
           );
+      if (!ref.mounted) {
+        return;
+      }
 
       ref.read(pendingInviteCodeProvider.notifier).consume();
       ref.read(pendingRegistrationUrlCodeProvider.notifier).consume();
@@ -455,21 +479,27 @@ class LoginViewModel extends _$LoginViewModel {
           .read(authInstanceRuntimeConfigProvider)
           .usernameSignIn;
       final restored = await _completeLoginSuccess(signedIn);
-      if (!restored) {
-        state = state.copyWith(
-          errorType: LoginError.unableToCreateAccount,
-          isLoggingIn: false,
-        );
-        return;
+      if (ref.mounted) {
+        state = restored
+            ? state.copyWith(showRegister: false, isLoggingIn: false)
+            : state.copyWith(
+                errorType: LoginError.unableToCreateAccount,
+                isLoggingIn: false,
+              );
       }
-      state = state.copyWith(showRegister: false, isLoggingIn: false);
-      if (offersRecoveryKit) {
+      if (restored && offersRecoveryKit) {
         unawaited(_offerRecoveryKitAfterSignUp(password));
       }
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
       state = _stateAfterAuthFailure(state, error);
     } on Exception catch (e) {
       talker.error('[LoginViewModel] Register error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         errorType: LoginError.unableToCreateAccount,
         isLoggingIn: false,
@@ -526,6 +556,9 @@ class LoginViewModel extends _$LoginViewModel {
           _signedIn?.container
               .read(pendingRecoveryKitProvider.notifier)
               .present(kit);
+          if (!ref.mounted) {
+            return;
+          }
           state = state.copyWith(
             email: '',
             password: '',
@@ -543,9 +576,15 @@ class LoginViewModel extends _$LoginViewModel {
           state = state.copyWith(isLoggingIn: false);
       }
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
       state = _stateAfterAuthFailure(state, error);
     } on Exception catch (e) {
       talker.error('[LoginViewModel] Recover account error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         errorType: LoginError.unableToResetPassword,
         isLoggingIn: false,
@@ -668,11 +707,20 @@ class LoginViewModel extends _$LoginViewModel {
 
     try {
       await ref.read(authRepositoryProvider).forgotPassword(email: email);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(forgotPasswordEmailSent: true, isLoggingIn: false);
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
       state = _stateAfterAuthFailure(state, error);
     } on Exception catch (e) {
       talker.error('[LoginViewModel] Forgot password error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         errorType: LoginError.unableToSendResetLink,
         isLoggingIn: false,
@@ -699,7 +747,7 @@ class LoginViewModel extends _$LoginViewModel {
       switch (result) {
         case LoginSuccess(:final session):
           final restored = await _completeLoginSuccess(session);
-          if (!restored) {
+          if (!ref.mounted || !restored) {
             return;
           }
           state = state.copyWith(
@@ -718,9 +766,15 @@ class LoginViewModel extends _$LoginViewModel {
           state = state.copyWith(resetToken: null, isLoggingIn: false);
       }
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
       state = _stateAfterAuthFailure(state, error);
     } on Exception catch (e) {
       talker.error('[LoginViewModel] Reset password error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         errorType: LoginError.unableToResetPassword,
         isLoggingIn: false,
@@ -770,7 +824,9 @@ class LoginViewModel extends _$LoginViewModel {
           if (!restored) {
             return false;
           }
-          state = state.copyWith(email: '', password: '', isLoggingIn: false);
+          if (ref.mounted) {
+            state = state.copyWith(email: '', password: '', isLoggingIn: false);
+          }
           return true;
         case LoginIpAuthRequired(:final challenge):
           state = state.copyWith(
@@ -783,6 +839,9 @@ class LoginViewModel extends _$LoginViewModel {
           return false;
       }
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return false;
+      }
       if (ref.read(addAccountInstanceGuardProvider) != null) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -809,6 +868,9 @@ class LoginViewModel extends _$LoginViewModel {
       state = _stateAfterAuthFailure(state, error);
       return false;
     } on Exception catch (e) {
+      if (!ref.mounted) {
+        return false;
+      }
       if (ref.read(addAccountInstanceGuardProvider) != null) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -840,6 +902,9 @@ class LoginViewModel extends _$LoginViewModel {
       return true;
     } on Exception catch (error, stackTrace) {
       talker.error('[LoginViewModel] Sign-in failed', error, stackTrace);
+      if (!ref.mounted) {
+        return false;
+      }
       state = state.copyWith(
         errorType: LoginError.unableToSignIn,
         isLoggingIn: false,
@@ -908,12 +973,21 @@ class LoginViewModel extends _$LoginViewModel {
                 .usernameSignIn,
           );
       final bool restored = await _completeLoginSuccess(session);
+      if (!ref.mounted) {
+        return;
+      }
       if (restored) {
         state = state.copyWith(email: '', password: '', isLoggingIn: false);
       }
     } on BrowserSignInCancelledException {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoggingIn: false);
     } on Object catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       if (ref.read(addAccountInstanceGuardProvider) != null) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -961,6 +1035,9 @@ class LoginViewModel extends _$LoginViewModel {
       switch (result) {
         case LoginSuccess(:final session):
           final restored = await _completeLoginSuccess(session);
+          if (!ref.mounted) {
+            return;
+          }
           if (restored) {
             state = state.copyWith(email: '', password: '', isLoggingIn: false);
           }
@@ -973,6 +1050,9 @@ class LoginViewModel extends _$LoginViewModel {
           state = state.copyWith(isLoggingIn: false);
       }
     } on AuthFailure catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
       if (ref.read(addAccountInstanceGuardProvider) != null) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -980,8 +1060,14 @@ class LoginViewModel extends _$LoginViewModel {
       }
       state = _stateAfterAuthFailure(state, error);
     } on PasskeyAuthCancelledException {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoggingIn: false);
     } on AuthenticatorException catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       if (ref.read(addAccountInstanceGuardProvider) != null) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)
@@ -995,6 +1081,9 @@ class LoginViewModel extends _$LoginViewModel {
         isLoggingIn: false,
       );
     } on Object catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       if (ref.read(addAccountInstanceGuardProvider) != null) {
         ref
             .read(addAccountInstanceGuardProvider.notifier)

@@ -3,12 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/account_sessions/account_sessions_host.dart';
 import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
+import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/providers/instance/image_hosts_provider.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../helpers/fake_account_sessions.dart';
 import '../../helpers/open_test_database.dart';
 import '../../helpers/open_test_device_database.dart';
+import '../../helpers/well_known_fixture.dart';
 
 class _Counter extends Notifier<int> {
   @override
@@ -146,4 +150,42 @@ void main() {
     binding.handleMemoryPressure();
     expect(sessions.memoryWarnings, 2);
   });
+
+  testWidgets('images move to a new media host without losing state', (
+    tester,
+  ) async {
+    addTearDown(InstanceEndpoints.resetToDefaults);
+    sessions = _Sessions(openTestDeviceDatabase(), <AccountSession>[
+      _session('a'),
+    ]);
+    await tester.pumpWidget(
+      AccountSessionsHost(controller: sessions, child: const _Avatar()),
+    );
+    expect(find.textContaining(InstanceEndpoints.defaultMedia), findsOneWidget);
+    final ProviderContainer container = sessions.active.container
+      ..listen(imageHostsProvider, (_, _) {});
+    final State<_Avatar> state = tester.state(find.byType(_Avatar));
+
+    selfHostedInstanceSnapshot().apply();
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('https://chat.example/media'), findsOneWidget);
+    expect(tester.state(find.byType(_Avatar)), same(state));
+    expect(container.read(imageHostsProvider).$1, 'https://chat.example/media');
+  });
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  @override
+  Widget build(BuildContext context) => Text(
+    FluxerMediaUrl.userAvatar(userId: '1', hash: 'abc')!,
+    textDirection: TextDirection.ltr,
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
@@ -96,6 +97,7 @@ VoiceCallKitDisplayInfo resolveVoiceCallKitDisplayInfo({
       avatar: FluxerMediaUrl.userAvatar(
         userId: dm.recipientId,
         hash: dm.recipientAvatar,
+        mediaBaseUrl: ref.read(instanceMediaBaseUrlProvider),
       ),
     );
   }

@@ -189,6 +189,9 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
   }
 
   void _removeItems(Iterable<String> itemIds, String? version) {
+    if (!ref.mounted) {
+      return;
+    }
     final Map<String, FavoriteItem> next = <String, FavoriteItem>{
       ...state.byId,
     };
@@ -217,6 +220,9 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
   }
 
   void _settleNonce(String nonce, FavoriteItemWire? wire, String? version) {
+    if (!ref.mounted) {
+      return;
+    }
     final String? tempId = _optimisticByNonce.remove(nonce);
     final Map<String, FavoriteItem> next = <String, FavoriteItem>{
       ...state.byId,
@@ -381,6 +387,9 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     sdk.FavoritesStateResponse remote, {
     bool force = false,
   }) async {
+    if (!ref.mounted) {
+      return;
+    }
     final int generation = ++_syncGeneration;
     state = state.copyWith(state: () => remote);
     if (!remote.ready) {

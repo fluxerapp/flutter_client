@@ -39,6 +39,9 @@ class ScheduledMaintenanceDismissalRead
       maintenanceId: maintenance.id,
       status: maintenanceStatusStorageValue(maintenance),
     );
+    if (!ref.mounted) {
+      return;
+    }
     state = state + 1;
   }
 }

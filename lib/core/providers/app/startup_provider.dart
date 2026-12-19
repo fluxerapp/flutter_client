@@ -14,6 +14,7 @@ import 'package:fluxer_app/core/desktop/notifications/message_notification_bindi
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/gateway/presence_coordinator.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/permissions/route_warmup_listener_provider.dart';
 import 'package:fluxer_app/core/platform/handoff/handoff_target_binding.dart';
@@ -146,7 +147,12 @@ class AppStartup extends _$AppStartup {
     _sessionCheckRetry = null;
     _invalidateGatewayBindings();
     state = const AsyncLoading<void>();
-    state = await AsyncValue.guard<void>(_restoreOrThrow);
+    final AsyncValue<void> restored = await AsyncValue.guard<void>(
+      _restoreOrThrow,
+    );
+    if (ref.mounted) {
+      state = restored;
+    }
   }
 
   Future<void> _restoreOrThrow() async {
@@ -444,11 +450,12 @@ class AppStartup extends _$AppStartup {
         final authRepository = ref.read(authRepositoryProvider);
         final String? accountId = ref.read(sessionAccountIdProvider);
         if (accountId != null) {
-          ref
-              .read(activeInstanceProvider.notifier)
-              .applySnapshot(
-                await authRepository.resolveInstanceSnapshotForUser(accountId),
-              );
+          final InstanceConfigSnapshot stored = await authRepository
+              .resolveInstanceSnapshotForUser(accountId);
+          if (ref.mounted &&
+              stored.toJson() != ref.read(activeInstanceProvider).toJson()) {
+            ref.read(activeInstanceProvider.notifier).applySnapshot(stored);
+          }
         }
       },
     );

@@ -62,7 +62,10 @@ class GuildStickerSettings extends _$GuildStickerSettings {
 
   Future<void> reload() async {
     state = const AsyncLoading<GuildStickerSettingsState>();
-    state = AsyncData<GuildStickerSettingsState>(await _loadState());
+    final GuildStickerSettingsState loaded = await _loadState();
+    if (ref.mounted) {
+      state = AsyncData<GuildStickerSettingsState>(loaded);
+    }
   }
 
   Future<GuildStickerSettingsEntry> createSticker({
@@ -105,18 +108,22 @@ class GuildStickerSettings extends _$GuildStickerSettings {
         stickers,
         current.debouncedSearchQuery,
       );
-      state = AsyncData<GuildStickerSettingsState>(
-        current.copyWith(
-          stickers: stickers,
-          filteredIndices: indices,
-          isSavingSticker: false,
-        ),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildStickerSettingsState>(
+          current.copyWith(
+            stickers: stickers,
+            filteredIndices: indices,
+            isSavingSticker: false,
+          ),
+        );
+      }
       return created;
     } on Object {
-      state = AsyncData<GuildStickerSettingsState>(
-        current.copyWith(isSavingSticker: false),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildStickerSettingsState>(
+          current.copyWith(isSavingSticker: false),
+        );
+      }
       rethrow;
     } finally {
       keepAlive.close();
@@ -160,18 +167,22 @@ class GuildStickerSettings extends _$GuildStickerSettings {
         stickers,
         current.debouncedSearchQuery,
       );
-      state = AsyncData<GuildStickerSettingsState>(
-        current.copyWith(
-          stickers: stickers,
-          filteredIndices: indices,
-          isSavingSticker: false,
-        ),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildStickerSettingsState>(
+          current.copyWith(
+            stickers: stickers,
+            filteredIndices: indices,
+            isSavingSticker: false,
+          ),
+        );
+      }
       return updated;
     } on Object {
-      state = AsyncData<GuildStickerSettingsState>(
-        current.copyWith(isSavingSticker: false),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildStickerSettingsState>(
+          current.copyWith(isSavingSticker: false),
+        );
+      }
       rethrow;
     }
   }
@@ -198,6 +209,9 @@ class GuildStickerSettings extends _$GuildStickerSettings {
         stickers,
         current.debouncedSearchQuery,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData<GuildStickerSettingsState>(
         current.copyWith(
           stickers: stickers,
@@ -206,9 +220,11 @@ class GuildStickerSettings extends _$GuildStickerSettings {
         ),
       );
     } on Object {
-      state = AsyncData<GuildStickerSettingsState>(
-        current.copyWith(clearDeletingStickerId: true),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildStickerSettingsState>(
+          current.copyWith(clearDeletingStickerId: true),
+        );
+      }
       rethrow;
     }
   }

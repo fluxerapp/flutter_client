@@ -48,9 +48,15 @@ class LinkedDevicesViewModel extends _$LinkedDevicesViewModel {
     try {
       final client = ref.read(fluxerClientProvider);
       final result = await client.auth.listAuthSessions();
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoading: false, sessions: result);
     } on Object catch (e, st) {
       talker.error('Failed to load auth sessions', e, st);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoading: false, error: () => 'failed');
     }
   }
@@ -70,6 +76,9 @@ class LinkedDevicesViewModel extends _$LinkedDevicesViewModel {
         ),
       );
       final removed = idHashes.toSet();
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         sessions: state.sessions
             .where((s) => !removed.contains(s.idHash))
@@ -79,9 +88,11 @@ class LinkedDevicesViewModel extends _$LinkedDevicesViewModel {
     } on Object catch (e, st) {
       talker.error('Failed to log out sessions', e, st);
       final attempted = idHashes.toSet();
-      state = state.copyWith(
-        revokingIds: state.revokingIds.difference(attempted),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          revokingIds: state.revokingIds.difference(attempted),
+        );
+      }
       rethrow;
     }
   }

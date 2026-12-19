@@ -167,6 +167,9 @@ class ChannelPins extends _$ChannelPins {
             channelId: channelId,
             before: current.items.last.pinnedAt,
           );
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData(
         current.copyWith(
           items: [...current.items, ...page.items],
@@ -176,6 +179,9 @@ class ChannelPins extends _$ChannelPins {
         ),
       );
     } on Exception {
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData(
         current.copyWith(
           isLoadingMore: false,
@@ -194,6 +200,9 @@ class ChannelPins extends _$ChannelPins {
     await ref
         .read(channelPinsRepositoryProvider)
         .unpinMessage(channelId: channelId, messageId: entry.message.id);
+    if (!ref.mounted) {
+      return;
+    }
 
     state = AsyncData(
       current.copyWith(
