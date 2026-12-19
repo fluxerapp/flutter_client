@@ -164,6 +164,7 @@ class EmbedVideo extends StatelessWidget {
                           child: EmbedTitle(
                             title: embed.title!,
                             url: embed.url,
+                            channelId: channelId,
                           ),
                         ),
                     ],

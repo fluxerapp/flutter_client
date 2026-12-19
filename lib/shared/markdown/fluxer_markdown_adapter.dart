@@ -112,8 +112,12 @@ Widget _fluxerGuildNavigationMentionBuilder(
   FluxerGuildNavigationType type,
   TextStyle style,
 ) {
+  final MessageMarkdownBinding? binding = MessageMarkdownBinding.maybeOf(
+    context,
+  );
   return GuildNavigationMention(
-    guildId: MessageMarkdownBinding.maybeOf(context)?.guildId,
+    channelId: binding?.channelId,
+    guildId: binding?.guildId,
     baseStyle: style,
   );
 }

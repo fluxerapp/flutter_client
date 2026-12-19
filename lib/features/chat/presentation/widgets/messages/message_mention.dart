@@ -176,8 +176,14 @@ class CommandMention extends StatelessWidget {
 }
 
 class GuildNavigationMention extends ConsumerWidget {
-  const GuildNavigationMention({this.guildId, this.baseStyle, super.key});
+  const GuildNavigationMention({
+    this.channelId,
+    this.guildId,
+    this.baseStyle,
+    super.key,
+  });
 
+  final String? channelId;
   final String? guildId;
   final TextStyle? baseStyle;
 
@@ -185,19 +191,24 @@ class GuildNavigationMention extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String? guildId = this.guildId;
+    final String? channelId = this.channelId;
+    final String? guildId =
+        this.guildId ??
+        (channelId == null
+            ? null
+            : ref.watch(channelGuildIdProvider(channelId)).value);
     final style = _mentionTextStyle(
       baseStyle ?? context.textStyles.messageText,
       colors.markupMentionText,
     );
-    final bool interactive =
+    final VoidCallback? onTap =
         guildId != null &&
-        guildId.isNotEmpty &&
-        ref.watch(selfAssignableRolesEntryVisibleProvider(guildId));
+            guildId.isNotEmpty &&
+            ref.watch(selfAssignableRolesEntryVisibleProvider(guildId))
+        ? () => openSelfAssignableRolesPage(context, guildId)
+        : null;
     final Widget pill = _MentionPill(
-      onTap: interactive
-          ? () => openSelfAssignableRolesPage(context, guildId)
-          : null,
+      onTap: onTap,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -213,12 +224,10 @@ class GuildNavigationMention extends ConsumerWidget {
     );
     return Semantics(
       container: true,
-      button: interactive,
+      button: onTap != null,
       label: l10n.selfAssignableRolesPageTitle,
-      hint: interactive ? l10n.selfAssignableRolesPageLinkHint : null,
-      onTap: interactive
-          ? () => openSelfAssignableRolesPage(context, guildId)
-          : null,
+      hint: onTap != null ? l10n.selfAssignableRolesPageLinkHint : null,
+      onTap: onTap,
       excludeSemantics: true,
       child: pill,
     );
