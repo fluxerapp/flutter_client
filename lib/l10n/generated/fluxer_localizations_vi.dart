@@ -24008,4 +24008,101 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String accountOptionsFor(String name) {
     return 'Options for $name';
   }
+
+  @override
+  String get inboxOtherAccounts => 'Other accounts';
+
+  @override
+  String inboxOtherAccountsMentions(int mentionCount, int accountCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mentionCount,
+      locale: localeName,
+      other: '$mentionCount mentions',
+      one: '1 mention',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      accountCount,
+      locale: localeName,
+      other: '$accountCount other accounts',
+      one: '1 other account',
+    );
+    return '$_temp0 on $_temp1';
+  }
+
+  @override
+  String inboxOtherAccountsUnread(int accountCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      accountCount,
+      locale: localeName,
+      other: '$accountCount other accounts',
+      one: '1 other account',
+    );
+    return 'Unread messages on $_temp0';
+  }
+
+  @override
+  String get inboxOtherAccountsShow => 'Show activity on other accounts';
+
+  @override
+  String get inboxOtherAccountsHide => 'Hide activity on other accounts';
+
+  @override
+  String get inboxOtherAccountsEmpty => 'Nothing new on your other accounts.';
+
+  @override
+  String get inboxSwitch => 'Switch';
+
+  @override
+  String inboxSwitchTo(String accountName) {
+    return 'Switch to $accountName';
+  }
+
+  @override
+  String inboxMarkChannelRead(String channelName, String accountName) {
+    return 'Mark $channelName as read on $accountName';
+  }
+
+  @override
+  String inboxChannelOnAccount(
+    String channelName,
+    String communityName,
+    String accountName,
+  ) {
+    return '$channelName in $communityName on $accountName';
+  }
+
+  @override
+  String inboxConversationOnAccount(String channelName, String accountName) {
+    return '$channelName on $accountName';
+  }
+
+  @override
+  String get inboxRecentMentions => 'Recent mentions';
+
+  @override
+  String inboxMentionFrom(
+    String authorName,
+    String channelName,
+    String accountName,
+  ) {
+    return 'Mention from $authorName in $channelName on $accountName';
+  }
+
+  @override
+  String inboxMentionPlace(String channelName, String communityName) {
+    return '$channelName · $communityName';
+  }
+
+  @override
+  String get inboxDirectMessage => 'Direct message';
+
+  @override
+  String get inboxMentionsFailed => 'Couldn\'t load this account\'s mentions.';
+
+  @override
+  String get inboxMentionsTryAgain => 'Try again';
+
+  @override
+  String get inboxMentionsHidden =>
+      'This account\'s own mention filters hide some mentions here.';
 }

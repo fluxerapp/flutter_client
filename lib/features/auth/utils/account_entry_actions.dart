@@ -21,8 +21,9 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 Future<void> openAccountEntry(
   BuildContext context,
   WidgetRef ref,
-  AccountEntry entry,
-) async {
+  AccountEntry entry, {
+  String? path,
+}) async {
   if (entry.isCurrent) {
     return;
   }
@@ -33,7 +34,7 @@ Future<void> openAccountEntry(
   ).accountSwitchedTo(entry.account.displayName);
   final TextDirection direction = Directionality.of(context);
   final view = View.of(context);
-  await actions.switchTo(entry.account);
+  await actions.switchTo(entry.account, redirectPath: path);
   if (sessions?.active.accountId == entry.account.userId) {
     unawaited(SemanticsService.sendAnnouncement(view, announcement, direction));
   }

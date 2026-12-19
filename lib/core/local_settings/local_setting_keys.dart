@@ -171,6 +171,10 @@ abstract final class LocalSettingKeys {
         codec: BoolSettingCodec(),
       );
 
+  static const DeviceFlag otherAccountsInboxCollapsed = DeviceFlag(
+    'other_accounts_inbox_collapsed',
+  );
+
   static const DeviceSettingKey<List<String>> accountSwitcherOrder =
       DeviceSettingKey<List<String>>(
         'account_switcher_order_v1',

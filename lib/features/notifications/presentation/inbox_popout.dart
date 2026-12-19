@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mention_filters_sheet.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/other_accounts/section.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/unreads_body.dart';
 import 'package:fluxer_app/features/notifications/providers/inbox_tab_request_provider.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
@@ -257,6 +258,7 @@ class InboxPopout extends ConsumerStatefulWidget {
 
 class _InboxPopoutState extends ConsumerState<InboxPopout> {
   static const double _kSidebarWidth = 46;
+  static const double _kOtherAccountsMaxHeight = 0.45;
 
   late InboxTab _activeTab = widget.initialTab ?? InboxTab.unreads;
 
@@ -316,7 +318,7 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
     final bool desktop = usesDesktopPointerUi(context);
     final bool bookmarks = ref.watch(favoritesEnabledProvider);
 
-    return Row(
+    final Widget tabs = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         DecoratedBox(
@@ -409,6 +411,18 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
           },
         ),
       ],
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          OtherAccountsInboxSection(
+            maxHeight: constraints.maxHeight * _kOtherAccountsMaxHeight,
+            onClose: widget.onClose,
+          ),
+          Expanded(child: tabs),
+        ],
+      ),
     );
   }
 }

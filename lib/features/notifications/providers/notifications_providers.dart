@@ -310,9 +310,13 @@ class MentionFeedCoordinator extends _$MentionFeedCoordinator {
         includeRoles: filters.includeRoles,
         includeGuilds: filters.includeGuilds,
       );
-      state = MentionFeedUiState(fetched: true, hasMore: hasMore);
+      if (ref.mounted) {
+        state = MentionFeedUiState(fetched: true, hasMore: hasMore);
+      }
     } on Object catch (e) {
-      state = MentionFeedUiState(fetched: true, lastError: e);
+      if (ref.mounted) {
+        state = MentionFeedUiState(fetched: true, lastError: e);
+      }
     }
   }
 

@@ -191,6 +191,31 @@ void main() {
     expect(loaded(controller), <String>['a']);
   });
 
+  test('on phones looking at other accounts loads one that fits', () async {
+    final AccountSessionsController controller = controllerWith(
+      _Hooks(suspendsInactive: true),
+      limit: 2,
+    )..open('a');
+    controller.wakeAccounts(<String>['c', 'b']);
+
+    expect(loaded(controller), <String>['a', 'c']);
+    expect(visibility(controller, 'c'), SessionVisibility.warm);
+    expect(controller.active.accountId, 'a');
+
+    controller
+      ..setForeground(foreground: false)
+      ..wakeAccounts(<String>['c']);
+    expect(visibility(controller, 'c'), SessionVisibility.suspended);
+  });
+
+  test('on desktop looking at other accounts loads nothing', () {
+    final AccountSessionsController controller = controllerWith(_Hooks())
+      ..open('a')
+      ..wakeAccounts(<String>['b']);
+
+    expect(loaded(controller), <String>['a']);
+  });
+
   test('desktop loads the other accounts up to the limit', () async {
     final AccountSessionsController controller = controllerWith(_Hooks())
       ..open('a');

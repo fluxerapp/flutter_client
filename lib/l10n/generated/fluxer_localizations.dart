@@ -38115,6 +38115,122 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Options for {name}'**
   String accountOptionsFor(String name);
+
+  /// Heading of the inbox section with unread channels and mentions of the other signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Other accounts'**
+  String get inboxOtherAccounts;
+
+  /// Summary in the inbox. {mentionCount} is the total number of mentions and {accountCount} is how many other accounts have mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'{mentionCount, plural, =1{1 mention} other{{mentionCount} mentions}} on {accountCount, plural, =1{1 other account} other{{accountCount} other accounts}}'**
+  String inboxOtherAccountsMentions(int mentionCount, int accountCount);
+
+  /// Summary in the inbox when other accounts have unread messages but no mentions. {accountCount} is how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages on {accountCount, plural, =1{1 other account} other{{accountCount} other accounts}}'**
+  String inboxOtherAccountsUnread(int accountCount);
+
+  /// Screen reader hint for the button that expands the other accounts section in the inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Show activity on other accounts'**
+  String get inboxOtherAccountsShow;
+
+  /// Screen reader hint for the button that collapses the other accounts section in the inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide activity on other accounts'**
+  String get inboxOtherAccountsHide;
+
+  /// Shown in the other accounts sheet of the inbox once everything has been read.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new on your other accounts.'**
+  String get inboxOtherAccountsEmpty;
+
+  /// Button in the inbox that switches to another signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get inboxSwitch;
+
+  /// Accessible label of the switch button in the inbox. {accountName} is the account's display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {accountName}'**
+  String inboxSwitchTo(String accountName);
+
+  /// Accessible label of the button that marks a channel on another account as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {channelName} as read on {accountName}'**
+  String inboxMarkChannelRead(String channelName, String accountName);
+
+  /// Accessible label of an inbox row that opens a channel on another account.
+  ///
+  /// In en, this message translates to:
+  /// **'{channelName} in {communityName} on {accountName}'**
+  String inboxChannelOnAccount(
+    String channelName,
+    String communityName,
+    String accountName,
+  );
+
+  /// Accessible label of an inbox row that opens a direct message on another account. {channelName} is the conversation name.
+  ///
+  /// In en, this message translates to:
+  /// **'{channelName} on {accountName}'**
+  String inboxConversationOnAccount(String channelName, String accountName);
+
+  /// Small heading above the newest mentions of another account in the inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent mentions'**
+  String get inboxRecentMentions;
+
+  /// Accessible label of an inbox row that opens a mention on another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention from {authorName} in {channelName} on {accountName}'**
+  String inboxMentionFrom(
+    String authorName,
+    String channelName,
+    String accountName,
+  );
+
+  /// Where a mention on another account was written. Keep the middle dot between the two names.
+  ///
+  /// In en, this message translates to:
+  /// **'{channelName} · {communityName}'**
+  String inboxMentionPlace(String channelName, String communityName);
+
+  /// Where a mention on another account was written, when it was a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct message'**
+  String get inboxDirectMessage;
+
+  /// Shown in the inbox under another account when its recent mentions could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this account\'s mentions.'**
+  String get inboxMentionsFailed;
+
+  /// Button that loads another account's mentions again after it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get inboxMentionsTryAgain;
+
+  /// Shown in the inbox under another account when that account filters out @everyone, role or community mentions that this inbox would show.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s own mention filters hide some mentions here.'**
+  String get inboxMentionsHidden;
 }
 
 class _FluxerLocalizationsDelegate

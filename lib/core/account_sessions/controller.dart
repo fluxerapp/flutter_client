@@ -205,6 +205,22 @@ class AccountSessionsController extends ChangeNotifier {
     });
   }
 
+  void wakeAccounts(Iterable<String> accountIds) {
+    if (!hooks.suspendsInactive || !_foreground) {
+      return;
+    }
+    preconnect();
+    for (final String accountId in accountIds) {
+      if (_sessions.length >= loadedLimit) {
+        return;
+      }
+      if (sessionFor(accountId) == null) {
+        _load(accountId, visibility: SessionVisibility.warm);
+        notifyListeners();
+      }
+    }
+  }
+
   void setForeground({required bool foreground}) {
     if (_foreground == foreground) {
       return;

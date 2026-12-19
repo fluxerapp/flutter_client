@@ -29417,5 +29417,141 @@
         "type": "String"
       }
     }
+  },
+  "inboxOtherAccounts": "Other accounts",
+  "@inboxOtherAccounts": {
+    "description": "Heading of the inbox section with unread channels and mentions of the other signed-in accounts."
+  },
+  "inboxOtherAccountsMentions": "{mentionCount, plural, =1{1 mention} other{{mentionCount} mentions}} on {accountCount, plural, =1{1 other account} other{{accountCount} other accounts}}",
+  "@inboxOtherAccountsMentions": {
+    "description": "Summary in the inbox. {mentionCount} is the total number of mentions and {accountCount} is how many other accounts have mentions.",
+    "placeholders": {
+      "mentionCount": {
+        "type": "int"
+      },
+      "accountCount": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxOtherAccountsUnread": "Unread messages on {accountCount, plural, =1{1 other account} other{{accountCount} other accounts}}",
+  "@inboxOtherAccountsUnread": {
+    "description": "Summary in the inbox when other accounts have unread messages but no mentions. {accountCount} is how many.",
+    "placeholders": {
+      "accountCount": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxOtherAccountsShow": "Show activity on other accounts",
+  "@inboxOtherAccountsShow": {
+    "description": "Screen reader hint for the button that expands the other accounts section in the inbox."
+  },
+  "inboxOtherAccountsHide": "Hide activity on other accounts",
+  "@inboxOtherAccountsHide": {
+    "description": "Screen reader hint for the button that collapses the other accounts section in the inbox."
+  },
+  "inboxOtherAccountsEmpty": "Nothing new on your other accounts.",
+  "@inboxOtherAccountsEmpty": {
+    "description": "Shown in the other accounts sheet of the inbox once everything has been read."
+  },
+  "inboxSwitch": "Switch",
+  "@inboxSwitch": {
+    "description": "Button in the inbox that switches to another signed-in account."
+  },
+  "inboxSwitchTo": "Switch to {accountName}",
+  "@inboxSwitchTo": {
+    "description": "Accessible label of the switch button in the inbox. {accountName} is the account's display name.",
+    "placeholders": {
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxMarkChannelRead": "Mark {channelName} as read on {accountName}",
+  "@inboxMarkChannelRead": {
+    "description": "Accessible label of the button that marks a channel on another account as read.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxChannelOnAccount": "{channelName} in {communityName} on {accountName}",
+  "@inboxChannelOnAccount": {
+    "description": "Accessible label of an inbox row that opens a channel on another account.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "communityName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxConversationOnAccount": "{channelName} on {accountName}",
+  "@inboxConversationOnAccount": {
+    "description": "Accessible label of an inbox row that opens a direct message on another account. {channelName} is the conversation name.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxRecentMentions": "Recent mentions",
+  "@inboxRecentMentions": {
+    "description": "Small heading above the newest mentions of another account in the inbox."
+  },
+  "inboxMentionFrom": "Mention from {authorName} in {channelName} on {accountName}",
+  "@inboxMentionFrom": {
+    "description": "Accessible label of an inbox row that opens a mention on another account.",
+    "placeholders": {
+      "authorName": {
+        "type": "String"
+      },
+      "channelName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxMentionPlace": "{channelName} · {communityName}",
+  "@inboxMentionPlace": {
+    "description": "Where a mention on another account was written. Keep the middle dot between the two names.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxDirectMessage": "Direct message",
+  "@inboxDirectMessage": {
+    "description": "Where a mention on another account was written, when it was a direct message."
+  },
+  "inboxMentionsFailed": "Couldn't load this account's mentions.",
+  "@inboxMentionsFailed": {
+    "description": "Shown in the inbox under another account when its recent mentions could not be loaded."
+  },
+  "inboxMentionsTryAgain": "Try again",
+  "@inboxMentionsTryAgain": {
+    "description": "Button that loads another account's mentions again after it failed."
+  },
+  "inboxMentionsHidden": "This account's own mention filters hide some mentions here.",
+  "@inboxMentionsHidden": {
+    "description": "Shown in the inbox under another account when that account filters out @everyone, role or community mentions that this inbox would show."
   }
 }

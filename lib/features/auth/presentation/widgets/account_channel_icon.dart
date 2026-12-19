@@ -6,8 +6,8 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
-class QuickSwitcherOtherAccountIcon extends StatelessWidget {
-  const QuickSwitcherOtherAccountIcon({
+class AccountChannelIcon extends StatelessWidget {
+  const AccountChannelIcon({
     required this.account,
     required this.channelType,
     required this.color,
@@ -64,10 +64,12 @@ class QuickSwitcherOtherAccountIcon extends StatelessWidget {
               center: size - badge / 2 - size * _kOffset,
               radius: badge / 2 + size * _kCutout,
             ),
-            child: FluxerAvatar(
+            child: FluxerAvatar.user(
+              userId: account.userId,
               imageUrl: account.avatarUrl(),
               fallbackText: account.displayName,
               size: size,
+              showStatus: false,
             ),
           ),
           Positioned(
