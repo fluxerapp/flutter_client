@@ -234,7 +234,6 @@ class _LanguageOptionItem extends StatelessWidget {
                               style: context.textStyles.smallText.copyWith(
                                 color: colors.textTertiary,
                                 fontSize: 11,
-                                letterSpacing: 0,
                               ),
                             ),
                           ),

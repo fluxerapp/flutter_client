@@ -62,13 +62,10 @@ TextStyle fluxerDesktopRowSubtextStyle(BuildContext context) =>
       color: fluxerDesktopSubtleText(context.colors),
     );
 
-TextStyle fluxerDesktopEyebrowStyle(BuildContext context) =>
-    context.textStyles.smallText.copyWith(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      height: 16 / 11,
-      letterSpacing: 0,
-    );
+TextStyle fluxerDesktopEyebrowStyle(BuildContext context) => context
+    .textStyles
+    .smallText
+    .copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 16 / 11);
 
 TextStyle fluxerDesktopDescriptionStyle(BuildContext context) => context
     .textStyles

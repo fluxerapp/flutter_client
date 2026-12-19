@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
@@ -43,6 +44,18 @@ ThemeData cachedFluxerTheme({
   );
 }
 
+Typography _unspacedTypography(ColorScheme colorScheme) {
+  final Typography material = Typography.material2021(
+    platform: defaultTargetPlatform,
+    colorScheme: colorScheme,
+  );
+  return material.copyWith(
+    englishLike: material.englishLike.apply(letterSpacingFactor: 0),
+    dense: material.dense.apply(letterSpacingFactor: 0),
+    tall: material.tall.apply(letterSpacingFactor: 0),
+  );
+}
+
 ThemeData buildFluxerTheme({
   required FluxerColorTheme colorTheme,
   required FluxerTextTheme textTheme,
@@ -50,9 +63,23 @@ ThemeData buildFluxerTheme({
   Brightness brightness = Brightness.dark,
 }) {
   final fontFamily = textTheme.messageText.fontFamily;
+  final ColorScheme colorScheme = ColorScheme(
+    brightness: brightness,
+    primary: colorTheme.brandPrimary,
+    onPrimary: colorTheme.brandPrimaryFill,
+    secondary: colorTheme.brandSecondary,
+    onSecondary: colorTheme.brandPrimaryFill,
+    error: colorTheme.accentDanger,
+    onError: colorTheme.brandPrimaryFill,
+    surface: colorTheme.backgroundPrimary,
+    onSurface: colorTheme.textPrimary,
+    surfaceContainerHighest: colorTheme.backgroundTertiary,
+    outline: colorTheme.borderColor,
+  );
 
   return ThemeData(
     brightness: brightness,
+    typography: _unspacedTypography(colorScheme),
     fontFamily: fontFamily,
     scaffoldBackgroundColor: colorTheme.backgroundPrimary,
     canvasColor: colorTheme.backgroundSecondary,
@@ -66,19 +93,7 @@ ThemeData buildFluxerTheme({
       layoutTheme,
       const FluxerMotionTheme.standard(),
     ],
-    colorScheme: ColorScheme(
-      brightness: brightness,
-      primary: colorTheme.brandPrimary,
-      onPrimary: colorTheme.brandPrimaryFill,
-      secondary: colorTheme.brandSecondary,
-      onSecondary: colorTheme.brandPrimaryFill,
-      error: colorTheme.accentDanger,
-      onError: colorTheme.brandPrimaryFill,
-      surface: colorTheme.backgroundPrimary,
-      onSurface: colorTheme.textPrimary,
-      surfaceContainerHighest: colorTheme.backgroundTertiary,
-      outline: colorTheme.borderColor,
-    ),
+    colorScheme: colorScheme,
     textTheme: TextTheme(
       bodyLarge: textTheme.messageText,
       bodyMedium: textTheme.bodyMedium,

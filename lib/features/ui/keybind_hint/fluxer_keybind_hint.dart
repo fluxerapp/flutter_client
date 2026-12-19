@@ -68,7 +68,6 @@ class FluxerKeybindHint extends StatelessWidget {
       color: isKeycap ? colors.textPrimary : colors.textSecondary,
       fontWeight: metrics.fontWeight,
       fontSize: metrics.fontSize,
-      letterSpacing: style == FluxerKeybindHintStyle.cheatsheet ? 0 : null,
       height: 1,
     );
 
@@ -144,7 +143,6 @@ class FluxerKeybindHint extends StatelessWidget {
               style: context.textStyles.smallText.copyWith(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
-                letterSpacing: 0,
                 height: 1,
                 color: isLight
                     ? const Color(0xFFFFFFFF)
@@ -187,7 +185,6 @@ class FluxerKeybindHint extends StatelessWidget {
                 color: foreground,
                 fontSize: _kKeybindSymbols.contains(key) ? 13 : 11,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0,
                 height: 1,
               ),
             ),

@@ -150,7 +150,6 @@ class _DesktopVoiceConnectionAvatarStack extends StatelessWidget {
                   style: context.textStyles.smallText.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: 0,
                     color: colors.textSecondary,
                   ),
                 ),

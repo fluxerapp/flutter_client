@@ -302,7 +302,6 @@ class ComposerAutocompletePanelBody extends StatelessWidget {
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: context.colors.textPrimaryMuted,
-                                    letterSpacing: 0,
                                   ),
                                 ),
                               ),

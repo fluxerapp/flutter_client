@@ -25,7 +25,6 @@ class FluxerSettingsStatusBadge extends StatelessWidget {
               fontSize: 10,
               fontWeight: FontWeight.w700,
               height: 1,
-              letterSpacing: 0,
             ),
           ),
         ),

@@ -46,56 +46,53 @@ class OtherAccountsSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String label = _label(FluxerLocalizations.of(context));
-    return DefaultTextStyle(
-      style: context.textStyles.bodyMedium,
-      child: FluxerTappable(
-        onTap: onTap,
-        expanded: expanded,
-        semanticLabel: label,
-        semanticHint: semanticHint,
-        excludeChildSemantics: true,
-        builder: (BuildContext context, Set<WidgetState> states) => Container(
-          constraints: const BoxConstraints(minHeight: _kMinHeight),
-          color: states.contains(WidgetState.hovered)
-              ? context.colors.backgroundModifierHover
-              : null,
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: 8,
-          ),
-          child: Row(
-            children: <Widget>[
-              FluxerAvatarStack(
-                size: _kAvatarSize,
-                maxVisible: _kMaxAvatars,
-                outlineWidth: 0,
-                avatars: <Widget>[
-                  for (final AccountEntry entry in entries)
-                    FluxerAvatar.user(
-                      userId: entry.account.userId,
-                      imageUrl: entry.account.avatarUrl(),
-                      fallbackText: entry.account.displayName,
-                      size: _kAvatarSize,
-                      showStatus: false,
-                    ),
-                ],
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.label.copyWith(
-                    color: context.colors.textPrimary,
-                    fontWeight: FontWeight.w600,
+    return FluxerTappable(
+      onTap: onTap,
+      expanded: expanded,
+      semanticLabel: label,
+      semanticHint: semanticHint,
+      excludeChildSemantics: true,
+      builder: (BuildContext context, Set<WidgetState> states) => Container(
+        constraints: const BoxConstraints(minHeight: _kMinHeight),
+        color: states.contains(WidgetState.hovered)
+            ? context.colors.backgroundModifierHover
+            : null,
+        padding: EdgeInsets.symmetric(
+          horizontal: horizontalPadding,
+          vertical: 8,
+        ),
+        child: Row(
+          children: <Widget>[
+            FluxerAvatarStack(
+              size: _kAvatarSize,
+              maxVisible: _kMaxAvatars,
+              outlineWidth: 0,
+              avatars: <Widget>[
+                for (final AccountEntry entry in entries)
+                  FluxerAvatar.user(
+                    userId: entry.account.userId,
+                    imageUrl: entry.account.avatarUrl(),
+                    fallbackText: entry.account.displayName,
+                    size: _kAvatarSize,
+                    showStatus: false,
                   ),
+              ],
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.label.copyWith(
+                  color: context.colors.textPrimary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(width: 12),
-              trailing,
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            trailing,
+          ],
         ),
       ),
     );

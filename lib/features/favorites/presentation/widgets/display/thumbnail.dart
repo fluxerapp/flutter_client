@@ -303,7 +303,6 @@ class _MissingMedia extends StatelessWidget {
                     color: colors.textPrimaryMuted,
                     fontWeight: FontWeight.w500,
                     height: 16 / 12,
-                    letterSpacing: 0,
                   ),
                 ),
               ),
@@ -372,7 +371,6 @@ class _GlyphCard extends StatelessWidget {
                       style: context.textStyles.smallText.copyWith(
                         color: colors.textPrimary,
                         height: 16 / 12,
-                        letterSpacing: 0,
                       ),
                     ),
                   ),
@@ -423,7 +421,6 @@ class _LinkCard extends StatelessWidget {
                   style: context.textStyles.smallText.copyWith(
                     color: colors.textPrimary,
                     height: 16 / 12,
-                    letterSpacing: 0,
                   ),
                 ),
               ),

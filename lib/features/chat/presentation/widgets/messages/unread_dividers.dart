@@ -198,7 +198,6 @@ class _UnreadDateLabel extends ConsumerWidget {
           fontSize: 12,
           fontWeight: FontWeight.w500,
           height: 1,
-          letterSpacing: 0,
           shadows: onWallpaper
               ? const <Shadow>[Shadow(color: Color(0xCC000000), blurRadius: 4)]
               : null,

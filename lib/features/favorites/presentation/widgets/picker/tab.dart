@@ -634,7 +634,6 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               height: 16 / 12,
-              letterSpacing: 0,
             ),
           ),
         ),

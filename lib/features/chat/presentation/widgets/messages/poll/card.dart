@@ -261,19 +261,14 @@ class _PollCardState extends ConsumerState<PollCard> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(_kPadding),
-                child: DefaultTextStyle.merge(
-                  style: const TextStyle(letterSpacing: 0),
-                  child: LayoutBuilder(
-                    builder:
-                        (BuildContext context, BoxConstraints constraints) =>
-                            _buildContent(
-                              context,
-                              l10n,
-                              channel: channel,
-                              compact:
-                                  constraints.maxWidth <= _kCompactContentWidth,
-                            ),
-                  ),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) =>
+                      _buildContent(
+                        context,
+                        l10n,
+                        channel: channel,
+                        compact: constraints.maxWidth <= _kCompactContentWidth,
+                      ),
                 ),
               ),
             ),

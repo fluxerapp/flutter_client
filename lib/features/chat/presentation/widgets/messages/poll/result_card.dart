@@ -128,37 +128,33 @@ class PollResultCard extends ConsumerWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(letterSpacing: 0),
-            child: onViewPoll == null
-                ? summary
-                : LayoutBuilder(
-                    builder:
-                        (BuildContext context, BoxConstraints constraints) {
-                          final Widget button = FluxerButton.secondary(
-                            label: l10n.pollResultViewPoll,
-                            size: FluxerButtonSize.small,
-                            fitContent: true,
-                            onPressed: onViewPoll,
-                          );
-                          if (constraints.maxWidth < _kStackedMaxWidth) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 12,
-                              children: <Widget>[summary, button],
-                            );
-                          }
-                          return Row(
-                            spacing: 12,
-                            children: <Widget>[
-                              Expanded(child: summary),
-                              button,
-                            ],
-                          );
-                        },
-                  ),
-          ),
+          child: onViewPoll == null
+              ? summary
+              : LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    final Widget button = FluxerButton.secondary(
+                      label: l10n.pollResultViewPoll,
+                      size: FluxerButtonSize.small,
+                      fitContent: true,
+                      onPressed: onViewPoll,
+                    );
+                    if (constraints.maxWidth < _kStackedMaxWidth) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 12,
+                        children: <Widget>[summary, button],
+                      );
+                    }
+                    return Row(
+                      spacing: 12,
+                      children: <Widget>[
+                        Expanded(child: summary),
+                        button,
+                      ],
+                    );
+                  },
+                ),
         ),
       ),
     );
