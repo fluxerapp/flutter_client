@@ -1716,7 +1716,7 @@
     "@premiumWarningPendingDiscriminator": {
         "description": "Warning shown when premium user is about to change their discriminator."
     },
-    "premiumWarningActiveDiscriminator": "Özel 4 haneli etiketin (#{discriminator}) Plutonium aboneliğin aktif olduğu sürece geçerlidir. Aboneliğin sona ererse ya da yenilenmezse 3 günlük ödemesiz dönemin ardından etiketin rastgele bir sayıya geri döner.",
+    "premiumWarningActiveDiscriminator": "Özel 4 haneli etiketin (#{discriminator}) Plutonium aboneliğin aktif olduğu sürece geçerlidir. Aboneliğin sona ererse veya yenilenmezse 3 günlük ödemesiz dönemin ardından etiketin rastgele bir sayıya geri döner.",
     "@premiumWarningActiveDiscriminator": {
         "description": "Warning shown when premium user already has a custom discriminator.",
         "placeholders": {
@@ -2357,7 +2357,7 @@
     "@securityPasskeyNameLabel": {
         "description": "Label for passkey name input."
     },
-    "securityPasskeyNameHint": "örn. YubiKey, iPhone, iş bilgisayarı",
+    "securityPasskeyNameHint": "ör. YubiKey, iPhone, iş bilgisayarı",
     "@securityPasskeyNameHint": {
         "description": "Hint for passkey name input."
     },
@@ -2409,7 +2409,7 @@
     "@backupCodesTitle": {
         "description": "Title for backup codes sheet."
     },
-    "backupCodesWarning": "Kimlik doğrulama uygulamana erişimini kaybedersen ve bu kodlar elinde değilse hesabına bir daha erişemezsin. Kodları şimdi indir ya da kopyala ve güvenli bir yerde sakla.",
+    "backupCodesWarning": "Kimlik doğrulama uygulamana erişimini kaybedersen ve bu kodlar elinde değilse hesabına bir daha erişemezsin. Kodları şimdi indir veya kopyala ve güvenli bir yerde sakla.",
     "@backupCodesWarning": {
         "description": "Warning about backup codes."
     },
@@ -3447,7 +3447,7 @@
     "@linkedDevicesTitle": {
         "description": "Heading for the Linked Devices settings page."
     },
-    "linkedDevicesDescription": "Hesabına giriş yapmış tüm cihazları gör. Tanımadığın oturumları kapat.",
+    "linkedDevicesDescription": "Hesabına giriş yapılmış tüm cihazları gör. Tanımadığın oturumları kapat.",
     "@linkedDevicesDescription": {
         "description": "Description shown under the Linked Devices heading."
     },
@@ -6231,7 +6231,7 @@
     "@instanceUrlPlaceholder": {
         "description": "Placeholder for the self-hosted instance URL input."
     },
-    "instanceUrlHelper": "Resmi sunucu için fluxer.com'u ya da kendi barındırdığın bir sunucunun tam URL'sini kullan.",
+    "instanceUrlHelper": "Resmi sunucu için fluxer.com'u veya kendi barındırdığın bir sunucunun tam URL'sini kullan.",
     "@instanceUrlHelper": {
         "description": "Helper text explaining official vs self-hosted instance URLs."
     },
@@ -6566,7 +6566,7 @@
     "@guildNavbarCopied": {
         "description": "Button label after copying the invite link."
     },
-    "guildNavbarInviteExpiresSevenDays": "Davet bağlantının süresi 7 gün içinde dolar.",
+    "guildNavbarInviteExpiresSevenDays": "Davet bağlantının süresi 7 gün sonra dolar.",
     "@guildNavbarInviteExpiresSevenDays": {
         "description": "Default invite link expiry notice."
     },
@@ -6574,7 +6574,7 @@
     "@guildNavbarInviteNeverExpires": {
         "description": "Notice when an invite link has no expiry."
     },
-    "guildNavbarInviteExpiresIn": "Davet bağlantının süresi {duration} içinde dolar.",
+    "guildNavbarInviteExpiresIn": "Davet bağlantının süresi {duration} sonra dolar.",
     "@guildNavbarInviteExpiresIn": {
         "description": "Notice when an invite link expires after a custom duration.",
         "placeholders": {
@@ -10639,7 +10639,7 @@
     "@groupDmGroupIcon": {
         "description": "Label for the group icon section in edit group."
     },
-    "groupDmInviteExpires24Hours": "Davetin 24 saat içinde sona erecek",
+    "groupDmInviteExpires24Hours": "Davetin 24 saat sonra sona erecek",
     "@groupDmInviteExpires24Hours": {
         "description": "Note below the invite link field in add friends to group."
     },
@@ -13926,7 +13926,7 @@
     "@channelDetailsSearchMoreFiltersPickDate": {
         "description": "Prompt to pick a date in the More filters sheet."
     },
-    "channelDetailsSearchMoreFiltersLink": "Bağlantı ana bilgisayar adı",
+    "channelDetailsSearchMoreFiltersLink": "Bağlantı alan adı",
     "@channelDetailsSearchMoreFiltersLink": {
         "description": "Link hostname field in the More filters sheet."
     },
@@ -14026,7 +14026,7 @@
     "@channelHeaderSearchFilterDescAuthorType": {
         "description": "Description for the author-type: search filter."
     },
-    "channelHeaderSearchFilterDescLinkFrom": "bir ana bilgisayar adı, örn. example.com",
+    "channelHeaderSearchFilterDescLinkFrom": "bir alan adı, ör. example.com",
     "@channelHeaderSearchFilterDescLinkFrom": {
         "description": "Description for the link-from: search filter."
     },
@@ -14034,7 +14034,7 @@
     "@channelHeaderSearchFilterDescFileName": {
         "description": "Description for the file-name: search filter."
     },
-    "channelHeaderSearchFilterDescFileType": "bir dosya uzantısı, örn. png",
+    "channelHeaderSearchFilterDescFileType": "bir dosya uzantısı, ör. png",
     "@channelHeaderSearchFilterDescFileType": {
         "description": "Description for the file-type: search filter."
     },
@@ -18032,7 +18032,7 @@
     "@threadErrorMaxForumTags": {
         "description": "Error shown when a thread or forum request is refused."
     },
-    "threadErrorTagNamesUnique": "Etiket adları benzersiz olmalıdır.",
+    "threadErrorTagNamesUnique": "Etiket adları benzersiz olmalı.",
     "@threadErrorTagNamesUnique": {
         "description": "Error shown when a thread or forum request is refused."
     },
@@ -19073,7 +19073,7 @@
     "@dangerZoneDeleteGooglePlayBilling": {
         "description": "Notice in the delete account sheet when the Plutonium subscription was bought in Google Play."
     },
-    "dangerZoneDeleteOwnsCommunitiesList": "Bu toplulukların sahibisin. Hesabını silmeden önce her birini sil ya da başka bir üyeye devret.",
+    "dangerZoneDeleteOwnsCommunitiesList": "Bu toplulukların sahibisin. Hesabını silmeden önce her birini sil veya başka bir üyeye devret.",
     "@dangerZoneDeleteOwnsCommunitiesList": {
         "description": "Text above the list of owned communities in the sheet shown when someone who owns communities tries to delete their account."
     },
@@ -21087,7 +21087,7 @@
     "@giftManage": {
         "description": "Button on a gift the viewer sent. Opens the gift list in settings at that gift."
     },
-    "giftLinkExpiresInMinutes": "{count, plural, =1{Bağlantının süresi 1 dakika içinde doluyor} other{Bağlantının süresi {count} dakika içinde doluyor}}",
+    "giftLinkExpiresInMinutes": "{count, plural, =1{Bağlantının süresi 1 dakika sonra doluyor} other{Bağlantının süresi {count} dakika sonra doluyor}}",
     "@giftLinkExpiresInMinutes": {
         "description": "Line in the gift list saying when a gift link stops working.",
         "placeholders": {
@@ -21096,7 +21096,7 @@
             }
         }
     },
-    "giftLinkExpiresInHours": "{count, plural, =1{Bağlantının süresi 1 saat içinde doluyor} other{Bağlantının süresi {count} saat içinde doluyor}}",
+    "giftLinkExpiresInHours": "{count, plural, =1{Bağlantının süresi 1 saat sonra doluyor} other{Bağlantının süresi {count} saat sonra doluyor}}",
     "@giftLinkExpiresInHours": {
         "description": "Line in the gift list saying when a gift link stops working.",
         "placeholders": {
@@ -21105,7 +21105,7 @@
             }
         }
     },
-    "giftLinkExpiresInDays": "{count, plural, =1{Bağlantının süresi 1 gün içinde doluyor} other{Bağlantının süresi {count} gün içinde doluyor}}",
+    "giftLinkExpiresInDays": "{count, plural, =1{Bağlantının süresi 1 gün sonra doluyor} other{Bağlantının süresi {count} gün sonra doluyor}}",
     "@giftLinkExpiresInDays": {
         "description": "Line in the gift list saying when a gift link stops working.",
         "placeholders": {
@@ -26193,7 +26193,7 @@
     "@communityAdultsOnlyMessage": {
         "description": "Error dialog text when someone who is not an adult tries to join a community marked 18+."
     },
-    "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{Bu ses kanalında izin verilen tek bağlantıyı zaten kullanıyorsun. Bu cihaza geç ya da iptal et.} other{Bu ses kanalında izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç ya da iptal et.}}",
+    "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{Bu ses kanalında izin verilen tek bağlantıyı zaten kullanıyorsun. Bu cihaza geç veya iptal et.} other{Bu ses kanalında izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç veya iptal et.}}",
     "@voiceConnectionConfirmLimitDescription": {
         "description": "Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.",
         "placeholders": {
@@ -26202,7 +26202,7 @@
             }
         }
     },
-    "stageOtherDevicesLimitPrompt": "{limit, plural, =1{Bu sahnede zaten başka bir cihazda bulunuyorsun. Bu cihaza geç ya da iptal et.} other{Bu sahnede izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç ya da iptal et.}}",
+    "stageOtherDevicesLimitPrompt": "{limit, plural, =1{Bu sahnede zaten başka bir cihazda bulunuyorsun. Bu cihaza geç veya iptal et.} other{Bu sahnede izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç veya iptal et.}}",
     "@stageOtherDevicesLimitPrompt": {
         "description": "Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.",
         "placeholders": {
@@ -27492,7 +27492,7 @@
     "@favoriteItemsFirstTitle": {
         "description": "Title of the one-time hint shown after someone adds their first favorite."
     },
-    "favoriteItemsFirstText": "Eklediğin her şey bu sekmede görünür. Göndermek için birini seç ya da menüsünden yeniden adlandırıp etiketle.",
+    "favoriteItemsFirstText": "Eklediğin her şey bu sekmede görünür. Göndermek için birini seç veya menüsünden yeniden adlandırıp etiketle.",
     "@favoriteItemsFirstText": {
         "description": "Text of the one-time hint shown after someone adds their first favorite."
     },
@@ -27760,7 +27760,7 @@
     "@favoriteItemsTransferTitle": {
         "description": "Heading in Favorites settings."
     },
-    "favoriteItemsTransferText": "Dışa aktarılan dosya, tüm dosyaları ve her birinin adını, etiketlerini ve nereden geldiğini gösteren bir listeyi içeren tek bir .zip dosyasıdır. İçe aktarmak için orijinal mesajlar ya da bağlantılar gerekmez ve zaten sahip olduğun her şey atlanır.",
+    "favoriteItemsTransferText": "Dışa aktarılan dosya, tüm dosyaları ve her birinin adını, etiketlerini ve nereden geldiğini gösteren bir listeyi içeren tek bir .zip dosyasıdır. İçe aktarmak için orijinal mesajlar veya bağlantılar gerekmez ve zaten sahip olduğun her şey atlanır.",
     "@favoriteItemsTransferText": {
         "description": "Description of export and import in Favorites settings."
     },
@@ -28663,5 +28663,385 @@
     "favoriteItemsUploadAgain": "Tekrar yükle",
     "@favoriteItemsUploadAgain": {
         "description": "Button and menu item on a favorite whose file is no longer available. It opens a picker to upload the same file again from this device."
+    },
+    "channelSearchOpenFailedTitle": "Arama sonucu açılamadı",
+    "@channelSearchOpenFailedTitle": {
+        "description": "Title of the error dialog shown when a message search result can't be opened."
+    },
+    "channelSearchOpenFailedBody": "Bu mesaj artık yok veya sohbete erişimini kaybettin.",
+    "@channelSearchOpenFailedBody": {
+        "description": "Body of the error dialog shown when a message search result can't be opened."
+    },
+    "channelSearchErrorTitle": "Hata",
+    "@channelSearchErrorTitle": {
+        "description": "Heading shown above the error message when a message search fails."
+    },
+    "channelSearchErrorFallback": "Arama sırasında bir hata oluştu.",
+    "@channelSearchErrorFallback": {
+        "description": "Fallback error message shown when a message search fails without a server message."
+    },
+    "channelSearchLoadMoreFailed": "Daha fazla sonuç yüklenemedi.",
+    "@channelSearchLoadMoreFailed": {
+        "description": "Error shown at the end of the mobile search results list when loading the next page fails."
+    },
+    "channelSearchTryAgain": "Tekrar dene",
+    "@channelSearchTryAgain": {
+        "description": "Button that retries a failed message search."
+    },
+    "channelSearchNothingToSearchTitle": "Aranacak bir şey yok",
+    "@channelSearchNothingToSearchTitle": {
+        "description": "Heading shown when the submitted search query produced no filter and no text the server could search on."
+    },
+    "channelSearchNothingToSearchBody": "{query} ifadesinin hiçbir bölümü uygulanamadı. Altı çizili değeri düzelt veya aranacak bir şey ekle.",
+    "@channelSearchNothingToSearchBody": {
+        "description": "Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            }
+        }
+    },
+    "channelSearchPageLimitNotice": "Sonuçların yalnızca ilk {maxPages} sayfası gösterilebilir. Daha belirli bir arama dene.",
+    "@channelSearchPageLimitNotice": {
+        "description": "Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.",
+        "placeholders": {
+            "maxPages": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "uiPaginationGoToPage": "Sayfaya git: {page}",
+    "@uiPaginationGoToPage": {
+        "description": "Accessible label of each pagination page button. Preserve {page}.",
+        "placeholders": {
+            "page": {
+                "type": "int"
+            }
+        }
+    },
+    "uiPaginationJumpToPage": "Sayfaya atla",
+    "@uiPaginationJumpToPage": {
+        "description": "Accessible label of the pagination ellipsis button that reveals a page number input."
+    },
+    "uiPaginationPageInputLabel": "Sayfaya git",
+    "@uiPaginationPageInputLabel": {
+        "description": "Accessible label of the pagination page number input."
+    },
+    "channelSearchScopeStatus": "Arama kapsamı: {label}",
+    "@channelSearchScopeStatus": {
+        "description": "Accessible label of the search results scope button announcing the current scope. Preserve {label}.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "channelSearchSortStatus": "Sıralama modu: {label}",
+    "@channelSearchSortStatus": {
+        "description": "Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "channelHeaderSearchFilterDescExcludeUser": "bir kullanıcıyı hariç tut",
+    "@channelHeaderSearchFilterDescExcludeUser": {
+        "description": "Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeHas": "{values} hariç tut",
+    "@channelHeaderSearchFilterDescExcludeHas": {
+        "description": "Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.",
+        "placeholders": {
+            "values": {
+                "type": "String"
+            }
+        }
+    },
+    "channelHeaderSearchFilterDescExcludeIn": "bir kanalı hariç tut",
+    "@channelHeaderSearchFilterDescExcludeIn": {
+        "description": "Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeLink": "bir alan adını hariç tut, ör. example.com",
+    "@channelHeaderSearchFilterDescExcludeLink": {
+        "description": "Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeFileName": "ek dosya adının bir kısmını hariç tut",
+    "@channelHeaderSearchFilterDescExcludeFileName": {
+        "description": "Description for the -filename: search filter. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeFileType": "bir dosya uzantısını hariç tut, ör. png",
+    "@channelHeaderSearchFilterDescExcludeFileType": {
+        "description": "Description for the -ext: search filter. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchScopeButtonLabel": "Arama kapsamı: {label}",
+    "@channelHeaderSearchScopeButtonLabel": {
+        "description": "Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "channelHeaderSearchSuggestionsLabel": "Arama önerileri",
+    "@channelHeaderSearchSuggestionsLabel": {
+        "description": "Accessible label of the message search suggestions list; not visible."
+    },
+    "channelHeaderSearchShortcutsHint": "Ok tuşları önerilerde gezinir. Enter seçer, Esc temizler, Tab sonraki alana geçer.",
+    "@channelHeaderSearchShortcutsHint": {
+        "description": "Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused."
+    },
+    "channelHeaderSearchSuggestionsAvailable": "{count, plural, =1{1 öneri var} other{{count} öneri var}}",
+    "@channelHeaderSearchSuggestionsAvailable": {
+        "description": "Screen reader announcement of how many message search suggestions are shown. Preserve {count}.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "channelHeaderSearchSuggestionPosition": "Öneri {position} / {total}",
+    "@channelHeaderSearchSuggestionPosition": {
+        "description": "Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "channelHeaderSearchUnnamedChannel": "Adsız",
+    "@channelHeaderSearchUnnamedChannel": {
+        "description": "Fallback name for a channel without a name in the message search suggestions."
+    },
+    "channelSearchDateNow": "Şimdi",
+    "@channelSearchDateNow": {
+        "description": "Date suggestion in message search for the before, after and on filters that inserts the current date and time."
+    },
+    "searchProviderPickerWebSearchTitle": "Web arama sağlayıcısı seç",
+    "@searchProviderPickerWebSearchTitle": {
+        "description": "Title of the dialog that asks the user to choose a web search provider the first time they search the web."
+    },
+    "searchProviderPickerReverseImageTitle": "Ters görsel arama sağlayıcısı seç",
+    "@searchProviderPickerReverseImageTitle": {
+        "description": "Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image."
+    },
+    "searchProviderPickerTranslationTitle": "Çeviri sağlayıcısı seç",
+    "@searchProviderPickerTranslationTitle": {
+        "description": "Title of the dialog that asks the user to choose a translation provider the first time they translate text."
+    },
+    "searchProviderPickerWebSearchLabel": "Web arama sağlayıcısı",
+    "@searchProviderPickerWebSearchLabel": {
+        "description": "Label of the provider select in the web search provider picker dialog."
+    },
+    "searchProviderPickerReverseImageLabel": "Ters görsel arama sağlayıcısı",
+    "@searchProviderPickerReverseImageLabel": {
+        "description": "Label of the provider select in the reverse image search provider picker dialog."
+    },
+    "searchProviderPickerTranslationLabel": "Çeviri sağlayıcısı",
+    "@searchProviderPickerTranslationLabel": {
+        "description": "Label of the provider select in the translation provider picker dialog."
+    },
+    "searchProviderPickerWebSearchDescription": "{productName} uygulamasının seçtiğin metni nerede arayacağını seç. Seçimini hatırlayacağız. Bunu daha sonra {settingsPath} bölümünden değiştirebilir veya kendi sağlayıcını ekleyebilirsin.",
+    "@searchProviderPickerWebSearchDescription": {
+        "description": "Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            },
+            "settingsPath": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerReverseImageDescription": "{productName} uygulamasının ters görsel arama için görselleri nereye göndereceğini seç. Seçimini hatırlayacağız. Bunu daha sonra {settingsPath} bölümünden değiştirebilir veya kendi sağlayıcını ekleyebilirsin.",
+    "@searchProviderPickerReverseImageDescription": {
+        "description": "Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            },
+            "settingsPath": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerTranslationDescription": "{productName} uygulamasının seçtiğin metni çeviri için nereye göndereceğini seç. Seçimini hatırlayacağız. Bunu daha sonra {settingsPath} bölümünden değiştirebilir veya kendi sağlayıcını ekleyebilirsin.",
+    "@searchProviderPickerTranslationDescription": {
+        "description": "Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            },
+            "settingsPath": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerSettingsPath": "{settings} > {section}",
+    "@searchProviderPickerSettingsPath": {
+        "description": "Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            },
+            "section": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerSearchAction": "Ara",
+    "@searchProviderPickerSearchAction": {
+        "description": "Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search."
+    },
+    "quickSwitcherSectionPreviousChannels": "Önceki kanallar",
+    "@quickSwitcherSectionPreviousChannels": {
+        "description": "Quick switcher section header above the channels the user visited most recently."
+    },
+    "quickSwitcherSectionUnreadChannels": "Okunmamış kanallar",
+    "@quickSwitcherSectionUnreadChannels": {
+        "description": "Quick switcher section header above the unread channels of the current community."
+    },
+    "quickSwitcherSearchingTextChannels": "Metin kanalları aranıyor",
+    "@quickSwitcherSearchingTextChannels": {
+        "description": "Quick switcher header shown while the query starts with # and only text channels are searched."
+    },
+    "quickSwitcherSearchingVoiceChannels": "Ses kanalları aranıyor",
+    "@quickSwitcherSearchingVoiceChannels": {
+        "description": "Quick switcher header shown while the query starts with ! and only voice channels are searched."
+    },
+    "quickSwitcherSearchingCommunities": "Topluluklar aranıyor",
+    "@quickSwitcherSearchingCommunities": {
+        "description": "Quick switcher header shown while the query starts with * and only communities are searched."
+    },
+    "quickSwitcherGoToMessage": "Mesaja git",
+    "@quickSwitcherGoToMessage": {
+        "description": "Quick switcher result title shown when the query is a pasted channel or message link."
+    },
+    "quickSwitcherOpenLink": "Bağlantıyı aç",
+    "@quickSwitcherOpenLink": {
+        "description": "Quick switcher result title shown when the query is a pasted app deep link."
+    },
+    "quickSwitcherSearchingPeople": "Kişiler aranıyor...",
+    "@quickSwitcherSearchingPeople": {
+        "description": "Screen reader announcement while the quick switcher is fetching community members for an @ search."
+    },
+    "quickSwitcherSuggestionForQuery": "{query} için otomatik tamamlama önerisi: {label}, {position} / {count}",
+    "@quickSwitcherSuggestionForQuery": {
+        "description": "Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            },
+            "label": {
+                "type": "String"
+            },
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickSwitcherSuggestion": "Otomatik tamamlama önerisi: {label}, {position} / {count}",
+    "@quickSwitcherSuggestion": {
+        "description": "Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            },
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickSwitcherResultPosition": "{position} / {count}",
+    "@quickSwitcherResultPosition": {
+        "description": "Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickSwitcherRecentChannelsEmpty": "Son kanalların burada görünür",
+    "@quickSwitcherRecentChannelsEmpty": {
+        "description": "Empty state title in the quick switcher before typing, when there are no recent channels to list yet."
+    },
+    "quickSwitcherNoOtherAccounts": "Giriş yapılmış başka hesap yok",
+    "@quickSwitcherNoOtherAccounts": {
+        "description": "Empty state title in the quick switcher scoped to other accounts when no other account is signed in."
+    },
+    "favoriteItemsCopiesOnThisPhone": "Bu telefondaki kopyalar",
+    "@favoriteItemsCopiesOnThisPhone": {
+        "description": "Heading of the phone app feature that keeps a copy of every favorite on the phone."
+    },
+    "favoriteItemsCopiesOffTitlePhone": "Bu telefondaki kopyalar kapalı",
+    "@favoriteItemsCopiesOffTitlePhone": {
+        "description": "Status of the phone app feature that keeps a copy of every favorite on the phone."
+    },
+    "favoriteItemsCopiesOffDetailPhone": "Her favorinin bir kopyasını bu telefonda tut.",
+    "@favoriteItemsCopiesOffDetailPhone": {
+        "description": "Detail under the status when copies on this phone are off."
+    },
+    "favoriteItemsCopiesUpToDateTitlePhone": "Bu telefondaki kopyalar güncel",
+    "@favoriteItemsCopiesUpToDateTitlePhone": {
+        "description": "Status when every favorite has a copy on this phone."
+    },
+    "favoriteItemsKeepCopiesPhone": "Kopyaları bu telefonda tut",
+    "@favoriteItemsKeepCopiesPhone": {
+        "description": "Switch in Favorites settings in the phone app."
+    },
+    "favoriteItemsKeepCopiesTextPhone": "Fluxer her favoriyi bu telefona dosya olarak kaydeder ve favori ekleyip kaldırdığında kopyaları günceller. Bir favorinin orijinal dosyası artık mevcut değilse onu bu kopyadan geri yükleyebilirsin.",
+    "@favoriteItemsKeepCopiesTextPhone": {
+        "description": "Description of the switch that keeps copies of favorites on this phone."
+    },
+    "favoriteItemsCopiesTurnedOffPhone": "Kopyalama kapalı. Bu telefondaki mevcut kopyalar yerinde duruyor.",
+    "@favoriteItemsCopiesTurnedOffPhone": {
+        "description": "Description of the copies switch on a phone after someone turned copying off."
+    },
+    "favoriteItemsCopiesRemovedNotePhone": "Bir favoriyi kaldırdığında bu telefondaki kopyası 30 gün saklanır, sonra silinir.",
+    "@favoriteItemsCopiesRemovedNotePhone": {
+        "description": "Note in Favorites settings on a phone about what happens to copies of removed favorites."
+    },
+    "favoriteItemsCopiesDiskFullPhone": "Bu telefonun depolama alanı doldu. Biraz yer açıp tekrar dene.",
+    "@favoriteItemsCopiesDiskFullPhone": {
+        "description": "Error when copies of favorites can't be saved because the phone is full."
+    },
+    "favoriteItemsCopiesSaveFailedPhone": "Fluxer, kopyaları bu telefona kaydedemedi. Tekrar dene.",
+    "@favoriteItemsCopiesSaveFailedPhone": {
+        "description": "Error when copies of favorites can't be saved on a phone for another reason."
+    },
+    "favoriteItemsRestoreMismatchPhone": "{name} geri yüklenemedi. Bu telefondaki kopya farklı bir dosya.",
+    "@favoriteItemsRestoreMismatchPhone": {
+        "description": "Error when a favorite's copy on this phone doesn't match the original file.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "favoriteItemsRestoreBannerPhone": "{count, plural, =1{{count} favorinin orijinal dosyası artık mevcut değil. Bu telefondaki kopyadan geri yükleyebilirsin.} other{{count} favorinin orijinal dosyaları artık mevcut değil. Bu telefondaki kopyalardan geri yükleyebilirsin.}}",
+    "@favoriteItemsRestoreBannerPhone": {
+        "description": "Banner in Favorites settings on a phone when files are missing and copies on the phone exist.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsCopiesStorageUsed": "Kullanılan depolama alanı",
+    "@favoriteItemsCopiesStorageUsed": {
+        "description": "Label in Favorites settings on a phone for how much storage the copies of favorites use."
     }
 }
