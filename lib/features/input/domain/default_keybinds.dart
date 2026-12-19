@@ -45,7 +45,10 @@ const int kVoiceDeclineCallPriority = 100;
 const int kMessageFocusTextareaPriority = 50;
 const int kChatMarkChannelReadPriority = 10;
 
-List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
+List<DefaultKeybind> buildDefaultKeybinds({
+  bool favorites = false,
+  bool tabs = false,
+}) {
   return <DefaultKeybind>[
     DefaultKeybind(
       action: KeybindAction.systemToggleShortcutsOverlay,
@@ -224,14 +227,18 @@ List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
       combo: KeybindCombo(key: 'ArrowRight', alt: true, ctrlOrMeta: true),
       section: KeybindSection.navigation,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.navGuildTabPrev,
-      combo: KeybindCombo(key: 'Tab', ctrl: true, shift: true),
+      combo: tabs
+          ? const KeybindCombo(key: '')
+          : const KeybindCombo(key: 'Tab', ctrl: true, shift: true),
       section: KeybindSection.navigation,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.navGuildTabNext,
-      combo: KeybindCombo(key: 'Tab', ctrl: true),
+      combo: tabs
+          ? const KeybindCombo(key: '')
+          : const KeybindCombo(key: 'Tab', ctrl: true),
       section: KeybindSection.navigation,
     ),
     const DefaultKeybind(
@@ -614,12 +621,56 @@ List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
       hideFromDefaults: true,
       section: KeybindSection.voiceAndVideo,
     ),
-    ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
+    ...buildAccountKeybindDefaults(
+      applePlatform: isMacOsKeybindPlatform,
+      tabs: tabs,
+    ),
+    if (tabs) ...buildTabKeybindDefaults(),
   ];
 }
 
+List<DefaultKeybind> buildTabKeybindDefaults() => <DefaultKeybind>[
+  const DefaultKeybind(
+    action: KeybindAction.tabsNew,
+    combo: KeybindCombo(key: 't', ctrlOrMeta: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsClose,
+    combo: KeybindCombo(key: 'w', ctrlOrMeta: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsNext,
+    combo: KeybindCombo(key: 'Tab', ctrl: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsPrev,
+    combo: KeybindCombo(key: 'Tab', ctrl: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsTogglePin,
+    combo: KeybindCombo(key: 'p', ctrlOrMeta: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  for (int i = 0; i < kTabSlotActions.length; i++)
+    DefaultKeybind(
+      action: kTabSlotActions[i],
+      combo: KeybindCombo(
+        key: '',
+        code: 'Digit${i + 1}',
+        ctrl: true,
+        shift: true,
+      ),
+      section: KeybindSection.navigation,
+    ),
+];
+
 List<DefaultKeybind> buildAccountKeybindDefaults({
   required bool applePlatform,
+  bool tabs = false,
 }) {
   return <DefaultKeybind>[
     const DefaultKeybind(
@@ -668,18 +719,22 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
         combo: KeybindCombo(
           key: '',
           code: 'Digit${i + 1}',
-          ctrlOrMeta: true,
-          alt: applePlatform,
-          shift: !applePlatform,
+          ctrlOrMeta: applePlatform || !tabs,
+          alt: applePlatform || tabs,
+          shift: !applePlatform && !tabs,
         ),
         section: KeybindSection.accounts,
       ),
   ];
 }
 
-List<DefaultKeybind> visibleDefaultKeybinds({bool favorites = false}) {
+List<DefaultKeybind> visibleDefaultKeybinds({
+  bool favorites = false,
+  bool tabs = false,
+}) {
   return buildDefaultKeybinds(
     favorites: favorites,
+    tabs: tabs,
   ).where((DefaultKeybind entry) => !entry.hideFromDefaults).toList();
 }
 

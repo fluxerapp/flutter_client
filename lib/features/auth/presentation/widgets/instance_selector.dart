@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';

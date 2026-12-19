@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/assistant/assistant_bridge.dart';
 import 'package:fluxer_app/core/assistant/assistant_entities.dart';
 import 'package:fluxer_app/core/assistant/assistant_platform.dart';
@@ -14,7 +15,6 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
@@ -25,9 +25,7 @@ const Duration _kDonateDebounce = Duration(seconds: 2);
 
 final Provider<AssistantBinding> assistantBindingProvider =
     Provider<AssistantBinding>((Ref ref) {
-      final AssistantBinding binding = AssistantBinding(ref)..start();
-      ref.onDispose(binding.dispose);
-      return binding;
+      return AssistantBinding(ref)..start();
     });
 
 class AssistantBinding {
@@ -36,15 +34,12 @@ class AssistantBinding {
   final Ref _ref;
   AssistantBridge? _bridge;
   Timer? _donateTimer;
-  bool _started = false;
 
   void start() {
-    if (_started || !isAssistantChannelSupported()) {
+    if (!isAssistantChannelSupported()) {
       return;
     }
-    _started = true;
-    _bridge = AssistantBridge(dispatcher: AssistantCommandDispatcher(_ref))
-      ..attach();
+    whileActive(_ref, _attach);
     _ref
       ..listen(friendsListProvider, (_, _) => _scheduleDonate())
       ..listen(guildListViewModelProvider, (_, _) => _scheduleDonate())
@@ -64,46 +59,40 @@ class AssistantBinding {
         if (next && previous == false) {
           unawaited(_flushPending());
         }
-      })
-      ..listen<String?>(currentUserIdProvider, (
-        String? previous,
-        String? next,
-      ) {
-        if (previous != null && previous.isNotEmpty && previous != next) {
-          unawaited(_bridge?.deleteInteractions());
-        }
-        if (next == null || next.isEmpty) {
-          unawaited(_clear());
-          return;
-        }
-        if (previous != next) {
-          _scheduleDonate();
-          unawaited(_flushPending());
-        }
-      })
-      ..listen<bool>(
-        accountManagerProvider.select(
-          (AccountManagerState state) => state.isSwitching,
-        ),
-        (bool? previous, bool next) {
-          if ((previous ?? false) && !next) {
-            _scheduleDonate();
-          }
-        },
-      );
+      });
+    _ref.listen<String?>(currentUserIdProvider, (
+      String? previous,
+      String? next,
+    ) {
+      if (previous != next) {
+        _scheduleDonate();
+        unawaited(_flushPending());
+      }
+    });
+  }
+
+  void Function() _attach() {
+    final AssistantBridge bridge = AssistantBridge(
+      dispatcher: AssistantCommandDispatcher(_ref),
+    )..attach();
+    _bridge = bridge;
     _scheduleDonate();
     if (_ref.read(gatewayReadyProvider)) {
       unawaited(_flushPending());
     }
-  }
-
-  void dispose() {
-    _donateTimer?.cancel();
-    _bridge?.detach();
+    return () {
+      _donateTimer?.cancel();
+      _bridge = null;
+      bridge.detach();
+      unawaited(bridge.deleteInteractions());
+    };
   }
 
   void _scheduleDonate() {
     _donateTimer?.cancel();
+    if (_bridge == null) {
+      return;
+    }
     _donateTimer = Timer(_kDonateDebounce, () {
       unawaited(_donate());
     });
@@ -129,22 +118,6 @@ class AssistantBinding {
         ..warning('[Assistant] Entity donation failed: $error')
         ..debug('[Assistant] $stackTrace');
     }
-  }
-
-  Future<void> _clear() async {
-    if (!_ref.mounted) {
-      return;
-    }
-    _ref
-        .read(assistantEntityIndexProvider.notifier)
-        .replace(const AssistantEntityIndex());
-    await _bridge?.donateEntities(
-      const AssistantEntityDonation(
-        friends: <AssistantFriendEntity>[],
-        guilds: <AssistantGuildEntity>[],
-        channels: <AssistantChannelEntity>[],
-      ),
-    );
   }
 
   Future<void> _flushPending() async {

@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_provider.dart';
+import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
@@ -17,10 +19,49 @@ const LazyRequestSubscription kGuildSyncSubscription = LazyRequestSubscription(
   threads: true,
 );
 
+const LazyRequestSubscription kGuildPassiveSubscription =
+    LazyRequestSubscription(active: false, sync: false, threads: false);
+
 @Riverpod(keepAlive: true)
 class GuildSync extends _$GuildSync {
   @override
-  Set<String> build(String accountUserId) => {};
+  Set<String> build(String accountUserId) {
+    ref.listen<SessionVisibility>(sessionVisibilityProvider, (
+      SessionVisibility? previous,
+      SessionVisibility next,
+    ) {
+      if (next == SessionVisibility.active) {
+        _resumeOpenGuild();
+      } else if (previous == SessionVisibility.active) {
+        _goPassive();
+      }
+    });
+    return {};
+  }
+
+  void _goPassive() {
+    final Set<String> synced = state;
+    _pendingGuildId = null;
+    if (synced.isEmpty) {
+      return;
+    }
+    state = {};
+    ref
+        .read(gatewayConnectionProvider)
+        .sendLazyRequest(
+          subscriptions: <String, LazyRequestSubscription>{
+            for (final String guildId in synced)
+              guildId: kGuildPassiveSubscription,
+          },
+        );
+  }
+
+  void _resumeOpenGuild() {
+    final String? guildId = ref.read(activeGuildIdProvider);
+    if (guildId != null) {
+      syncIfNeeded(guildId, force: true);
+    }
+  }
 
   final Set<String> _ownMemberSyncRequested = <String>{};
   String? _pendingGuildId;

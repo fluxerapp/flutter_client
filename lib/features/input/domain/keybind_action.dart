@@ -107,7 +107,33 @@ enum KeybindAction {
   systemSwitchAccountSlot7,
   systemSwitchAccountSlot8,
   systemSwitchAccountSlot9,
+  tabsNew,
+  tabsClose,
+  tabsNext,
+  tabsPrev,
+  tabsTogglePin,
+  tabsGoTo1,
+  tabsGoTo2,
+  tabsGoTo3,
+  tabsGoTo4,
+  tabsGoTo5,
+  tabsGoTo6,
+  tabsGoTo7,
+  tabsGoTo8,
+  tabsGoTo9,
 }
+
+const List<KeybindAction> kTabSlotActions = <KeybindAction>[
+  KeybindAction.tabsGoTo1,
+  KeybindAction.tabsGoTo2,
+  KeybindAction.tabsGoTo3,
+  KeybindAction.tabsGoTo4,
+  KeybindAction.tabsGoTo5,
+  KeybindAction.tabsGoTo6,
+  KeybindAction.tabsGoTo7,
+  KeybindAction.tabsGoTo8,
+  KeybindAction.tabsGoTo9,
+];
 
 const List<KeybindAction> kAccountSwitcherSlotActions = <KeybindAction>[
   KeybindAction.systemSwitchAccountSlot1,

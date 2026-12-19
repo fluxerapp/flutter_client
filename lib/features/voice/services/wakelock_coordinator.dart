@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
@@ -51,6 +53,11 @@ void voiceWakelockCoordinator(Ref ref) {
     (_, bool shouldEnable) => unawaited(apply(shouldEnable: shouldEnable)),
     fireImmediately: true,
   );
+  final AccountSessionsController? sessions = ref.read(accountSessionsProvider);
+  final String? accountId = ref.read(sessionAccountIdProvider);
+  bool isOtherAccountInCall() =>
+      sessions?.callLease.otherHolder(accountId) != null;
+
   final FluxerVoiceProcessActivity activity =
       FluxerVoiceProcessActivity.instance;
   final ProviderSubscription<bool>? activitySubscription = activity.isSupported
@@ -58,7 +65,11 @@ void voiceWakelockCoordinator(Ref ref) {
           voiceSessionProvider.select(
             (VoiceSessionState state) => state.isInVoice,
           ),
-          (_, bool inVoice) => unawaited(activity.setActive(active: inVoice)),
+          (_, bool inVoice) {
+            if (inVoice || !isOtherAccountInCall()) {
+              unawaited(activity.setActive(active: inVoice));
+            }
+          },
           fireImmediately: true,
         )
       : null;
@@ -66,6 +77,8 @@ void voiceWakelockCoordinator(Ref ref) {
     subscription.close();
     activitySubscription?.close();
     unawaited(apply(shouldEnable: false));
-    unawaited(activity.setActive(active: false));
+    if (!isOtherAccountInCall()) {
+      unawaited(activity.setActive(active: false));
+    }
   });
 }

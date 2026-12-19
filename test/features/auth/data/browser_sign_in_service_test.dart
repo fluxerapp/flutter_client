@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/desktop/web_view_available_provider.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
@@ -15,16 +15,16 @@ import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_app/features/auth/providers/instance_snapshot_provider.dart';
 import 'package:fluxer_dart/export.dart';
 
-import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
 import '../../../helpers/well_known_fixture.dart';
 
 void main() {
-  late FluxerDatabase db;
+  late DeviceDatabase db;
   late MapAuthTokenStorage tokenStorage;
   late _HandoffServer server;
 
   setUp(() {
-    db = openTestDatabase();
+    db = openTestDeviceDatabase();
     tokenStorage = MapAuthTokenStorage();
     server = _HandoffServer();
   });

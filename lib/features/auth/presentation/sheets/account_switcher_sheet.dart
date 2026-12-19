@@ -5,10 +5,13 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_row.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/account_sheet/list.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/instance_domain_icon.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/utils/account_management_actions.dart';
 import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -102,20 +105,24 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
       children: [
         FluxerMenuGroup(
           children: [
-            for (final StoredAccount account in accounts)
-              _AccountSwitcherRow(
-                account: account,
-                isCurrent: account.userId == currentUserId,
-                onTap: () => _handleSelectAccount(ref, account),
-                onSignOut: () => unawaited(
-                  confirmAccountSignOut(
-                    context,
-                    ref,
-                    account,
-                    isCurrent: account.userId == currentUserId,
+            if (ref.watch(accountTabsEnabledProvider) ||
+                isMobileLayout(context))
+              AccountSheetList(onClose: onClose)
+            else
+              for (final StoredAccount account in accounts)
+                _AccountSwitcherRow(
+                  account: account,
+                  isCurrent: account.userId == currentUserId,
+                  onTap: () => _handleSelectAccount(ref, account),
+                  onSignOut: () => unawaited(
+                    confirmAccountSignOut(
+                      context,
+                      ref,
+                      account,
+                      isCurrent: account.userId == currentUserId,
+                    ),
                   ),
                 ),
-              ),
             _AddAccountRow(
               onTap: () {
                 onClose();

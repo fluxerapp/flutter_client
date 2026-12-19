@@ -157,6 +157,20 @@ abstract final class LocalSettingKeys {
         codec: JsonSettingCodec(),
       );
 
+  static const AccountSettingKey<LocalSettingJson> locationTabs =
+      AccountSettingKey<LocalSettingJson>(
+        'location_tabs_v1',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
+  static const DeviceSettingKey<bool> accountTabsEnabled =
+      DeviceSettingKey<bool>(
+        'account_tabs_enabled_v1',
+        defaultValue: false,
+        codec: BoolSettingCodec(),
+      );
+
   static const DeviceSettingKey<List<String>> accountSwitcherOrder =
       DeviceSettingKey<List<String>>(
         'account_switcher_order_v1',

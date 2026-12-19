@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/nav_l10n.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/tabs_setting_text.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
@@ -840,6 +841,20 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     description: _l(
       (l10n) => l10n.advancedSettingScreenSharePreviewBehaviorDescription,
     ),
+  ),
+  _UserSettingsSearchOption(
+    id: 'advanced:tabs',
+    section: UserSettingsSection.advanced,
+    fieldId: 'advanced-settings-experimental',
+    label: _l(tabsSettingLabel),
+    description: _l(tabsSettingDescription),
+    keywords: [
+      _l((l10n) => l10n.tabsSettingLabel),
+      _l((l10n) => l10n.tabsSettingLabelPhone),
+      _l((l10n) => l10n.tabsSettingSearchMultipleAccounts),
+      _l((l10n) => l10n.profileTabMenuSwitchAccounts),
+      _l((l10n) => l10n.advancedSettingsCategoryExperimental),
+    ],
   ),
   _UserSettingsSearchOption(
     id: 'advanced:neko',

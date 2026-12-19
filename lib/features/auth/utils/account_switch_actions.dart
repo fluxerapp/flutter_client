@@ -7,9 +7,11 @@ import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/auth/domain/account_entry.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
@@ -85,21 +87,19 @@ class AccountSwitchActions {
       return true;
     }
     final FluxerLocalizations l10n = _container.read(appLocalizationsProvider);
-    final ProviderContainer container = _container;
     try {
-      await container
+      await _container
           .read(accountManagerProvider.notifier)
-          .switchToAccount(account.userId, ignoreIfPending: true);
-      if (redirectPath != null) {
-        container.read(fluxerRouterProvider).go(redirectPath);
-      }
-    } on SessionExpiredFailure {
-      await openAddAccountScreen(expiredAccount: account);
+          .switchToAccount(
+            account.userId,
+            ignoreIfPending: true,
+            path: redirectPath,
+          );
     } on AccountSwitchSupersededFailure {
       return true;
     } on Object catch (error) {
       talker.warning('[AccountSwitch] Account switch failed: $error');
-      container
+      _container
           .read(toastProvider.notifier)
           .show(
             FluxerToast(
@@ -111,8 +111,28 @@ class AccountSwitchActions {
     return true;
   }
 
+  Future<bool> _jumpToNextMentionedAccount(FluxerLocalizations l10n) async {
+    final List<AccountEntry> entries = _container.read(accountEntriesProvider);
+    final int current = entries.indexWhere(
+      (AccountEntry entry) => entry.isCurrent,
+    );
+    for (int step = 1; step < entries.length; step++) {
+      final AccountEntry entry = entries[(current + step) % entries.length];
+      if (entry.mentionCount > 0) {
+        return await switchTo(entry.account);
+      }
+    }
+    _container
+        .read(toastProvider.notifier)
+        .show(FluxerToast(message: l10n.keybindsNoOtherAccountMentions));
+    return true;
+  }
+
   Future<bool> jumpToNewestOtherAccountMention() async {
     final FluxerLocalizations l10n = _container.read(appLocalizationsProvider);
+    if (_container.read(accountTabsEnabledProvider)) {
+      return await _jumpToNextMentionedAccount(l10n);
+    }
     final List<StoredAccount> others = (await _accounts())
         .where((StoredAccount a) => a.userId != _currentUserId && a.isValid)
         .toList();

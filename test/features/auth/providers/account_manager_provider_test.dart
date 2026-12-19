@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_store.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart'
-    show FluxerDatabase;
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -18,8 +18,12 @@ import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 
+import '../../../helpers/fake_account_sessions.dart';
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
+import '../../../helpers/test_l10n.dart';
 
 const String _userId = 'user-1';
 const String _token = 'token-1';
@@ -105,14 +109,24 @@ class _MemoryAppLockSecretStore implements AppLockSecretStore {
   }
 }
 
-({ProviderContainer container, FluxerDatabase db}) _harness({
+({
+  ProviderContainer container,
+  DeviceDatabase device,
+  FakeAccountSessions sessions,
+})
+_harness({
   required String baseUrl,
   String? targetBaseUrl,
+  Completer<void>? hold,
 }) {
   final db = openTestDatabase();
+  final DeviceDatabase device = openTestDeviceDatabase();
+  final FakeAccountSessions sessions = FakeAccountSessions(device, hold: hold);
   final container = ProviderContainer(
     overrides: [
       fluxerDatabaseProvider.overrideWithValue(db),
+      deviceDatabaseProvider.overrideWithValue(device),
+      accountSessionsProvider.overrideWithValue(sessions),
       fluxerBaseUrlProvider.overrideWithValue(baseUrl),
       authRepositoryProvider.overrideWithValue(
         _FakeAuthRepository(targetBaseUrl: targetBaseUrl ?? baseUrl),
@@ -122,14 +136,11 @@ class _MemoryAppLockSecretStore implements AppLockSecretStore {
     ],
   );
   addTearDown(container.dispose);
-  return (container: container, db: db);
+  return (container: container, device: device, sessions: sessions);
 }
 
-Future<void> _signIn(ProviderContainer container, FluxerDatabase db) async {
-  await db.authSessionDao.saveSessionMetadata(
-    userId: _userId,
-    username: 'tester',
-  );
+Future<void> _signIn(ProviderContainer container, DeviceDatabase device) async {
+  await device.accountDao.saveTestAccount(userId: _userId, username: 'tester');
   container.read(fluxerAuthTokenProvider.notifier).setToken(_token);
   container.read(authStateProvider.notifier).setAuthenticated(value: true);
   container.read(currentUserIdProvider.notifier).set(_userId);
@@ -137,24 +148,21 @@ Future<void> _signIn(ProviderContainer container, FluxerDatabase db) async {
 
 Future<
   ({
-    _FakeApiServer server,
+    FakeAccountSessions sessions,
     ProviderContainer container,
     AccountManager manager,
     Future<void> first,
   })
 >
 _heldSwitchToUser2() async {
-  final server = await _FakeApiServer.start();
-  addTearDown(server.close);
-  server
-    ..statusCode = HttpStatus.unauthorized
-    ..hold = Completer<void>();
-  final (:container, :db) = _harness(baseUrl: server.baseUrl);
-  await _signIn(container, db);
+  final (:container, :device, :sessions) = _harness(
+    baseUrl: 'https://api.example',
+    hold: Completer<void>(),
+  );
+  await _signIn(container, device);
   for (final String userId in <String>['user-2', 'user-3', 'user-4']) {
-    await db.authSessionDao.saveSessionMetadata(userId: userId);
+    await device.accountDao.saveTestAccount(userId: userId, active: false);
   }
-  await db.authSessionDao.touchSession(_userId);
   final AccountManager manager = container.read(
     accountManagerProvider.notifier,
   );
@@ -162,12 +170,16 @@ _heldSwitchToUser2() async {
     'user-2',
     ignoreIfPending: true,
   );
-  unawaited(first.then((_) {}, onError: (Object _) {}));
-  while (server.requests.isEmpty) {
+  while (sessions.opened.isEmpty) {
     await Future<void>.delayed(const Duration(milliseconds: 5));
   }
   expect(container.read(accountManagerProvider).isSwitchPending, isTrue);
-  return (server: server, container: container, manager: manager, first: first);
+  return (
+    sessions: sessions,
+    container: container,
+    manager: manager,
+    first: first,
+  );
 }
 
 void main() {
@@ -176,11 +188,11 @@ void main() {
     addTearDown(active.close);
     final other = await _FakeApiServer.start();
     addTearDown(other.close);
-    final (:container, :db) = _harness(
+    final (:container, :device, sessions: _) = _harness(
       baseUrl: active.baseUrl,
       targetBaseUrl: other.baseUrl,
     );
-    await _signIn(container, db);
+    await _signIn(container, device);
 
     await container
         .read(accountManagerProvider.notifier)
@@ -197,8 +209,10 @@ void main() {
       final server = await _FakeApiServer.start();
       addTearDown(server.close);
       server.statusCode = HttpStatus.unauthorized;
-      final (:container, :db) = _harness(baseUrl: server.baseUrl);
-      await _signIn(container, db);
+      final (:container, :device, :sessions) = _harness(
+        baseUrl: server.baseUrl,
+      );
+      await _signIn(container, device);
 
       final expired = await container
           .read(accountManagerProvider.notifier)
@@ -211,21 +225,28 @@ void main() {
       ], reason: 'the probe must carry the active session token');
       expect(container.read(authStateProvider), isFalse);
       expect(container.read(fluxerAuthTokenProvider), isNull);
-      final session = await db.authSessionDao.getSession(_userId);
+      final session = await device.accountDao.getAccount(_userId);
       expect(
         session,
         isNotNull,
         reason: 'the account stays stored for quick re-login',
       );
       expect(session!.isValid, isFalse);
+      expect(
+        sessions.active.container.read(toastProvider).single.toast.message,
+        testL10n.sessionExpiredToast,
+        reason: 'the sign-in screen must say why the account is gone',
+      );
     },
   );
 
   test('200 on /users/@me leaves the session untouched', () async {
     final server = await _FakeApiServer.start();
     addTearDown(server.close);
-    final (:container, :db) = _harness(baseUrl: server.baseUrl);
-    await _signIn(container, db);
+    final (:container, :device, sessions: _) = _harness(
+      baseUrl: server.baseUrl,
+    );
+    await _signIn(container, device);
 
     final expired = await container
         .read(accountManagerProvider.notifier)
@@ -235,7 +256,7 @@ void main() {
     expect(server.requests, ['GET /users/@me']);
     expect(container.read(authStateProvider), isTrue);
     expect(container.read(fluxerAuthTokenProvider), _token);
-    final session = await db.authSessionDao.getSession(_userId);
+    final session = await device.accountDao.getAccount(_userId);
     expect(session!.isValid, isTrue);
   });
 
@@ -243,8 +264,8 @@ void main() {
     final server = await _FakeApiServer.start();
     final deadBaseUrl = 'http://127.0.0.1:${server.port}';
     await server.close();
-    final (:container, :db) = _harness(baseUrl: deadBaseUrl);
-    await _signIn(container, db);
+    final (:container, :device, sessions: _) = _harness(baseUrl: deadBaseUrl);
+    await _signIn(container, device);
 
     final expired = await container
         .read(accountManagerProvider.notifier)
@@ -253,45 +274,50 @@ void main() {
     expect(expired, isFalse);
     expect(container.read(authStateProvider), isTrue);
     expect(container.read(fluxerAuthTokenProvider), _token);
-    final session = await db.authSessionDao.getSession(_userId);
+    final session = await device.accountDao.getAccount(_userId);
     expect(session!.isValid, isTrue);
   });
 
   test('an expired target account never leaves the current UI', () async {
-    final server = await _FakeApiServer.start();
-    addTearDown(server.close);
-    server.statusCode = HttpStatus.unauthorized;
-    final (:container, :db) = _harness(baseUrl: server.baseUrl);
-    await _signIn(container, db);
-    await db.authSessionDao.saveSessionMetadata(userId: 'user-2');
-    await db.authSessionDao.touchSession(_userId);
-    final List<bool> switching = <bool>[];
-    container.listen<bool>(
-      accountManagerProvider.select(
-        (AccountManagerState state) => state.isSwitching,
-      ),
-      (bool? previous, bool next) => switching.add(next),
+    final (:container, :device, :sessions) = _harness(
+      baseUrl: 'https://api.example',
     );
+    await _signIn(container, device);
+    await device.accountDao.saveTestAccount(userId: 'user-2', active: false);
+    await device.accountDao.markInvalid('user-2');
 
     await expectLater(
       container.read(accountManagerProvider.notifier).switchToAccount('user-2'),
-      throwsA(isA<SessionExpiredFailure>()),
+      throwsA(isA<AuthFailure>()),
     );
 
-    expect(server.requests, ['GET /users/@me']);
-    expect(switching, isNot(contains(true)));
+    expect(sessions.opened, isEmpty);
     expect(container.read(currentUserIdProvider), _userId);
-    expect((await db.authSessionDao.getSession('user-2'))!.isValid, isFalse);
   });
 
-  test('a second tap is ignored while the token check runs', () async {
+  test('a switch does not wait for the network', () async {
+    final server = await _FakeApiServer.start();
+    addTearDown(server.close);
+    final (:container, :device, :sessions) = _harness(baseUrl: server.baseUrl);
+    await _signIn(container, device);
+    await device.accountDao.saveTestAccount(userId: 'user-2', active: false);
+
+    await container
+        .read(accountManagerProvider.notifier)
+        .switchToAccount('user-2');
+
+    expect(sessions.opened, <(String, String?)>[('user-2', null)]);
+    expect(server.requests, isEmpty);
+  });
+
+  test('a second tap is ignored while a switch is pending', () async {
     final pending = await _heldSwitchToUser2();
 
     await pending.manager.switchToAccount('user-3', ignoreIfPending: true);
-    pending.server.hold!.complete();
-    await expectLater(pending.first, throwsA(isA<SessionExpiredFailure>()));
+    pending.sessions.hold!.complete();
+    await pending.first;
 
-    expect(pending.server.authHeaders, ['token-user-2']);
+    expect(pending.sessions.opened, <(String, String?)>[('user-2', null)]);
     expect(
       pending.container.read(accountManagerProvider).isSwitchPending,
       isFalse,
@@ -303,23 +329,15 @@ void main() {
 
     final Future<void> second = pending.manager.switchToAccount('user-3');
     await pumpEventQueue();
-    expect(pending.server.requests, hasLength(1));
-    pending.server.hold!.complete();
+    expect(pending.sessions.opened, hasLength(1));
+    pending.sessions.hold!.complete();
+    await pending.first;
+    await second;
 
-    await expectLater(pending.first, throwsA(isA<SessionExpiredFailure>()));
-    await expectLater(second, throwsA(isA<SessionExpiredFailure>()));
-    expect(pending.server.authHeaders, ['token-user-2', 'token-user-3']);
-  });
-
-  test('a programmatic switch to the pending target awaits it', () async {
-    final pending = await _heldSwitchToUser2();
-
-    final Future<void> second = pending.manager.switchToAccount('user-2');
-    pending.server.hold!.complete();
-
-    await expectLater(pending.first, throwsA(isA<SessionExpiredFailure>()));
-    await expectLater(second, throwsA(isA<SessionExpiredFailure>()));
-    expect(pending.server.authHeaders, ['token-user-2']);
+    expect(pending.sessions.opened, <(String, String?)>[
+      ('user-2', null),
+      ('user-3', null),
+    ]);
   });
 
   test('the latest programmatic switch wins over earlier waiters', () async {
@@ -327,15 +345,19 @@ void main() {
 
     final Future<void> superseded = pending.manager.switchToAccount('user-3');
     final Future<void> latest = pending.manager.switchToAccount('user-4');
-    pending.server.hold!.complete();
-
-    await expectLater(pending.first, throwsA(isA<SessionExpiredFailure>()));
-    await expectLater(
+    final Future<void> supersededCheck = expectLater(
       superseded,
       throwsA(isA<AccountSwitchSupersededFailure>()),
     );
-    await expectLater(latest, throwsA(isA<SessionExpiredFailure>()));
-    expect(pending.server.authHeaders, ['token-user-2', 'token-user-4']);
+    pending.sessions.hold!.complete();
+
+    await pending.first;
+    await supersededCheck;
+    await latest;
+    expect(pending.sessions.opened, <(String, String?)>[
+      ('user-2', null),
+      ('user-4', null),
+    ]);
   });
 
   for (final String? token in <String?>[null, '']) {
@@ -343,8 +365,10 @@ void main() {
     test('missing token skips the probe entirely ($label)', () async {
       final server = await _FakeApiServer.start();
       addTearDown(server.close);
-      final (:container, :db) = _harness(baseUrl: server.baseUrl);
-      await _signIn(container, db);
+      final (:container, :device, sessions: _) = _harness(
+        baseUrl: server.baseUrl,
+      );
+      await _signIn(container, device);
       container.read(fluxerAuthTokenProvider.notifier).setToken(token);
 
       final expired = await container
@@ -354,7 +378,7 @@ void main() {
       expect(expired, isFalse);
       expect(server.requests, isEmpty);
       expect(container.read(authStateProvider), isTrue);
-      final session = await db.authSessionDao.getSession(_userId);
+      final session = await device.accountDao.getAccount(_userId);
       expect(session!.isValid, isTrue);
     });
   }

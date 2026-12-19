@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
@@ -142,9 +143,15 @@ String? userRegionalFormattingLocale(Ref ref) {
   final String? locale = regionalFormat == kRegionalFormatSystem
       ? ref.watch(systemLocalesProvider).first.toLanguageTag()
       : regionalFormat;
-  configureUserDateFormatting(
-    regionalLocale: locale,
-    timestampFormat: ref.watch(timestampFormatPreferenceProvider),
+  final TimestampFormatTypes timestampFormat = ref.watch(
+    timestampFormatPreferenceProvider,
+  );
+  applyWhenActive(
+    ref,
+    () => configureUserDateFormatting(
+      regionalLocale: locale,
+      timestampFormat: timestampFormat,
+    ),
   );
   return locale;
 }

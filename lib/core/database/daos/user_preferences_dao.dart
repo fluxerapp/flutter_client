@@ -257,10 +257,6 @@ class UserPreferencesDao extends DatabaseAccessor<FluxerDatabase>
       ),
     ),
   );
-
-  Future<void> deletePreferences(String userId) => (delete(
-    userPreferencesTable,
-  )..where((t) => t.userId.equals(userId))).go();
 }
 
 List<String> _decodeStringList(String? value) {

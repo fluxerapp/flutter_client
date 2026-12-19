@@ -213,6 +213,26 @@ String keybindActionLabel(
       return l10n.keybindActionSwitchAccountSlot(
         kAccountSwitcherSlotActions.indexOf(action) + 1,
       );
+    case KeybindAction.tabsNew:
+      return l10n.tabsShortcutOpen;
+    case KeybindAction.tabsClose:
+      return l10n.tabsClose;
+    case KeybindAction.tabsNext:
+      return l10n.tabsShortcutNext;
+    case KeybindAction.tabsPrev:
+      return l10n.tabsShortcutPrevious;
+    case KeybindAction.tabsTogglePin:
+      return l10n.tabsShortcutPin;
+    case KeybindAction.tabsGoTo1:
+    case KeybindAction.tabsGoTo2:
+    case KeybindAction.tabsGoTo3:
+    case KeybindAction.tabsGoTo4:
+    case KeybindAction.tabsGoTo5:
+    case KeybindAction.tabsGoTo6:
+    case KeybindAction.tabsGoTo7:
+    case KeybindAction.tabsGoTo8:
+    case KeybindAction.tabsGoTo9:
+      return l10n.tabsShortcutGoTo(kTabSlotActions.indexOf(action) + 1);
   }
 }
 

@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/database/tables/local_settings.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
+import 'package:fluxer_app/core/database/device/tables/local_settings.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 
 part 'local_settings_dao.g.dart';
 
 @DriftAccessor(tables: [LocalSettingsTable])
-class LocalSettingsDao extends DatabaseAccessor<FluxerDatabase>
+class LocalSettingsDao extends DatabaseAccessor<DeviceDatabase>
     with _$LocalSettingsDaoMixin {
   LocalSettingsDao(super.attachedDatabase);
 

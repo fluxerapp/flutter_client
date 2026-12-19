@@ -9,11 +9,13 @@ import 'package:flutter/widgets.dart' show BuildContext, WidgetsBinding;
 import 'package:flutter_callkit_incoming/entities/call_event.dart';
 import 'package:flutter_callkit_incoming/entities/call_kit_params.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 import 'package:fluxer_app/core/audio/system_voice_call_guard.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
@@ -78,9 +80,16 @@ void voiceCallKitCoordinator(Ref ref) {
 
 class VoiceCallKitCoordinatorLogic {
   VoiceCallKitCoordinatorLogic(this._ref)
-    : _isMobileCallKitPlatform = Platform.isIOS || Platform.isAndroid;
+    : _accounts = _ref.read(accountSessionsProvider),
+      _accountId = _ref.read(sessionAccountIdProvider),
+      _isMobileCallKitPlatform = Platform.isIOS || Platform.isAndroid;
+
+  static final Set<VoiceCallKitCoordinatorLogic> _running =
+      <VoiceCallKitCoordinatorLogic>{};
 
   final Ref _ref;
+  final AccountSessionsController? _accounts;
+  final String? _accountId;
   final bool _isMobileCallKitPlatform;
   final VoiceCallKitSessionStore _sessions = VoiceCallKitSessionStore();
   StreamSubscription<CallEvent?>? _eventSubscription;
@@ -108,7 +117,25 @@ class VoiceCallKitCoordinatorLogic {
   final List<Timer> _speakerReapplyTimers = <Timer>[];
   String? _interruptedChannelIdPendingLeave;
 
+  bool get _otherAccountInCall =>
+      _accounts?.callLease.otherHolder(_accountId) != null;
+
+  bool get _isOpenAccount =>
+      _accounts == null || _accounts.active.accountId == _accountId;
+
+  bool _handlesCall(String? callKitId) {
+    if (callKitId != null) {
+      for (final VoiceCallKitCoordinatorLogic logic in _running) {
+        if (logic._sessions.sessionForCallKitId(callKitId) != null) {
+          return identical(logic, this);
+        }
+      }
+    }
+    return _isOpenAccount;
+  }
+
   void init() {
+    _running.add(this);
     if (Platform.isAndroid) {
       _androidVoiceTaskRemovedChannel.setMethodCallHandler((
         MethodCall call,
@@ -116,7 +143,9 @@ class VoiceCallKitCoordinatorLogic {
         if (call.method != 'notifyTaskRemoved') {
           return;
         }
-        await _enqueueSync(_handleAppTaskRemoved);
+        for (final VoiceCallKitCoordinatorLogic logic in _running.toList()) {
+          await logic._enqueueSync(logic._handleAppTaskRemoved);
+        }
       });
     }
     _ref.listen<PendingForeignCallJoin?>(pendingForeignCallJoinProvider, (
@@ -218,8 +247,11 @@ class VoiceCallKitCoordinatorLogic {
   }
 
   void dispose() {
+    _running.remove(this);
     if (Platform.isAndroid) {
-      _androidVoiceTaskRemovedChannel.setMethodCallHandler(null);
+      if (_running.isEmpty) {
+        _androidVoiceTaskRemovedChannel.setMethodCallHandler(null);
+      }
     }
     _cancelAudioSessionRecovery();
     _cancelSpeakerOutputReapply();
@@ -229,7 +261,9 @@ class VoiceCallKitCoordinatorLogic {
     _foregroundServiceReassertTimer?.cancel();
     _foregroundServiceReassertTimer = null;
     unawaited(_eventSubscription?.cancel());
-    unawaited(_endAllCallKitSessions());
+    if (!_sessions.isEmpty) {
+      unawaited(_endAllCallKitSessions());
+    }
   }
 
   void _cancelRingSweep() {
@@ -1481,6 +1515,11 @@ class VoiceCallKitCoordinatorLogic {
   }
 
   Future<void> _endAllCallKitSessions() async {
+    if (_otherAccountInCall) {
+      _sessions.clearAll();
+      _pendingRingsSeen.clear();
+      return;
+    }
     if (Platform.isIOS) {
       await _endIosVoipCall();
     }
@@ -1521,7 +1560,7 @@ class VoiceCallKitCoordinatorLogic {
   }
 
   Future<void> _handleCallEvent(CallEvent? event) async {
-    if (event == null) {
+    if (event == null || !_handlesCall(_callKitIdOf(event))) {
       return;
     }
     switch (event) {
@@ -1563,6 +1602,28 @@ class VoiceCallKitCoordinatorLogic {
       case CallEventActionCallConnected(:final id):
         await _handleCallConnectedById(id);
     }
+  }
+
+  String? _callKitIdOf(CallEvent event) => switch (event) {
+    CallEventActionCallAccept(:final callKitParams) ||
+    CallEventActionCallDecline(:final callKitParams) ||
+    CallEventActionCallEnded(:final callKitParams) ||
+    CallEventActionCallIncoming(:final callKitParams) ||
+    CallEventActionCallStart(:final callKitParams) => callKitParams.id,
+    CallEventActionCallTimeout(:final id) ||
+    CallEventActionCallToggleMute(:final id) ||
+    CallEventActionCallToggleHold(:final id) ||
+    CallEventActionCallConnected(:final id) => id,
+    _ => _otherAccountInCall ? _otherCallKitId() : null,
+  };
+
+  String? _otherCallKitId() {
+    for (final VoiceCallKitCoordinatorLogic logic in _running) {
+      if (!identical(logic, this) && logic._sessions.hasActiveVoiceSession) {
+        return logic._sessions.callKitIds.firstOrNull;
+      }
+    }
+    return null;
   }
 
   Future<void> _handleCallStart(CallKitParams params) async {
@@ -1620,23 +1681,25 @@ class VoiceCallKitCoordinatorLogic {
     required String targetUserId,
     String? guildId,
   }) async {
-    _ref
-        .read(pendingForeignCallJoinProvider.notifier)
-        .queue(
-          PendingForeignCallJoin(
-            accountUserId: targetUserId,
-            channelId: channelId,
-            callKitId: callKitId,
-            guildId: guildId,
-          ),
-        );
     try {
       await _ref
           .read(accountManagerProvider.notifier)
           .switchToAccount(targetUserId);
+      _sessions.unregisterSession(callKitId, channelId: channelId);
+      _accounts
+          ?.sessionFor(targetUserId)
+          ?.container
+          .read(pendingForeignCallJoinProvider.notifier)
+          .queue(
+            PendingForeignCallJoin(
+              accountUserId: targetUserId,
+              channelId: channelId,
+              callKitId: callKitId,
+              guildId: guildId,
+            ),
+          );
     } on Object catch (error) {
       talker.warning('[VoiceCallKit] account switch for call failed: $error');
-      _ref.read(pendingForeignCallJoinProvider.notifier).take();
       await _endCallKitSession(callKitId, channelId: channelId);
     }
   }

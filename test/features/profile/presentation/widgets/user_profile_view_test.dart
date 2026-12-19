@@ -85,8 +85,7 @@ class _FakeAccountManager extends AccountManager {
   final List<StoredAccount> _accounts;
 
   @override
-  AccountManagerState build() =>
-      AccountManagerState(accounts: _accounts, isSwitching: false);
+  AccountManagerState build() => AccountManagerState(accounts: _accounts);
 
   @override
   Future<void> loadAccounts() async {}

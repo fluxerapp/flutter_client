@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/identify_client_properties.dart';
+import 'package:fluxer_app/core/gateway/presence_coordinator.dart';
 import 'package:fluxer_app/core/gateway/ready_guild_parser.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/router/app_location_persistence.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart'
     show currentUserIdProvider;
@@ -29,7 +32,7 @@ class IdentifyInitialGuildId extends _$IdentifyInitialGuildId {
   String? build() => null;
 
   void set(String? guildId) {
-    if (state == guildId) {
+    if (!ref.mounted || state == guildId) {
       return;
     }
     state = guildId;
@@ -69,6 +72,7 @@ GatewayConnection gatewayConnection(Ref ref) {
   final String token = ref.read(fluxerAuthTokenProvider)!;
   final clientProperties = ref.read(fluxerClientPropertiesProvider);
 
+  final bool active = isActiveSession(ref);
   final String? initialGuildId =
       ref.read(activeGuildIdProvider) ??
       ref.read(identifyInitialGuildIdProvider);
@@ -82,7 +86,10 @@ GatewayConnection gatewayConnection(Ref ref) {
     token: token,
     dio: dio,
     gatewayUrl: ref.watch(activeInstanceGatewayUrlProvider),
-    initialGuildId: initialGuildId,
+    initialGuildId: active ? initialGuildId : null,
+    presence: active || !isFluxerNativeMobileOs
+        ? null
+        : kInactiveAccountPresence,
     flags:
         GatewayIdentifyFlagBits.debounceMessageReactions |
         GatewayIdentifyFlagBits.channelThreads |

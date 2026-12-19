@@ -4,6 +4,11 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/app.dart';
+import 'package:fluxer_app/core/account_sessions/account_sessions_host.dart';
+import 'package:fluxer_app/core/account_sessions/app_session_hooks.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/account_sessions/loaded_limit.dart';
+import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/audio_entrypoint.dart';
@@ -15,7 +20,10 @@ import 'package:fluxer_app/core/bootstrap/touch_resampling_config.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/push_provider_assert.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/sqlite_connection.dart';
 import 'package:fluxer_app/core/desktop/linux/desktop_integration.dart';
 import 'package:fluxer_app/core/desktop/tray/tray.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
@@ -26,8 +34,6 @@ import 'package:fluxer_app/core/observability/fluxer_measure_root.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/observability/measure_log_redaction.dart';
 import 'package:fluxer_app/core/observability/reporting_consent/app_foreground_session_watchdog.dart';
-import 'package:fluxer_app/core/observability/reporting_consent/reporting_prompt_coordinator.dart';
-import 'package:fluxer_app/core/observability/reporting_provider.dart';
 import 'package:fluxer_app/core/observability/startup_timeline.dart';
 import 'package:fluxer_app/core/platform/android_proc_info.dart';
 import 'package:fluxer_app/core/platform/bundled_root_certificates.dart';
@@ -36,16 +42,19 @@ import 'package:fluxer_app/core/providers/app/shell_cache.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
+import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/fcm/fcm_entrypoint.dart';
-import 'package:fluxer_app/core/push/relay_consent/relay_consent_provider.dart';
+import 'package:fluxer_app/core/push/notification/launch_account.dart';
 import 'package:fluxer_app/core/push/services/apple_push_service.dart';
 import 'package:fluxer_app/core/push/services/unified_push_service.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/zoom/fluxer_app_zoom.dart';
+import 'package:fluxer_app/features/auth/data/auth_repository.dart';
+import 'package:fluxer_app/features/auth/data/token_storage.dart';
+import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/sticker_image.dart';
 import 'package:fluxer_app/features/chat/services/upload_keep_alive.dart';
-import 'package:fluxer_app/features/settings/providers/preferences/local_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/bundled_licenses.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_clipboard_scope.dart';
 import 'package:fluxer_app/features/ui/input/text_editing_shortcuts.dart';
@@ -110,7 +119,7 @@ void _bootstrapChatAttachmentAudioAfterSplashReveal(
 
 void _registerAppLifecycleHandlers(
   LocalSettingsStore store,
-  ProviderContainer container,
+  ProviderContainer Function() container,
 ) {
   AppLifecycleListener(
     onStateChange: (AppLifecycleState state) {
@@ -119,19 +128,75 @@ void _registerAppLifecycleHandlers(
       }
     },
     onExitRequested: () async {
-      await flushAppForExit(container);
+      await flushAppForExit(container());
       return AppExitResponse.exit;
     },
   );
 }
 
-void _runFluxerApp(ProviderContainer container) {
+void _runFluxerApp(AccountSessionsController sessions) {
   runApp(
-    UncontrolledProviderScope(
-      container: container,
+    AccountSessionsHost(
+      controller: sessions,
       child: const FluxerMeasureRoot(child: FluxerApp()),
     ),
   );
+}
+
+Future<String?> _resolveLaunchAccount(
+  DeviceDatabase device,
+  LocalSettingsStore settings,
+  Future<String?> launchPayload,
+) async {
+  final FluxerDatabase signedOut = FluxerDatabase.signedOut();
+  final ProviderContainer container = ProviderContainer(
+    overrides: [
+      deviceDatabaseProvider.overrideWithValue(device),
+      localSettingsStoreProvider.overrideWithValue(settings),
+      fluxerDatabaseProvider.overrideWithValue(signedOut),
+    ],
+  );
+  try {
+    final AuthRepository repository = container.read(authRepositoryProvider);
+    await repository.migrateLegacyInstanceEndpoints();
+    await selectStoredAccountForLaunchPayload(
+      payloadJson: await launchPayload,
+      dao: device.accountDao,
+      readSession: repository.getSession,
+    );
+    final AuthSession? session = await repository.resolveLaunchSession();
+    if (session != null) {
+      unawaited(
+        device.accountDao
+            .setActiveUserId(session.userId)
+            .catchError(
+              (Object error, StackTrace stackTrace) => talker.error(
+                '[Accounts] Could not save the open account',
+                error,
+                stackTrace,
+              ),
+            ),
+      );
+    }
+    return session?.userId;
+  } finally {
+    container.dispose();
+    await signedOut.close();
+  }
+}
+
+Future<String?> _takeLaunchPayload() async =>
+    PushProviderGuard.isFirebaseMessaging && Platform.isAndroid
+    ? await LocalPushNotifications().takeLaunchPayload()
+    : null;
+
+Future<void> _settleOtherAccounts(AccountSessionsController sessions) async {
+  final AuthRepository repository = sessions.active.container.read(
+    authRepositoryProvider,
+  );
+  await repository.pruneTokenlessSessions();
+  await repository.persistApiBaseUrls();
+  await sessions.warmBackgroundAccounts();
 }
 
 Future<void> _bootstrapFluxer(List<String> args) async {
@@ -181,7 +246,18 @@ Future<void> _bootstrapFluxer(List<String> args) async {
     );
   }
 
-  final ProviderContainer container = ProviderContainer();
+  final AuthTokenStorage tokenStorage = SecureAuthTokenStorage();
+  legacyTokenSaver = tokenStorage.saveToken;
+  final DeviceDatabase device = DeviceDatabase();
+  final LocalSettingsStore settings = LocalSettingsStore(() => device);
+  final AppSessionHooks hooks = AppSessionHooks();
+  final AccountSessionsController sessions = AccountSessionsController(
+    device: device,
+    settings: settings,
+    hooks: hooks,
+    loadedLimit: () => loadedAccountLimit(settings),
+  );
+  String? launchAccountId;
   if (Platform.isIOS || Platform.isAndroid) {
     unawaited(
       _bootstrapStep(
@@ -192,38 +268,37 @@ Future<void> _bootstrapFluxer(List<String> args) async {
   }
   await Future.wait<void>([
     rootCertificates,
-    _bootstrapStep('app.bootstrap.local_settings', () async {
-      final LocalSettingsStore store = container.read(
-        localSettingsStoreProvider,
+    _bootstrapStep('app.bootstrap.accounts', () async {
+      final Future<String?> launchPayload = _takeLaunchPayload();
+      await settings.load();
+      launchAccountId = await _resolveLaunchAccount(
+        device,
+        settings,
+        launchPayload,
       );
-      await store.load();
-      _registerAppLifecycleHandlers(store, container);
-      container.read(localSettingsProvider);
     }),
     () async {
       await _bootstrapStep(
         'app.bootstrap.foreground_session',
         bootstrapAppForegroundSession,
       );
-      await _bootstrapStep('app.bootstrap.settings', () async {
-        await Future.wait<void>([
-          container.read(observabilityReportingProvider.notifier).load(),
-          container.read(pushRelayConsentProvider.notifier).load(),
-          loadMessageStickerAspectRatios(),
-        ]);
-        await loadObservabilityReportingPrompt(container);
-      });
+      await _bootstrapStep(
+        'app.bootstrap.settings',
+        loadMessageStickerAspectRatios,
+      );
       await _bootstrapStep('app.bootstrap.fcm', bootstrapFcmIfNeeded);
     }(),
-    _bootstrapStep('app.bootstrap.active_instance', () async {
-      final authRepository = container.read(authRepositoryProvider);
-      await authRepository.migrateLegacyInstanceEndpoints();
-      await container
-          .read(activeInstanceProvider.notifier)
-          .restorePersistedSnapshot(
-            authRepository.resolveActiveInstanceSnapshot(),
-          );
-    }),
+  ]);
+  final AccountSession session = sessions.open(launchAccountId);
+  _registerAppLifecycleHandlers(settings, () => sessions.active.container);
+  final ProviderContainer container = session.container;
+  bool opensFromCache = false;
+  await Future.wait<void>([
+    _bootstrapStep('app.bootstrap.session', () => hooks.prepared(session)),
+    if (session.accountId != null && (Platform.isAndroid || Platform.isIOS))
+      _bootstrapStep('app.bootstrap.shell_cache', () async {
+        opensFromCache = await isShellCacheMarkedFresh(session.database);
+      }),
   ]);
   await _bootstrapStep('app.bootstrap.image_picker', () async {
     _configureImagePicker();
@@ -231,16 +306,15 @@ Future<void> _bootstrapFluxer(List<String> args) async {
 
   if (isFluxerDesktopOs) {
     await _bootstrapStep('app.bootstrap.window', () async {
-      await configureDesktopWindow(
-        args,
-        localSettings: container.read(localSettingsStoreProvider),
-      );
+      await configureDesktopWindow(args, localSettings: settings);
     });
     await _bootstrapStep('app.bootstrap.tray', () async {
       await DesktopTray.start(container);
     });
     if (Platform.isLinux) {
-      ProcessSignal.sigterm.watch().listen((_) => DesktopTray.quit(container));
+      ProcessSignal.sigterm.watch().listen(
+        (_) => DesktopTray.quit(sessions.active.container),
+      );
     }
   }
 
@@ -255,14 +329,11 @@ Future<void> _bootstrapFluxer(List<String> args) async {
 
   if (PushProviderGuard.isUnifiedPush) {
     await _bootstrapStep('app.bootstrap.unifiedpush_database', () async {
-      UnifiedPushService.instance.attachDatabase(
-        container.read(fluxerDatabaseProvider),
-      );
+      UnifiedPushService.instance.attachDatabase(device);
     });
   }
 
-  if ((Platform.isAndroid || Platform.isIOS) &&
-      await isShellCacheMarkedFresh()) {
+  if (opensFromCache) {
     StartupFirstFrameGate.hold(limit: _cachedLaunchFirstFrameLimit(processAge));
   }
 
@@ -274,11 +345,17 @@ Future<void> _bootstrapFluxer(List<String> args) async {
       } on Object {
         // Surfaced on the splash screen as a retry affordance.
       }
+      unawaited(
+        _bootstrapStep(
+          'app.startup.other_accounts',
+          () => _settleOtherAccounts(sessions),
+        ),
+      );
     }),
   );
   FluxerObservability.instance.traceSync(
     'app.run',
-    () => _runFluxerApp(container),
+    () => _runFluxerApp(sessions),
   );
   unawaited(
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(

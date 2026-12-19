@@ -94,9 +94,4 @@ class FavoriteItemsDao extends DatabaseAccessor<FluxerDatabase>
     });
     return true;
   });
-
-  Future<void> clearAll() => transaction(() async {
-    await delete(favoriteItemsVersionTable).go();
-    await delete(favoriteItemsTable).go();
-  });
 }

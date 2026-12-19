@@ -37785,6 +37785,336 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Restore'**
   String get favoriteItemsKeywordRestore;
+
+  /// Accessible name of the account rail that lists every signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accountsRailLabel;
+
+  /// State of a signed-in account that is not running in the background.
+  ///
+  /// In en, this message translates to:
+  /// **'Not loaded'**
+  String get accountsRailNotLoaded;
+
+  /// State of a signed-in account that failed to start.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped working'**
+  String get accountsRailStopped;
+
+  /// State of a signed-in account that has an ongoing call.
+  ///
+  /// In en, this message translates to:
+  /// **'In a call'**
+  String get accountsRailInCall;
+
+  /// Account rail tooltip for an account with an ongoing call. {duration} is a clock time such as 12:34.
+  ///
+  /// In en, this message translates to:
+  /// **'In a call for {duration}'**
+  String accountsRailInCallFor(String duration);
+
+  /// State of a signed-in account that has unread messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages'**
+  String get accountsRailUnread;
+
+  /// Number of unread mentions on a signed-in account.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String accountsRailMentions(int count);
+
+  /// A display name or username and the instance it belongs to.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} on {host}'**
+  String accountsRailNameOnHost(String name, String host);
+
+  /// Account menu item that switches to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get accountsRailOpen;
+
+  /// Account menu item that moves the account up in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get accountsRailMoveUp;
+
+  /// Account menu item that moves the account down in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get accountsRailMoveDown;
+
+  /// Account menu item that stops running the account in the background without signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Unload'**
+  String get accountsRailUnload;
+
+  /// Button that closes the sign-in screen while adding another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sign-in'**
+  String get accountsRailCancelSignIn;
+
+  /// Screen reader announcement after switching to another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to {name}'**
+  String accountSwitchedTo(String name);
+
+  /// Screen reader action that switches to the next account.
+  ///
+  /// In en, this message translates to:
+  /// **'Next account'**
+  String get accountSwitchNext;
+
+  /// Screen reader action that switches to the previous account.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous account'**
+  String get accountSwitchPrevious;
+
+  /// Sign-in error when an account has the same ID as an account already stored from a different instance.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has the same ID as one you use on another instance. Sign out of that one first.'**
+  String get accountIdInUse;
+
+  /// Screen reader text for the dot on the You tab. {count} is the number of mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Activity on other accounts} =1{1 mention on other accounts} other{{count} mentions on other accounts}}'**
+  String accountOtherActivity(int count);
+
+  /// State of an account that is connecting in the account sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get accountConnecting;
+
+  /// Title of the dialog shown when joining a call while another signed-in account is already in a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch calls?'**
+  String get callSwitchTitle;
+
+  /// Body of the switch calls dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in a call in {channel} as {username} on {host}. Joining this one will leave that call.'**
+  String callSwitchBody(String channel, String username, String host);
+
+  /// Body of the switch calls dialog when the channel name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in a call as {username} on {host}. Joining this one will leave that call.'**
+  String callSwitchBodyNoChannel(String username, String host);
+
+  /// Button that leaves the current call and joins the new one.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch call'**
+  String get callSwitchConfirm;
+
+  /// Title of the dialog shown when unloading or signing out an account that is in a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the call?'**
+  String get callLeaveTitle;
+
+  /// Body of the leave call dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is in a call in {channel}.'**
+  String callLeaveBody(String username, String channel);
+
+  /// Body of the leave call dialog when the channel name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is in a call.'**
+  String callLeaveBodyNoChannel(String username);
+
+  /// Button that leaves the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave call'**
+  String get callLeaveConfirm;
+
+  /// Title of the bar shown while another signed-in account has an ongoing call.
+  ///
+  /// In en, this message translates to:
+  /// **'In a call as {username}'**
+  String callOtherAccount(String username);
+
+  /// Button that switches to the account with the ongoing call.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to call'**
+  String get callOtherAccountReturn;
+
+  /// Accessible name of the tab strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get tabsLabel;
+
+  /// Button after the last tab that opens a new tab.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get tabsNew;
+
+  /// Button that goes back in the history of the current tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tabsBack;
+
+  /// Button that goes forward in the history of the current tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get tabsForward;
+
+  /// Button, menu item and shortcut label that closes a tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab'**
+  String get tabsClose;
+
+  /// Button on a pinned tab that opens its menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab options'**
+  String get tabsOptions;
+
+  /// Tooltip on the disabled new tab button.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to 9 tabs open'**
+  String get tabsLimitTooltip;
+
+  /// Toast shown when opening a tab while 9 tabs are open.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to 9 tabs open. Close one to open another.'**
+  String get tabsLimitToast;
+
+  /// Tab menu item that pins the tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin tab'**
+  String get tabsPin;
+
+  /// Tab menu item that unpins the tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin tab'**
+  String get tabsUnpin;
+
+  /// Tab menu item that closes every other tab except pinned tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Close other tabs'**
+  String get tabsCloseOthers;
+
+  /// Tab menu item that closes the tabs after this one except pinned tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tabs to the right'**
+  String get tabsCloseRight;
+
+  /// Accessible name of a tab whose channel has your ongoing call.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, in a call'**
+  String tabsInCall(String label);
+
+  /// Accessible name of a tab with unread mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {count, plural, =1{1 mention} other{{count} mentions}}'**
+  String tabsWithMentions(String label, int count);
+
+  /// Accessible name of a tab with unread messages.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, unread messages'**
+  String tabsWithUnread(String label);
+
+  /// Shortcut label that opens a new tab with the quick switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Open new tab'**
+  String get tabsShortcutOpen;
+
+  /// Shortcut label that moves to the next tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Next tab'**
+  String get tabsShortcutNext;
+
+  /// Shortcut label that moves to the previous tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous tab'**
+  String get tabsShortcutPrevious;
+
+  /// Shortcut label. {number} is the tab position from 1 to 9.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to tab {number}'**
+  String tabsShortcutGoTo(int number);
+
+  /// Shortcut label that pins or unpins the current tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin or unpin tab'**
+  String get tabsShortcutPin;
+
+  /// Label of the experimental setting for tabs and several accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get tabsSettingLabel;
+
+  /// Label of the same experimental setting on phones, where it only keeps a second account ready. Phones have no channel tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast account switching'**
+  String get tabsSettingLabelPhone;
+
+  /// Settings search synonym for the tabs and fast account switching setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple accounts'**
+  String get tabsSettingSearchMultipleAccounts;
+
+  /// Description of the experimental tabs setting on large screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Open channels and DMs in tabs, and keep several accounts signed in at once, on Fluxer and on other instances.'**
+  String get tabsSettingDescription;
+
+  /// Description of the fast account switching setting on phones. "You" is the name of the profile tab in the bottom navigation bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your last used account ready, so you can switch back instantly. Swipe across the You tab to switch.'**
+  String get tabsSettingDescriptionPhone;
+
+  /// Accessible name of the button that opens the menu of an account in the account sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String accountOptionsFor(String name);
 }
 
 class _FluxerLocalizationsDelegate

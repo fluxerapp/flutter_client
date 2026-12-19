@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/deep_links/log_sanitizer.dart';
 import 'package:fluxer_app/core/deep_links/path_policy.dart';
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
@@ -34,27 +35,32 @@ final RegExp _userIdPattern = RegExp(r'^[0-9]{1,20}$');
 
 @Riverpod(keepAlive: true)
 class DeepLinkHandler extends _$DeepLinkHandler {
-  late final AppLinks _appLinks;
-  StreamSubscription<Uri>? _subscription;
+  static bool _initialLinkTaken = false;
+
+  final AppLinks _appLinks = AppLinks();
   Uri? _pendingDeepLink;
 
   @override
   void build() {
-    _appLinks = AppLinks();
-
-    _subscription = _appLinks.uriLinkStream.listen(
-      _handleDeepLink,
+    final StreamSubscription<Uri> subscription = _appLinks.uriLinkStream.listen(
+      (Uri uri) {
+        if (isActiveSession(ref)) {
+          _handleDeepLink(uri);
+        }
+      },
       onError: (Object error) {
         talker.error('[DeepLink] Error receiving deep link: $error');
       },
     );
-
-    ref.onDispose(() => _subscription?.cancel());
-
+    ref.onDispose(subscription.cancel);
     unawaited(_checkInitialLink());
   }
 
   Future<void> _checkInitialLink() async {
+    if (_initialLinkTaken || !isActiveSession(ref)) {
+      return;
+    }
+    _initialLinkTaken = true;
     try {
       final initialLink = await _appLinks.getInitialLink();
       if (initialLink != null) {

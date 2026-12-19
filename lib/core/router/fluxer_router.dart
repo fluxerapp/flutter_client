@@ -161,6 +161,7 @@ CustomTransitionPage<void> _dmShellTransitionPage(
 
 @Riverpod(keepAlive: true)
 GoRouter fluxerRouter(Ref ref) {
+  final ShellNavigatorKeys navigatorKeys = ref.read(shellNavigatorKeysProvider);
   final refreshNotifier = _RouterRefreshNotifier();
   final db = ref.read(fluxerDatabaseProvider);
 
@@ -215,7 +216,7 @@ GoRouter fluxerRouter(Ref ref) {
       ]);
 
   return GoRouter(
-    navigatorKey: rootNavigatorKey,
+    navigatorKey: navigatorKeys.root,
     initialLocation: '/login',
     errorBuilder: (BuildContext context, GoRouterState state) {
       return const InvalidDeepLinkScreen();
@@ -230,16 +231,8 @@ GoRouter fluxerRouter(Ref ref) {
       final isConnectionFailed = ref.read(gatewayConnectionFailedProvider);
       final isGatewayReady = ref.read(gatewayReadyProvider);
       final isStartupComplete = ref.read(appStartupProvider) is AsyncData;
-      final isAccountSwitching = ref.read(accountManagerProvider).isSwitching;
       final bool isAddingAccount =
           ref.read(addAccountInstanceGuardProvider) != null;
-
-      if (isAccountSwitching) {
-        deferProviderWrite(
-          () => ref.read(preReconnectingLocationProvider.notifier).clear(),
-        );
-        return isOnLoading ? null : '/loading';
-      }
 
       if (!isStartupComplete) {
         return isOnLoading ? null : '/loading';
@@ -381,7 +374,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId',
         name: RouteNames.guildSettings,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         redirect: (BuildContext context, GoRouterState state) {
           final String? tab = state.uri.queryParameters['tab'];
           if (tab == null || tab.isEmpty || !isMobileLayout(context)) {
@@ -435,7 +428,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/overview',
         name: RouteNames.guildSettingsOverview,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -447,7 +440,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/moderation',
         name: RouteNames.guildSettingsModeration,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -459,7 +452,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/audit-log',
         name: RouteNames.guildSettingsAuditLog,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -471,7 +464,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/bans',
         name: RouteNames.guildSettingsBans,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -483,7 +476,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/members',
         name: RouteNames.guildSettingsMembers,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -495,7 +488,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/invites',
         name: RouteNames.guildSettingsInvites,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -507,7 +500,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/webhooks',
         name: RouteNames.guildSettingsWebhooks,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -519,7 +512,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/discovery',
         name: RouteNames.guildSettingsDiscovery,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -531,7 +524,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/channels',
         name: RouteNames.guildSettingsChannels,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -543,7 +536,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/roles',
         name: RouteNames.guildSettingsRoles,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -555,7 +548,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/emoji',
         name: RouteNames.guildSettingsEmoji,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -567,7 +560,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/guild/:guildId/stickers',
         name: RouteNames.guildSettingsStickers,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (context, state) => shellMobileRootPushPage(
           context: context,
           key: state.pageKey,
@@ -580,7 +573,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/channel/:channelId',
         name: RouteNames.channelSettings,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         redirect: (BuildContext context, GoRouterState state) {
           final String? tab = state.uri.queryParameters['tab'];
           if (tab == null || tab.isEmpty || !isMobileLayout(context)) {
@@ -613,7 +606,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/channel/:channelId/overview',
         name: RouteNames.channelSettingsOverview,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (BuildContext context, GoRouterState state) =>
             shellMobileRootPushPage(
               context: context,
@@ -626,7 +619,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/channel/:channelId/permissions',
         name: RouteNames.channelSettingsPermissions,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (BuildContext context, GoRouterState state) =>
             shellMobileRootPushPage(
               context: context,
@@ -639,7 +632,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/channel/:channelId/invites',
         name: RouteNames.channelSettingsInvites,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (BuildContext context, GoRouterState state) =>
             shellMobileRootPushPage(
               context: context,
@@ -652,7 +645,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: '/settings/channel/:channelId/webhooks',
         name: RouteNames.channelSettingsWebhooks,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (BuildContext context, GoRouterState state) =>
             shellMobileRootPushPage(
               context: context,
@@ -670,7 +663,7 @@ GoRouter fluxerRouter(Ref ref) {
       GoRoute(
         path: RoutePaths.discover,
         name: RouteNames.discover,
-        parentNavigatorKey: rootNavigatorKey,
+        parentNavigatorKey: navigatorKeys.root,
         pageBuilder: (BuildContext context, GoRouterState state) {
           if (isMobileLayout(context)) {
             return shellMobileRootPushPage(
@@ -697,7 +690,7 @@ GoRouter fluxerRouter(Ref ref) {
             ),
         branches: [
           StatefulShellBranch(
-            navigatorKey: homeBranchNavigatorKey,
+            navigatorKey: navigatorKeys.home,
             observers: withMeasureNavigatorObserver([
               homeShellPopupRouteObserver,
             ]),
@@ -724,7 +717,7 @@ GoRouter fluxerRouter(Ref ref) {
                       GoRoute(
                         path: 'call',
                         name: RouteNames.dmChannelCall,
-                        parentNavigatorKey: rootNavigatorKey,
+                        parentNavigatorKey: navigatorKeys.root,
                         pageBuilder: (context, state) {
                           final Widget callPage = FutureBuilder<void>(
                             future: dm_voice_call.loadLibrary(),
@@ -953,7 +946,7 @@ GoRouter fluxerRouter(Ref ref) {
           ),
 
           StatefulShellBranch(
-            navigatorKey: notificationsBranchNavigatorKey,
+            navigatorKey: navigatorKeys.notifications,
             observers: withMeasureNavigatorObserver([
               notificationsShellPopupRouteObserver,
             ]),
@@ -972,7 +965,7 @@ GoRouter fluxerRouter(Ref ref) {
           ),
 
           StatefulShellBranch(
-            navigatorKey: youBranchNavigatorKey,
+            navigatorKey: navigatorKeys.you,
             observers: withMeasureNavigatorObserver([
               youShellPopupRouteObserver,
             ]),

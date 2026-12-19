@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/name_resolvers.dart';
 import 'package:fluxer_app/features/chat/utils/messages/poll_format.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 
 const int kDesktopNotificationBodyMaxLength = 300;
 
@@ -281,6 +280,8 @@ Future<DesktopMessageNotificationContent?> buildDesktopMessageNotification({
   required Message message,
   required FluxerLocalizations l10n,
   required bool useSubtitle,
+  String? mediaBaseUrl,
+  String? staticCdn,
 }) async {
   final DesktopNotificationChannelContext? channel =
       await resolveDesktopNotificationChannel(
@@ -331,6 +332,8 @@ Future<DesktopMessageNotificationContent?> buildDesktopMessageNotification({
       database: database,
       message: message,
       guildId: guildId,
+      mediaBaseUrl: mediaBaseUrl,
+      staticCdn: staticCdn,
     ),
   );
 }
@@ -339,6 +342,8 @@ Future<String?> _resolveAvatarUrl({
   required db.FluxerDatabase database,
   required Message message,
   required String? guildId,
+  required String? mediaBaseUrl,
+  required String? staticCdn,
 }) async {
   if (guildId != null) {
     final db.Member? member = await database.memberDao.getMemberByUserId(
@@ -347,17 +352,22 @@ Future<String?> _resolveAvatarUrl({
     );
     final String? serverAvatar = member?.serverAvatar;
     if (serverAvatar != null && serverAvatar.isNotEmpty) {
-      return resolveGuildMemberAvatarUrl(
+      return FluxerMediaUrl.guildMemberMedia(
         guildId: guildId,
         userId: message.authorId,
-        memberAvatar: serverAvatar,
-        userAvatarHash: message.authorAvatar,
+        type: GuildMemberMediaType.avatar,
+        hash: serverAvatar,
+        mediaBaseUrl: mediaBaseUrl,
       );
     }
   }
   return FluxerMediaUrl.userAvatar(
         userId: message.authorId,
         hash: message.authorAvatar,
+        mediaBaseUrl: mediaBaseUrl,
       ) ??
-      FluxerMediaUrl.defaultAvatar(userId: message.authorId);
+      FluxerMediaUrl.defaultAvatar(
+        userId: message.authorId,
+        staticCdn: staticCdn,
+      );
 }

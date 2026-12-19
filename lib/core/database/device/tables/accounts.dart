@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
-class AuthSessions extends Table {
+@DataClassName('AccountRow')
+class Accounts extends Table {
   TextColumn get userId => text()();
   TextColumn get username => text().nullable()();
   TextColumn get globalName => text().nullable()();
@@ -9,7 +10,8 @@ class AuthSessions extends Table {
   TextColumn get email => text().nullable()();
   BoolColumn get isValid => boolean().withDefault(const Constant(true))();
   TextColumn get instanceSnapshotJson => text().nullable()();
-  DateTimeColumn get lastActive => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get lastFocusedAt =>
+      dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
@@ -93,7 +93,7 @@ class InstanceSelector extends _$InstanceSelector {
         .read(activeInstanceProvider.notifier)
         .describeApiEndpoint();
     final List<RecentInstance> recentInstances = await ref
-        .read(fluxerDatabaseProvider)
+        .read(deviceDatabaseProvider)
         .recentInstancesDao
         .getRecentInstances();
     return InstanceSelectorState(
@@ -102,16 +102,6 @@ class InstanceSelector extends _$InstanceSelector {
       recentInstances: recentInstances,
       requiresDiscovery: false,
     );
-  }
-
-  Future<void> commitPendingInstanceForAuth() async {
-    if (!_isolatesActiveInstance) {
-      return;
-    }
-    final InstanceConfigSnapshot? pending = state.asData?.value.pendingSnapshot;
-    if (pending != null) {
-      ref.read(activeInstanceProvider.notifier).applySnapshot(pending);
-    }
   }
 
   Future<bool> resetToOfficialDefault() async {
@@ -228,7 +218,7 @@ class InstanceSelector extends _$InstanceSelector {
           return false;
         }
         final List<RecentInstance> recentInstances = await ref
-            .read(fluxerDatabaseProvider)
+            .read(deviceDatabaseProvider)
             .recentInstancesDao
             .touchRecentInstance(
               domain: snapshot.displayDomain,
@@ -362,11 +352,11 @@ class InstanceSelector extends _$InstanceSelector {
 
   Future<void> removeRecentInstance(String domain) async {
     await ref
-        .read(fluxerDatabaseProvider)
+        .read(deviceDatabaseProvider)
         .recentInstancesDao
         .removeRecentInstance(domain);
     final List<RecentInstance> recentInstances = await ref
-        .read(fluxerDatabaseProvider)
+        .read(deviceDatabaseProvider)
         .recentInstancesDao
         .getRecentInstances();
     final InstanceSelectorState? current = state.asData?.value;

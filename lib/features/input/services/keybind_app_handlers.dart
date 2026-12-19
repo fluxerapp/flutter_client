@@ -26,7 +26,13 @@ import 'package:fluxer_app/features/quick_switcher/domain/scope.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/bottom_sheet.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
+import 'package:fluxer_app/features/shell/domain/location_tab.dart';
+import 'package:fluxer_app/features/shell/presentation/account_rail_frame.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/rail.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/panel_toggle.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -171,6 +177,10 @@ void registerAppKeybindHandlers({
     ..register(
       KeybindAction.navQuickSwitcherAccounts,
       whenMounted((BuildContext context) async {
+        if (AccountRailFrame.canFocus(context, ref)) {
+          AccountRail.requestFocus();
+          return true;
+        }
         await QuickSwitcherBottomSheet.toggle(
           context,
           ref,
@@ -182,6 +192,10 @@ void registerAppKeybindHandlers({
     ..register(
       KeybindAction.systemOpenAccountSwitcher,
       whenMounted((BuildContext context) async {
+        if (AccountRailFrame.canFocus(context, ref)) {
+          AccountRail.requestFocus();
+          return true;
+        }
         if (usesDesktopPointerUi(context)) {
           await AccountSwitcherOverlay.toggle(context);
         } else {
@@ -203,6 +217,62 @@ void registerAppKeybindHandlers({
       KeybindAction.systemJumpAccountMention,
       accounts.jumpToNewestOtherAccountMention,
     );
+  bool tabsAvailable() =>
+      context.mounted && ShellTabStrip.isAvailable(context, ref);
+
+  Future<bool> withTabs(void Function(LocationTabs tabs) run) async {
+    if (!tabsAvailable()) {
+      return false;
+    }
+    run(ref.read(locationTabsProvider.notifier));
+    return true;
+  }
+
+  registry
+    ..register(KeybindAction.tabsNew, () async {
+      if (!tabsAvailable()) {
+        return false;
+      }
+      await openNewLocationTab(ref);
+      return true;
+    })
+    ..register(KeybindAction.tabsClose, () async {
+      if (!tabsAvailable()) {
+        return false;
+      }
+      final LocationTabsState state = ref.read(locationTabsProvider);
+      final String? active = state.activeId;
+      if (active == null || !state.canClose(active, evenIfPinned: false)) {
+        return false;
+      }
+      ref
+          .read(locationTabsProvider.notifier)
+          .close(active, evenIfPinned: false);
+      return true;
+    })
+    ..register(
+      KeybindAction.tabsNext,
+      () => withTabs((LocationTabs tabs) => tabs.cycle(1)),
+    )
+    ..register(
+      KeybindAction.tabsPrev,
+      () => withTabs((LocationTabs tabs) => tabs.cycle(-1)),
+    )
+    ..register(
+      KeybindAction.tabsTogglePin,
+      () => withTabs((LocationTabs tabs) {
+        final String? active = ref.read(locationTabsProvider).activeId;
+        if (active != null) {
+          tabs.togglePin(active);
+        }
+      }),
+    );
+  for (int i = 0; i < kTabSlotActions.length; i++) {
+    registry.register(
+      kTabSlotActions[i],
+      () => withTabs((LocationTabs tabs) => tabs.goTo(i + 1)),
+    );
+  }
   for (int i = 0; i < kAccountSwitcherSlotActions.length; i++) {
     registry.register(
       kAccountSwitcherSlotActions[i],

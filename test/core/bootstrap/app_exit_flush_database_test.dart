@@ -34,15 +34,10 @@ void main() {
       )..read(fluxerDatabaseProvider);
       addTearDown(container.dispose);
       for (final String key in <String>['a', 'b', 'c']) {
-        await database
-            .into(database.localSettingsTable)
-            .insert(
-              LocalSettingsTableCompanion.insert(
-                scope: 'device',
-                key: key,
-                value: 'v',
-              ),
-            );
+        await database.composerDraftDao.upsertDraft(
+          channelId: key,
+          content: 'v',
+        );
       }
 
       await flushAppForExit(container);
@@ -55,8 +50,10 @@ void main() {
       addTearDown(copy.close);
       expect(
         copy
-            .select('SELECT key FROM local_settings ORDER BY key')
-            .map((Row row) => row['key']),
+            .select(
+              'SELECT channel_id FROM composer_drafts ORDER BY channel_id',
+            )
+            .map((Row row) => row['channel_id']),
         <String>['a', 'b', 'c'],
         reason:
             'Tray Quit and SIGTERM exit without closing the database, so '

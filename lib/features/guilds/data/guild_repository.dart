@@ -31,8 +31,6 @@ class GuildRepository {
 
   Future<void> syncServers() async {
     try {
-      final String? userId =
-          (await _db.authSessionDao.getActiveSession())?.userId;
       final Set<String> localIdsBeforeFetch = (await _db.guildDao.getServers())
           .map((row) => row.id)
           .toSet();
@@ -48,9 +46,6 @@ class GuildRepository {
         );
       }).toList();
       await _db.transaction(() async {
-        if ((await _db.authSessionDao.getActiveSession())?.userId != userId) {
-          return;
-        }
         final Map<String, db.Server> stored = <String, db.Server>{
           for (final db.Server row in await _db.guildDao.getServers())
             row.id: row,
@@ -124,9 +119,9 @@ class GuildRepository {
 
   Future<List<String>> _fetchGuildOrder() async {
     try {
-      final session = await _db.authSessionDao.getActiveSession();
-      if (session != null) {
-        final row = await _db.userSettingsDao.getSettings(session.userId);
+      final String? userId = _db.ownerUserId;
+      if (userId != null) {
+        final row = await _db.userSettingsDao.getSettings(userId);
         if (row != null) {
           final Object? decoded = jsonDecode(row.data);
           if (decoded is Map<String, dynamic>) {

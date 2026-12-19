@@ -47,21 +47,4 @@ void main() {
     expect(await db.favoriteItemsDao.read('me'), isNull);
     expect((await db.favoriteItemsDao.read('other'))?.items, <String>['A1']);
   });
-
-  test('apply refuses after the cache was cleared', () async {
-    await db.favoriteItemsDao.write(
-      userId: 'me',
-      version: '1',
-      items: <String, String>{'a': 'A1'},
-    );
-    await db.favoriteItemsDao.clearAll();
-    final bool applied = await db.favoriteItemsDao.apply(
-      userId: 'me',
-      version: '2',
-      upserts: <String, String>{'b': 'B1'},
-      deletes: const <String>[],
-    );
-    expect(applied, isFalse);
-    expect(await db.favoriteItemsDao.read('me'), isNull);
-  });
 }

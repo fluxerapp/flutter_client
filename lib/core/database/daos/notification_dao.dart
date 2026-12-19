@@ -132,9 +132,4 @@ class NotificationDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<void> clearMentionFeed() => delete(notificationMentionFeed).go();
-
-  Future<void> clearAllUserData() async {
-    await delete(notificationUnreadCollapsed).go();
-    await clearMentionFeed();
-  }
 }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
-class MobilePushRegistrations extends Table {
+@DataClassName('PushRegistrationRow')
+class PushRegistrations extends Table {
   TextColumn get userId => text()();
   TextColumn get pushSubscriptionId => text()();
   TextColumn get endpointUrl => text()();

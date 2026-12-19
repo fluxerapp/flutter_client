@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
@@ -119,6 +120,11 @@ class DmViewModel extends _$DmViewModel {
       onError: (Object error) {
         talker.error('[DmViewModel] Friends watch error: $error');
       },
+    );
+
+    pauseWhileInactive(
+      ref,
+      () => <StreamSubscription<Object?>?>[_dmSub, _friendSub],
     );
 
     ref

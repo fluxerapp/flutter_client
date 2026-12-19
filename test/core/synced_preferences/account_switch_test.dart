@@ -108,7 +108,6 @@ void main() {
 
   Future<void> switchTo(String userId) async {
     store.reset();
-    await database.clearAccountData();
     container.read(currentUserIdProvider.notifier).set(userId);
     api.active = userId;
     unawaited(container.read(themePreferenceProvider.notifier).load(userId));

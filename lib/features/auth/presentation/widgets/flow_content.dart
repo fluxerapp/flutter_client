@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/presentation/mfa_screen.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_closure_notice_alert.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/forgot_password_screen.dart';
@@ -58,7 +59,8 @@ class AuthFlowContent extends ConsumerWidget {
     if (vm.mfaChallenge != null) {
       return MfaScreen(
         challenge: vm.mfaChallenge!,
-        onAuthorized: () => unawaited(notifier.completeMfa()),
+        onAuthorized: (AuthSession session) =>
+            unawaited(notifier.completeMfa(session)),
         onBack: notifier.clearMfaChallenge,
       );
     }
@@ -66,7 +68,8 @@ class AuthFlowContent extends ConsumerWidget {
     if (vm.ipAuthChallenge != null) {
       return IpAuthorizationScreen(
         challenge: vm.ipAuthChallenge!,
-        onAuthorized: () => unawaited(notifier.completeIpAuth()),
+        onAuthorized: (AuthSession session) =>
+            unawaited(notifier.completeIpAuth(session)),
         onBack: notifier.clearIpAuthChallenge,
       );
     }

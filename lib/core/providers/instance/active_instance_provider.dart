@@ -1,4 +1,5 @@
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
@@ -19,6 +20,7 @@ class ActiveInstance extends _$ActiveInstance {
 
   @override
   InstanceConfigSnapshot build() {
+    applyEachActivation(ref, () => state.apply());
     final String configuredBaseUrl = _kFluxerBaseUrl.trim();
     if (configuredBaseUrl.isNotEmpty) {
       return InstanceConfigSnapshot(
@@ -44,13 +46,13 @@ class ActiveInstance extends _$ActiveInstance {
         .connectToEndpoint(input);
     if (connectId != _connectSeq) {
       return await ref
-          .read(fluxerDatabaseProvider)
+          .read(deviceDatabaseProvider)
           .recentInstancesDao
           .getRecentInstances();
     }
     _applySnapshot(snapshot);
     return await ref
-        .read(fluxerDatabaseProvider)
+        .read(deviceDatabaseProvider)
         .recentInstancesDao
         .touchRecentInstance(
           domain: snapshot.displayDomain,
@@ -70,18 +72,10 @@ class ActiveInstance extends _$ActiveInstance {
     _applySnapshot(snapshot);
   }
 
-  Future<void> restorePersistedSnapshot(
-    Future<InstanceConfigSnapshot?> snapshot,
-  ) async {
-    final InstanceConfigSnapshot? resolved = await snapshot;
-    if (resolved == null) {
-      return;
-    }
-    applySnapshot(resolved);
-  }
-
   void _applySnapshot(InstanceConfigSnapshot snapshot) {
-    snapshot.apply();
+    if (isActiveSession(ref)) {
+      snapshot.apply();
+    }
     state = snapshot;
   }
 

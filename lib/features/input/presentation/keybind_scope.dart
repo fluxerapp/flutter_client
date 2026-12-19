@@ -245,7 +245,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return false;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.tab) {
+    final FluxerKeyModifiers modifiers = FluxerKeyModifiers.current();
+    if (event.logicalKey == LogicalKeyboardKey.tab &&
+        !modifiers.control &&
+        !modifiers.meta &&
+        !modifiers.alt) {
       return _handleTabKey();
     }
 

@@ -281,7 +281,4 @@ class FakeFavoriteItemsRepository implements FavoriteItemsRepository {
     cacheWrites.add((items: items, previous: previous));
     cache = (version: version, items: items.values.toList());
   }
-
-  @override
-  Future<void> clearCache() async => cache = null;
 }

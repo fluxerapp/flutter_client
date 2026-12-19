@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/event_handler.dart';
@@ -9,38 +8,26 @@ import '../../helpers/open_test_database.dart';
 
 void main() {
   late FluxerDatabase database;
-  late GatewayEventHandler handler;
 
-  setUp(() {
-    database = openTestDatabase();
-    handler = GatewayEventHandler(database: database);
-  });
+  setUp(() => database = openTestDatabase());
 
   tearDown(() => database.close());
 
-  test('USER_UPDATE refreshes the stored account of that user', () async {
-    await database.authSessionDao.saveSessionMetadata(
-      userId: '100',
-      username: 'old',
-      discriminator: '0001',
-      avatar: 'old-hash',
+  test('USER_UPDATE reports the new profile of that user', () async {
+    final List<UserPrivateResponse> updates = <UserPrivateResponse>[];
+    final GatewayEventHandler reporting = GatewayEventHandler(
+      database: database,
+      onCurrentUserUpdate: updates.add,
     );
-    await (database.update(database.authSessions)
-          ..where((t) => t.userId.equals('100')))
-        .write(AuthSessionsCompanion(lastActive: Value(DateTime.utc(2020))));
-    await database.authSessionDao.saveSessionMetadata(userId: '200');
-    await database.authSessionDao.touchSession('200');
 
-    await handler.handle(
+    await reporting.handle(
       UserUpdateEvent(user: UserPrivateResponse.fromJson(_privateUser())),
     );
     await pumpEventQueue();
 
-    final AuthSession? stored = await database.authSessionDao.getSession('100');
-    expect(stored?.username, 'tester');
-    expect(stored?.discriminator, '0002');
-    expect(stored?.avatar, 'new-hash');
-    expect((await database.authSessionDao.getActiveSession())?.userId, '200');
+    expect(updates.single.id, '100');
+    expect(updates.single.username, 'tester');
+    expect(updates.single.avatar, 'new-hash');
   });
 }
 

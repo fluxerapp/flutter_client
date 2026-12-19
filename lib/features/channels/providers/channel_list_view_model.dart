@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -101,6 +102,10 @@ class ChannelListViewModel extends _$ChannelListViewModel {
       }
       _categoryCache.clear();
     });
+    pauseWhileInactive(
+      ref,
+      () => <StreamSubscription<Object?>?>[_subscription, _guildSubscription],
+    );
     ref.onDispose(() {
       unawaited(_subscription?.cancel());
       unawaited(_guildSubscription?.cancel());

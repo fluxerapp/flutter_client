@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/database/account_files.dart';
 import 'package:fluxer_app/core/database/query_stats_interceptor.dart';
+import 'package:fluxer_app/core/database/split_migration.dart';
 import 'package:fluxer_app/core/database/sqlite_pragmas.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -13,29 +15,84 @@ import 'package:path_provider/path_provider.dart';
 
 const int kSqliteReadPoolSize = 2;
 
-// Shared by every connection of this isolate: two moves of the same legacy
-// database running at once would each take the other's claim for their own.
-// A failed resolution is dropped so the next open tries again.
-Future<File>? _databaseFile;
+const int kDeviceSqliteCacheSizeKib = 1000;
 
-QueryExecutor openFluxerSqliteConnection({int readPool = kSqliteReadPoolSize}) {
-  final QueryExecutor executor = LazyDatabase(() async {
-    final Future<File> resolving = _databaseFile ??= _resolveDatabaseFile();
-    final File file;
-    try {
-      file = await resolving;
-    } on Object {
-      if (identical(_databaseFile, resolving)) {
-        _databaseFile = null;
-      }
-      rethrow;
+Future<DatabaseFiles>? _databaseFiles;
+
+Future<DatabaseFiles> resolveDatabaseFiles() async {
+  final Future<DatabaseFiles> resolving = _databaseFiles ??=
+      _resolveDatabaseFile().then(
+        (File legacy) => DatabaseFiles(legacy.parent),
+      );
+  try {
+    return await resolving;
+  } on Object {
+    if (identical(_databaseFiles, resolving)) {
+      _databaseFiles = null;
     }
+    rethrow;
+  }
+}
+
+Future<void>? _split;
+
+LegacyTokenSaver? legacyTokenSaver;
+
+Future<void> ensureDatabaseSplit() async {
+  final Future<void> running = _split ??= _splitDatabase();
+  try {
+    await running;
+  } on Object {
+    if (identical(_split, running)) {
+      _split = null;
+    }
+    rethrow;
+  }
+}
+
+Future<void> _splitDatabase() async => await splitLegacyDatabase(
+  files: await resolveDatabaseFiles(),
+  open: openSqliteFile,
+  saveLegacyToken: legacyTokenSaver,
+);
+
+QueryExecutor openAccountSqliteConnection(String userId) => _openLazily(
+  (DatabaseFiles files) => files.account(userId),
+  readPool: kSqliteReadPoolSize,
+);
+
+QueryExecutor openDeviceSqliteConnection() => _openLazily(
+  (DatabaseFiles files) => files.device,
+  readPool: 0,
+  cacheSizeKib: kDeviceSqliteCacheSizeKib,
+);
+
+QueryExecutor openShortLivedSqliteConnection(File file) =>
+    openSqliteFile(file, cacheSizeKib: kDeviceSqliteCacheSizeKib);
+
+QueryExecutor openSqliteFile(
+  File file, {
+  int readPool = 0,
+  int? cacheSizeKib,
+}) => NativeDatabase.createInBackground(
+  file,
+  setup: driftSqliteSetup(
+    isMobile: isFluxerNativeMobileOs,
+    cacheSizeKib: cacheSizeKib,
+  ),
+  readPool: readPool,
+);
+
+QueryExecutor _openLazily(
+  File Function(DatabaseFiles files) select, {
+  required int readPool,
+  int? cacheSizeKib,
+}) {
+  final QueryExecutor executor = LazyDatabase(() async {
+    await ensureDatabaseSplit();
+    final File file = select(await resolveDatabaseFiles());
     await file.parent.create(recursive: true);
-    return NativeDatabase.createInBackground(
-      file,
-      setup: driftSqliteSetup(isMobile: isFluxerNativeMobileOs),
-      readPool: readPool,
-    );
+    return openSqliteFile(file, readPool: readPool, cacheSizeKib: cacheSizeKib);
   });
   if (!kFluxerQueryStatsEnabled) {
     return executor;
@@ -43,19 +100,11 @@ QueryExecutor openFluxerSqliteConnection({int readPool = kSqliteReadPoolSize}) {
   return executor.interceptWith(QueryStatsInterceptor(log: talker.info));
 }
 
-const String _databaseFileName = 'fluxer.sqlite';
-const List<String> _sqliteFileSuffixes = <String>[
-  '-wal',
-  '-shm',
-  '-journal',
-  '',
-];
-
 Future<File> _resolveDatabaseFile() async {
   if (Platform.isIOS || isFluxerDesktopClassOs) {
     final Directory support = await getApplicationSupportDirectory();
     final File target = File(
-      p.join(support.path, 'database', _databaseFileName),
+      p.join(support.path, 'database', kLegacyDatabaseFileName),
     );
     if (Platform.isLinux) {
       // The Linux client never kept data in Documents, and resolving that
@@ -64,10 +113,10 @@ Future<File> _resolveDatabaseFile() async {
     }
     final Directory documents = await getApplicationDocumentsDirectory();
     final List<File> legacyFiles = Platform.isIOS
-        ? <File>[File(p.join(documents.path, _databaseFileName))]
+        ? <File>[File(p.join(documents.path, kLegacyDatabaseFileName))]
         : <File>[
             File(p.join(documents.path, 'fluxer_app', 'fluxer.db')),
-            File(p.join(documents.path, _databaseFileName)),
+            File(p.join(documents.path, kLegacyDatabaseFileName)),
           ];
     return await migrateLegacyDatabase(
       legacyFiles: legacyFiles,
@@ -76,7 +125,7 @@ Future<File> _resolveDatabaseFile() async {
     );
   }
   final Directory dir = await getApplicationDocumentsDirectory();
-  return File(p.join(dir.path, _databaseFileName));
+  return File(p.join(dir.path, kLegacyDatabaseFileName));
 }
 
 @visibleForTesting
@@ -248,7 +297,7 @@ Future<File> moveLegacyDatabase({
     }
   }
   try {
-    for (final String suffix in _sqliteFileSuffixes) {
+    for (final String suffix in kSqliteFileSuffixes) {
       final File source = File(
         suffix.isEmpty ? claim.path : '${legacy.path}$suffix',
       );
@@ -267,7 +316,7 @@ Future<File> moveLegacyDatabase({
     if (!target.existsSync()) {
       // Back under the legacy names, so the in-place fallback opens a whole
       // database and another channel may claim it later.
-      for (final String suffix in _sqliteFileSuffixes) {
+      for (final String suffix in kSqliteFileSuffixes) {
         final File moved = File('${target.path}$suffix');
         if (suffix.isEmpty || !moved.existsSync()) {
           continue;

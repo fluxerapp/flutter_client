@@ -7,7 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/well_known_compat.dart';
@@ -242,9 +242,9 @@ class UnifiedPushMobileDeviceRegistration
 
   Future<List<_PushAccount>> _loadAccounts() async {
     final sessions = await ref
-        .read(fluxerDatabaseProvider)
-        .authSessionDao
-        .getAllSessions();
+        .read(deviceDatabaseProvider)
+        .accountDao
+        .getAccounts();
     final AuthTokenStorage storage = ref.read(authTokenStorageProvider);
     final List<_PushAccount> accounts = <_PushAccount>[];
     for (final session in sessions) {
@@ -285,7 +285,7 @@ class UnifiedPushMobileDeviceRegistration
     List<_PushAccount> accounts,
   ) async {
     for (final _PushAccount account in accounts) {
-      final MobilePushRegistration? persisted = await _loadPersistedForUser(
+      final PushRegistrationRow? persisted = await _loadPersistedForUser(
         account.userId,
       );
       if (persisted != null && persisted.pushSubscriptionId.isNotEmpty) {
@@ -297,8 +297,8 @@ class UnifiedPushMobileDeviceRegistration
 
   Future<String?> _storedVapid(List<_PushAccount> accounts) async {
     final String? cached = await ref
-        .read(fluxerDatabaseProvider)
-        .mobilePushRegistrationDao
+        .read(deviceDatabaseProvider)
+        .pushRegistrationDao
         .getVapidForInstance(accounts.first.instanceId);
     if (hasUnifiedPushVapid(cached)) {
       return cached;
@@ -317,8 +317,8 @@ class UnifiedPushMobileDeviceRegistration
     if (hasUnifiedPushVapid(fetched)) {
       if (ref.mounted) {
         await ref
-            .read(fluxerDatabaseProvider)
-            .mobilePushRegistrationDao
+            .read(deviceDatabaseProvider)
+            .pushRegistrationDao
             .saveVapidForInstance(
               instanceId: instanceId,
               vapidPublicKey: fetched!,
@@ -430,10 +430,10 @@ class UnifiedPushMobileDeviceRegistration
     return run;
   }
 
-  Future<MobilePushRegistration?> _loadPersistedForUser(String userId) {
+  Future<PushRegistrationRow?> _loadPersistedForUser(String userId) {
     return ref
-        .read(fluxerDatabaseProvider)
-        .mobilePushRegistrationDao
+        .read(deviceDatabaseProvider)
+        .pushRegistrationDao
         .getForUser(userId);
   }
 
@@ -455,7 +455,7 @@ class UnifiedPushMobileDeviceRegistration
         auth.isEmpty) {
       return false;
     }
-    final MobilePushRegistration? persisted = await _loadPersistedForUser(
+    final PushRegistrationRow? persisted = await _loadPersistedForUser(
       account.userId,
     );
     if (_blockedUserIds.contains(account.userId) || !ref.mounted) {
@@ -506,8 +506,8 @@ class UnifiedPushMobileDeviceRegistration
       return true;
     }
     await ref
-        .read(fluxerDatabaseProvider)
-        .mobilePushRegistrationDao
+        .read(deviceDatabaseProvider)
+        .pushRegistrationDao
         .upsert(
           userId: account.userId,
           pushSubscriptionId: deviceId,
@@ -681,7 +681,7 @@ class UnifiedPushMobileDeviceRegistration
 
   Future<void> _moveSecretsToSecureStorage(
     String userId,
-    MobilePushRegistration? persisted,
+    PushRegistrationRow? persisted,
   ) async {
     if (persisted == null) {
       return;
@@ -700,8 +700,8 @@ class UnifiedPushMobileDeviceRegistration
       );
     }
     await ref
-        .read(fluxerDatabaseProvider)
-        .mobilePushRegistrationDao
+        .read(deviceDatabaseProvider)
+        .pushRegistrationDao
         .upsert(
           userId: userId,
           pushSubscriptionId: persisted.pushSubscriptionId,
@@ -755,8 +755,8 @@ class UnifiedPushMobileDeviceRegistration
         return;
       }
       await ref
-          .read(fluxerDatabaseProvider)
-          .mobilePushRegistrationDao
+          .read(deviceDatabaseProvider)
+          .pushRegistrationDao
           .clearForUser(userId);
       final String apiBaseUrl =
           await ref.read(authTokenStorageProvider).readApiBaseUrl(userId) ?? '';
@@ -769,9 +769,7 @@ class UnifiedPushMobileDeviceRegistration
       }
       return;
     }
-    final MobilePushRegistration? persisted = await _loadPersistedForUser(
-      userId,
-    );
+    final PushRegistrationRow? persisted = await _loadPersistedForUser(userId);
     if (persisted != null && persisted.pushSubscriptionId.isNotEmpty) {
       await _deleteServerRegistration(
         account: account,
@@ -783,8 +781,8 @@ class UnifiedPushMobileDeviceRegistration
       return;
     }
     await ref
-        .read(fluxerDatabaseProvider)
-        .mobilePushRegistrationDao
+        .read(deviceDatabaseProvider)
+        .pushRegistrationDao
         .clearForUser(userId);
     final String instanceId = account.instanceId;
     final bool stillUsed = accounts.any(

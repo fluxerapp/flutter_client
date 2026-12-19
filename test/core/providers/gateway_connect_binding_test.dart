@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_provider.dart';
@@ -54,6 +55,7 @@ ProviderContainer _container(
   required bool foreground,
   bool callKitIncoming = false,
   bool desktop = false,
+  SessionVisibility visibility = SessionVisibility.active,
 }) {
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
@@ -61,6 +63,10 @@ ProviderContainer _container(
       blockedUserIdsProvider.overrideWithValue(const <String>{}),
       appUiForegroundProvider.overrideWith(AppUiForeground.new),
       gatewayHeldInBackgroundProvider.overrideWithValue(desktop),
+      gatewayHasAuthTokenProvider.overrideWithValue(true),
+      sessionVisibilityProvider.overrideWith(
+        () => SessionVisibilityNotifier(visibility),
+      ),
     ],
   );
   container.read(appUiForegroundProvider.notifier).setResumed(foreground);
@@ -74,6 +80,41 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('gatewayConnectBinding', () {
+    test('a warm account keeps its socket until it is put to sleep', () {
+      final connection = _RecordingGatewayConnection();
+      final container = _container(
+        connection,
+        foreground: false,
+        visibility: SessionVisibility.warm,
+      );
+      addTearDown(container.dispose);
+      container.read(gatewayConnectBindingProvider);
+      final SessionVisibilityNotifier visibility = container.read(
+        sessionVisibilityProvider.notifier,
+      );
+      expect(connection.connectCalls, 1);
+
+      visibility.show(SessionVisibility.active);
+      expect(connection.suspendCalls, 0);
+
+      visibility
+        ..show(SessionVisibility.warm)
+        ..show(SessionVisibility.suspended);
+      expect(connection.suspendCalls, 1);
+    });
+
+    test('an account loaded asleep never connects', () {
+      final connection = _RecordingGatewayConnection();
+      final container = _container(
+        connection,
+        foreground: true,
+        visibility: SessionVisibility.suspended,
+      );
+      addTearDown(container.dispose);
+      container.read(gatewayConnectBindingProvider);
+      expect(connection.connectCalls, 0);
+    });
+
     test('connects when the app starts in the foreground', () {
       final connection = _RecordingGatewayConnection();
       final container = _container(connection, foreground: true);

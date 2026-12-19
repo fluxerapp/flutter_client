@@ -300,14 +300,6 @@ class UserHandler {
         ),
       ),
     );
-    await _gateway.database.authSessionDao.updateUserData(
-      userId: event.user.id,
-      username: event.user.username,
-      globalName: event.user.globalName,
-      discriminator: event.user.discriminator,
-      avatar: event.user.avatar,
-      email: event.user.email,
-    );
     _ctx.emit(() => _gateway.onCurrentUserUpdate?.call(event.user));
   }
 

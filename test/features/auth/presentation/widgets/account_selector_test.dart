@@ -25,7 +25,6 @@ class _PendingSwitch extends AccountManager {
           mediaBaseUrl: 'https://fluxerusercontent.com',
         ),
       ],
-      isSwitching: false,
       isSwitchPending: true,
     );
   }

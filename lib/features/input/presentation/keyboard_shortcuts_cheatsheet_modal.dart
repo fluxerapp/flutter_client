@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/cheatsheet_section.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
@@ -49,7 +50,10 @@ class KeyboardShortcutsCheatsheetBody extends ConsumerWidget {
     final List<KeybindCheatsheetSectionData> sections =
         <KeybindCheatsheetSectionData>[];
     for (final ShortcutSectionRows group in groupShortcutRowsBySection(
-      visibleDefaultKeybinds(favorites: favorites),
+      visibleDefaultKeybinds(
+        favorites: favorites,
+        tabs: ref.watch(accountTabsEnabledProvider),
+      ),
     )) {
       final List<KeybindCheatsheetRowData> rows = <KeybindCheatsheetRowData>[
         for (final List<DefaultKeybind> merged in group.rows)

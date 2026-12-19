@@ -158,20 +158,34 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
                             ),
                           ),
                 ),
-                FluxerDesktopSubmenu.hover(
-                  width: _kAccountFlyoutWidth,
-                  builder: (BuildContext _) =>
-                      AccountSwitcherSheetBody(onClose: widget.onClose),
-                  child: _ActionRow(
+                if (ref.watch(accountTabsEnabledProvider) &&
+                    !ref.watch(accountRailAvailableProvider))
+                  _ActionRow(
                     icon: const PhosphorIcon(
                       PhosphorIconsBold.usersThree,
                       size: 16,
                     ),
-                    label: l10n.profileTabMenuSwitchAccounts,
-                    showChevron: true,
-                    onTap: _openManageAccounts,
+                    label: l10n.accountAdd,
+                    onTap: () {
+                      widget.onClose();
+                      unawaited(openAddAccountScreen());
+                    },
+                  )
+                else
+                  FluxerDesktopSubmenu.hover(
+                    width: _kAccountFlyoutWidth,
+                    builder: (BuildContext _) =>
+                        AccountSwitcherSheetBody(onClose: widget.onClose),
+                    child: _ActionRow(
+                      icon: const PhosphorIcon(
+                        PhosphorIconsBold.usersThree,
+                        size: 16,
+                      ),
+                      label: l10n.profileTabMenuSwitchAccounts,
+                      showChevron: true,
+                      onTap: _openManageAccounts,
+                    ),
                   ),
-                ),
                 _ActionRow(
                   icon: const PhosphorIcon(
                     PhosphorIconsBold.identificationBadge,

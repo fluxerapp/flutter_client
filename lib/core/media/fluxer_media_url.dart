@@ -167,17 +167,20 @@ abstract final class FluxerMediaUrl {
     required String hash,
     int size = MediaProxySizes.avatarProfile,
     bool animated = false,
+    String? mediaBaseUrl,
   }) {
     if (animated && isAnimatedMediaHash(hash)) {
       return _url(
         path: 'guilds/$guildId/users/$userId/${type.path}/$hash.gif',
         query: <String, String>{'animated': 'true', 'size': '$size'},
+        baseUrl: mediaBaseUrl,
       );
     }
     final String normalizedHash = normalizeMediaHash(hash);
     return _url(
       path: 'guilds/$guildId/users/$userId/${type.path}/$normalizedHash.webp',
       query: <String, String>{'size': '$size'},
+      baseUrl: mediaBaseUrl,
     );
   }
 

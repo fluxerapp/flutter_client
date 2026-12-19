@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/fluxer_api_features.dart';
 import 'package:fluxer_app/core/api/session_authorization_header.dart';
+import 'package:fluxer_app/core/database/background_databases.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/push/notification/localization.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
@@ -98,10 +99,13 @@ Future<bool> resolvePushReplyMention(
   int flags = 0;
   if (guildId != null && authorId != null && !isOwnMessage) {
     try {
-      flags = await (lookupPreference ?? _readPushReplyPreference)(
-        authorId,
-        guildId,
-      );
+      flags = lookupPreference != null
+          ? await lookupPreference(authorId, guildId)
+          : await _readPushReplyPreference(
+              accountUserId: _nonEmpty(payload['target_user_id']),
+              authorId: authorId,
+              guildId: guildId,
+            );
     } on Object {
       flags = 0;
     }
@@ -113,17 +117,20 @@ Future<bool> resolvePushReplyMention(
   );
 }
 
-Future<int> _readPushReplyPreference(String authorId, String guildId) async {
-  final FluxerDatabase database = FluxerDatabase.shortLived();
-  try {
-    return await resolveMentionReplyFlagsFromDb(
+Future<int> _readPushReplyPreference({
+  required String? accountUserId,
+  required String authorId,
+  required String guildId,
+}) async {
+  final int? flags = await withAccountDatabaseIfReady<int>(
+    accountUserId,
+    (FluxerDatabase database) => resolveMentionReplyFlagsFromDb(
       database: database,
       authorId: authorId,
       guildId: guildId,
-    );
-  } finally {
-    await database.close();
-  }
+    ),
+  );
+  return flags ?? 0;
 }
 
 Future<PushReplyResult> sendPushNotificationReply({

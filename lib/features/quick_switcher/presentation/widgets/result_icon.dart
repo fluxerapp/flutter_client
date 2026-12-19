@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.d
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/virtual_guild_type.dart';
+import 'package:fluxer_app/features/quick_switcher/presentation/widgets/other_account_icon.dart';
 import 'package:fluxer_app/features/quick_switcher/utils/settings_result_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -87,6 +88,16 @@ class QuickSwitcherResultIcon extends StatelessWidget {
         fallbackText: title,
         size: avatarSize,
       ),
+      QuickSwitcherAccountDestinationResult(
+        :final account,
+        :final channelType,
+      ) =>
+        QuickSwitcherOtherAccountIcon(
+          account: account,
+          channelType: channelType,
+          color: color,
+          size: avatarSize,
+        ),
       QuickSwitcherHeaderResult() => const SizedBox.shrink(),
     };
   }

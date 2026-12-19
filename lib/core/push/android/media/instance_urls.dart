@@ -1,4 +1,4 @@
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 
@@ -27,14 +27,14 @@ final class PushMediaInstanceUrls {
 }
 
 Future<PushMediaInstanceUrls> readPushMediaInstanceUrls(
-  FluxerDatabase database,
+  DeviceDatabase database,
   String? targetUserId,
 ) async {
   if (targetUserId == null || targetUserId.isEmpty) {
     return PushMediaInstanceUrls.official();
   }
   try {
-    final String? json = await database.authSessionDao.getInstanceSnapshotJson(
+    final String? json = await database.accountDao.getInstanceSnapshotJson(
       targetUserId,
     );
     if (json == null || json.isEmpty) {

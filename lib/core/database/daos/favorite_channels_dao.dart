@@ -303,12 +303,6 @@ class FavoriteChannelsDao extends DatabaseAccessor<FluxerDatabase>
     });
   }
 
-  Future<void> clearAll() async {
-    await delete(favoriteChannels).go();
-    await delete(favoriteCategories).go();
-    await delete(favoriteSettings).go();
-  }
-
   Future<int> _nextChannelPosition(String? parentId) async {
     final rows = await _channelsForParent(parentId);
     if (rows.isEmpty) {

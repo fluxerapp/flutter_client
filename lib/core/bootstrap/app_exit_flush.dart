@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/desktop/window/window_state.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
@@ -27,6 +28,14 @@ Future<void> _flushAppForExit(ProviderContainer container) async {
       'local_settings',
       () => container.read(localSettingsStoreProvider).flush(),
     );
+  }
+  final AccountSessionsController? sessions = container.read(
+    accountSessionsProvider,
+  );
+  if (sessions != null) {
+    await _exitStep('accounts', sessions.settleForExit);
+    talker.info('[AppExit] Flushed in ${elapsed.elapsedMilliseconds} ms');
+    return;
   }
   if (container.read(gatewayWriteBatcherFlushAllProvider.exists)) {
     await _exitStep(

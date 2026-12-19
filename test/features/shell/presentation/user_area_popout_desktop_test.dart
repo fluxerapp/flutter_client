@@ -51,10 +51,8 @@ class _IdleVoiceSession extends VoiceSession {
 
 class _FakeAccountManager extends AccountManager {
   @override
-  AccountManagerState build() => const AccountManagerState(
-    accounts: <StoredAccount>[],
-    isSwitching: false,
-  );
+  AccountManagerState build() =>
+      const AccountManagerState(accounts: <StoredAccount>[]);
 
   @override
   Future<void> loadAccounts() async {}

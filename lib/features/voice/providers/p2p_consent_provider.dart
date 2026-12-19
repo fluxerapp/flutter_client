@@ -85,7 +85,10 @@ Future<bool> _agreeToJoin(Ref ref, VoiceConnectFailedTarget target) async {
       .read(fluxerDatabaseProvider)
       .channelDao
       .getChannelById(target.channelId);
-  final BuildContext? ctx = rootNavigatorKey.currentContext;
+  final BuildContext? ctx = ref
+      .read(shellNavigatorKeysProvider)
+      .root
+      .currentContext;
   if (ctx == null || !ctx.mounted) {
     return false;
   }

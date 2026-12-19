@@ -128,6 +128,20 @@ class QuickSwitcherAccountResult extends QuickSwitcherResult {
   final StoredAccount account;
 }
 
+class QuickSwitcherAccountDestinationResult extends QuickSwitcherResult {
+  const QuickSwitcherAccountDestinationResult({
+    required super.title,
+    required this.account,
+    required this.path,
+    required this.channelType,
+    super.subtitle,
+  });
+
+  final StoredAccount account;
+  final String path;
+  final ChannelType? channelType;
+}
+
 bool isQuickSwitcherExecutable(QuickSwitcherResult result) =>
     result is! QuickSwitcherHeaderResult;
 
@@ -153,4 +167,6 @@ String quickSwitcherResultIdentity(QuickSwitcherResult result) =>
       QuickSwitcherLinkResult(:final path) => 'link:$path',
       QuickSwitcherAccountResult(:final account) =>
         'account:${account.userId}@${account.instanceDomain}',
+      QuickSwitcherAccountDestinationResult(:final account, :final path) =>
+        'account:${account.userId}:$path',
     };

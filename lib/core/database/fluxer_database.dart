@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
-import 'package:fluxer_app/core/database/daos/auth_session_dao.dart';
+import 'package:drift/native.dart';
+import 'package:fluxer_app/core/database/daos/account_meta_dao.dart';
 import 'package:fluxer_app/core/database/daos/channel_dao.dart';
 import 'package:fluxer_app/core/database/daos/composer_draft_dao.dart';
 import 'package:fluxer_app/core/database/daos/dm_channel_dao.dart';
@@ -14,16 +16,13 @@ import 'package:fluxer_app/core/database/daos/guild_emoji_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_last_channel_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_sticker_dao.dart';
 import 'package:fluxer_app/core/database/daos/local_message_sends_dao.dart';
-import 'package:fluxer_app/core/database/daos/local_settings_dao.dart';
 import 'package:fluxer_app/core/database/daos/local_spam_overrides_dao.dart';
 import 'package:fluxer_app/core/database/daos/member_dao.dart';
 import 'package:fluxer_app/core/database/daos/message_dao.dart';
 import 'package:fluxer_app/core/database/daos/message_segment_dao.dart';
-import 'package:fluxer_app/core/database/daos/mobile_push_registration_dao.dart';
 import 'package:fluxer_app/core/database/daos/notification_dao.dart';
 import 'package:fluxer_app/core/database/daos/pinned_dms_dao.dart';
 import 'package:fluxer_app/core/database/daos/read_state_dao.dart';
-import 'package:fluxer_app/core/database/daos/recent_instances_dao.dart';
 import 'package:fluxer_app/core/database/daos/relationship_dao.dart';
 import 'package:fluxer_app/core/database/daos/role_dao.dart';
 import 'package:fluxer_app/core/database/daos/rtc_regions_dao.dart';
@@ -35,7 +34,7 @@ import 'package:fluxer_app/core/database/daos/user_notes_dao.dart';
 import 'package:fluxer_app/core/database/daos/user_preferences_dao.dart';
 import 'package:fluxer_app/core/database/daos/user_settings_dao.dart';
 import 'package:fluxer_app/core/database/sqlite_connection.dart';
-import 'package:fluxer_app/core/database/tables/auth_sessions.dart';
+import 'package:fluxer_app/core/database/tables/account_meta.dart';
 import 'package:fluxer_app/core/database/tables/channels.dart';
 import 'package:fluxer_app/core/database/tables/composer_drafts.dart';
 import 'package:fluxer_app/core/database/tables/dm_channels.dart';
@@ -49,18 +48,15 @@ import 'package:fluxer_app/core/database/tables/guild_emojis.dart';
 import 'package:fluxer_app/core/database/tables/guild_last_channels.dart';
 import 'package:fluxer_app/core/database/tables/guild_stickers.dart';
 import 'package:fluxer_app/core/database/tables/local_message_sends.dart';
-import 'package:fluxer_app/core/database/tables/local_settings.dart';
 import 'package:fluxer_app/core/database/tables/local_spam_overrides.dart';
 import 'package:fluxer_app/core/database/tables/member_cache_access.dart';
 import 'package:fluxer_app/core/database/tables/members.dart';
 import 'package:fluxer_app/core/database/tables/message_segments.dart';
 import 'package:fluxer_app/core/database/tables/messages.dart';
-import 'package:fluxer_app/core/database/tables/mobile_push_registrations.dart';
 import 'package:fluxer_app/core/database/tables/notification_mention_feed.dart';
 import 'package:fluxer_app/core/database/tables/notification_unread_collapsed.dart';
 import 'package:fluxer_app/core/database/tables/pinned_dms.dart';
 import 'package:fluxer_app/core/database/tables/read_states.dart';
-import 'package:fluxer_app/core/database/tables/recent_instances.dart';
 import 'package:fluxer_app/core/database/tables/relationships.dart';
 import 'package:fluxer_app/core/database/tables/roles.dart';
 import 'package:fluxer_app/core/database/tables/rtc_regions.dart';
@@ -77,9 +73,32 @@ import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 
 part 'fluxer_database.g.dart';
 
+const int kLastSharedSchemaVersion = 121;
+
+const int kFluxerSchemaVersion = 122;
+
+const List<String> _kDeviceTableNames = <String>[
+  'auth_sessions',
+  'mobile_push_registrations',
+  'recent_instances',
+  'local_settings',
+];
+
+typedef StagedPreferencesTaker =
+    Future<void> Function(
+      Future<void> Function(Map<String, Object?> values) adopt,
+    );
+
+class AccountDatabaseOwnerMismatch implements Exception {
+  const AccountDatabaseOwnerMismatch();
+
+  @override
+  String toString() => 'The account database belongs to another account.';
+}
+
 @DriftDatabase(
   tables: [
-    AuthSessions,
+    AccountMeta,
     Users,
     Servers,
     Channels,
@@ -110,17 +129,13 @@ part 'fluxer_database.g.dart';
     FavoriteCategories,
     FavoriteSettings,
     LocalSpamOverrides,
-    MobilePushRegistrations,
     ComposerDrafts,
-    RecentInstances,
     ThreadMembers,
     LocalMessageSends,
-    LocalSettingsTable,
     MessageSegments,
   ],
   daos: [
-    AuthSessionDao,
-    MobilePushRegistrationDao,
+    AccountMetaDao,
     UserDao,
     GuildDao,
     ChannelDao,
@@ -147,24 +162,48 @@ part 'fluxer_database.g.dart';
     NotificationDao,
     FavoriteChannelsDao,
     LocalSpamOverridesDao,
-    RecentInstancesDao,
     ThreadDao,
     LocalMessageSendsDao,
-    LocalSettingsDao,
     MessageSegmentDao,
   ],
 )
 class FluxerDatabase extends _$FluxerDatabase {
-  FluxerDatabase() : super(_openConnection());
+  FluxerDatabase.account(String userId, {this.takeStagedPreferences})
+    : ownerUserId = userId,
+      schemaVersion = kFluxerSchemaVersion,
+      super(openAccountSqliteConnection(userId));
 
-  FluxerDatabase.shortLived() : super(openFluxerSqliteConnection(readPool: 0));
+  FluxerDatabase.signedOut()
+    : ownerUserId = null,
+      takeStagedPreferences = null,
+      schemaVersion = kFluxerSchemaVersion,
+      super(NativeDatabase.memory());
 
-  FluxerDatabase.forTesting(super.e);
+  FluxerDatabase.readyAccountFile(File file)
+    : ownerUserId = null,
+      takeStagedPreferences = null,
+      schemaVersion = kFluxerSchemaVersion,
+      super(openShortLivedSqliteConnection(file));
+
+  FluxerDatabase.beforeSplit(super.e)
+    : ownerUserId = null,
+      takeStagedPreferences = null,
+      schemaVersion = kLastSharedSchemaVersion;
+
+  FluxerDatabase.forTesting(
+    super.e, {
+    this.ownerUserId,
+    this.takeStagedPreferences,
+  }) : schemaVersion = kFluxerSchemaVersion;
+
+  final String? ownerUserId;
+
+  final StagedPreferencesTaker? takeStagedPreferences;
 
   bool _opened = false;
 
   @override
-  int get schemaVersion => 121;
+  final int schemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -248,11 +287,15 @@ class FluxerDatabase extends _$FluxerDatabase {
       }
       if (from < 14) {
         await m.addColumn(users, users.memberSince);
-        await m.addColumn(authSessions, authSessions.username);
-        await m.addColumn(authSessions, authSessions.discriminator);
-        await m.addColumn(authSessions, authSessions.avatar);
-        await m.addColumn(authSessions, authSessions.isValid);
-        await m.addColumn(authSessions, authSessions.lastActive);
+        for (final String column in const <String>[
+          'username TEXT NULL',
+          'discriminator TEXT NULL',
+          'avatar TEXT NULL',
+          'is_valid INTEGER NOT NULL DEFAULT 1',
+          'last_active INTEGER NOT NULL DEFAULT 0',
+        ]) {
+          await customStatement('ALTER TABLE auth_sessions ADD COLUMN $column');
+        }
       }
       if (from < 15) {
         await m.addColumn(roles, roles.permissions);
@@ -491,7 +534,13 @@ class FluxerDatabase extends _$FluxerDatabase {
         await m.addColumn(readStates, readStates.stickyUnreadMessageId);
       }
       if (from < 45) {
-        await m.createTable(mobilePushRegistrations);
+        await customStatement(
+          'CREATE TABLE mobile_push_registrations '
+          '(user_id TEXT NOT NULL, push_subscription_id TEXT NOT NULL, '
+          'endpoint_url TEXT NOT NULL, encryption_key TEXT NOT NULL, '
+          'auth_secret TEXT NOT NULL, vapid_public_key TEXT NULL, '
+          'PRIMARY KEY (user_id))',
+        );
       }
       if (from < 46) {
         await m.createTable(composerDrafts);
@@ -593,8 +642,14 @@ class FluxerDatabase extends _$FluxerDatabase {
           ''');
       }
       if (from < 59) {
-        await m.createTable(recentInstances);
-        await m.addColumn(authSessions, authSessions.instanceSnapshotJson);
+        await customStatement(
+          'CREATE TABLE recent_instances (domain TEXT NOT NULL, '
+          'name TEXT NULL, last_used INTEGER NOT NULL DEFAULT 0, '
+          'PRIMARY KEY (domain))',
+        );
+        await customStatement(
+          'ALTER TABLE auth_sessions ADD COLUMN instance_snapshot_json TEXT',
+        );
       }
       if (from < 60) {
         await m.addColumn(messages, messages.mentionedUserIdsJson);
@@ -1680,9 +1735,11 @@ class FluxerDatabase extends _$FluxerDatabase {
           !await _tableHasColumn(
             m.database,
             tableName: 'recent_instances',
-            columnName: recentInstances.url.name,
+            columnName: 'url',
           )) {
-        await m.addColumn(recentInstances, recentInstances.url);
+        await customStatement(
+          'ALTER TABLE recent_instances ADD COLUMN url TEXT',
+        );
       }
       if (from < 107) {
         await customStatement(
@@ -1698,9 +1755,11 @@ class FluxerDatabase extends _$FluxerDatabase {
           !await _tableHasColumn(
             m.database,
             tableName: 'auth_sessions',
-            columnName: authSessions.email.name,
+            columnName: 'email',
           )) {
-        await m.addColumn(authSessions, authSessions.email);
+        await customStatement(
+          'ALTER TABLE auth_sessions ADD COLUMN email TEXT',
+        );
       }
       if (from < 109 &&
           !await _tableHasColumn(
@@ -1731,7 +1790,11 @@ class FluxerDatabase extends _$FluxerDatabase {
         );
       }
       if (from < 112) {
-        await _createTableIfNotExists(m, localSettingsTable);
+        await customStatement(
+          'CREATE TABLE IF NOT EXISTS local_settings (scope TEXT NOT NULL, '
+          'key TEXT NOT NULL, value TEXT NOT NULL, '
+          'updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (scope, key))',
+        );
       }
       if (from < 113) {
         await customStatement(
@@ -1751,9 +1814,11 @@ class FluxerDatabase extends _$FluxerDatabase {
           !await _tableHasColumn(
             m.database,
             tableName: 'auth_sessions',
-            columnName: authSessions.globalName.name,
+            columnName: 'global_name',
           )) {
-        await m.addColumn(authSessions, authSessions.globalName);
+        await customStatement(
+          'ALTER TABLE auth_sessions ADD COLUMN global_name TEXT',
+        );
       }
       if (from < 115 &&
           !await _tableHasColumn(
@@ -1815,12 +1880,58 @@ class FluxerDatabase extends _$FluxerDatabase {
           )) {
         await m.addColumn(channels, channels.moderatorsSeeAnonymousVotes);
       }
+      if (from < 122 && to >= 122) {
+        for (final String table in _kDeviceTableNames) {
+          await customStatement('DROP TABLE IF EXISTS $table');
+        }
+        await _createTableIfNotExists(m, accountMeta);
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       _opened = true;
+      await _claimForOwner();
       await customStatement('PRAGMA optimize=0x10002');
     },
   );
+
+  Future<void> _claimForOwner() async {
+    final String? owner = ownerUserId;
+    if (owner == null) {
+      return;
+    }
+    final AccountMetaRow? meta = await accountMetaDao.read();
+    if (meta != null && meta.userId != owner) {
+      throw const AccountDatabaseOwnerMismatch();
+    }
+    if (meta == null) {
+      await customStatement(
+        'DELETE FROM user_preferences WHERE user_id != ?',
+        <Object>[owner],
+      );
+      await accountMetaDao.stampOwner(owner);
+    }
+    await takeStagedPreferences?.call(_adoptPreferences);
+  }
+
+  Future<void> _adoptPreferences(Map<String, Object?> values) async {
+    final Set<String> known = <String>{
+      for (final GeneratedColumn<Object> column
+          in userPreferencesTable.$columns)
+        column.name,
+    };
+    final Map<String, Object?> adopted = <String, Object?>{
+      for (final MapEntry<String, Object?> entry in values.entries)
+        if (known.contains(entry.key)) entry.key: entry.value,
+    };
+    if (adopted.isEmpty) {
+      return;
+    }
+    await customStatement(
+      'INSERT OR IGNORE INTO user_preferences (${adopted.keys.join(', ')}) '
+      'VALUES (${List<String>.filled(adopted.length, '?').join(', ')})',
+      adopted.values.toList(),
+    );
+  }
 
   Future<void> settleForExit() async {
     if (!_opened) {
@@ -1828,51 +1939,12 @@ class FluxerDatabase extends _$FluxerDatabase {
     }
     await customStatement('PRAGMA wal_checkpoint(PASSIVE)');
   }
-
-  Future<void> clearUserData(String userId) async {
-    await transaction(() async {
-      await clearAccountData();
-      await userPreferencesDao.deletePreferences(userId);
-    });
-  }
-
-  Future<void> clearAccountData() async {
-    await transaction(() async {
-      await userDao.clearAll();
-      await guildDao.clearAll();
-      await channelDao.clearAll();
-      await messageDao.clearAll();
-      await roleDao.clearAll();
-      await memberDao.clearAll();
-      await relationshipDao.clearAll();
-      await dmChannelDao.clearAll();
-      await readStateDao.clearAll();
-      await guildLastChannelDao.clearAll();
-      await composerDraftDao.clearAll();
-      await userSettingsDao.clearAll();
-      await userGuildSettingsDao.clearAll();
-      await userNotesDao.clearAll();
-      await pinnedDmsDao.clearAll();
-      await favoriteMemesDao.clearAll();
-      await favoriteItemsDao.clearAll();
-      await rtcRegionsDao.clearAll();
-      await guildEmojiDao.clearAll();
-      await guildStickerDao.clearAll();
-      await savedMessageDao.clearAll();
-      await notificationDao.clearAllUserData();
-      await favoriteChannelsDao.clearAll();
-      await localSpamOverridesDao.clearAll();
-      await threadDao.clearAll();
-      await localMessageSendsDao.clearAll();
-      await dmFolderSettingsDao.clearAll();
-    });
-  }
 }
 
 Future<void> _moveLocalExpressionUsageToActiveAccount(
   GeneratedDatabase database,
 ) async {
-  if (!await _tableExists(database, tableName: 'emoji_usage')) {
+  if (!await sqliteTableExists(database, tableName: 'emoji_usage')) {
     return;
   }
   final QueryRow? session = await database
@@ -1950,7 +2022,7 @@ Future<bool> _tableHasColumn(
   return rows.any((QueryRow row) => row.read<String>('name') == columnName);
 }
 
-Future<bool> _tableExists(
+Future<bool> sqliteTableExists(
   GeneratedDatabase database, {
   required String tableName,
 }) async {
@@ -1967,9 +2039,7 @@ Future<void> _createTableIfNotExists(
   Migrator m,
   TableInfo<Table, dynamic> table,
 ) async {
-  if (!await _tableExists(m.database, tableName: table.actualTableName)) {
+  if (!await sqliteTableExists(m.database, tableName: table.actualTableName)) {
     await m.createTable(table);
   }
 }
-
-QueryExecutor _openConnection() => openFluxerSqliteConnection();

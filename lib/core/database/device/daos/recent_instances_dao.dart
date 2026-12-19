@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
-import 'package:fluxer_app/core/database/tables/recent_instances.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
+import 'package:fluxer_app/core/database/device/tables/recent_instances.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 
 part 'recent_instances_dao.g.dart';
 
 @DriftAccessor(tables: [RecentInstances])
-class RecentInstancesDao extends DatabaseAccessor<FluxerDatabase>
+class RecentInstancesDao extends DatabaseAccessor<DeviceDatabase>
     with _$RecentInstancesDaoMixin {
   RecentInstancesDao(super.attachedDatabase);
 

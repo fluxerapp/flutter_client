@@ -29104,5 +29104,318 @@
   "favoriteItemsKeywordRestore": "Restore",
   "@favoriteItemsKeywordRestore": {
     "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "accountsRailLabel": "Accounts",
+  "@accountsRailLabel": {
+    "description": "Accessible name of the account rail that lists every signed-in account."
+  },
+  "accountsRailNotLoaded": "Not loaded",
+  "@accountsRailNotLoaded": {
+    "description": "State of a signed-in account that is not running in the background."
+  },
+  "accountsRailStopped": "Stopped working",
+  "@accountsRailStopped": {
+    "description": "State of a signed-in account that failed to start."
+  },
+  "accountsRailInCall": "In a call",
+  "@accountsRailInCall": {
+    "description": "State of a signed-in account that has an ongoing call."
+  },
+  "accountsRailInCallFor": "In a call for {duration}",
+  "@accountsRailInCallFor": {
+    "description": "Account rail tooltip for an account with an ongoing call. {duration} is a clock time such as 12:34.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRailUnread": "Unread messages",
+  "@accountsRailUnread": {
+    "description": "State of a signed-in account that has unread messages."
+  },
+  "accountsRailMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "@accountsRailMentions": {
+    "description": "Number of unread mentions on a signed-in account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsRailNameOnHost": "{name} on {host}",
+  "@accountsRailNameOnHost": {
+    "description": "A display name or username and the instance it belongs to.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRailOpen": "Open",
+  "@accountsRailOpen": {
+    "description": "Account menu item that switches to the account."
+  },
+  "accountsRailMoveUp": "Move up",
+  "@accountsRailMoveUp": {
+    "description": "Account menu item that moves the account up in the list."
+  },
+  "accountsRailMoveDown": "Move down",
+  "@accountsRailMoveDown": {
+    "description": "Account menu item that moves the account down in the list."
+  },
+  "accountsRailUnload": "Unload",
+  "@accountsRailUnload": {
+    "description": "Account menu item that stops running the account in the background without signing out."
+  },
+  "accountsRailCancelSignIn": "Cancel sign-in",
+  "@accountsRailCancelSignIn": {
+    "description": "Button that closes the sign-in screen while adding another account."
+  },
+  "accountSwitchedTo": "Switched to {name}",
+  "@accountSwitchedTo": {
+    "description": "Screen reader announcement after switching to another account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSwitchNext": "Next account",
+  "@accountSwitchNext": {
+    "description": "Screen reader action that switches to the next account."
+  },
+  "accountSwitchPrevious": "Previous account",
+  "@accountSwitchPrevious": {
+    "description": "Screen reader action that switches to the previous account."
+  },
+  "accountIdInUse": "This account has the same ID as one you use on another instance. Sign out of that one first.",
+  "@accountIdInUse": {
+    "description": "Sign-in error when an account has the same ID as an account already stored from a different instance."
+  },
+  "accountOtherActivity": "{count, plural, =0{Activity on other accounts} =1{1 mention on other accounts} other{{count} mentions on other accounts}}",
+  "@accountOtherActivity": {
+    "description": "Screen reader text for the dot on the You tab. {count} is the number of mentions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountConnecting": "Connecting…",
+  "@accountConnecting": {
+    "description": "State of an account that is connecting in the account sheet."
+  },
+  "callSwitchTitle": "Switch calls?",
+  "@callSwitchTitle": {
+    "description": "Title of the dialog shown when joining a call while another signed-in account is already in a call."
+  },
+  "callSwitchBody": "You're in a call in {channel} as {username} on {host}. Joining this one will leave that call.",
+  "@callSwitchBody": {
+    "description": "Body of the switch calls dialog.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "callSwitchBodyNoChannel": "You're in a call as {username} on {host}. Joining this one will leave that call.",
+  "@callSwitchBodyNoChannel": {
+    "description": "Body of the switch calls dialog when the channel name is unknown.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "callSwitchConfirm": "Switch call",
+  "@callSwitchConfirm": {
+    "description": "Button that leaves the current call and joins the new one."
+  },
+  "callLeaveTitle": "Leave the call?",
+  "@callLeaveTitle": {
+    "description": "Title of the dialog shown when unloading or signing out an account that is in a call."
+  },
+  "callLeaveBody": "{username} is in a call in {channel}.",
+  "@callLeaveBody": {
+    "description": "Body of the leave call dialog.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "callLeaveBodyNoChannel": "{username} is in a call.",
+  "@callLeaveBodyNoChannel": {
+    "description": "Body of the leave call dialog when the channel name is unknown.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "callLeaveConfirm": "Leave call",
+  "@callLeaveConfirm": {
+    "description": "Button that leaves the call."
+  },
+  "callOtherAccount": "In a call as {username}",
+  "@callOtherAccount": {
+    "description": "Title of the bar shown while another signed-in account has an ongoing call.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "callOtherAccountReturn": "Return to call",
+  "@callOtherAccountReturn": {
+    "description": "Button that switches to the account with the ongoing call."
+  },
+  "tabsLabel": "Tabs",
+  "@tabsLabel": {
+    "description": "Accessible name of the tab strip."
+  },
+  "tabsNew": "New tab",
+  "@tabsNew": {
+    "description": "Button after the last tab that opens a new tab."
+  },
+  "tabsBack": "Back",
+  "@tabsBack": {
+    "description": "Button that goes back in the history of the current tab."
+  },
+  "tabsForward": "Forward",
+  "@tabsForward": {
+    "description": "Button that goes forward in the history of the current tab."
+  },
+  "tabsClose": "Close tab",
+  "@tabsClose": {
+    "description": "Button, menu item and shortcut label that closes a tab."
+  },
+  "tabsOptions": "Tab options",
+  "@tabsOptions": {
+    "description": "Button on a pinned tab that opens its menu."
+  },
+  "tabsLimitTooltip": "You can have up to 9 tabs open",
+  "@tabsLimitTooltip": {
+    "description": "Tooltip on the disabled new tab button."
+  },
+  "tabsLimitToast": "You can have up to 9 tabs open. Close one to open another.",
+  "@tabsLimitToast": {
+    "description": "Toast shown when opening a tab while 9 tabs are open."
+  },
+  "tabsPin": "Pin tab",
+  "@tabsPin": {
+    "description": "Tab menu item that pins the tab."
+  },
+  "tabsUnpin": "Unpin tab",
+  "@tabsUnpin": {
+    "description": "Tab menu item that unpins the tab."
+  },
+  "tabsCloseOthers": "Close other tabs",
+  "@tabsCloseOthers": {
+    "description": "Tab menu item that closes every other tab except pinned tabs."
+  },
+  "tabsCloseRight": "Close tabs to the right",
+  "@tabsCloseRight": {
+    "description": "Tab menu item that closes the tabs after this one except pinned tabs."
+  },
+  "tabsInCall": "{label}, in a call",
+  "@tabsInCall": {
+    "description": "Accessible name of a tab whose channel has your ongoing call.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsWithMentions": "{label}, {count, plural, =1{1 mention} other{{count} mentions}}",
+  "@tabsWithMentions": {
+    "description": "Accessible name of a tab with unread mentions.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabsWithUnread": "{label}, unread messages",
+  "@tabsWithUnread": {
+    "description": "Accessible name of a tab with unread messages.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsShortcutOpen": "Open new tab",
+  "@tabsShortcutOpen": {
+    "description": "Shortcut label that opens a new tab with the quick switcher."
+  },
+  "tabsShortcutNext": "Next tab",
+  "@tabsShortcutNext": {
+    "description": "Shortcut label that moves to the next tab."
+  },
+  "tabsShortcutPrevious": "Previous tab",
+  "@tabsShortcutPrevious": {
+    "description": "Shortcut label that moves to the previous tab."
+  },
+  "tabsShortcutGoTo": "Go to tab {number}",
+  "@tabsShortcutGoTo": {
+    "description": "Shortcut label. {number} is the tab position from 1 to 9.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tabsShortcutPin": "Pin or unpin tab",
+  "@tabsShortcutPin": {
+    "description": "Shortcut label that pins or unpins the current tab."
+  },
+  "tabsSettingLabel": "Tabs",
+  "@tabsSettingLabel": {
+    "description": "Label of the experimental setting for tabs and several accounts."
+  },
+  "tabsSettingLabelPhone": "Fast account switching",
+  "@tabsSettingLabelPhone": {
+    "description": "Label of the same experimental setting on phones, where it only keeps a second account ready. Phones have no channel tabs."
+  },
+  "tabsSettingSearchMultipleAccounts": "Multiple accounts",
+  "@tabsSettingSearchMultipleAccounts": {
+    "description": "Settings search synonym for the tabs and fast account switching setting."
+  },
+  "tabsSettingDescription": "Open channels and DMs in tabs, and keep several accounts signed in at once, on Fluxer and on other instances.",
+  "@tabsSettingDescription": {
+    "description": "Description of the experimental tabs setting on large screens."
+  },
+  "tabsSettingDescriptionPhone": "Keeps your last used account ready, so you can switch back instantly. Swipe across the You tab to switch.",
+  "@tabsSettingDescriptionPhone": {
+    "description": "Description of the fast account switching setting on phones. \"You\" is the name of the profile tab in the bottom navigation bar."
+  },
+  "accountOptionsFor": "Options for {name}",
+  "@accountOptionsFor": {
+    "description": "Accessible name of the button that opens the menu of an account in the account sheet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

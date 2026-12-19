@@ -130,6 +130,15 @@ class AppLockController extends _$AppLockController {
     }
   }
 
+  void adopt(AppLockState shared) {
+    if (!shared.loaded) {
+      return;
+    }
+    _loadRequested = true;
+    _cancelLoadRetry();
+    state = shared;
+  }
+
   void _scheduleLoadRetry() {
     if (!ref.mounted || state.loaded) {
       return;

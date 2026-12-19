@@ -247,8 +247,6 @@ class FavoriteItemsRepository {
       items: await _encodeWires(items.values.toList()),
     );
   }
-
-  Future<void> clearCache() => _database.favoriteItemsDao.clearAll();
 }
 
 List<FavoriteItemWire> _decodeWires(List<String> rows) => <FavoriteItemWire>[

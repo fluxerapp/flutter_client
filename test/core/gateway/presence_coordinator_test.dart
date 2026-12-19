@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/desktop/idle/away_provider.dart';
 import 'package:fluxer_app/core/gateway/presence_coordinator.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
@@ -123,6 +124,43 @@ void _toggleAway(ProviderContainer container) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('an account that is not shown on a phone hides and stays afk', () {
+    final _PresenceTrackingConnection connection =
+        _PresenceTrackingConnection();
+    final ProviderContainer container = ProviderContainer(
+      overrides: _overrides(connection),
+    );
+    addTearDown(container.dispose);
+    container.read(_testGatewayPresenceCoordinatorBinding);
+    container.read(appUiForegroundProvider.notifier).setResumed(true);
+    final SessionVisibilityNotifier visibility = container.read(
+      sessionVisibilityProvider.notifier,
+    );
+
+    visibility.show(SessionVisibility.warm);
+    expect(connection.presenceUpdates.last.status, 'invisible');
+    expect(connection.presenceUpdates.last.afk, isTrue);
+
+    visibility.show(SessionVisibility.active);
+    expect(connection.presenceUpdates.last.status, 'online');
+    expect(connection.presenceUpdates.last.afk, isFalse);
+  });
+
+  test('a desktop account that is not shown keeps its status', () {
+    final _PresenceTrackingConnection connection =
+        _PresenceTrackingConnection();
+    final ProviderContainer container = _desktopContainer(connection);
+    container
+        .read(sessionVisibilityProvider.notifier)
+        .show(SessionVisibility.warm);
+    _toggleAway(container);
+
+    expect(
+      connection.presenceUpdates.map((GatewayPresence p) => p.status),
+      isNot(contains('invisible')),
+    );
+  });
 
   test('marks AFK when backgrounded and clears on foreground', () async {
     final _PresenceTrackingConnection connection =

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_service.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/push/apns/apns_mobile_device_registration.dart';
 import 'package:fluxer_app/core/push/apns/voip_mobile_device_registration.dart';
 import 'package:fluxer_app/core/push/fcm/fcm_mobile_device_registration.dart';
@@ -10,28 +11,25 @@ import 'package:fluxer_app/core/push/unified_push/unified_push_mobile_device_reg
 import 'package:fluxer_app/core/quick_actions/pending_home_quick_action_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 
-enum LeavePushAccountMode { switchAccount, signOut }
-
 final class PushAccountLifecycle {
   const PushAccountLifecycle._();
 
-  static Future<void> leaveActiveAccount(
-    Ref ref, {
-    required LeavePushAccountMode mode,
-  }) async {
+  static Future<void> leaveActiveAccount(Ref ref) async {
     final String? userId = ref.read(currentUserIdProvider);
     final bool isAuthenticated = ref.read(authStateProvider);
     if (userId == null || !isAuthenticated) {
       return;
     }
-    if (mode == LeavePushAccountMode.switchAccount) {
-      ref.read(pendingHomeQuickActionProvider.notifier).clear();
-      return;
-    }
     ref.read(pendingPushNotificationPathProvider.notifier).clear();
     ref.read(pendingHomeQuickActionProvider.notifier).clear();
-    await AppIconBadgeService.clear();
-    await PushNotificationClear.clearAllDelivered();
+    final bool lastAccount =
+        (await ref.read(deviceDatabaseProvider).accountDao.getAccounts())
+            .length <=
+        1;
+    if (lastAccount) {
+      await AppIconBadgeService.clear();
+      await PushNotificationClear.clearAllDelivered();
+    }
     if (PushProviderGuard.isApple) {
       await ref
           .read(apnsMobileDeviceRegistrationProvider.notifier)

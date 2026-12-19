@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/observability/reporting_provider.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
@@ -16,6 +18,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/advanced_setting_visibility.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/domain_actions.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/tabs_setting_text.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -487,6 +490,14 @@ class UserAdvancedSettings extends ConsumerWidget {
             sectionId: 'advanced-settings-experimental',
             title: l10n.advancedSettingsCategoryExperimental,
             children: [
+              FluxerSettingsSwitchItem(
+                label: tabsSettingLabel(l10n),
+                description: tabsSettingDescription(l10n),
+                value: ref.watch(accountTabsEnabledProvider),
+                onChanged: (bool value) => ref
+                    .read(accountSessionsProvider)
+                    ?.setTabsEnabled(enabled: value),
+              ),
               InterfaceExtraSwitch(
                 flag: InterfaceExtraFlag.hideBlockedMessages,
                 label: l10n.advancedSettingHideBlockedMessagesLabel,

@@ -1,50 +1,47 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/session_authorization_header.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
-import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
-import 'package:fluxer_app/core/providers/app/startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/push/account/lifecycle.dart';
+import 'package:fluxer_app/core/quick_actions/pending_home_quick_action_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
+import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
-import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'account_manager_provider.g.dart';
 
-const Duration _kPostSwitchStartupTimeout = Duration(seconds: 20);
-
 class AccountManagerState {
   final List<StoredAccount> accounts;
-  final bool isSwitching;
   final bool isSwitchPending;
 
   const AccountManagerState({
     required this.accounts,
-    required this.isSwitching,
     this.isSwitchPending = false,
   });
 
   AccountManagerState copyWith({
     List<StoredAccount>? accounts,
-    bool? isSwitching,
     bool? isSwitchPending,
   }) {
     return AccountManagerState(
       accounts: accounts ?? this.accounts,
-      isSwitching: isSwitching ?? this.isSwitching,
       isSwitchPending: isSwitchPending ?? this.isSwitchPending,
     );
   }
@@ -58,7 +55,7 @@ class AccountManager extends _$AccountManager {
 
   @override
   AccountManagerState build() {
-    return const AccountManagerState(accounts: [], isSwitching: false);
+    return const AccountManagerState(accounts: []);
   }
 
   Future<void> loadAccounts() async {
@@ -70,6 +67,7 @@ class AccountManager extends _$AccountManager {
   Future<void> switchToAccount(
     String userId, {
     bool ignoreIfPending = false,
+    String? path,
   }) async {
     if (_pendingSwitch != null && ignoreIfPending) {
       return;
@@ -80,7 +78,7 @@ class AccountManager extends _$AccountManager {
       pending != null;
       pending = _pendingSwitch
     ) {
-      if (_pendingUserId == userId) {
+      if (_pendingUserId == userId && path == null) {
         return await pending;
       }
       try {
@@ -92,7 +90,7 @@ class AccountManager extends _$AccountManager {
         throw const AccountSwitchSupersededFailure();
       }
     }
-    final Future<void> pending = _switchTo(userId);
+    final Future<void> pending = _switchTo(userId, path: path);
     _pendingSwitch = pending;
     _pendingUserId = userId;
     state = state.copyWith(isSwitchPending: true);
@@ -101,56 +99,31 @@ class AccountManager extends _$AccountManager {
     } finally {
       _pendingSwitch = null;
       _pendingUserId = null;
-      state = state.copyWith(isSwitchPending: false);
+      if (ref.mounted) {
+        state = state.copyWith(isSwitchPending: false);
+      }
     }
   }
 
-  Future<void> _switchTo(String userId) async {
-    try {
-      final db = ref.read(fluxerDatabaseProvider);
-      final authRepository = ref.read(authRepositoryProvider);
-      final metadata = await db.authSessionDao.getSession(userId);
-      final session = await authRepository.getSession(userId);
-
-      if (metadata == null || !metadata.isValid || session == null) {
-        throw const AuthFailure('Session is no longer valid.');
-      }
-
-      final InstanceConfigSnapshot instanceSnapshot = await authRepository
-          .resolveInstanceSnapshotForUser(userId);
-      final isValid = await _validateToken(
-        session.token,
-        baseUrl: instanceSnapshot.apiBaseUrl,
-      );
-      if (!isValid) {
-        await db.authSessionDao.markInvalid(userId);
-        await loadAccounts();
-        throw const SessionExpiredFailure();
-      }
-
-      state = state.copyWith(isSwitching: true);
-      await db.authSessionDao.touchSession(userId);
-      ref.read(activeInstanceProvider.notifier).applySnapshot(instanceSnapshot);
-
-      await PushAccountLifecycle.leaveActiveAccount(
-        ref,
-        mode: LeavePushAccountMode.switchAccount,
-      );
-
-      ref.invalidate(appStartupProvider);
-      await ref
-          .read(appStartupProvider.future)
-          .timeout(_kPostSwitchStartupTimeout);
-
-      ref.read(gatewayConnectionFailedProvider.notifier).reset();
-      state = state.copyWith(isSwitching: false);
-    } on SessionExpiredFailure {
-      rethrow;
-    } on Exception catch (e) {
-      talker.error('[AccountManager] Switch failed: $e');
-      state = state.copyWith(isSwitching: false);
-      rethrow;
+  Future<void> _switchTo(String userId, {String? path}) async {
+    final AccountRow? account = await ref
+        .read(deviceDatabaseProvider)
+        .accountDao
+        .getAccount(userId);
+    final AuthSession? session = await ref
+        .read(authRepositoryProvider)
+        .getSession(userId);
+    if (account == null || !account.isValid || session == null) {
+      throw const AuthFailure('Session is no longer valid.');
     }
+    final AccountSessionsController? sessions = ref.read(
+      accountSessionsProvider,
+    );
+    if (sessions == null) {
+      throw StateError('Account sessions are not running');
+    }
+    ref.read(pendingHomeQuickActionProvider.notifier).clear();
+    await sessions.activate(userId, path: path);
   }
 
   Future<bool> _validateToken(String token, {required String baseUrl}) async {
@@ -174,12 +147,11 @@ class AccountManager extends _$AccountManager {
 
   Future<void> signOut(String userId, {bool keepInstance = false}) async {
     final repo = ref.read(authRepositoryProvider);
-
-    await PushAccountLifecycle.leaveActiveAccount(
-      ref,
-      mode: LeavePushAccountMode.signOut,
+    final AccountSessionsController? sessions = ref.read(
+      accountSessionsProvider,
     );
-    await _clearFavoritesCache(userId);
+
+    await PushAccountLifecycle.leaveActiveAccount(ref);
     await repo.logout(userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
@@ -193,22 +165,17 @@ class AccountManager extends _$AccountManager {
       ref.invalidate(instanceSelectorProvider);
     }
 
-    ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
-    ref.read(authStateProvider.notifier).setAuthenticated(value: false);
+    _endSession();
+    await sessions?.closeAccount(
+      userId,
+      remove: true,
+      signInInstance: keepInstance ? ref.read(activeInstanceProvider) : null,
+    );
   }
 
-  Future<void> _clearFavoritesCache(String userId) async {
-    if (!readFavoritesEnabledFor(
-      ref.read(localSettingsStoreProvider),
-      userId,
-    )) {
-      return;
-    }
-    try {
-      await ref.read(favoriteItemsRepositoryProvider).clearCache();
-    } on Object catch (error) {
-      talker.warning('[Favorites] Could not clear the cache: $error');
-    }
+  void _endSession() {
+    ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
+    ref.read(authStateProvider.notifier).setAuthenticated(value: false);
   }
 
   Future<bool> expireSessionIfInvalid() async {
@@ -233,15 +200,34 @@ class AccountManager extends _$AccountManager {
   }
 
   Future<void> expireCurrentSession() async {
+    final FluxerToast toast = FluxerToast(
+      message: ref.read(appLocalizationsProvider).sessionExpiredToast,
+    );
     final String? userId = ref.read(currentUserIdProvider);
     if (userId != null && userId.isNotEmpty) {
-      await ref.read(fluxerDatabaseProvider).authSessionDao.markInvalid(userId);
+      await ref.read(deviceDatabaseProvider).accountDao.markInvalid(userId);
     }
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
     await loadAccounts();
-    ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
-    ref.read(authStateProvider.notifier).setAuthenticated(value: false);
+    final AccountSessionsController? sessions = ref.read(
+      accountSessionsProvider,
+    );
+    final InstanceConfigSnapshot instance = ref.read(activeInstanceProvider);
+    final bool wasOpen = isActiveSession(ref);
+    _endSession();
+    if (sessions == null || userId == null || userId.isEmpty) {
+      ref.read(toastProvider.notifier).show(toast);
+      return;
+    }
+    await sessions.closeAccount(
+      userId,
+      remove: false,
+      signInInstance: instance,
+    );
+    if (wasOpen) {
+      sessions.active.container.read(toastProvider.notifier).show(toast);
+    }
   }
 
   Future<void> removeAccount(String userId) async {
@@ -269,6 +255,10 @@ class AccountManager extends _$AccountManager {
 
     await PushAccountLifecycle.forgetStoredAccount(ref, userId);
     await authRepository.removeStoredAccount(userId);
+    await ref.read(accountSessionsProvider)?.closeAccount(userId, remove: true);
+    if (!ref.mounted) {
+      return;
+    }
     await loadAccounts();
     if (state.accounts.isEmpty) {
       await _turnOffAppLock();

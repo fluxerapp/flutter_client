@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/quick_switcher/data/link_results.dart';
 import 'package:fluxer_app/features/quick_switcher/data/query_mode_results.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/candidate_sets.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/destination/search_context.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/other_account_index.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/query_mode.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_state.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
@@ -39,6 +40,9 @@ class QuickSwitcher extends _$QuickSwitcher {
   Timer? _memberSearchDebounce;
   List<Member> _memberSearchResults = const <Member>[];
   QuickSwitcherWarmData _warm = const QuickSwitcherWarmData();
+  List<QuickSwitcherOtherAccountIndex> _otherAccounts =
+      const <QuickSwitcherOtherAccountIndex>[];
+  bool _otherAccountsRequested = false;
 
   QuickSwitcherLoader get _loader => QuickSwitcherLoader(ref);
 
@@ -73,6 +77,8 @@ class QuickSwitcher extends _$QuickSwitcher {
   void _resetCaches() {
     _memberSearchResults = const <Member>[];
     _warm = const QuickSwitcherWarmData();
+    _otherAccounts = const <QuickSwitcherOtherAccountIndex>[];
+    _otherAccountsRequested = false;
   }
 
   Channel? guildChannel(String channelId) => _warm.guildChannelsById[channelId];
@@ -119,6 +125,9 @@ class QuickSwitcher extends _$QuickSwitcher {
       clearQueryMode: queryMode == null,
     );
     _triggerMemberSearchIfNeeded(query, queryMode);
+    if (query.trim().isNotEmpty) {
+      unawaited(_indexOtherAccountsOnce());
+    }
     _recomputeResults(resetSelection: true);
   }
 
@@ -128,7 +137,22 @@ class QuickSwitcher extends _$QuickSwitcher {
     } on Object {
       return;
     }
-    if (state.isOpen) {
+    if (!state.isOpen) {
+      return;
+    }
+    _recomputeResults();
+  }
+
+  Future<void> _indexOtherAccountsOnce() async {
+    final FluxerLocalizations? l10n = state.l10n;
+    if (_otherAccountsRequested || l10n == null) {
+      return;
+    }
+    _otherAccountsRequested = true;
+    final List<QuickSwitcherOtherAccountIndex> indexes = await _loader
+        .indexOtherAccounts(l10n);
+    if (state.isOpen && indexes.isNotEmpty) {
+      _otherAccounts = indexes;
       _recomputeResults();
     }
   }
@@ -162,6 +186,7 @@ class QuickSwitcher extends _$QuickSwitcher {
         generateQuickSwitcherAccountResults(
           search: state.query,
           accounts: _loader.otherAccounts(),
+          loaded: _otherAccounts,
           l10n: l10n,
         ),
         resetSelection: resetSelection,
@@ -224,6 +249,7 @@ class QuickSwitcher extends _$QuickSwitcher {
         ...generateQuickSwitcherAccountResults(
           search: trimmed,
           accounts: _loader.otherAccounts(),
+          loaded: _otherAccounts,
           l10n: l10n,
         ),
       ];

@@ -4,6 +4,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/push_provider.dart';
@@ -45,45 +46,31 @@ part 'notifications_coordinator.g.dart';
 @Riverpod(keepAlive: true)
 class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
   StreamSubscription<PushMessage>? _messageSubscription;
-  StreamSubscription<void>? _pickerSubscription;
-  StreamSubscription<void>? _hydrationSubscription;
   final PushNotificationSoundSettingsMirror _soundSettingsMirror =
       PushNotificationSoundSettingsMirror(_writeSoundSettings);
   final PushGroupDmNamesMirror _groupDmNamesMirror = PushGroupDmNamesMirror(
     ApplePushService.syncGroupDmNames,
   );
   final LocalPushNotifications _localPush = LocalPushNotifications();
-  bool _bootstrapScheduled = false;
+  bool _bootstrapped = false;
 
   @override
   bool build() {
     ref
       ..read(applePushNotificationTapBindingProvider)
       ..read(fcmNotificationTapBindingProvider)
-      ..listen<String?>(currentUserIdProvider, (String? _, String? next) {
-        unawaited(ApplePushService.syncActiveUserId(next));
-      }, fireImmediately: true)
-      ..listen<SoundPreferencesState>(soundPreferencesProvider, (_, _) {
-        _syncSoundSettings();
-      })
+      ..listen<String?>(currentUserIdProvider, (_, _) => _syncActiveUserId())
+      ..listen<SoundPreferencesState>(
+        soundPreferencesProvider,
+        (_, _) => _syncSoundSettings(),
+      )
       ..listen<int>(
         notificationPreferencesProvider.select(
           (NotificationPreferencesState state) => state.soundCooldownMs,
         ),
-        (_, int next) => unawaited(_writeSoundCooldown(next)),
-        fireImmediately: true,
+        (_, _) => _syncSoundCooldown(),
       )
-      ..listen<Locale>(effectiveAppLocaleProvider, (_, Locale next) {
-        if (defaultTargetPlatform == TargetPlatform.android) {
-          unawaited(writePushNotificationLocale(next.toLanguageTag()));
-        }
-      }, fireImmediately: true);
-    unawaited(_hydrationSubscription?.cancel());
-    _hydrationSubscription = ref
-        .read(syncedPreferencesStoreProvider)
-        .hydrations
-        .listen((_) => _syncSoundSettings());
-    _syncSoundSettings();
+      ..listen<Locale>(effectiveAppLocaleProvider, (_, _) => _syncLocale());
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       ref
         ..listen<List<DmConversation>>(
@@ -96,37 +83,74 @@ class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
           appLocalizationsProvider,
           (_, _) => _syncGroupDmNames(),
         );
+    }
+    whileActive(ref, _attach);
+    return false;
+  }
+
+  void Function() _attach() {
+    _syncActiveUserId();
+    _syncSoundCooldown();
+    _syncLocale();
+    _syncSoundSettings();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
       _syncGroupDmNames();
     }
-    if (PushProviderGuard.isUnifiedPush) {
-      unawaited(_pickerSubscription?.cancel());
-      _pickerSubscription = UnifiedPushService
-          .instance
-          .distributorPickerRequests
-          .listen((_) {
-            _requestUnifiedPushDistributorPicker();
-          });
-      if (UnifiedPushService.instance.needsDistributorPicker) {
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          _requestUnifiedPushDistributorPicker();
-        });
-      }
+    final StreamSubscription<void> hydrations = ref
+        .read(syncedPreferencesStoreProvider)
+        .hydrations
+        .listen((_) => _syncSoundSettings());
+    final StreamSubscription<void>? pickerRequests =
+        PushProviderGuard.isUnifiedPush
+        ? UnifiedPushService.instance.distributorPickerRequests.listen(
+            (_) => _requestUnifiedPushDistributorPicker(),
+          )
+        : null;
+    if (PushProviderGuard.isUnifiedPush &&
+        UnifiedPushService.instance.needsDistributorPicker) {
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => _requestUnifiedPushDistributorPicker(),
+      );
     }
-    if (!_bootstrapScheduled) {
-      _bootstrapScheduled = true;
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        unawaited(_runBootstrap());
-      });
-    }
-    ref.onDispose(() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      unawaited(_runBootstrap());
+    });
+    return () {
+      unawaited(ApplePushService.syncActiveUserId(null));
+      unawaited(hydrations.cancel());
+      unawaited(pickerRequests?.cancel());
       unawaited(_messageSubscription?.cancel());
       _messageSubscription = null;
-      unawaited(_pickerSubscription?.cancel());
-      _pickerSubscription = null;
-      unawaited(_hydrationSubscription?.cancel());
-      _hydrationSubscription = null;
-    });
-    return false;
+    };
+  }
+
+  void _syncActiveUserId() {
+    if (isActiveSession(ref)) {
+      unawaited(
+        ApplePushService.syncActiveUserId(ref.read(currentUserIdProvider)),
+      );
+    }
+  }
+
+  void _syncSoundCooldown() {
+    if (isActiveSession(ref)) {
+      unawaited(
+        _writeSoundCooldown(
+          ref.read(notificationPreferencesProvider).soundCooldownMs,
+        ),
+      );
+    }
+  }
+
+  void _syncLocale() {
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        isActiveSession(ref)) {
+      unawaited(
+        writePushNotificationLocale(
+          ref.read(effectiveAppLocaleProvider).toLanguageTag(),
+        ),
+      );
+    }
   }
 
   void _syncSoundSettings() {
@@ -181,9 +205,11 @@ class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
   }
 
   Future<void> _runBootstrap() async {
+    if (!ref.mounted || !isActiveSession(ref)) {
+      return;
+    }
     try {
-      ref.read(fcmNotificationTapBindingProvider);
-      if (defaultTargetPlatform != TargetPlatform.iOS) {
+      if (!_bootstrapped && defaultTargetPlatform != TargetPlatform.iOS) {
         final bool granted = await requestPushNotificationPermission();
         if (kDebugMode) {
           debugPrint(
@@ -196,8 +222,11 @@ class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
             .read(pushNotificationTapHandlerProvider.notifier)
             .handlePayloadJson,
       );
+      if (!ref.mounted || !isActiveSession(ref)) {
+        return;
+      }
       final PushService pushService = ref.read(pushServiceProvider);
-      await _messageSubscription?.cancel();
+      unawaited(_messageSubscription?.cancel());
       _messageSubscription = pushService.watchMessages().listen(
         _onIncomingPush,
         onError: (Object err, StackTrace st) {
@@ -206,6 +235,10 @@ class PushNotificationsCoordinator extends _$PushNotificationsCoordinator {
           }
         },
       );
+      if (_bootstrapped) {
+        return;
+      }
+      _bootstrapped = true;
       await pushService.initialize();
       if (PushProviderGuard.isUnifiedPush) {
         await ref

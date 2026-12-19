@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/gateway/event_dispatcher.dart';
 import 'package:fluxer_app/core/gateway/event_handler.dart';
@@ -10,6 +11,7 @@ import 'package:fluxer_app/core/observability/startup_timeline.dart';
 import 'package:fluxer_app/core/permissions/cache_reset.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
+import 'package:fluxer_app/core/providers/app/account_profile.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
@@ -94,8 +96,28 @@ void gatewayConnectBinding(Ref ref) {
   StreamSubscription<GatewayState>? backgroundDropGuard;
   ref.onDispose(() => unawaited(backgroundDropGuard?.cancel()));
 
-  bool mayHoldGateway() =>
-      ref.read(appUiForegroundProvider) || shouldHoldGatewayInBackground(ref);
+  bool mayHoldGateway() => sessionMayHoldGateway(ref);
+
+  ref.listen<SessionVisibility>(sessionVisibilityProvider, (
+    SessionVisibility? previous,
+    SessionVisibility next,
+  ) {
+    if (next == SessionVisibility.active ||
+        !ref.read(gatewayHasAuthTokenProvider)) {
+      return;
+    }
+    final GatewayConnection connection = ref.read(gatewayConnectionProvider);
+    if (mayHoldGateway()) {
+      if (next == SessionVisibility.warm && connection.isReconnectSuspended) {
+        unawaited(connection.unsuspendAndReconnect());
+      }
+      return;
+    }
+    if (!connection.isReconnectSuspended) {
+      talker.info('[Gateway] Account put to sleep');
+      unawaited(connection.suspend());
+    }
+  });
 
   ref.listen<GatewayConnection>(gatewayConnectionProvider, (
     GatewayConnection? previous,
@@ -254,7 +276,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       if ((previous ?? false) &&
           !foreground &&
           ref.read(gatewayReadyProvider)) {
-        unawaited(markShellCacheLive());
+        unawaited(markShellCacheLive(db));
       }
     });
   void syncVoiceSessionFromStates(List<VoiceState> states) {
@@ -324,7 +346,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       final String? recoveryGuildId = ref.read(contextualGuildIdProvider);
       ref.read(gatewayReadyProvider.notifier).setReady();
       StartupTimeline.instance.markLive();
-      unawaited(markShellCacheLive());
+      unawaited(markShellCacheLive(db));
       ref.read(guildSyncProvider(readAccountUserId(ref)).notifier).clearAll();
       unawaited(
         ref
@@ -332,7 +354,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
             .revalidate(),
       );
       clearGuildRolesPrefetchState();
-      clearVoiceParticipantUsersCache();
+      clearVoiceParticipantUsersCache(ref);
       ref
           .read(memberListViewportProvider(readAccountUserId(ref)).notifier)
           .clearSession();
@@ -354,7 +376,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
       ref.read(favoritesCopiesProvider.notifier).start();
       ref.read(bookmarkItemsProvider.notifier).invalidate();
-      forgetSavedStateChecks();
+      forgetSavedStateChecks(db);
       unawaited(
         ref
             .read(messageRepositoryProvider)
@@ -371,10 +393,10 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     onResumed: () => ifMounted(() {
       talker.info('[Gateway] RESUMED, light recovery');
       ref.read(gatewayReadyProvider.notifier).setReady();
-      unawaited(markShellCacheLive());
+      unawaited(markShellCacheLive(db));
       ref.read(gatewaySessionRecoveryProvider.notifier).bump();
       ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
-      forgetSavedStateChecks();
+      forgetSavedStateChecks(db);
       ref.read(voiceSessionProvider.notifier).handleGatewayResumed();
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
@@ -765,11 +787,13 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onAuthSessionChange: (event) => ifMounted(() {
       final String? newToken = event.newToken;
-      if (newToken != null && newToken.isNotEmpty) {
+      if (newToken != null && newToken.isNotEmpty && currentUserId != null) {
         connection.setToken(newToken);
         ref.read(fluxerAuthTokenProvider.notifier).setToken(newToken);
         unawaited(
-          ref.read(authRepositoryProvider).persistRotatedToken(newToken),
+          ref
+              .read(authRepositoryProvider)
+              .persistRotatedToken(userId: currentUserId, token: newToken),
         );
       }
     }),
@@ -933,7 +957,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       );
       if (event.resync) {
         bookmarks.invalidate();
-        forgetSavedStateChecks();
+        forgetSavedStateChecks(db);
       } else {
         bookmarks.removeIds(event.itemIds);
       }
@@ -1006,6 +1030,7 @@ void _applyCurrentUserUpdate(Ref ref, UserPrivateResponse user) {
   if (userId == null || user.id != userId) {
     return;
   }
+  unawaited(saveAccountProfile(ref, user));
   final UserPrivateResponse? previous = ref.read(
     currentUserPrivateReadProvider(readAccountUserId(ref)),
   );

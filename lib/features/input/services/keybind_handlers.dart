@@ -48,6 +48,8 @@ import 'package:fluxer_app/features/search/providers/header_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
@@ -179,11 +181,19 @@ void registerKeybindHandlers({
       if (!context.mounted) {
         return false;
       }
+      if (ShellTabStrip.isAvailable(context, ref)) {
+        ref.read(locationTabsProvider.notifier).goBack();
+        return true;
+      }
       return await nav.goHistory(context: context, back: true);
     })
     ..register(KeybindAction.navHistoryForward, () async {
       if (!context.mounted) {
         return false;
+      }
+      if (ShellTabStrip.isAvailable(context, ref)) {
+        ref.read(locationTabsProvider.notifier).goForward();
+        return true;
       }
       return await nav.goHistory(context: context, back: false);
     })

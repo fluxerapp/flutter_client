@@ -1,6 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
@@ -28,11 +28,11 @@ const DeviceSettingKey<LocalSettingJson> _kJson =
     );
 
 void main() {
-  late FluxerDatabase db;
+  late DeviceDatabase db;
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    db = FluxerDatabase.forTesting(NativeDatabase.memory());
+    db = DeviceDatabase.using(NativeDatabase.memory());
   });
 
   tearDown(() => db.close());
@@ -147,7 +147,7 @@ void main() {
     final LocalSettingsStore store = await open();
     store.writeAccount(_kAccountFlag, true, userId: 'a');
     await store.flush();
-    await db.clearUserData('a');
+    await db.forgetAccount('a');
     expect((await open()).readAccount(_kAccountFlag, userId: 'a'), isTrue);
   });
 }

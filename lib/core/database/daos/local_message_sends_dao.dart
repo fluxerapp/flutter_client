@@ -30,6 +30,4 @@ class LocalMessageSendsDao extends DatabaseAccessor<FluxerDatabase>
   Future<void> remove(String clientNonce) => (delete(
     localMessageSends,
   )..where((t) => t.clientNonce.equals(clientNonce))).go();
-
-  Future<void> clearAll() => delete(localMessageSends).go();
 }

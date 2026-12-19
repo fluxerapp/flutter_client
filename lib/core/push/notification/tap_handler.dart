@@ -85,13 +85,10 @@ class PushNotificationTapHandler extends _$PushNotificationTapHandler {
         );
         return;
       }
-      ref
-          .read(pendingPushNotificationPathProvider.notifier)
-          .store(path, accountUserId: targetUserId);
       try {
         await ref
             .read(accountManagerProvider.notifier)
-            .switchToAccount(targetUserId);
+            .switchToAccount(targetUserId, path: path);
       } on Object catch (error, stackTrace) {
         talker.handle(
           error,

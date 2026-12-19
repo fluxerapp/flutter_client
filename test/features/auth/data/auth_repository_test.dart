@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
@@ -18,17 +18,17 @@ import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/registration_result.dart';
 import 'package:fluxer_dart/export.dart';
 
-import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
 import '../../../helpers/well_known_fixture.dart';
 
 void main() {
   group('AuthRepository', () {
-    late FluxerDatabase db;
+    late DeviceDatabase db;
     late MapAuthTokenStorage tokenStorage;
     late AuthRepository repository;
 
     setUp(() {
-      db = openTestDatabase();
+      db = openTestDeviceDatabase();
       tokenStorage = MapAuthTokenStorage();
       repository = AuthRepository(
         FluxerClient(Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))),
@@ -38,11 +38,20 @@ void main() {
       );
     });
 
-    test('signing out keeps the preferences of other accounts', () async {
+    test('signing out forgets only that account', () async {
       for (final String userId in <String>['a', 'b']) {
-        await db.authSessionDao.saveSessionMetadata(userId: userId);
+        await db.accountDao.saveTestAccount(userId: userId);
         await tokenStorage.saveToken(userId: userId, token: 'token-$userId');
-        await db.userPreferencesDao.setEmojiSkinTone(userId, 'tone-$userId');
+        await db.pendingPreferencesDao.stage(userId, <String, Object?>{
+          'user_id': userId,
+        });
+        await db.pushRegistrationDao.upsert(
+          userId: userId,
+          pushSubscriptionId: 'sub-$userId',
+          endpointUrl: 'https://push.example/$userId',
+          encryptionKey: 'key',
+          authSecret: 'secret',
+        );
       }
 
       final AuthRepository signOutRepository = AuthRepository(
@@ -59,8 +68,11 @@ void main() {
       );
       await signOutRepository.logout('a');
 
-      expect(await db.userPreferencesDao.getPreferences('a'), isNull);
-      expect(await db.userPreferencesDao.getEmojiSkinTone('b'), 'tone-b');
+      expect(await db.accountDao.getAccount('a'), isNull);
+      expect(await db.accountDao.getAccount('b'), isNotNull);
+      expect(await db.pushRegistrationDao.getForUser('a'), isNull);
+      expect(await db.pushRegistrationDao.getForUser('b'), isNotNull);
+      expect((await db.pendingPreferencesDao.getAll()).keys, <String>['b']);
       expect(await tokenStorage.readToken('a'), isNull);
       expect(await tokenStorage.readToken('b'), 'token-b');
     });
@@ -213,11 +225,7 @@ void main() {
     );
 
     test('stores tokens in secure storage instead of SQLite', () async {
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(
-        userId: 'user-1',
-        username: 'alice',
-      );
+      await db.accountDao.saveTestAccount(userId: 'user-1', username: 'alice');
       await tokenStorage.saveToken(userId: 'user-1', token: 'secret-token');
 
       final session = await repository.getSession('user-1');
@@ -228,24 +236,6 @@ void main() {
     });
 
     test(
-      'migrateLegacyTokens moves plaintext tokens into secure storage',
-      () async {
-        await db.customStatement(
-          "ALTER TABLE auth_sessions ADD COLUMN token TEXT NOT NULL DEFAULT ''",
-        );
-        await db.customStatement('''
-        INSERT INTO auth_sessions (user_id, token, username)
-        VALUES ('legacy-user', 'legacy-token', 'legacy')
-        ''');
-
-        await repository.migrateLegacyTokens();
-
-        expect(await tokenStorage.readToken('legacy-user'), 'legacy-token');
-        expect(await db.authSessionDao.getLegacyTokens(), isEmpty);
-      },
-    );
-
-    test(
       'migrateLegacyInstanceEndpoints rewrites official instance snapshots',
       () async {
         const InstanceConfigSnapshot legacy = InstanceConfigSnapshot(
@@ -253,7 +243,7 @@ void main() {
           gatewayUrl: 'wss://gateway.fluxer.app',
           displayDomain: 'fluxer.app',
         );
-        await db.authSessionDao.saveSessionMetadata(
+        await db.accountDao.saveTestAccount(
           userId: 'user-1',
           instanceSnapshotJson: legacy.toJson(),
         );
@@ -281,8 +271,7 @@ void main() {
     );
 
     test('removeStoredAccount deletes the secure-storage token', () async {
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(userId: 'user-1');
+      await db.accountDao.saveTestAccount(userId: 'user-1');
       await tokenStorage.saveToken(userId: 'user-1', token: 'token-1');
       await tokenStorage.saveApiBaseUrl(
         userId: 'user-1',
@@ -291,30 +280,28 @@ void main() {
 
       await repository.removeStoredAccount('user-1');
 
-      expect(await db.authSessionDao.getSession('user-1'), isNull);
+      expect(await db.accountDao.getAccount('user-1'), isNull);
       expect(await tokenStorage.readToken('user-1'), isNull);
       expect(await tokenStorage.readApiBaseUrl('user-1'), isNull);
     });
 
     test('pruneTokenlessSessions removes metadata without a token', () async {
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(userId: 'orphan-user');
-      await db.authSessionDao.saveSessionMetadata(userId: 'valid-user');
+      await db.accountDao.saveTestAccount(userId: 'orphan-user');
+      await db.accountDao.saveTestAccount(userId: 'valid-user');
       await tokenStorage.saveToken(userId: 'valid-user', token: 'token-1');
 
       await repository.pruneTokenlessSessions();
 
-      expect(await db.authSessionDao.getSession('orphan-user'), isNull);
-      expect(await db.authSessionDao.getSession('valid-user'), isNotNull);
+      expect(await db.accountDao.getAccount('orphan-user'), isNull);
+      expect(await db.accountDao.getAccount('valid-user'), isNotNull);
     });
 
     test('getStoredAccounts excludes sessions without a token', () async {
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'orphan-user',
         username: 'orphan',
       );
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'valid-user',
         username: 'valid',
       );
@@ -334,13 +321,12 @@ void main() {
         ),
       );
       addTearDown(InstanceEndpoints.resetToDefaults);
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'official-user',
         avatar: 'a_abc',
         instanceSnapshotJson: InstanceConfigSnapshot.officialDefault().toJson(),
       );
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'self-hosted-user',
         avatar: 'def',
         instanceSnapshotJson: InstanceConfigSnapshot.fromWellKnown(
@@ -373,13 +359,12 @@ void main() {
     test(
       'stored accounts sign in with the login their instance uses',
       () async {
-        await repository.migrateLegacyTokens();
         for (final (String userId, String? accountIdentity, String? email) in [
           ('email-user', 'email', 'tester@example.com'),
           ('username-user', 'username', null),
           ('unknown-email-user', 'email', null),
         ]) {
-          await db.authSessionDao.saveSessionMetadata(
+          await db.accountDao.saveTestAccount(
             userId: userId,
             instanceSnapshotJson: InstanceConfigSnapshot.fromWellKnown(
               wellKnown: wellKnownFixture(
@@ -390,7 +375,7 @@ void main() {
               normalizer: const InstanceEndpointNormalizer(),
             ).toJson(),
           );
-          await db.authSessionDao.updateUserData(
+          await db.accountDao.updateProfile(
             userId: userId,
             username: 'tester',
             globalName: null,
@@ -414,24 +399,25 @@ void main() {
       },
     );
 
-    test('getActiveSession skips and removes tokenless sessions', () async {
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(userId: 'orphan-user');
-      await db.authSessionDao.saveSessionMetadata(userId: 'valid-user');
-      await tokenStorage.saveToken(userId: 'valid-user', token: 'token-1');
-      await db.authSessionDao.touchSession('orphan-user');
+    test(
+      'the launch account skips and removes accounts without a token',
+      () async {
+        await db.accountDao.saveTestAccount(userId: 'orphan-user');
+        await db.accountDao.saveTestAccount(userId: 'valid-user');
+        await tokenStorage.saveToken(userId: 'valid-user', token: 'token-1');
+        await db.accountDao.setActiveUserId('orphan-user');
 
-      final session = await repository.getActiveSession();
+        final session = await repository.resolveLaunchSession();
 
-      expect(session, isNotNull);
-      expect(session!.userId, 'valid-user');
-      expect(await db.authSessionDao.getSession('orphan-user'), isNull);
-    });
+        expect(session, isNotNull);
+        expect(session!.userId, 'valid-user');
+        expect(await db.accountDao.getAccount('orphan-user'), isNull);
+      },
+    );
 
     test('supports independent tokens for multiple accounts', () async {
-      await repository.migrateLegacyTokens();
-      await db.authSessionDao.saveSessionMetadata(userId: 'user-1');
-      await db.authSessionDao.saveSessionMetadata(userId: 'user-2');
+      await db.accountDao.saveTestAccount(userId: 'user-1');
+      await db.accountDao.saveTestAccount(userId: 'user-2');
       await tokenStorage.saveToken(userId: 'user-1', token: 'token-1');
       await tokenStorage.saveToken(userId: 'user-2', token: 'token-2');
 
@@ -442,17 +428,64 @@ void main() {
       expect(sessionTwo?.token, 'token-2');
     });
 
-    test('persistRotatedToken updates the active session token', () async {
-      await db.authSessionDao.saveSessionMetadata(userId: 'user-1');
+    test('a renewed token is stored for its own account', () async {
+      await db.accountDao.saveTestAccount(userId: 'user-1');
       await tokenStorage.saveToken(userId: 'user-1', token: 'old-token');
 
-      await repository.persistRotatedToken('new-token');
+      await db.accountDao.saveTestAccount(userId: 'user-2');
+      await tokenStorage.saveToken(userId: 'user-2', token: 'other-token');
+
+      await repository.persistRotatedToken(
+        userId: 'user-1',
+        token: 'new-token',
+      );
 
       expect(tokenStorage.tokens['user-1'], 'new-token');
+      expect(tokenStorage.tokens['user-2'], 'other-token');
+    });
+
+    test('refuses an account id that another instance already uses', () async {
+      await db.accountDao.saveAccount(
+        userId: 'user-1',
+        instanceSnapshotJson: const InstanceConfigSnapshot(
+          apiBaseUrl: 'https://api.example.org/v1',
+          gatewayUrl: 'wss://gateway.example.org',
+          displayDomain: 'example.org',
+        ).toJson(),
+      );
+      await tokenStorage.saveToken(userId: 'user-1', token: 'kept');
+      final AuthRepository signIn = AuthRepository(
+        FluxerClient(
+          Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+            ..httpClientAdapter = const _JsonResponseAdapter(
+              expectedPath: '/v1/auth/login',
+              responseJson: <String, Object?>{
+                'mfa': false,
+                'token': 'stolen',
+                'user_id': 'user-1',
+              },
+            ),
+        ),
+        db,
+        tokenStorage,
+        readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
+      );
+
+      await expectLater(
+        signIn.login(email: 'user@example.com', password: 'secret'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (AuthFailure failure) => failure.kind,
+            'kind',
+            AuthFailureKind.accountIdInUse,
+          ),
+        ),
+      );
+      expect(tokenStorage.tokens['user-1'], 'kept');
     });
 
     test('persistInstanceSnapshot stores the api base url', () async {
-      await db.authSessionDao.saveSessionMetadata(userId: 'user-1');
+      await db.accountDao.saveTestAccount(userId: 'user-1');
       await tokenStorage.saveToken(userId: 'user-1', token: 'token-1');
 
       const InstanceConfigSnapshot snapshot = InstanceConfigSnapshot(
@@ -460,7 +493,10 @@ void main() {
         gatewayUrl: 'wss://chat.example.com/gateway',
         displayDomain: 'chat.example.com',
       );
-      await repository.persistInstanceSnapshot(snapshot);
+      await repository.persistInstanceSnapshot(
+        userId: 'user-1',
+        snapshot: snapshot,
+      );
 
       expect(
         await tokenStorage.readApiBaseUrl('user-1'),
@@ -479,7 +515,7 @@ void main() {
         gatewayUrl: 'wss://chat.example.com/gateway',
         displayDomain: 'chat.example.com',
       );
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'user-a',
         username: 'ada',
         instanceSnapshotJson: fluxer.toJson(),
@@ -489,40 +525,43 @@ void main() {
         userId: 'user-a',
         apiBaseUrl: fluxer.apiBaseUrl,
       );
-      await db.authSessionDao.markInvalid('user-a');
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.markInvalid('user-a');
+      await db.accountDao.saveTestAccount(
         userId: 'user-b',
         username: 'bob',
         instanceSnapshotJson: hosted.toJson(),
       );
       await tokenStorage.saveToken(userId: 'user-b', token: 'token-b');
 
-      final beforeA = await db.authSessionDao.getSession('user-a');
-      final beforeB = await db.authSessionDao.getSession('user-b');
+      final beforeA = await db.accountDao.getAccount('user-a');
+      final beforeB = await db.accountDao.getAccount('user-b');
       const InstanceConfigSnapshot updated = InstanceConfigSnapshot(
         apiBaseUrl: 'https://chat.example.com/api/v2',
         gatewayUrl: 'wss://chat.example.com/gateway',
         displayDomain: 'chat.example.com',
       );
 
-      await repository.persistInstanceSnapshot(updated);
+      await repository.persistInstanceSnapshot(
+        userId: 'user-b',
+        snapshot: updated,
+      );
 
-      final afterA = await db.authSessionDao.getSession('user-a');
-      final afterB = await db.authSessionDao.getSession('user-b');
+      final afterA = await db.accountDao.getAccount('user-a');
+      final afterB = await db.accountDao.getAccount('user-b');
       expect(afterA!.instanceSnapshotJson, beforeA!.instanceSnapshotJson);
       expect(afterA.isValid, isFalse);
-      expect(afterA.lastActive, beforeA.lastActive);
+      expect(afterA.lastFocusedAt, beforeA.lastFocusedAt);
       expect(await tokenStorage.readApiBaseUrl('user-a'), fluxer.apiBaseUrl);
       expect(afterB!.instanceSnapshotJson, updated.toJson());
       expect(afterB.isValid, beforeB!.isValid);
-      expect(afterB.lastActive, beforeB.lastActive);
+      expect(afterB.lastFocusedAt, beforeB.lastFocusedAt);
       expect(await tokenStorage.readApiBaseUrl('user-b'), updated.apiBaseUrl);
     });
 
     test(
       'persistApiBaseUrls copies instance urls into secure storage',
       () async {
-        await db.authSessionDao.saveSessionMetadata(
+        await db.accountDao.saveTestAccount(
           userId: 'user-1',
           instanceSnapshotJson: const InstanceConfigSnapshot(
             apiBaseUrl: 'https://chat.example.com/api',
@@ -531,9 +570,9 @@ void main() {
           ).toJson(),
         );
         await tokenStorage.saveToken(userId: 'user-1', token: 'token-1');
-        await db.authSessionDao.saveSessionMetadata(userId: 'official-user');
+        await db.accountDao.saveTestAccount(userId: 'official-user');
         await tokenStorage.saveToken(userId: 'official-user', token: 'token-o');
-        await db.authSessionDao.saveSessionMetadata(userId: 'orphan-user');
+        await db.accountDao.saveTestAccount(userId: 'orphan-user');
 
         await repository.persistApiBaseUrls();
 
@@ -550,12 +589,12 @@ void main() {
     );
 
     test('persistApiBaseUrls ignores a corrupt instance snapshot', () async {
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'bad-user',
         instanceSnapshotJson: '{not-json',
       );
       await tokenStorage.saveToken(userId: 'bad-user', token: 'token-bad');
-      await db.authSessionDao.saveSessionMetadata(
+      await db.accountDao.saveTestAccount(
         userId: 'user-2',
         instanceSnapshotJson: const InstanceConfigSnapshot(
           apiBaseUrl: 'https://chat.example.com/api',
@@ -975,7 +1014,7 @@ void main() {
             '900000000000000001',
           ),
         );
-        expect(await db.authSessionDao.getActiveSession(), isNull);
+        expect(await db.accountDao.getAccounts(), isEmpty);
         expect(tokenStorage.tokens, isEmpty);
       },
     );

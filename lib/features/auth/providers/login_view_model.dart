@@ -1,9 +1,8 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/core/providers/app/startup_provider.dart';
-import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/push/account/lifecycle.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
@@ -26,7 +25,6 @@ import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_pr
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/awaiting_tap_after_sign_in_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_runtime_config_provider.dart';
-import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_snapshot_provider.dart';
 import 'package:fluxer_app/features/auth/providers/passkey_error.dart';
 import 'package:fluxer_app/features/auth/providers/pending_invite_code_provider.dart';
@@ -40,8 +38,6 @@ import 'package:passkeys/exceptions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'login_view_model.g.dart';
-
-const Duration _kPostAuthStartupTimeout = Duration(seconds: 20);
 
 class LoginViewState {
   static const _unset = Object();
@@ -195,6 +191,7 @@ const LoginViewState _kInitialLoginViewState = LoginViewState(
 class LoginViewModel extends _$LoginViewModel {
   Timer? _suggestionTimer;
   RecoveryKit? _pendingRecoveredKit;
+  AccountSession? _signedIn;
   ({String login, String recoveryKey})? _recoveryPrefill;
 
   @override
@@ -426,6 +423,7 @@ class LoginViewModel extends _$LoginViewModel {
       final String? registrationUrlCode = ref.read(
         pendingRegistrationUrlCodeProvider,
       );
+      final AuthSession signedIn;
       final result = await ref
           .read(authRepositoryProvider)
           .register(
@@ -451,9 +449,12 @@ class LoginViewModel extends _$LoginViewModel {
           );
           return;
         case RegistrationSuccess(:final session):
-          ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
+          signedIn = session;
       }
-      final restored = await _restoreAuthenticatedSession();
+      final bool offersRecoveryKit = ref
+          .read(authInstanceRuntimeConfigProvider)
+          .usernameSignIn;
+      final restored = await _completeLoginSuccess(signedIn);
       if (!restored) {
         state = state.copyWith(
           errorType: LoginError.unableToCreateAccount,
@@ -462,7 +463,7 @@ class LoginViewModel extends _$LoginViewModel {
         return;
       }
       state = state.copyWith(showRegister: false, isLoggingIn: false);
-      if (ref.read(authInstanceRuntimeConfigProvider).usernameSignIn) {
+      if (offersRecoveryKit) {
         unawaited(_offerRecoveryKitAfterSignUp(password));
       }
     } on AuthFailure catch (error) {
@@ -478,7 +479,7 @@ class LoginViewModel extends _$LoginViewModel {
 
   Future<void> _offerRecoveryKitAfterSignUp(String password) async {
     try {
-      await ref
+      await _signedIn?.container
           .read(pendingRecoveryKitProvider.notifier)
           .createAndPresent(
             reason: RecoveryKitReason.created,
@@ -522,7 +523,9 @@ class LoginViewModel extends _$LoginViewModel {
           if (!restored) {
             return;
           }
-          ref.read(pendingRecoveryKitProvider.notifier).present(kit);
+          _signedIn?.container
+              .read(pendingRecoveryKitProvider.notifier)
+              .present(kit);
           state = state.copyWith(
             email: '',
             password: '',
@@ -556,42 +559,42 @@ class LoginViewModel extends _$LoginViewModel {
     return hashIndex < 0 ? trimmed : trimmed.substring(0, hashIndex);
   }
 
-  Future<void> completeMfa() async {
-    await _finalizeSavedSession(clearMfaChallenge: true);
+  Future<void> completeMfa(AuthSession session) async {
     final RecoveryKit? recoveredKit = _pendingRecoveredKit;
     _pendingRecoveredKit = null;
-    if (recoveredKit != null && ref.read(authStateProvider)) {
-      ref.read(pendingRecoveryKitProvider.notifier).present(recoveredKit);
+    final bool restored = await _finalizeSavedSession(
+      session,
+      clearMfaChallenge: true,
+    );
+    if (recoveredKit != null && restored) {
+      _signedIn?.container
+          .read(pendingRecoveryKitProvider.notifier)
+          .present(recoveredKit);
     }
   }
 
-  Future<void> completeIpAuth() async {
-    await _finalizeSavedSession(clearIpAuthChallenge: true);
+  Future<void> completeIpAuth(AuthSession session) async {
+    await _finalizeSavedSession(session, clearIpAuthChallenge: true);
   }
 
-  Future<void> _finalizeSavedSession({
+  Future<bool> _finalizeSavedSession(
+    AuthSession session, {
     bool clearMfaChallenge = false,
     bool clearIpAuthChallenge = false,
   }) async {
-    final session = await ref.read(authRepositoryProvider).getActiveSession();
-    if (session != null) {
-      ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
+    if (!await _completeLoginSuccess(session)) {
+      return false;
     }
-    final restored = await _restoreAuthenticatedSession();
-    if (!restored) {
+    if (ref.mounted) {
       state = state.copyWith(
-        errorType: LoginError.unableToSignIn,
+        email: '',
+        password: '',
+        mfaChallenge: clearMfaChallenge ? null : state.mfaChallenge,
+        ipAuthChallenge: clearIpAuthChallenge ? null : state.ipAuthChallenge,
         isLoggingIn: false,
       );
-      return;
     }
-    state = state.copyWith(
-      email: '',
-      password: '',
-      mfaChallenge: clearMfaChallenge ? null : state.mfaChallenge,
-      ipAuthChallenge: clearIpAuthChallenge ? null : state.ipAuthChallenge,
-      isLoggingIn: false,
-    );
+    return true;
   }
 
   void showForgotPasswordScreen() {
@@ -821,29 +824,28 @@ class LoginViewModel extends _$LoginViewModel {
   }
 
   Future<bool> _completeLoginSuccess(AuthSession session) async {
-    if (ref.read(addAccountInstanceGuardProvider) != null) {
-      await ref
-          .read(instanceSelectorProvider.notifier)
-          .commitPendingInstanceForAuth();
+    final AccountSessionsController? sessions = ref.read(
+      accountSessionsProvider,
+    );
+    if (sessions == null) {
+      throw StateError('Account sessions are not running');
     }
-    final String? previousUserId = ref.read(currentUserIdProvider);
-    if (previousUserId != null &&
-        previousUserId != session.userId &&
-        ref.read(authStateProvider)) {
-      await PushAccountLifecycle.leaveActiveAccount(
-        ref,
-        mode: LeavePushAccountMode.switchAccount,
-      );
-    }
-    ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
-    final restored = await _restoreAuthenticatedSession();
-    if (!restored) {
+    try {
+      final AccountSession opened = await sessions.openSignedIn(session.userId);
+      opened.container.read(awaitingTapAfterSignInProvider.notifier).arm();
+      _signedIn = opened;
+      if (ref.mounted) {
+        ref.read(addAccountInstanceGuardProvider.notifier).release();
+      }
+      return true;
+    } on Exception catch (error, stackTrace) {
+      talker.error('[LoginViewModel] Sign-in failed', error, stackTrace);
       state = state.copyWith(
         errorType: LoginError.unableToSignIn,
         isLoggingIn: false,
       );
+      return false;
     }
-    return restored;
   }
 
   LoginViewState _stateAfterAuthFailure(
@@ -855,6 +857,15 @@ class LoginViewModel extends _$LoginViewModel {
         accountRestricted: true,
         enforcementNotice: error.notice,
         errorMessage: null,
+        errorType: null,
+        fieldErrors: const {},
+        isLoggingIn: false,
+        isStartingSso: false,
+      );
+    }
+    if (error.kind == AuthFailureKind.accountIdInUse) {
+      return current.copyWith(
+        errorMessage: ref.read(appLocalizationsProvider).accountIdInUse,
         errorType: null,
         fieldErrors: const {},
         isLoggingIn: false,
@@ -874,24 +885,6 @@ class LoginViewModel extends _$LoginViewModel {
       fieldErrors: error.fieldErrors,
       isLoggingIn: false,
     );
-  }
-
-  Future<bool> _restoreAuthenticatedSession() async {
-    ref.read(awaitingTapAfterSignInProvider.notifier).arm();
-    ref.invalidate(appStartupProvider);
-    try {
-      await ref
-          .read(appStartupProvider.future)
-          .timeout(_kPostAuthStartupTimeout);
-    } on Exception catch (e) {
-      talker.error('[LoginViewModel] Post-auth startup failed: $e');
-      return false;
-    }
-    final session = await ref
-        .read(fluxerDatabaseProvider)
-        .authSessionDao
-        .getActiveSession();
-    return session != null && session.isValid;
   }
 
   Future<void> signInWithBrowser() async {

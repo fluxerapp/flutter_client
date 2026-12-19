@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_legacy_import.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
@@ -11,32 +11,29 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  late FluxerDatabase db;
+  late DeviceDatabase db;
 
-  setUp(() => db = FluxerDatabase.forTesting(NativeDatabase.memory()));
+  setUp(() => db = DeviceDatabase.using(NativeDatabase.memory()));
 
   tearDown(() => db.close());
 
   Future<void> addSession(String userId, int lastActive, {bool valid = true}) =>
       db
-          .into(db.authSessions)
+          .into(db.accounts)
           .insert(
-            AuthSessionsCompanion.insert(
+            AccountsCompanion.insert(
               userId: userId,
               isValid: Value<bool>(valid),
-              lastActive: Value<DateTime>(
+              lastFocusedAt: Value<DateTime>(
                 DateTime.fromMillisecondsSinceEpoch(lastActive * 1000),
               ),
             ),
           );
 
   Future<void> addVoice(String userId, Map<String, Object?> json) =>
-      db.userPreferencesDao.savePreferences(
-        UserPreferencesTableCompanion(
-          userId: Value<String>(userId),
-          voiceSettingsJson: Value<String>(jsonEncode(json)),
-        ),
-      );
+      db.pendingPreferencesDao.stage(userId, <String, Object?>{
+        'voice_settings_json': jsonEncode(json),
+      });
 
   Future<Map<LocalSettingId, Object?>> import() async {
     final LocalSettingsStore store = LocalSettingsStore(() => db);
@@ -181,14 +178,14 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'haptics_enabled': false,
     });
-    await db.customStatement('ALTER TABLE auth_sessions RENAME TO hidden');
+    await db.customStatement('ALTER TABLE accounts RENAME TO hidden');
     expect(await import(), isEmpty);
     final LocalSettingsStore store = LocalSettingsStore(() => db);
     addTearDown(store.dispose);
     await store.load();
     expect(store.isPersistent, isTrue);
 
-    await db.customStatement('ALTER TABLE hidden RENAME TO auth_sessions');
+    await db.customStatement('ALTER TABLE hidden RENAME TO accounts');
     expect((await import())[device('haptics_enabled')], false);
   });
 
