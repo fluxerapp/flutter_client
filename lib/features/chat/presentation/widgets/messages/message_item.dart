@@ -143,7 +143,7 @@ const double _kReplySpineMixWeight = 0.82;
 
 const double _kMessageSendingOpacity = 0.5;
 
-const double _kHeaderTimestampGap = 6;
+const double _kHeaderTimestampGap = 2.4;
 
 const double _kHeaderTimestampOpacity = 0.6;
 
@@ -2171,6 +2171,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               dim: dimMessagePartsExceptAttachments,
               child: ExcludeSemantics(
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
                       child: Row(
