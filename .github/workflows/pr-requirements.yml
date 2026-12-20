@@ -9,8 +9,6 @@ on:
       - edited
       - synchronize
       - reopened
-      - labeled
-      - unlabeled
 
 permissions:
   pull-requests: read
@@ -24,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
-      - name: Validate linked reference and commit signatures
+      - name: Validate commit signatures
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

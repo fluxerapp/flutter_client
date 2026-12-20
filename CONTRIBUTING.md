@@ -9,10 +9,8 @@ Small bug fixes are welcome without asking first. For bigger changes or features
 check with us first in [Fluxer Labs](https://fluxer.gg/fluxer-labs), our community
 on Fluxer, or on [Fluxer Feedback](https://feedback.fluxer.com).
 
-The description of your pull request needs a link to the post on Fluxer Feedback
-that it resolves, and a CI check looks for it. For a bug fix, that's the bug report,
-and you can post one if there isn't one yet. App translations are handled through
-our Weblate instance (see [Translating](#translating)).
+If your pull request resolves a post on Fluxer Feedback, link it in the description.
+App translations are handled through our Weblate instance (see [Translating](#translating)).
 
 Pull requests should target the `canary` branch. For local testing, use the
 `canary` build flavor so your build matches that branch (see [Mobile builds](#mobile-builds)).
