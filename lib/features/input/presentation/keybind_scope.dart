@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
@@ -81,6 +82,14 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       keybindPreferencesProvider,
       (_, KeybindPreferencesState next) => _applyKeybindPreferences(next),
     );
+    ref.listenManual<SessionVisibility>(sessionVisibilityProvider, (
+      _,
+      SessionVisibility next,
+    ) {
+      if (next != SessionVisibility.active) {
+        _releaseHeldActions();
+      }
+    });
     _globalShortcuts = ref.read(globalShortcutsProvider.notifier);
     ref.listenManual<GlobalShortcutsState>(
       globalShortcutsProvider,

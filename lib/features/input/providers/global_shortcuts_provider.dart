@@ -78,6 +78,7 @@ class GlobalShortcuts extends _$GlobalShortcuts {
         SessionVisibility next,
       ) {
         if (next != SessionVisibility.active) {
+          _emit(_matcher.releaseAll());
           _release();
           _setState(const GlobalShortcutsState());
         }

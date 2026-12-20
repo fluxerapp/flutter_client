@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
@@ -125,6 +126,16 @@ void main() {
     await grant();
     hook.emit!(_event(MacInputEventType.keyDown));
     hook.releaseAll!();
+    expect(log, <String>['ptt:press', 'ptt:release']);
+  });
+
+  test('leaving the account releases held shortcuts', () async {
+    container.read(globalShortcutsProvider.notifier).attach(listener);
+    await grant();
+    hook.emit!(_event(MacInputEventType.keyDown));
+    container
+        .read(sessionVisibilityProvider.notifier)
+        .show(SessionVisibility.warm);
     expect(log, <String>['ptt:press', 'ptt:release']);
   });
 
