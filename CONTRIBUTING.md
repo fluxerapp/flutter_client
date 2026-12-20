@@ -3,17 +3,14 @@
 Thanks for your interest in contributing. Please read this before opening a pull
 request.
 
-> [!CAUTION]
-> Please contact us on the Fluxer Labs community if you would like to upstream a fix. We will grant you access to create PR's.
+## Before you start
 
-[Join Link](https://fluxer.gg/fluxer-labs)
+Small bug fixes are welcome without asking first. For bigger changes or features,
+check with us first in [Fluxer Labs](https://fluxer.gg/fluxer-labs), our community
+on Fluxer, or on [Fluxer Feedback](https://feedback.fluxer.com).
 
-## Scope during beta
-
-During the current beta we only accept contributions for **bug fixes**, and a pull
-request must be for a bug reported on [feedback.fluxer.com](https://feedback.fluxer.com). App translations are handled through
-our Weblate instance (see [Translating](#translating)). These guidelines will be
-expanded after the beta.
+If your pull request resolves a post on Fluxer Feedback, link it in the description.
+App translations are handled through our Weblate instance (see [Translating](#translating)).
 
 Pull requests should target the `canary` branch. For local testing, use the
 `canary` build flavor so your build matches that branch (see [Mobile builds](#mobile-builds)).
@@ -63,14 +60,14 @@ branch with `git rebase --signoff <base>` and force-push.
 > cryptographic commit signing (`-S`, the GitHub "Verified" badge via GPG/SSH/S/MIME)
 > that this project also requires. Please do both.
 
-Pull requests from humans are checked automatically by the DCO workflow; a pull
+Pull requests from humans are checked automatically by the DCO workflow, and a pull
 request cannot be merged until every non-bot commit is signed off.
 
 ## Translating
 
 App translations are welcome at any time.
 
-Strings are managed on [Weblate](https://weblate.fluxer.tools/projects/flutter-client/). You can translate in the browser — no repository checkout or pull request is needed. English is the source language.
+Strings are managed on [Weblate](https://weblate.fluxer.tools/projects/flutter-client/). You can translate in the browser, and you don't need a repository checkout or pull request. English is the source language.
 
 ## Tech stack
 
