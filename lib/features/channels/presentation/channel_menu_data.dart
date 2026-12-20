@@ -16,6 +16,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/constants.dart';
 
 enum ChannelMenuAction {
+  openInNewTab,
   openChat,
   startP2pCall,
   markAsRead,
@@ -90,6 +91,7 @@ class ChannelMenuState {
     this.vanityUrlCode,
     this.forumNewPostsUnread,
     this.favoritesEnabled = false,
+    this.showOpenInNewTab = false,
   });
 
   final bool isTextChannel;
@@ -120,6 +122,7 @@ class ChannelMenuState {
   final String? vanityUrlCode;
   final bool? forumNewPostsUnread;
   final bool favoritesEnabled;
+  final bool showOpenInNewTab;
 }
 
 ChannelMenuState resolveChannelMenuState({
@@ -141,6 +144,7 @@ ChannelMenuState resolveChannelMenuState({
   bool canOfferP2pCall = false,
   bool? forumNewPostsUnread,
   bool favoritesEnabled = false,
+  bool tabsShown = false,
 }) {
   final bool isTextChannel = isAnnouncementConvertibleChannel(channel.type);
   final bool isVoiceChannel = channel.type.isVoiceLike;
@@ -196,6 +200,7 @@ ChannelMenuState resolveChannelMenuState({
     showFavorites: showFavorites && !isThreadOnlyChannel,
     isFavorite: isFavorite,
     favoritesEnabled: favoritesEnabled,
+    showOpenInNewTab: tabsShown && !isVoiceChannel && !isLinkChannel,
     canInvite: inviteCapability.canInvite && !isThreadOnlyChannel,
     useVanityInvite: inviteCapability.useVanityUrl,
     vanityUrlCode: inviteCapability.vanityUrlCode,
@@ -227,7 +232,16 @@ List<ChannelMenuGroup> buildChannelMenuGroups({
       !state.isThreadOnlyChannel) {
     return const <ChannelMenuGroup>[];
   }
-  final List<ChannelMenuGroup> groups = <ChannelMenuGroup>[];
+  final List<ChannelMenuGroup> groups = <ChannelMenuGroup>[
+    if (state.showOpenInNewTab)
+      <ChannelMenuEntry>[
+        ChannelMenuEntry(
+          label: l10n.tabsOpenInNew,
+          icon: PhosphorIconsFill.browsers,
+          action: ChannelMenuAction.openInNewTab,
+        ),
+      ],
+  ];
   final List<ChannelMenuEntry> voiceItems = <ChannelMenuEntry>[
     if (state.showOpenChat)
       ChannelMenuEntry(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_tile_scope.dart';
 import 'package:fluxer_app/features/chat/presentation/'
@@ -33,6 +34,8 @@ import 'package:fluxer_app/features/chat/utils/messages/pinned_system_message_na
 import 'package:fluxer_app/features/moderation/domain/iar_context.dart';
 import 'package:fluxer_app/features/moderation/presentation/report_flow/open_report_flow.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/threads/presentation/browser_sheet.dart';
 import 'package:fluxer_app/features/threads/presentation/thread_messages.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
@@ -305,21 +308,21 @@ class _MessageTile extends StatelessWidget {
           message.type == messageTypeChannelPinnedMessage;
       final bool isPollResult = message.type == messageTypePollResult;
       final bool isThreadCreated = message.type == messageTypeThreadCreated;
+      final String? createdThreadId = isThreadCreated
+          ? message.messageReference?.channelId
+          : null;
       final Widget systemMessage = SystemMessage(
         key: ValueKey(message.id),
         message: message,
         guildId: guildId,
         onJumpToPinnedMessage: isPinSystemMessage || isPollResult
             ? () => unawaited(jumpToPinnedSystemMessage(ref, message: message))
-            : isThreadCreated && guildId != null
-            ? () => unawaited(
-                openThreadById(
-                  listBuildContext,
-                  ref,
-                  guildId: guildId,
-                  threadId: message.messageReference?.channelId ?? '',
-                  fromParent: true,
-                ),
+            : createdThreadId != null && guildId != null
+            ? () => _openCreatedThread(
+                listBuildContext,
+                ref,
+                guildId: guildId,
+                threadId: createdThreadId,
               )
             : null,
         onViewAllPins: isPinSystemMessage
@@ -467,6 +470,31 @@ class _MessageTile extends StatelessWidget {
       ),
     );
   }
+}
+
+void _openCreatedThread(
+  BuildContext context,
+  WidgetRef ref, {
+  required String guildId,
+  required String threadId,
+}) {
+  if (FluxerKeyModifiers.current().controlOrMeta &&
+      ShellTabStrip.showsTabs(context)) {
+    openRouteInBackgroundTab(
+      ref.container,
+      RoutePaths.guildChannel(guildId, threadId),
+    );
+    return;
+  }
+  unawaited(
+    openThreadById(
+      context,
+      ref,
+      guildId: guildId,
+      threadId: threadId,
+      fromParent: true,
+    ),
+  );
 }
 
 class _GroupSpacing extends StatelessWidget {

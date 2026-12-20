@@ -24323,6 +24323,14 @@
   "@userProfileMutualGroupsTitle": {
     "description": "Title of the list of group DMs you share with a user."
   },
+  "keybindCheatsheetSearch": "Search keybinds",
+  "@keybindCheatsheetSearch": {
+    "description": "Placeholder of the search field in the keyboard shortcuts sheet. Filters by action or key."
+  },
+  "keybindCheatsheetEmpty": "No keybinds found",
+  "@keybindCheatsheetEmpty": {
+    "description": "Shown in the keyboard shortcuts sheet when no shortcut matches the search."
+  },
   "keybindCheatsheetTitle": "Keybinds",
   "@keybindCheatsheetTitle": {
     "description": "Screen-reader title of the keyboard shortcuts cheatsheet modal."
@@ -29334,6 +29342,102 @@
   "@tabsCloseRight": {
     "description": "Tab menu item that closes the tabs after this one except pinned tabs."
   },
+  "tabsOpenInNew": "Open in new tab",
+  "@tabsOpenInNew": {
+    "description": "Menu item that opens a channel, DM, person or community in a new background tab."
+  },
+  "tabsGroupUnnamed": "Unnamed group",
+  "@tabsGroupUnnamed": {
+    "description": "Name shown for a tab group that has no name yet."
+  },
+  "tabsGroupLabel": "{name}, {count, plural, =1{1 tab} other{{count} tabs}}",
+  "@tabsGroupLabel": {
+    "description": "Accessible name of a tab group in the tab strip. {name} is the group name, or \"Unnamed group\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabsGroupAddNew": "Add to new group",
+  "@tabsGroupAddNew": {
+    "description": "Tab menu item that puts the tab in a new tab group."
+  },
+  "tabsGroupAdd": "Add to group",
+  "@tabsGroupAdd": {
+    "description": "Tab menu item that lists the existing tab groups to move the tab into."
+  },
+  "tabsGroupRemove": "Remove from group",
+  "@tabsGroupRemove": {
+    "description": "Tab menu item that takes the tab out of its tab group."
+  },
+  "tabsGroupEdit": "Edit group",
+  "@tabsGroupEdit": {
+    "description": "Tab group menu item, and title of the dialog that names a tab group and picks its color."
+  },
+  "tabsGroupCollapse": "Collapse group",
+  "@tabsGroupCollapse": {
+    "description": "Tab group menu item that folds the group so only its name shows."
+  },
+  "tabsGroupExpand": "Expand group",
+  "@tabsGroupExpand": {
+    "description": "Tab group menu item that unfolds a collapsed group to show its tabs."
+  },
+  "tabsGroupUngroup": "Ungroup",
+  "@tabsGroupUngroup": {
+    "description": "Tab group menu item that removes the group and keeps its tabs open."
+  },
+  "tabsGroupClose": "Close group",
+  "@tabsGroupClose": {
+    "description": "Tab group menu item that closes every tab in the group."
+  },
+  "tabsGroupName": "Group name",
+  "@tabsGroupName": {
+    "description": "Label of the name field in the tab group dialog."
+  },
+  "tabsGroupColor": "Color",
+  "@tabsGroupColor": {
+    "description": "Label of the color choices in the tab group dialog."
+  },
+  "tabsGroupColorGrey": "Gray",
+  "@tabsGroupColorGrey": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorBlue": "Blue",
+  "@tabsGroupColorBlue": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorTeal": "Teal",
+  "@tabsGroupColorTeal": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorGreen": "Green",
+  "@tabsGroupColorGreen": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorYellow": "Yellow",
+  "@tabsGroupColorYellow": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorOrange": "Orange",
+  "@tabsGroupColorOrange": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorRed": "Red",
+  "@tabsGroupColorRed": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorPink": "Pink",
+  "@tabsGroupColorPink": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorPurple": "Purple",
+  "@tabsGroupColorPurple": {
+    "description": "Name of a tab group color."
+  },
   "tabsInCall": "{label}, in a call",
   "@tabsInCall": {
     "description": "Accessible name of a tab whose channel has your ongoing call.",
@@ -29389,21 +29493,89 @@
   "@tabsShortcutPin": {
     "description": "Shortcut label that pins or unpins the current tab."
   },
+  "tabsShortcutMoveLeft": "Move tab left",
+  "@tabsShortcutMoveLeft": {
+    "description": "Shortcut label that moves the current tab one place to the left."
+  },
+  "tabsShortcutMoveRight": "Move tab right",
+  "@tabsShortcutMoveRight": {
+    "description": "Shortcut label that moves the current tab one place to the right."
+  },
+  "accountsRailToggleShortcut": "Show or hide account bar",
+  "@accountsRailToggleShortcut": {
+    "description": "Shortcut label that shows or hides the bar of signed-in accounts at the edge of the window."
+  },
+  "accountsRailShow": "Show account bar",
+  "@accountsRailShow": {
+    "description": "Menu item that shows the bar of signed-in accounts again."
+  },
+  "accountsRailHide": "Hide account bar",
+  "@accountsRailHide": {
+    "description": "Menu item that hides the bar of signed-in accounts."
+  },
   "tabsSettingLabel": "Tabs",
   "@tabsSettingLabel": {
-    "description": "Label of the experimental setting for tabs and several accounts."
+    "description": "Label of the experimental setting that shows tabs at the top of the window."
   },
   "tabsSettingLabelPhone": "Fast account switching",
   "@tabsSettingLabelPhone": {
     "description": "Label of the same experimental setting on phones, where it only keeps a second account ready. Phones have no channel tabs."
   },
-  "tabsSettingSearchMultipleAccounts": "Multiple accounts",
-  "@tabsSettingSearchMultipleAccounts": {
-    "description": "Settings search synonym for the tabs and fast account switching setting."
+  "tabsSettingTitleBarDescription": "Open channels and DMs in tabs in the title bar.",
+  "@tabsSettingTitleBarDescription": {
+    "description": "Description of the tabs setting on desktop."
   },
-  "tabsSettingDescription": "Open channels and DMs in tabs, and keep several accounts signed in at once, on Fluxer and on other instances.",
-  "@tabsSettingDescription": {
-    "description": "Description of the experimental tabs setting on large screens."
+  "tabsSettingScreenDescription": "Open channels and DMs in tabs at the top of the screen.",
+  "@tabsSettingScreenDescription": {
+    "description": "Description of the tabs setting on tablets and other large touch screens, which have no title bar."
+  },
+  "accountsSettingLabel": "Multiple accounts",
+  "@accountsSettingLabel": {
+    "description": "Label of the experimental setting that keeps several accounts signed in at once."
+  },
+  "accountsSettingDescription": "Keep several accounts signed in at once, on Fluxer and on other instances, with an account bar, an account switcher and one inbox for all of them.",
+  "@accountsSettingDescription": {
+    "description": "Description of the multiple accounts setting. \"Other instances\" means self-hosted servers."
+  },
+  "accountBarSettingLabel": "Account bar shows",
+  "@accountBarSettingLabel": {
+    "description": "Label of the setting that chooses whether the account bar shows profile pictures or instance icons."
+  },
+  "accountBarSettingDescription": "Show the profile picture of each account in the account bar, or the icon of the instance it is on. Accounts on the same instance keep a small profile picture.",
+  "@accountBarSettingDescription": {
+    "description": "Description of the setting that chooses what the account bar shows. \"Instance\" means a server, such as fluxer.app or a self-hosted one."
+  },
+  "accountBarSettingPictures": "Profile pictures",
+  "@accountBarSettingPictures": {
+    "description": "Option for what the account bar shows for each account."
+  },
+  "accountBarSettingInstances": "Instance icons",
+  "@accountBarSettingInstances": {
+    "description": "Option for what the account bar shows for each account."
+  },
+  "newTabSettingLabel": "New tabs open",
+  "@newTabSettingLabel": {
+    "description": "Label of the setting that chooses what a new tab shows when it opens."
+  },
+  "newTabSettingDescription": "Choose what the new tab button and its shortcut open.",
+  "@newTabSettingDescription": {
+    "description": "Description of the new tabs setting."
+  },
+  "newTabSettingDuplicate": "Copy of the current tab",
+  "@newTabSettingDuplicate": {
+    "description": "Option for what a new tab opens: the same place as the current tab, with its history."
+  },
+  "navigationButtonsSettingLabel": "Back and forward buttons",
+  "@navigationButtonsSettingLabel": {
+    "description": "Label of the experimental setting that shows back and forward buttons at the top of the window."
+  },
+  "navigationButtonsSettingTitleBarDescription": "Show back and forward buttons in the title bar to move through the places you have visited.",
+  "@navigationButtonsSettingTitleBarDescription": {
+    "description": "Description of the back and forward buttons setting on desktop."
+  },
+  "navigationButtonsSettingScreenDescription": "Show back and forward buttons at the top of the screen to move through the places you have visited.",
+  "@navigationButtonsSettingScreenDescription": {
+    "description": "Description of the back and forward buttons setting on tablets and other large touch screens, which have no title bar."
   },
   "tabsSettingDescriptionPhone": "Keeps your last used account ready, so you can switch back instantly. Swipe across the You tab to switch.",
   "@tabsSettingDescriptionPhone": {

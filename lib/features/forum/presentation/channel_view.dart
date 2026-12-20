@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
@@ -24,6 +25,7 @@ import 'package:fluxer_app/features/forum/providers/post_unreads_provider.dart';
 import 'package:fluxer_app/features/forum/providers/posts_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
@@ -473,21 +475,24 @@ class _ForumPostItem extends ConsumerWidget {
     );
     if (gallery) {
       final Message? firstMessage = data.firstMessage;
-      return ForumPostTile(
-        data: data,
-        onTap: open,
-        onLongPress: actions,
-        onOpenMedia: isMediaChannel(forum) && firstMessage != null
-            ? (Attachment attachment) => openForumPostMedia(
-                context,
-                ref,
-                forum: forum,
-                post: post,
-                message: firstMessage,
-                attachment: attachment,
-                onViewPost: open,
-              )
-            : null,
+      return NewTabClickArea(
+        route: RoutePaths.guildChannel(post.guildId, post.id),
+        child: ForumPostTile(
+          data: data,
+          onTap: open,
+          onLongPress: actions,
+          onOpenMedia: isMediaChannel(forum) && firstMessage != null
+              ? (Attachment attachment) => openForumPostMedia(
+                  context,
+                  ref,
+                  forum: forum,
+                  post: post,
+                  message: firstMessage,
+                  attachment: attachment,
+                  onViewPost: open,
+                )
+              : null,
+        ),
       );
     }
     final DefaultReactionEmojiResponse? reaction = forumDefaultReaction(forum);
@@ -499,15 +504,19 @@ class _ForumPostItem extends ConsumerWidget {
         (canAddReactions ||
             (current?.hasReacted ?? false) ||
             (current?.count ?? 0) > 0);
-    return ForumPostCard(
-      data: data,
-      onTap: open,
-      onLongPress: actions,
-      showReaction: reaction != null,
-      onToggleReaction: canReact
-          ? () =>
-                unawaited(toggleForumDefaultReaction(context, ref, forum, data))
-          : null,
+    return NewTabClickArea(
+      route: RoutePaths.guildChannel(post.guildId, post.id),
+      child: ForumPostCard(
+        data: data,
+        onTap: open,
+        onLongPress: actions,
+        showReaction: reaction != null,
+        onToggleReaction: canReact
+            ? () => unawaited(
+                toggleForumDefaultReaction(context, ref, forum, data),
+              )
+            : null,
+      ),
     );
   }
 }

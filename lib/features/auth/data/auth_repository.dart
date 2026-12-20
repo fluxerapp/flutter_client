@@ -489,16 +489,16 @@ class AuthRepository {
     }
   }
 
-  bool _resolveUsernameSignIn(String? instanceSnapshotJson) {
-    if (instanceSnapshotJson == null || instanceSnapshotJson.isEmpty) {
-      return false;
-    }
+  InstanceRuntimeConfig? _resolveRuntimeConfig(String? instanceSnapshotJson) {
     try {
-      return InstanceRuntimeConfig.fromWellKnown(
-        InstanceConfigSnapshot.fromJson(instanceSnapshotJson).wellKnown,
-      ).usernameSignIn;
+      final InstanceConfigSnapshot? snapshot = InstanceConfigSnapshot.tryParse(
+        instanceSnapshotJson,
+      );
+      return snapshot == null
+          ? null
+          : InstanceRuntimeConfig.fromWellKnown(snapshot.wellKnown);
     } on Object {
-      return false;
+      return null;
     }
   }
 
@@ -759,6 +759,9 @@ class AuthRepository {
       if (token == null || token.isEmpty) {
         continue;
       }
+      final InstanceRuntimeConfig? runtime = _resolveRuntimeConfig(
+        s.instanceSnapshotJson,
+      );
       accounts.add(
         StoredAccount(
           userId: s.userId,
@@ -770,7 +773,8 @@ class AuthRepository {
           displayDomain: _resolveDisplayDomain(s.instanceSnapshotJson),
           mediaBaseUrl: _resolveMediaBaseUrl(s.instanceSnapshotJson),
           email: s.email,
-          usernameSignIn: _resolveUsernameSignIn(s.instanceSnapshotJson),
+          usernameSignIn: runtime?.usernameSignIn ?? false,
+          instanceIconUrl: runtime?.iconUrl,
           createdAt: s.createdAt,
         ),
       );

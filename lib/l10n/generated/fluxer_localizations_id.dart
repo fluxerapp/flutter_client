@@ -20091,6 +20091,12 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get userProfileMutualGroupsTitle => 'Mutual groups';
 
   @override
+  String get keybindCheatsheetSearch => 'Search keybinds';
+
+  @override
+  String get keybindCheatsheetEmpty => 'No keybinds found';
+
+  @override
   String get keybindCheatsheetTitle => 'Keybinds';
 
   @override
@@ -23959,6 +23965,80 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get tabsCloseRight => 'Close tabs to the right';
 
   @override
+  String get tabsOpenInNew => 'Open in new tab';
+
+  @override
+  String get tabsGroupUnnamed => 'Unnamed group';
+
+  @override
+  String tabsGroupLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tabs',
+      one: '1 tab',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get tabsGroupAddNew => 'Add to new group';
+
+  @override
+  String get tabsGroupAdd => 'Add to group';
+
+  @override
+  String get tabsGroupRemove => 'Remove from group';
+
+  @override
+  String get tabsGroupEdit => 'Edit group';
+
+  @override
+  String get tabsGroupCollapse => 'Collapse group';
+
+  @override
+  String get tabsGroupExpand => 'Expand group';
+
+  @override
+  String get tabsGroupUngroup => 'Ungroup';
+
+  @override
+  String get tabsGroupClose => 'Close group';
+
+  @override
+  String get tabsGroupName => 'Group name';
+
+  @override
+  String get tabsGroupColor => 'Color';
+
+  @override
+  String get tabsGroupColorGrey => 'Gray';
+
+  @override
+  String get tabsGroupColorBlue => 'Blue';
+
+  @override
+  String get tabsGroupColorTeal => 'Teal';
+
+  @override
+  String get tabsGroupColorGreen => 'Green';
+
+  @override
+  String get tabsGroupColorYellow => 'Yellow';
+
+  @override
+  String get tabsGroupColorOrange => 'Orange';
+
+  @override
+  String get tabsGroupColorRed => 'Red';
+
+  @override
+  String get tabsGroupColorPink => 'Pink';
+
+  @override
+  String get tabsGroupColorPurple => 'Purple';
+
+  @override
   String tabsInCall(String label) {
     return '$label, in a call';
   }
@@ -23997,17 +24077,74 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get tabsShortcutPin => 'Pin or unpin tab';
 
   @override
+  String get tabsShortcutMoveLeft => 'Move tab left';
+
+  @override
+  String get tabsShortcutMoveRight => 'Move tab right';
+
+  @override
+  String get accountsRailToggleShortcut => 'Show or hide account bar';
+
+  @override
+  String get accountsRailShow => 'Show account bar';
+
+  @override
+  String get accountsRailHide => 'Hide account bar';
+
+  @override
   String get tabsSettingLabel => 'Tabs';
 
   @override
   String get tabsSettingLabelPhone => 'Fast account switching';
 
   @override
-  String get tabsSettingSearchMultipleAccounts => 'Multiple accounts';
+  String get tabsSettingTitleBarDescription =>
+      'Open channels and DMs in tabs in the title bar.';
 
   @override
-  String get tabsSettingDescription =>
-      'Open channels and DMs in tabs, and keep several accounts signed in at once, on Fluxer and on other instances.';
+  String get tabsSettingScreenDescription =>
+      'Open channels and DMs in tabs at the top of the screen.';
+
+  @override
+  String get accountsSettingLabel => 'Multiple accounts';
+
+  @override
+  String get accountsSettingDescription =>
+      'Keep several accounts signed in at once, on Fluxer and on other instances, with an account bar, an account switcher and one inbox for all of them.';
+
+  @override
+  String get accountBarSettingLabel => 'Account bar shows';
+
+  @override
+  String get accountBarSettingDescription =>
+      'Show the profile picture of each account in the account bar, or the icon of the instance it is on. Accounts on the same instance keep a small profile picture.';
+
+  @override
+  String get accountBarSettingPictures => 'Profile pictures';
+
+  @override
+  String get accountBarSettingInstances => 'Instance icons';
+
+  @override
+  String get newTabSettingLabel => 'New tabs open';
+
+  @override
+  String get newTabSettingDescription =>
+      'Choose what the new tab button and its shortcut open.';
+
+  @override
+  String get newTabSettingDuplicate => 'Copy of the current tab';
+
+  @override
+  String get navigationButtonsSettingLabel => 'Back and forward buttons';
+
+  @override
+  String get navigationButtonsSettingTitleBarDescription =>
+      'Show back and forward buttons in the title bar to move through the places you have visited.';
+
+  @override
+  String get navigationButtonsSettingScreenDescription =>
+      'Show back and forward buttons at the top of the screen to move through the places you have visited.';
 
   @override
   String get tabsSettingDescriptionPhone =>

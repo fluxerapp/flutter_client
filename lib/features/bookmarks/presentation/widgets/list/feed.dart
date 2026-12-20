@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/state_me
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/toolbar.dart';
 import 'package:fluxer_app/features/bookmarks/providers/bookmark_items_provider.dart';
 import 'package:fluxer_app/features/bookmarks/utils/item_actions.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
@@ -435,13 +436,16 @@ class _BookmarksListState extends ConsumerState<BookmarksList> {
       _CardEntry(:final bool lastInGroup) => Padding(
         key: key,
         padding: EdgeInsets.only(bottom: lastInGroup ? _kGroupGap : 0),
-        child: BookmarkCard(
-          item: item,
-          variant: _variant,
-          editingLabel: _editingId == item.id,
-          onAction: _handleAction,
-          onOpenMenu: _openMenu,
-          onLabelDone: _labelDone,
+        child: NewTabClickArea(
+          route: item.available ? bookmarkMessagePath(item) : null,
+          child: BookmarkCard(
+            item: item,
+            variant: _variant,
+            editingLabel: _editingId == item.id,
+            onAction: _handleAction,
+            onOpenMenu: _openMenu,
+            onLabelDone: _labelDone,
+          ),
         ),
       ),
     };

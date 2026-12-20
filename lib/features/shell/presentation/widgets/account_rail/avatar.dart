@@ -1,7 +1,8 @@
 import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/features/auth/domain/account_entry.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/instance_icon.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/picture.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/tone.dart';
-import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_badge.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -11,10 +12,13 @@ class AccountRailAvatar extends StatelessWidget {
     required this.entry,
     required this.tone,
     required this.hovered,
+    this.showsInstance = false,
+    this.sharesInstance = false,
     super.key,
   });
 
   static const double kSize = 36;
+  static const double _kAccountMark = 18;
   static const double _kHoverSpread = 4;
   static const double _kDimmedOpacity = 0.72;
   static const int _kMaxBadge = 9;
@@ -22,30 +26,8 @@ class AccountRailAvatar extends StatelessWidget {
   final AccountEntry entry;
   final AccountRailTone tone;
   final bool hovered;
-
-  Widget _buildImage(BuildContext context) {
-    final String? url = entry.account.avatarUrl(size: 96);
-    if (url != null) {
-      return FluxerNetworkAvatarImage(
-        size: kSize,
-        imageUrl: url,
-        borderRadius: BorderRadius.circular(kSize / 2),
-        placeholderColor: tone.avatar,
-      );
-    }
-    final String name = entry.account.displayName.trim();
-    return Center(
-      child: Text(
-        name.isEmpty ? '' : name.characters.first.toUpperCase(),
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          color: tone.text,
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
+  final bool showsInstance;
+  final bool sharesInstance;
 
   Widget? _buildMark() {
     if (entry.loadState == AccountLoadState.failed) {
@@ -120,10 +102,43 @@ class AccountRailAvatar extends StatelessWidget {
               ),
               child: Opacity(
                 opacity: dimmed ? _kDimmedOpacity : 1,
-                child: _buildImage(context),
+                child: showsInstance
+                    ? AccountRailInstanceIcon(
+                        account: entry.account,
+                        tone: tone,
+                      )
+                    : AccountRailPicture(
+                        account: entry.account,
+                        tone: tone,
+                        size: kSize,
+                      ),
               ),
             ),
           ),
+          if (showsInstance && sharesInstance)
+            PositionedDirectional(
+              start: -4,
+              bottom: -4,
+              child: Opacity(
+                opacity: dimmed ? _kDimmedOpacity : 1,
+                child: Container(
+                  width: _kAccountMark,
+                  height: _kAccountMark,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: tone.avatar,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(color: tone.background, spreadRadius: 2),
+                    ],
+                  ),
+                  child: AccountRailPicture(
+                    account: entry.account,
+                    tone: tone,
+                    size: _kAccountMark,
+                  ),
+                ),
+              ),
+            ),
           if (_buildMark() case final Widget mark)
             PositionedDirectional(end: -4, top: -4, child: mark),
           if (entry.mentionCount > 0) _buildBadge(),

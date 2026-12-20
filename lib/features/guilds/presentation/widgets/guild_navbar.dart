@@ -120,6 +120,9 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/shell/navigation/root_overlay_navigation.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
@@ -720,16 +723,19 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
             (String l) => l == RoutePaths.discover,
           ),
         );
-        return _DashedGuildIcon(
-          label: l10n.guildNavbarExploreDiscoverableCommunities,
-          icon: PhosphorIconsFill.compass,
-          isSelected: isDiscover,
-          onTap: () {
-            if (ref.read(currentLocationProvider) == RoutePaths.discover) {
-              return;
-            }
-            openDiscover(context, ref);
-          },
+        return NewTabClickArea(
+          route: RoutePaths.discover,
+          child: _DashedGuildIcon(
+            label: l10n.guildNavbarExploreDiscoverableCommunities,
+            icon: PhosphorIconsFill.compass,
+            isSelected: isDiscover,
+            onTap: () {
+              if (ref.read(currentLocationProvider) == RoutePaths.discover) {
+                return;
+              }
+              openDiscover(context, ref);
+            },
+          ),
         );
       case _NavbarListEntryKind.addCommunity:
         return _DashedGuildIcon(
@@ -773,6 +779,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       isCollapsed: isCollapsed,
       isAllowlisted: isAllowlisted,
       isGroupDm: isGroupDm,
+      tabsShown: ShellTabStrip.showsTabs(context),
     );
 
     if (action == null || !context.mounted) {
@@ -783,6 +790,8 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
     final dmFolderNotifier = ref.read(dmFolderProvider.notifier);
 
     switch (action) {
+      case DmNavbarAction.openInNewTab:
+        openRouteInBackgroundTab(ref.container, RoutePaths.dmChannel(dm.id));
       case DmNavbarAction.markAsRead:
         unawaited(ref.read(dmRepositoryProvider).markAsRead(dm.id));
       case DmNavbarAction.alwaysShow:
@@ -942,6 +951,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           invitesPaused: invitesPaused,
           developerMode: developerMode,
           enableLongPressMenu: !isMobileLayout(context),
+          resolveTabRoute: () => guildTabRoute(ref.container, guild.id),
           onTap: () {
             unawaited(
               DrawerNavigationCoordinator.selectGuild(ref.container, guild.id),

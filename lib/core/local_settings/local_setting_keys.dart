@@ -171,6 +171,20 @@ abstract final class LocalSettingKeys {
         codec: BoolSettingCodec(),
       );
 
+  static const DeviceFlag locationTabsEnabled = DeviceFlag(
+    'location_tabs_enabled',
+  );
+
+  static const DeviceFlag navigationButtonsEnabled = DeviceFlag(
+    'navigation_buttons_enabled',
+  );
+
+  static const DeviceFlag accountBarHidden = DeviceFlag('account_bar_hidden');
+
+  static const DeviceFlag accountBarInstanceIcons = DeviceFlag(
+    'account_bar_instance_icons',
+  );
+
   static const DeviceFlag otherAccountsInboxCollapsed = DeviceFlag(
     'other_accounts_inbox_collapsed',
   );

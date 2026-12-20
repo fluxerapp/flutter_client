@@ -286,8 +286,6 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         channel.parentId != null &&
         !isSelected;
 
-    final bool opensInTab = !isVoice && ref.watch(locationTabsEnabledProvider);
-
     Widget buildRow({required bool isOver, required Widget? line}) => Stack(
       key: isStage ? null : tileKey,
       clipBehavior: Clip.none,
@@ -337,13 +335,6 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
               ? () => unawaited(joinVoice())
               : null,
           onTap: () async {
-            if (opensInTab && FluxerKeyModifiers.current().controlOrMeta) {
-              openRouteInBackgroundTab(
-                ref,
-                RoutePaths.guildChannel(guildId, channel.id),
-              );
-              return;
-            }
             await navigateToGuildChannelContent(
               context: context,
               ref: ref,
@@ -467,10 +458,10 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
     );
 
     Widget buildStack({required bool isOver, required Widget? line}) =>
-        BackgroundTabListener(
-          route: opensInTab
-              ? RoutePaths.guildChannel(guildId, channel.id)
-              : null,
+        NewTabClickArea(
+          route: isVoice || channel.type == ChannelType.guildLink
+              ? null
+              : RoutePaths.guildChannel(guildId, channel.id),
           child: buildRow(isOver: isOver, line: line),
         );
 

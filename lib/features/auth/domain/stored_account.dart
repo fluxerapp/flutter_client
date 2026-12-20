@@ -16,6 +16,7 @@ class StoredAccount {
   final String? email;
   final bool usernameSignIn;
   final DateTime? createdAt;
+  final String? instanceIconUrl;
 
   const StoredAccount({
     required this.userId,
@@ -29,6 +30,7 @@ class StoredAccount {
     this.email,
     this.usernameSignIn = false,
     this.createdAt,
+    this.instanceIconUrl,
   });
 
   String get displayName {

@@ -9,6 +9,10 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
+import 'package:fluxer_app/features/shell/domain/strip_item.dart';
+import 'package:fluxer_app/features/shell/domain/tab_arrangement.dart';
+import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
 
 final NotifierProvider<LocationTabs, LocationTabsState> locationTabsProvider =
     NotifierProvider<LocationTabs, LocationTabsState>(LocationTabs.new);
@@ -38,7 +42,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
         id: _newId(),
         route: _isTabRoute(current) ? current : RoutePaths.me,
       );
-      return LocationTabsState(tabs: <LocationTab>[first], activeId: first.id);
+      return stored.copyWith(tabs: <LocationTab>[first], activeId: first.id);
     }
     final LocationTab? active = stored.activeTab;
     if (active != null && _isTabRoute(current) && active.route != current) {
@@ -64,17 +68,34 @@ class LocationTabs extends Notifier<LocationTabsState> {
         .read(localSettingsStoreProvider)
         .readAccount(LocalSettingKeys.locationTabs, userId: accountId);
     final Object? raw = json['tabs'];
+    final Object? rawGroups = json['groups'];
+    final List<TabGroup> groups = <TabGroup>[
+      if (rawGroups is List)
+        for (final Object? entry in rawGroups) ?TabGroup.tryFromJson(entry),
+    ];
+    final Set<String> groupIds = <String>{
+      for (final TabGroup group in groups) group.id,
+    };
+    final Set<String> ids = <String>{};
     final List<LocationTab> tabs = <LocationTab>[
       if (raw is List)
-        for (final Object? entry in raw.take(kMaxLocationTabs))
-          ?LocationTab.tryFromJson(entry),
+        for (final LocationTab tab
+            in raw
+                .map(LocationTab.tryFromJson)
+                .nonNulls
+                .where((LocationTab tab) => ids.add(tab.id))
+                .take(kMaxLocationTabs))
+          if (groupIds.contains(tab.groupId)) tab else tab.inGroup(null),
     ];
     final Object? activeId = json['active'];
     final bool known = tabs.any((LocationTab tab) => tab.id == activeId);
     return LocationTabsState(
-      tabs: tabs,
+      groups: groups,
       activeId: known ? activeId! as String : tabs.firstOrNull?.id,
-    );
+      newTabTarget:
+          NewTabTarget.values.asNameMap()[json['newTab']] ??
+          NewTabTarget.quickSwitcher,
+    ).withTabs(tabs);
   }
 
   void _commit(LocationTabsState next) {
@@ -87,6 +108,10 @@ class LocationTabs extends Notifier<LocationTabsState> {
       LocalSettingKeys.locationTabs,
       <String, Object?>{
         'active': next.activeId,
+        'newTab': next.newTabTarget.name,
+        'groups': <Object?>[
+          for (final TabGroup group in next.groups) group.toJson(),
+        ],
         'tabs': <Object?>[
           for (final LocationTab tab in next.tabs) tab.toJson(),
         ],
@@ -116,46 +141,86 @@ class LocationTabs extends Notifier<LocationTabsState> {
       _nextRouteOpensTab = false;
       _newTabLanded?.complete();
       _newTabLanded = null;
-      return _opened(current, route);
+      return _canOpen(current, route)
+          ? _opened(current, route)
+          : _refused(current, tab);
     }
     if (expected) {
       return _replaced(current, tab.copyWith(route: route));
     }
+    if (!ref.read(locationTabsEnabledProvider)) {
+      return _replaced(current, _visited(tab, route));
+    }
+    final LocationTab? pinned = _pinnedAt(current, route, except: tab.id);
+    if (pinned != null) {
+      return _replaced(
+        current,
+        _visited(pinned, route),
+      ).copyWith(activeId: pinned.id);
+    }
     if (tab.pinned && locationTabPlace(route) != locationTabPlace(tab.route)) {
       return _leftPinned(current, tab, route);
     }
-    return _replaced(
-      current,
-      tab.copyWith(
-        route: route,
-        back: boundedTabHistory(<String>[...tab.back, tab.route]),
-        forward: const <String>[],
-      ),
-    );
+    return _replaced(current, _visited(tab, route));
+  }
+
+  LocationTab _visited(LocationTab tab, String route) => route == tab.route
+      ? tab
+      : tab.copyWith(
+          route: route,
+          back: boundedTabHistory(<String>[...tab.back, tab.route]),
+          forward: const <String>[],
+        );
+
+  LocationTab? _pinnedAt(
+    LocationTabsState current,
+    String route, {
+    required String except,
+  }) {
+    final String place = locationTabPlace(route);
+    return current.tabs
+        .where(
+          (LocationTab tab) =>
+              tab.pinned &&
+              tab.id != except &&
+              locationTabPlace(tab.route) == place,
+        )
+        .firstOrNull;
   }
 
   LocationTab? _tabWithRoute(String route, LocationTabsState current) =>
       current.tabs.where((LocationTab tab) => tab.route == route).firstOrNull;
 
-  LocationTab? _tabWithId(String id) =>
-      state.tabs.where((LocationTab tab) => tab.id == id).firstOrNull;
-
-  LocationTabsState _opened(LocationTabsState current, String route) {
+  LocationTabsState _opened(
+    LocationTabsState current,
+    String route, {
+    List<String> back = const <String>[],
+  }) {
     final LocationTab? existing = _tabWithRoute(route, current);
     if (existing != null) {
       return current.copyWith(activeId: existing.id);
     }
-    final LocationTab source = current.activeTab!;
+    return _added(current, route, back: back);
+  }
+
+  LocationTabsState _added(
+    LocationTabsState current,
+    String route, {
+    List<String> back = const <String>[],
+    List<String> forward = const <String>[],
+  }) {
     final LocationTab tab = LocationTab(
       id: _newId(),
       route: route,
-      back: boundedTabHistory(<String>[...source.back, source.route]),
+      back: boundedTabHistory(back),
+      forward: forward,
+      groupId: current.activeTab?.groupId,
     );
-    return current.copyWith(
-      tabs: <LocationTab>[...current.tabs]
-        ..insert(current.activeIndex + 1, tab),
-      activeId: tab.id,
-    );
+    return current
+        .copyWith(activeId: tab.id)
+        .withTabs(
+          <LocationTab>[...current.tabs]..insert(current.activeIndex + 1, tab),
+        );
   }
 
   void requestNewTab() => _newTabRequested = true;
@@ -187,12 +252,18 @@ class LocationTabs extends Notifier<LocationTabsState> {
     LocationTab pinned,
     String route,
   ) {
-    if (!current.atLimit || _tabWithRoute(route, current) != null) {
-      return _opened(current, route);
-    }
+    return _canOpen(current, route)
+        ? _opened(current, route, back: <String>[...pinned.back, pinned.route])
+        : _refused(current, pinned);
+  }
+
+  bool _canOpen(LocationTabsState current, String route) =>
+      !current.atLimit || _tabWithRoute(route, current) != null;
+
+  LocationTabsState _refused(LocationTabsState current, LocationTab from) {
     scheduleMicrotask(() {
       if (ref.mounted) {
-        _navigate(pinned.route);
+        _navigate(from.route);
       }
     });
     return current.copyWith(limitRefusals: current.limitRefusals + 1);
@@ -230,7 +301,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
   }
 
   void activate(String id) {
-    final LocationTab? tab = _tabWithId(id);
+    final LocationTab? tab = state.tabWithId(id);
     if (tab == null || id == state.activeId) {
       return;
     }
@@ -249,6 +320,25 @@ class LocationTabs extends Notifier<LocationTabsState> {
     return OpenTabResult.opened;
   }
 
+  void openHome() {
+    if (!state.atLimit) {
+      _commit(_added(state, RoutePaths.me));
+      _navigate(RoutePaths.me);
+    }
+  }
+
+  void duplicateActive() {
+    final LocationTab? source = state.activeTab;
+    if (source != null && !state.atLimit) {
+      _commit(
+        _added(state, source.route, back: source.back, forward: source.forward),
+      );
+    }
+  }
+
+  void setNewTabTarget(NewTabTarget target) =>
+      _commit(state.copyWith(newTabTarget: target));
+
   void close(String id, {required bool evenIfPinned}) {
     if (!state.canClose(id, evenIfPinned: evenIfPinned)) {
       return;
@@ -257,14 +347,75 @@ class LocationTabs extends Notifier<LocationTabsState> {
     final bool wasActive = id == state.activeId;
     final List<LocationTab> tabs = <LocationTab>[...state.tabs]
       ..removeAt(index);
-    if (!wasActive) {
-      _commit(state.copyWith(tabs: tabs));
+    _closed(tabs, wasActive ? index : null);
+  }
+
+  void _closed(List<LocationTab> tabs, int? closedActiveIndex) {
+    if (closedActiveIndex == null) {
+      _commit(state.withTabs(tabs));
       return;
     }
-    final LocationTab next = tabs[index < tabs.length ? index : index - 1];
-    _commit(state.copyWith(tabs: tabs, activeId: next.id));
+    final LocationTab next =
+        tabs[closedActiveIndex < tabs.length
+            ? closedActiveIndex
+            : closedActiveIndex - 1];
+    _commit(state.copyWith(activeId: next.id).withTabs(tabs));
     _navigate(next.route);
   }
+
+  void closeGroup(String id) {
+    if (!state.canCloseGroup(id)) {
+      return;
+    }
+    final int index = state.tabs.indexWhere(
+      (LocationTab tab) => tab.groupId == id,
+    );
+    if (index < 0) {
+      return;
+    }
+    _closed(
+      state.tabs.where((LocationTab tab) => tab.groupId != id).toList(),
+      state.activeTab?.groupId == id ? index : null,
+    );
+  }
+
+  String? createGroup(String tabId) {
+    if (state.tabWithId(tabId) == null) {
+      return null;
+    }
+    final String groupId = _newId();
+    _commit(state.withNewGroup(tabId, groupId: groupId));
+    return groupId;
+  }
+
+  void addToGroup(String tabId, String groupId) =>
+      _commit(state.withTabInGroup(tabId, groupId));
+
+  void removeFromGroup(String tabId) => _commit(state.withTabUngrouped(tabId));
+
+  void ungroup(String id) => _commit(state.withoutGroup(id));
+
+  void editGroup(
+    String id, {
+    required String name,
+    required TabGroupColor color,
+  }) {
+    final TabGroup? group = state.groupWithId(id);
+    if (group != null) {
+      _commit(state.withGroup(group.copyWith(name: name.trim(), color: color)));
+    }
+  }
+
+  void toggleGroupCollapsed(String id) {
+    final TabGroup? group = state.groupWithId(id);
+    if (group != null) {
+      _commit(state.withGroup(group.copyWith(collapsed: !group.collapsed)));
+    }
+  }
+
+  void place(String id, StripSlot slot) => _commit(state.placed(id, slot));
+
+  void shift(String id, int step) => _commit(state.shifted(id, step));
 
   void closeOthers(String id) =>
       _keep(id, (int index, LocationTab tab) => tab.id == id || tab.pinned);
@@ -284,29 +435,33 @@ class LocationTabs extends Notifier<LocationTabsState> {
     if (kept.length == state.tabs.length) {
       return;
     }
-    _commit(state.copyWith(tabs: kept));
+    _commit(state.withTabs(kept));
     if (state.activeTab == null) {
       activate(fallbackId);
     }
   }
 
   void togglePin(String id) {
-    final LocationTab? tab = _tabWithId(id);
+    final LocationTab? tab = state.tabWithId(id);
     if (tab != null) {
       _commit(_replaced(state, tab.copyWith(pinned: !tab.pinned)));
     }
   }
 
   void cycle(int step) {
-    final int count = state.tabs.length;
-    if (count > 1) {
-      activate(state.tabs[(state.activeIndex + step + count) % count].id);
+    final List<LocationTab> tabs = state.visibleTabs;
+    if (tabs.length > 1) {
+      final int index = tabs.indexWhere(
+        (LocationTab tab) => tab.id == state.activeId,
+      );
+      activate(tabs[(index + step + tabs.length) % tabs.length].id);
     }
   }
 
   void goTo(int position) {
-    if (position >= 1 && position <= state.tabs.length) {
-      activate(state.tabs[position - 1].id);
+    final List<LocationTab> tabs = state.visibleTabs;
+    if (position >= 1 && position <= tabs.length) {
+      activate(tabs[position - 1].id);
     }
   }
 

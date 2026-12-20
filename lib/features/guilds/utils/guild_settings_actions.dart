@@ -416,6 +416,7 @@ Future<void> updateGuildUserSettings(
         ),
       );
 
+    case GuildAction.openInNewTab:
     case GuildAction.markAsRead:
     case GuildAction.inviteMembers:
     case GuildAction.createChannel:

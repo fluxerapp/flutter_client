@@ -17,6 +17,8 @@ class AccountRailEntry extends StatelessWidget {
     required this.onMenu,
     required this.onHint,
     this.focusNode,
+    this.showsInstance = false,
+    this.sharesInstance = false,
     super.key,
   });
 
@@ -28,6 +30,8 @@ class AccountRailEntry extends StatelessWidget {
   final ValueChanged<Offset> onMenu;
   final void Function(BuildContext context, {required bool visible}) onHint;
   final FocusNode? focusNode;
+  final bool showsInstance;
+  final bool sharesInstance;
 
   Widget _edgeMark({
     required double width,
@@ -94,6 +98,8 @@ class AccountRailEntry extends StatelessWidget {
                     entry: entry,
                     tone: tone,
                     hovered: states.contains(WidgetState.hovered),
+                    showsInstance: showsInstance,
+                    sharesInstance: sharesInstance,
                   ),
                 ),
               ],

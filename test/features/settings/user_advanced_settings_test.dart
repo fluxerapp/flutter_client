@@ -172,6 +172,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('tabs bring the choice of what a new tab opens', (tester) async {
+    await pumpAdvancedSettings(tester, size: const Size(1400, 6000));
+    expect(findTestText(l10n.newTabSettingLabel), findsNothing);
+    expect(findTestText(l10n.accountBarSettingLabel), findsNothing);
+    expect(findTestText(l10n.navigationButtonsSettingLabel), findsOneWidget);
+  });
+
   testWidgets('offers the tabs switch, off by default', (tester) async {
     await pumpAdvancedSettings(tester, size: const Size(1400, 6000));
     final Finder item = find.widgetWithText(

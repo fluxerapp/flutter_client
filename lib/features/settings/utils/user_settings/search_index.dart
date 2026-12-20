@@ -17,6 +17,7 @@ final class UserSettingsSearchDescriptor {
     this.keywords = const [],
     this.description,
     this.favoritesOnly,
+    this.largeScreensOnly = false,
   });
 
   final String id;
@@ -26,6 +27,7 @@ final class UserSettingsSearchDescriptor {
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
   final bool? favoritesOnly;
+  final bool largeScreensOnly;
 }
 
 List<UserSettingsSearchDescriptor>? _cachedDescriptors;
@@ -65,6 +67,7 @@ List<UserSettingsSearchDescriptor> _buildDescriptors() {
         keywords: option.keywords,
         description: option.description,
         favoritesOnly: option.favoritesOnly,
+        largeScreensOnly: option.largeScreensOnly,
       ),
     );
   }
@@ -144,6 +147,7 @@ final class _UserSettingsSearchOption {
     this.keywords = const [],
     this.description,
     this.favoritesOnly,
+    this.largeScreensOnly = false,
   });
 
   final String id;
@@ -153,6 +157,7 @@ final class _UserSettingsSearchOption {
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
   final bool? favoritesOnly;
+  final bool largeScreensOnly;
 }
 
 UserSettingsSearchLabel _l(String Function(FluxerLocalizations l10n) label) =>
@@ -843,18 +848,47 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     ),
   ),
   _UserSettingsSearchOption(
-    id: 'advanced:tabs',
+    id: 'advanced:accounts',
     section: UserSettingsSection.advanced,
     fieldId: 'advanced-settings-experimental',
-    label: _l(tabsSettingLabel),
-    description: _l(tabsSettingDescription),
+    label: _l(accountsSettingLabel),
+    description: _l(accountsSettingDescription),
     keywords: [
-      _l((l10n) => l10n.tabsSettingLabel),
+      _l((l10n) => l10n.accountsSettingLabel),
       _l((l10n) => l10n.tabsSettingLabelPhone),
-      _l((l10n) => l10n.tabsSettingSearchMultipleAccounts),
       _l((l10n) => l10n.profileTabMenuSwitchAccounts),
       _l((l10n) => l10n.advancedSettingsCategoryExperimental),
     ],
+  ),
+  _UserSettingsSearchOption(
+    id: 'advanced:account-bar',
+    section: UserSettingsSection.advanced,
+    fieldId: 'advanced-settings-experimental',
+    label: _l((l10n) => l10n.accountBarSettingLabel),
+    description: _l((l10n) => l10n.accountBarSettingDescription),
+    keywords: [_l((l10n) => l10n.advancedSettingsCategoryExperimental)],
+    largeScreensOnly: true,
+  ),
+  _UserSettingsSearchOption(
+    id: 'advanced:tabs',
+    section: UserSettingsSection.advanced,
+    fieldId: 'advanced-settings-experimental',
+    label: _l((l10n) => l10n.tabsSettingLabel),
+    description: _l(tabsSettingDescription),
+    keywords: [
+      _l((l10n) => l10n.newTabSettingLabel),
+      _l((l10n) => l10n.advancedSettingsCategoryExperimental),
+    ],
+    largeScreensOnly: true,
+  ),
+  _UserSettingsSearchOption(
+    id: 'advanced:navigation-buttons',
+    section: UserSettingsSection.advanced,
+    fieldId: 'advanced-settings-experimental',
+    label: _l((l10n) => l10n.navigationButtonsSettingLabel),
+    description: _l(navigationButtonsSettingDescription),
+    keywords: [_l((l10n) => l10n.advancedSettingsCategoryExperimental)],
+    largeScreensOnly: true,
   ),
   _UserSettingsSearchOption(
     id: 'advanced:neko',

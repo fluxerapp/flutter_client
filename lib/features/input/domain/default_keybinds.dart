@@ -48,6 +48,7 @@ const int kChatMarkChannelReadPriority = 10;
 List<DefaultKeybind> buildDefaultKeybinds({
   bool favorites = false,
   bool tabs = false,
+  bool accounts = false,
 }) {
   return <DefaultKeybind>[
     DefaultKeybind(
@@ -624,6 +625,7 @@ List<DefaultKeybind> buildDefaultKeybinds({
     ...buildAccountKeybindDefaults(
       applePlatform: isMacOsKeybindPlatform,
       tabs: tabs,
+      accounts: accounts,
     ),
     if (tabs) ...buildTabKeybindDefaults(),
   ];
@@ -655,6 +657,16 @@ List<DefaultKeybind> buildTabKeybindDefaults() => <DefaultKeybind>[
     combo: KeybindCombo(key: 'p', ctrlOrMeta: true, shift: true),
     section: KeybindSection.navigation,
   ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsMoveLeft,
+    combo: KeybindCombo(key: 'PageUp', ctrl: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsMoveRight,
+    combo: KeybindCombo(key: 'PageDown', ctrl: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
   for (int i = 0; i < kTabSlotActions.length; i++)
     DefaultKeybind(
       action: kTabSlotActions[i],
@@ -671,13 +683,21 @@ List<DefaultKeybind> buildTabKeybindDefaults() => <DefaultKeybind>[
 List<DefaultKeybind> buildAccountKeybindDefaults({
   required bool applePlatform,
   bool tabs = false,
+  bool accounts = false,
 }) {
+  final bool usesAlt = applePlatform || tabs || accounts;
   return <DefaultKeybind>[
     const DefaultKeybind(
       action: KeybindAction.systemOpenAccountSwitcher,
       combo: KeybindCombo(key: '', code: 'KeyO', ctrlOrMeta: true, shift: true),
       section: KeybindSection.accounts,
     ),
+    if (accounts)
+      const DefaultKeybind(
+        action: KeybindAction.tabsToggleAccountBar,
+        combo: KeybindCombo(key: 'b', ctrlOrMeta: true, alt: true),
+        section: KeybindSection.accounts,
+      ),
     const DefaultKeybind(
       action: KeybindAction.systemSwitchAccountNext,
       combo: KeybindCombo(
@@ -719,23 +739,13 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
         combo: KeybindCombo(
           key: '',
           code: 'Digit${i + 1}',
-          ctrlOrMeta: applePlatform || !tabs,
-          alt: applePlatform || tabs,
-          shift: !applePlatform && !tabs,
+          ctrlOrMeta: applePlatform || !usesAlt,
+          alt: usesAlt,
+          shift: !usesAlt,
         ),
         section: KeybindSection.accounts,
       ),
   ];
-}
-
-List<DefaultKeybind> visibleDefaultKeybinds({
-  bool favorites = false,
-  bool tabs = false,
-}) {
-  return buildDefaultKeybinds(
-    favorites: favorites,
-    tabs: tabs,
-  ).where((DefaultKeybind entry) => !entry.hideFromDefaults).toList();
 }
 
 bool get isMacOsKeybindPlatform => Platform.isMacOS || Platform.isIOS;

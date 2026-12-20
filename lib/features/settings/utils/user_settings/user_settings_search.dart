@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_utils.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/search_index.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/staff_only_utils.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/tabs_setting_text.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
@@ -155,6 +156,9 @@ List<UserSettingsSearchHit> searchUserSettings({
   for (final UserSettingsSearchDescriptor descriptor
       in userSettingsSearchDescriptors()) {
     if (!visibleSections.contains(descriptor.section)) {
+      continue;
+    }
+    if (descriptor.largeScreensOnly && isPhoneScreen) {
       continue;
     }
     final bool? favoritesOnly = descriptor.favoritesOnly;

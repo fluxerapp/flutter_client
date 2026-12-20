@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_app/features/threads/presentation/create_thread_sheet.dart';
@@ -263,32 +265,35 @@ class _ThreadBrowserBodyState extends ConsumerState<_ThreadBrowserBody> {
   Widget _row(Channel thread, {bool joined = false}) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String title = watchThreadTitleText(ref, thread, l10n);
-    return FluxerListRow(
-      semanticLabel: <String>[
-        title,
-        if (thread.type == ChannelType.privateThread) l10n.threadPrivate,
-        l10n.threadMessageCount(thread.messageCount ?? 0),
-        if (joined) l10n.threadBrowserJoined,
-      ].join(', '),
-      leading: PhosphorIcon(
-        thread.type == ChannelType.privateThread
-            ? PhosphorIconsFill.lockSimple
-            : PhosphorIconsFill.chatsCircle,
-        size: 20,
-        color: context.colors.textPrimaryMuted,
-      ),
-      title: title,
-      subtitle: l10n.threadMessageCount(thread.messageCount ?? 0),
-      trailing: joined
-          ? PhosphorIcon(
-              PhosphorIconsFill.checkCircle,
-              size: 16,
-              color: context.colors.textPrimaryMuted,
-            )
-          : null,
-      onTap: () => unawaited(_open(thread)),
-      onLongPress: () => unawaited(
-        showThreadMenuSheet(widget.hostContext, widget.hostRef, thread),
+    return NewTabClickArea(
+      route: RoutePaths.guildChannel(thread.guildId, thread.id),
+      child: FluxerListRow(
+        semanticLabel: <String>[
+          title,
+          if (thread.type == ChannelType.privateThread) l10n.threadPrivate,
+          l10n.threadMessageCount(thread.messageCount ?? 0),
+          if (joined) l10n.threadBrowserJoined,
+        ].join(', '),
+        leading: PhosphorIcon(
+          thread.type == ChannelType.privateThread
+              ? PhosphorIconsFill.lockSimple
+              : PhosphorIconsFill.chatsCircle,
+          size: 20,
+          color: context.colors.textPrimaryMuted,
+        ),
+        title: title,
+        subtitle: l10n.threadMessageCount(thread.messageCount ?? 0),
+        trailing: joined
+            ? PhosphorIcon(
+                PhosphorIconsFill.checkCircle,
+                size: 16,
+                color: context.colors.textPrimaryMuted,
+              )
+            : null,
+        onTap: () => unawaited(_open(thread)),
+        onLongPress: () => unawaited(
+          showThreadMenuSheet(widget.hostContext, widget.hostRef, thread),
+        ),
       ),
     );
   }

@@ -40,12 +40,14 @@ Future<void> executeQuickSwitcherResult({
   required WidgetRef ref,
   required QuickSwitcherResult result,
   required VoidCallback onClose,
+  bool inNewTab = false,
 }) async {
   final LocationTabs? tabs = ref.read(locationTabsEnabledProvider)
       ? ref.read(locationTabsProvider.notifier)
       : null;
-  if ((tabs?.takeNewTabRequest() ?? false) && _opensInTab(result)) {
-    await tabs!.openingNewTab(
+  final bool requested = tabs?.takeNewTabRequest() ?? false;
+  if (tabs != null && (requested || inNewTab) && _opensInTab(result)) {
+    await tabs.openingNewTab(
       () => _executeResult(
         context: context,
         ref: ref,

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
@@ -36,7 +35,7 @@ Future<GuildAction?> showGuildBottomSheet(
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   final String locale = Localizations.localeOf(context).toString();
   final GuildMenuEnvironment environment = readGuildMenuEnvironment(
-    ProviderScope.containerOf(context),
+    context,
     guild.id,
   );
   final groups = compactHeaderList && usesDesktopPointerUi(context)
@@ -64,6 +63,7 @@ Future<GuildAction?> showGuildBottomSheet(
           muteEndTime: muteEndTime,
           hideMutedChannels: hideMutedChannels,
           developerMode: developerMode,
+          tabsShown: environment.tabsShown,
           isTouchPrimary: environment.isTouchPrimary,
           canEditCommunityProfile: environment.canEditCommunityProfile,
           isStockCommunity: environment.isStockCommunity,

@@ -57,6 +57,9 @@ import 'package:fluxer_app/features/shell/navigation/chat_back.dart'
     show shellShowsConcurrentChannelList;
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/sidebar_drawer.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/ui/scroller/fluxer_smooth_scrollbar.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
@@ -949,6 +952,7 @@ class _DMListState extends ConsumerState<DMList> {
                 badgeCount:
                     ref.watch(pendingFriendRequestCountProvider).value ?? 0,
                 onTap: () => navigateToDmFriendsContent(context),
+                tabRoute: RoutePaths.me,
               ),
               _buildDesktopNavItem(
                 context,
@@ -960,6 +964,7 @@ class _DMListState extends ConsumerState<DMList> {
                     unawaited(_navigateToDmChannel(userId));
                   }
                 },
+                tabRoute: userId == null ? null : RoutePaths.dmChannel(userId),
                 onContextMenu: userId == null
                     ? null
                     : (TapUpDetails details) => _showPersonalNotesContextMenu(
@@ -983,26 +988,30 @@ class _DMListState extends ConsumerState<DMList> {
     Future<void> Function(TapUpDetails details)? onContextMenu,
     String? semanticLabel,
     Map<CustomSemanticsAction, VoidCallback>? customSemanticsActions,
-  }) => FluxerSelectableRow(
-    isSelected: isSelected,
-    selectedColor: fluxerCssColorMix(
-      context.colors.surfaceInteractiveSelectedBg,
-      Colors.transparent,
-      0.35,
+    String? tabRoute,
+  }) => NewTabClickArea(
+    route: tabRoute,
+    child: FluxerSelectableRow(
+      isSelected: isSelected,
+      selectedColor: fluxerCssColorMix(
+        context.colors.surfaceInteractiveSelectedBg,
+        Colors.transparent,
+        0.35,
+      ),
+      hoverColor: context.colors.surfaceInteractiveHoverBg,
+      pressedColor: context.colors.surfaceInteractiveHoverBg,
+      borderRadius: context.layout.radiusMd,
+      margin: const EdgeInsetsDirectional.only(start: 8, end: 8, bottom: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height:
+          _kDesktopPointerRowHeight +
+          _rowTextGrowth(context, _kDesktopRowTextHeight),
+      semanticLabel: semanticLabel,
+      customSemanticsActions: customSemanticsActions,
+      onTap: onTap,
+      onContextMenuRequested: onContextMenu,
+      childBuilder: childBuilder,
     ),
-    hoverColor: context.colors.surfaceInteractiveHoverBg,
-    pressedColor: context.colors.surfaceInteractiveHoverBg,
-    borderRadius: context.layout.radiusMd,
-    margin: const EdgeInsetsDirectional.only(start: 8, end: 8, bottom: 1),
-    padding: const EdgeInsets.symmetric(horizontal: 8),
-    height:
-        _kDesktopPointerRowHeight +
-        _rowTextGrowth(context, _kDesktopRowTextHeight),
-    semanticLabel: semanticLabel,
-    customSemanticsActions: customSemanticsActions,
-    onTap: onTap,
-    onContextMenuRequested: onContextMenu,
-    childBuilder: childBuilder,
   );
 
   Widget _buildDesktopNavItem(
@@ -1013,6 +1022,7 @@ class _DMListState extends ConsumerState<DMList> {
     bool isSelected = false,
     Future<void> Function(TapUpDetails details)? onContextMenu,
     int badgeCount = 0,
+    String? tabRoute,
   }) {
     final colors = context.colors;
     return _desktopSelectableRow(
@@ -1020,6 +1030,7 @@ class _DMListState extends ConsumerState<DMList> {
       isSelected: isSelected,
       onTap: onTap,
       onContextMenu: onContextMenu,
+      tabRoute: tabRoute,
       childBuilder: (BuildContext context, Set<WidgetState> states) {
         final bool hovered = states.contains(WidgetState.hovered);
         return Row(
@@ -1291,6 +1302,7 @@ class _DMListState extends ConsumerState<DMList> {
             ),
       onTap: () => unawaited(_navigateToDmChannel(c.id)),
       onContextMenu: (_) => _showDmContextMenu(context, c),
+      tabRoute: RoutePaths.dmChannel(c.id),
       childBuilder: (BuildContext context, Set<WidgetState> states) {
         final bool hovered = states.contains(WidgetState.hovered);
         final Color baseColor = isSelected
@@ -1662,6 +1674,8 @@ class _DMListState extends ConsumerState<DMList> {
 
     final action = result as _DmAction;
     switch (action) {
+      case _DmAction.openInNewTab:
+        openRouteInBackgroundTab(ref.container, RoutePaths.dmChannel(convo.id));
       case _DmAction.markAsRead:
         unawaited(ref.read(dmViewModelProvider.notifier).markAsRead(convo.id));
       case _DmAction.viewProfile:
@@ -1937,6 +1951,7 @@ class _DMListState extends ConsumerState<DMList> {
 }
 
 enum _DmAction {
+  openInNewTab,
   markAsRead,
   viewProfile,
   voiceCall,
@@ -2015,6 +2030,20 @@ class _DmBottomSheet extends ConsumerWidget {
     const relBlocked = 2;
     const relIncoming = 3;
     const relOutgoing = 4;
+
+    if (ShellTabStrip.showsTabs(context)) {
+      groups.add(
+        FluxerMenuGroup(
+          children: [
+            FluxerBottomSheetMenuItem(
+              icon: PhosphorIconsFill.browsers,
+              label: l10n.tabsOpenInNew,
+              onTap: () => pop(_DmAction.openInNewTab),
+            ),
+          ],
+        ),
+      );
+    }
 
     groups.add(
       FluxerMenuGroup(

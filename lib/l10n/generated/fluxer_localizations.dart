@@ -32545,6 +32545,18 @@ abstract class FluxerLocalizations {
   /// **'Mutual groups'**
   String get userProfileMutualGroupsTitle;
 
+  /// Placeholder of the search field in the keyboard shortcuts sheet. Filters by action or key.
+  ///
+  /// In en, this message translates to:
+  /// **'Search keybinds'**
+  String get keybindCheatsheetSearch;
+
+  /// Shown in the keyboard shortcuts sheet when no shortcut matches the search.
+  ///
+  /// In en, this message translates to:
+  /// **'No keybinds found'**
+  String get keybindCheatsheetEmpty;
+
   /// Screen-reader title of the keyboard shortcuts cheatsheet modal.
   ///
   /// In en, this message translates to:
@@ -38032,6 +38044,138 @@ abstract class FluxerLocalizations {
   /// **'Close tabs to the right'**
   String get tabsCloseRight;
 
+  /// Menu item that opens a channel, DM, person or community in a new background tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in new tab'**
+  String get tabsOpenInNew;
+
+  /// Name shown for a tab group that has no name yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed group'**
+  String get tabsGroupUnnamed;
+
+  /// Accessible name of a tab group in the tab strip. {name} is the group name, or "Unnamed group".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 tab} other{{count} tabs}}'**
+  String tabsGroupLabel(String name, int count);
+
+  /// Tab menu item that puts the tab in a new tab group.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to new group'**
+  String get tabsGroupAddNew;
+
+  /// Tab menu item that lists the existing tab groups to move the tab into.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to group'**
+  String get tabsGroupAdd;
+
+  /// Tab menu item that takes the tab out of its tab group.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get tabsGroupRemove;
+
+  /// Tab group menu item, and title of the dialog that names a tab group and picks its color.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get tabsGroupEdit;
+
+  /// Tab group menu item that folds the group so only its name shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse group'**
+  String get tabsGroupCollapse;
+
+  /// Tab group menu item that unfolds a collapsed group to show its tabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand group'**
+  String get tabsGroupExpand;
+
+  /// Tab group menu item that removes the group and keeps its tabs open.
+  ///
+  /// In en, this message translates to:
+  /// **'Ungroup'**
+  String get tabsGroupUngroup;
+
+  /// Tab group menu item that closes every tab in the group.
+  ///
+  /// In en, this message translates to:
+  /// **'Close group'**
+  String get tabsGroupClose;
+
+  /// Label of the name field in the tab group dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get tabsGroupName;
+
+  /// Label of the color choices in the tab group dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get tabsGroupColor;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray'**
+  String get tabsGroupColorGrey;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get tabsGroupColorBlue;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get tabsGroupColorTeal;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get tabsGroupColorGreen;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get tabsGroupColorYellow;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get tabsGroupColorOrange;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get tabsGroupColorRed;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get tabsGroupColorPink;
+
+  /// Name of a tab group color.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get tabsGroupColorPurple;
+
   /// Accessible name of a tab whose channel has your ongoing call.
   ///
   /// In en, this message translates to:
@@ -38080,7 +38224,37 @@ abstract class FluxerLocalizations {
   /// **'Pin or unpin tab'**
   String get tabsShortcutPin;
 
-  /// Label of the experimental setting for tabs and several accounts.
+  /// Shortcut label that moves the current tab one place to the left.
+  ///
+  /// In en, this message translates to:
+  /// **'Move tab left'**
+  String get tabsShortcutMoveLeft;
+
+  /// Shortcut label that moves the current tab one place to the right.
+  ///
+  /// In en, this message translates to:
+  /// **'Move tab right'**
+  String get tabsShortcutMoveRight;
+
+  /// Shortcut label that shows or hides the bar of signed-in accounts at the edge of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide account bar'**
+  String get accountsRailToggleShortcut;
+
+  /// Menu item that shows the bar of signed-in accounts again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show account bar'**
+  String get accountsRailShow;
+
+  /// Menu item that hides the bar of signed-in accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide account bar'**
+  String get accountsRailHide;
+
+  /// Label of the experimental setting that shows tabs at the top of the window.
   ///
   /// In en, this message translates to:
   /// **'Tabs'**
@@ -38092,17 +38266,89 @@ abstract class FluxerLocalizations {
   /// **'Fast account switching'**
   String get tabsSettingLabelPhone;
 
-  /// Settings search synonym for the tabs and fast account switching setting.
+  /// Description of the tabs setting on desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open channels and DMs in tabs in the title bar.'**
+  String get tabsSettingTitleBarDescription;
+
+  /// Description of the tabs setting on tablets and other large touch screens, which have no title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open channels and DMs in tabs at the top of the screen.'**
+  String get tabsSettingScreenDescription;
+
+  /// Label of the experimental setting that keeps several accounts signed in at once.
   ///
   /// In en, this message translates to:
   /// **'Multiple accounts'**
-  String get tabsSettingSearchMultipleAccounts;
+  String get accountsSettingLabel;
 
-  /// Description of the experimental tabs setting on large screens.
+  /// Description of the multiple accounts setting. "Other instances" means self-hosted servers.
   ///
   /// In en, this message translates to:
-  /// **'Open channels and DMs in tabs, and keep several accounts signed in at once, on Fluxer and on other instances.'**
-  String get tabsSettingDescription;
+  /// **'Keep several accounts signed in at once, on Fluxer and on other instances, with an account bar, an account switcher and one inbox for all of them.'**
+  String get accountsSettingDescription;
+
+  /// Label of the setting that chooses whether the account bar shows profile pictures or instance icons.
+  ///
+  /// In en, this message translates to:
+  /// **'Account bar shows'**
+  String get accountBarSettingLabel;
+
+  /// Description of the setting that chooses what the account bar shows. "Instance" means a server, such as fluxer.app or a self-hosted one.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the profile picture of each account in the account bar, or the icon of the instance it is on. Accounts on the same instance keep a small profile picture.'**
+  String get accountBarSettingDescription;
+
+  /// Option for what the account bar shows for each account.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile pictures'**
+  String get accountBarSettingPictures;
+
+  /// Option for what the account bar shows for each account.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance icons'**
+  String get accountBarSettingInstances;
+
+  /// Label of the setting that chooses what a new tab shows when it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'New tabs open'**
+  String get newTabSettingLabel;
+
+  /// Description of the new tabs setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what the new tab button and its shortcut open.'**
+  String get newTabSettingDescription;
+
+  /// Option for what a new tab opens: the same place as the current tab, with its history.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy of the current tab'**
+  String get newTabSettingDuplicate;
+
+  /// Label of the experimental setting that shows back and forward buttons at the top of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Back and forward buttons'**
+  String get navigationButtonsSettingLabel;
+
+  /// Description of the back and forward buttons setting on desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Show back and forward buttons in the title bar to move through the places you have visited.'**
+  String get navigationButtonsSettingTitleBarDescription;
+
+  /// Description of the back and forward buttons setting on tablets and other large touch screens, which have no title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show back and forward buttons at the top of the screen to move through the places you have visited.'**
+  String get navigationButtonsSettingScreenDescription;
 
   /// Description of the fast account switching setting on phones. "You" is the name of the profile tab in the bottom navigation bar.
   ///

@@ -7,6 +7,10 @@ import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_provider_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/interface_extra_switch.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/tabs/account_bar_icons_setting.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/tabs/location_tabs_setting.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/tabs/navigation_buttons_setting.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/tabs/new_tab_setting.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -19,6 +23,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/settings/utils/user_settings/advanced_setting_visibility.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/domain_actions.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/tabs_setting_text.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -491,13 +496,21 @@ class UserAdvancedSettings extends ConsumerWidget {
             title: l10n.advancedSettingsCategoryExperimental,
             children: [
               FluxerSettingsSwitchItem(
-                label: tabsSettingLabel(l10n),
-                description: tabsSettingDescription(l10n),
+                label: accountsSettingLabel(l10n),
+                description: accountsSettingDescription(l10n),
                 value: ref.watch(accountTabsEnabledProvider),
                 onChanged: (bool value) => ref
                     .read(accountSessionsProvider)
                     ?.setTabsEnabled(enabled: value),
               ),
+              if (!isPhoneScreen) ...<Widget>[
+                if (ref.watch(accountTabsEnabledProvider))
+                  const AccountBarIconsSetting(),
+                const LocationTabsSetting(),
+                if (ref.watch(locationTabsEnabledProvider))
+                  const NewTabSetting(),
+                const NavigationButtonsSetting(),
+              ],
               InterfaceExtraSwitch(
                 flag: InterfaceExtraFlag.hideBlockedMessages,
                 label: l10n.advancedSettingHideBlockedMessagesLabel,

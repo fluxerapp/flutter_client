@@ -11,7 +11,7 @@ void main() {
   );
 
   List<double> widths(LocationTabsState tabs, double available) =>
-      locationTabWidths(tabs, available).values.toList();
+      locationTabWidths(tabs.tabs, tabs.activeId, available).values.toList();
 
   double used(List<double> widths) =>
       widths.fold<double>(0, (double a, double b) => a + b) +

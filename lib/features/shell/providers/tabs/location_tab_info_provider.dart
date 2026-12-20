@@ -10,7 +10,9 @@ import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
+import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab_description.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
 
 const Map<String, LocationTabPage> _kPages = <String, LocationTabPage>{
   RoutePaths.me: LocationTabPage.friends,
@@ -72,12 +74,18 @@ locationTabDescriptionProvider = Provider.autoDispose
           : LocationTabGuildDescription(guild);
     });
 
-final ProviderFamily<({int mentions, bool unread}), String>
-locationTabUnreadProvider = Provider.autoDispose
-    .family<({int mentions, bool unread}), String>((Ref ref, String route) {
+typedef LocationTabActivity = ({int mentions, bool unread});
+
+const LocationTabActivity kNoTabActivity = (mentions: 0, unread: false);
+
+final ProviderFamily<LocationTabActivity, String> locationTabUnreadProvider =
+    Provider.autoDispose.family<LocationTabActivity, String>((
+      Ref ref,
+      String route,
+    ) {
       final String? channelId = locationTabChannelId(route);
       if (channelId == null) {
-        return (mentions: 0, unread: false);
+        return kNoTabActivity;
       }
       final UnreadDmState dms = ref.watch(unreadDmChannelsProvider);
       if (dms.hasUnread(channelId)) {
@@ -88,4 +96,27 @@ locationTabUnreadProvider = Provider.autoDispose
         mentions: state?.mentionCount ?? 0,
         unread: state?.hasUnread ?? false,
       );
+    });
+
+final ProviderFamily<LocationTabActivity, String> tabGroupActivityProvider =
+    Provider.autoDispose.family<LocationTabActivity, String>((
+      Ref ref,
+      String groupId,
+    ) {
+      final LocationTabsState state = ref.watch(locationTabsProvider);
+      if (!(state.groupWithId(groupId)?.collapsed ?? false)) {
+        return kNoTabActivity;
+      }
+      int mentions = 0;
+      bool unread = false;
+      for (final LocationTab tab in state.tabsInGroup(groupId)) {
+        if (tab.id != state.activeId) {
+          final LocationTabActivity activity = ref.watch(
+            locationTabUnreadProvider(tab.route),
+          );
+          mentions += activity.mentions;
+          unread = unread || activity.unread;
+        }
+      }
+      return (mentions: mentions, unread: unread && mentions == 0);
     });

@@ -74,6 +74,26 @@ void main() {
       },
     );
 
+    test('offers a new tab first, only while tabs are shown', () {
+      List<String> labels({required bool tabsShown}) => <String>[
+        for (final GuildMenuGroup group in buildGuildMenuGroups(
+          l10n: l10n,
+          hasUnread: false,
+          isMuted: false,
+          isOwner: false,
+          permissions: PermissionBits.viewChannel,
+          locale: 'en_US',
+          use12Hour: true,
+          tabsShown: tabsShown,
+        ))
+          for (final GuildMenuEntry entry in group)
+            if (entry is GuildMenuAction) entry.label,
+      ];
+
+      expect(labels(tabsShown: true).first, l10n.tabsOpenInNew);
+      expect(labels(tabsShown: false), isNot(contains(l10n.tabsOpenInNew)));
+    });
+
     test('omits community settings submenu without settings permissions', () {
       final List<GuildMenuGroup> groups = buildGuildMenuGroups(
         l10n: l10n,

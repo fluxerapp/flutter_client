@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/deep_links/app_page_links.dart';
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -29,6 +30,8 @@ import 'package:fluxer_app/features/guilds/utils/open_self_assignable_roles.dart
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/threads/utils/thread_title.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
@@ -89,26 +92,31 @@ class ChannelMention extends ConsumerWidget {
         (fallback == null
             ? ChannelType.guildText
             : ChannelType.fromWire(fallback!.type));
-    return _MentionPill(
-      onTap: clickable
-          ? () => navigateToGuildChannelContent(
-              context: context,
-              ref: ref,
-              guildId: channel.guildId,
-              channel: channel,
-            )
+    return NewTabClickArea(
+      route: clickable && channel.type != ChannelType.guildLink
+          ? RoutePaths.guildChannel(channel.guildId, channel.id)
           : null,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ChannelIcon(
-            type: type,
-            size: _mentionIconSize(style),
-            color: colors.markupMentionText,
-          ),
-          SizedBox(width: _mentionInlineGap(style)),
-          _MentionLabel(name, style: style),
-        ],
+      child: _MentionPill(
+        onTap: clickable
+            ? () => navigateToGuildChannelContent(
+                context: context,
+                ref: ref,
+                guildId: channel.guildId,
+                channel: channel,
+              )
+            : null,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ChannelIcon(
+              type: type,
+              size: _mentionIconSize(style),
+              color: colors.markupMentionText,
+            ),
+            SizedBox(width: _mentionInlineGap(style)),
+            _MentionLabel(name, style: style),
+          ],
+        ),
       ),
     );
   }
@@ -656,50 +664,58 @@ class ChannelJumpLinkMention extends ConsumerWidget {
       );
     }
 
-    return _MentionPill(
-      fillColor: colors.markupJumpLinkFill,
-      pressedFillColor: colors.markupJumpLinkHoverFill,
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (link.isDm) ...[
-            if (isMessage)
-              _MentionLabel(dmName, style: style)
-            else
-              _MentionLabel('# $dmName', style: style),
-            if (isMessage) ...[
-              _MentionDivider(style: style),
-              PhosphorIcon(
-                PhosphorIconsFill.chatCircle,
-                size: iconSize,
-                color: colors.markupMentionText,
-              ),
-            ],
-          ] else ...[
-            if (guild != null) ...[
-              _GuildIcon(guild: guild, size: iconSize),
-              SizedBox(width: _mentionInlineGap(style)),
-              _MentionLabel(guild.name, style: style),
-              _MentionDivider(style: style),
-            ],
-            if (isMessage)
-              PhosphorIcon(
-                PhosphorIconsFill.chatCircle,
-                size: iconSize,
-                color: colors.markupMentionText,
-              )
-            else ...[
-              ChannelIcon(
-                type: channelAsync?.type ?? ChannelType.guildText,
-                size: iconSize,
-                color: colors.markupMentionText,
-              ),
-              SizedBox(width: _mentionInlineGap(style)),
-              _MentionLabel(channelAsync?.name ?? link.channelId, style: style),
+    return NewTabClickArea(
+      route: channelAsync?.type == ChannelType.guildLink
+          ? null
+          : channelJumpRoute(link),
+      child: _MentionPill(
+        fillColor: colors.markupJumpLinkFill,
+        pressedFillColor: colors.markupJumpLinkHoverFill,
+        onTap: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (link.isDm) ...[
+              if (isMessage)
+                _MentionLabel(dmName, style: style)
+              else
+                _MentionLabel('# $dmName', style: style),
+              if (isMessage) ...[
+                _MentionDivider(style: style),
+                PhosphorIcon(
+                  PhosphorIconsFill.chatCircle,
+                  size: iconSize,
+                  color: colors.markupMentionText,
+                ),
+              ],
+            ] else ...[
+              if (guild != null) ...[
+                _GuildIcon(guild: guild, size: iconSize),
+                SizedBox(width: _mentionInlineGap(style)),
+                _MentionLabel(guild.name, style: style),
+                _MentionDivider(style: style),
+              ],
+              if (isMessage)
+                PhosphorIcon(
+                  PhosphorIconsFill.chatCircle,
+                  size: iconSize,
+                  color: colors.markupMentionText,
+                )
+              else ...[
+                ChannelIcon(
+                  type: channelAsync?.type ?? ChannelType.guildText,
+                  size: iconSize,
+                  color: colors.markupMentionText,
+                ),
+                SizedBox(width: _mentionInlineGap(style)),
+                _MentionLabel(
+                  channelAsync?.name ?? link.channelId,
+                  style: style,
+                ),
+              ],
             ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -4,6 +4,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/account_sessions/session.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/features/auth/domain/account_entry.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -90,6 +92,7 @@ Future<void> showAccountEntryMenu(
   WidgetRef ref,
   AccountEntry entry, {
   required Offset position,
+  bool inRail = false,
 }) async {
   final BuildContext? host = rootNavigatorKey.currentContext;
   if (host == null || !host.mounted) {
@@ -148,6 +151,21 @@ Future<void> showAccountEntryMenu(
             ),
           ),
         ),
+        if (inRail) ...<Widget>[
+          const FluxerMenuDivider(),
+          FluxerMenuItem(
+            label: l10n.accountsRailHide,
+            onPressed: run(
+              ref
+                  .read(
+                    deviceFlagProvider(
+                      LocalSettingKeys.accountBarHidden,
+                    ).notifier,
+                  )
+                  .toggle,
+            ),
+          ),
+        ],
       ];
     },
   );

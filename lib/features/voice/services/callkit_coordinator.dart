@@ -935,6 +935,9 @@ class VoiceCallKitCoordinatorLogic {
     await nudgeGatewayReconnectAfterResume(
       _ref.read(gatewayConnectionProvider),
     );
+    if (!_ref.mounted) {
+      return false;
+    }
     if (!params.isAccepted &&
         !_isIOS &&
         _ref.read(appUiForegroundProvider) &&

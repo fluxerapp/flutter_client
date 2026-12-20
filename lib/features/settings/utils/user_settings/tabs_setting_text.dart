@@ -5,7 +5,7 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
-bool get _isPhone {
+bool get isPhoneScreen {
   if (isFluxerDesktopOs) {
     return false;
   }
@@ -18,8 +18,18 @@ bool get _isPhone {
   return layoutReferenceExtentOf(size) < Breakpoints.mobile;
 }
 
-String tabsSettingLabel(FluxerLocalizations l10n) =>
-    _isPhone ? l10n.tabsSettingLabelPhone : l10n.tabsSettingLabel;
+String accountsSettingLabel(FluxerLocalizations l10n) =>
+    isPhoneScreen ? l10n.tabsSettingLabelPhone : l10n.accountsSettingLabel;
 
-String tabsSettingDescription(FluxerLocalizations l10n) =>
-    _isPhone ? l10n.tabsSettingDescriptionPhone : l10n.tabsSettingDescription;
+String accountsSettingDescription(FluxerLocalizations l10n) => isPhoneScreen
+    ? l10n.tabsSettingDescriptionPhone
+    : l10n.accountsSettingDescription;
+
+String tabsSettingDescription(FluxerLocalizations l10n) => isFluxerDesktopOs
+    ? l10n.tabsSettingTitleBarDescription
+    : l10n.tabsSettingScreenDescription;
+
+String navigationButtonsSettingDescription(FluxerLocalizations l10n) =>
+    isFluxerDesktopOs
+    ? l10n.navigationButtonsSettingTitleBarDescription
+    : l10n.navigationButtonsSettingScreenDescription;

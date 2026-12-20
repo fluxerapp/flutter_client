@@ -7,6 +7,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 enum DmNavbarAction {
+  openInNewTab,
   markAsRead,
   mute,
   unmute,
@@ -30,6 +31,7 @@ Future<DmNavbarAction?> showDmNavbarContextMenu(
   required bool isCollapsed,
   required bool isAllowlisted,
   required bool isGroupDm,
+  bool tabsShown = false,
 }) async {
   if (!usesDesktopPointerUi(context)) {
     return await _showBottomSheet(
@@ -40,6 +42,7 @@ Future<DmNavbarAction?> showDmNavbarContextMenu(
       isCollapsed: isCollapsed,
       isAllowlisted: isAllowlisted,
       isGroupDm: isGroupDm,
+      tabsShown: tabsShown,
     );
   }
 
@@ -62,6 +65,7 @@ Future<DmNavbarAction?> showDmNavbarContextMenu(
                 isCollapsed: isCollapsed,
                 isAllowlisted: isAllowlisted,
                 isGroupDm: isGroupDm,
+                tabsShown: tabsShown,
               ),
             ),
           ),
@@ -77,6 +81,7 @@ Future<DmNavbarAction?> _showBottomSheet(
   required bool isCollapsed,
   required bool isAllowlisted,
   required bool isGroupDm,
+  required bool tabsShown,
 }) {
   return FluxerBottomSheet.show<DmNavbarAction>(
     context,
@@ -91,6 +96,7 @@ Future<DmNavbarAction?> _showBottomSheet(
           isCollapsed: isCollapsed,
           isAllowlisted: isAllowlisted,
           isGroupDm: isGroupDm,
+          tabsShown: tabsShown,
         ),
       ),
     ),
@@ -105,11 +111,18 @@ List<FluxerBottomSheetMenuItem> _buildBottomSheetItems({
   required bool isCollapsed,
   required bool isAllowlisted,
   required bool isGroupDm,
+  required bool tabsShown,
 }) {
   void pop(DmNavbarAction action) => Navigator.of(context).pop(action);
   final l10n = FluxerLocalizations.of(context);
 
   return [
+    if (tabsShown)
+      FluxerBottomSheetMenuItem(
+        icon: PhosphorIconsFill.browsers,
+        label: l10n.tabsOpenInNew,
+        onTap: () => pop(DmNavbarAction.openInNewTab),
+      ),
     if (hasUnread)
       FluxerBottomSheetMenuItem(
         icon: PhosphorIconsBold.checkCircle,
@@ -176,10 +189,19 @@ List<Widget> _buildMenuItems({
   required bool isCollapsed,
   required bool isAllowlisted,
   required bool isGroupDm,
+  required bool tabsShown,
 }) {
   final l10n = FluxerLocalizations.of(context);
 
   return [
+    if (tabsShown) ...<Widget>[
+      FluxerMenuItem(
+        icon: PhosphorIconsFill.browsers,
+        label: l10n.tabsOpenInNew,
+        onPressed: () => pop(DmNavbarAction.openInNewTab),
+      ),
+      const FluxerMenuDivider(),
+    ],
     if (hasUnread)
       FluxerMenuItem(
         icon: PhosphorIconsBold.checkCircle,

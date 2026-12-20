@@ -9,6 +9,7 @@ import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 import 'package:fluxer_dart/constants.dart';
 
 enum GuildAction {
+  openInNewTab,
   markAsRead,
   inviteMembers,
   createChannel,
@@ -134,6 +135,7 @@ List<GuildMenuGroup> buildGuildMenuGroups({
   Guild? guild,
   bool directMessagesDisabled = false,
   bool muteInLastGroup = false,
+  bool tabsShown = false,
 }) {
   final GuildMenuEntry muteEntry = isMuted
       ? GuildMenuAction(
@@ -164,6 +166,14 @@ List<GuildMenuGroup> buildGuildMenuGroups({
   );
 
   return <GuildMenuGroup>[
+    if (tabsShown)
+      [
+        GuildMenuAction(
+          label: l10n.tabsOpenInNew,
+          icon: PhosphorIconsFill.browsers,
+          action: GuildAction.openInNewTab,
+        ),
+      ],
     [
       if (hasUnread)
         GuildMenuAction(

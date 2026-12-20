@@ -21,13 +21,22 @@ class ShellTabStrip extends ConsumerWidget {
       isFluxerDesktopOs && !desktopUsesNativeTitleBar;
 
   static bool isAvailable(BuildContext context, WidgetRef ref) =>
-      ref.read(locationTabsEnabledProvider) &&
-      (_inTitlebar || isWideLayout(context));
+      ref.read(tabStripEnabledProvider) && _hasRoom(context);
+
+  static bool showsTabs(BuildContext context) =>
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(locationTabsEnabledProvider) &&
+      _hasRoom(context);
+
+  static bool _hasRoom(BuildContext context) =>
+      _inTitlebar || isWideLayout(context);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool shown =
-        visible && !_inTitlebar && ref.watch(locationTabsEnabledProvider);
+        visible && !_inTitlebar && ref.watch(tabStripEnabledProvider);
     final bool touch = !isFluxerDesktopOs;
     return Column(
       children: <Widget>[
@@ -42,6 +51,9 @@ class ShellTabStrip extends ConsumerWidget {
                   padding: const EdgeInsetsDirectional.only(start: 8),
                   child: LocationTabStrip(
                     controlSize: touch ? _kTouchSize : _kPointerSize,
+                    hitHeight: touch ? _kTouchSize : _kPointerRow,
+                    showTabs: ref.watch(locationTabsEnabledProvider),
+                    showNavigation: ref.watch(navigationButtonsEnabledProvider),
                     dragGap: 8,
                   ),
                 ),

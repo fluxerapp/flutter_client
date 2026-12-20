@@ -71,7 +71,13 @@ class NativeTitlebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool isMacOS = Platform.isMacOS;
-    final bool showTabs = ref.watch(locationTabsEnabledProvider);
+    final Widget? strip = ref.watch(tabStripEnabledProvider)
+        ? LocationTabStrip(
+            hitHeight: kNativeTitlebarHeight,
+            showTabs: ref.watch(locationTabsEnabledProvider),
+            showNavigation: ref.watch(navigationButtonsEnabledProvider),
+          )
+        : null;
     final bool besideRail = AccountRailFrame.isVisible(context, ref);
     final bool signingIn =
         besideRail && ref.watch(addAccountInstanceGuardProvider) != null;
@@ -101,8 +107,8 @@ class NativeTitlebar extends ConsumerWidget {
                   child: Row(
                     children: isMacOS
                         ? [
-                            if (showTabs)
-                              const Expanded(child: LocationTabStrip())
+                            if (strip != null)
+                              Expanded(child: strip)
                             else ...const [Spacer(), _Wordmark()],
                             if (signingIn) const CancelSignInButton(),
                             const NativeDownloadsButton(
@@ -113,8 +119,8 @@ class NativeTitlebar extends ConsumerWidget {
                           ]
                         : [
                             const SizedBox(width: _kTitlebarInset),
-                            if (showTabs)
-                              const Expanded(child: LocationTabStrip())
+                            if (strip != null)
+                              Expanded(child: strip)
                             else ...const [_Wordmark(), Spacer()],
                             if (signingIn) const CancelSignInButton(),
                             const NativeDownloadsButton(

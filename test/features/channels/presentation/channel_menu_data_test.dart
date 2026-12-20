@@ -100,6 +100,39 @@ void main() {
   });
 
   group('resolveChannelMenuState', () {
+    test('offers a new tab only for channels with a page to show', () {
+      List<String> labels(Channel channel, {bool tabsShown = true}) =>
+          _flattenChannelMenuLabels(
+            buildChannelMenuGroups(
+              state: resolveChannelMenuState(
+                channel: channel,
+                guild: guild,
+                parentCategory: null,
+                permissionBits: PermissionBits.viewChannel,
+                hasUnread: false,
+                showFavorites: false,
+                isFavorite: false,
+                matureAccess: MatureAccess.allowed,
+                hasAgreedToMatureContent: false,
+                isMuted: false,
+                developerMode: false,
+                voiceChannelJoinRequiresDoubleClick: false,
+                tabsShown: tabsShown,
+              ),
+              l10n: l10n,
+            ),
+          );
+
+      expect(labels(textChannel).first, l10n.tabsOpenInNew);
+      for (final List<String> entries in <List<String>>[
+        labels(textChannel, tabsShown: false),
+        labels(voiceChannel),
+        labels(linkChannel),
+      ]) {
+        expect(entries, isNot(contains(l10n.tabsOpenInNew)));
+      }
+    });
+
     test('hides mark as read when channel is already read', () {
       final ChannelMenuState state = resolveChannelMenuState(
         channel: textChannel,

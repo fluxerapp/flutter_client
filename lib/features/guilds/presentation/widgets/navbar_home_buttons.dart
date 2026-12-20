@@ -44,6 +44,7 @@ class _HomeDmButton extends ConsumerWidget {
       semanticExpanded: collapseDMs ? expanded : null,
       onContextMenu: (Offset position) =>
           showHomeButtonMenu(context, ref, position: position),
+      resolveTabRoute: () => homeTabRoute(ref.container),
       onTap: () {
         if (collapseDMs && isDm) {
           ref.read(dmFolderProvider.notifier).toggleExpanded();
@@ -81,6 +82,7 @@ class _FavoritesButton extends ConsumerWidget {
       hasUnread: hasUnread,
       onContextMenu: (Offset position) =>
           showFavoritesButtonMenu(context, ref, position: position),
+      resolveTabRoute: () async => RoutePaths.favoritesBase,
       onTap: () {
         DrawerNavigationCoordinator.selectFavorites(ref.container);
       },

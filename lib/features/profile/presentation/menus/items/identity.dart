@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/profile/presentation/menus/items/scope.dart'
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/utils/user_direct_actions.dart';
 import 'package:fluxer_app/features/profile/utils/user_menu_state.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -37,6 +38,22 @@ List<Widget> buildUserIdentityItems(UserMenuScope scope) {
         icon: PhosphorIconsFill.chatCircle,
         onPressed: scope.run(
           (BuildContext host) => openDirectMessageWithUser(
+            host,
+            scope.ref,
+            state.userId,
+            blockedDisplayName: state.isBlocked ? state.displayName : null,
+          ),
+        ),
+      ),
+    if (!restricted &&
+        !state.isSelf &&
+        !state.directMessagesDisabled &&
+        ShellTabStrip.showsTabs(scope.hostContext))
+      FluxerMenuItem(
+        label: scope.l10n.tabsOpenInNew,
+        icon: PhosphorIconsFill.browsers,
+        onPressed: scope.run(
+          (BuildContext host) => openDirectMessageInNewTab(
             host,
             scope.ref,
             state.userId,

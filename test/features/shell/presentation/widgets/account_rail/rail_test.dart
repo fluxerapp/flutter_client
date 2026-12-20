@@ -2,12 +2,17 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/account_sessions/session.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/features/auth/domain/account_entry.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/utils/account_entry_labels.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/entry.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/hint.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/instance_icon.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/picture.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/rail.dart';
+import 'package:fluxer_app/features/ui/icons/fluxer_brand_logo.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../helpers/account_entries_override.dart';
@@ -40,12 +45,19 @@ void main() {
     ),
   ];
 
-  Future<void> pump(WidgetTester tester, {List<AccountEntry>? shown}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    List<AccountEntry>? shown,
+    bool instanceIcons = false,
+  }) async {
     await tester.pumpWidget(
       pumpFluxerApp(
         overrides: [
           ...accountEntriesOverrides(shown ?? entries),
           accountManagerProvider.overrideWith(_Accounts.new),
+          deviceFlagProvider(
+            LocalSettingKeys.accountBarInstanceIcons,
+          ).overrideWithBuild((_, _) => instanceIcons),
         ],
         child: const Scaffold(
           body: Align(
@@ -108,6 +120,32 @@ void main() {
     await tester.pump();
     expect(focused(), isNull);
     expect(primaryFocus?.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('instance icons keep a small picture on shared instances', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      shown: <AccountEntry>[
+        ...entries,
+        testAccountEntry('eve', name: 'Eve', domain: 'solo.example.net'),
+      ],
+      instanceIcons: true,
+    );
+    expect(find.byType(FluxerBrandLogo), findsNWidgets(2));
+    expect(find.byType(AccountRailInstanceIcon), findsNWidgets(5));
+    expect(find.byType(AccountRailPicture), findsNWidgets(4));
+    expect(find.text('E'), findsNWidgets(3));
+    double opacityOf(String initial) => tester
+        .widget<Opacity>(
+          find
+              .ancestor(of: find.text(initial), matching: find.byType(Opacity))
+              .first,
+        )
+        .opacity;
+    expect(opacityOf('C'), 1);
+    expect(opacityOf('D'), lessThan(1));
   });
 
   testWidgets('hovering shows who the account is', (tester) async {

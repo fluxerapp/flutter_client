@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/controller.dart';
@@ -10,6 +11,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab_description.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/activity_mark.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/call_timer.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/icon.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/icon_button.dart';
@@ -18,7 +20,6 @@ import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.
 import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/shell/utils/location_tab_labels.dart';
 import 'package:fluxer_app/features/shell/utils/location_tab_layout.dart';
-import 'package:fluxer_app/features/ui/badge/fluxer_badge.dart';
 import 'package:fluxer_app/features/ui/focus_ring/fluxer_focus_ring.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
@@ -26,7 +27,6 @@ import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
 class LocationTabView extends ConsumerStatefulWidget {
   const LocationTabView({
@@ -37,6 +37,9 @@ class LocationTabView extends ConsumerStatefulWidget {
     required this.focusNode,
     required this.onClosedFromKeyboard,
     this.height = kLocationTabHeight,
+    this.tint,
+    this.isDragged = false,
+    this.semanticsActions,
     super.key,
   });
 
@@ -47,6 +50,9 @@ class LocationTabView extends ConsumerStatefulWidget {
   final double height;
   final FocusNode focusNode;
   final VoidCallback onClosedFromKeyboard;
+  final Color? tint;
+  final bool isDragged;
+  final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
 
   @override
   ConsumerState<LocationTabView> createState() => _LocationTabViewState();
@@ -54,8 +60,6 @@ class LocationTabView extends ConsumerStatefulWidget {
 
 class _LocationTabViewState extends ConsumerState<LocationTabView> {
   static const double _kSlot = 20;
-  static const int _kMaxMentions = 99;
-  static const int _kMaxCornerMentions = 9;
 
   LocationTab get _tab => widget.tab;
 
@@ -70,11 +74,22 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
   void _openMenu(Offset position) =>
       unawaited(showLocationTabMenu(ref, _tab, position: position));
 
-  void _openMenuBelow() {
-    final RenderObject? box = context.findRenderObject();
-    if (box is RenderBox && box.hasSize) {
-      _openMenu(box.localToGlobal(Offset(0, box.size.height + 4)));
-    }
+  void _openMenuBelow() => _openMenu(stripMenuPosition(context));
+
+  Color _background({required bool active, required bool hovered}) {
+    final Color tint =
+        widget.tint?.withValues(alpha: 0.12) ?? Colors.transparent;
+    final Color base = widget.isDragged
+        ? Color.alphaBlend(tint, context.colors.backgroundSecondary)
+        : tint;
+    return Color.alphaBlend(
+      active || widget.isDragged
+          ? context.colors.backgroundModifierSelected
+          : hovered
+          ? context.colors.backgroundModifierHover
+          : Colors.transparent,
+      base,
+    );
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -94,50 +109,6 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
     widget.onClosedFromKeyboard();
     return KeyEventResult.handled;
   }
-
-  Widget _count(int mentions, {required bool corner}) {
-    final int max = corner ? _kMaxCornerMentions : _kMaxMentions;
-    final double size = corner ? 14 : 16;
-    return Container(
-      constraints: BoxConstraints(minWidth: size),
-      height: size,
-      padding: EdgeInsets.symmetric(horizontal: corner ? 3 : 4),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: corner
-            ? Color.lerp(
-                context.colors.backgroundSecondary,
-                context.colors.textPrimary,
-                0.14,
-              )
-            : context.colors.textPrimary.withValues(
-                alpha: context.colors.textPrimary.a * 0.14,
-              ),
-        borderRadius: BorderRadius.circular(size / 2),
-      ),
-      child: Text(
-        formatBadgeCount(mentions, max: max),
-        textDirection: TextDirection.ltr,
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          color: context.colors.textPrimary,
-          fontSize: corner ? 10 : 11,
-          height: 1,
-          fontWeight: FontWeight.w600,
-          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-        ),
-      ),
-    );
-  }
-
-  Widget _dot() => Container(
-    width: 6,
-    height: 6,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: context.colors.textPrimaryMuted,
-    ),
-  );
 
   Widget? _action(FluxerLocalizations l10n, {required bool revealed}) {
     final bool closable = ref.watch(
@@ -221,8 +192,8 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
         instanceRuntimeConfigProvider.select((config) => config.productName),
       ),
     );
-    final ({int mentions, bool unread}) activity = active
-        ? (mentions: 0, unread: false)
+    final LocationTabActivity activity = active
+        ? kNoTabActivity
         : ref.watch(locationTabUnreadProvider(_tab.route));
     final DateTime? callSince = _callSince();
     final bool showUnread = activity.unread && activity.mentions == 0;
@@ -245,10 +216,7 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
             onTap: () => _tabs.activate(_tab.id),
             onSecondaryTapUp: (TapUpDetails details) =>
                 _openMenu(details.globalPosition),
-            onLongPress: () {
-              FluxerHaptics.medium();
-              _openMenuBelow();
-            },
+            customSemanticsActions: widget.semanticsActions,
             selected: active,
             container: true,
             showFocusRing: false,
@@ -267,7 +235,7 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
               final bool hovered = states.contains(WidgetState.hovered);
               final bool revealed =
                   active || hovered || states.contains(WidgetState.focused);
-              final Color foreground = active || hovered
+              final Color foreground = active || hovered || widget.isDragged
                   ? context.colors.textPrimary
                   : context.colors.textSecondary;
               final Widget? action = _action(l10n, revealed: revealed);
@@ -298,11 +266,7 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(6),
-                          color: active
-                              ? context.colors.backgroundModifierSelected
-                              : hovered
-                              ? context.colors.backgroundModifierHover
-                              : null,
+                          color: _background(active: active, hovered: hovered),
                         ),
                         child: _iconOnly
                             ? ExcludeSemantics(
@@ -314,16 +278,16 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                                       PositionedDirectional(
                                         top: 2,
                                         end: 2,
-                                        child: _count(
-                                          activity.mentions,
+                                        child: LocationTabMentionCount(
+                                          mentions: activity.mentions,
                                           corner: true,
                                         ),
                                       )
                                     else if (showUnread)
-                                      PositionedDirectional(
+                                      const PositionedDirectional(
                                         top: 6,
                                         end: 6,
-                                        child: _dot(),
+                                        child: LocationTabUnreadDot(),
                                       ),
                                   ],
                                 ),
@@ -360,14 +324,13 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                                           if (activity.mentions >
                                               0) ...<Widget>[
                                             const SizedBox(width: 6),
-                                            _count(
-                                              activity.mentions,
-                                              corner: false,
+                                            LocationTabMentionCount(
+                                              mentions: activity.mentions,
                                             ),
                                           ],
                                           if (showUnread) ...<Widget>[
                                             const SizedBox(width: 6),
-                                            _dot(),
+                                            const LocationTabUnreadDot(),
                                           ],
                                         ],
                                       ),

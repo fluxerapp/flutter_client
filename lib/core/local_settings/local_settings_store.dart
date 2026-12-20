@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/database/device/daos/local_settings_dao.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_legacy_import.dart';
 import 'package:fluxer_app/core/talker.dart';
 
@@ -41,11 +42,24 @@ class LocalSettingsStore extends ChangeNotifier {
         }
       }
       _dao = database.localSettingsDao;
+      _separateTabSettings();
     } on Object catch (error, stackTrace) {
       talker.error('[LocalSettings] Load failed', error, stackTrace);
       return;
     }
     _scheduleWrite();
+  }
+
+  void _separateTabSettings() {
+    final bool enabled = read(LocalSettingKeys.accountTabsEnabled);
+    for (final DeviceFlag flag in const <DeviceFlag>[
+      LocalSettingKeys.locationTabsEnabled,
+      LocalSettingKeys.navigationButtonsEnabled,
+    ]) {
+      if (!has(flag)) {
+        write(flag, enabled);
+      }
+    }
   }
 
   Future<bool> _importLegacy(DeviceDatabase database) async {
@@ -59,6 +73,9 @@ class LocalSettingsStore extends ChangeNotifier {
   }
 
   T read<T>(DeviceSettingKey<T> key) => _read(key, deviceSettingId(key));
+
+  bool has(DeviceSettingKey<Object?> key) =>
+      _values.containsKey(deviceSettingId(key));
 
   T readAccount<T>(AccountSettingKey<T> key, {required String userId}) =>
       _read(key, accountSettingId(key, userId));

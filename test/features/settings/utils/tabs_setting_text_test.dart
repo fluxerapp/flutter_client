@@ -29,37 +29,58 @@ void main() {
       hit.label,
   ];
 
-  testWidgets('phones name what the switch does there', (tester) async {
+  testWidgets('phones only offer fast account switching', (tester) async {
     useScreen(tester, const Size(390, 844));
-    expect(tabsSettingLabel(testL10n), testL10n.tabsSettingLabelPhone);
+    expect(accountsSettingLabel(testL10n), testL10n.tabsSettingLabelPhone);
     expect(
-      tabsSettingDescription(testL10n),
+      accountsSettingDescription(testL10n),
       testL10n.tabsSettingDescriptionPhone,
     );
     for (final String term in <String>[
-      testL10n.tabsSettingLabel,
+      testL10n.accountsSettingLabel,
       testL10n.tabsSettingLabelPhone,
-      testL10n.tabsSettingSearchMultipleAccounts,
     ]) {
       expect(search(term), contains(testL10n.tabsSettingLabelPhone));
     }
+    expect(
+      search(testL10n.tabsSettingLabel),
+      isNot(contains(testL10n.tabsSettingLabel)),
+    );
+    expect(
+      search(testL10n.navigationButtonsSettingLabel),
+      isNot(contains(testL10n.navigationButtonsSettingLabel)),
+    );
   });
 
-  testWidgets('tablets keep the tabs name in both orientations', (
+  testWidgets('tablets find every setting in both orientations', (
     tester,
   ) async {
     for (final Size size in const <Size>[Size(834, 1194), Size(1194, 834)]) {
       useScreen(tester, size);
-      expect(tabsSettingLabel(testL10n), testL10n.tabsSettingLabel);
+      for (final String label in <String>[
+        testL10n.accountsSettingLabel,
+        testL10n.accountBarSettingLabel,
+        testL10n.tabsSettingLabel,
+        testL10n.navigationButtonsSettingLabel,
+      ]) {
+        expect(search(label), contains(label));
+      }
     }
     expect(
       search(testL10n.tabsSettingLabelPhone),
-      contains(testL10n.tabsSettingLabel),
+      contains(testL10n.accountsSettingLabel),
     );
   });
 
-  test('desktop keeps the tabs name', () {
-    expect(tabsSettingLabel(testL10n), testL10n.tabsSettingLabel);
-    expect(tabsSettingDescription(testL10n), testL10n.tabsSettingDescription);
+  test('desktop speaks of the title bar', () {
+    expect(accountsSettingLabel(testL10n), testL10n.accountsSettingLabel);
+    expect(
+      tabsSettingDescription(testL10n),
+      testL10n.tabsSettingTitleBarDescription,
+    );
+    expect(
+      navigationButtonsSettingDescription(testL10n),
+      testL10n.navigationButtonsSettingTitleBarDescription,
+    );
   });
 }

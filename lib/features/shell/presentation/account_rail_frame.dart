@@ -11,10 +11,10 @@ class AccountRailFrame extends ConsumerWidget {
   final Widget? header;
 
   static bool isVisible(BuildContext context, WidgetRef ref) =>
-      ref.watch(accountRailAvailableProvider) && isWideLayout(context);
+      ref.watch(accountRailShownProvider) && isWideLayout(context);
 
   static bool canFocus(BuildContext context, WidgetRef ref) =>
-      ref.read(accountRailAvailableProvider) && isWideLayout(context);
+      ref.read(accountRailShownProvider) && isWideLayout(context);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -15,6 +15,7 @@ class QuickSwitcherDesktopResults extends StatelessWidget {
     required this.onPointerEnter,
     required this.onPointerMove,
     required this.onExecute,
+    required this.onExecuteInNewTab,
     required this.onContextMenu,
     super.key,
   });
@@ -30,6 +31,7 @@ class QuickSwitcherDesktopResults extends StatelessWidget {
   final ValueChanged<int> onPointerEnter;
   final ValueChanged<int> onPointerMove;
   final ValueChanged<QuickSwitcherResult> onExecute;
+  final ValueChanged<QuickSwitcherResult> onExecuteInNewTab;
   final void Function(QuickSwitcherResult result, Offset position)
   onContextMenu;
 
@@ -98,6 +100,7 @@ class QuickSwitcherDesktopResults extends StatelessWidget {
           onPointerEnter: () => onPointerEnter(index),
           onPointerMove: () => onPointerMove(index),
           onTap: () => onExecute(result),
+          onOpenInNewTab: () => onExecuteInNewTab(result),
         ),
       );
       previousWasRow = true;

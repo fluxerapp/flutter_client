@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/auth/domain/account_entry.dart';
 import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
@@ -87,7 +89,11 @@ class _AccountRailState extends ConsumerState<AccountRail> {
     setState(() => _hint = (userId: userId, center: center));
   }
 
-  Widget _buildList(List<AccountEntry> entries, AccountRailTone tone) {
+  Widget _buildList(
+    List<AccountEntry> entries,
+    AccountRailTone tone, {
+    required bool showsInstances,
+  }) {
     final Map<String, String> labels = instanceGroupLabels(entries);
     final List<List<AccountEntry>> groups = groupAccountEntries(entries);
     return Column(
@@ -121,9 +127,16 @@ class _AccountRailState extends ConsumerState<AccountRail> {
               entry: entry,
               tone: tone,
               focusNode: entry.isCurrent ? _currentNode : null,
+              showsInstance: showsInstances,
+              sharesInstance: group.length > 1,
               onTap: () => unawaited(openAccountEntry(context, ref, entry)),
               onMenu: (Offset position) => unawaited(
-                showAccountEntryMenu(ref, entry, position: position),
+                showAccountEntryMenu(
+                  ref,
+                  entry,
+                  position: position,
+                  inRail: true,
+                ),
               ),
               onHint: (BuildContext target, {required bool visible}) =>
                   _showHint(target, entry.account.userId, visible: visible),
@@ -172,7 +185,15 @@ class _AccountRailState extends ConsumerState<AccountRail> {
                     Flexible(
                       child: FluxerEdgeFadeScrollView(
                         controller: _scroll,
-                        child: _buildList(entries, tone),
+                        child: _buildList(
+                          entries,
+                          tone,
+                          showsInstances: ref.watch(
+                            deviceFlagProvider(
+                              LocalSettingKeys.accountBarInstanceIcons,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Padding(

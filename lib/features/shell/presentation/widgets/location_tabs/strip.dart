@@ -1,15 +1,25 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
+import 'package:fluxer_app/features/shell/domain/strip_item.dart';
+import 'package:fluxer_app/features/shell/domain/tab_arrangement.dart';
+import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/group_chip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/icon_button.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/strip_item_slot.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/tab.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tab_info_provider.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
 import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/shell/utils/location_tab_layout.dart';
+import 'package:fluxer_app/features/shell/utils/strip_drag.dart';
 import 'package:fluxer_app/features/ui/scroller/fluxer_edge_fade_scroll_view.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -18,12 +28,18 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 class LocationTabStrip extends ConsumerStatefulWidget {
   const LocationTabStrip({
     this.controlSize = kLocationTabHeight,
+    this.hitHeight = kLocationTabHeight,
     this.dragGap = 48,
+    this.showTabs = true,
+    this.showNavigation = true,
     super.key,
   });
 
   final double controlSize;
+  final double hitHeight;
   final double dragGap;
+  final bool showTabs;
+  final bool showNavigation;
 
   @override
   ConsumerState<LocationTabStrip> createState() => _LocationTabStripState();
@@ -32,10 +48,18 @@ class LocationTabStrip extends ConsumerStatefulWidget {
 class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
   static const double _kGap = 2;
   static const double _kNavMargin = 4;
+  static const Duration _kMove = Duration(milliseconds: 180);
 
   final ScrollController _scroll = ScrollController();
   final Map<String, FocusNode> _nodes = <String, FocusNode>{};
   final Map<String, GlobalKey> _keys = <String, GlobalKey>{};
+  List<StripBox> _boxes = const <StripBox>[];
+  Set<String>? _shown;
+  String? _order;
+  bool _isMoving = false;
+  Timer? _moveTimer;
+  StripDrag? _drag;
+  bool _dragEnded = false;
 
   @override
   void initState() {
@@ -45,7 +69,7 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
         locationTabsProvider.select((state) => state.limitRefusals),
         (int? previous, int next) {
           if (previous != null && next > previous) {
-            showTabLimitToast(ref);
+            showTabLimitToast(ref.container);
           }
         },
       )
@@ -70,6 +94,8 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
 
   @override
   void dispose() {
+    _moveTimer?.cancel();
+    HardwareKeyboard.instance.removeHandler(_cancelDragOnEscape);
     _scroll.dispose();
     for (final FocusNode node in _nodes.values) {
       node.dispose();
@@ -114,15 +140,15 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
     if (event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
-    final List<LocationTab> tabs = ref.read(locationTabsProvider).tabs;
-    final int index = tabs.indexWhere(
-      (LocationTab tab) => _nodes[tab.id]?.hasPrimaryFocus ?? false,
+    final List<StripItem> items = ref.read(locationTabsProvider).stripItems;
+    final int index = items.indexWhere(
+      (StripItem item) => _nodes[item.id]?.hasPrimaryFocus ?? false,
     );
     if (index < 0) {
       return KeyEventResult.ignored;
     }
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    final int count = tabs.length;
+    final int count = items.length;
     final LogicalKeyboardKey key = event.logicalKey;
     final int target;
     if (key == LogicalKeyboardKey.arrowRight) {
@@ -136,7 +162,7 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
     } else {
       return KeyEventResult.ignored;
     }
-    final String id = tabs[target].id;
+    final String id = items[target].id;
     _nodes[id]?.requestFocus();
     _reveal(id);
     return KeyEventResult.handled;
@@ -150,12 +176,12 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
     });
   }
 
-  void _syncNodes(List<LocationTab> tabs) {
+  void _syncNodes(List<StripItem> items, String? activeId) {
     final Set<String> ids = <String>{
-      for (final LocationTab tab in tabs) tab.id,
+      for (final StripItem item in items) item.id,
     };
     for (final String id in ids) {
-      _nodes.putIfAbsent(id, () => FocusNode(debugLabel: 'LocationTab'));
+      _nodes.putIfAbsent(id, () => FocusNode(debugLabel: 'LocationTabStrip'));
       _keys.putIfAbsent(id, GlobalKey.new);
     }
     for (final String stale
@@ -164,36 +190,259 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
       _keys.remove(stale);
       WidgetsBinding.instance.addPostFrameCallback((_) => node.dispose());
     }
-    for (final LocationTab tab in tabs) {
-      _nodes[tab.id]!.skipTraversal =
-          tab.id != ref.read(locationTabsProvider).activeId;
+    for (final String id in ids) {
+      _nodes[id]!.skipTraversal = id != activeId;
     }
   }
 
-  Widget _buildTabs(LocationTabsState state, double available) {
-    final Map<String, double> widths = locationTabWidths(state, available);
+  void _startMoving() {
+    _isMoving = true;
+    _moveTimer?.cancel();
+    _moveTimer = Timer(_kMove, () {
+      if (mounted) {
+        setState(() => _isMoving = false);
+      }
+    });
+  }
+
+  void _noteOrder(List<StripItem> items) {
+    final String order = items
+        .map(
+          (StripItem item) => switch (item) {
+            GroupStripItem(:final TabGroup group) =>
+              '${group.id}${group.collapsed}${group.name}',
+            TabStripItem(:final LocationTab tab) => '${tab.id}${tab.groupId}',
+          },
+        )
+        .join(' ');
+    if (_order != null && _order != order) {
+      _startMoving();
+      if (_drag case final StripDrag drag) {
+        HardwareKeyboard.instance.removeHandler(_cancelDragOnEscape);
+        _drag = null;
+        _dragEnded = items.any((StripItem item) => item.id == drag.id);
+      }
+    }
+    _order = order;
+  }
+
+  void _onDrag(String id, double delta) {
+    if (_dragEnded) {
+      return;
+    }
+    StripDrag? drag = _drag;
+    if (drag == null) {
+      drag = StripDrag.begin(
+        ref.read(locationTabsProvider),
+        id,
+        boxes: _boxes,
+        gap: kLocationTabGap,
+      );
+      if (drag == null) {
+        return;
+      }
+      _drag = drag;
+      HardwareKeyboard.instance.addHandler(_cancelDragOnEscape);
+    }
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    setState(() => drag!.follow(rtl ? -delta : delta));
+  }
+
+  void _endDrag({bool keepsPlace = true}) {
+    final StripDrag? drag = _drag;
+    if (drag == null) {
+      return;
+    }
+    HardwareKeyboard.instance.removeHandler(_cancelDragOnEscape);
+    final StripSlot? change = keepsPlace ? drag.change : null;
+    setState(() {
+      _drag = null;
+      _startMoving();
+    });
+    if (change != null) {
+      ref.read(locationTabsProvider.notifier).place(drag.id, change);
+    }
+  }
+
+  void _finishDrag() {
+    _endDrag();
+    _dragEnded = false;
+  }
+
+  void _abortDrag() {
+    _endDrag(keepsPlace: false);
+    _dragEnded = false;
+  }
+
+  bool _cancelDragOnEscape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        _drag == null) {
+      return false;
+    }
+    _endDrag(keepsPlace: false);
+    _dragEnded = true;
+    return true;
+  }
+
+  void _openMenu(String id) {
+    final BuildContext? target = _keys[id]?.currentContext;
+    if (target == null || !target.mounted) {
+      return;
+    }
+    final LocationTabsState state = ref.read(locationTabsProvider);
+    final Offset position = stripMenuPosition(target);
+    final LocationTab? tab = state.tabWithId(id);
+    unawaited(
+      tab == null
+          ? showTabGroupMenu(ref, id, position: position)
+          : showLocationTabMenu(ref, tab, position: position),
+    );
+  }
+
+  Map<CustomSemanticsAction, VoidCallback> _moveActions(
+    LocationTabsState state,
+    String id,
+  ) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final int right = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    final LocationTabs tabs = ref.read(locationTabsProvider.notifier);
+    return <CustomSemanticsAction, VoidCallback>{
+      if (state.canShift(id, -right))
+        CustomSemanticsAction(label: l10n.tabsShortcutMoveLeft): () =>
+            tabs.shift(id, -right),
+      if (state.canShift(id, right))
+        CustomSemanticsAction(label: l10n.tabsShortcutMoveRight): () =>
+            tabs.shift(id, right),
+    };
+  }
+
+  Widget _buildItem(
+    LocationTabsState state,
+    StripItem item, {
+    required double width,
+    required int position,
+    required int count,
+  }) {
+    final StripDrag? drag = _drag;
+    switch (item) {
+      case GroupStripItem(:final TabGroup group):
+        return SizedBox(
+          width: width,
+          child: TabGroupChip(
+            group: group,
+            count: state.tabsInGroup(group.id).length,
+            height: widget.hitHeight,
+            focusNode: _nodes[group.id]!,
+            semanticsActions: _moveActions(state, group.id),
+            isDropTarget: drag?.dropGroupId == group.id,
+          ),
+        );
+      case TabStripItem(:final LocationTab tab):
+        final bool dragged = drag?.id == tab.id;
+        return LocationTabView(
+          tab: tab,
+          position: position,
+          count: count,
+          width: width,
+          height: widget.hitHeight,
+          focusNode: _nodes[tab.id]!,
+          onClosedFromKeyboard: _focusActive,
+          isDragged: dragged,
+          semanticsActions: _moveActions(state, tab.id),
+          tint: state
+              .groupWithId(dragged ? drag?.slot?.groupId : tab.groupId)
+              ?.color
+              .color,
+        );
+    }
+  }
+
+  Widget _buildTabs(
+    LocationTabsState state,
+    List<StripItem> items,
+    Map<String, LocationTabActivity> activity,
+    double available,
+  ) {
+    final Map<String, double> chips = <String, double>{
+      for (final StripItem item in items)
+        if (item is GroupStripItem)
+          item.id: TabGroupChip.widthOf(
+            context,
+            item.group,
+            activity[item.id]!,
+          ),
+    };
+    final List<LocationTab> tabs = state.visibleTabs;
+    final Map<String, double> widths = locationTabWidths(
+      tabs,
+      state.activeId,
+      chips.values.fold(
+        available,
+        (double room, double chip) => room - chip - kLocationTabGap,
+      ),
+    );
+    _boxes = layOutStrip(
+      items,
+      widthOf: (StripItem item) => chips[item.id] ?? widths[item.id]!,
+      gap: kLocationTabGap,
+    );
+    final Set<String>? shown = _shown;
+    _shown = <String>{for (final StripItem item in items) item.id};
+    final StripDrag? drag = _drag;
+    final bool still = context.motion.normal == Duration.zero;
+    final Duration move = still || drag == null && !_isMoving
+        ? Duration.zero
+        : _kMove;
+    final List<(StripItem, StripBox)> placed = <(StripItem, StripBox)>[
+      for (final (int index, StripItem item) in items.indexed)
+        (item, _boxes[index]),
+    ];
     return Listener(
       onPointerSignal: _onPointerSignal,
       child: FluxerEdgeFadeScrollView(
         controller: _scroll,
         axis: Axis.horizontal,
-        child: Row(
-          spacing: kLocationTabGap,
-          children: <Widget>[
-            for (final (int index, LocationTab tab) in state.tabs.indexed)
-              KeyedSubtree(
-                key: _keys[tab.id],
-                child: LocationTabView(
-                  tab: tab,
-                  position: index + 1,
-                  count: state.tabs.length,
-                  width: widths[tab.id]!,
-                  height: widget.controlSize,
-                  focusNode: _nodes[tab.id]!,
-                  onClosedFromKeyboard: _focusActive,
-                ),
-              ),
-          ],
+        child: SizedBox(
+          width: _boxes.isEmpty ? 0 : _boxes.last.start + _boxes.last.width,
+          height: widget.hitHeight,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              for (final bool moving in const <bool>[false, true])
+                for (final (StripItem item, StripBox box) in placed)
+                  if ((drag?.moves(item.id) ?? false) == moving)
+                    AnimatedPositionedDirectional(
+                      key: ValueKey<String>(item.id),
+                      duration: moving ? Duration.zero : move,
+                      curve: Curves.ease,
+                      start: drag?.startOf(box) ?? box.start,
+                      top: 0,
+                      bottom: 0,
+                      child: StripItemSlot(
+                        key: _keys[item.id],
+                        id: item.id,
+                        entrance:
+                            still || shown == null || shown.contains(item.id)
+                            ? Duration.zero
+                            : _kMove,
+                        onDrag: _onDrag,
+                        onDragEnd: _finishDrag,
+                        onDragCancel: _abortDrag,
+                        onHold: _openMenu,
+                        child: _buildItem(
+                          state,
+                          item,
+                          width: box.width,
+                          position: item is TabStripItem
+                              ? tabs.indexOf(item.tab) + 1
+                              : 0,
+                          count: tabs.length,
+                        ),
+                      ),
+                    ),
+            ],
+          ),
         ),
       ),
     );
@@ -204,13 +453,25 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final LocationTabsState state = ref.watch(locationTabsProvider);
     final LocationTabs tabs = ref.read(locationTabsProvider.notifier);
-    _syncNodes(state.tabs);
+    final List<StripItem> items = state.stripItems;
+    final Map<String, LocationTabActivity> activity =
+        <String, LocationTabActivity>{
+          for (final StripItem item in items)
+            if (item is GroupStripItem)
+              item.id: ref.watch(tabGroupActivityProvider(item.id)),
+        };
+    _syncNodes(items, state.activeId);
+    _noteOrder(items);
     final double control = widget.controlSize;
-    final double fixed = control * 3 + _kGap * 3 + _kNavMargin + widget.dragGap;
+    final Size hitArea = Size(control, widget.hitHeight);
+    final double fixed =
+        (widget.showNavigation ? control * 2 + _kGap * 2 + _kNavMargin : 0) +
+        (widget.showTabs ? control + _kGap : 0) +
+        widget.dragGap;
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: l10n.tabsLabel,
+      label: widget.showTabs ? l10n.tabsLabel : null,
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -224,39 +485,43 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
               );
               return Row(
                 children: <Widget>[
-                  LocationTabIconButton(
-                    icon: PhosphorIconsBold.arrowLeft,
-                    label: l10n.tabsBack,
-                    hitArea: Size.square(control),
-                    enabled: state.canGoBack,
-                    onTap: tabs.goBack,
-                  ),
-                  const SizedBox(width: _kGap),
-                  LocationTabIconButton(
-                    icon: PhosphorIconsBold.arrowRight,
-                    label: l10n.tabsForward,
-                    hitArea: Size.square(control),
-                    enabled: state.canGoForward,
-                    onTap: tabs.goForward,
-                  ),
-                  const SizedBox(width: _kGap + _kNavMargin),
-                  Flexible(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: available),
-                      child: _buildTabs(state, available),
+                  if (widget.showNavigation) ...<Widget>[
+                    LocationTabIconButton(
+                      icon: PhosphorIconsBold.arrowLeft,
+                      label: l10n.tabsBack,
+                      hitArea: hitArea,
+                      enabled: state.canGoBack,
+                      onTap: tabs.goBack,
                     ),
-                  ),
-                  const SizedBox(width: _kGap),
-                  LocationTabIconButton(
-                    icon: PhosphorIconsBold.plus,
-                    label: l10n.tabsNew,
-                    tooltip: state.atLimit
-                        ? l10n.tabsLimitTooltip
-                        : l10n.tabsNew,
-                    hitArea: Size.square(control),
-                    enabled: !state.atLimit,
-                    onTap: () => openNewLocationTab(ref),
-                  ),
+                    const SizedBox(width: _kGap),
+                    LocationTabIconButton(
+                      icon: PhosphorIconsBold.arrowRight,
+                      label: l10n.tabsForward,
+                      hitArea: hitArea,
+                      enabled: state.canGoForward,
+                      onTap: tabs.goForward,
+                    ),
+                    const SizedBox(width: _kGap + _kNavMargin),
+                  ],
+                  if (widget.showTabs) ...<Widget>[
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: available),
+                        child: _buildTabs(state, items, activity, available),
+                      ),
+                    ),
+                    const SizedBox(width: _kGap),
+                    LocationTabIconButton(
+                      icon: PhosphorIconsBold.plus,
+                      label: l10n.tabsNew,
+                      tooltip: state.atLimit
+                          ? l10n.tabsLimitTooltip
+                          : l10n.tabsNew,
+                      hitArea: hitArea,
+                      enabled: !state.atLimit,
+                      onTap: () => unawaited(openNewLocationTab(ref)),
+                    ),
+                  ],
                   SizedBox(width: widget.dragGap),
                 ],
               );

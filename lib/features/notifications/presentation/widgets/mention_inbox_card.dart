@@ -9,6 +9,8 @@ import 'package:fluxer_app/features/chat/providers/channel/message_permissions_p
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/notifications/domain/mention_header.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/notification_row.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -54,13 +56,18 @@ class MentionInboxCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Message? msg = message;
-    return NotificationRowSurface(
-      onTap: msg == null ? null : () => onJump(msg),
-      onLongPress: () => _showActions(context, l10n),
-      semanticLabel: l10n.notificationsJump,
-      child: msg == null
-          ? _buildUnavailable(context, l10n)
-          : _buildMention(context, ref, l10n, msg),
+    return NewTabClickArea.resolved(
+      resolve: msg == null
+          ? null
+          : () => messageTabRoute(ref.container, msg, guildId: previewGuildId),
+      child: NotificationRowSurface(
+        onTap: msg == null ? null : () => onJump(msg),
+        onLongPress: () => _showActions(context, l10n),
+        semanticLabel: l10n.notificationsJump,
+        child: msg == null
+            ? _buildUnavailable(context, l10n)
+            : _buildMention(context, ref, l10n, msg),
+      ),
     );
   }
 

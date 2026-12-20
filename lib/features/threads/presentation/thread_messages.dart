@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
@@ -13,6 +14,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_i
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_skeleton.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
 import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
 import 'package:fluxer_app/features/threads/providers/entered_from_parent_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -211,54 +213,60 @@ class MessageThreadChip extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 6),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Material(
-          color: context.colors.backgroundHeaderSecondary,
-          borderRadius: BorderRadius.circular(8),
-          child: InkWell(
+        child: NewTabClickArea(
+          route: RoutePaths.guildChannel(resolvedGuildId, message.id),
+          child: Material(
+            color: context.colors.backgroundHeaderSecondary,
             borderRadius: BorderRadius.circular(8),
-            onTap: () => unawaited(
-              openThreadById(
-                context,
-                ref,
-                guildId: resolvedGuildId,
-                threadId: message.id,
-                fromParent: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => unawaited(
+                openThreadById(
+                  context,
+                  ref,
+                  guildId: resolvedGuildId,
+                  threadId: message.id,
+                  fromParent: true,
+                ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  PhosphorIcon(
-                    PhosphorIconsBold.chatsCircle,
-                    size: 16,
-                    color: context.colors.textSecondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textStyles.label.copyWith(
-                        color: context.colors.textPrimary,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    PhosphorIcon(
+                      PhosphorIconsBold.chatsCircle,
+                      size: 16,
+                      color: context.colors.textSecondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.label.copyWith(
+                          color: context.colors.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.threadMessageCount(count),
-                    style: context.textStyles.bodySmall.copyWith(
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.threadMessageCount(count),
+                      style: context.textStyles.bodySmall.copyWith(
+                        color: countColor,
+                      ),
+                    ),
+                    PhosphorIcon(
+                      PhosphorIconsBold.caretRight,
+                      size: 12,
                       color: countColor,
                     ),
-                  ),
-                  PhosphorIcon(
-                    PhosphorIconsBold.caretRight,
-                    size: 12,
-                    color: countColor,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

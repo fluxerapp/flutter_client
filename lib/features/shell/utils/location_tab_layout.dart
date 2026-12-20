@@ -10,15 +10,16 @@ const double kLocationTabIconOnlyWidth = 40;
 const double kLocationTabGap = 2;
 
 Map<String, double> locationTabWidths(
-  LocationTabsState state,
+  List<LocationTab> tabs,
+  String? activeId,
   double available,
 ) {
-  final int inactive = math.max(0, state.tabs.length - 1);
+  final int inactive = math.max(0, tabs.length - 1);
   final double room = available - inactive * kLocationTabGap;
   final double spare = room - kLocationTabActiveMinWidth;
   if (inactive * kLocationTabMinWidth <= spare) {
-    return _shareWidth(state, room, <String>{
-      for (final LocationTab tab in state.tabs) tab.id,
+    return _shareWidth(tabs, activeId, room, <String>{
+      for (final LocationTab tab in tabs) tab.id,
     });
   }
   final int labelled =
@@ -26,11 +27,14 @@ Map<String, double> locationTabWidths(
               (kLocationTabMinWidth - kLocationTabIconOnlyWidth))
           .floor()
           .clamp(0, inactive);
-  final int active = math.max(0, state.activeIndex);
+  final int active = math.max(
+    0,
+    tabs.indexWhere((LocationTab tab) => tab.id == activeId),
+  );
   final List<(int, LocationTab)> byDistance =
       <(int, LocationTab)>[
-        for (final (int index, LocationTab tab) in state.tabs.indexed)
-          if (tab.id != state.activeId) (index, tab),
+        for (final (int index, LocationTab tab) in tabs.indexed)
+          if (tab.id != activeId) (index, tab),
       ]..sort(((int, LocationTab) a, (int, LocationTab) b) {
         final int distance = (a.$1 - active).abs().compareTo(
           (b.$1 - active).abs(),
@@ -38,19 +42,21 @@ Map<String, double> locationTabWidths(
         return distance != 0 ? distance : a.$1.compareTo(b.$1);
       });
   final Set<String> wide = <String>{
-    ?state.activeId,
+    ?activeId,
     for (final (int, LocationTab) entry in byDistance.take(labelled))
       entry.$2.id,
   };
   return _shareWidth(
-    state,
+    tabs,
+    activeId,
     room - (inactive - labelled) * kLocationTabIconOnlyWidth,
     wide,
   );
 }
 
 Map<String, double> _shareWidth(
-  LocationTabsState state,
+  List<LocationTab> tabs,
+  String? activeId,
   double room,
   Set<String> wide,
 ) {
@@ -62,10 +68,10 @@ Map<String, double> _shareWidth(
       ? (room - kLocationTabActiveMinWidth) / others
       : even;
   return <String, double>{
-    for (final LocationTab tab in state.tabs)
+    for (final LocationTab tab in tabs)
       tab.id: !wide.contains(tab.id)
           ? kLocationTabIconOnlyWidth
-          : tab.id == state.activeId
+          : tab.id == activeId
           ? active
           : other,
   };
