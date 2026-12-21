@@ -179,6 +179,76 @@ void main() {
     );
   });
 
+  for (final (DeclaredAgeUnlockOutcome outcome, String Function() hint)
+      in <(DeclaredAgeUnlockOutcome, String Function())>[
+        (
+          DeclaredAgeUnlockOutcome.declined,
+          () => testL10n.ageRangeUnlockDeclined,
+        ),
+        (
+          DeclaredAgeUnlockOutcome.unavailable,
+          () => testL10n.ageRangeUnlockUnavailableGoogle,
+        ),
+        (
+          DeclaredAgeUnlockOutcome.notNeeded,
+          () => testL10n.ageRangeUnlockNotNeeded,
+        ),
+        (
+          DeclaredAgeUnlockOutcome.deviceNotTrusted,
+          () => testL10n.ageRangeUnlockDeviceNotTrusted,
+        ),
+        (
+          DeclaredAgeUnlockOutcome.refused,
+          () => testL10n.matureMediaBlurSkipFailed,
+        ),
+        (
+          DeclaredAgeUnlockOutcome.failed,
+          () => testL10n.matureMediaBlurSkipFailed,
+        ),
+      ]) {
+    testWidgets(
+      'announces a hint on Android when the outcome is ${outcome.name}',
+      (WidgetTester tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          _app(result: (report: null, outcome: outcome, serverMessage: null)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(hint()), findsOneWidget);
+        expect(
+          tester.getSemantics(find.text(hint())),
+          matchesSemantics(label: hint(), isLiveRegion: true),
+        );
+        expect(find.text(testL10n.matureMediaBlurSkipButton), findsOneWidget);
+        semantics.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
+  }
+
+  testWidgets(
+    'shows the generic failure on iOS when the outcome is unavailable',
+    (WidgetTester tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await tester.pumpWidget(
+        _app(
+          result: (
+            report: null,
+            outcome: DeclaredAgeUnlockOutcome.unavailable,
+            serverMessage: null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(testL10n.matureMediaBlurSkipFailed), findsOneWidget);
+      expect(find.text(testL10n.ageRangeUnlockUnavailableGoogle), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+
   testWidgets('shows nothing once the server reports an adult', (
     WidgetTester tester,
   ) async {

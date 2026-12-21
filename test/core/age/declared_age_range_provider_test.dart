@@ -454,6 +454,7 @@ void main() {
             DeclaredAgeUnlockOutcome.notInstalledFromPlay,
           ),
           ('declined', DeclaredAgeUnlockOutcome.declined),
+          ('unavailable', DeclaredAgeUnlockOutcome.unavailable),
         ]) {
       final _Harness harness = _Harness(
         platform: TargetPlatform.android,
@@ -548,14 +549,39 @@ void main() {
     expect(harness.sends, <String>['submitPlay']);
   });
 
-  test('server refusals end quietly or with a plain message', () async {
+  test(
+    'a missing Google Play bridge reports Google Play as unavailable',
+    () async {
+      final _Harness harness = _Harness(
+        platform: TargetPlatform.android,
+        payload: null,
+      );
+
+      expect(await harness.unlock(), isFalse);
+      expect(harness.outcome, DeclaredAgeUnlockOutcome.unavailable);
+      expect(harness.api.calls, isEmpty);
+    },
+  );
+
+  test('a device that fails the Play device check is told so', () async {
+    final _Harness harness = _Harness(platform: TargetPlatform.android);
+    harness.api.playSubmitError = _refusal(
+      'PLAY_INTEGRITY_DEVICE_NOT_TRUSTED',
+      status: 403,
+    );
+
+    expect(await harness.unlock(), isFalse);
+    expect(harness.outcome, DeclaredAgeUnlockOutcome.deviceNotTrusted);
+  });
+
+  test('server refusals end with a plain message', () async {
     for (final (String code, DeclaredAgeUnlockOutcome outcome)
         in <(String, DeclaredAgeUnlockOutcome)>[
           (
             'DATE_OF_BIRTH_REQUIRED',
             DeclaredAgeUnlockOutcome.dateOfBirthRequired,
           ),
-          ('AGE_RANGE_NOT_NEEDED', DeclaredAgeUnlockOutcome.refused),
+          ('AGE_RANGE_NOT_NEEDED', DeclaredAgeUnlockOutcome.notNeeded),
           ('AGE_RANGE_NOT_ADULT', DeclaredAgeUnlockOutcome.refused),
           (
             'FEATURE_NOT_AVAILABLE_SELF_HOSTED',
