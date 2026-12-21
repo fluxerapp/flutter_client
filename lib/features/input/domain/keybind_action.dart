@@ -114,6 +114,7 @@ enum KeybindAction {
   tabsTogglePin,
   tabsMoveLeft,
   tabsMoveRight,
+  tabsToggleSplit,
   tabsToggleAccountBar,
   tabsGoTo1,
   tabsGoTo2,

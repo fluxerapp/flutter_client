@@ -24191,6 +24191,35 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   String get tabsShortcutPin => 'Pin or unpin tab';
 
   @override
+  String get tabsShortcutSplit => 'Open or close split view';
+
+  @override
+  String get tabsSplitOpen => 'Open in split view';
+
+  @override
+  String get tabsSplitReverse => 'Reverse views';
+
+  @override
+  String get tabsSplitExit => 'Exit split view';
+
+  @override
+  String get tabsSplitOpenAsMain => 'Open as main view';
+
+  @override
+  String get tabsSplitOptions => 'Split view options';
+
+  @override
+  String get tabsSplitMainView => 'Main view';
+
+  @override
+  String tabsSplitPane(String name) {
+    return '$name, in split view';
+  }
+
+  @override
+  String get tabsSplitResize => 'Resize split view';
+
+  @override
   String get tabsShortcutMoveLeft => 'Move tab left';
 
   @override

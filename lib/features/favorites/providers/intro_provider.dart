@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/picker_request_provider.dart';
 
@@ -65,7 +66,11 @@ class FavoritesIntroNotifier extends Notifier<FavoritesIntroState> {
       return;
     }
     state = state.copyWith(pendingItemId: () => itemId);
-    ref.read(favoritesPickerRequestProvider.notifier).request();
+    ref
+        .read(chatPanesProvider.notifier)
+        .focused
+        .read(favoritesPickerRequestProvider.notifier)
+        .request();
   }
 
   void noteRemoved(List<String> itemIds) {

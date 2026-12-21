@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/background_bleed.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/material_wrap.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -61,15 +62,19 @@ class FluxerFullscreenFlow {
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
-  }) => _push<T>(context, _FluxerFlowRoute<T>(builder: builder));
+  }) => _push<T>(
+    context,
+    _FluxerFlowRoute<T>(builder: keepOpenerScope(context, builder)),
+  );
 
   static Future<T?> push<T>(
     BuildContext context, {
     required WidgetBuilder builder,
   }) {
+    final WidgetBuilder scoped = keepOpenerScope(context, builder);
     final Route<T> route = defaultTargetPlatform == TargetPlatform.iOS
-        ? CupertinoPageRoute<T>(builder: builder)
-        : MaterialPageRoute<T>(builder: builder);
+        ? CupertinoPageRoute<T>(builder: scoped)
+        : MaterialPageRoute<T>(builder: scoped);
     return _push<T>(context, route);
   }
 

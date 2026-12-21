@@ -3,12 +3,14 @@ import 'dart:collection';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_window.dart';
+import 'package:fluxer_app/features/chat/domain/pane_role.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/message_sync.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/role_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -27,6 +29,10 @@ class ParkedWindows {
       LinkedHashMap<String, ParkedChannelWindow>();
 
   String? _forgottenLiveChannelId;
+
+  int get limit => ref.read(chatPaneRoleProvider) == ChatPaneRole.side
+      ? kMaxSideParkedWindows
+      : kMaxParkedWindows;
 
   void appendCreatedToParkedWindow(MessageRealtimeEvent ev) {
     if (ev is! MessageCreated) {
@@ -214,7 +220,7 @@ class ParkedWindows {
       hasMoreNewerMessages: state.hasMoreNewerMessages || trim.droppedNewer,
       scrollAnchor: _ctx.switcher.scrollAnchorSources[channelId]?.call(),
     );
-    while (parkedWindows.length > kMaxParkedWindows) {
+    while (parkedWindows.length > limit) {
       dropParkedWindow(parkedWindows.keys.first);
     }
   }
@@ -239,7 +245,9 @@ class ParkedWindows {
       return;
     }
     _ctx.displayWarmer.release(channelId);
-    ref.read(messageReferencesProvider.notifier).clearChannel(channelId);
+    if (!_ctx.outbox.channelHeldElsewhere(channelId)) {
+      ref.read(messageReferencesProvider.notifier).clearChannel(channelId);
+    }
   }
 
   bool canRestoreParkedWindow(ParkedChannelWindow parked, String channelId) {
@@ -256,6 +264,8 @@ class ParkedWindows {
 }
 
 const kMaxParkedWindows = 16;
+
+const kMaxSideParkedWindows = 4;
 
 class ParkedChannelWindow {
   const ParkedChannelWindow({

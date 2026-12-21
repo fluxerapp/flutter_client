@@ -29493,6 +29493,47 @@
   "@tabsShortcutPin": {
     "description": "Shortcut label that pins or unpins the current tab."
   },
+  "tabsShortcutSplit": "Open or close split view",
+  "@tabsShortcutSplit": {
+    "description": "Shortcut label that shows the current tab next to the nearest conversation tab, or ends split view when it is open."
+  },
+  "tabsSplitOpen": "Open in split view",
+  "@tabsSplitOpen": {
+    "description": "Tab menu item that shows this conversation next to the current tab. Also the label on the highlighted half of the window while a tab is dragged to its edge."
+  },
+  "tabsSplitReverse": "Reverse views",
+  "@tabsSplitReverse": {
+    "description": "Menu item that swaps the left and right sides of split view."
+  },
+  "tabsSplitExit": "Exit split view",
+  "@tabsSplitExit": {
+    "description": "Menu item and button that ends split view and keeps both tabs open."
+  },
+  "tabsSplitOpenAsMain": "Open as main view",
+  "@tabsSplitOpenAsMain": {
+    "description": "Button in the header of the right side of split view that ends split view and shows this conversation full width."
+  },
+  "tabsSplitOptions": "Split view options",
+  "@tabsSplitOptions": {
+    "description": "Button in the header of the right side of split view that opens a menu of split view actions."
+  },
+  "tabsSplitMainView": "Main view",
+  "@tabsSplitMainView": {
+    "description": "Accessible name of the left side of split view, which shows the current page."
+  },
+  "tabsSplitPane": "{name}, in split view",
+  "@tabsSplitPane": {
+    "description": "Accessible name of the right side of split view, and of a tab that is one half of split view. {name} is the conversation or tab name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsSplitResize": "Resize split view",
+  "@tabsSplitResize": {
+    "description": "Accessible name of the divider between the two sides of split view. The arrow keys move it."
+  },
   "tabsShortcutMoveLeft": "Move tab left",
   "@tabsShortcutMoveLeft": {
     "description": "Shortcut label that moves the current tab one place to the left."

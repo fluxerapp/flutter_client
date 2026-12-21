@@ -1,4 +1,6 @@
+import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 
 const int kMaxLocationTabs = 9;
 
@@ -100,6 +102,14 @@ String locationTabPlace(String route) {
   return '$prefix${segments.take(2).join('/')}';
 }
 
+bool sameTabPlace(String a, String b) {
+  if (locationTabPlace(a) == locationTabPlace(b)) {
+    return true;
+  }
+  final String? first = extractChannelId(Uri.parse(a).path);
+  return first != null && first == extractChannelId(Uri.parse(b).path);
+}
+
 class LocationTabsState {
   const LocationTabsState({
     this.tabs = const <LocationTab>[],
@@ -107,6 +117,8 @@ class LocationTabsState {
     this.activeId,
     this.newTabTarget = NewTabTarget.quickSwitcher,
     this.limitRefusals = 0,
+    this.split,
+    this.splitFocus = SplitSide.left,
   });
 
   final List<LocationTab> tabs;
@@ -114,6 +126,8 @@ class LocationTabsState {
   final String? activeId;
   final NewTabTarget newTabTarget;
   final int limitRefusals;
+  final TabSplit? split;
+  final SplitSide splitFocus;
 
   int get activeIndex =>
       tabs.indexWhere((LocationTab tab) => tab.id == activeId);
@@ -134,6 +148,27 @@ class LocationTabsState {
 
   bool get atLimit => tabs.length >= kMaxLocationTabs;
 
+  TabSplit? get pairedSplit {
+    final TabSplit? current = split;
+    return current != null &&
+            tabWithId(current.leftId) != null &&
+            tabWithId(current.rightId) != null
+        ? current
+        : null;
+  }
+
+  TabSplit? get shownSplit {
+    final TabSplit? paired = pairedSplit;
+    return paired != null && paired.leftId == activeId ? paired : null;
+  }
+
+  String? get focusedTabId {
+    final TabSplit? shown = shownSplit;
+    return shown != null && splitFocus == SplitSide.right
+        ? shown.rightId
+        : activeId;
+  }
+
   bool get canGoBack => activeTab?.back.isNotEmpty ?? false;
 
   bool get canGoForward => activeTab?.forward.isNotEmpty ?? false;
@@ -153,11 +188,15 @@ class LocationTabsState {
     String? activeId,
     NewTabTarget? newTabTarget,
     int? limitRefusals,
+    TabSplit? Function()? split,
+    SplitSide? splitFocus,
   }) => LocationTabsState(
     tabs: tabs ?? this.tabs,
     groups: groups ?? this.groups,
     activeId: activeId ?? this.activeId,
     newTabTarget: newTabTarget ?? this.newTabTarget,
     limitRefusals: limitRefusals ?? this.limitRefusals,
+    split: split == null ? this.split : split(),
+    splitFocus: splitFocus ?? this.splitFocus,
   );
 }

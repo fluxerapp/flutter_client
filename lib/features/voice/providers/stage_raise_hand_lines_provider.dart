@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_nonce.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_raise_hand_line.dart';
@@ -17,6 +18,8 @@ class StageRaiseHandLines extends _$StageRaiseHandLines {
   void post(String channelId, StageAudienceRow row) {
     final String messageId = clientNonceGenerator.next();
     final bool inserted = ref
+        .read(chatPanesProvider.notifier)
+        .chatFor(channelId)
         .read(chatViewModelProvider.notifier)
         .insertLocalMessage(
           Message(
@@ -49,9 +52,12 @@ class StageRaiseHandLines extends _$StageRaiseHandLines {
       return;
     }
     state = Map<String, StageRaiseHandLine>.of(state)..remove(messageId);
-    ref
-        .read(chatViewModelProvider.notifier)
-        .removeLocalMessage(line.channelId, messageId);
+    for (final ProviderContainer chat
+        in ref.read(chatPanesProvider.notifier).all) {
+      chat
+          .read(chatViewModelProvider.notifier)
+          .removeLocalMessage(line.channelId, messageId);
+    }
   }
 
   void retire(String? channelId, Set<String> raisedUserIds) {

@@ -223,6 +223,8 @@ String keybindActionLabel(
       return l10n.tabsShortcutPrevious;
     case KeybindAction.tabsTogglePin:
       return l10n.tabsShortcutPin;
+    case KeybindAction.tabsToggleSplit:
+      return l10n.tabsShortcutSplit;
     case KeybindAction.tabsMoveLeft:
       return l10n.tabsShortcutMoveLeft;
     case KeybindAction.tabsMoveRight:

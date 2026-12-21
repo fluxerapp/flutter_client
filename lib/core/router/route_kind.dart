@@ -86,6 +86,19 @@ String? extractChannelId(String location) {
   return null;
 }
 
+String? extractMessageId(String location) {
+  final List<String> segments = location
+      .split('/')
+      .where((String segment) => segment.isNotEmpty)
+      .toList();
+  if (segments.length < 4 ||
+      segments.first != 'channels' ||
+      segments[3] == 'call') {
+    return null;
+  }
+  return segments[3];
+}
+
 String? deletedChannelExitPath({
   required String location,
   required String channelId,

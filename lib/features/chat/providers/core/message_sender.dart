@@ -37,6 +37,7 @@ import 'package:fluxer_app/features/chat/providers/channel/poll_access_provider.
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/local_send_codec.dart';
+import 'package:fluxer_app/features/chat/providers/core/local_sends.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/chat/providers/messages/abandoned_message_sends_provider.dart';
@@ -1044,8 +1045,8 @@ class MessageSender {
     }
   }
 
-  final Map<String, Future<void>> _orderedAttachmentSends =
-      <String, Future<void>>{};
+  Map<String, Future<void>> get _orderedAttachmentSends =>
+      ref.read(localSendsProvider).orderedAttachmentSends;
 
   ({Future<void> ready, Completer<void> done}) _reserveOrderedAttachmentSend(
     String channelId,
@@ -1218,6 +1219,11 @@ class MessageSender {
   }
 
   void _dropLocalSend(String optimisticMessageId, String clientNonce) {
+    final Message? inFlight =
+        _ctx.outbox.inFlightOptimisticMessages[clientNonce];
+    if (inFlight != null) {
+      _ctx.outbox.announceDiscarded(inFlight);
+    }
     _ctx.outbox.clearInFlightOptimisticSend(clientNonce);
     _ctx.outbox.retrySendOptions.remove(optimisticMessageId);
     final List<Message>? next = _ctx.removeIds(state.messages, {
@@ -1237,10 +1243,12 @@ class MessageSender {
     if (inFlight == null) {
       return;
     }
-    _ctx.outbox.inFlightOptimisticMessages[clientNonce] = inFlight.copyWith(
+    final Message failed = inFlight.copyWith(
       deliveryState: MessageDeliveryState.failed,
       sendError: ref.read(appLocalizationsProvider).chatMessageFailedToSend,
     );
+    _ctx.outbox.inFlightOptimisticMessages[clientNonce] = failed;
+    _ctx.outbox.announceChanged(failed);
   }
 
   void settleDeliveredLocalSend(MessageRealtimeEvent ev) {

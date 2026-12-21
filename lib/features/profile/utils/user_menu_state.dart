@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/community_invite_candidates.dart';
@@ -105,7 +106,11 @@ Future<UserMenuState> resolveUserMenuState(
     target: target,
     isSelf: isSelf,
     relationship: relationship,
-    canMention: ref.read(composerFocusCoordinatorProvider).canInsertUserMention,
+    canMention: ref
+        .read(chatPanesProvider.notifier)
+        .focused
+        .read(composerFocusCoordinatorProvider)
+        .canInsertUserMention,
     developerMode: ref.read(userSettingsViewModelProvider).developerMode,
     directMessagesDisabled: directMessagesDisabled,
     inviteCandidates: invites,

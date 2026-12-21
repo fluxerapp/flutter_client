@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/bootstrap/image_cache_config.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_kit_player_lifecycle.dart';
 import 'package:fluxer_app/shared/utils/emoji/sprite_sheet.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
@@ -19,14 +20,17 @@ void trimFluxerAppMemory(WidgetRef ref, {required bool aggressive}) {
   clearFluxerImageCache();
   EmojiSpriteSheet.release();
   pauseFluxerAppMedia();
-  try {
-    ref.read(chatViewModelProvider.notifier).releaseParkedDisplayWarmers();
-  } on Object catch (error, stackTrace) {
-    talker.warning(
-      '[Memory] Failed to release parked display warmers',
-      error,
-      stackTrace,
-    );
+  for (final ProviderContainer chat
+      in ref.read(chatPanesProvider.notifier).all) {
+    try {
+      chat.read(chatViewModelProvider.notifier).releaseParkedDisplayWarmers();
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[Memory] Failed to release parked display warmers',
+        error,
+        stackTrace,
+      );
+    }
   }
   unawaited(_trimMessageCache(ref));
   if (!aggressive) {
@@ -34,14 +38,17 @@ void trimFluxerAppMemory(WidgetRef ref, {required bool aggressive}) {
   }
   clearMarkdownParseCaches();
   EmojiAssetCache.clearMemory();
-  try {
-    ref.read(chatViewModelProvider.notifier).releaseParkedWindows();
-  } on Object catch (error, stackTrace) {
-    talker.warning(
-      '[Memory] Failed to release parked windows',
-      error,
-      stackTrace,
-    );
+  for (final ProviderContainer chat
+      in ref.read(chatPanesProvider.notifier).all) {
+    try {
+      chat.read(chatViewModelProvider.notifier).releaseParkedWindows();
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[Memory] Failed to release parked windows',
+        error,
+        stackTrace,
+      );
+    }
   }
   unawaited(_shrinkDatabaseMemory(ref));
   talker.debug('[Memory] Trimmed app memory (aggressive: $aggressive)');

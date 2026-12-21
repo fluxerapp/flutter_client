@@ -6,13 +6,16 @@ import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dar
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/app_location_persistence.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/strip_item.dart';
 import 'package:fluxer_app/features/shell/domain/tab_arrangement.dart';
 import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/split_candidates_provider.dart';
 
 final NotifierProvider<LocationTabs, LocationTabsState> locationTabsProvider =
     NotifierProvider<LocationTabs, LocationTabsState>(LocationTabs.new);
@@ -91,6 +94,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
     final bool known = tabs.any((LocationTab tab) => tab.id == activeId);
     return LocationTabsState(
       groups: groups,
+      split: TabSplit.tryFromJson(json['split']),
       activeId: known ? activeId! as String : tabs.firstOrNull?.id,
       newTabTarget:
           NewTabTarget.values.asNameMap()[json['newTab']] ??
@@ -109,6 +113,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
       <String, Object?>{
         'active': next.activeId,
         'newTab': next.newTabTarget.name,
+        'split': ?next.split?.toJson(),
         'groups': <Object?>[
           for (final TabGroup group in next.groups) group.toJson(),
         ],
@@ -151,12 +156,41 @@ class LocationTabs extends Notifier<LocationTabsState> {
     if (!ref.read(locationTabsEnabledProvider)) {
       return _replaced(current, _visited(tab, route));
     }
-    final LocationTab? pinned = _pinnedAt(current, route, except: tab.id);
-    if (pinned != null) {
+    final TabSplit? shown = current.shownSplit;
+    final LocationTab? right = shown == null
+        ? null
+        : current.tabWithId(shown.rightId);
+    if (right != null &&
+        sameTabPlace(route, right.route) &&
+        classifyRoute(Uri.parse(route).path) != RouteKind.dmCall) {
+      scheduleMicrotask(() {
+        if (ref.mounted) {
+          _navigate(tab.route);
+        }
+      });
       return _replaced(
         current,
-        _visited(pinned, route),
-      ).copyWith(activeId: pinned.id);
+        _visited(right, route),
+      ).copyWith(splitFocus: SplitSide.right);
+    }
+    if (shown != null) {
+      return _routedInMain(
+        current.copyWith(splitFocus: SplitSide.left),
+        tab,
+        route,
+      );
+    }
+    return _routedInMain(current, tab, route);
+  }
+
+  LocationTabsState _routedInMain(
+    LocationTabsState current,
+    LocationTab tab,
+    String route,
+  ) {
+    final LocationTab? pinned = _pinnedAt(current, route, except: tab.id);
+    if (pinned != null) {
+      return _activated(_replaced(current, _visited(pinned, route)), pinned.id);
     }
     if (tab.pinned && locationTabPlace(route) != locationTabPlace(tab.route)) {
       return _leftPinned(current, tab, route);
@@ -198,9 +232,28 @@ class LocationTabs extends Notifier<LocationTabsState> {
   }) {
     final LocationTab? existing = _tabWithRoute(route, current);
     if (existing != null) {
-      return current.copyWith(activeId: existing.id);
+      return _activated(current, existing.id);
     }
     return _added(current, route, back: back);
+  }
+
+  LocationTabsState _activated(LocationTabsState current, String id) {
+    final TabSplit? pair = current.pairedSplit;
+    final LocationTab? left = pair == null
+        ? null
+        : current.tabWithId(pair.leftId);
+    if (pair == null ||
+        left == null ||
+        pair.rightId != id ||
+        !_isCandidateIn(current, id)) {
+      return current.copyWith(activeId: id);
+    }
+    scheduleMicrotask(() {
+      if (ref.mounted) {
+        _navigate(left.route);
+      }
+    });
+    return current.copyWith(activeId: left.id, splitFocus: SplitSide.right);
   }
 
   LocationTabsState _added(
@@ -301,12 +354,189 @@ class LocationTabs extends Notifier<LocationTabsState> {
   }
 
   void activate(String id) {
-    final LocationTab? tab = state.tabWithId(id);
-    if (tab == null || id == state.activeId) {
+    final TabSplit? pair = _paired;
+    final bool toRight = pair != null && pair.rightId == id;
+    final LocationTab? tab = state.tabWithId(toRight ? pair.leftId : id);
+    if (tab == null) {
       return;
     }
-    _commit(state.copyWith(activeId: id));
+    if (!toRight && tab.id == state.activeId) {
+      return;
+    }
+    _commit(
+      state.copyWith(
+        activeId: tab.id,
+        splitFocus: toRight ? SplitSide.right : null,
+      ),
+    );
     _navigate(tab.route);
+  }
+
+  void selectTab(String id) {
+    activate(id);
+    if (id == state.split?.leftId) {
+      focusSplitSide(SplitSide.left);
+    }
+  }
+
+  bool _isCandidate(String id) => _isCandidateIn(state, id);
+
+  bool _isCandidateIn(LocationTabsState current, String id) {
+    final LocationTab? tab = current.tabWithId(id);
+    return tab != null &&
+        ref.container.read(isSplitConversationProvider(tab.route));
+  }
+
+  TabSplit? get _paired {
+    final TabSplit? pair = state.pairedSplit;
+    return pair != null && _isCandidate(pair.rightId) ? pair : null;
+  }
+
+  bool canPair(String leftId, String rightId) {
+    final LocationTab? left = state.tabWithId(leftId);
+    final LocationTab? right = state.tabWithId(rightId);
+    return left != null &&
+        right != null &&
+        leftId != rightId &&
+        _isCandidate(rightId) &&
+        !sameTabPlace(left.route, right.route);
+  }
+
+  void openSplit(String leftId, String rightId) {
+    final LocationTab? left = state.tabWithId(leftId);
+    if (left == null || !canPair(leftId, rightId)) {
+      return;
+    }
+    final bool switching = state.activeId != leftId;
+    _commit(
+      state
+          .copyWith(
+            split: () => TabSplit(leftId: leftId, rightId: rightId),
+            activeId: leftId,
+            splitFocus: SplitSide.right,
+          )
+          .withTabs(state.tabs, anchorId: leftId),
+    );
+    if (switching) {
+      _navigate(left.route);
+    }
+  }
+
+  void exitSplit() {
+    if (state.split == null) {
+      return;
+    }
+    _commit(state.copyWith(split: () => null, splitFocus: SplitSide.left));
+  }
+
+  void openRightAsMain() {
+    final TabSplit? pair = state.split;
+    final LocationTab? right = pair == null
+        ? null
+        : state.tabWithId(pair.rightId);
+    if (right == null) {
+      return;
+    }
+    final bool switching = state.activeId != right.id;
+    _commit(
+      state.copyWith(
+        split: () => null,
+        splitFocus: SplitSide.left,
+        activeId: right.id,
+      ),
+    );
+    if (switching) {
+      _navigate(right.route);
+    }
+  }
+
+  bool get canReverseSplit {
+    final TabSplit? pair = state.split;
+    return pair != null && canPair(pair.rightId, pair.leftId);
+  }
+
+  void reverseSplit() {
+    final TabSplit? pair = state.split;
+    final LocationTab? right = pair == null
+        ? null
+        : state.tabWithId(pair.rightId);
+    if (pair == null || right == null || !canReverseSplit) {
+      return;
+    }
+    final bool showing = state.shownSplit != null;
+    final LocationTabsState reversed = state
+        .copyWith(split: () => pair.reversed)
+        .withTabs(state.tabs, anchorId: pair.rightId);
+    if (!showing) {
+      _commit(reversed);
+      return;
+    }
+    _commit(
+      reversed.copyWith(
+        activeId: pair.rightId,
+        splitFocus: state.splitFocus == SplitSide.left
+            ? SplitSide.right
+            : SplitSide.left,
+      ),
+    );
+    _navigate(right.route);
+  }
+
+  bool canDropToSplit(String id, SplitSide side) {
+    final String? activeId = state.activeId;
+    if (activeId == null) {
+      return false;
+    }
+    return side == SplitSide.right
+        ? canPair(activeId, id)
+        : canPair(id, activeId);
+  }
+
+  void dropToSplit(String id, SplitSide side) {
+    final String? activeId = state.activeId;
+    if (activeId == null || !canDropToSplit(id, side)) {
+      return;
+    }
+    if (side == SplitSide.right) {
+      openSplit(activeId, id);
+      return;
+    }
+    openSplit(id, activeId);
+    focusSplitSide(SplitSide.left);
+  }
+
+  void focusSplitSide(SplitSide side) {
+    if (state.shownSplit != null && state.splitFocus != side) {
+      state = state.copyWith(splitFocus: side);
+    }
+  }
+
+  void setSplitRatio(double ratio) {
+    final TabSplit? pair = state.split;
+    if (pair != null) {
+      state = state.copyWith(split: () => pair.withRatio(ratio));
+    }
+  }
+
+  void saveSplit() => _commit(state);
+
+  void toggleSplit() {
+    if (state.shownSplit != null) {
+      exitSplit();
+      return;
+    }
+    final int index = state.activeIndex;
+    if (index < 0) {
+      return;
+    }
+    final String activeId = state.tabs[index].id;
+    final LocationTab? partner = <LocationTab>[
+      ...state.tabs.skip(index + 1),
+      ...state.tabs.take(index).toList().reversed,
+    ].where((LocationTab tab) => canPair(activeId, tab.id)).firstOrNull;
+    if (partner != null) {
+      openSplit(activeId, partner.id);
+    }
   }
 
   OpenTabResult openInBackground(String route) {
@@ -448,18 +678,27 @@ class LocationTabs extends Notifier<LocationTabsState> {
     }
   }
 
+  List<LocationTab> get _stops {
+    final String? rightId = _paired?.rightId;
+    return state.visibleTabs
+        .where((LocationTab tab) => tab.id != rightId)
+        .toList();
+  }
+
   void cycle(int step) {
-    final List<LocationTab> tabs = state.visibleTabs;
+    final List<LocationTab> tabs = _stops;
     if (tabs.length > 1) {
-      final int index = tabs.indexWhere(
-        (LocationTab tab) => tab.id == state.activeId,
-      );
+      final TabSplit? pair = _paired;
+      final String? current = state.activeId == pair?.rightId
+          ? pair?.leftId
+          : state.activeId;
+      final int index = tabs.indexWhere((LocationTab tab) => tab.id == current);
       activate(tabs[(index + step + tabs.length) % tabs.length].id);
     }
   }
 
   void goTo(int position) {
-    final List<LocationTab> tabs = state.visibleTabs;
+    final List<LocationTab> tabs = _stops;
     if (position >= 1 && position <= tabs.length) {
       activate(tabs[position - 1].id);
     }
@@ -478,7 +717,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
   }
 
   void _step(LocationTab tab) {
-    _commit(_replaced(state, tab));
+    _commit(_replaced(state, tab).copyWith(splitFocus: SplitSide.left));
     _navigate(tab.route);
   }
 }

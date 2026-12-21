@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/chat/presentation/sheets/forward_message_she
 import 'package:fluxer_app/features/chat/presentation/sheets/unpin_message_confirm_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/embed_suppression.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_link.dart';
@@ -72,16 +73,16 @@ void registerKeybindHandlers({
     keybindHandlerRegistryProvider,
   );
   final KeybindNavigation nav = KeybindNavigation(ref);
-  final ComposerFocusCoordinator composerFocus = ref.read(
-    composerFocusCoordinatorProvider,
-  );
+  ProviderContainer chat() => ref.read(chatPanesProvider.notifier).focused;
+  ComposerFocusCoordinator composerFocus() =>
+      chat().read(composerFocusCoordinatorProvider);
 
   bool toggleExpressionPicker(ExpressionPickerTab tab) {
     if (!isMobileLayout(context)) {
-      return composerFocus.toggleExpressionPicker(tab);
+      return composerFocus().toggleExpressionPicker(tab);
     }
-    ref.read(expressionPanelTabProvider.notifier).setTab(tab);
-    ref.read(expressionPanelProvider.notifier).open();
+    chat().read(expressionPanelTabProvider.notifier).setTab(tab);
+    chat().read(expressionPanelProvider.notifier).open();
     return true;
   }
 
@@ -106,8 +107,8 @@ void registerKeybindHandlers({
 
   Message? focusedMessage() {
     return lookupFocusedMessage(
-      ref.read(focusedMessageProvider),
-      ref.read(chatViewModelProvider).messages,
+      chat().read(focusedMessageProvider),
+      chat().read(chatViewModelProvider).messages,
     );
   }
 
@@ -253,7 +254,7 @@ void registerKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatFocusTextarea, () async {
-      composerFocus.requestComposerFocus();
+      composerFocus().requestComposerFocus();
       return true;
     })
     ..register(KeybindAction.chatToggleMemberList, () async {
@@ -284,31 +285,31 @@ void registerKeybindHandlers({
       () async => toggleExpressionPicker(ExpressionPickerTab.memes),
     )
     ..register(KeybindAction.chatTogglePins, () async {
-      ref
+      chat()
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.togglePins);
       return true;
     })
     ..register(KeybindAction.chatUpload, () async {
-      ref
+      chat()
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.triggerUpload);
       return true;
     })
     ..register(KeybindAction.chatScrollUp, () async {
-      ref
+      chat()
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.scrollPageUp);
       return true;
     })
     ..register(KeybindAction.chatScrollDown, () async {
-      ref
+      chat()
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.scrollPageDown);
       return true;
     })
     ..register(KeybindAction.chatJumpOldestUnread, () async {
-      await ref.read(chatViewModelProvider.notifier).jumpToFirstUnread();
+      await chat().read(chatViewModelProvider.notifier).jumpToFirstUnread();
       return true;
     })
     ..register(KeybindAction.chatNewDm, () async {
@@ -319,11 +320,11 @@ void registerKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatCopyChannelLink, () async {
-      final String? channelId = ref.read(activeChannelIdProvider);
+      final String? channelId = chat().read(activeChannelIdProvider);
       if (channelId == null || !context.mounted) {
         return false;
       }
-      final String? guildId = ref.read(activeGuildIdProvider);
+      final String? guildId = chat().read(activeGuildIdProvider);
       await copyToClipboard(
         context: context,
         value: channelLink(channelId, guildId),
@@ -343,7 +344,7 @@ void registerKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatMarkChannelRead, () async {
-      final String? channelId = ref.read(activeChannelIdProvider);
+      final String? channelId = chat().read(activeChannelIdProvider);
       if (channelId == null) {
         return false;
       }
@@ -522,18 +523,18 @@ void registerKeybindHandlers({
     })
     ..register(KeybindAction.messageEdit, () {
       return withFocusedMessage((Message message) {
-        final ChatViewModel chat = ref.read(chatViewModelProvider.notifier)
+        final ChatViewModel model = chat().read(chatViewModelProvider.notifier)
           ..startEdit(message);
-        if (!chat.isInlineEditActive) {
-          composerFocus.requestComposerFocus();
+        if (!model.isInlineEditActive) {
+          composerFocus().requestComposerFocus();
         }
         return true;
       });
     })
     ..register(KeybindAction.messageReply, () {
       return withFocusedMessage((Message message) {
-        ref.read(chatViewModelProvider.notifier).startReply(message);
-        composerFocus.requestComposerFocus();
+        chat().read(chatViewModelProvider.notifier).startReply(message);
+        composerFocus().requestComposerFocus();
         return true;
       });
     })
@@ -548,7 +549,7 @@ void registerKeybindHandlers({
     })
     ..register(KeybindAction.messageMarkUnread, () {
       return withFocusedMessage((Message message) async {
-        await ref
+        await chat()
             .read(chatViewModelProvider.notifier)
             .markMessageUnread(message.id);
         return true;
@@ -576,7 +577,7 @@ void registerKeybindHandlers({
       if (focusedMessage() == null) {
         return false;
       }
-      ref
+      chat()
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.addReaction);
       return true;
@@ -616,28 +617,28 @@ void registerKeybindHandlers({
     ..register(KeybindAction.messageReplyPrev, () async {
       final bool handled = stepAdjacentReply(ref, direction: -1);
       if (handled) {
-        composerFocus.requestComposerFocus();
+        composerFocus().requestComposerFocus();
       }
       return handled;
     })
     ..register(KeybindAction.messageReplyNext, () async {
       final bool handled = stepAdjacentReply(ref, direction: 1);
       if (handled) {
-        composerFocus.requestComposerFocus();
+        composerFocus().requestComposerFocus();
       }
       return handled;
     })
     ..register(KeybindAction.messageEditPrev, () async {
       final bool handled = stepAdjacentEdit(ref, direction: -1);
       if (handled) {
-        composerFocus.requestComposerFocus();
+        composerFocus().requestComposerFocus();
       }
       return handled;
     })
     ..register(KeybindAction.messageEditNext, () async {
       final bool handled = stepAdjacentEdit(ref, direction: 1);
       if (handled) {
-        composerFocus.requestComposerFocus();
+        composerFocus().requestComposerFocus();
       }
       return handled;
     })
@@ -676,7 +677,10 @@ void registerKeybindHandlers({
           value: messageLink(
             channelId: message.channelId,
             messageId: message.id,
-            guildId: ref.read(activeGuildIdProvider),
+            guildId: ref
+                .read(chatPanesProvider.notifier)
+                .chatFor(message.channelId)
+                .read(activeGuildIdProvider),
           ),
         );
         return true;
@@ -693,8 +697,8 @@ void registerKeybindHandlers({
     })
     ..register(KeybindAction.messageFocusTextarea, () async {
       ref.read(keyboardModeProvider.notifier).exit();
-      ref.read(focusedMessageProvider.notifier).clear();
-      composerFocus.requestComposerFocus();
+      chat().read(focusedMessageProvider.notifier).clear();
+      composerFocus().requestComposerFocus();
       return true;
     })
     ..register(

@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -60,6 +61,10 @@ class GuildSync extends _$GuildSync {
     final String? guildId = ref.read(activeGuildIdProvider);
     if (guildId != null) {
       syncIfNeeded(guildId, force: true);
+    }
+    final String? sideGuildId = ref.read(chatPanesProvider).sideGuildId;
+    if (sideGuildId != null && sideGuildId != guildId) {
+      syncIfNeeded(sideGuildId, force: true);
     }
   }
 

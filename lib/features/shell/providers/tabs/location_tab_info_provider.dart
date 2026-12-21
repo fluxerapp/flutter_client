@@ -110,7 +110,7 @@ final ProviderFamily<LocationTabActivity, String> tabGroupActivityProvider =
       int mentions = 0;
       bool unread = false;
       for (final LocationTab tab in state.tabsInGroup(groupId)) {
-        if (tab.id != state.activeId) {
+        if (tab.id != state.activeId && tab.id != state.shownSplit?.rightId) {
           final LocationTabActivity activity = ref.watch(
             locationTabUnreadProvider(tab.route),
           );

@@ -310,7 +310,7 @@ class ChannelSwitcher {
         verifiedAt: verifiedAt,
         fromCache: true,
       );
-      while (_ctx.parked.parkedWindows.length > kMaxParkedWindows) {
+      while (_ctx.parked.parkedWindows.length > _ctx.parked.limit) {
         _ctx.parked.dropParkedWindow(_ctx.parked.parkedWindows.keys.first);
       }
     } on Exception catch (e) {
@@ -324,6 +324,69 @@ class ChannelSwitcher {
         _ctx.displayWarmer.release(channelId);
       }
     }
+  }
+
+  void _putAway(String channelId) {
+    _ctx.parked.parkLoadedWindow(channelId);
+    _ctx.contiguity.invalidate();
+    final String text = state.messageText;
+    final Message? reply = state.replyingTo;
+    final bool? replyMentioning = reply == null ? null : state.replyMentioning;
+    _ctx.drafts.draftSaveTimer?.cancel();
+    _ctx.drafts.draftSaveTimer = null;
+    _ctx.reads.readAckRetryTimer?.cancel();
+    _ctx.sync.clearSyncRetry();
+    _ctx.reads.clearManualUnread(channelId);
+    _ctx.reads.clearLoadedUnreadBoundaryKeys(channelId);
+    if (state.editingMessage == null) {
+      _ctx.drafts.draftMemo[channelId] = (
+        text: text,
+        reply: reply,
+        replyMentioning: replyMentioning ?? false,
+      );
+      unawaited(
+        _ctx.drafts.persistComposerDraftForChannel(
+          channelId: channelId,
+          content: text,
+          reply: reply,
+          replyMentioning: replyMentioning,
+        ),
+      );
+    }
+  }
+
+  Future<void> leave() async {
+    final String channelId = state.channelId;
+    if (channelId.isEmpty) {
+      return;
+    }
+    _ctx.channelSwitchGeneration++;
+    _ctx.windowGeneration++;
+    _switchInFlightRequest = null;
+    _switchInFlightFuture = null;
+    _ctx.pagination.userScrollActive = false;
+    _ctx.sync.pendingSessionResync = false;
+    _putAway(channelId);
+    if (_ctx.realtime.armedSwap != null) {
+      _ctx.realtime.armedSwap = null;
+      _ctx.realtime.pumpRealtimeQueue();
+    }
+    ref.read(chatReadViewportProvider.notifier).setActiveChannel('');
+    state = _switchedChannelState(
+      channelId: '',
+      messages: const <Message>[],
+      draft: (text: '', reply: null),
+      replyMentioning: false,
+      scrollToBottomSignal: state.scrollToBottomSignal,
+      isLoading: false,
+      isSyncingMessages: false,
+      isLoadingMore: false,
+      isLoadingNewer: false,
+      hasMoreMessages: true,
+      hasMoreNewerMessages: false,
+      replaceWindow: true,
+    );
+    await _ctx.drafts.flushPendingWrite(channelId);
   }
 
   Future<void> switchChannel(
@@ -416,34 +479,7 @@ class ChannelSwitcher {
       final bool isChannelChange = previousChannelId != channelId;
       if (isChannelChange) {
         if (previousChannelId.isNotEmpty) {
-          _ctx.parked.parkLoadedWindow(previousChannelId);
-          _ctx.contiguity.invalidate();
-          final String previousText = state.messageText;
-          final Message? previousReply = state.replyingTo;
-          final bool? previousReplyMentioning = previousReply == null
-              ? null
-              : state.replyMentioning;
-          _ctx.drafts.draftSaveTimer?.cancel();
-          _ctx.drafts.draftSaveTimer = null;
-          _ctx.reads.readAckRetryTimer?.cancel();
-          _ctx.sync.clearSyncRetry();
-          _ctx.reads.clearManualUnread(previousChannelId);
-          _ctx.reads.clearLoadedUnreadBoundaryKeys(previousChannelId);
-          if (state.editingMessage == null) {
-            _ctx.drafts.draftMemo[previousChannelId] = (
-              text: previousText,
-              reply: previousReply,
-              replyMentioning: previousReplyMentioning ?? false,
-            );
-            unawaited(
-              _ctx.drafts.persistComposerDraftForChannel(
-                channelId: previousChannelId,
-                content: previousText,
-                reply: previousReply,
-                replyMentioning: previousReplyMentioning,
-              ),
-            );
-          }
+          _putAway(previousChannelId);
         } else if (state.messages.isNotEmpty) {
           _ctx.contiguity.invalidate();
         }

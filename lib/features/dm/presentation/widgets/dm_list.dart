@@ -18,7 +18,7 @@ import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channe
 import 'package:fluxer_app/features/channels/utils/show_channel_debug_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/hover_preload.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/delete_my_messages_in_channel_action.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/create_dm_restriction.dart';
@@ -258,9 +258,7 @@ class _DMListState extends ConsumerState<DMList> {
       if (!mounted || !context.mounted) {
         return;
       }
-      if (ref.read(chatViewModelProvider).channelId == channelId) {
-        await ref.read(chatViewModelProvider.notifier).reloadCurrentChannel();
-      }
+      await reloadChannelEverywhere(ref.container, channelId);
       ref
           .read(toastProvider.notifier)
           .show(

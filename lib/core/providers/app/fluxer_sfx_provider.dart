@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show CancellationException;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
 import 'package:fluxer_app/core/audio/message_notification_sfx_scheduler.dart';
@@ -15,6 +16,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/services/message_notification_sfx_gate.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/profile/domain/presence_notification_policy.dart';
@@ -195,10 +197,12 @@ void fluxerMessageSfxBinding(Ref ref) {
   }
 
   void resetViewedChannelCooldown() {
-    final String? channelId = ref.read(activeChannelIdProvider);
-    if (channelId != null &&
-        _messageSfxForeground(ref) &&
-        (!isFluxerDesktopOs || isDesktopMainWindowFocused())) {
+    if (!_messageSfxForeground(ref) ||
+        (isFluxerDesktopOs && !isDesktopMainWindowFocused())) {
+      return;
+    }
+    for (final String channelId
+        in ref.read(chatPanesProvider.notifier).onScreenChannelIds) {
       cooldown.reset(channelId);
     }
   }
@@ -217,6 +221,13 @@ void fluxerMessageSfxBinding(Ref ref) {
     })
     ..listen<String?>(
       activeChannelIdProvider,
+      (_, _) => resetViewedChannelCooldown(),
+    )
+    ..listen<(String?, bool, bool)>(
+      chatPanesProvider.select(
+        (ChatPanesState state) =>
+            (state.sideChannelId, state.sideHidden, state.mainHidden),
+      ),
       (_, _) => resetViewedChannelCooldown(),
     );
   if (isFluxerDesktopOs) {
@@ -242,7 +253,9 @@ void fluxerMessageSfxBinding(Ref ref) {
             ref.read(userSettingsStatusProvider)?.status,
           );
           final bool foreground = _messageSfxForeground(ref);
-          final String? activeCh = ref.read(activeChannelIdProvider);
+          final String? activeCh = ref
+              .read(chatPanesProvider.notifier)
+              .onScreenOrNull(evt.event.message.channelId);
           final MessageNotificationSfxPlayRequest? request =
               await FluxerMessageNotificationSfxEvaluator.evaluateFromSnapshot(
                 message: evt.event.message,

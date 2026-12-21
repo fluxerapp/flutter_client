@@ -11,12 +11,15 @@ import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/strip_item.dart';
 import 'package:fluxer_app/features/shell/domain/tab_arrangement.dart';
 import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/group_chip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/icon_button.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/strip_item_slot.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/tab.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tab_info_provider.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/split_drop_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/split_pair_provider.dart';
 import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/shell/utils/location_tab_layout.dart';
 import 'package:fluxer_app/features/shell/utils/strip_drag.dart';
@@ -60,6 +63,12 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
   Timer? _moveTimer;
   StripDrag? _drag;
   bool _dragEnded = false;
+  SplitSide? _dropSide;
+  late final SplitDropPreview _dropPreview = ref.read(
+    splitDropPreviewProvider.notifier,
+  );
+  TabSplit? _pair;
+  bool _pairShown = false;
 
   @override
   void initState() {
@@ -94,6 +103,9 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
 
   @override
   void dispose() {
+    if (_dropSide != null) {
+      _dropPreview.show(null);
+    }
     _moveTimer?.cancel();
     HardwareKeyboard.instance.removeHandler(_cancelDragOnEscape);
     _scroll.dispose();
@@ -220,13 +232,37 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
       if (_drag case final StripDrag drag) {
         HardwareKeyboard.instance.removeHandler(_cancelDragOnEscape);
         _drag = null;
+        _dropSide = null;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _dropPreview.show(null),
+        );
         _dragEnded = items.any((StripItem item) => item.id == drag.id);
       }
     }
     _order = order;
   }
 
-  void _onDrag(String id, double delta) {
+  SplitSide? _splitSideAt(String id, Offset global) {
+    final RenderObject? box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return null;
+    }
+    final double stripBottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+    final SplitSide? side = ref
+        .read(splitDropAreaProvider)
+        .sideAt(global, stripBottom: stripBottom);
+    return side != null &&
+            ref.read(locationTabsProvider.notifier).canDropToSplit(id, side)
+        ? side
+        : null;
+  }
+
+  void _showDrop(SplitSide? side) {
+    _dropSide = side;
+    _dropPreview.show(side);
+  }
+
+  void _onDrag(String id, double delta, Offset global) {
     if (_dragEnded) {
       return;
     }
@@ -245,7 +281,9 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
       HardwareKeyboard.instance.addHandler(_cancelDragOnEscape);
     }
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    setState(() => drag!.follow(rtl ? -delta : delta));
+    final SplitSide? side = drag.isGroup ? null : _splitSideAt(id, global);
+    _showDrop(side);
+    setState(() => drag!.follow(side != null ? 0 : (rtl ? -delta : delta)));
   }
 
   void _endDrag({bool keepsPlace = true}) {
@@ -254,12 +292,16 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
       return;
     }
     HardwareKeyboard.instance.removeHandler(_cancelDragOnEscape);
-    final StripSlot? change = keepsPlace ? drag.change : null;
+    final SplitSide? side = keepsPlace ? _dropSide : null;
+    _showDrop(null);
+    final StripSlot? change = keepsPlace && side == null ? drag.change : null;
     setState(() {
       _drag = null;
       _startMoving();
     });
-    if (change != null) {
+    if (side != null) {
+      ref.read(locationTabsProvider.notifier).dropToSplit(drag.id, side);
+    } else if (change != null) {
       ref.read(locationTabsProvider.notifier).place(drag.id, change);
     }
   }
@@ -350,6 +392,12 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
           onClosedFromKeyboard: _focusActive,
           isDragged: dragged,
           semanticsActions: _moveActions(state, tab.id),
+          splitHalf: tab.id == _pair?.leftId
+              ? SplitSide.left
+              : tab.id == _pair?.rightId
+              ? SplitSide.right
+              : null,
+          splitShown: _pairShown && (_pair?.contains(tab.id) ?? false),
           tint: state
               .groupWithId(dragged ? drag?.slot?.groupId : tab.groupId)
               ?.color
@@ -376,7 +424,7 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
     final List<LocationTab> tabs = state.visibleTabs;
     final Map<String, double> widths = locationTabWidths(
       tabs,
-      state.activeId,
+      state.focusedTabId,
       chips.values.fold(
         available,
         (double room, double chip) => room - chip - kLocationTabGap,
@@ -386,6 +434,7 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
       items,
       widthOf: (StripItem item) => chips[item.id] ?? widths[item.id]!,
       gap: kLocationTabGap,
+      joinedAfterId: _pair?.leftId,
     );
     final Set<String>? shown = _shown;
     _shown = <String>{for (final StripItem item in items) item.id};
@@ -454,6 +503,8 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
     final LocationTabsState state = ref.watch(locationTabsProvider);
     final LocationTabs tabs = ref.read(locationTabsProvider.notifier);
     final List<StripItem> items = state.stripItems;
+    _pair = ref.watch(splitPairProvider)?.split;
+    _pairShown = _pair != null && _pair?.leftId == state.activeId;
     final Map<String, LocationTabActivity> activity =
         <String, LocationTabActivity>{
           for (final StripItem item in items)

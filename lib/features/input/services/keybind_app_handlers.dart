@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/auth/presentation/widgets/account_switcher/o
 import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
@@ -143,10 +144,16 @@ void registerAppKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatSendVoiceMessage, () async {
-      if (ref.read(activeChannelIdProvider) == null) {
+      if (ref
+              .read(chatPanesProvider.notifier)
+              .focused
+              .read(activeChannelIdProvider) ==
+          null) {
         return false;
       }
       ref
+          .read(chatPanesProvider.notifier)
+          .focused
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.sendVoiceMessage);
       return true;
@@ -254,7 +261,7 @@ void registerAppKeybindHandlers({
         return false;
       }
       final LocationTabsState state = ref.read(locationTabsProvider);
-      final String? active = state.activeId;
+      final String? active = state.focusedTabId;
       if (active == null || !state.canClose(active, evenIfPinned: false)) {
         return false;
       }
@@ -287,6 +294,10 @@ void registerAppKeybindHandlers({
     ..register(
       KeybindAction.tabsMoveRight,
       () => withTabs((LocationTabs tabs) => moveTab(tabs, toRight: true)),
+    )
+    ..register(
+      KeybindAction.tabsToggleSplit,
+      () => withTabs((LocationTabs tabs) => tabs.toggleSplit()),
     )
     ..register(KeybindAction.tabsToggleAccountBar, () async {
       if (!context.mounted ||

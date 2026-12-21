@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/quick_switcher/presentation/sheets/bottom_sh
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/group_editor.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
 import 'package:fluxer_app/features/shell/utils/tab_group_labels.dart';
@@ -220,6 +221,64 @@ Future<void> showTabGroupMenu(
   );
 }
 
+List<Widget> splitViewMenuItems(
+  WidgetRef ref,
+  FluxerLocalizations l10n, {
+  required String tabId,
+  required bool withClose,
+  required VoidCallback close,
+}) {
+  final LocationTabs tabs = ref.read(locationTabsProvider.notifier);
+  final LocationTabsState state = ref.read(locationTabsProvider);
+  VoidCallback run(VoidCallback action) => () {
+    close();
+    action();
+  };
+  return <Widget>[
+    if (tabs.canReverseSplit)
+      FluxerMenuItem(
+        label: l10n.tabsSplitReverse,
+        icon: PhosphorIconsBold.arrowsLeftRight,
+        onPressed: run(tabs.reverseSplit),
+      ),
+    FluxerMenuItem(
+      label: l10n.tabsSplitExit,
+      icon: PhosphorIconsFill.squareSplitHorizontal,
+      onPressed: run(tabs.exitSplit),
+    ),
+    if (withClose)
+      FluxerMenuItem(
+        label: l10n.tabsClose,
+        icon: PhosphorIconsBold.x,
+        enabled: state.canClose(tabId, evenIfPinned: true),
+        onPressed: run(() => tabs.close(tabId, evenIfPinned: true)),
+      ),
+  ];
+}
+
+Future<void> showSplitViewMenu(
+  WidgetRef ref,
+  String tabId, {
+  required Offset position,
+}) async {
+  final BuildContext? host = rootNavigatorKey.currentContext;
+  if (host == null || !host.mounted) {
+    return;
+  }
+  final FluxerLocalizations l10n = FluxerLocalizations.of(host);
+  await FluxerActionMenu.show(
+    host,
+    position: position,
+    builder: (BuildContext context, VoidCallback close) => splitViewMenuItems(
+      ref,
+      l10n,
+      tabId: tabId,
+      withClose: true,
+      close: close,
+    ),
+  );
+}
+
 Future<void> showLocationTabMenu(
   WidgetRef ref,
   LocationTab tab, {
@@ -250,7 +309,31 @@ Future<void> showLocationTabMenu(
         close();
         action();
       };
+      final String? activeId = state.activeId;
+      final TabSplit? split = state.pairedSplit;
+      final bool canOpenInSplit =
+          activeId != null &&
+          state.shownSplit?.rightId != tab.id &&
+          tabs.canPair(activeId, tab.id);
       return <Widget>[
+        if (canOpenInSplit) ...<Widget>[
+          FluxerMenuItem(
+            label: l10n.tabsSplitOpen,
+            icon: PhosphorIconsFill.squareSplitHorizontal,
+            onPressed: run(() => tabs.openSplit(activeId, tab.id)),
+          ),
+          const FluxerMenuDivider(),
+        ],
+        if (split != null && split.contains(tab.id)) ...<Widget>[
+          ...splitViewMenuItems(
+            ref,
+            l10n,
+            tabId: tab.id,
+            withClose: false,
+            close: close,
+          ),
+          const FluxerMenuDivider(),
+        ],
         FluxerMenuItem(
           label: l10n.tabsGroupAddNew,
           icon: PhosphorIconsFill.folderSimplePlus,

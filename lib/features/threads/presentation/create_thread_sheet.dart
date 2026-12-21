@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
 import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
@@ -298,7 +299,10 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
         }
       }
     });
-    ref.read(chatViewModelProvider.notifier).forgetChannel(created.id);
+    for (final ProviderContainer chat
+        in ref.read(chatPanesProvider.notifier).all) {
+      chat.read(chatViewModelProvider.notifier).forgetChannel(created.id);
+    }
     if (source != null) {
       ref.read(messageReferencesProvider.notifier).seed(source);
       await ref

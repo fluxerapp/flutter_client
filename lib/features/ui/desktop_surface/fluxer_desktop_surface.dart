@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/shell/foldable/crease_overlay_layout.dart';
 import 'package:fluxer_app/features/shell/foldable/device_fold_posture.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal_size.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_route_semantics.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/slider/fluxer_slider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';

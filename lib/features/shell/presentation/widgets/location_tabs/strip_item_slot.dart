@@ -19,7 +19,7 @@ class StripItemSlot extends StatefulWidget {
 
   final String id;
   final Duration entrance;
-  final void Function(String id, double delta) onDrag;
+  final void Function(String id, double delta, Offset global) onDrag;
   final VoidCallback onDragEnd;
   final VoidCallback onDragCancel;
   final void Function(String id) onHold;
@@ -41,9 +41,11 @@ class _StripItemSlotState extends State<StripItemSlot> {
   void _onHoldMove(LongPressMoveUpdateDetails details) {
     final double delta = details.localOffsetFromOrigin.dx;
     _heldAndMoved =
-        _heldAndMoved || delta.abs() > StripItemSlot._kHoldDragThreshold;
+        _heldAndMoved ||
+        details.localOffsetFromOrigin.distance >
+            StripItemSlot._kHoldDragThreshold;
     if (_heldAndMoved) {
-      widget.onDrag(widget.id, delta);
+      widget.onDrag(widget.id, delta, details.globalPosition);
     }
   }
 
@@ -73,7 +75,7 @@ class _StripItemSlotState extends State<StripItemSlot> {
               ..onStart = ((_) => _delta = 0)
               ..onUpdate = (DragUpdateDetails details) {
                 _delta += details.delta.dx;
-                widget.onDrag(widget.id, _delta);
+                widget.onDrag(widget.id, _delta, details.globalPosition);
               }
               ..onEnd = ((_) => widget.onDragEnd())
               ..onCancel = widget.onDragCancel,

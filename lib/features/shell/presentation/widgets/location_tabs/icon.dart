@@ -12,6 +12,7 @@ class LocationTabIcon extends StatelessWidget {
   const LocationTabIcon({
     required this.description,
     required this.color,
+    this.size = kSize,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class LocationTabIcon extends StatelessWidget {
 
   final LocationTabDescription description;
   final Color color;
+  final double size;
 
   PhosphorIconData _pageIcon(LocationTabPage page) => switch (page) {
     LocationTabPage.friends => PhosphorIconsFill.users,
@@ -35,7 +37,7 @@ class LocationTabIcon extends StatelessWidget {
     if (dm.isGroup || dm.isPersonalNotes) {
       return ChannelIcon(
         type: dm.isGroup ? ChannelType.groupDm : ChannelType.dmPersonalNotes,
-        size: kSize,
+        size: size,
         color: color,
       );
     }
@@ -48,23 +50,23 @@ class LocationTabIcon extends StatelessWidget {
         size: 48,
       ),
       showStatus: false,
-      size: kSize,
+      size: size,
     );
   }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
-      dimension: kSize,
+      dimension: size,
       child: switch (description) {
         LocationTabPageDescription(:final LocationTabPage page) => PhosphorIcon(
           _pageIcon(page),
-          size: kSize,
+          size: size,
           color: color,
         ),
         LocationTabChannelDescription(:final ChannelType type) => ChannelIcon(
           type: type,
-          size: kSize,
+          size: size,
           color: color,
         ),
         LocationTabDmDescription(:final DmConversation conversation) =>
@@ -72,7 +74,7 @@ class LocationTabIcon extends StatelessWidget {
         LocationTabGuildDescription(:final guild) => FluxerGuildIconAvatar(
           name: guild.name,
           imageUrl: guild.iconUrl,
-          size: kSize,
+          size: size,
         ),
       },
     ),

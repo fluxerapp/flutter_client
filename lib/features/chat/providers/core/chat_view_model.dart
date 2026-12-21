@@ -29,6 +29,7 @@ part 'chat_view_model.g.dart';
 class ChatViewModel extends _$ChatViewModel {
   StreamSubscription<MessageRealtimeEvent>? _eventsSub;
   void Function()? _removeReadAckStateListener;
+  void Function()? _removeLocalSendPeer;
   MessageRealtimeFrameBatcher? _frameBatcher;
 
   late final ViewModelContext _ctx = ViewModelContext(
@@ -78,6 +79,8 @@ class ChatViewModel extends _$ChatViewModel {
     _eventsSub = bus.stream.listen((MessageRealtimeEvent event) {
       _frameBatcher?.onEvent(event);
     });
+    _removeLocalSendPeer?.call();
+    _removeLocalSendPeer = _ctx.outbox.attachPeer();
     _removeReadAckStateListener?.call();
     _removeReadAckStateListener = listenSelf((_, _) {
       _ctx.reads.syncReadAckEligibility(ref.read(chatReadViewportProvider));
@@ -125,6 +128,7 @@ class ChatViewModel extends _$ChatViewModel {
         }
       })
       ..onDispose(() {
+        _removeLocalSendPeer?.call();
         _ctx.reads.readAckRetryTimer?.cancel();
         _ctx.sync.syncRetryTimer?.cancel();
         _ctx.drafts.draftSaveTimer?.cancel();
@@ -196,6 +200,10 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<void> preloadChannel(String channelId) =>
       _ctx.switcher.preloadChannel(channelId);
+
+  Future<void> leave() => _ctx.switcher.leave();
+
+  Future<void> saveDraft() => _ctx.drafts.flushComposerDraftSave();
 
   Future<void> switchChannel(
     String channelId, {

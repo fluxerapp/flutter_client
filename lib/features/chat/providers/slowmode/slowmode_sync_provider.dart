@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,9 +20,12 @@ class SlowmodeSync extends _$SlowmodeSync {
   void build() {
     ref.listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
       if (previous == false && next) {
-        final String channelId = ref.read(chatViewModelProvider).channelId;
-        if (channelId.isNotEmpty) {
-          unawaited(fetchIfNeeded(channelId));
+        for (final ProviderContainer chat
+            in ref.read(chatPanesProvider.notifier).all) {
+          final String channelId = chat.read(chatViewModelProvider).channelId;
+          if (channelId.isNotEmpty) {
+            unawaited(fetchIfNeeded(channelId));
+          }
         }
       }
     });

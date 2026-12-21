@@ -113,7 +113,7 @@ class GatewayEventHandler {
     this.onWebhooksUpdate,
     this.onEntranceSoundPlay,
     this.resolveParentThreadActor,
-    this.openChannelId,
+    this.openChannelIds,
     this.onThreadMemberListUpdate,
     this.onForumUnreads,
     this.onGuildChannelUpdated,
@@ -327,7 +327,7 @@ class GatewayEventHandler {
   final ThreadActor? Function(String guildId, String parentId)?
   resolveParentThreadActor;
 
-  final String? Function()? openChannelId;
+  final Set<String> Function()? openChannelIds;
 
   final ThreadMemberListUpdateCallback? onThreadMemberListUpdate;
 

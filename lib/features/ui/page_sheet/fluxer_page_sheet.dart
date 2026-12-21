@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_motion.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_scroll.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_overlay_back_handler.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -76,11 +77,21 @@ class FluxerPageSheet {
         useRootNavigator: useRootNavigator,
       );
     }
+    final ProviderContainer? opener = openerContainer(context);
+    Widget scoped(
+      BuildContext context,
+      ScrollController controller,
+      VoidCallback close,
+    ) => inOpenerScope(
+      opener,
+      context,
+      (BuildContext inner) => builder(inner, controller, close),
+    );
     return _showWithOverlayTracking<T>(context, () {
       if (_useCupertinoPageSheet) {
         return _showCupertinoScrollable<T>(
           context,
-          builder: builder,
+          builder: scoped,
           title: title,
           titleTrailing: titleTrailing,
           backgroundColor: backgroundColor,
@@ -91,7 +102,7 @@ class FluxerPageSheet {
       }
       return _showMaterialScrollable<T>(
         context,
-        builder: builder,
+        builder: scoped,
         title: title,
         titleTrailing: titleTrailing,
         backgroundColor: backgroundColor,

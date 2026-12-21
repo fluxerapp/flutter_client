@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/sticker_image.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/notifications/data/mention_header_loader.dart';
 import 'package:fluxer_app/features/notifications/domain/mention_header.dart';
@@ -396,7 +397,11 @@ class _NotificationsMentionsBodyState
   }
 
   Future<void> _replyToMessage(BuildContext outerContext, Message msg) async {
-    await ref.read(chatViewModelProvider.notifier).prepareReplyInChannel(msg);
+    await ref
+        .read(chatPanesProvider.notifier)
+        .chatFor(msg.channelId)
+        .read(chatViewModelProvider.notifier)
+        .prepareReplyInChannel(msg);
     if (!outerContext.mounted) {
       return;
     }

@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 
@@ -38,7 +39,10 @@ bool _isSentUserMessage(Message message) =>
     !message.isClientSystemMessage;
 
 bool stepAdjacentReply(WidgetRef ref, {required int direction}) {
-  final ChatViewState state = ref.read(chatViewModelProvider);
+  final ChatViewState state = ref
+      .read(chatPanesProvider.notifier)
+      .focused
+      .read(chatViewModelProvider);
   if (state.channelId.isEmpty) {
     return false;
   }
@@ -50,7 +54,10 @@ bool stepAdjacentReply(WidgetRef ref, {required int direction}) {
     predicate: (Message message) =>
         _isSentUserMessage(message) && !blocked.contains(message.authorId),
   );
-  final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
+  final ChatViewModel chat = ref
+      .read(chatPanesProvider.notifier)
+      .focused
+      .read(chatViewModelProvider.notifier);
   if (target == null) {
     chat.cancelReply();
     return true;
@@ -71,12 +78,18 @@ bool stepAdjacentReply(WidgetRef ref, {required int direction}) {
 }
 
 bool stepAdjacentEdit(WidgetRef ref, {required int direction}) {
-  final ChatViewState state = ref.read(chatViewModelProvider);
+  final ChatViewState state = ref
+      .read(chatPanesProvider.notifier)
+      .focused
+      .read(chatViewModelProvider);
   final String? currentUserId = ref.read(currentUserIdProvider);
   if (state.channelId.isEmpty || currentUserId == null) {
     return false;
   }
-  final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
+  final ChatViewModel chat = ref
+      .read(chatPanesProvider.notifier)
+      .focused
+      .read(chatViewModelProvider.notifier);
   final String? editingId = chat.currentEditMessageId;
   final Message? target = adjacentMessage(
     messages: state.messages,
@@ -103,7 +116,12 @@ bool stepAdjacentEdit(WidgetRef ref, {required int direction}) {
 }
 
 bool canToggleEmbedsFromKeybind(WidgetRef ref, Message message) {
-  final bool isDmChannel = ref.read(activeGuildIdProvider) == null;
+  final bool isDmChannel =
+      ref
+          .read(chatPanesProvider.notifier)
+          .chatFor(message.channelId)
+          .read(activeGuildIdProvider) ==
+      null;
   final int? bits = ref
       .read(channelPermissionCacheProvider(readAccountUserId(ref)))
       .effective[message.channelId];

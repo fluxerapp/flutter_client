@@ -11,13 +11,14 @@ List<StripBox> layOutStrip(
   List<StripItem> items, {
   required double Function(StripItem item) widthOf,
   required double gap,
+  String? joinedAfterId,
 }) {
   final List<StripBox> boxes = <StripBox>[];
   double edge = 0;
   for (final StripItem item in items) {
     final double width = widthOf(item);
     boxes.add((id: item.id, start: edge, width: width));
-    edge += width + gap;
+    edge += width + (item.id == joinedAfterId ? 0 : gap);
   }
   return boxes;
 }

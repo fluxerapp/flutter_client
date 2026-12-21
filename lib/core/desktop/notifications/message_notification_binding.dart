@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show CancellationException;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/desktop/notifications/message_notification_content.dart';
 import 'package:fluxer_app/core/desktop/notifications/notification_tracker.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/services/message_notification_sfx_gate.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/profile/domain/presence_notification_policy.dart';
@@ -117,8 +119,11 @@ void desktopMessageNotificationBinding(Ref ref) {
   bool isOnScreen() => isDesktopMainWindowFocused() && isActiveSession(ref);
 
   void clearActiveChannelIfFocused() {
-    final String? channelId = ref.read(activeChannelIdProvider);
-    if (channelId != null && isOnScreen()) {
+    if (!isOnScreen()) {
+      return;
+    }
+    for (final String channelId
+        in ref.read(chatPanesProvider.notifier).onScreenChannelIds) {
       cancel(tracker.takeChannel(channelId));
     }
   }
@@ -136,6 +141,13 @@ void desktopMessageNotificationBinding(Ref ref) {
   ref
     ..listen<String?>(
       activeChannelIdProvider,
+      (_, _) => clearActiveChannelIfFocused(),
+    )
+    ..listen<(String?, bool, bool)>(
+      chatPanesProvider.select(
+        (ChatPanesState state) =>
+            (state.sideChannelId, state.sideHidden, state.mainHidden),
+      ),
       (_, _) => clearActiveChannelIfFocused(),
     )
     ..listen<bool>(desktopWindowFocusedProvider, (_, bool focused) {
@@ -162,7 +174,9 @@ void desktopMessageNotificationBinding(Ref ref) {
           ref.read(notificationPreferencesProvider).notificationsEnabled &&
           !ref.read(streamerModeProvider).shouldDisableNotifications,
       windowFocused: isOnScreen(),
-      activeChannelId: ref.read(activeChannelIdProvider),
+      activeChannelId: ref
+          .read(chatPanesProvider.notifier)
+          .onScreenOrNull(raw.channelId),
     )) {
       return;
     }
@@ -185,7 +199,9 @@ void desktopMessageNotificationBinding(Ref ref) {
     final String? iconPath = await _downloadAvatar(content.avatarUrl);
     if (!ref.mounted ||
         (isOnScreen() &&
-            ref.read(activeChannelIdProvider) == message.channelId)) {
+            ref
+                .read(chatPanesProvider.notifier)
+                .isOnScreen(message.channelId))) {
       return;
     }
     final int id = pushMessageNotificationId(message.id);

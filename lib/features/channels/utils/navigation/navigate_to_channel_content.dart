@@ -7,7 +7,7 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/link_channel_navigator.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
@@ -93,11 +93,9 @@ Future<void> navigateToDmChannelContent({
   ref
       .read(recentChannelVisitsProvider.notifier)
       .recordVisit(channelId: channelId);
-  unawaited(
-    ref
-        .read(chatViewModelProvider.notifier)
-        .switchChannel(channelId, targetMessageId: messageId),
-  );
+  ref
+      .read(chatPanesProvider.notifier)
+      .switchMainAhead(channelId, targetMessageId: messageId);
   navigateToContent(context, path);
 }
 
@@ -402,11 +400,9 @@ void switchChatAheadOfNavigation(
   if (!isAnnouncementConvertibleChannel(channel.type) && !channel.isThread) {
     return;
   }
-  unawaited(
-    container
-        .read(chatViewModelProvider.notifier)
-        .switchChannel(channel.id, targetMessageId: targetMessageId),
-  );
+  container
+      .read(chatPanesProvider.notifier)
+      .switchMainAhead(channel.id, targetMessageId: targetMessageId);
 }
 
 Future<Channel?> loadGuildChannelById(WidgetRef ref, String channelId) async {

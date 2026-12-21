@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/location_tab_description.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/activity_mark.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/call_timer.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/icon.dart';
@@ -40,6 +41,8 @@ class LocationTabView extends ConsumerStatefulWidget {
     this.tint,
     this.isDragged = false,
     this.semanticsActions,
+    this.splitHalf,
+    this.splitShown = false,
     super.key,
   });
 
@@ -53,6 +56,8 @@ class LocationTabView extends ConsumerStatefulWidget {
   final Color? tint;
   final bool isDragged;
   final Map<CustomSemanticsAction, VoidCallback>? semanticsActions;
+  final SplitSide? splitHalf;
+  final bool splitShown;
 
   @override
   ConsumerState<LocationTabView> createState() => _LocationTabViewState();
@@ -60,6 +65,11 @@ class LocationTabView extends ConsumerStatefulWidget {
 
 class _LocationTabViewState extends ConsumerState<LocationTabView> {
   static const double _kSlot = 20;
+  static const double _kRadius = 6;
+  static const double _kGap = 6;
+  static const double _kSplitMarkSize = 12;
+  static const double _kSplitDividerInset = 7;
+  static const double _kPartnerAlpha = 0.45;
 
   LocationTab get _tab => widget.tab;
 
@@ -76,6 +86,15 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
 
   void _openMenuBelow() => _openMenu(stripMenuPosition(context));
 
+  BorderRadiusDirectional get _radius {
+    const Radius round = Radius.circular(_kRadius);
+    return switch (widget.splitHalf) {
+      SplitSide.left => const BorderRadiusDirectional.horizontal(start: round),
+      SplitSide.right => const BorderRadiusDirectional.horizontal(end: round),
+      null => const BorderRadiusDirectional.all(round),
+    };
+  }
+
   Color _background({required bool active, required bool hovered}) {
     final Color tint =
         widget.tint?.withValues(alpha: 0.12) ?? Colors.transparent;
@@ -85,6 +104,11 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
     return Color.alphaBlend(
       active || widget.isDragged
           ? context.colors.backgroundModifierSelected
+          : widget.splitShown
+          ? context.colors.backgroundModifierSelected.withValues(
+              alpha:
+                  context.colors.backgroundModifierSelected.a * _kPartnerAlpha,
+            )
           : hovered
           ? context.colors.backgroundModifierHover
           : Colors.transparent,
@@ -109,6 +133,9 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
     widget.onClosedFromKeyboard();
     return KeyEventResult.handled;
   }
+
+  String _splitLabel(FluxerLocalizations l10n, String name) =>
+      widget.splitHalf == null ? name : l10n.tabsSplitPane(name);
 
   Widget? _action(FluxerLocalizations l10n, {required bool revealed}) {
     final bool closable = ref.watch(
@@ -180,8 +207,9 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool active = ref.watch(
-      locationTabsProvider.select((state) => state.activeId == _tab.id),
+      locationTabsProvider.select((state) => state.focusedTabId == _tab.id),
     );
+    final bool onScreen = active || widget.splitShown;
     final LocationTabDescription description = ref.watch(
       locationTabDescriptionProvider(_tab.route),
     );
@@ -192,7 +220,7 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
         instanceRuntimeConfigProvider.select((config) => config.productName),
       ),
     );
-    final LocationTabActivity activity = active
+    final LocationTabActivity activity = onScreen
         ? kNoTabActivity
         : ref.watch(locationTabUnreadProvider(_tab.route));
     final DateTime? callSince = _callSince();
@@ -213,19 +241,22 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
           onKeyEvent: (_, KeyEvent event) => _onKey(widget.focusNode, event),
           child: FluxerTappable(
             focusNode: widget.focusNode,
-            onTap: () => _tabs.activate(_tab.id),
+            onTap: () => _tabs.selectTab(_tab.id),
             onSecondaryTapUp: (TapUpDetails details) =>
                 _openMenu(details.globalPosition),
             customSemanticsActions: widget.semanticsActions,
             selected: active,
             container: true,
             showFocusRing: false,
-            semanticLabel: locationTabSemanticLabel(
-              label,
+            semanticLabel: _splitLabel(
               l10n,
-              mentions: activity.mentions,
-              unread: showUnread,
-              inCall: callSince != null,
+              locationTabSemanticLabel(
+                label,
+                l10n,
+                mentions: activity.mentions,
+                unread: showUnread,
+                inCall: callSince != null,
+              ),
             ),
             semanticValue: l10n.quickSwitcherResultPosition(
               widget.position,
@@ -233,9 +264,13 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
             ),
             builder: (BuildContext context, Set<WidgetState> states) {
               final bool hovered = states.contains(WidgetState.hovered);
+              final BorderRadius radius = _radius.resolve(
+                Directionality.of(context),
+              );
               final bool revealed =
                   active || hovered || states.contains(WidgetState.focused);
-              final Color foreground = active || hovered || widget.isDragged
+              final Color foreground =
+                  active || hovered || widget.isDragged || widget.splitShown
                   ? context.colors.textPrimary
                   : context.colors.textSecondary;
               final Widget? action = _action(l10n, revealed: revealed);
@@ -257,7 +292,7 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                   children: <Widget>[
                     FluxerFocusRing(
                       focused: states.contains(WidgetState.focused),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: radius,
                       child: Container(
                         width: widget.width,
                         height: kLocationTabHeight,
@@ -265,7 +300,7 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                           horizontal: _iconOnly ? 0 : 8,
                         ),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: radius,
                           color: _background(active: active, hovered: hovered),
                         ),
                         child: _iconOnly
@@ -314,6 +349,18 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                                               ),
                                             ),
                                           ),
+                                          if (widget.splitHalf ==
+                                              SplitSide.left) ...<Widget>[
+                                            const SizedBox(width: _kGap),
+                                            PhosphorIcon(
+                                              PhosphorIconsFill
+                                                  .squareSplitHorizontal,
+                                              size: _kSplitMarkSize,
+                                              color: context
+                                                  .colors
+                                                  .textPrimaryMuted,
+                                            ),
+                                          ],
                                           if (!active &&
                                               callSince != null) ...<Widget>[
                                             const SizedBox(width: 6),
@@ -342,6 +389,15 @@ class _LocationTabViewState extends ConsumerState<LocationTabView> {
                               ),
                       ),
                     ),
+                    if (widget.splitHalf == SplitSide.right)
+                      PositionedDirectional(
+                        start: 0,
+                        width: 1,
+                        height: kLocationTabHeight - _kSplitDividerInset * 2,
+                        child: ColoredBox(
+                          color: context.colors.backgroundModifierAccent,
+                        ),
+                      ),
                     if (action != null && !_iconOnly)
                       PositionedDirectional(
                         end: 0,

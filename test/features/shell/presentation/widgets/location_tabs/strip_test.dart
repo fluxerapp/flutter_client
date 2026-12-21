@@ -9,12 +9,14 @@ import 'package:fluxer_app/features/shell/domain/location_tab_description.dart';
 import 'package:fluxer_app/features/shell/domain/strip_item.dart';
 import 'package:fluxer_app/features/shell/domain/tab_arrangement.dart';
 import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/group_chip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/icon_button.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/strip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/tab.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tab_info_provider.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/split_drop_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -31,8 +33,13 @@ class _Tabs extends LocationTabs {
   @override
   LocationTabsState build() => _initial;
 
+  final List<(String, SplitSide)> drops = <(String, SplitSide)>[];
+
   @override
   void activate(String id) => state = state.copyWith(activeId: id);
+
+  @override
+  void dropToSplit(String id, SplitSide side) => drops.add((id, side));
 
   @override
   void close(String id, {required bool evenIfPinned}) {
@@ -395,5 +402,106 @@ void main() {
     await tester.tapAt(tester.getTopRight(tab) + const Offset(-4, 4));
     await tester.pump();
     expect(find.text('channel-0'), findsNothing);
+  });
+
+  group('split view', () {
+    LocationTabsState paired() => const LocationTabsState(
+      tabs: <LocationTab>[
+        LocationTab(id: '0', route: '/channels/1/0'),
+        LocationTab(id: '1', route: '/channels/1/1'),
+        LocationTab(id: '2', route: '/channels/1/2'),
+      ],
+      activeId: '0',
+      split: TabSplit(leftId: '0', rightId: '1'),
+    );
+
+    testWidgets('the pair sits joined and is read as in split view', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await pump(tester, paired(), activity: (mentions: 2, unread: true));
+
+      final Rect left = tester.getRect(find.byType(LocationTabView).at(0));
+      final Rect right = tester.getRect(find.byType(LocationTabView).at(1));
+      expect(right.left, left.right);
+      expect(
+        find.bySemanticsLabel(testL10n.tabsSplitPane('channel-0')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(testL10n.tabsSplitPane('channel-1')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(testL10n.tabsWithMentions('channel-2', 2)),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('dragging a tab onto the content opens a split', (
+      tester,
+    ) async {
+      await pump(tester, tabs(3));
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(LocationTabStrip)),
+      );
+      container.read(splitDropAreaProvider).reader = () => (
+        rect: const Rect.fromLTWH(0, 60, 900, 140),
+        startInset: 0,
+        rtl: false,
+      );
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.text('channel-2')),
+        kind: PointerDeviceKind.mouse,
+      );
+      for (final Offset to in const <Offset>[
+        Offset(400, 40),
+        Offset(700, 120),
+        Offset(860, 150),
+      ]) {
+        await gesture.moveTo(to);
+        await tester.pump();
+      }
+      expect(container.read(splitDropPreviewProvider), SplitSide.right);
+      await gesture.up();
+      await tester.pump();
+
+      final _Tabs notifier =
+          container.read(locationTabsProvider.notifier) as _Tabs;
+      expect(notifier.drops, <(String, SplitSide)>[('2', SplitSide.right)]);
+      expect(container.read(splitDropPreviewProvider), isNull);
+    });
+
+    testWidgets('holding a tab and dragging it down opens a split', (
+      tester,
+    ) async {
+      await pump(tester, tabs(3));
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(LocationTabStrip)),
+      );
+      container.read(splitDropAreaProvider).reader = () => (
+        rect: const Rect.fromLTWH(0, 60, 900, 140),
+        startInset: 0,
+        rtl: false,
+      );
+      final Offset start = tester.getCenter(find.text('channel-2'));
+      final TestGesture gesture = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 500));
+      for (final Offset to in <Offset>[
+        Offset(start.dx, 60),
+        Offset(start.dx, 120),
+        const Offset(860, 150),
+      ]) {
+        await gesture.moveTo(to);
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pump();
+
+      final _Tabs notifier =
+          container.read(locationTabsProvider.notifier) as _Tabs;
+      expect(notifier.drops, <(String, SplitSide)>[('2', SplitSide.right)]);
+    });
   });
 }

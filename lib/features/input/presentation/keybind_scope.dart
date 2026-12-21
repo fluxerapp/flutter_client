@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_press_deduper.dart';
@@ -243,7 +244,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return false;
     }
 
-    final ComposerFocusCoordinator composer = ref.read(
+    final ComposerFocusCoordinator composer = _chat.read(
       composerFocusCoordinatorProvider,
     );
     if (composer.composerClaimsKeyEvent(event)) {
@@ -291,7 +292,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       if (event.character == ' ' && _controlHasFocus()) {
         return false;
       }
-      return ref
+      return _chat
           .read(composerFocusCoordinatorProvider)
           .typeIntoComposer(event.character!);
     }
@@ -349,13 +350,13 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     if (wasKeyboardMode || !_canRedirectTabToComposer()) {
       return false;
     }
-    ref.read(focusedMessageProvider.notifier).clear();
-    ref.read(composerFocusCoordinatorProvider).requestComposerFocus();
+    _chat.read(focusedMessageProvider.notifier).clear();
+    _chat.read(composerFocusCoordinatorProvider).requestComposerFocus();
     return true;
   }
 
   bool _canRedirectTabToComposer() {
-    final ComposerFocusCoordinator composer = ref.read(
+    final ComposerFocusCoordinator composer = _chat.read(
       composerFocusCoordinatorProvider,
     );
     if (!composer.hasComposer || _isLayerOpen()) {
@@ -374,7 +375,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
         _isLayerOpen()) {
       return false;
     }
-    final ComposerFocusCoordinator composer = ref.read(
+    final ComposerFocusCoordinator composer = _chat.read(
       composerFocusCoordinatorProvider,
     );
     if (composer.readComposerText().trim().isNotEmpty) {
@@ -398,13 +399,13 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     if (_hasShortcutModifier()) {
       return false;
     }
-    if (ref.read(composerFocusCoordinatorProvider).composerHasFocus()) {
+    if (_chat.read(composerFocusCoordinatorProvider).composerHasFocus()) {
       return false;
     }
     if (_isTextInputFocused()) {
       FocusManager.instance.primaryFocus?.unfocus();
     }
-    final MessageKeyboardNavigationCoordinator nav = ref.read(
+    final MessageKeyboardNavigationCoordinator nav = _chat.read(
       messageKeyboardNavigationProvider,
     );
     if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
@@ -441,7 +442,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   }
 
   String _readEditableText() {
-    final ComposerFocusCoordinator composer = ref.read(
+    final ComposerFocusCoordinator composer = _chat.read(
       composerFocusCoordinatorProvider,
     );
     if (composer.composerHasFocus()) {
@@ -457,15 +458,17 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     return editableState?.textEditingValue.text ?? '';
   }
 
+  ProviderContainer get _chat => ref.read(chatPanesProvider.notifier).focused;
+
   KeybindDispatchContext _buildContext() {
-    final String? channelId = ref.read(activeChannelIdProvider);
+    final String? channelId = _chat.read(activeChannelIdProvider);
     final bool channelHasUnread =
         channelId != null &&
         (ref.read(channelUnreadProvider(channelId)).value?.hasUnreadMessages ??
             false);
     return KeybindDispatchContext(
       keyboardModeEnabled: ref.read(keyboardModeProvider),
-      hasMessageFocus: ref.read(focusedMessageProvider).hasFocus,
+      hasMessageFocus: _chat.read(focusedMessageProvider).hasFocus,
       editableHasFocus: _isTextInputFocused(),
       editableText: _readEditableText(),
       modalOpen: _isModalOpen(),
@@ -474,7 +477,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
           .read(pendingIncomingVoiceChannelIdsProvider)
           .isNotEmpty,
       channelHasUnread: channelHasUnread,
-      composerHasFocus: ref
+      composerHasFocus: _chat
           .read(composerFocusCoordinatorProvider)
           .composerHasFocus(),
     );
@@ -521,7 +524,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       onPointerDown: (_) {
         if (ref.read(keyboardModeProvider) && !_isWithinWindowRefocus()) {
           ref.read(keyboardModeProvider.notifier).exit();
-          ref.read(focusedMessageProvider.notifier).clear();
+          _chat.read(focusedMessageProvider.notifier).clear();
         }
       },
       behavior: HitTestBehavior.translucent,

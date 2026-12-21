@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_motion.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_scroll.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_overlay_back_handler.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/features/ui/radio_group/fluxer_radio_group.dart';
 import 'package:fluxer_app/features/ui/selected_check/fluxer_selected_check.dart';
@@ -113,7 +114,7 @@ Future<T?> _pushFluxerSheetRoute<T>(
   }
   final Duration lead = animationStyle.duration! - context.motion.sheet;
   final FluxerSheetRoute<T> route = FluxerSheetRoute<T>(
-    builder: builder,
+    builder: keepOpenerScope(context, builder),
     origin: origin,
     inputLockout: animationStyle.duration! > Duration.zero
         ? lead + kFluxerSheetInputLockout

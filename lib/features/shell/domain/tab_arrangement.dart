@@ -1,10 +1,12 @@
 import 'package:fluxer_app/features/shell/domain/location_tab.dart';
 import 'package:fluxer_app/features/shell/domain/strip_item.dart';
 import 'package:fluxer_app/features/shell/domain/tab_group.dart';
+import 'package:fluxer_app/features/shell/domain/tab_split.dart';
 
 extension TabArrangement on LocationTabsState {
   List<StripItem> get stripItems {
     final List<StripItem> items = <StripItem>[];
+    final String? shownRightId = shownSplit?.rightId;
     String? previousGroupId;
     for (final LocationTab tab in tabs) {
       final TabGroup? group = groupWithId(tab.groupId);
@@ -12,7 +14,10 @@ extension TabArrangement on LocationTabsState {
         items.add(GroupStripItem(group));
       }
       previousGroupId = tab.groupId;
-      if (group == null || !group.collapsed || tab.id == activeId) {
+      if (group == null ||
+          !group.collapsed ||
+          tab.id == activeId ||
+          tab.id == shownRightId) {
         items.add(TabStripItem(tab));
       }
     }
@@ -35,6 +40,9 @@ extension TabArrangement on LocationTabsState {
     for (int index = 0; index <= others.length; index++) {
       final StripItem? previous = index == 0 ? null : others[index - 1];
       final StripItem? next = index == others.length ? null : others[index];
+      if (_insidePair(previous, next)) {
+        continue;
+      }
       if (previous is GroupStripItem && !previous.group.collapsed) {
         slots.add((index: index, groupId: previous.id));
         continue;
@@ -65,16 +73,29 @@ extension TabArrangement on LocationTabsState {
     final List<StripItem> others = _without(items, groupId);
     final List<StripSlot> slots = <StripSlot>[
       for (int index = 0; index <= others.length; index++)
-        if (index == 0 ||
-            index == others.length ||
-            others[index - 1].groupId == null ||
-            others[index - 1].groupId != others[index].groupId)
+        if ((index == 0 ||
+                index == others.length ||
+                others[index - 1].groupId == null ||
+                others[index - 1].groupId != others[index].groupId) &&
+            !_insidePair(
+              index == 0 ? null : others[index - 1],
+              index == others.length ? null : others[index],
+            ))
           (index: index, groupId: null),
     ];
     return (
       slots: slots,
       current: slots.indexOf((index: position, groupId: null)),
     );
+  }
+
+  bool _insidePair(StripItem? previous, StripItem? next) {
+    final TabSplit? pair = split;
+    return pair != null &&
+        previous is TabStripItem &&
+        previous.id == pair.leftId &&
+        next is TabStripItem &&
+        next.id == pair.rightId;
   }
 
   List<StripItem> _without(List<StripItem> items, String id) {
@@ -86,6 +107,22 @@ extension TabArrangement on LocationTabsState {
 
   LocationTabsState placed(String id, StripSlot slot) {
     final bool isGroup = groupWithId(id) != null;
+    final TabSplit? pair = split;
+    if (!isGroup && pair != null && pair.contains(id)) {
+      final List<StripItem> rest = _without(stripItems, id);
+      final StripItem? previous = slot.index > 0 && slot.index <= rest.length
+          ? rest[slot.index - 1]
+          : null;
+      final StripItem? next = slot.index < rest.length
+          ? rest[slot.index]
+          : null;
+      if (id == pair.leftId && previous?.id == pair.rightId) {
+        return shifted(pair.rightId, 1);
+      }
+      if (id == pair.rightId && next?.id == pair.leftId) {
+        return shifted(pair.leftId, -1);
+      }
+    }
     final List<LocationTab> moving = <LocationTab>[
       for (final LocationTab tab in tabs)
         if (isGroup ? tab.groupId == id : tab.id == id)
@@ -109,7 +146,7 @@ extension TabArrangement on LocationTabsState {
               .map((StripItem item) => _firstTabOf(item, except: id))
               .nonNulls
               .firstOrNull;
-    return _insertedBefore(before, moving);
+    return _insertedBefore(before, moving, anchorId: isGroup ? null : id);
   }
 
   LocationTab? _firstTabOf(StripItem item, {required String except}) =>
@@ -151,6 +188,7 @@ extension TabArrangement on LocationTabsState {
           if (tab.id == tabId) tab.inGroup(groupId) else tab,
       ],
       groups: <TabGroup>[...groups, group],
+      anchorId: tabId,
     );
   }
 
@@ -160,7 +198,7 @@ extension TabArrangement on LocationTabsState {
         ? this
         : _insertedBefore(_tabAfterGroup(groupId, except: tabId), <LocationTab>[
             tab.inGroup(groupId),
-          ]);
+          ], anchorId: tabId);
   }
 
   LocationTabsState withTabUngrouped(String tabId) {
@@ -173,7 +211,7 @@ extension TabArrangement on LocationTabsState {
         ? withoutGroup(groupId)
         : _insertedBefore(_tabAfterGroup(groupId, except: tabId), <LocationTab>[
             tab.inGroup(null),
-          ]);
+          ], anchorId: tabId);
   }
 
   LocationTabsState withGroup(TabGroup changed) => _arranged(
@@ -189,8 +227,8 @@ extension TabArrangement on LocationTabsState {
       if (tab.groupId == groupId) tab.inGroup(null) else tab,
   ]);
 
-  LocationTabsState withTabs(List<LocationTab> next) =>
-      _arranged(tabs: next, groups: groups);
+  LocationTabsState withTabs(List<LocationTab> next, {String? anchorId}) =>
+      _arranged(tabs: next, groups: groups, anchorId: anchorId);
 
   LocationTab? _tabAfterGroup(String groupId, {required String except}) {
     final int last = tabs.lastIndexWhere(
@@ -204,8 +242,9 @@ extension TabArrangement on LocationTabsState {
 
   LocationTabsState _insertedBefore(
     LocationTab? before,
-    List<LocationTab> moving,
-  ) {
+    List<LocationTab> moving, {
+    String? anchorId,
+  }) {
     final Set<String> ids = <String>{
       for (final LocationTab tab in moving) tab.id,
     };
@@ -213,22 +252,30 @@ extension TabArrangement on LocationTabsState {
         .where((LocationTab tab) => !ids.contains(tab.id))
         .toList();
     final int index = before == null ? -1 : rest.indexOf(before);
-    return withTabs(rest..insertAll(index < 0 ? rest.length : index, moving));
+    return withTabs(
+      rest..insertAll(index < 0 ? rest.length : index, moving),
+      anchorId: anchorId,
+    );
   }
 
   LocationTabsState _arranged({
     required List<LocationTab> tabs,
     required List<TabGroup> groups,
+    String? anchorId,
   }) {
+    final (List<LocationTab> paired, TabSplit? keptSplit) = _pairTogether(
+      tabs,
+      anchorId,
+    );
     final Set<String> placed = <String>{};
     final List<LocationTab> ordered = <LocationTab>[];
-    for (final LocationTab tab in tabs) {
+    for (final LocationTab tab in paired) {
       final String? groupId = tab.groupId;
       if (groupId == null) {
         ordered.add(tab);
       } else if (placed.add(groupId)) {
         ordered.addAll(
-          tabs.where((LocationTab other) => other.groupId == groupId),
+          paired.where((LocationTab other) => other.groupId == groupId),
         );
       }
     }
@@ -237,6 +284,38 @@ extension TabArrangement on LocationTabsState {
       groups: groups
           .where((TabGroup group) => placed.contains(group.id))
           .toList(),
+      split: () => keptSplit,
+      splitFocus: keptSplit == null ? SplitSide.left : null,
     );
+  }
+
+  (List<LocationTab>, TabSplit?) _pairTogether(
+    List<LocationTab> tabs,
+    String? anchorId,
+  ) {
+    final TabSplit? pair = split;
+    if (pair == null) {
+      return (tabs, null);
+    }
+    final LocationTab? left = tabs
+        .where((LocationTab tab) => tab.id == pair.leftId)
+        .firstOrNull;
+    final LocationTab? right = tabs
+        .where((LocationTab tab) => tab.id == pair.rightId)
+        .firstOrNull;
+    if (left == null || right == null) {
+      return (tabs, null);
+    }
+    final bool anchorRight = anchorId == right.id;
+    final LocationTab anchor = anchorRight ? right : left;
+    final LocationTab partner = (anchorRight ? left : right).inGroup(
+      anchor.groupId,
+    );
+    final List<LocationTab> rest = tabs
+        .where((LocationTab tab) => tab.id != partner.id)
+        .toList();
+    final int at = rest.indexWhere((LocationTab tab) => tab.id == anchor.id);
+    rest.insert(anchorRight ? at : at + 1, partner);
+    return (rest, pair);
   }
 }

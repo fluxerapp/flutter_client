@@ -39,7 +39,7 @@ _Harness _build({
   MessageCreateCallback? onMessageCreate,
   ThreadActor? Function(String guildId, String parentId)?
   resolveParentThreadActor,
-  String? Function()? openChannelId,
+  Set<String> Function()? openChannelIds,
   MessageWriteBatcher Function(FluxerDatabase database)? messageWriteBatcher,
 }) {
   final FluxerDatabase database = openTestDatabase();
@@ -47,7 +47,7 @@ _Harness _build({
     database: database,
     currentUserId: '100',
     resolveParentThreadActor: resolveParentThreadActor,
-    openChannelId: openChannelId,
+    openChannelIds: openChannelIds,
     onMessageCreate: onMessageCreate,
     messageWriteBatcher: messageWriteBatcher?.call(database),
   );
@@ -617,7 +617,7 @@ void main() {
     );
 
     test('THREAD_LIST_SYNC keeps the open thread it does not list', () async {
-      final _Harness h = _build(openChannelId: () => _threadId);
+      final _Harness h = _build(openChannelIds: () => <String>{_threadId});
       await _ready(h.handler, withThreads: true);
 
       await h.handler.handle(

@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/media/fluxer_media_cdn.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/attachment_url_refresh.dart';
 import 'package:fluxer_app/features/favorites/data/items_repository.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
@@ -602,8 +603,11 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
           variant: FluxerToastVariant.success,
           action: FluxerToastAction(
             label: l10n.favoriteItemsOpenAction,
-            onPressed: () =>
-                ref.read(favoritesPickerRequestProvider.notifier).request(),
+            onPressed: () => ref
+                .read(chatPanesProvider.notifier)
+                .focused
+                .read(favoritesPickerRequestProvider.notifier)
+                .request(),
           ),
         ),
       );

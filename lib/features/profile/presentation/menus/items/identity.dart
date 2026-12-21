@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/presentation/change_friend_nickname.dart';
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
@@ -26,6 +27,8 @@ List<Widget> buildUserIdentityItems(UserMenuScope scope) {
         onPressed: () {
           scope.close();
           scope.ref
+              .read(chatPanesProvider.notifier)
+              .focused
               .read(composerFocusCoordinatorProvider)
               .insertUserMention(state.userId);
         },

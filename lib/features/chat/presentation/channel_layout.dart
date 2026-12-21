@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/chat_conte
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/details_drawer_overlay.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/member_list_availability.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/wallpaper_text_theme.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/bottom_input_slot_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
 import 'package:fluxer_app/features/chat/utils/shell_layout.dart';
@@ -138,6 +139,9 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
     final Channel? channel =
         ref.watch(channelByIdProvider(widget.channelId)).value ??
         findChannelById(channelList, widget.channelId);
+    final bool splitOpen = ref.watch(
+      chatPanesProvider.select((ChatPanesState state) => state.sideShown),
+    );
     final bool isMemberListVisible = channelList.isMemberListVisibleForChannel(
       channelId: widget.channelId,
       channelType: channel?.type,
@@ -290,6 +294,7 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                           !fullScreenStream &&
                           isMemberListVisible &&
                           !isSearchActive &&
+                          !splitOpen &&
                           constraints.maxWidth >=
                               ChannelLayout._minWidthForMemberList;
                       return Column(
@@ -304,8 +309,9 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                           if (!forceVoiceCallStyle && !isStageChannel)
                             ChannelMemberListAvailability(
                               available:
+                                  !splitOpen &&
                                   constraints.maxWidth >=
-                                  ChannelLayout._minWidthForMemberList,
+                                      ChannelLayout._minWidthForMemberList,
                               child: header,
                             ),
                           Expanded(

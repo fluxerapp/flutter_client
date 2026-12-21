@@ -7,6 +7,8 @@ import 'package:fluxer_app/features/settings/presentation/user_settings_modal.da
 import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/sidebar_corner.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/split_view/concealed.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/split_view/layout.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class DiscoveryDesktopShell extends ConsumerWidget {
@@ -16,23 +18,39 @@ class DiscoveryDesktopShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: context.colors.backgroundPrimary,
-      body: ResizableShellSidebarLayout(
-        leftPanel: Column(
-          children: <Widget>[
-            const Expanded(
-              child: Row(
+      body: SplitViewLayout(
+        builder: (BuildContext context, {required bool mainHidden}) =>
+            ResizableShellSidebarLayout(
+              leftPanel: Column(
                 children: <Widget>[
-                  GuildNavbar(showEndBorder: false),
                   Expanded(
-                    child: ShellSidebarCorner(child: DiscoverySidebarColumn()),
+                    child: Row(
+                      children: <Widget>[
+                        const GuildNavbar(showEndBorder: false),
+                        Expanded(
+                          child: SplitConcealed(
+                            hidden: mainHidden,
+                            child: const ShellSidebarCorner(
+                              child: DiscoverySidebarColumn(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SplitConcealed(
+                    hidden: mainHidden,
+                    child: UserArea(
+                      onSettingsTap: () => UserSettingsModal.show(context),
+                    ),
                   ),
                 ],
               ),
+              rightChild: SplitConcealed(
+                hidden: mainHidden,
+                child: const DiscoveryLayout(),
+              ),
             ),
-            UserArea(onSettingsTap: () => UserSettingsModal.show(context)),
-          ],
-        ),
-        rightChild: const DiscoveryLayout(),
       ),
     );
   }

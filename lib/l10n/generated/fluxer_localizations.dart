@@ -38224,6 +38224,60 @@ abstract class FluxerLocalizations {
   /// **'Pin or unpin tab'**
   String get tabsShortcutPin;
 
+  /// Shortcut label that shows the current tab next to the nearest conversation tab, or ends split view when it is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open or close split view'**
+  String get tabsShortcutSplit;
+
+  /// Tab menu item that shows this conversation next to the current tab. Also the label on the highlighted half of the window while a tab is dragged to its edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in split view'**
+  String get tabsSplitOpen;
+
+  /// Menu item that swaps the left and right sides of split view.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse views'**
+  String get tabsSplitReverse;
+
+  /// Menu item and button that ends split view and keeps both tabs open.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit split view'**
+  String get tabsSplitExit;
+
+  /// Button in the header of the right side of split view that ends split view and shows this conversation full width.
+  ///
+  /// In en, this message translates to:
+  /// **'Open as main view'**
+  String get tabsSplitOpenAsMain;
+
+  /// Button in the header of the right side of split view that opens a menu of split view actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Split view options'**
+  String get tabsSplitOptions;
+
+  /// Accessible name of the left side of split view, which shows the current page.
+  ///
+  /// In en, this message translates to:
+  /// **'Main view'**
+  String get tabsSplitMainView;
+
+  /// Accessible name of the right side of split view, and of a tab that is one half of split view. {name} is the conversation or tab name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, in split view'**
+  String tabsSplitPane(String name);
+
+  /// Accessible name of the divider between the two sides of split view. The arrow keys move it.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize split view'**
+  String get tabsSplitResize;
+
   /// Shortcut label that moves the current tab one place to the left.
   ///
   /// In en, this message translates to:

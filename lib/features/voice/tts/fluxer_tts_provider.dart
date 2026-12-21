@@ -4,10 +4,10 @@ import 'package:drift/drift.dart' show CancellationException;
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/domain/tts_notification_mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -156,7 +156,9 @@ Future<void> _handleMessageCreated({
       message: message,
       currentUserId: currentUserId,
       blockedUserIds: ref.read(blockedUserIdsProvider),
-      activeChannelId: ref.read(activeChannelIdProvider),
+      activeChannelId: ref
+          .read(chatPanesProvider.notifier)
+          .onScreenOrNull(message.channelId),
       enableTtsCommand: appearance.enableTtsCommand,
       ttsRate: appearance.ttsRate,
       ttsNotificationMode: notificationPrefs.ttsNotificationMode,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show CancellationException;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/notifications/message_notification_binding.dart';
 import 'package:fluxer_app/core/desktop/notifications/message_notification_content.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
@@ -13,6 +14,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/services/message_notification_sfx_gate.dart';
 import 'package:fluxer_app/features/chat/utils/messages/accessibility_summary.dart';
 import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
@@ -73,6 +75,14 @@ void inAppBinding(Ref ref) {
         queue.removeChannel(channelId);
       }
     })
+    ..listen<String?>(
+      chatPanesProvider.select((ChatPanesState state) => state.sideChannelId),
+      (_, String? channelId) {
+        if (channelId != null) {
+          queue.removeChannel(channelId);
+        }
+      },
+    )
     ..listen<bool>(appUiForegroundProvider, (_, bool foreground) {
       if (!foreground) {
         queue.clear();
@@ -105,7 +115,9 @@ void inAppBinding(Ref ref) {
           !ref.read(streamerModeProvider).shouldDisableNotifications,
       inAppEnabled: prefs.inAppNotificationsEnabled,
       foreground: ref.read(appUiForegroundProvider),
-      activeChannelId: ref.read(activeChannelIdProvider),
+      activeChannelId: ref
+          .read(chatPanesProvider.notifier)
+          .onScreenOrNull(event.event.message.channelId),
     );
   }
 
@@ -135,7 +147,7 @@ void inAppBinding(Ref ref) {
     if (content == null ||
         !ref.mounted ||
         !ref.read(appUiForegroundProvider) ||
-        ref.read(activeChannelIdProvider) == message.channelId) {
+        ref.read(chatPanesProvider.notifier).isOnScreen(message.channelId)) {
       return;
     }
     final String? path = resolvePushNotificationPath(

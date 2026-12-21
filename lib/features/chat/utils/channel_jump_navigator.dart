@@ -14,8 +14,10 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/link_channel_navigator.dart';
+import 'package:fluxer_app/features/chat/domain/pane_role.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_access_denied_sheet.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
 import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
@@ -175,7 +177,9 @@ ChannelJumpResolution _resolveNavigation({
 }) {
   final String? activeChannelId = container.read(activeChannelIdProvider);
   final bool isInPlace =
-      messageId != null && messageId.isNotEmpty && activeChannelId == channelId;
+      messageId != null &&
+      messageId.isNotEmpty &&
+      container.read(chatPanesProvider.notifier).showing(channelId) != null;
   talker.debug(
     '[ChannelJump] activeChannel=$activeChannelId channel=$channelId inPlace=$isInPlace',
   );
@@ -240,7 +244,12 @@ Future<void> _applyChannelJumpResolution({
       if (dismissCoveringPages) {
         popShellCoveringPages();
       }
-      await container
+      final ChatPanes panes = container.read(chatPanesProvider.notifier);
+      if (panes.sideShows(channelId)) {
+        panes.focus(ChatPaneRole.side);
+      }
+      await panes
+          .chatFor(channelId)
           .read(chatViewModelProvider.notifier)
           .goToRepliedMessage(channelId: channelId, messageId: messageId);
     case ChannelJumpOpenLink(:final channelId):

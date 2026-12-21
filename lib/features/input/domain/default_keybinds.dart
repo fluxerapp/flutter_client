@@ -667,6 +667,16 @@ List<DefaultKeybind> buildTabKeybindDefaults() => <DefaultKeybind>[
     combo: KeybindCombo(key: 'PageDown', ctrl: true, shift: true),
     section: KeybindSection.navigation,
   ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsToggleSplit,
+    combo: KeybindCombo(
+      key: '',
+      code: 'Backslash',
+      ctrlOrMeta: true,
+      shift: true,
+    ),
+    section: KeybindSection.navigation,
+  ),
   for (int i = 0; i < kTabSlotActions.length; i++)
     DefaultKeybind(
       action: kTabSlotActions[i],

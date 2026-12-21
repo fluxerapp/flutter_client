@@ -28,6 +28,7 @@ import 'package:fluxer_app/features/auth/providers/account_switcher_order_provid
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_size_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
@@ -158,10 +159,17 @@ class AppSessionHooks implements SessionHooks {
       container.read(addAccountInstanceGuardProvider.notifier).release();
     }
     pauseFluxerAppMedia();
-    if (container.read(chatViewModelProvider.exists)) {
-      container.read(chatViewModelProvider.notifier)
-        ..releaseParkedDisplayWarmers()
-        ..releaseParkedWindows();
+    final List<ProviderContainer> chats =
+        container.read(chatPanesProvider.exists)
+        ? container.read(chatPanesProvider.notifier).all
+        : <ProviderContainer>[container];
+    for (final ProviderContainer chat in chats) {
+      if (chat.read(chatViewModelProvider.exists)) {
+        final ChatViewModel model = chat.read(chatViewModelProvider.notifier)
+          ..releaseParkedDisplayWarmers()
+          ..releaseParkedWindows();
+        unawaited(model.saveDraft());
+      }
     }
     unawaited(_shrink(previous));
   }

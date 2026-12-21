@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.da
 import 'package:fluxer_app/features/ui/modal/fluxer_modal_size.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_overlay_back_handler.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_route_semantics.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_autofocus.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -279,7 +280,7 @@ Future<T?> _presentFluxerModal<T>(
     context: context,
     useRootNavigator: useRoot,
     barrierColor: Colors.transparent,
-    builder: builder,
+    builder: keepOpenerScope(context, builder),
   );
 }
 
