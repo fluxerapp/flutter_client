@@ -115,9 +115,7 @@ class EmbedImage extends ConsumerWidget {
               actionScope: mediaActionScope,
               embedIndex: embedIndex,
               downloadUrl: media.proxyUrl ?? media.url,
-              contentHash: media.contentHash,
               isMatureMedia: embed.isMatureMedia,
-              favoritesRolloutOnly: true,
               child: MessageDoubleTapExempt(
                 child: EmbedMediaSemantics(
                   title: embed.title,

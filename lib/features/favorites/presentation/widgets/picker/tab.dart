@@ -3,9 +3,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/editor_focus.dart';
@@ -23,13 +26,17 @@ import 'package:fluxer_app/features/favorites/presentation/widgets/picker/inspec
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/options_menu.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/rail.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/skeleton.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/picker/tile.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/upload/drop_zone.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/upload/pick.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/intro_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/services/remote_results.dart';
 import 'package:fluxer_app/features/favorites/services/transfer.dart';
 import 'package:fluxer_app/features/favorites/utils/collection.dart';
+import 'package:fluxer_app/features/favorites/utils/labels.dart';
+import 'package:fluxer_app/features/favorites/utils/provider_gifs.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -74,6 +81,7 @@ class FavoritesPickerTab extends ConsumerStatefulWidget {
 
 typedef _ItemsKey = ({
   FavoritesCollection collection,
+  bool showProviderGifs,
   FavoritesPickerView view,
   String query,
   FavoriteSort sort,
@@ -95,6 +103,8 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
   FavoritesPickerView _chosenView = FavoritesPickerView.all;
   late FavoriteSort _sort = _readSort();
   final ValueNotifier<String?> _activeKey = ValueNotifier<String?>(null);
+  String? _keyboardKey;
+  FocusNode? _ownSearchFocus;
   String? _renamingKey;
   String? _tagEditorKey;
   Rect? _tagEditorRect;
@@ -104,6 +114,8 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
   bool _menuOpen = false;
   bool _pressStartedWhileEditing = false;
   _ItemsKey? _itemsKey;
+  ({FavoritesCollection collection, bool showProviderGifs})? _visibleKey;
+  List<FavoriteItem> _visible = const <FavoriteItem>[];
   List<FavoriteItem> _items = const <FavoriteItem>[];
 
   @override
@@ -139,6 +151,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       ..removeListener(_onRemoteChanged)
       ..dispose();
     _activeKey.dispose();
+    _ownSearchFocus?.dispose();
     super.dispose();
   }
 
@@ -154,8 +167,27 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     return FavoriteSort.added;
   }
 
+  FocusNode get _searchFocus =>
+      widget.searchFocusNode ??
+      (_ownSearchFocus ??= FocusNode(debugLabel: 'favorites-search'));
+
+  void _clearSelection() {
+    _keyboardKey = null;
+    _activeKey.value = null;
+  }
+
+  void _setView(FavoritesPickerView view) {
+    setState(() {
+      _chosenView = view;
+      _clearSelection();
+    });
+  }
+
   void _setSort(FavoriteSort sort) {
-    setState(() => _sort = sort);
+    setState(() {
+      _sort = sort;
+      _clearSelection();
+    });
     ref
         .read(localSettingsStoreProvider)
         .write(LocalSettingKeys.favoritesPickerSort, sort.name);
@@ -163,7 +195,10 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
 
   void _onQueryChanged() {
     if (_search.text != _query) {
-      setState(() => _query = _search.text);
+      setState(() {
+        _query = _search.text;
+        _clearSelection();
+      });
     }
   }
 
@@ -173,15 +208,74 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     }
   }
 
+  FavoriteItem? get _keyboardItem {
+    final String? key = _keyboardKey ?? _activeKey.value;
+    if (key == null) {
+      return null;
+    }
+    for (final FavoriteItem item in _items) {
+      if (item.renderKey == key) {
+        return item;
+      }
+    }
+    return null;
+  }
+
   KeyEventResult _handleGridKey(KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.arrowDown ||
-        _items.isEmpty ||
-        _grid.hasFocusedTile) {
+    if (event is KeyUpEvent || _items.isEmpty || !_searchFocus.hasFocus) {
       return KeyEventResult.ignored;
     }
-    _grid.focusFirst();
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      if (event is KeyDownEvent) {
+        _activate(
+          _keyboardItem ?? _items.first,
+          shift: HardwareKeyboard.instance.isShiftPressed,
+        );
+      }
+      return KeyEventResult.handled;
+    }
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    final FavoriteTileArrow? arrow = switch (key) {
+      LogicalKeyboardKey.arrowUp => FavoriteTileArrow.up,
+      LogicalKeyboardKey.arrowDown => FavoriteTileArrow.down,
+      LogicalKeyboardKey.arrowLeft =>
+        rtl ? FavoriteTileArrow.right : FavoriteTileArrow.left,
+      LogicalKeyboardKey.arrowRight =>
+        rtl ? FavoriteTileArrow.left : FavoriteTileArrow.right,
+      _ => null,
+    };
+    if (arrow == null) {
+      return KeyEventResult.ignored;
+    }
+    final FavoriteItem? current = _keyboardItem;
+    final String next = current == null
+        ? _items.first.renderKey
+        : _grid.neighborOf(current.renderKey, arrow) ?? current.renderKey;
+    _selectFromKeyboard(next);
     return KeyEventResult.handled;
+  }
+
+  void _selectFromKeyboard(String renderKey) {
+    _grid.reveal(renderKey);
+    _activeKey.value = renderKey;
+    if (renderKey == _keyboardKey) {
+      return;
+    }
+    setState(() => _keyboardKey = renderKey);
+    final FavoriteItem? item = _keyboardItem;
+    if (item != null) {
+      final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+      announceForScreenReader(
+        context,
+        favoriteSendLabel(
+          l10n,
+          item,
+          canRestore: ref.read(favoritesCopiesProvider).canRestore(item),
+        ),
+      );
+    }
   }
 
   KeyEventResult _onRootKey(FocusNode node, KeyEvent event) {
@@ -227,21 +321,57 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     ref.read(favoritesIntroProvider.notifier).dismiss();
   }
 
-  List<FavoritesPickerView> _views(FavoritesCollection collection) =>
-      <FavoritesPickerView>[
-        FavoritesPickerView.all,
-        if (collection.hasUsed) FavoritesPickerView.recentlyUsed,
-        for (final sdk.FavoriteKind kind in collection.presentKinds)
+  List<FavoriteItem> _visibleItems(
+    FavoritesCollection collection, {
+    required bool showProviderGifs,
+  }) {
+    final ({FavoritesCollection collection, bool showProviderGifs}) key = (
+      collection: collection,
+      showProviderGifs: showProviderGifs,
+    );
+    final ({FavoritesCollection collection, bool showProviderGifs})? previous =
+        _visibleKey;
+    if (previous != null &&
+        identical(previous.collection, collection) &&
+        previous.showProviderGifs == showProviderGifs) {
+      return _visible;
+    }
+    _visibleKey = key;
+    return _visible = showProviderGifs
+        ? collection.items
+        : withoutProviderGifs(collection.items).toList(growable: false);
+  }
+
+  List<FavoritesPickerView> _views(
+    FavoritesCollection collection,
+    List<FavoriteItem> visible, {
+    required bool showProviderGifs,
+  }) {
+    final bool hasUsed = showProviderGifs
+        ? collection.hasUsed
+        : visible.any((FavoriteItem item) => item.lastUsedAt != null);
+    final bool hasGifs =
+        showProviderGifs ||
+        visible.any((FavoriteItem item) => item.kind == sdk.FavoriteKind.gif);
+    return <FavoritesPickerView>[
+      FavoritesPickerView.all,
+      if (hasUsed) FavoritesPickerView.recentlyUsed,
+      for (final sdk.FavoriteKind kind in collection.presentKinds)
+        if (kind != sdk.FavoriteKind.gif || hasGifs)
           FavoritesPickerView.ofKind(kind),
-      ];
+    ];
+  }
 
   List<FavoriteItem> _resolveItems(
     FavoritesCollection collection,
-    FavoritesPickerView view,
-  ) {
+    List<FavoriteItem> visible,
+    FavoritesPickerView view, {
+    required bool showProviderGifs,
+  }) {
     final String filterQuery = _query.trim().isEmpty ? '' : _query;
     final _ItemsKey key = (
       collection: collection,
+      showProviderGifs: showProviderGifs,
       view: view,
       query: filterQuery,
       sort: _sort,
@@ -250,6 +380,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     final _ItemsKey? previous = _itemsKey;
     if (previous != null &&
         identical(previous.collection, key.collection) &&
+        previous.showProviderGifs == key.showProviderGifs &&
         previous.view == key.view &&
         previous.query == key.query &&
         previous.sort == key.sort &&
@@ -257,11 +388,13 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       return _items;
     }
     final Iterable<FavoriteItem> pool = view.recent
-        ? collection.items.where((FavoriteItem item) => item.lastUsedAt != null)
-        : collection.items;
+        ? visible.where((FavoriteItem item) => item.lastUsedAt != null)
+        : visible;
     final List<FavoriteItem> merged = mergeFavoritesResults(
       filterFavoriteItems(pool, kind: view.kind, query: filterQuery),
-      _remote.items,
+      showProviderGifs
+          ? _remote.items
+          : withoutProviderGifs(_remote.items).toList(growable: false),
       removedIds: collection.removedIds,
     );
     _itemsKey = key;
@@ -291,7 +424,9 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     }
     if (item.isUnavailable) {
       final FavoritesCopiesState copies = ref.read(favoritesCopiesProvider);
-      if (copies.canRestore(item)) {
+      if (copies.canUploadAgain(item)) {
+        unawaited(pickFavoriteRestore(context, item));
+      } else if (copies.canRestore(item)) {
         unawaited(
           ref
               .read(favoritesCopiesProvider.notifier)
@@ -425,7 +560,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       onSort: _setSort,
       view: view,
       views: views,
-      onView: (FavoritesPickerView next) => setState(() => _chosenView = next),
+      onView: _setView,
       touch: widget.touch,
     );
     if (mounted) {
@@ -447,7 +582,18 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
         (bool? previous, bool next) => _maybeClaimIntro(),
       );
     final FavoritesCollection collection = ref.watch(favoriteItemsProvider);
-    final List<FavoritesPickerView> views = _views(collection);
+    final bool showProviderGifs = ref.watch(
+      deviceFlagProvider(LocalSettingKeys.favoritesPickerShowProviderGifs),
+    );
+    final List<FavoriteItem> visible = _visibleItems(
+      collection,
+      showProviderGifs: showProviderGifs,
+    );
+    final List<FavoritesPickerView> views = _views(
+      collection,
+      visible,
+      showProviderGifs: showProviderGifs,
+    );
     final FavoritesPickerView view = views.contains(_chosenView)
         ? _chosenView
         : FavoritesPickerView.all;
@@ -466,7 +612,12 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
         );
       }
     });
-    final List<FavoriteItem> items = _resolveItems(collection, view);
+    final List<FavoriteItem> items = _resolveItems(
+      collection,
+      visible,
+      view,
+      showProviderGifs: showProviderGifs,
+    );
     final bool failed =
         collection.loadFailed &&
         collection.status != FavoritesLoadStatus.loaded;
@@ -479,6 +630,21 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
         collection.items.isEmpty &&
         _remote.items.isEmpty &&
         _query.isEmpty;
+    final bool needsMorePages =
+        !loading && !failed && items.isEmpty && !_remote.exhausted;
+    if (needsMorePages && !_remote.failed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _remote.loadMore();
+        }
+      });
+    }
+    final bool providerGifsHidden =
+        !showProviderGifs &&
+        visible.isEmpty &&
+        items.isEmpty &&
+        _remote.exhausted &&
+        collection.items.isNotEmpty;
     final bool searching = _query.trim().isNotEmpty;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Widget body = _buildBody(
@@ -490,6 +656,11 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       failed: failed,
       loading: loading,
       totalEmpty: totalEmpty,
+      needsMorePages: needsMorePages,
+      providerGifsHidden: providerGifsHidden && !searching,
+      providerName: providerGifsHidden && !searching
+          ? ref.watch(activeGifProviderProvider).value?.displayName
+          : null,
     );
     final FavoriteItem? tagItem = _tagEditorKey == null
         ? null
@@ -549,8 +720,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
                   FavoritesPickerRail(
                     views: views,
                     selected: view,
-                    onSelected: (FavoritesPickerView next) =>
-                        setState(() => _chosenView = next),
+                    onSelected: _setView,
                   ),
                 Expanded(child: main),
               ],
@@ -586,7 +756,7 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     final layout = context.layout;
     final Widget row = FavoritesPickerHeader(
       controller: _search,
-      focusNode: widget.searchFocusNode,
+      focusNode: _searchFocus,
       onSearchActivated: widget.onSearchActivated,
       autofocus: widget.autofocusSearch,
       menuOpen: _menuOpen,
@@ -634,7 +804,6 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               height: 16 / 12,
-              letterSpacing: 0,
             ),
           ),
         ),
@@ -649,6 +818,9 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
     required bool failed,
     required bool loading,
     required bool totalEmpty,
+    required bool needsMorePages,
+    required bool providerGifsHidden,
+    required String? providerName,
   }) {
     if (failed) {
       return FavoritesEmptyState(
@@ -682,7 +854,41 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
         ),
       );
     }
-    if (items.isEmpty && _remote.pending) {
+    if (providerGifsHidden && providerName != null) {
+      return FavoritesEmptyState(
+        icon: PhosphorIconsFill.eyeSlash,
+        title: l10n.favoriteItemsProviderGifsHidden(providerName),
+        text: l10n.favoriteItemsAllProviderGifs(providerName),
+        action: FluxerButton.secondary(
+          label: l10n.favoriteItemsShowProviderGifs(providerName),
+          size: FluxerButtonSize.compact,
+          fitContent: true,
+          onPressed: () => ref
+              .read(
+                deviceFlagProvider(
+                  LocalSettingKeys.favoritesPickerShowProviderGifs,
+                ).notifier,
+              )
+              .set(value: true),
+        ),
+      );
+    }
+    if (needsMorePages && _remote.failed) {
+      return FavoritesEmptyState(
+        icon: PhosphorIconsFill.warningCircle,
+        title: l10n.favoriteItemsLoadFailed,
+        text: l10n.favoriteItemsCheckConnection,
+        action: FluxerButton.secondary(
+          label: l10n.favoriteItemsTryAgain,
+          size: FluxerButtonSize.compact,
+          fitContent: true,
+          onPressed: _remote.loadMore,
+        ),
+      );
+    }
+    if (needsMorePages ||
+        providerGifsHidden ||
+        (items.isEmpty && _remote.pending)) {
       return FavoritesGridSkeleton(touch: widget.touch);
     }
     if (items.isEmpty) {
@@ -706,9 +912,13 @@ class _FavoritesPickerTabState extends ConsumerState<FavoritesPickerTab> {
       canLoadMore: !_remote.exhausted,
       partialCount: _remote.partial ? _remote.scanned : null,
       onActivate: _activate,
+      selectedKey: _keyboardKey,
       onHover: (FavoriteItem? item) {
         if (!widget.touch) {
           _activeKey.value = item?.renderKey;
+          if (_keyboardKey != null) {
+            setState(() => _keyboardKey = null);
+          }
         }
       },
       onMenu: _openTileMenu,

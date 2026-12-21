@@ -28,6 +28,9 @@ class FavoriteEmojiKeys extends _$FavoriteEmojiKeys {
 
   Future<void> toggle(String key) async {
     final next = _toggleKey(await _loadedKeys(), key);
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData<List<String>>(next);
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) {
@@ -71,6 +74,9 @@ class FavoriteStickerKeys extends _$FavoriteStickerKeys {
       normalizeStickerFavoriteKeys(await _loadedKeys()),
       normalizedKey,
     );
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData<List<String>>(next);
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) {
@@ -111,6 +117,9 @@ class CollapsedEmojiPickerCategories extends _$CollapsedEmojiPickerCategories {
       normalizeCollapsedPickerCategoryId(category),
       maxItems: kMaxSyncedCollapsedPickerCategories,
     );
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData<List<String>>(next);
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) {
@@ -152,6 +161,9 @@ class CollapsedStickerPickerCategories
       normalizeCollapsedPickerCategoryId(category),
       maxItems: kMaxSyncedCollapsedPickerCategories,
     );
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData<List<String>>(next);
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) {

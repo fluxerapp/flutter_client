@@ -7,7 +7,7 @@ part 'local_settings_store_provider.g.dart';
 @Riverpod(keepAlive: true)
 LocalSettingsStore localSettingsStore(Ref ref) {
   final LocalSettingsStore store = LocalSettingsStore(
-    () => ref.read(fluxerDatabaseProvider),
+    () => ref.read(deviceDatabaseProvider),
   );
   ref.onDispose(store.dispose);
   return store;

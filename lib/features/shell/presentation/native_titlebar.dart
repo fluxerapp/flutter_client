@@ -1,11 +1,19 @@
 import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluxer_app/core/constants/assets.dart';
 import 'package:fluxer_app/core/desktop/window/main_window.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/account_rail_frame.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/rail.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/cancel_sign_in_button.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/strip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_button.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_style.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -45,12 +53,34 @@ enum _ControlIcon {
       '<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path d="$path"/></svg>';
 }
 
-class NativeTitlebar extends StatelessWidget {
+class NativeTitlebar extends ConsumerWidget {
   const NativeTitlebar({super.key});
 
+  static double leadingInset({
+    required bool isMacOS,
+    required bool besideRail,
+  }) {
+    if (!isMacOS) {
+      return 0;
+    }
+    return besideRail
+        ? math.max(_kTitlebarInset, _kMacTrafficLightInset - AccountRail.kWidth)
+        : _kMacTrafficLightInset;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool isMacOS = Platform.isMacOS;
+    final Widget? strip = ref.watch(tabStripEnabledProvider)
+        ? LocationTabStrip(
+            hitHeight: kNativeTitlebarHeight,
+            showTabs: ref.watch(locationTabsEnabledProvider),
+            showNavigation: ref.watch(navigationButtonsEnabledProvider),
+          )
+        : null;
+    final bool besideRail = AccountRailFrame.isVisible(context, ref);
+    final bool signingIn =
+        besideRail && ref.watch(addAccountInstanceGuardProvider) != null;
 
     return TapRegion(
       groupId: kNativeTitlebarTapGroup,
@@ -66,35 +96,44 @@ class NativeTitlebar extends StatelessWidget {
                 const DragToMoveArea(child: SizedBox.expand()),
                 Padding(
                   padding: EdgeInsets.only(
-                    left: isMacOS ? _kMacTrafficLightInset : 0,
+                    left: leadingInset(
+                      isMacOS: isMacOS,
+                      besideRail:
+                          besideRail &&
+                          Directionality.of(context) == TextDirection.ltr,
+                    ),
                     right: isMacOS ? _kTitlebarInset : 0,
                   ),
                   child: Row(
                     children: isMacOS
-                        ? const [
-                            Spacer(),
-                            _Wordmark(),
-                            NativeDownloadsButton(
+                        ? [
+                            if (strip != null)
+                              Expanded(child: strip)
+                            else ...const [Spacer(), _Wordmark()],
+                            if (signingIn) const CancelSignInButton(),
+                            const NativeDownloadsButton(
                               padding: EdgeInsetsDirectional.only(
                                 start: _kTitlebarGap,
                               ),
                             ),
                           ]
-                        : const [
-                            SizedBox(width: _kTitlebarInset),
-                            _Wordmark(),
-                            Spacer(),
-                            NativeDownloadsButton(
+                        : [
+                            const SizedBox(width: _kTitlebarInset),
+                            if (strip != null)
+                              Expanded(child: strip)
+                            else ...const [_Wordmark(), Spacer()],
+                            if (signingIn) const CancelSignInButton(),
+                            const NativeDownloadsButton(
                               padding: EdgeInsetsDirectional.only(
                                 end: _kTitlebarGap,
                               ),
                             ),
-                            _WindowButton(
+                            const _WindowButton(
                               icon: _ControlIcon.minimize,
                               onPressed: minimizeDesktopMainWindow,
                             ),
-                            _MaximizeButton(),
-                            _WindowButton(
+                            const _MaximizeButton(),
+                            const _WindowButton(
                               icon: _ControlIcon.close,
                               isClose: true,
                               onPressed: closeDesktopMainWindow,

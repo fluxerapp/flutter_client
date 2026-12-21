@@ -310,9 +310,13 @@ class MentionFeedCoordinator extends _$MentionFeedCoordinator {
         includeRoles: filters.includeRoles,
         includeGuilds: filters.includeGuilds,
       );
-      state = MentionFeedUiState(fetched: true, hasMore: hasMore);
+      if (ref.mounted) {
+        state = MentionFeedUiState(fetched: true, hasMore: hasMore);
+      }
     } on Object catch (e) {
-      state = MentionFeedUiState(fetched: true, lastError: e);
+      if (ref.mounted) {
+        state = MentionFeedUiState(fetched: true, lastError: e);
+      }
     }
   }
 
@@ -332,8 +336,14 @@ class MentionFeedCoordinator extends _$MentionFeedCoordinator {
         includeGuilds: filters.includeGuilds,
         beforeMessageId: beforeMessageId,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(busy: false, hasMore: hasMore);
     } on Object catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(busy: false, lastError: e);
     }
   }

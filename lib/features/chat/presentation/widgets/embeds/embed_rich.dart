@@ -131,6 +131,7 @@ class EmbedRich extends StatelessWidget {
                           child: EmbedTitle(
                             title: embed.title!,
                             url: embed.url,
+                            channelId: channelId,
                           ),
                         ),
                       if (embed.description != null && !isYouTube)
@@ -138,6 +139,7 @@ class EmbedRich extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 6),
                           child: MessageMarkdown(
                             data: embed.description!,
+                            channelId: channelId,
                             baseStyle: context.textStyles.embedDescription,
                             markdownContext: FluxerMarkdownContext
                                 .restrictedEmbedDescription,
@@ -150,6 +152,7 @@ class EmbedRich extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 6),
                           child: _EmbedFields(
                             fields: embed.fields,
+                            channelId: channelId,
                             revealSpoilers: revealSpoilers,
                             spoilerSyncController: spoilerSyncController,
                           ),
@@ -288,12 +291,14 @@ class EmbedRich extends StatelessWidget {
 
 class _EmbedFields extends StatelessWidget {
   final List<EmbedField> fields;
+  final String? channelId;
   final bool revealSpoilers;
   final FluxerSpoilerSyncController? spoilerSyncController;
 
   const _EmbedFields({
     required this.fields,
     required this.revealSpoilers,
+    this.channelId,
     this.spoilerSyncController,
   });
 
@@ -327,6 +332,7 @@ class _EmbedFields extends StatelessWidget {
         if (row.length == 1 && !row[0].isInline) {
           return _EmbedFieldTile(
             field: row[0],
+            channelId: channelId,
             revealSpoilers: revealSpoilers,
             spoilerSyncController: spoilerSyncController,
           );
@@ -338,6 +344,7 @@ class _EmbedFields extends StatelessWidget {
                 (f) => Expanded(
                   child: _EmbedFieldTile(
                     field: f,
+                    channelId: channelId,
                     revealSpoilers: revealSpoilers,
                     spoilerSyncController: spoilerSyncController,
                   ),
@@ -352,12 +359,14 @@ class _EmbedFields extends StatelessWidget {
 
 class _EmbedFieldTile extends StatelessWidget {
   final EmbedField field;
+  final String? channelId;
   final bool revealSpoilers;
   final FluxerSpoilerSyncController? spoilerSyncController;
 
   const _EmbedFieldTile({
     required this.field,
     required this.revealSpoilers,
+    this.channelId,
     this.spoilerSyncController,
   });
 
@@ -369,6 +378,7 @@ class _EmbedFieldTile extends StatelessWidget {
       children: [
         EmbedInlineText(
           text: field.name,
+          channelId: channelId,
           style: context.textStyles.smallText.copyWith(
             color: context.colors.textPrimary,
           ),
@@ -376,6 +386,7 @@ class _EmbedFieldTile extends StatelessWidget {
         const SizedBox(height: 2),
         MessageMarkdown(
           data: field.value,
+          channelId: channelId,
           baseStyle: context.textStyles.embedDescription.copyWith(
             color: context.colors.textChat,
             fontSize: 13,

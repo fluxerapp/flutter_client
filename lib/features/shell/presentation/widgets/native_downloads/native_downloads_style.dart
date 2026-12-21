@@ -9,7 +9,6 @@ const double _kTextHeight = 1.5;
 TextStyle nativeDownloadsTitleStyle(BuildContext context) =>
     context.textStyles.bodySmall.copyWith(
       color: context.colors.textPrimary,
-      letterSpacing: 0,
       height: _kTextHeight,
       leadingDistribution: TextLeadingDistribution.even,
     );
@@ -17,7 +16,6 @@ TextStyle nativeDownloadsTitleStyle(BuildContext context) =>
 TextStyle nativeDownloadsMetaStyle(BuildContext context) =>
     context.textStyles.timestamp.copyWith(
       color: context.colors.textTertiary,
-      letterSpacing: 0,
       height: _kTextHeight,
       leadingDistribution: TextLeadingDistribution.even,
     );

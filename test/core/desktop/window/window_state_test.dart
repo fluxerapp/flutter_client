@@ -3,12 +3,11 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/desktop/window/window_state.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +18,7 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
-      final FluxerDatabase database = openTestDatabase();
+      final DeviceDatabase database = openTestDeviceDatabase();
       store = LocalSettingsStore(() => database);
       addTearDown(store.dispose);
       await store.load();

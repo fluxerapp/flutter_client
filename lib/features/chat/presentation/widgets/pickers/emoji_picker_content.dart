@@ -23,7 +23,6 @@ import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigati
 import 'package:fluxer_app/features/emoji/domain/emoji_info_data.dart';
 import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_menu.dart';
 import 'package:fluxer_app/features/emoji/presentation/sheets/emoji_info_bottom_sheet.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/ui/emoji_picker/expression_picker_geometry.dart';
@@ -985,7 +984,6 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(favoritesEnabledProvider);
     final colors = context.colors;
     final data = _watchPickerData();
     _schedulePrefetch(data);
@@ -1342,14 +1340,11 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
     };
   }
 
-  bool get _pinnedFavorites => ref.read(favoritesEnabledProvider);
-
   String _sectionLabel(String category, {String? labelOverride}) {
     final l10n = FluxerLocalizations.of(context);
     return labelOverride ??
         switch (category) {
-          'favorites' =>
-            _pinnedFavorites ? l10n.favoriteItemsPinned : l10n.favoritesTitle,
+          'favorites' => l10n.favoriteItemsPinned,
           'frequently-used' => l10n.emojiFrequentlyUsed,
           _ => _categoryLabel(category, l10n),
         };
@@ -1381,9 +1376,7 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
         ? ExpressionGuildIcon(guild: guild, size: 16)
         : category == 'favorites'
         ? PhosphorIcon(
-            _pinnedFavorites
-                ? PhosphorIconsFill.pushPin
-                : PhosphorIconsFill.star,
+            PhosphorIconsFill.pushPin,
             size: 16,
             color: colors.textPrimaryMuted,
           )
@@ -1600,12 +1593,8 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
               if (data.favoriteItems.isNotEmpty)
                 ExpressionCategoryRailIconButton(
                   key: _keyForCategoryButton('favorites'),
-                  icon: _pinnedFavorites
-                      ? PhosphorIconsFill.pushPin
-                      : PhosphorIconsFill.star,
-                  tooltip: _pinnedFavorites
-                      ? l10n.favoriteItemsPinned
-                      : l10n.favoritesTitle,
+                  icon: PhosphorIconsFill.pushPin,
+                  tooltip: l10n.favoriteItemsPinned,
                   selected: activeCategory == 'favorites',
                   onTap: () => _scrollToCategory('favorites'),
                 ),
@@ -1672,12 +1661,8 @@ class _EmojiPickerContentState extends ConsumerState<EmojiPickerContent>
                     if (data.favoriteItems.isNotEmpty)
                       ExpressionRailButton(
                         key: _keyForCategoryButton('favorites'),
-                        label: _pinnedFavorites
-                            ? l10n.favoriteItemsPinned
-                            : l10n.favoritesTitle,
-                        icon: _pinnedFavorites
-                            ? PhosphorIconsFill.pushPin
-                            : PhosphorIconsFill.star,
+                        label: l10n.favoriteItemsPinned,
+                        icon: PhosphorIconsFill.pushPin,
                         isActive: activeCategory == 'favorites',
                         onTap: () => _scrollToCategory('favorites'),
                       ),

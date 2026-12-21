@@ -5,7 +5,6 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/features/favorites/domain/resolved_favorite_entry.dart';
 import 'package:fluxer_app/features/favorites/presentation/sheets/set_favorite_nickname_sheet.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -58,11 +57,7 @@ Future<void> showFavoritesChannelMenu(
           },
         ),
       FluxerMenuItem(
-        label: toggleFavoriteChannelLabel(
-          l10n,
-          favorited: true,
-          favoritesEnabled: ref.read(favoritesEnabledProvider),
-        ),
+        label: toggleFavoriteChannelLabel(l10n, favorited: true),
         icon: PhosphorIconsFill.star,
         isDanger: true,
         onPressed: () async {

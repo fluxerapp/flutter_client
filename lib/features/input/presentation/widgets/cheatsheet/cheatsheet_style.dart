@@ -29,7 +29,6 @@ TextStyle keybindCheatsheetTitleStyle(BuildContext context) =>
     context.textStyles.smallText.copyWith(
       fontSize: 12,
       fontWeight: FontWeight.w700,
-      letterSpacing: 0,
       color: context.colors.textPrimary,
     );
 

@@ -25,9 +25,9 @@ class _GuildPageSidebarTile extends StatelessWidget {
     return FluxerSelectableRow(
       isSelected: isSelected,
       selectedColor: context.colors.backgroundModifierSelected,
-      borderRadius: BorderRadius.circular(4),
-      margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      borderRadius: context.layout.radiusLg,
+      margin: EdgeInsets.symmetric(horizontal: context.layout.s2, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
       semanticLabel: navigationItemSemanticLabel(l10n: l10n, name: label),
       onTap: onTap,
       child: Row(
@@ -40,6 +40,7 @@ class _GuildPageSidebarTile extends StatelessWidget {
               style: context.textStyles.channelName.copyWith(
                 color: textColor,
                 fontWeight: FontWeight.w500,
+                height: 20 / 16,
               ),
               overflow: TextOverflow.ellipsis,
             ),

@@ -111,7 +111,7 @@ class FavoritesChannelList extends ConsumerWidget {
           for (final group in groups) ...[
             _FavoriteCategoryHeader(
               title: switch (group.title) {
-                '__root__' => l10n.favoritesTitle,
+                '__root__' => l10n.favoritesChannelsTitle,
                 '__other__' => l10n.favoritesOtherCategory,
                 _ => group.title,
               },

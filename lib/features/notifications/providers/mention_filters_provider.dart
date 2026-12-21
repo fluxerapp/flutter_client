@@ -32,6 +32,11 @@ class MentionFilters {
     return includeRoles || !mentionsRoles;
   }
 
+  bool covers(MentionFilters other) =>
+      includeGuilds &&
+      (includeEveryone || !other.includeEveryone) &&
+      (includeRoles || !other.includeRoles);
+
   @override
   bool operator ==(Object other) {
     return other is MentionFilters &&

@@ -93,7 +93,6 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: colors.textPrimaryMuted,
-        letterSpacing: 0.02,
       ),
       categoryName: TextStyle(
         fontFamily: FluxerFonts.sans,
@@ -157,7 +156,6 @@ class FluxerTextTheme extends ThemeExtension<FluxerTextTheme> {
         fontWeight: FontWeight.w400,
         color: colors.textPrimary,
         height: 1.5,
-        letterSpacing: 0,
       ),
     );
   }

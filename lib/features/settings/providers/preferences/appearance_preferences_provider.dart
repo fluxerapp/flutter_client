@@ -282,7 +282,7 @@ class AppearancePreferences extends _$AppearancePreferences {
     _userId = userId;
     final db = ref.read(fluxerDatabaseProvider);
     final prefs = await db.userPreferencesDao.getPreferences(userId);
-    if (_userId != userId) {
+    if (!ref.mounted || _userId != userId) {
       return;
     }
     if (prefs != null) {
@@ -347,6 +347,9 @@ class AppearancePreferences extends _$AppearancePreferences {
   Future<void> applySyncedAccessibility(AccessibilityLocalState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         hideKeyboardHints: value.hideKeyboardHints,
@@ -401,6 +404,9 @@ class AppearancePreferences extends _$AppearancePreferences {
   }) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         keepAnimatedEmojiUnderReducedMotion:
@@ -418,6 +424,9 @@ class AppearancePreferences extends _$AppearancePreferences {
   Future<void> applySyncedSidebar(SidebarLocalState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(collapseDMs: value.inlineDmsCollapsed);
       await _persist();
@@ -429,6 +438,9 @@ class AppearancePreferences extends _$AppearancePreferences {
   Future<void> applySyncedPrivacy(PrivacyLocalState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(showActiveNow: value.showActiveNow);
       await _persist();

@@ -1,14 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/account_menu/loaded_accounts.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/account_menu/row.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_row.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/account_sheet/list.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/instance_domain_icon.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/utils/account_management_actions.dart';
 import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/providers/account_rail_available_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -67,16 +75,21 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
         .watch(accountManagerProvider)
         .accounts;
     final String? currentUserId = ref.watch(currentUserIdProvider);
+    final barHidden = deviceFlagProvider(LocalSettingKeys.accountBarHidden);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
 
     if (FluxerDesktopSurfaceScope.isMenu(context)) {
+      if (ref.watch(accountTabsEnabledProvider)) {
+        return LoadedAccountsMenu(onClose: onClose);
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (final StoredAccount account in accounts)
-            _DesktopAccountMenuItem(
+            AccountMenuRow(
               account: account,
+              name: account.identifier,
               isCurrent: account.userId == currentUserId,
               onTap: () => _handleSelectAccount(ref, account),
             ),
@@ -102,26 +115,44 @@ class AccountSwitcherSheetBody extends ConsumerWidget {
       children: [
         FluxerMenuGroup(
           children: [
-            for (final StoredAccount account in accounts)
-              _AccountSwitcherRow(
-                account: account,
-                isCurrent: account.userId == currentUserId,
-                onTap: () => _handleSelectAccount(ref, account),
-                onSignOut: () => unawaited(
-                  confirmAccountSignOut(
-                    context,
-                    ref,
-                    account,
-                    isCurrent: account.userId == currentUserId,
+            if (ref.watch(accountTabsEnabledProvider) ||
+                isMobileLayout(context))
+              AccountSheetList(onClose: onClose)
+            else
+              for (final StoredAccount account in accounts)
+                _AccountSwitcherRow(
+                  account: account,
+                  isCurrent: account.userId == currentUserId,
+                  onTap: () => _handleSelectAccount(ref, account),
+                  onSignOut: () => unawaited(
+                    confirmAccountSignOut(
+                      context,
+                      ref,
+                      account,
+                      isCurrent: account.userId == currentUserId,
+                    ),
                   ),
                 ),
-              ),
-            _AddAccountRow(
+            _ActionRow(
+              label: l10n.accountAdd,
+              icon: PhosphorIconsBold.plus,
               onTap: () {
                 onClose();
                 unawaited(openAddAccountScreen());
               },
             ),
+            if (isWideLayout(context) &&
+                ref.watch(accountRailAvailableProvider))
+              _ActionRow(
+                label: ref.watch(barHidden)
+                    ? l10n.accountsRailShow
+                    : l10n.accountsRailHide,
+                icon: PhosphorIconsBold.sidebarSimple,
+                onTap: () {
+                  ref.read(barHidden.notifier).toggle();
+                  onClose();
+                },
+              ),
           ],
         ),
       ],
@@ -221,15 +252,20 @@ class _AccountSwitcherRow extends StatelessWidget {
   }
 }
 
-class _AddAccountRow extends StatelessWidget {
-  const _AddAccountRow({required this.onTap});
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
+  final String label;
+  final PhosphorIconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final String label = FluxerLocalizations.of(context).accountAdd;
 
     return FluxerTappable(
       onTap: onTap,
@@ -252,7 +288,7 @@ class _AddAccountRow extends StatelessWidget {
                     ),
                     child: Center(
                       child: PhosphorIcon(
-                        PhosphorIconsBold.plus,
+                        icon,
                         size: 18,
                         color: colors.textPrimary,
                       ),
@@ -270,100 +306,6 @@ class _AddAccountRow extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _DesktopAccountMenuItem extends StatelessWidget {
-  const _DesktopAccountMenuItem({
-    required this.account,
-    required this.isCurrent,
-    required this.onTap,
-  });
-
-  final StoredAccount account;
-  final bool isCurrent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String? meta = !account.isValid
-        ? l10n.accountExpired
-        : isCurrent
-        ? l10n.accountActive
-        : null;
-    return FluxerTappable(
-      onTap: onTap,
-      selected: isCurrent,
-      semanticLabel: meta == null
-          ? account.identifier
-          : '${account.identifier}. $meta',
-      excludeChildSemantics: true,
-      showFocusRing: false,
-      builder: (BuildContext context, Set<WidgetState> states) {
-        final bool highlighted =
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.focused);
-        return Container(
-          constraints: const BoxConstraints(
-            minHeight: kFluxerDesktopMenuRowMinHeight,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          decoration: BoxDecoration(
-            color: highlighted
-                ? colors.surfaceInteractiveHoverBg
-                : Colors.transparent,
-            borderRadius: context.layout.radiusMd,
-          ),
-          child: Row(
-            children: <Widget>[
-              FluxerAvatar.user(
-                imageUrl: account.avatarUrl(),
-                fallbackText: account.displayName,
-                userId: account.userId,
-                size: 24,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 2,
-                  children: <Widget>[
-                    Text(
-                      account.identifier,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: fluxerDesktopMenuLabelStyle(
-                        context,
-                      ).copyWith(color: colors.textPrimary, height: 16 / 13),
-                    ),
-                    if (meta != null)
-                      Text(
-                        meta,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.textStyles.timestamp.copyWith(
-                          color: account.isValid
-                              ? colors.statusOnline
-                              : colors.statusDanger,
-                          fontSize: 11,
-                          height: 14 / 11,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (isCurrent) ...<Widget>[
-                const SizedBox(width: 10),
-                const FluxerSelectedCheck(size: 20),
-              ],
-            ],
           ),
         );
       },

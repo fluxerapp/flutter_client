@@ -32,6 +32,9 @@ class ChatWallpaper extends _$ChatWallpaper {
         next = selection.copyWith(luminance: luminance);
       }
     }
+    if (!ref.mounted) {
+      return;
+    }
     state = ChatWallpaperSnapshot(selection: next, customImagePath: customPath);
     if (next.luminance != selection.luminance) {
       await _persist();
@@ -73,6 +76,9 @@ class ChatWallpaper extends _$ChatWallpaper {
           return false;
         }
       }
+      if (!ref.mounted) {
+        return false;
+      }
       _setCustomSelection(
         encoded.bytes,
         path: path,
@@ -81,7 +87,7 @@ class ChatWallpaper extends _$ChatWallpaper {
       await _persist();
       return true;
     } finally {
-      if (state.isProcessingCustom) {
+      if (ref.mounted && state.isProcessingCustom) {
         state = state.copyWith(isProcessingCustom: false);
       }
     }

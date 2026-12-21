@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/push/account/sync_retry.dart';
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/android/pipeline.dart';
@@ -53,7 +53,7 @@ class UnifiedPushService implements PushService {
   bool _initialized = false;
   bool _needsDistributorPicker = false;
   bool _retiredLegacyInstance = false;
-  FluxerDatabase? _database;
+  DeviceDatabase? _database;
   static bool _backgroundMode = false;
   Future<void>? _initializeFuture;
   final UnifiedPushBackgroundWork _backgroundWork = UnifiedPushBackgroundWork();
@@ -78,7 +78,7 @@ class UnifiedPushService implements PushService {
     return endpoint != null && endpoint.url.isNotEmpty;
   }
 
-  void attachDatabase(FluxerDatabase database) {
+  void attachDatabase(DeviceDatabase database) {
     _database ??= database;
   }
 
@@ -226,9 +226,9 @@ class UnifiedPushService implements PushService {
     if (hasUnifiedPushVapid(memory)) {
       return memory;
     }
-    final FluxerDatabase? database = _database;
+    final DeviceDatabase? database = _database;
     final String? cached = database != null
-        ? await database.mobilePushRegistrationDao.getVapidForInstance(instance)
+        ? await database.pushRegistrationDao.getVapidForInstance(instance)
         : await readCachedUnifiedPushVapidPublicKey(instance);
     if (!hasUnifiedPushVapid(cached)) {
       return null;
@@ -239,9 +239,9 @@ class UnifiedPushService implements PushService {
 
   Future<void> _persistVapid(String instance, String vapid) async {
     _vapidByInstance[instance] = vapid;
-    final FluxerDatabase? database = _database;
+    final DeviceDatabase? database = _database;
     if (database != null) {
-      await database.mobilePushRegistrationDao.saveVapidForInstance(
+      await database.pushRegistrationDao.saveVapidForInstance(
         instanceId: instance,
         vapidPublicKey: vapid,
       );

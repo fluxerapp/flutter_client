@@ -6,23 +6,26 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'slowmode_sync_provider.g.dart';
 
-final Map<String, Future<void>> _inFlightSlowmodeFetches =
-    <String, Future<void>>{};
-
 @Riverpod(keepAlive: true)
 class SlowmodeSync extends _$SlowmodeSync {
+  final Map<String, Future<void>> _inFlight = <String, Future<void>>{};
+
   @override
   void build() {
     ref.listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
       if (previous == false && next) {
-        final String channelId = ref.read(chatViewModelProvider).channelId;
-        if (channelId.isNotEmpty) {
-          unawaited(fetchIfNeeded(channelId));
+        for (final ProviderContainer chat
+            in ref.read(chatPanesProvider.notifier).all) {
+          final String channelId = chat.read(chatViewModelProvider).channelId;
+          if (channelId.isNotEmpty) {
+            unawaited(fetchIfNeeded(channelId));
+          }
         }
       }
     });
@@ -32,17 +35,15 @@ class SlowmodeSync extends _$SlowmodeSync {
     if (channelId.isEmpty) {
       return Future<void>.value();
     }
-    final existing = _inFlightSlowmodeFetches[channelId];
+    final existing = _inFlight[channelId];
     if (existing != null) {
       return existing;
     }
     final future = _fetch(channelId);
-    _inFlightSlowmodeFetches[channelId] = future;
+    _inFlight[channelId] = future;
     return future.whenComplete(() {
-      if (identical(_inFlightSlowmodeFetches[channelId], future)) {
-        unawaited(
-          _inFlightSlowmodeFetches.remove(channelId) ?? Future<void>.value(),
-        );
+      if (identical(_inFlight[channelId], future)) {
+        unawaited(_inFlight.remove(channelId) ?? Future<void>.value());
       }
     });
   }

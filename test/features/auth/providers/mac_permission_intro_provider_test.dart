@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
@@ -13,11 +13,11 @@ import '../../../helpers/fake_mac_permissions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late FluxerDatabase db;
+  late DeviceDatabase db;
   late FakeMacPermissions fake;
 
   setUp(() {
-    db = FluxerDatabase.forTesting(NativeDatabase.memory());
+    db = DeviceDatabase.using(NativeDatabase.memory());
     fake = installFakeMacPermissions(<MacPermissionKind, MacPermissionStatus>{
       MacPermissionKind.camera: MacPermissionStatus.granted,
     });
@@ -30,7 +30,7 @@ void main() {
 
   Future<ProviderContainer> boot() async {
     final ProviderContainer container = ProviderContainer(
-      overrides: [fluxerDatabaseProvider.overrideWithValue(db)],
+      overrides: [deviceDatabaseProvider.overrideWithValue(db)],
     );
     addTearDown(container.dispose);
     await container.read(localSettingsStoreProvider).load();

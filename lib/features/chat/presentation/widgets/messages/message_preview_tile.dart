@@ -4,6 +4,8 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/blocked_author_preview.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class MessagePreviewTile extends ConsumerWidget {
@@ -38,50 +40,53 @@ class MessagePreviewTile extends ConsumerWidget {
         );
     final hasLabel = label != null && label!.isNotEmpty && !authorBlocked;
     final BorderRadius radius = BorderRadius.circular(flat ? 0 : 14);
-    return Padding(
-      padding: EdgeInsets.only(bottom: flat ? 0 : 12),
-      child: Material(
-        color: flat
-            ? Colors.transparent
-            : context.colors.backgroundModifierHover,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
+    return NewTabClickArea.resolved(
+      resolve: () => messageTabRoute(ref.container, message, guildId: guildId),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: flat ? 0 : 12),
+        child: Material(
+          color: flat
+              ? Colors.transparent
+              : context.colors.backgroundModifierHover,
           borderRadius: radius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (hasLabel)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                    child: Text(
-                      label!,
-                      style: context.textStyles.timestamp.copyWith(
-                        color: context.colors.textTertiary,
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasLabel)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                      child: Text(
+                        label!,
+                        style: context.textStyles.timestamp.copyWith(
+                          color: context.colors.textTertiary,
+                        ),
                       ),
                     ),
-                  ),
-                if (revealBlockedAuthor)
-                  MessageItem(
-                    message: message,
-                    inboxPreviewMode: true,
-                    hideMentionHighlight: true,
-                    previewRoleGuildId: guildId,
-                  )
-                else
-                  BlockedAuthorPreview(
-                    message: message,
-                    child: MessageItem(
+                  if (revealBlockedAuthor)
+                    MessageItem(
                       message: message,
                       inboxPreviewMode: true,
                       hideMentionHighlight: true,
                       previewRoleGuildId: guildId,
+                    )
+                  else
+                    BlockedAuthorPreview(
+                      message: message,
+                      child: MessageItem(
+                        message: message,
+                        inboxPreviewMode: true,
+                        hideMentionHighlight: true,
+                        previewRoleGuildId: guildId,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

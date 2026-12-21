@@ -115,6 +115,9 @@ class GuildBans extends _$GuildBans {
         updatedBans,
         current.debouncedSearchQuery,
       );
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData<GuildBansState>(
         current.copyWith(
           bans: updatedBans,
@@ -124,9 +127,11 @@ class GuildBans extends _$GuildBans {
         ),
       );
     } on Object {
-      state = AsyncData<GuildBansState>(
-        current.copyWith(clearIsUnbanningUserId: true),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildBansState>(
+          current.copyWith(clearIsUnbanningUserId: true),
+        );
+      }
       rethrow;
     }
   }

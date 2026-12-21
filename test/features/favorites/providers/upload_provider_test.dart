@@ -10,7 +10,6 @@ import 'package:fluxer_app/features/favorites/data/items_repository.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/upload_file.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/upload_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -26,7 +25,6 @@ ProviderContainer _container(FakeFavoriteItemsRepository repository) {
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       currentUserIdProvider.overrideWithValue('me'),
-      favoritesEnabledProvider.overrideWithValue(true),
       favoriteItemsRepositoryProvider.overrideWithValue(repository),
       instanceLimitProvider.overrideWith((Ref ref, String key) => _kLimit),
     ],

@@ -429,7 +429,10 @@ class MessageEdits {
       return;
     }
     if (editingMessage.isCrossposted) {
-      final BuildContext? sheetContext = rootNavigatorKey.currentContext;
+      final BuildContext? sheetContext = ref
+          .read(shellNavigatorKeysProvider)
+          .root
+          .currentContext;
       if (sheetContext == null || !sheetContext.mounted) {
         return;
       }
@@ -502,7 +505,10 @@ class MessageEdits {
           code == kPublishedMessageEditRateLimited ||
           _explainedEditErrorCodes.contains(code);
       if (code == kPublishedMessageEditRateLimited) {
-        final BuildContext? sheetContext = rootNavigatorKey.currentContext;
+        final BuildContext? sheetContext = ref
+            .read(shellNavigatorKeysProvider)
+            .root
+            .currentContext;
         if (sheetContext != null && sheetContext.mounted) {
           unawaited(
             showPublishedEditLimitSheet(

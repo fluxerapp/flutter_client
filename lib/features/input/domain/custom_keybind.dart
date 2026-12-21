@@ -38,6 +38,7 @@ int clampPushToTalkReleaseDelay(int value) =>
 
 const Map<KeybindAction, String> _kActionIdOverrides = <KeybindAction, String>{
   KeybindAction.voiceToggleVideo: 'voice_toggle_camera',
+  KeybindAction.chatToggleFavorites: 'chat_toggle_saved_media',
 };
 
 String keybindActionId(KeybindAction action) {

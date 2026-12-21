@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
@@ -66,7 +65,7 @@ const List<AccountFlag> _kActiveAccountFlags = <AccountFlag>[
   LocalSettingKeys.hideDownloadButton,
 ];
 
-Future<void> importLegacyLocalSettings(FluxerDatabase database) async {
+Future<void> importLegacyLocalSettings(DeviceDatabase database) async {
   final SharedPreferences preferences = await SharedPreferences.getInstance();
   final String? activeUserId = await _mostRecentUserId(database);
   final Map<LocalSettingId, Object?> values = <LocalSettingId, Object?>{
@@ -82,16 +81,11 @@ Future<void> importLegacyLocalSettings(FluxerDatabase database) async {
   );
 }
 
-Future<String?> _mostRecentUserId(FluxerDatabase database) async {
-  final List<AuthSession> sessions =
-      await (database.select(database.authSessions)
-            ..orderBy([
-              ($AuthSessionsTable table) => OrderingTerm.desc(table.isValid),
-              ($AuthSessionsTable table) => OrderingTerm.desc(table.lastActive),
-            ])
-            ..limit(1))
-          .get();
-  return sessions.firstOrNull?.userId;
+Future<String?> _mostRecentUserId(DeviceDatabase database) async {
+  final String? active = await database.accountDao.getActiveUserId();
+  return active ??
+      await database.accountDao.getNextValidUserId() ??
+      (await database.accountDao.getAccounts()).firstOrNull?.userId;
 }
 
 Map<LocalSettingId, Object?> _deviceValues(SharedPreferences preferences) {
@@ -151,16 +145,17 @@ Iterable<(String, Object)> _valuesWithPrefix(
 }
 
 Future<Map<LocalSettingId, Object?>> _voiceValues(
-  FluxerDatabase database, {
+  DeviceDatabase database, {
   required String? activeUserId,
 }) async {
-  final List<UserPreferencesTableData> rows = await database
-      .select(database.userPreferencesTable)
-      .get();
+  final Map<String, Map<String, Object?>> staged = await database
+      .pendingPreferencesDao
+      .getAll();
   final Map<String, VoiceSettingsState> byUser = <String, VoiceSettingsState>{
-    for (final UserPreferencesTableData row in rows)
-      if (_decodeDocument(row.voiceSettingsJson) case final document?)
-        row.userId: ?VoiceSettingsState.tryFromJson(document),
+    for (final MapEntry<String, Map<String, Object?>> entry in staged.entries)
+      if (_decodeDocument(entry.value['voice_settings_json'])
+          case final document?)
+        entry.key: ?VoiceSettingsState.tryFromJson(document),
   };
   final VoiceSettingsState? device =
       byUser[activeUserId] ?? byUser.values.firstOrNull;

@@ -182,7 +182,6 @@ class _SlowmodeStatus extends StatelessWidget {
     final TextStyle labelStyle = context.textStyles.timestamp.copyWith(
       fontSize: _kFontSize,
       fontWeight: FontWeight.w500,
-      letterSpacing: 0,
       height: _kLineHeight / _kFontSize,
       leadingDistribution: TextLeadingDistribution.even,
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

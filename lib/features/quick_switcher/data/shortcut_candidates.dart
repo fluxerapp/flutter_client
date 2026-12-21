@@ -23,9 +23,7 @@ List<QuickSwitcherVirtualGuildCandidate> virtualGuildCandidates(
     if (input.hasFavorites)
       QuickSwitcherVirtualGuildCandidate(
         id: 'favorites',
-        title: input.favoritesEnabled
-            ? l10n.favoritesChannelsTitle
-            : l10n.quickSwitcherFavoritesLabel,
+        title: l10n.favoritesChannelsTitle,
         virtualGuildType: QuickSwitcherVirtualGuildType.favorites,
       ),
   ];
@@ -73,10 +71,6 @@ List<QuickSwitcherSettingsCandidate> _settingsSectionCandidates(
       in userSettingsSearchDescriptors()) {
     final UserSettingsSection section = descriptor.section;
     if (!input.settingsSections.contains(section)) {
-      continue;
-    }
-    final bool? favoritesOnly = descriptor.favoritesOnly;
-    if (favoritesOnly != null && favoritesOnly != input.favoritesEnabled) {
       continue;
     }
     final String? fieldId = descriptor.fieldId;

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/api/service_unavailable.dart';
@@ -13,11 +14,13 @@ import 'package:fluxer_app/core/desktop/notifications/message_notification_bindi
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/gateway/presence_coordinator.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/permissions/route_warmup_listener_provider.dart';
 import 'package:fluxer_app/core/platform/handoff/handoff_target_binding.dart';
 import 'package:fluxer_app/core/premium/current_user_entitlements_provider.dart';
 import 'package:fluxer_app/core/premium/premium_state_sync_provider.dart';
+import 'package:fluxer_app/core/providers/app/account_profile.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
@@ -31,7 +34,6 @@ import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/fcm/fcm_mobile_device_registration.dart';
 import 'package:fluxer_app/core/push/fcm/notification_tap_binding.dart';
-import 'package:fluxer_app/core/push/notification/launch_account.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/push/notification/tap_handler.dart';
 import 'package:fluxer_app/core/push/services/firebase_messaging_push_service.dart';
@@ -39,7 +41,6 @@ import 'package:fluxer_app/core/push/tray/background_listener_provider.dart';
 import 'package:fluxer_app/core/push/unified_push/unified_push_mobile_device_registration.dart';
 import 'package:fluxer_app/core/quick_actions/pending_home_quick_action_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
@@ -47,7 +48,6 @@ import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_gateway_listener_provider.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_gateway_recovery_listener_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_sync_provider.dart';
-import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/providers/wallpaper_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_sync_provider.dart';
@@ -62,16 +62,11 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
-import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
-import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/p2p_consent_provider.dart';
-import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/services/callkit_coordinator.dart';
 import 'package:fluxer_app/features/voice/services/system_pip_coordinator.dart';
 import 'package:fluxer_app/features/voice/services/wakelock_coordinator.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
-import 'package:fluxer_app/l10n/app_locale_provider.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart';
@@ -117,6 +112,18 @@ bool _isApiUnreachable(DioException error) =>
     isTransientConnectionError(error) ||
     error.type == DioExceptionType.receiveTimeout;
 
+typedef _SessionCheck = ({
+  UserPrivateResponse? user,
+  bool fromCache,
+  bool expired,
+});
+
+const _SessionCheck _kOpenUnchecked = (
+  user: null,
+  fromCache: false,
+  expired: false,
+);
+
 @Riverpod(keepAlive: true)
 class AppStartup extends _$AppStartup {
   ProviderSubscription<bool>? _sessionCheckRetry;
@@ -140,7 +147,12 @@ class AppStartup extends _$AppStartup {
     _sessionCheckRetry = null;
     _invalidateGatewayBindings();
     state = const AsyncLoading<void>();
-    state = await AsyncValue.guard<void>(_restoreOrThrow);
+    final AsyncValue<void> restored = await AsyncValue.guard<void>(
+      _restoreOrThrow,
+    );
+    if (ref.mounted) {
+      state = restored;
+    }
   }
 
   Future<void> _restoreOrThrow() async {
@@ -166,18 +178,6 @@ class AppStartup extends _$AppStartup {
       ..invalidate(gatewayReconnectBannerProvider)
       ..invalidate(gatewayConnectionProvider)
       ..invalidate(startupGatewayFallbackProvider);
-  }
-
-  Future<void> _leaveBoundAccount(FluxerDatabase database) async {
-    if (ref.read(voiceSessionProvider.exists) &&
-        ref.read(voiceSessionProvider).isInVoice) {
-      await ref.read(voiceSessionProvider.notifier).leaveVoice(endCall: false);
-    }
-    _invalidateGatewayBindings();
-    ref.read(syncedPreferencesStoreProvider).reset();
-    ref.read(slowmodeTrackerProvider.notifier).reset();
-    await database.clearAccountData();
-    ref.read(identifyInitialGuildIdProvider.notifier).set(null);
   }
 
   void _attachAuthenticatedBindings() {
@@ -244,18 +244,10 @@ class AppStartup extends _$AppStartup {
     String userId,
     UserPrivateResponse user,
   ) async {
-    final active = await database.authSessionDao.getActiveSession();
-    if (!ref.mounted || active?.userId != userId) {
+    if (!ref.mounted || ref.read(sessionAccountIdProvider) != userId) {
       return false;
     }
-    await database.authSessionDao.updateUserData(
-      userId: userId,
-      username: user.username,
-      globalName: user.globalName,
-      discriminator: user.discriminator,
-      avatar: user.avatar,
-      email: user.email,
-    );
+    await saveAccountProfile(ref, user);
     if (!ref.mounted) {
       return false;
     }
@@ -354,15 +346,96 @@ class AppStartup extends _$AppStartup {
     if (!expire) {
       return;
     }
-    final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
-    await ref.read(accountManagerProvider.notifier).expireCurrentSession();
-    if (!ref.mounted) {
-      return;
-    }
     talker.warning('[AppStartup] Cached session expired, signing out');
-    ref
-        .read(toastProvider.notifier)
-        .show(FluxerToast(message: l10n.sessionExpiredToast));
+    await ref.read(accountManagerProvider.notifier).expireCurrentSession();
+  }
+
+  void _leaveExpiredAccount(String userId) {
+    final Future<void>? closing = ref
+        .read(accountSessionsProvider)
+        ?.closeAccount(
+          userId,
+          remove: false,
+          opensNext: true,
+          signInInstance: ref.read(activeInstanceProvider),
+        );
+    if (closing != null) {
+      unawaited(closing);
+    }
+  }
+
+  Future<_SessionCheck?> _checkSession(
+    FluxerDatabase database,
+    String userId,
+  ) async {
+    if (await isShellCacheTrusted(database, userId)) {
+      if (!ref.mounted) {
+        return null;
+      }
+      debugPrint('[AppStartup] Opening shell from cache');
+      ref.read(startupGatewayFallbackProvider.notifier).openFromCache();
+      return (user: null, fromCache: true, expired: false);
+    }
+
+    final bool hasCache = await hasCachedShellData(database, userId);
+    if (!ref.mounted) {
+      return null;
+    }
+
+    try {
+      final UserPrivateResponse? user = await _currentUserUnlessCachedShell(
+        hasCache: hasCache,
+      );
+      if (!ref.mounted) {
+        return null;
+      }
+      if (user == null) {
+        debugPrint('[AppStartup] API unreachable, opening cached data');
+        return _kOpenUnchecked;
+      }
+      if (!await _persistValidatedUser(database, userId, user)) {
+        return null;
+      }
+      return (user: user, fromCache: false, expired: false);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        if (!ref.mounted) {
+          return null;
+        }
+        final stored = await ref
+            .read(authRepositoryProvider)
+            .resolveInstanceSnapshotForUser(userId);
+        final bool expire = startupShouldExpireSession(
+          mounted: ref.mounted,
+          requestBaseUrl: e.requestOptions.baseUrl,
+          storedApiBaseUrl: stored.apiBaseUrl,
+        );
+        if (!expire) {
+          if (ref.mounted) {
+            debugPrint(
+              '[AppStartup] Ignoring 401 for $userId; '
+              'request host does not match the stored instance',
+            );
+          }
+          return null;
+        }
+        debugPrint('[AppStartup] Session invalid for $userId');
+        await ref.read(deviceDatabaseProvider).accountDao.markInvalid(userId);
+        return (user: null, fromCache: false, expired: true);
+      }
+      if (hasCache && _isApiUnreachable(e)) {
+        debugPrint('[AppStartup] API unreachable, using cache: $e');
+        ref.read(startupGatewayFallbackProvider.notifier).apiUnreachable();
+        return _kOpenUnchecked;
+      }
+      if (isHttpServiceUnavailable(e)) {
+        debugPrint('[AppStartup] Service unavailable: $e');
+        ref.read(authStateProvider.notifier).setAuthenticated(value: true);
+        throw ServiceUnavailableException(statusCode: e.response?.statusCode);
+      }
+      debugPrint('[AppStartup] Server unreachable: $e');
+      return _kOpenUnchecked;
+    }
   }
 
   Future<void> _validateAndRestore() async {
@@ -375,36 +448,15 @@ class AppStartup extends _$AppStartup {
           return;
         }
         final authRepository = ref.read(authRepositoryProvider);
-        debugPrint('[AppStartup] Database obtained, migrating legacy data…');
-        await authRepository.migrateLegacyTokens();
-        if (!ref.mounted) {
-          return;
-        }
-        if (PushProviderGuard.isFirebaseMessaging && Platform.isAndroid) {
-          final String? payloadJson = await LocalPushNotifications()
-              .peekLaunchPayload();
-          if (!ref.mounted) {
-            return;
-          }
-          await selectStoredAccountForLaunchPayload(
-            payloadJson: payloadJson,
-            dao: ref.read(fluxerDatabaseProvider).authSessionDao,
-            readSession: authRepository.getSession,
-          );
-          if (!ref.mounted) {
-            return;
+        final String? accountId = ref.read(sessionAccountIdProvider);
+        if (accountId != null) {
+          final InstanceConfigSnapshot stored = await authRepository
+              .resolveInstanceSnapshotForUser(accountId);
+          if (ref.mounted &&
+              stored.toJson() != ref.read(activeInstanceProvider).toJson()) {
+            ref.read(activeInstanceProvider.notifier).applySnapshot(stored);
           }
         }
-        await ref
-            .read(activeInstanceProvider.notifier)
-            .restorePersistedSnapshot(
-              authRepository.resolveActiveInstanceSnapshot(),
-            );
-        if (!ref.mounted) {
-          return;
-        }
-        await authRepository.pruneTokenlessSessions();
-        await authRepository.persistApiBaseUrls();
       },
     );
     if (!ref.mounted) {
@@ -422,136 +474,45 @@ class AppStartup extends _$AppStartup {
     );
 
     debugPrint('[AppStartup] Querying session…');
-    var session = await authRepository.getActiveSession();
+    final String? accountId = ref.read(sessionAccountIdProvider);
+    final session = accountId == null
+        ? null
+        : await authRepository.getSession(accountId);
     debugPrint('[AppStartup] Session: ${session != null ? 'found' : 'none'}');
 
-    if (session == null) {
+    if (session == null || !ref.mounted) {
       return;
     }
 
-    UserPrivateResponse? validatedUser;
-    var openedFromCache = false;
-    var gatewayBound = false;
-    Future<void>? launchPluginWarm;
-    while (session != null) {
-      if (!ref.mounted) {
-        return;
-      }
-      final String? boundUserId = ref.read(currentUserIdProvider);
-      if (boundUserId != null && boundUserId != session.userId) {
-        await restoreIdentifyGuildId;
-        await _leaveBoundAccount(database);
-        if (!ref.mounted) {
-          return;
-        }
-      }
-      ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
-      ref.read(currentUserIdProvider.notifier).set(session.userId);
-      launchPluginWarm ??= _warmLaunchNavigationPlugins();
-      await restoreIdentifyGuildId;
-      if (!ref.mounted) {
-        return;
-      }
-      ref.read(pendingPushNotificationPathProvider);
-      if (ref.read(authenticatedSessionBindingsProvider.exists)) {
-        _invalidateGatewayBindings();
-      }
-      _attachAuthenticatedBindings();
-      ref.read(startupGatewayFallbackProvider.notifier).arm();
-      gatewayBound = true;
-
-      if (await isShellCacheTrusted(database, session.userId)) {
-        if (!ref.mounted) {
-          return;
-        }
-        debugPrint('[AppStartup] Opening shell from cache');
-        ref.read(startupGatewayFallbackProvider.notifier).openFromCache();
-        openedFromCache = true;
-        break;
-      }
-
-      final bool hasCache = await hasCachedShellData(database, session.userId);
-      if (!ref.mounted) {
-        return;
-      }
-
-      try {
-        final UserPrivateResponse? user = await _currentUserUnlessCachedShell(
-          hasCache: hasCache,
-        );
-        if (!ref.mounted) {
-          return;
-        }
-        if (user == null) {
-          debugPrint('[AppStartup] API unreachable, opening cached data');
-          break;
-        }
-        validatedUser = user;
-        if (!await _persistValidatedUser(database, session.userId, user)) {
-          return;
-        }
-        break;
-      } on DioException catch (e) {
-        if (e.response?.statusCode == 401) {
-          if (!ref.mounted) {
-            return;
-          }
-          final stored = await authRepository.resolveInstanceSnapshotForUser(
-            session.userId,
-          );
-          final bool expire = startupShouldExpireSession(
-            mounted: ref.mounted,
-            requestBaseUrl: e.requestOptions.baseUrl,
-            storedApiBaseUrl: stored.apiBaseUrl,
-          );
-          if (!expire) {
-            if (ref.mounted) {
-              debugPrint(
-                '[AppStartup] Ignoring 401 for ${session.userId}; '
-                'request host does not match the stored instance',
-              );
-            }
-            return;
-          }
-          debugPrint(
-            '[AppStartup] Session invalid for ${session.userId}, '
-            'trying next…',
-          );
-          await database.authSessionDao.markInvalid(session.userId);
-          session = await authRepository.getActiveSession();
-          continue;
-        }
-        if (hasCache && _isApiUnreachable(e)) {
-          debugPrint('[AppStartup] API unreachable, using cache: $e');
-          ref.read(startupGatewayFallbackProvider.notifier).apiUnreachable();
-          break;
-        }
-        if (isHttpServiceUnavailable(e)) {
-          debugPrint('[AppStartup] Service unavailable: $e');
-          ref.read(authStateProvider.notifier).setAuthenticated(value: true);
-          throw ServiceUnavailableException(statusCode: e.response?.statusCode);
-        }
-        debugPrint('[AppStartup] Server unreachable: $e');
-        break;
-      }
-    }
-
+    ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
+    ref.read(currentUserIdProvider.notifier).set(session.userId);
+    final Future<void> launchPluginWarm = _warmLaunchNavigationPlugins();
+    await restoreIdentifyGuildId;
     if (!ref.mounted) {
       return;
     }
-    if (session == null) {
+    ref.read(pendingPushNotificationPathProvider);
+    if (ref.read(authenticatedSessionBindingsProvider.exists)) {
+      _invalidateGatewayBindings();
+    }
+    _attachAuthenticatedBindings();
+    ref.read(startupGatewayFallbackProvider.notifier).arm();
+
+    final _SessionCheck? check = await _checkSession(database, session.userId);
+    if (check == null || !ref.mounted) {
+      return;
+    }
+    if (check.expired) {
       ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
-      if (gatewayBound) {
-        _invalidateGatewayBindings();
-      }
+      _invalidateGatewayBindings();
+      _leaveExpiredAccount(session.userId);
       return;
     }
 
     ref.read(authStateProvider.notifier).setAuthenticated(value: true);
-    ref.read(currentUserIdProvider.notifier).set(session.userId);
-    if (validatedUser != null) {
-      _applyValidatedProfile(validatedUser);
-    } else if (openedFromCache) {
+    if (check.user case final UserPrivateResponse user) {
+      _applyValidatedProfile(user);
+    } else if (check.fromCache) {
       unawaited(_validateSessionInBackground(database, session.userId));
     } else {
       unawaited(ref.read(userSettingsViewModelProvider.notifier).loadProfile());
@@ -568,9 +529,7 @@ class AppStartup extends _$AppStartup {
     if (token == null || token.isEmpty) {
       talker.error('[AppStartup] Auth token missing before gateway bind');
       ref.read(authStateProvider.notifier).setAuthenticated(value: false);
-      if (gatewayBound) {
-        _invalidateGatewayBindings();
-      }
+      _invalidateGatewayBindings();
       return;
     }
 
@@ -596,7 +555,7 @@ class AppStartup extends _$AppStartup {
 
     await FluxerObservability.instance.traceAsync(
       'startup.launch_plugins',
-      () => launchPluginWarm ?? _warmLaunchNavigationPlugins(),
+      () => launchPluginWarm,
     );
     if (!ref.mounted) {
       return;

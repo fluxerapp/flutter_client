@@ -22,6 +22,14 @@ String? _resultKindWord(FluxerLocalizations l10n, QuickSwitcherResult result) =>
       ),
       QuickSwitcherGuildResult() => l10n.navA11yKindCommunity,
       QuickSwitcherAccountResult() => l10n.navA11yKindAccount,
+      QuickSwitcherAccountDestinationResult(channelType: null) =>
+        l10n.navA11yKindCommunity,
+      QuickSwitcherAccountDestinationResult(channelType: ChannelType.dm) =>
+        l10n.navA11yKindUser,
+      QuickSwitcherAccountDestinationResult(channelType: ChannelType.groupDm) =>
+        l10n.navA11yKindGroupDm,
+      QuickSwitcherAccountDestinationResult(:final channelType?) =>
+        channelKindSemanticWord(l10n, channelType),
       QuickSwitcherVirtualGuildResult() ||
       QuickSwitcherSettingsResult() ||
       QuickSwitcherLinkResult() ||

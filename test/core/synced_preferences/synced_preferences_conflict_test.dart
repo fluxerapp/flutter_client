@@ -18,7 +18,6 @@ import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/prefere
 import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/preferences/v1/preferences.pb.dart'
     as pb;
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_dart/export.dart';
@@ -131,9 +130,6 @@ pickers_pb.FavoriteGifEntry _gif(String id) => pickers_pb.FavoriteGifEntry(
   height: 100,
 );
 
-List<String> _gifUrls(pb.SyncedPreferences preferences) =>
-    preferences.favoriteGifs.entries.map((entry) => entry.url).toList();
-
 void main() {
   late _ServerUsersApi server;
   late ProviderContainer container;
@@ -165,31 +161,25 @@ void main() {
     await drainAsyncWork();
   }
 
-  void addGif(String id) {
-    container
-        .read(favoriteGifsProvider.notifier)
-        .addFromMessageMedia(
-          url: 'https://media.example/$id.gif',
-          proxyUrl: 'https://proxy.example/$id.gif',
-          width: 100,
-          height: 100,
-        );
-  }
+  Future<void> pinEmoji(String key) =>
+      container.read(favoriteEmojiKeysProvider.notifier).toggle(key);
 
   test('changes from another device right after a push are kept', () async {
     await start(
       pb.SyncedPreferences(
-        favoriteGifs: pickers_pb.FavoriteGifSettings(entries: [_gif('g1')]),
+        emojiPicker: pickers_pb.EmojiPickerState(
+          favoriteEmojiIds: ['unicode:heart'],
+        ),
         accessibility: accessibility_pb.AccessibilitySettings(
           showFavorites: true,
         ),
       ),
     );
 
-    addGif('g2');
+    await pinEmoji('unicode:star');
     await flushSyncedPreferencesDebounce(store);
     await server.writeFromOtherDevice((preferences) {
-      preferences.favoriteGifs.entries.add(_gif('d3'));
+      preferences.emojiPicker.favoriteEmojiIds.add('unicode:tada');
       preferences.accessibility.showFavorites = false;
     });
     await deliverServerUpdate();
@@ -201,11 +191,10 @@ void main() {
     await flushSyncedPreferencesDebounce(store);
 
     final pb.SyncedPreferences pushed = server.accepted.last;
-    expect(_gifUrls(pushed), [
-      'https://media.example/g1.gif',
-      'https://media.example/g2.gif',
-      'https://media.example/d3.gif',
-    ]);
+    expect(
+      pushed.emojiPicker.favoriteEmojiIds,
+      containsAll(<String>['unicode:heart', 'unicode:star', 'unicode:tada']),
+    );
     expect(pushed.accessibility.showFavorites, isFalse);
     expect(pushed.accessibility.hideKeyboardHints, isTrue);
   });
@@ -215,19 +204,21 @@ void main() {
     () async {
       await start(
         pb.SyncedPreferences(
-          favoriteGifs: pickers_pb.FavoriteGifSettings(entries: [_gif('g1')]),
+          emojiPicker: pickers_pb.EmojiPickerState(
+            favoriteEmojiIds: ['unicode:heart'],
+          ),
         ),
       );
       final String beforePush = server.blob;
 
-      addGif('g2');
+      await pinEmoji('unicode:star');
       await flushSyncedPreferencesDebounce(store);
       await store.hydrateFromUserSettings(
         testUserSettingsWithSyncedBlob(beforePush),
       );
       await drainAsyncWork();
 
-      expect(container.read(favoriteGifsProvider).entries, hasLength(2));
+      expect(container.read(favoriteEmojiKeysProvider).value, hasLength(2));
       expect(server.accepted, hasLength(1));
     },
   );
@@ -239,11 +230,9 @@ void main() {
         emojiPicker: pickers_pb.EmojiPickerState(
           favoriteEmojiIds: ['unicode:heart'],
         ),
-        favoriteGifs: pickers_pb.FavoriteGifSettings(entries: [_gif('g1')]),
       ),
     );
     await server.writeFromOtherDevice((preferences) {
-      preferences.favoriteGifs.entries.add(_gif('d2'));
       preferences.emojiPicker.favoriteEmojiIds.add('unicode:star');
     });
 
@@ -258,10 +247,6 @@ void main() {
       base64Decode(server.blob),
     );
     expect(server.accepted, hasLength(1));
-    expect(_gifUrls(stored), [
-      'https://media.example/g1.gif',
-      'https://media.example/d2.gif',
-    ]);
     expect(
       stored.emojiPicker.favoriteEmojiIds,
       containsAll(<String>['unicode:heart', 'unicode:star', 'unicode:tada']),

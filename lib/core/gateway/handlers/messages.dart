@@ -310,21 +310,6 @@ class MessageHandler {
     );
   }
 
-  Future<void> handleSavedMessageCreate(SavedMessageCreateEvent event) async {
-    final Message msg = Message.fromSdk(
-      event.message,
-      currentUserId: _ctx.selfUserId,
-    );
-    if (event.message.webhookId == null) {
-      unawaited(upsertMessageUsersFromSdk(_gateway.database, event.message));
-    }
-    await _gateway.database.transaction(() async {
-      await _gateway.database.messageDao.upsertMessage(msg.toCompanion());
-      await _gateway.database.savedMessageDao.addSavedMessage(event.message.id);
-    });
-    _ctx.emit(() => _gateway.onSavedMessageCreate?.call(msg));
-  }
-
   Future<void> handleMessageUpdate(MessageUpdateEvent event) async {
     _ctx.members.hydrateEmbeddedMember(event.guildId, event.member);
     _ctx.members.hydrateMentionMembers(event.guildId, event.mentionMembers);

@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "DM hozzáadása a kedvencekhez",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "DM eltávolítása a kedvencek közül",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Csoportos beszélgetés hozzáadása a kedvencekhez",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Csoportos beszélgetés eltávolítása a kedvencek közül",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Ismerős becenevének módosítása",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF-ek",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Média",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Matricák",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Az avatar, a banner, a kiemelőszín és az életrajz testreszabása az egyes közösségekhez Plutoniumot igényel. A közösségi becenév és a névmások mindenki számára ingyenesek.",
+    "perGuildPremiumUpsellText": "A borítóképed, a kiemelőszíned és a bemutatkozásod közösségenkénti testreszabásához Plutonium szükséges. Közösségi becenevet, profilképet és névmásokat mindenki ingyen beállíthat. Az animált profilképekhez Plutonium szükséges.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Kedvencek",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Szabályozd a kedvencek láthatóságát az alkalmazásban.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Kedvencek engedélyezése",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Ha engedélyezve van, csatornákat kedvelhetsz meg, és azok megjelennek a Kedvencek részben. Ha le van tiltva, az összes kedvencekkel kapcsolatos UI elem (gombok, menüelemek) el lesz rejtve. Meglévő kedvenceid megmaradnak.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Kedvencek",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Még nincsenek kedvencek",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Jelöld a csatornákat a csevegés fejlécében, hogy itt tartsd őket.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Üdv a kedvencek között",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Személyes tered, ahol gyorsan elérheted a kedvenc csatornáidat, közvetlen üzeneteidet és csoportjaidat. Nyomd meg a csillagot bármelyik csatornán, hogy hozzáadd ide.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Nem neked való? Bármikor kikapcsolhatod.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Kedvencek kikapcsolása",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Hozzáadva a kedvencekhez",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Eltávolítva a kedvencek közül",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Kedvencek elrejtve",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Kedvencek némítása",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Kedvencek némításának feloldása",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Kedvencek menü",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Kategória létrehozása",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Egyéb",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Eltávolítás a kedvencekből",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Hozzáadás a kedvencekhez",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Kedvencek elrejtése",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Ez elrejti az összes kedvencekkel kapcsolatos UI elemet, beleértve a gombokat és menüelemeket. Meglévő kedvenceid megmaradnak, és bármikor újra engedélyezheted őket a Beállítások > Speciális > Megjelenés menüpontban.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "Matricák megjelenítése az automatikus kiegészítésben",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Mentett média megjelenítése a kifejezés-automatikus kiegészítésben",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "DM-üzenetek előnézete",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Közvetlen üzenetek",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Kedvencek",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Felhasználói beállítások",
     "@quickSwitcherUserSettingsLabel": {
@@ -8753,21 +8665,9 @@
     "@dmDebugCategory": {
         "description": "Category context menu action to debug category data."
     },
-    "savedMessagesEmptyTitle": "Nincsenek mentett üzenetek",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Mentsd el az üzeneteket, hogy később visszatérhess hozzájuk.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
     "savedMessagesRemoveTooltip": "Eltávolítás a mentett üzenetek közül",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
-    },
-    "savedMessagesEndBody": "Itt nincs több látnivaló.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "voiceJoinFailedTitle": "Nem sikerült csatlakozni a hanghíváshoz",
     "@voiceJoinFailedTitle": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Hozzáadás a kedvencekhez",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Eltávolítás a kedvencekből",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Még nincsenek kedvenc GIF-ek",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Jelölj csillaggal egy GIF-et, hogy itt lásd.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Valami hiba történt. Kérlek, próbáld újra.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "átmenetileg nem elérhető",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Hozzáadás a mentett médiához",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Eltávolítás a mentett média közül",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Hozzáadás az URL-alapú GIF-kedvencekhez",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Eltávolítás az URL-en alapuló GIF-kedvencek közül",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Hozzáadás a mentett médiához",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Név",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Szuper médiatartalmam",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternatív szöveg",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Média leírása",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Címkék",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "vicces, reakció, munka",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Nem sikerült frissíteni a mentett médiát.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Név megadása kötelező.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Hogyan mentsük el a GIF kedvenceidet?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Elmentheted a kedvenc GIF-jeidet URL-ként, vagy feltöltheted őket a mentett médiatárba. Válaszd ki, amelyik jobban illik a használatodhoz. Bármikor módosíthatod a Beállítások > Speciális > Média menüpontban.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL-only kedvencek (alapértelmezett): szinkronizálva az eszközeid között, nincs feltöltés, nem számít bele a mentett médiába. Az eredeti média eltűnhet, ha a tárhely eltávolítja azt.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Média mentve: feltölthető, címkézhető, kereshető és megmarad, de beleszámít a mentett média korlátodba.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Csak egyszer kérdezzük meg.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Csak URL használata (ajánlott)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Média mentése",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Kameraképek feltöltése",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Média",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Matricák",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "A Fluxer Plutonium megvásárlásához először igazolnod kell az e-mail címedet.",
     "premiumPerkCommunities": "Közösségek",
     "premiumPerkMessageCharacterLimit": "Üzenet karakterkorlátja",
-    "premiumPerkBookmarkedMessages": "Mentett üzenetek",
     "premiumPerkFileUploadSize": "Fájlfeltöltés mérete",
     "premiumPerkUseAnimatedEmojis": "Animált emojik használata",
     "premiumPerkVideoQuality": "Videó minősége",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Elmenthető videohívási háttérképek",
     "storePlutoniumCompareCommunities": "Csatlakozható közösségek",
     "storePlutoniumCompareCharacters": "Karakterek egyetlen üzenetben",
-    "storePlutoniumCompareBookmarks": "Üzenetek, amelyeket megjelölhetsz",
     "storePlutoniumCompareUpload": "Legnagyobb feltölthető fájl",
-    "storePlutoniumCompareSavedMedia": "Médiaelemek, amelyeket elmenthetsz későbbre",
     "storePlutoniumCompareAnimatedEmoji": "Animált emojik használata az üzenetekben",
     "storePlutoniumCompareCustomEmoji": "Használj egyéni emojikat és matricákat bármelyik közösségben",
     "storePlutoniumCompareAvatar": "Animált avatár és profilbanner",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "A logó kicsinyítése a kezdőképernyőről való kilépéskor",
     "advancedSettingKeyboardHintsLabel": "Billentyűzetsúgók",
     "advancedSettingKeyboardHintsDescription": "Billentyűparancsok jelzése a buboréksúgókban",
-    "advancedSettingEnableFavoritesLabel": "Kedvencek engedélyezése",
-    "advancedSettingEnableFavoritesDescription": "A kedvencek megjelenítése az alkalmazásban",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Csatlakozási viselkedés hangcsatornán",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Megerősítés vagy dupla kattintás a közösségi hangcsatornákhoz való csatlakozáshoz.",
     "advancedSettingRequireDoubleClickJoinLabel": "Dupla kattintás szükséges a hangcsatornákhoz való csatlakozáshoz",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Megerősítés hangcsatornákhoz való csatlakozás előtt",
     "advancedSettingAutoSendGifsLabel": "GIF-ek automatikus küldése kiválasztáskor",
     "advancedSettingAutoSendGifsDescription": "GIF-ek automatikus küldése a választóból megerősítés nélkül",
-    "advancedSettingSaveGifFavoritesLabel": "GIF-kedvencek mentése mentett médiaként",
-    "advancedSettingSaveGifFavoritesDescription": "Válaszd ki, hogyan tároljuk a csillagozott GIF-kedvenceket",
     "advancedSettingMediaButtonsLabel": "Médiagombok",
     "advancedSettingMediaButtonsDescription": "Állítsd be, mely gombok és jelzők jelenjenek meg a médiamellékleteken és a beágyazott tartalmakon",
     "advancedSettingPreuploadAttachmentsLabel": "Mellékletek feltöltése küldés előtt",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Melléklet lejárati jelzőjének megjelenítése",
     "advancedSettingShowMediaDeleteLabel": "Törlés gomb megjelenítése",
     "advancedSettingShowMediaDownloadLabel": "Letöltés gomb megjelenítése",
-    "advancedSettingShowMediaFavoriteLabel": "Kedvenc gomb megjelenítése",
     "advancedSettingShowSuppressEmbedsLabel": "Beágyazott tartalmak elrejtésére szolgáló gomb megjelenítése",
     "advancedSettingShowMessageActionBarLabel": "Üzenetműveletek sávjának megjelenítése",
     "advancedSettingShowOnlyMoreButtonLabel": "Csak a további gomb megjelenítése",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Alapértelmezett emojik megjelenítése a kifejezés-automatikus kiegészítésben",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Egyéni emojik megjelenítése az automatikus kiegészítésben",
     "advancedSettingShowStickersAutocompleteLabel": "Matricák megjelenítése az automatikus kiegészítésben",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Mentett média megjelenítése a kifejezés-automatikus kiegészítésben",
     "advancedSettingShowGifsButtonLabel": "GIF-gomb megjelenítése",
-    "advancedSettingShowMediaButtonLabel": "Médiagomb megjelenítése",
     "advancedSettingShowStickersButtonLabel": "Matricák gomb megjelenítése",
     "advancedSettingShowEmojiButtonLabel": "Emojigomb megjelenítése",
     "advancedSettingShowSendButtonLabel": "Küldés gomb megjelenítése",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Fókuszálj a szövegmezőre",
     "keybindActionUploadFile": "Fájl feltöltése",
     "keybindActionCopyChannelLink": "Csatornalink másolása",
-    "keybindActionToggleSavedMedia": "Mentett média megjelenítése/elrejtése",
     "keybindActionSendVoiceMessage": "Hangüzenet küldése",
     "keybindActionAnswerCall": "Bejövő hívás fogadása",
     "keybindActionDeclineCall": "Bejövő hívás elutasítása",
@@ -17167,10 +16960,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Elérted a mentett médiatartalmak korlátját",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Tartalom blokkolva",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Elérted a {count, plural, one {{count} mentett médiaelemes} other {{count} mentett médiaelemes}} korlátot. Távolíts el egyet, hogy újat adhass hozzá.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Az emojinevek csak betűket, számokat és aláhúzásjeleket tartalmazhatnak.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Ha itt a „Megjelenítés” lehetőséget szeretnéd választani, nyisd meg a Fluxert a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Szerkesztés",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Mentett média szerkesztése",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Mentett média törlése",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Eltávolítod a(z) „{name}” elemet a mentett médiáid közül?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Nem sikerült törölni a mentett médiát.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Mentett média keresése",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "A mentett média nem érhető el",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Próbáld újra egy kis idő múlva.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Nincs mentett média",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Ments médiát az üzenetekből, hogy itt lásd.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Nincs találat",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Próbálj meg egy másik keresőkifejezést vagy szűrőt.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Összes",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Képek",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videók",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Hang",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF-ek",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

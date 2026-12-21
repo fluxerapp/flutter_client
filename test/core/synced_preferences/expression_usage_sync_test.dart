@@ -15,7 +15,6 @@ import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_preferences_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
 
 import '../../helpers/open_test_database.dart';
 import '../../helpers/synced_preferences_test_helpers.dart';
@@ -427,14 +426,12 @@ void main() {
 
     test('memory-only fields never replay a stale dirty mark', () async {
       final remote = pb.SyncedPreferences(
-        favoriteGifs: pickers_pb.FavoriteGifSettings(
-          entries: [pickers_pb.FavoriteGifEntry(url: 'https://x/a.gif')],
-        ),
+        sidebar: pb.SidebarPreferences(inlineDmsCollapsed: true),
       );
       await store.hydrateFromUserSettings(
         syncedPreferencesUserSettings(remote),
       );
-      store.markDirty(SyncedPreferenceField.favoriteGifs);
+      store.markDirty(SyncedPreferenceField.sidebar);
       await drainAsyncWork();
       container.dispose();
 
@@ -446,15 +443,12 @@ void main() {
       );
       await flushSyncedPreferencesDebounce(restartedStore);
 
-      expect(restarted.read(favoriteGifsProvider).entries.map((e) => e.url), [
-        'https://x/a.gif',
-      ]);
       expect(
         api.pushes
             .skip(pushesBefore)
-            .where((push) => push.hasFavoriteGifs())
-            .map((push) => push.favoriteGifs.entries.length),
-        everyElement(1),
+            .where((push) => push.hasSidebar())
+            .map((push) => push.sidebar.inlineDmsCollapsed),
+        everyElement(isTrue),
       );
     });
   });

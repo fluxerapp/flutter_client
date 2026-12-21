@@ -10,7 +10,6 @@ import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/star_icon.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
@@ -35,9 +34,7 @@ class MediaHoverActions extends ConsumerStatefulWidget {
     this.attachment,
     this.embedIndex,
     this.downloadUrl,
-    this.contentHash,
     this.isMatureMedia = false,
-    this.favoritesRolloutOnly = false,
     super.key,
   });
 
@@ -48,9 +45,7 @@ class MediaHoverActions extends ConsumerStatefulWidget {
   final Attachment? attachment;
   final int? embedIndex;
   final String? downloadUrl;
-  final String? contentHash;
   final bool isMatureMedia;
-  final bool favoritesRolloutOnly;
 
   @override
   ConsumerState<MediaHoverActions> createState() => _MediaHoverActionsState();
@@ -85,9 +80,6 @@ class _MediaHoverActionsState extends ConsumerState<MediaHoverActions> {
     if (scope == null || !usesDesktopPointerUi(context) || !_fits) {
       return widget.child;
     }
-    if (widget.favoritesRolloutOnly && !ref.watch(favoritesEnabledProvider)) {
-      return widget.child;
-    }
     return MouseRegion(
       onEnter: (_) => _setHovered(true),
       onExit: (_) => _setHovered(false),
@@ -104,7 +96,6 @@ class _MediaHoverActionsState extends ConsumerState<MediaHoverActions> {
                 attachment: widget.attachment,
                 embedIndex: widget.embedIndex,
                 downloadUrl: widget.downloadUrl,
-                contentHash: widget.contentHash,
                 isMatureMedia: widget.isMatureMedia,
               ),
             ),
@@ -122,7 +113,6 @@ class _MediaHoverToolbar extends ConsumerWidget {
     this.attachment,
     this.embedIndex,
     this.downloadUrl,
-    this.contentHash,
   });
 
   final MessageMediaActionScope scope;
@@ -130,7 +120,6 @@ class _MediaHoverToolbar extends ConsumerWidget {
   final Attachment? attachment;
   final int? embedIndex;
   final String? downloadUrl;
-  final String? contentHash;
   final bool isMatureMedia;
 
   @override
@@ -169,8 +158,6 @@ class _MediaHoverToolbar extends ConsumerWidget {
             actionScope: scope,
             attachmentId: attachment?.id,
             embedIndex: embedIndex,
-            filename: filename,
-            fallbackContentHash: contentHash,
             attachment: attachment,
             forMediaViewerToolbar: true,
           )
@@ -179,10 +166,8 @@ class _MediaHoverToolbar extends ConsumerWidget {
       ref,
       target: favoriteTarget,
       l10n: l10n,
-      forMediaViewerToolbar: true,
     );
-    final bool canFavorite =
-        favoriteTarget != null && favoriteState.canFavorite;
+    final bool canFavorite = favoriteState.canFavorite;
     if (!canDelete && !canDownload && !canFavorite) {
       return const SizedBox.shrink();
     }
@@ -216,20 +201,10 @@ class _MediaHoverToolbar extends ConsumerWidget {
           MessageActionBarButton(
             iconSize: _kToolbarIconSize,
             label: mediaFavoriteToggleLabel(l10n, favoriteState),
-            active: favoriteState.isToolbarFavorited,
-            toggled: favoriteState.isToolbarFavorited,
-            onTap: () => unawaited(
-              toggleMediaFavoriteToolbar(
-                ref: ref,
-                context: context,
-                message: message,
-                state: favoriteState,
-              ),
-            ),
-            child: FavoriteStarIcon(
-              favorited: favoriteState.isToolbarFavorited,
-              popOnFavorite: favoriteState.usesFavoriteItems,
-            ),
+            active: favoriteState.isFavorited,
+            toggled: favoriteState.isFavorited,
+            onTap: () => toggleMediaFavorite(ref, context, favoriteState),
+            child: FavoriteStarIcon(favorited: favoriteState.isFavorited),
           ),
       ],
     );

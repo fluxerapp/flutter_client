@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
+import 'package:fluxer_app/core/providers/instance/image_hosts_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/voice/domain/stage_guild_line.dart';
@@ -142,6 +143,7 @@ Stream<List<VoiceParticipantRow>> guildVoiceParticipants(
     ref.watch(voiceStatesInGuildProvider(guildId)),
     guildId,
   );
+  ref.watch(imageHostsProvider);
   final db = ref.watch(fluxerDatabaseProvider);
   final List<String> voiceUserIds = <String>[];
   final List<String> screenshareUserIds = <String>[];

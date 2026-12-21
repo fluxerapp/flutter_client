@@ -1,7 +1,8 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -18,21 +19,26 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../helpers/open_test_database.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late FluxerDatabase db;
+  late DeviceDatabase db;
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    db = FluxerDatabase.forTesting(NativeDatabase.memory());
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    db = DeviceDatabase.using(NativeDatabase.memory());
   });
 
   tearDown(() => db.close());
 
   Future<ProviderContainer> start() async {
     final ProviderContainer container = ProviderContainer(
-      overrides: [fluxerDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        deviceDatabaseProvider.overrideWithValue(db),
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+      ],
     );
     addTearDown(container.dispose);
     await container.read(localSettingsStoreProvider).load();

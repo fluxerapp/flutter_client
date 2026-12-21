@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
+import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/form_error_text.dart';
 import 'package:fluxer_app/features/auth/providers/instance_snapshot_provider.dart';
@@ -20,7 +21,7 @@ import 'package:fluxer_app/shared/utils/keyboard_focus_restore.dart';
 class MfaScreen extends ConsumerWidget {
   final MfaChallenge challenge;
   final VoidCallback onBack;
-  final VoidCallback onAuthorized;
+  final ValueChanged<AuthSession> onAuthorized;
 
   const MfaScreen({
     required this.challenge,
@@ -52,7 +53,7 @@ class MfaScreen extends ConsumerWidget {
       mfaViewModelProvider(challenge).select((s) => s.completedSession),
       (_, session) {
         if (session != null) {
-          onAuthorized();
+          onAuthorized(session);
         }
       },
     );

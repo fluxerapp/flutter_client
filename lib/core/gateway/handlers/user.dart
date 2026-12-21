@@ -13,47 +13,6 @@ import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_dart/gateway.dart';
 
-List<db.FavoriteMemesTableCompanion> favoriteMemeCompanions(
-  List<Map<String, dynamic>> memes,
-) {
-  final companions = <db.FavoriteMemesTableCompanion>[];
-  for (final meme in memes) {
-    final companion = _favoriteMemeCompanion(meme);
-    if (companion != null) {
-      companions.add(companion);
-    }
-  }
-  return companions;
-}
-
-db.FavoriteMemesTableCompanion? _favoriteMemeCompanion(
-  Map<String, dynamic> meme,
-) {
-  final id = _gatewaySnowflakeId(meme['id']);
-  if (id == null) {
-    return null;
-  }
-  final data = Map<String, dynamic>.from(meme)..['id'] = id;
-  return db.FavoriteMemesTableCompanion(
-    id: Value(id),
-    data: Value(jsonEncode(data)),
-  );
-}
-
-String? _gatewaySnowflakeId(Object? value) {
-  if (value is String) {
-    final trimmed = value.trim();
-    return trimmed.isEmpty ? null : trimmed;
-  }
-  if (value is int) {
-    return value.toString();
-  }
-  if (value is BigInt) {
-    return value.toString();
-  }
-  return null;
-}
-
 class UserHandler {
   UserHandler(this._ctx);
 
@@ -242,22 +201,6 @@ class UserHandler {
     await _gateway.database.pinnedDmsDao.replaceAll(companions);
   }
 
-  Future<void> handleFavoriteMemeDelete(FavoriteMemeDeleteEvent event) async {
-    final id = event.id.trim();
-    if (id.isEmpty) {
-      return;
-    }
-    await _gateway.database.favoriteMemesDao.deleteMeme(id);
-  }
-
-  Future<void> upsertFavoriteMeme(Map<String, dynamic> data) async {
-    final companion = _favoriteMemeCompanion(data);
-    if (companion == null) {
-      return;
-    }
-    await _gateway.database.favoriteMemesDao.upsert(companion);
-  }
-
   Future<void> handleUserUpdate(UserUpdateEvent event) async {
     await _gateway.database.userDao.upsertUserIfChanged(
       db.UsersCompanion.insert(
@@ -299,14 +242,6 @@ class UserHandler {
           jsonEncode(event.user.hiddenProfileBadges),
         ),
       ),
-    );
-    await _gateway.database.authSessionDao.updateUserData(
-      userId: event.user.id,
-      username: event.user.username,
-      globalName: event.user.globalName,
-      discriminator: event.user.discriminator,
-      avatar: event.user.avatar,
-      email: event.user.email,
     );
     _ctx.emit(() => _gateway.onCurrentUserUpdate?.call(event.user));
   }

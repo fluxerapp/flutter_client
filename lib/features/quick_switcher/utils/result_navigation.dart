@@ -15,6 +15,8 @@ import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/settings_target.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/virtual_guild_type.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +36,47 @@ String _virtualGuildPath(QuickSwitcherVirtualGuildType type) => switch (type) {
 };
 
 Future<void> executeQuickSwitcherResult({
+  required BuildContext context,
+  required WidgetRef ref,
+  required QuickSwitcherResult result,
+  required VoidCallback onClose,
+  bool inNewTab = false,
+}) async {
+  final LocationTabs? tabs = ref.read(locationTabsEnabledProvider)
+      ? ref.read(locationTabsProvider.notifier)
+      : null;
+  final bool requested = tabs?.takeNewTabRequest() ?? false;
+  if (tabs != null && (requested || inNewTab) && _opensInTab(result)) {
+    await tabs.openingNewTab(
+      () => _executeResult(
+        context: context,
+        ref: ref,
+        result: result,
+        onClose: onClose,
+      ),
+    );
+    return;
+  }
+  await _executeResult(
+    context: context,
+    ref: ref,
+    result: result,
+    onClose: onClose,
+  );
+}
+
+bool _opensInTab(QuickSwitcherResult result) => switch (result) {
+  QuickSwitcherUserResult() ||
+  QuickSwitcherGroupDmResult() ||
+  QuickSwitcherTextChannelResult() ||
+  QuickSwitcherVoiceChannelResult() ||
+  QuickSwitcherGuildResult() ||
+  QuickSwitcherVirtualGuildResult() ||
+  QuickSwitcherLinkResult() => true,
+  _ => false,
+};
+
+Future<void> _executeResult({
   required BuildContext context,
   required WidgetRef ref,
   required QuickSwitcherResult result,
@@ -115,6 +158,8 @@ Future<void> executeQuickSwitcherResult({
       await _openLink(context, ref, path);
     case QuickSwitcherAccountResult(:final account):
       await AccountSwitchActions(ref).switchTo(account);
+    case QuickSwitcherAccountDestinationResult(:final account, :final path):
+      await AccountSwitchActions(ref).switchTo(account, redirectPath: path);
     case QuickSwitcherHeaderResult():
       break;
   }

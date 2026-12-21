@@ -481,6 +481,9 @@ class ThemePreference extends _$ThemePreference {
       return;
     }
     _systemThemeChosenLocally = prefs?.systemThemeChosenLocally ?? false;
+    if (!ref.mounted) {
+      return;
+    }
     if (prefs != null) {
       final mode =
           FluxerThemeMode.fromApiValue(prefs.theme) ?? FluxerThemeMode.system;
@@ -614,10 +617,15 @@ class ThemePreference extends _$ThemePreference {
       await ref
           .read(userSettingsSyncProvider)
           .pushTheme(_toSettingsTheme(mode));
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(mode: mode, inflightTheme: null);
       await _persist();
     } on Object {
-      state = state.copyWith(inflightTheme: null);
+      if (ref.mounted) {
+        state = state.copyWith(inflightTheme: null);
+      }
       rethrow;
     }
   }
@@ -725,16 +733,24 @@ class ThemePreference extends _$ThemePreference {
       await ref
           .read(userSettingsSyncProvider)
           .pushTheme(_toSettingsTheme(state.mode));
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(inflightTheme: null);
       await _persist();
     } on Object {
-      state = state.copyWith(syncAcrossDevices: false, inflightTheme: null);
-      await _persist();
+      if (ref.mounted) {
+        state = state.copyWith(syncAcrossDevices: false, inflightTheme: null);
+        await _persist();
+      }
       rethrow;
     }
   }
 
   Future<void> applyServerSettings(UserSettingsResponse settings) async {
+    if (!ref.mounted) {
+      return;
+    }
     final String? currentUserId = ref.read(currentUserIdProvider);
     if (_userId == null ||
         (currentUserId != null && currentUserId != _userId)) {

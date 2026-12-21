@@ -1,23 +1,21 @@
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/push/notification/launch_account.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_dart/export.dart';
-
-import '../../helpers/open_test_database.dart';
+import '../../helpers/open_test_device_database.dart';
 
 void main() {
-  late FluxerDatabase db;
+  late DeviceDatabase db;
   late MapAuthTokenStorage tokens;
   late AuthRepository repository;
 
   setUp(() {
-    db = openTestDatabase();
+    db = openTestDeviceDatabase();
     tokens = MapAuthTokenStorage();
     repository = AuthRepository(
       FluxerClient(Dio(BaseOptions(baseUrl: 'https://fluxer.com/api/v1'))),
@@ -38,7 +36,7 @@ void main() {
   });
 
   test('selects the launch account before the previous session', () async {
-    await db.authSessionDao.saveSessionMetadata(
+    await db.accountDao.saveTestAccount(
       userId: 'user-a',
       username: 'ada',
       instanceSnapshotJson: const InstanceConfigSnapshot(
@@ -48,7 +46,7 @@ void main() {
       ).toJson(),
     );
     await tokens.saveToken(userId: 'user-a', token: 'token-a');
-    await db.authSessionDao.saveSessionMetadata(
+    await db.accountDao.saveTestAccount(
       userId: 'user-b',
       username: 'bob',
       instanceSnapshotJson: const InstanceConfigSnapshot(
@@ -58,35 +56,34 @@ void main() {
       ).toJson(),
     );
     await tokens.saveToken(userId: 'user-b', token: 'token-b');
-    await (db.update(db.authSessions)..where((t) => t.userId.equals('user-a')))
-        .write(AuthSessionsCompanion(lastActive: Value(DateTime.utc(2020))));
-    final beforeA = await db.authSessionDao.getSession('user-a');
+    await db.accountDao.setActiveUserId('user-a');
+    final beforeA = await db.accountDao.getAccount('user-a');
 
     final bool selected = await selectStoredAccountForLaunchPayload(
       payloadJson: '{"url":"/channels/@me/dm-1","target_user_id":"user-b"}',
-      dao: db.authSessionDao,
+      dao: db.accountDao,
       readSession: repository.getSession,
     );
 
     expect(selected, isTrue);
-    final active = await db.authSessionDao.getActiveSession();
-    expect(active?.userId, 'user-b');
-    final afterA = await db.authSessionDao.getSession('user-a');
+    expect(await db.accountDao.getActiveUserId(), 'user-b');
+    final afterA = await db.accountDao.getAccount('user-a');
     expect(afterA!.instanceSnapshotJson, beforeA!.instanceSnapshotJson);
     expect(afterA.isValid, isTrue);
   });
 
   test('ignores a launch account that is expired or missing', () async {
-    await db.authSessionDao.saveSessionMetadata(userId: 'user-a');
+    await db.accountDao.saveTestAccount(userId: 'user-a');
     await tokens.saveToken(userId: 'user-a', token: 'token-a');
-    await db.authSessionDao.saveSessionMetadata(userId: 'user-b');
+    await db.accountDao.saveTestAccount(userId: 'user-b');
     await tokens.saveToken(userId: 'user-b', token: 'token-b');
-    await db.authSessionDao.markInvalid('user-b');
+    await db.accountDao.markInvalid('user-b');
+    await db.accountDao.setActiveUserId('user-a');
 
     expect(
       await selectStoredAccountForLaunchPayload(
         payloadJson: '{"target_user_id":"user-b"}',
-        dao: db.authSessionDao,
+        dao: db.accountDao,
         readSession: repository.getSession,
       ),
       isFalse,
@@ -94,11 +91,11 @@ void main() {
     expect(
       await selectStoredAccountForLaunchPayload(
         payloadJson: '{"target_user_id":"missing"}',
-        dao: db.authSessionDao,
+        dao: db.accountDao,
         readSession: repository.getSession,
       ),
       isFalse,
     );
-    expect((await db.authSessionDao.getActiveSession())?.userId, 'user-a');
+    expect(await db.accountDao.getActiveUserId(), 'user-a');
   });
 }

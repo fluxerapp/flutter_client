@@ -9,12 +9,14 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_window.dart';
+import 'package:fluxer_app/features/chat/domain/pane_role.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/references_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/role_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_screen_reader_announce.dart';
 import 'package:fluxer_app/shared/utils/guild_member_prefetch.dart';
@@ -54,8 +56,17 @@ class RealtimeSync {
     if (events.isEmpty) {
       return;
     }
+    final bool ownsReferences =
+        ref.read(chatPaneRoleProvider) == ChatPaneRole.main;
+    if (!ownsReferences &&
+        state.channelId.isEmpty &&
+        _ctx.parked.parkedWindows.isEmpty) {
+      return;
+    }
     for (final MessageRealtimeEvent event in events) {
-      _forwardRealtimeToMessageReferences(event);
+      if (ownsReferences) {
+        _forwardRealtimeToMessageReferences(event);
+      }
       _rememberDeletedIds(event);
     }
     _realtimeQueue.add(_RealtimeWrite(++_ingressOrdinal, events));

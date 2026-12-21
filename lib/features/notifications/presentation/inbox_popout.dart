@@ -8,14 +8,13 @@ import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/bookmarks/domain/bookmark_item.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/feed.dart';
-import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_messages_body.dart';
 import 'package:fluxer_app/features/bookmarks/utils/item_actions.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
 import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/domain/unread_inbox_entry.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mention_filters_sheet.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/other_accounts/section.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/unreads_body.dart';
 import 'package:fluxer_app/features/notifications/providers/inbox_tab_request_provider.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
@@ -257,6 +256,7 @@ class InboxPopout extends ConsumerStatefulWidget {
 
 class _InboxPopoutState extends ConsumerState<InboxPopout> {
   static const double _kSidebarWidth = 46;
+  static const double _kOtherAccountsMaxHeight = 0.45;
 
   late InboxTab _activeTab = widget.initialTab ?? InboxTab.unreads;
 
@@ -314,9 +314,8 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
       orElse: () => false,
     );
     final bool desktop = usesDesktopPointerUi(context);
-    final bool bookmarks = ref.watch(favoritesEnabledProvider);
 
-    return Row(
+    final Widget tabs = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         DecoratedBox(
@@ -342,11 +341,7 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
                 const SizedBox(height: 8),
                 _InboxSidebarTab(
                   tooltip: l10n.notificationsBookmarksTooltip,
-                  icon: bookmarks
-                      ? PhosphorIconsFill.bookmarkSimple
-                      : desktop
-                      ? PhosphorIconsRegular.bookmarkSimple
-                      : PhosphorIconsBold.bookmarkSimple,
+                  icon: PhosphorIconsFill.bookmarkSimple,
                   isActive: _activeTab == InboxTab.bookmarks,
                   onTap: () => setState(() => _activeTab = InboxTab.bookmarks),
                 ),
@@ -400,15 +395,26 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
         Expanded(
           child: switch (_activeTab) {
             InboxTab.unreads => const NotificationsUnreadsBody(),
-            InboxTab.bookmarks when bookmarks => BookmarksList(
+            InboxTab.bookmarks => BookmarksList(
               mobile: !desktop,
               onJump: _jumpToBookmark,
             ),
-            InboxTab.bookmarks => SavedMessagesBody(onClose: widget.onClose),
             InboxTab.mentions => const NotificationsMentionsBody(),
           },
         ),
       ],
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          OtherAccountsInboxSection(
+            maxHeight: constraints.maxHeight * _kOtherAccountsMaxHeight,
+            onClose: widget.onClose,
+          ),
+          Expanded(child: tabs),
+        ],
+      ),
     );
   }
 }

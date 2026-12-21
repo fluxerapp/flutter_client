@@ -225,12 +225,21 @@ class DmRepository {
       schedule();
     }, onError: controller.addError);
 
-    controller.onCancel = () async {
-      disposed = true;
-      await dmSub.cancel();
-      await readStateSub?.cancel();
-      await controller.close();
-    };
+    controller
+      ..onPause = () {
+        dmSub.pause();
+        readStateSub?.pause();
+      }
+      ..onResume = () {
+        dmSub.resume();
+        readStateSub?.resume();
+      }
+      ..onCancel = () async {
+        disposed = true;
+        await dmSub.cancel();
+        await readStateSub?.cancel();
+        await controller.close();
+      };
 
     return controller.stream;
   }

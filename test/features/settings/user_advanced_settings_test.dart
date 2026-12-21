@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/local_setting
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/settings/utils/platform_desktop_utils.dart';
+import 'package:fluxer_app/features/ui/switch_group/fluxer_switch_group.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -170,6 +171,23 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('tabs bring the choice of what a new tab opens', (tester) async {
+    await pumpAdvancedSettings(tester, size: const Size(1400, 6000));
+    expect(findTestText(l10n.newTabSettingLabel), findsNothing);
+    expect(findTestText(l10n.accountBarSettingLabel), findsNothing);
+    expect(findTestText(l10n.navigationButtonsSettingLabel), findsOneWidget);
+  });
+
+  testWidgets('offers the tabs switch, off by default', (tester) async {
+    await pumpAdvancedSettings(tester, size: const Size(1400, 6000));
+    final Finder item = find.widgetWithText(
+      FluxerSettingsSwitchItem,
+      l10n.tabsSettingLabel,
+    );
+    expect(item, findsOneWidget);
+    expect(tester.widget<FluxerSettingsSwitchItem>(item).value, isFalse);
+  });
 
   testWidgets('hides wide-layout text selection on narrow screens', (
     tester,

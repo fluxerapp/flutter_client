@@ -13,11 +13,9 @@ class ExpressionPickerTabBar extends StatefulWidget {
     required this.tabs,
     required this.selected,
     required this.onSelected,
-    this.favorites = false,
     super.key,
   });
 
-  final bool favorites;
   final List<ExpressionPickerTab> tabs;
   final ExpressionPickerTab selected;
   final void Function(ExpressionPickerTab tab, {required bool viaKeyboard})
@@ -89,12 +87,12 @@ class _ExpressionPickerTabBarState extends State<ExpressionPickerTabBar> {
     FluxerLocalizations l10n,
     Widget child,
   ) {
-    if (tab != ExpressionPickerTab.memes || !widget.favorites) {
+    if (tab != ExpressionPickerTab.memes) {
       return child;
     }
     return FluxerTooltip(
       message: l10n.favoriteItemsTab,
-      keybindAction: KeybindAction.chatToggleSavedMedia,
+      keybindAction: KeybindAction.chatToggleFavorites,
       excludeFromSemantics: true,
       child: child,
     );
@@ -112,11 +110,7 @@ class _ExpressionPickerTabBarState extends State<ExpressionPickerTabBar> {
               tab,
               l10n,
               _ExpressionPickerTabButton(
-                label: expressionTabLabel(
-                  tab,
-                  l10n,
-                  favorites: widget.favorites,
-                ),
+                label: expressionTabLabel(tab, l10n),
                 selected: tab == widget.selected,
                 focusNode: _nodeFor(tab),
                 onTap: () => widget.onSelected(tab, viaKeyboard: false),

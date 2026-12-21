@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_screen.dart';
 import 'package:fluxer_app/features/ui/background/starfield_background.dart';
+import 'package:fluxer_app/features/ui/background/starfield_dark_theme.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class AppLockGate extends ConsumerStatefulWidget {
@@ -130,15 +131,17 @@ class _AppLockNavigatorState extends ConsumerState<_AppLockNavigator> {
 
   @override
   Widget build(BuildContext context) {
-    return NotificationListener<NavigationNotification>(
-      onNotification: (_) => true,
-      child: Navigator(
-        key: _navigatorKey,
-        onGenerateRoute: (RouteSettings settings) => PageRouteBuilder<void>(
-          settings: settings,
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (_, _, _) => const AppLockScreen(),
+    return StarfieldDarkTheme(
+      child: NotificationListener<NavigationNotification>(
+        onNotification: (_) => true,
+        child: Navigator(
+          key: _navigatorKey,
+          onGenerateRoute: (RouteSettings settings) => PageRouteBuilder<void>(
+            settings: settings,
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            pageBuilder: (_, _, _) => const AppLockScreen(),
+          ),
         ),
       ),
     );

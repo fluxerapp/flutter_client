@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
@@ -66,11 +67,10 @@ class LoginScreen extends ConsumerWidget {
             ref
                 .read(accountManagerProvider.notifier)
                 .switchToAccount(account.userId, ignoreIfPending: true)
-                .catchError((Object e) {
-                  if (e is SessionExpiredFailure) {
-                    openExpiredSignIn();
-                  }
-                }),
+                .catchError((Object error) {
+                  talker.warning('[Login] Account switch failed: $error');
+                  openExpiredSignIn();
+                }, test: (Object error) => error is AuthFailure),
           );
         },
         onAddAccount: notifier.startNewSignIn,

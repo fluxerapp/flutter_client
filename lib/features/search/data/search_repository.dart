@@ -21,31 +21,26 @@ class MessageSearchRepository {
     this._database,
     this._currentUserId, {
     required this._workerApi,
-    this._withSavedState,
   });
 
   final FluxerClient _client;
   final FluxerWorkerApi _workerApi;
-  final bool Function()? _withSavedState;
   final db.FluxerDatabase _database;
   final String? _currentUserId;
 
   Future<MessageSearchPage> searchMessages(MessageSearchQuery query) async {
-    final bool withSaved = _withSavedState?.call() ?? false;
     final MessageSearchOutcome outcome = await _workerApi.searchMessages(
       body: buildGlobalSearchMessagesRequest(query),
-      withSaved: withSaved,
+      withSaved: true,
     );
     final results = outcome.results;
     if (outcome.indexing || results == null) {
       return const MessageSearchPage.indexing();
     }
-    if (withSaved) {
-      await _database.savedMessageDao.applySavedStates(<String, bool>{
-        for (final MessageResponseSchema message in results.messages)
-          if (message.saved case final bool saved) message.id: saved,
-      });
-    }
+    await _database.savedMessageDao.applySavedStates(<String, bool>{
+      for (final MessageResponseSchema message in results.messages)
+        if (message.saved case final bool saved) message.id: saved,
+    });
 
     final List<ChannelResponse> threads = <ChannelResponse>[
       for (final ThreadChannelResponse thread

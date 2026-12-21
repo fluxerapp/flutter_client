@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -11,16 +12,20 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_expandable_sheet.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_panel_settings.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:riverpod/src/framework.dart' show Override, Ref;
 
+import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
 
 const Size _kMobileViewport = Size(390, 844);
@@ -37,6 +42,29 @@ List<Override> _voiceTestOverrides({
     voiceChannelTextChatSupportedProvider(
       'voice-1',
     ).overrideWith((Ref ref) => Future<bool>.value(textChatSupported)),
+  ];
+}
+
+List<Override> _stageModeratorOverrides(StageRole role) {
+  return <Override>[
+    fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+    stageSessionChannelProvider.overrideWithValue((
+      guildId: 'guild-1',
+      channelId: 'voice-1',
+    )),
+    stageSelfRoleProvider('guild-1', 'voice-1').overrideWithValue(role),
+    stageShownInstanceProvider('voice-1').overrideWithValue(null),
+    stageLiveProvider('voice-1').overrideWithValue(false),
+    stagePermissionsProvider('voice-1').overrideWithValue(
+      const StagePermissions(
+        canModerate: true,
+        canManageSpeakers: true,
+        canRequestToSpeak: true,
+        canMentionEveryone: false,
+        canConnect: true,
+        canStream: true,
+      ),
+    ),
   ];
 }
 
@@ -100,6 +128,50 @@ void main() {
           voiceChannelControlMorphingCollapsedWidth(buttonCount: 4);
       expect(barWidth, closeTo(expectedCollapsedWidth, 1));
     });
+
+    for (final StageRole role in StageRole.values) {
+      for (final double width in <double>[320, 360, 390]) {
+        testWidgets(
+          'stage moderator as ${role.name} can reach disconnect at $width wide',
+          (tester) async {
+            await _pumpExpandableSheet(
+              tester,
+              colorTheme: colorTheme,
+              viewport: Size(width, 844),
+              canScreenShare: true,
+              extraOverrides: _stageModeratorOverrides(role),
+            );
+            final Finder disconnect = find.byWidgetPredicate(
+              (Widget widget) =>
+                  widget is Semantics &&
+                  widget.properties.label == testL10n.voiceControlDisconnect,
+            );
+            void expectReachable() {
+              final Rect bar = tester.getRect(
+                find.byKey(kVoiceControlMorphingBarKey),
+              );
+              final Rect button = tester.getRect(disconnect);
+              expect(button.left, greaterThanOrEqualTo(bar.left));
+              expect(button.right, lessThanOrEqualTo(bar.right));
+              expect(disconnect.hitTestable(), findsOneWidget);
+            }
+
+            expectReachable();
+            await tester.drag(
+              find.byKey(kVoiceControlSheetDragHandleKey),
+              const Offset(0, -280),
+              warnIfMissed: false,
+            );
+            await tester.pumpAndSettle();
+            expect(
+              find.byType(VoiceChannelControlPanelSettings),
+              findsOneWidget,
+            );
+            expectReachable();
+          },
+        );
+      }
+    }
 
     testWidgets('drag up grows the bar height and width in place', (
       tester,
@@ -299,12 +371,21 @@ Future<void> _pumpExpandableSheet(
   WidgetTester tester, {
   required FluxerColorTheme colorTheme,
   bool textChatSupported = false,
+  bool canScreenShare = false,
+  Size viewport = _kMobileViewport,
+  List<Override> extraOverrides = const <Override>[],
 }) async {
-  await tester.binding.setSurfaceSize(_kMobileViewport);
+  await tester.binding.setSurfaceSize(viewport);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: _voiceTestOverrides(textChatSupported: textChatSupported),
+      overrides: <Override>[
+        ..._voiceTestOverrides(
+          canScreenShare: canScreenShare,
+          textChatSupported: textChatSupported,
+        ),
+        ...extraOverrides,
+      ],
       child: MaterialApp(
         locale: kTestLocale,
         localizationsDelegates: fluxerLocalizationsDelegates,

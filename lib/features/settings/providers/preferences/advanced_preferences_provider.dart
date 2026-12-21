@@ -35,7 +35,6 @@ class AdvancedPreferencesState {
     this.skipMarkAllAsReadConfirmation = false,
     this.preuploadMessageAttachments = true,
     this.disableStreamPreviews = false,
-    this.saveGifFavoritesAsSavedMedia = false,
     this.searchEngines = const SearchEnginesState(),
   });
 
@@ -58,7 +57,6 @@ class AdvancedPreferencesState {
   final bool skipMarkAllAsReadConfirmation;
   final bool preuploadMessageAttachments;
   final bool disableStreamPreviews;
-  final bool saveGifFavoritesAsSavedMedia;
   final SearchEnginesState searchEngines;
 
   AdvancedPreferencesState copyWith({
@@ -81,7 +79,6 @@ class AdvancedPreferencesState {
     bool? skipMarkAllAsReadConfirmation,
     bool? preuploadMessageAttachments,
     bool? disableStreamPreviews,
-    bool? saveGifFavoritesAsSavedMedia,
     SearchEnginesState? searchEngines,
   }) {
     return AdvancedPreferencesState(
@@ -121,8 +118,6 @@ class AdvancedPreferencesState {
           preuploadMessageAttachments ?? this.preuploadMessageAttachments,
       disableStreamPreviews:
           disableStreamPreviews ?? this.disableStreamPreviews,
-      saveGifFavoritesAsSavedMedia:
-          saveGifFavoritesAsSavedMedia ?? this.saveGifFavoritesAsSavedMedia,
       searchEngines: searchEngines ?? this.searchEngines,
     );
   }
@@ -161,6 +156,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
         searchEngines = SearchEnginesState.defaults();
       }
     }
+    if (!ref.mounted) {
+      return;
+    }
 
     if (prefs != null) {
       state = AdvancedPreferencesState(
@@ -187,7 +185,6 @@ class AdvancedPreferences extends _$AdvancedPreferences {
         skipMarkAllAsReadConfirmation: prefs.skipMarkAllAsReadConfirmation,
         preuploadMessageAttachments: prefs.preuploadMessageAttachments,
         disableStreamPreviews: prefs.disableStreamPreviews,
-        saveGifFavoritesAsSavedMedia: prefs.saveGifFavoritesAsSavedMedia,
         searchEngines: searchEngines,
       );
     }
@@ -198,6 +195,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   ) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         enableTextSelection: value.enableTextSelection,
@@ -229,6 +229,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   Future<void> applySyncedPrivacy(AdvancedPrivacyLocalState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         preuploadMessageAttachments: value.preuploadMessageAttachments,
@@ -243,6 +246,9 @@ class AdvancedPreferences extends _$AdvancedPreferences {
   Future<void> applySyncedSearchEngines(SearchEnginesState value) async {
     await _adoptCurrentUser();
     _isApplyingRemote = true;
+    if (!ref.mounted) {
+      return;
+    }
     try {
       state = state.copyWith(
         searchEngines: state.searchEngines.mergeSyncedDefaults(
@@ -383,25 +389,6 @@ class AdvancedPreferences extends _$AdvancedPreferences {
     state = state.copyWith(disableStreamPreviews: value);
     await _persist();
     _markPrivacyDirty();
-  }
-
-  Future<void> setSaveGifFavoritesAsSavedMedia({required bool value}) async {
-    state = state.copyWith(saveGifFavoritesAsSavedMedia: value);
-    await _persist();
-    ref.markSyncedDirty(SyncedPreferenceField.favoriteGifs);
-  }
-
-  Future<void> applySyncedSaveGifFavoritesAsSavedMedia({
-    required bool value,
-  }) async {
-    await _adoptCurrentUser();
-    _isApplyingRemote = true;
-    try {
-      state = state.copyWith(saveGifFavoritesAsSavedMedia: value);
-      await _persist();
-    } finally {
-      _isApplyingRemote = false;
-    }
   }
 
   Future<void> _updateSearchEngines(SearchEnginesState searchEngines) async {
@@ -555,7 +542,6 @@ class AdvancedPreferences extends _$AdvancedPreferences {
         ),
         preuploadMessageAttachments: Value(state.preuploadMessageAttachments),
         disableStreamPreviews: Value(state.disableStreamPreviews),
-        saveGifFavoritesAsSavedMedia: Value(state.saveGifFavoritesAsSavedMedia),
         searchEnginesJson: Value(jsonEncode(state.searchEngines.toJson())),
       ),
     );

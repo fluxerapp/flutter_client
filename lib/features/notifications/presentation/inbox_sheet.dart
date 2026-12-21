@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_tab_bar.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/other_accounts/link.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/unreads_body.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -111,6 +112,7 @@ class _NotificationsInboxSheetBodyState
             onSelected: _select,
           ),
         ),
+        const OtherAccountsInboxLink(),
         Expanded(
           child: PageView(
             controller: _pages,

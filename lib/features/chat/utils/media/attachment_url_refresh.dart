@@ -2,6 +2,7 @@ import 'package:fluxer_app/features/chat/utils/media/attachment_url_signature.da
 import 'package:fluxer_dart/export.dart' as sdk;
 
 const Duration kAttachmentUrlRefreshMargin = Duration(hours: 1);
+const int _kRefreshBatchSize = 50;
 
 const String _kAttachmentPathSegment = '/attachments/';
 const String _kDataPackageUseCase = 'dp';
@@ -99,22 +100,47 @@ Future<String> refreshAttachmentUrl({
       !attachmentUrlNeedsRefresh(url, now ?? DateTime.now())) {
     return url;
   }
-  final String unsigned = stripAttachmentSignature(url);
-  try {
-    final sdk.RefreshAttachmentUrlsResponse response = await api
-        .refreshAttachmentUrls(
-          body: sdk.RefreshAttachmentUrlsRequest(attachmentUrls: [unsigned]),
-        );
-    for (final sdk.RefreshedAttachmentUrl entry in response.refreshedUrls) {
-      if (entry.original == unsigned &&
-          readAttachmentUrlExpiry(entry.refreshed) != null) {
-        return entry.refreshed;
+  final Map<String, String> refreshed = await refreshAttachmentUrls(
+    api: api,
+    urls: <String>[url],
+  );
+  return refreshed[url] ?? url;
+}
+
+Future<Map<String, String>> refreshAttachmentUrls({
+  required sdk.MessagesApi api,
+  required Iterable<String> urls,
+}) async {
+  final Map<String, String> unsignedByUrl = <String, String>{
+    for (final String url in urls) url: stripAttachmentSignature(url),
+  };
+  final List<String> unsigned = unsignedByUrl.values.toSet().toList();
+  final Map<String, String> refreshedByUnsigned = <String, String>{};
+  for (int start = 0; start < unsigned.length; start += _kRefreshBatchSize) {
+    final int end = start + _kRefreshBatchSize < unsigned.length
+        ? start + _kRefreshBatchSize
+        : unsigned.length;
+    try {
+      final sdk.RefreshAttachmentUrlsResponse response = await api
+          .refreshAttachmentUrls(
+            body: sdk.RefreshAttachmentUrlsRequest(
+              attachmentUrls: unsigned.sublist(start, end),
+            ),
+          );
+      for (final sdk.RefreshedAttachmentUrl entry in response.refreshedUrls) {
+        if (readAttachmentUrlExpiry(entry.refreshed) != null) {
+          refreshedByUnsigned[entry.original] = entry.refreshed;
+        }
       }
+    } on Object {
+      break;
     }
-  } on Object {
-    return url;
   }
-  return url;
+  return <String, String>{
+    for (final MapEntry<String, String> entry in unsignedByUrl.entries)
+      if (refreshedByUnsigned[entry.value] case final String refreshed)
+        entry.key: refreshed,
+  };
 }
 
 Map<String, List<String>> _signatureFields(String url) {

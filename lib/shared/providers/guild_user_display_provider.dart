@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/instance/image_hosts_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
@@ -234,12 +235,14 @@ AsyncValue<GuildUserDisplay?> _combine(
   required bool fetchOnMiss,
 }) {
   final (String userId, String? guildId) = args;
-  ref.watch(
-    userRowProvider(userId).select(
-      (AsyncValue<db.User?> async) =>
-          async.value == null ? null : _userProfileSignature(async.value!),
-    ),
-  );
+  ref
+    ..watch(imageHostsProvider)
+    ..watch(
+      userRowProvider(userId).select(
+        (AsyncValue<db.User?> async) =>
+            async.value == null ? null : _userProfileSignature(async.value!),
+      ),
+    );
   final AsyncValue<db.User?> userAsync = ref.read(userRowProvider(userId));
   if (guildId != null && guildId.isNotEmpty) {
     ref.watch(

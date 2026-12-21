@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/platform/handoff/handoff_target.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -61,6 +62,10 @@ void handoffTargetBinding(Ref ref) {
     if (!ref.mounted) {
       return;
     }
+    if (!isActiveSession(ref)) {
+      hasPublished = false;
+      return;
+    }
     final _HandoffLocation? next = _currentLocation(ref);
     if (hasPublished && next == published) {
       return;
@@ -79,6 +84,7 @@ void handoffTargetBinding(Ref ref) {
   }
 
   ref
+    ..listen(sessionVisibilityProvider, (_, _) => scheduleRefresh())
     ..listen<bool>(authStateProvider, (_, _) => scheduleRefresh())
     ..listen(wellKnownProvider, (_, _) => scheduleRefresh())
     ..listen<RouteState>(

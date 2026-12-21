@@ -19,7 +19,6 @@ import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_pre
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/emoji/presentation/menus/expression_context_menu.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/organized_guild_list_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
@@ -378,7 +377,6 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         builder: (sheetContext, close) => _StickerActionsSheet(
           sticker: sticker,
           isFavorite: favoriteKeys.contains(key),
-          pinLabels: ref.read(favoritesEnabledProvider),
           onToggleFavorite: () {
             close();
             unawaited(
@@ -437,11 +435,8 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     });
   }
 
-  bool get _pinnedFavorites => ref.read(favoritesEnabledProvider);
-
   @override
   Widget build(BuildContext context) {
-    ref.watch(favoritesEnabledProvider);
     final colors = context.colors;
     final data = _watchPickerData();
 
@@ -709,9 +704,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
     final label =
         labelOverride ??
         (category == 'favorites'
-            ? (_pinnedFavorites
-                  ? FluxerLocalizations.of(context).favoriteItemsPinned
-                  : FluxerLocalizations.of(context).favoritesTitle)
+            ? FluxerLocalizations.of(context).favoriteItemsPinned
             : FluxerLocalizations.of(context).emojiFrequentlyUsed);
     if (widget.isMobile) {
       return ExpressionSectionHeader(
@@ -729,9 +722,7 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
         ? ExpressionGuildIcon(guild: guild, size: 16)
         : category == 'favorites'
         ? PhosphorIcon(
-            _pinnedFavorites
-                ? PhosphorIconsFill.pushPin
-                : PhosphorIconsFill.star,
+            PhosphorIconsFill.pushPin,
             size: 16,
             color: colors.textPrimaryMuted,
           )
@@ -902,12 +893,8 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       children: [
         if (data.favoriteStickers.isNotEmpty)
           ExpressionCategoryRailIconButton(
-            icon: _pinnedFavorites
-                ? PhosphorIconsFill.pushPin
-                : PhosphorIconsFill.star,
-            semanticLabel: _pinnedFavorites
-                ? FluxerLocalizations.of(context).favoriteItemsPinned
-                : FluxerLocalizations.of(context).favoritesTitle,
+            icon: PhosphorIconsFill.pushPin,
+            semanticLabel: FluxerLocalizations.of(context).favoriteItemsPinned,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
@@ -940,12 +927,8 @@ class _StickerPickerContentState extends ConsumerState<StickerPickerContent>
       children: [
         if (data.favoriteStickers.isNotEmpty)
           ExpressionRailButton(
-            label: _pinnedFavorites
-                ? FluxerLocalizations.of(context).favoriteItemsPinned
-                : FluxerLocalizations.of(context).favoritesTitle,
-            icon: _pinnedFavorites
-                ? PhosphorIconsFill.pushPin
-                : PhosphorIconsFill.star,
+            label: FluxerLocalizations.of(context).favoriteItemsPinned,
+            icon: PhosphorIconsFill.pushPin,
             onTap: () => _scrollToCategory('favorites'),
           ),
         if (data.frecent.isNotEmpty)
@@ -1093,7 +1076,6 @@ class _StickerActionsSheet extends ConsumerWidget {
     required this.isFavorite,
     required this.onToggleFavorite,
     required this.runOnHost,
-    this.pinLabels = false,
   });
 
   static const int _kReverseSearchSize = 320;
@@ -1102,7 +1084,6 @@ class _StickerActionsSheet extends ConsumerWidget {
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
   final SearchProviderHostRunner runOnHost;
-  final bool pinLabels;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1167,17 +1148,13 @@ class _StickerActionsSheet extends ConsumerWidget {
           const SizedBox(height: 16),
           if (isFavorite)
             FluxerButton.secondary(
-              label: pinLabels
-                  ? l10n.stickerMenuUnpinFromTop
-                  : l10n.favoritesRemoveFromFavorites,
+              label: l10n.stickerMenuUnpinFromPicker,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             )
           else
             FluxerButton.primary(
-              label: pinLabels
-                  ? l10n.stickerMenuPinToTop
-                  : l10n.favoritesAddToFavorites,
+              label: l10n.stickerMenuPinToPicker,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),

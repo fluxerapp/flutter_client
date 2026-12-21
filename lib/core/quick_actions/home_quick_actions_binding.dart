@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
@@ -25,19 +26,11 @@ class HomeQuickActionsBinding extends _$HomeQuickActionsBinding {
     final HomeQuickActionsPlugin plugin = ref.read(
       homeQuickActionsPluginProvider,
     );
-    unawaited(
-      plugin.initialize((String type) {
-        if (!ref.mounted) {
-          return;
-        }
-        final HomeQuickAction? action = HomeQuickAction.tryParse(type);
-        if (action == null) {
-          talker.info('[HomeQuickAction] Ignored unknown type: $type');
-          return;
-        }
-        ref.read(pendingHomeQuickActionProvider.notifier).store(action);
-      }),
-    );
+    whileActive(ref, () {
+      unawaited(plugin.initialize(_store));
+      unawaited(_syncItems());
+      return () {};
+    });
 
     ref
       ..listen(appLocalizationsProvider, (_, _) {
@@ -52,11 +45,22 @@ class HomeQuickActionsBinding extends _$HomeQuickActionsBinding {
         }
         unawaited(_syncItems());
       });
-    unawaited(_syncItems());
+  }
+
+  void _store(String type) {
+    if (!ref.mounted) {
+      return;
+    }
+    final HomeQuickAction? action = HomeQuickAction.tryParse(type);
+    if (action == null) {
+      talker.info('[HomeQuickAction] Ignored unknown type: $type');
+      return;
+    }
+    ref.read(pendingHomeQuickActionProvider.notifier).store(action);
   }
 
   Future<void> _syncItems() async {
-    if (!ref.mounted) {
+    if (!ref.mounted || !isActiveSession(ref)) {
       return;
     }
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);

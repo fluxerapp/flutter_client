@@ -28,13 +28,19 @@ class GuildAuditLog extends _$GuildAuditLog {
   Future<void> setUserFilter(String? userId) async {
     _selectedUserId = (userId == null || userId.isEmpty) ? null : userId;
     state = const AsyncLoading<GuildAuditLogState>();
-    state = AsyncData<GuildAuditLogState>(await _loadState());
+    final GuildAuditLogState loaded = await _loadState();
+    if (ref.mounted) {
+      state = AsyncData<GuildAuditLogState>(loaded);
+    }
   }
 
   Future<void> setActionFilter(AuditLogActionType? actionType) async {
     _selectedActionType = actionType;
     state = const AsyncLoading<GuildAuditLogState>();
-    state = AsyncData<GuildAuditLogState>(await _loadState());
+    final GuildAuditLogState loaded = await _loadState();
+    if (ref.mounted) {
+      state = AsyncData<GuildAuditLogState>(loaded);
+    }
   }
 
   Future<void> loadMore() async {
@@ -58,6 +64,9 @@ class GuildAuditLog extends _$GuildAuditLog {
             userIds: newUserIds,
             auditLogUsers: page.users.values,
           );
+    if (!ref.mounted) {
+      return;
+    }
     state = AsyncData<GuildAuditLogState>(
       current.copyWith(
         entries: <GuildAuditLogEntry>[...current.entries, ...page.entries],

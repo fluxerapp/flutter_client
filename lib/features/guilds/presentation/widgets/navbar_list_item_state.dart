@@ -142,162 +142,170 @@ class _GuildListItemState extends State<_GuildListItem>
     final GuildRailItemSemantics? railSemantics =
         GuildRailItemSemantics.maybeOf(context);
     final VoidCallback? openMenu = _semanticMenuAction(context, railSemantics);
-    return ChannelHoverPreload(
-      enabled: !widget.isSelected && !widget.isUnavailable && guildId != null,
-      resolveChannelId: (WidgetRef ref) => guildId == null
-          ? null
-          : ref.read(guildLastChannelMemoryProvider).peekLastChannel(guildId),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: GuildNavbarIconShape.itemSpacingOf(context) / 2,
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            const SizedBox(width: kGuildNavbarWidth),
-            PositionedDirectional(
-              start: 0,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: GuildNavbarPill(
-                  height: widget.isSelected
-                      ? GuildNavbarPill.selectedHeight
-                      : showHoverState
-                      ? GuildNavbarPill.hoverHeight
-                      : _displayHasUnread
-                      ? GuildNavbarPill.unreadHeight
-                      : 0,
+    return NewTabClickArea.resolved(
+      resolve: widget.resolveTabRoute,
+      child: ChannelHoverPreload(
+        enabled: !widget.isSelected && !widget.isUnavailable && guildId != null,
+        resolveChannelId: (WidgetRef ref) => guildId == null
+            ? null
+            : ref.read(guildLastChannelMemoryProvider).peekLastChannel(guildId),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: GuildNavbarIconShape.itemSpacingOf(context) / 2,
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              const SizedBox(width: kGuildNavbarWidth),
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: GuildNavbarPill(
+                    height: widget.isSelected
+                        ? GuildNavbarPill.selectedHeight
+                        : showHoverState
+                        ? GuildNavbarPill.hoverHeight
+                        : _displayHasUnread
+                        ? GuildNavbarPill.unreadHeight
+                        : 0,
+                  ),
                 ),
               ),
-            ),
-            _RightTooltip(
-              content: widget.guild != null
-                  ? _GuildTooltipContent(
-                      guild: widget.guild!,
-                      permissions: widget.permissions,
-                      isMuted: widget.isMuted,
-                      muteEndTime: widget.muteEndTime,
-                    )
-                  : _TooltipLabel(label: widget.label),
-              child: MouseRegion(
-                onEnter: (_) {
-                  attachHoverGate();
-                  setState(() => _isHovered = true);
-                },
-                onExit: (_) {
-                  detachHoverGate();
-                  setState(() => _isHovered = false);
-                },
-                child: Semantics(
-                  container: true,
-                  button: true,
-                  selected: widget.isSelected,
-                  expanded: widget.semanticExpanded,
-                  label: _guildSemanticLabel(l10n),
-                  onTap: widget.onTap,
-                  customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-                    CustomSemanticsAction(label: l10n.a11yMoreOptions):
-                        ?openMenu,
-                    ...?railSemantics?.actions,
+              _RightTooltip(
+                content: widget.guild != null
+                    ? _GuildTooltipContent(
+                        guild: widget.guild!,
+                        permissions: widget.permissions,
+                        isMuted: widget.isMuted,
+                        muteEndTime: widget.muteEndTime,
+                      )
+                    : _TooltipLabel(label: widget.label),
+                child: MouseRegion(
+                  onEnter: (_) {
+                    attachHoverGate();
+                    setState(() => _isHovered = true);
                   },
-                  excludeSemantics: true,
-                  child: FluxerGestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  onExit: (_) {
+                    detachHoverGate();
+                    setState(() => _isHovered = false);
+                  },
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    selected: widget.isSelected,
+                    expanded: widget.semanticExpanded,
+                    label: _guildSemanticLabel(l10n),
                     onTap: widget.onTap,
-                    onTapDown: (_) => _setPressed(true),
-                    onTapUp: (_) => _setPressed(false),
-                    onTapCancel: () => _setPressed(false),
-                    onSecondaryTapUp:
-                        widget.guild != null || widget.onContextMenu != null
-                        ? (details) => unawaited(
-                            _showContextMenu(context, details.globalPosition),
-                          )
-                        : null,
-                    onLongPressStart:
-                        widget.guild == null &&
-                            widget.onContextMenu != null &&
-                            !usesDesktopPointerUi(context)
-                        ? (details) => unawaited(
-                            _showContextMenu(context, details.globalPosition),
-                          )
-                        : null,
-                    onLongPress:
-                        widget.guild != null && widget.enableLongPressMenu
-                        ? () => unawaited(showActionSheet())
-                        : null,
-                    child: SizedBox(
-                      width: kGuildNavbarWidth,
-                      height: GuildNavbarIconShape.sizeOf(context),
-                      child: Center(
-                        child: FluxerRovingFocusItem(
-                          child: FluxerActivatable(
-                            onActivate: widget.onTap,
-                            onContextMenu: openMenu,
-                            focusRingRadius: BorderRadius.circular(
-                              isActive
-                                  ? GuildNavbarIconShape.activeRadiusOf(context)
-                                  : GuildNavbarIconShape.idleRadiusOf(context),
-                            ),
-                            child: SizedBox.square(
-                              dimension: GuildNavbarIconShape.sizeOf(context),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Center(
-                                    child: GuildNavbarIconShape(
-                                      isActive: isActive,
-                                      hasImage: hasImage,
-                                      child: _buildIconFace(
+                    customSemanticsActions:
+                        <CustomSemanticsAction, VoidCallback>{
+                          CustomSemanticsAction(label: l10n.a11yMoreOptions):
+                              ?openMenu,
+                          ...?railSemantics?.actions,
+                        },
+                    excludeSemantics: true,
+                    child: FluxerGestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onTap,
+                      onTapDown: (_) => _setPressed(true),
+                      onTapUp: (_) => _setPressed(false),
+                      onTapCancel: () => _setPressed(false),
+                      onSecondaryTapUp:
+                          widget.guild != null || widget.onContextMenu != null
+                          ? (details) => unawaited(
+                              _showContextMenu(context, details.globalPosition),
+                            )
+                          : null,
+                      onLongPressStart:
+                          widget.guild == null &&
+                              widget.onContextMenu != null &&
+                              !usesDesktopPointerUi(context)
+                          ? (details) => unawaited(
+                              _showContextMenu(context, details.globalPosition),
+                            )
+                          : null,
+                      onLongPress:
+                          widget.guild != null && widget.enableLongPressMenu
+                          ? () => unawaited(showActionSheet())
+                          : null,
+                      child: SizedBox(
+                        width: kGuildNavbarWidth,
+                        height: GuildNavbarIconShape.sizeOf(context),
+                        child: Center(
+                          child: FluxerRovingFocusItem(
+                            child: FluxerActivatable(
+                              onActivate: widget.onTap,
+                              onContextMenu: openMenu,
+                              focusRingRadius: BorderRadius.circular(
+                                isActive
+                                    ? GuildNavbarIconShape.activeRadiusOf(
                                         context,
-                                        iconUrl: iconUrl,
-                                        activeAnimatedIconUrl:
-                                            activeAnimatedIconUrl,
+                                      )
+                                    : GuildNavbarIconShape.idleRadiusOf(
+                                        context,
                                       ),
-                                    ),
-                                  ),
-                                  if (!widget.isUnavailable &&
-                                      _displayMentionCount > 0)
-                                    PositionedDirectional(
-                                      bottom: GuildNavbarPill.badgeInset,
-                                      end: GuildNavbarPill.badgeInset,
-                                      child: FluxerBadgeEntrance(
-                                        child: FluxerBadge.count(
-                                          count: _displayMentionCount,
-                                          cutoutColor: context
-                                              .colors
-                                              .serverSidebarBackground,
+                              ),
+                              child: SizedBox.square(
+                                dimension: GuildNavbarIconShape.sizeOf(context),
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Center(
+                                      child: GuildNavbarIconShape(
+                                        isActive: isActive,
+                                        hasImage: hasImage,
+                                        child: _buildIconFace(
+                                          context,
+                                          iconUrl: iconUrl,
+                                          activeAnimatedIconUrl:
+                                              activeAnimatedIconUrl,
                                         ),
                                       ),
                                     ),
-                                  if (!widget.isUnavailable &&
-                                      widget.voiceActivity !=
-                                          VoiceActivityType.none)
-                                    PositionedDirectional(
-                                      top: _ringBadgeOffset(context),
-                                      end: _ringBadgeOffset(context),
-                                      child: _VoiceActivityBadge(
-                                        type: widget.voiceActivity,
+                                    if (!widget.isUnavailable &&
+                                        _displayMentionCount > 0)
+                                      PositionedDirectional(
+                                        bottom: GuildNavbarPill.badgeInset,
+                                        end: GuildNavbarPill.badgeInset,
+                                        child: FluxerBadgeEntrance(
+                                          child: FluxerBadge.count(
+                                            count: _displayMentionCount,
+                                            cutoutColor: context
+                                                .colors
+                                                .serverSidebarBackground,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  if (!widget.isUnavailable &&
-                                      widget.invitesPaused &&
-                                      _displayMentionCount == 0 &&
-                                      widget.voiceActivity ==
-                                          VoiceActivityType.none)
-                                    PositionedDirectional(
-                                      bottom: _ringBadgeOffset(context),
-                                      end: _ringBadgeOffset(context),
-                                      child: const _PauseBadge(),
-                                    ),
-                                  if (widget.isUnavailable)
-                                    const PositionedDirectional(
-                                      top: 0,
-                                      end: 0,
-                                      child: _GuildUnavailableBadge(),
-                                    ),
-                                ],
+                                    if (!widget.isUnavailable &&
+                                        widget.voiceActivity !=
+                                            VoiceActivityType.none)
+                                      PositionedDirectional(
+                                        top: _ringBadgeOffset(context),
+                                        end: _ringBadgeOffset(context),
+                                        child: _VoiceActivityBadge(
+                                          type: widget.voiceActivity,
+                                        ),
+                                      ),
+                                    if (!widget.isUnavailable &&
+                                        widget.invitesPaused &&
+                                        _displayMentionCount == 0 &&
+                                        widget.voiceActivity ==
+                                            VoiceActivityType.none)
+                                      PositionedDirectional(
+                                        bottom: _ringBadgeOffset(context),
+                                        end: _ringBadgeOffset(context),
+                                        child: const _PauseBadge(),
+                                      ),
+                                    if (widget.isUnavailable)
+                                      const PositionedDirectional(
+                                        top: 0,
+                                        end: 0,
+                                        child: _GuildUnavailableBadge(),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -307,8 +315,8 @@ class _GuildListItemState extends State<_GuildListItem>
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1063,6 +1071,13 @@ class _GuildListItemState extends State<_GuildListItem>
                 hash: guild.icon,
               ),
             ),
+          ),
+        );
+      case GuildAction.openInNewTab:
+        unawaited(
+          openGuildInBackgroundTab(
+            ProviderScope.containerOf(context, listen: false),
+            guildId,
           ),
         );
       case GuildAction.markAsRead:

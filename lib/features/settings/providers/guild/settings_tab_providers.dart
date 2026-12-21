@@ -92,7 +92,7 @@ class GuildSettingsOverviewActions extends _$GuildSettingsOverviewActions {
 
   Future<void> updateGuild(GuildUpdateRequest body) async {
     state = const AsyncLoading<void>();
-    state = await _runGuildSettingsActionWithKeepAlive(
+    final AsyncValue<void> result = await _runGuildSettingsActionWithKeepAlive(
       ref,
       () => AsyncValue.guard(() async {
         await ref
@@ -101,6 +101,9 @@ class GuildSettingsOverviewActions extends _$GuildSettingsOverviewActions {
         await _refreshGuildCacheAfterUpdate(ref, guildId);
       }),
     );
+    if (ref.mounted) {
+      state = result;
+    }
   }
 }
 
@@ -121,7 +124,7 @@ class GuildSettingsModerationActions extends _$GuildSettingsModerationActions {
 
   Future<void> updateModeration(GuildUpdateRequest body) async {
     state = const AsyncLoading<void>();
-    state = await _runGuildSettingsActionWithKeepAlive(
+    final AsyncValue<void> result = await _runGuildSettingsActionWithKeepAlive(
       ref,
       () => AsyncValue.guard(() async {
         await ref
@@ -133,6 +136,9 @@ class GuildSettingsModerationActions extends _$GuildSettingsModerationActions {
         }
       }),
     );
+    if (ref.mounted) {
+      state = result;
+    }
   }
 }
 

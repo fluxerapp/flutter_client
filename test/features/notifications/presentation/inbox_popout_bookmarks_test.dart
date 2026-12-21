@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/bookmarks/domain/bookmark_item.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/feed.dart';
-import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_messages_body.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/presentation/inbox_popout.dart';
 import 'package:fluxer_app/features/notifications/providers/inbox_tab_request_provider.dart';
@@ -13,7 +11,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import '../../bookmarks/bookmark_fixtures.dart';
 import '../../bookmarks/presentation/widgets/bookmarks_harness.dart';
 
-Future<void> _pump(WidgetTester tester, {required bool favorites}) async {
+Future<void> _pump(WidgetTester tester) async {
   stubBookmarkImageCache();
   tester.view.physicalSize = kBookmarksDesktopSize;
   tester.view.devicePixelRatio = 1;
@@ -25,7 +23,6 @@ Future<void> _pump(WidgetTester tester, {required bool favorites}) async {
           <BookmarkItem>[bookmarkFixture(id: '1500000000000000001')],
         ],
       ),
-      overrides: [favoritesEnabledProvider.overrideWithValue(favorites)],
       child: const SizedBox(width: 600, height: 900, child: InboxPopout()),
     ),
   );
@@ -33,29 +30,13 @@ Future<void> _pump(WidgetTester tester, {required bool favorites}) async {
 }
 
 void main() {
-  testWidgets('the bookmarks tab lists bookmarks when favorites is on', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester, favorites: true);
+  testWidgets('the bookmarks tab lists bookmarks', (WidgetTester tester) async {
+    await _pump(tester);
 
     await tester.tap(find.byIcon(PhosphorIconsFill.bookmarkSimple));
     await settleBookmarks(tester);
 
     expect(find.byType(BookmarksList), findsOneWidget);
-    expect(find.byType(SavedMessagesBody), findsNothing);
-    await disposeBookmarks(tester);
-  });
-
-  testWidgets('the bookmarks tab keeps saved messages when favorites is off', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester, favorites: false);
-
-    await tester.tap(find.byIcon(PhosphorIconsRegular.bookmarkSimple));
-    await settleBookmarks(tester);
-
-    expect(find.byType(SavedMessagesBody), findsOneWidget);
-    expect(find.byType(BookmarksList), findsNothing);
     await disposeBookmarks(tester);
   });
 
@@ -73,7 +54,7 @@ void main() {
             <BookmarkItem>[bookmarkFixture(id: '1500000000000000001')],
           ],
         ),
-        overrides: [favoritesEnabledProvider.overrideWithValue(true)],
+
         child: Align(
           alignment: Alignment.topRight,
           child: InboxPopoutButton(

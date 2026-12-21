@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/discovery_service.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_compatibility.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_dart/export.dart';
@@ -18,25 +20,33 @@ part 'well_known_provider.g.dart';
 class WellKnown extends _$WellKnown {
   @override
   Future<WellKnownFluxerResponse> build() async {
+    final Ref ref = this.ref;
     final InstanceConfigSnapshot snapshot = ref.watch(activeInstanceProvider);
+    applyEachActivation(ref, () {
+      if (state.value case final WellKnownFluxerResponse response) {
+        InstanceEndpoints.apply(response);
+      }
+    });
     final WellKnownFluxerResponse? cached = snapshot.wellKnown;
     if (cached != null) {
       InstanceCompatibility.validateWellKnownDocument(cached);
-      InstanceEndpoints.apply(cached);
+      _applyWhenShown(cached);
       unawaited(Future<void>.microtask(refresh));
       return cached;
     }
     final WellKnownFluxerResponse response = await _fetch(
       ref.watch(fluxerDioProvider),
     );
-    if (!_applyIfMounted(response)) {
+    if (!ref.mounted) {
       return response;
     }
+    _applyWhenShown(response);
     unawaited(_persistSnapshot(response));
     return response;
   }
 
   Future<void> refresh({bool silent = true}) async {
+    final Ref ref = this.ref;
     if (!ref.mounted) {
       return;
     }
@@ -51,9 +61,7 @@ class WellKnown extends _$WellKnown {
       if (!ref.mounted || ref.read(fluxerBaseUrlProvider) != apiBaseUrl) {
         return;
       }
-      if (!_applyIfMounted(response)) {
-        return;
-      }
+      _applyWhenShown(response);
       state = AsyncData<WellKnownFluxerResponse>(response);
       await _persistSnapshot(response);
     } on InstanceDiscoveryException catch (error, stackTrace) {
@@ -98,23 +106,25 @@ class WellKnown extends _$WellKnown {
     return parsed;
   }
 
-  bool _applyIfMounted(WellKnownFluxerResponse response) {
-    if (!ref.mounted) {
-      return false;
+  void _applyWhenShown(WellKnownFluxerResponse response) {
+    if (isActiveSession(ref)) {
+      InstanceEndpoints.apply(response);
     }
-    InstanceEndpoints.apply(response);
-    return true;
   }
 
   Future<void> _persistSnapshot(WellKnownFluxerResponse response) async {
-    if (!ref.mounted) {
+    final String? accountId = ref.mounted
+        ? ref.read(sessionAccountIdProvider)
+        : null;
+    if (accountId == null) {
       return;
     }
     try {
       await ref
           .read(authRepositoryProvider)
           .persistInstanceSnapshot(
-            ref.read(activeInstanceProvider).withWellKnown(response),
+            userId: accountId,
+            snapshot: ref.read(activeInstanceProvider).withWellKnown(response),
           );
     } on Object catch (error, stackTrace) {
       talker.warning(
@@ -168,8 +178,8 @@ String instanceStaticCdnBaseUrl(Ref ref) {
   );
   return wellKnown.when(
     data: (WellKnownFluxerResponse response) => response.endpoints.staticCdn,
-    loading: () => InstanceEndpoints.staticCdn,
-    error: (_, _) => InstanceEndpoints.staticCdn,
+    loading: () => ref.watch(activeInstanceProvider).staticCdnBaseUrl,
+    error: (_, _) => ref.watch(activeInstanceProvider).staticCdnBaseUrl,
   );
 }
 
@@ -179,9 +189,9 @@ String instanceMediaBaseUrl(Ref ref) {
     wellKnownProvider,
   );
   return wellKnown.when(
-    data: (WellKnownFluxerResponse response) => response.endpoints.media,
-    loading: () => InstanceEndpoints.media,
-    error: (_, _) => InstanceEndpoints.media,
+    data: InstanceEndpoints.mediaOf,
+    loading: () => ref.watch(activeInstanceProvider).mediaBaseUrl,
+    error: (_, _) => ref.watch(activeInstanceProvider).mediaBaseUrl,
   );
 }
 

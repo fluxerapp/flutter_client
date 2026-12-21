@@ -50,6 +50,9 @@ class PushRelayConsent extends _$PushRelayConsent {
         (preferences.getStringList(_kPushRelayConsentDeclinedUsersKey) ??
                 const <String>[])
             .toSet();
+    if (!ref.mounted) {
+      return;
+    }
     state = preferences.getBool(_kPushRelayConsentGrantedKey) ?? false;
     _isLoaded = true;
   }
@@ -89,15 +92,17 @@ Future<bool> ensurePushRelayConsent(
   String relayUrl, {
   required String userId,
   bool allowPrompt = true,
+  bool? isOfficialInstance,
 }) async {
-  final bool isOfficialInstance = ref.read(isActiveInstanceOfficialProvider);
+  final bool isOfficial =
+      isOfficialInstance ?? ref.read(isActiveInstanceOfficialProvider);
   final PushRelayConsent consent = ref.read(pushRelayConsentProvider.notifier);
   await consent.ensureLoaded();
   final bool isConsentGranted = ref.read(pushRelayConsentProvider);
   if (!isPushRelayConsentRequired(
     relayUrl: relayUrl,
     isConsentGranted: isConsentGranted,
-    isOfficialInstance: isOfficialInstance,
+    isOfficialInstance: isOfficial,
   )) {
     return true;
   }
@@ -106,7 +111,7 @@ Future<bool> ensurePushRelayConsent(
         relayUrl: relayUrl,
         isConsentGranted: isConsentGranted,
         hasDeclinedOnAccount: consent.hasDeclined(userId),
-        isOfficialInstance: isOfficialInstance,
+        isOfficialInstance: isOfficial,
       )) {
     ref
         .read(pushRelayConsentPromptProvider.notifier)

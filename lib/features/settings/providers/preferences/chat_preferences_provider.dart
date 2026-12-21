@@ -76,6 +76,9 @@ class ChatPreferences extends _$ChatPreferences {
     _userId = userId;
     final db = ref.read(fluxerDatabaseProvider);
     final prefs = await db.userPreferencesDao.getPreferences(userId);
+    if (!ref.mounted) {
+      return;
+    }
     if (prefs != null) {
       state = ChatPreferencesState(
         embedMediaDimensionSize: MediaDimensionSize.values.firstWhere(

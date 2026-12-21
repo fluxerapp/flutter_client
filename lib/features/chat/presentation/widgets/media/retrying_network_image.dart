@@ -41,6 +41,7 @@ class RetryingNetworkImage extends StatefulWidget {
     this.fadeInDuration = Duration.zero,
     this.fadeOutDuration = Duration.zero,
     this.disablePlaceholderOnCacheHit = false,
+    this.onForbidden,
     super.key,
   });
 
@@ -57,6 +58,7 @@ class RetryingNetworkImage extends StatefulWidget {
   final Duration fadeInDuration;
   final Duration fadeOutDuration;
   final bool disablePlaceholderOnCacheHit;
+  final VoidCallback? onForbidden;
 
   @override
   State<RetryingNetworkImage> createState() => _RetryingNetworkImageState();
@@ -175,6 +177,9 @@ class _RetryingNetworkImageState extends State<RetryingNetworkImage> {
     }
     _failedAttempt = _attempt;
     _failures += 1;
+    if (error is HttpExceptionWithStatus && error.statusCode == 403) {
+      widget.onForbidden?.call();
+    }
     if (error is UnsupportedImageFormatException) {
       _permanent = true;
       return;

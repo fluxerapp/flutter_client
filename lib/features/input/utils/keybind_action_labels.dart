@@ -2,11 +2,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
-String keybindActionLabel(
-  FluxerLocalizations l10n,
-  KeybindAction action, {
-  bool favorites = false,
-}) {
+String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
   switch (action) {
     case KeybindAction.systemToggleShortcutsOverlay:
       return l10n.keybindActionShowShortcutsList;
@@ -133,10 +129,8 @@ String keybindActionLabel(
       return l10n.keybindActionUploadFile;
     case KeybindAction.chatCopyChannelLink:
       return l10n.keybindActionCopyChannelLink;
-    case KeybindAction.chatToggleSavedMedia:
-      return favorites
-          ? l10n.favoriteItemsToggleShortcut
-          : l10n.keybindActionToggleSavedMedia;
+    case KeybindAction.chatToggleFavorites:
+      return l10n.favoriteItemsToggleShortcut;
     case KeybindAction.chatSendVoiceMessage:
       return l10n.keybindActionSendVoiceMessage;
     case KeybindAction.voiceToggleMute:
@@ -213,6 +207,34 @@ String keybindActionLabel(
       return l10n.keybindActionSwitchAccountSlot(
         kAccountSwitcherSlotActions.indexOf(action) + 1,
       );
+    case KeybindAction.tabsNew:
+      return l10n.tabsShortcutOpen;
+    case KeybindAction.tabsClose:
+      return l10n.tabsClose;
+    case KeybindAction.tabsNext:
+      return l10n.tabsShortcutNext;
+    case KeybindAction.tabsPrev:
+      return l10n.tabsShortcutPrevious;
+    case KeybindAction.tabsTogglePin:
+      return l10n.tabsShortcutPin;
+    case KeybindAction.tabsToggleSplit:
+      return l10n.tabsShortcutSplit;
+    case KeybindAction.tabsMoveLeft:
+      return l10n.tabsShortcutMoveLeft;
+    case KeybindAction.tabsMoveRight:
+      return l10n.tabsShortcutMoveRight;
+    case KeybindAction.tabsToggleAccountBar:
+      return l10n.accountsRailToggleShortcut;
+    case KeybindAction.tabsGoTo1:
+    case KeybindAction.tabsGoTo2:
+    case KeybindAction.tabsGoTo3:
+    case KeybindAction.tabsGoTo4:
+    case KeybindAction.tabsGoTo5:
+    case KeybindAction.tabsGoTo6:
+    case KeybindAction.tabsGoTo7:
+    case KeybindAction.tabsGoTo8:
+    case KeybindAction.tabsGoTo9:
+      return l10n.tabsShortcutGoTo(kTabSlotActions.indexOf(action) + 1);
   }
 }
 

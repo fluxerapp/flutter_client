@@ -20,16 +20,14 @@ abstract final class RestrictedLimitDefaults {
   static const int maxAttachmentFileSize = 26214400;
   static const int maxAttachmentsPerMessage = 10;
   static const int maxBioLength = 320;
-  static const int maxBookmarks = 50;
   static const int maxBotAttachmentFileSize = 52428800;
   static const int maxCameraResolution = 720;
   static const int maxChannelsPerCategory = 50;
   static const int maxCustomBackgrounds = 1;
   static const int maxEmbedsPerMessage = 10;
   static const int maxFavoriteMemeTags = 10;
-  static const int maxFavoriteMemes = 50;
   static const int maxFavoriteTags = 10;
-  static const int maxGroupDmRecipients = 50;
+  static const int maxGroupDmRecipients = 100;
   static const int maxGroupDmsPerUser = 150;
   static const int maxGuildChannels = 500;
   static const int maxGuildEmojis = 500;
@@ -79,14 +77,12 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxAttachmentFileSize: maxAttachmentFileSize,
     LimitKeys.maxAttachmentsPerMessage: maxAttachmentsPerMessage,
     LimitKeys.maxBioLength: maxBioLength,
-    LimitKeys.maxBookmarks: maxBookmarks,
     LimitKeys.maxBotAttachmentFileSize: maxBotAttachmentFileSize,
     LimitKeys.maxCameraResolution: maxCameraResolution,
     LimitKeys.maxChannelsPerCategory: maxChannelsPerCategory,
     LimitKeys.maxCustomBackgrounds: maxCustomBackgrounds,
     LimitKeys.maxEmbedsPerMessage: maxEmbedsPerMessage,
     LimitKeys.maxFavoriteMemeTags: maxFavoriteMemeTags,
-    LimitKeys.maxFavoriteMemes: maxFavoriteMemes,
     LimitKeys.maxFavoriteTags: maxFavoriteTags,
     LimitKeys.maxGroupDmRecipients: maxGroupDmRecipients,
     LimitKeys.maxGroupDmsPerUser: maxGroupDmsPerUser,
@@ -140,16 +136,14 @@ abstract final class StockLimitDefaults {
   static const int maxAttachmentFileSize = 524288000;
   static const int maxAttachmentsPerMessage = 10;
   static const int maxBioLength = 320;
-  static const int maxBookmarks = 300;
   static const int maxBotAttachmentFileSize = 52428800;
   static const int maxCameraResolution = 720;
   static const int maxChannelsPerCategory = 50;
   static const int maxCustomBackgrounds = 15;
   static const int maxEmbedsPerMessage = 10;
   static const int maxFavoriteMemeTags = 10;
-  static const int maxFavoriteMemes = 500;
   static const int maxFavoriteTags = 10;
-  static const int maxGroupDmRecipients = 50;
+  static const int maxGroupDmRecipients = 100;
   static const int maxGroupDmsPerUser = 150;
   static const int maxGuildChannels = 500;
   static const int maxGuildEmojis = 500;
@@ -199,14 +193,12 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxAttachmentFileSize: maxAttachmentFileSize,
     LimitKeys.maxAttachmentsPerMessage: maxAttachmentsPerMessage,
     LimitKeys.maxBioLength: maxBioLength,
-    LimitKeys.maxBookmarks: maxBookmarks,
     LimitKeys.maxBotAttachmentFileSize: maxBotAttachmentFileSize,
     LimitKeys.maxCameraResolution: maxCameraResolution,
     LimitKeys.maxChannelsPerCategory: maxChannelsPerCategory,
     LimitKeys.maxCustomBackgrounds: maxCustomBackgrounds,
     LimitKeys.maxEmbedsPerMessage: maxEmbedsPerMessage,
     LimitKeys.maxFavoriteMemeTags: maxFavoriteMemeTags,
-    LimitKeys.maxFavoriteMemes: maxFavoriteMemes,
     LimitKeys.maxFavoriteTags: maxFavoriteTags,
     LimitKeys.maxGroupDmRecipients: maxGroupDmRecipients,
     LimitKeys.maxGroupDmsPerUser: maxGroupDmsPerUser,

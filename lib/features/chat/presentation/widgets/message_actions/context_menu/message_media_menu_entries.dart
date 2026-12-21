@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/forum/providers/media_download_policy_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider/category_state.dart';
@@ -49,7 +48,6 @@ class MessageMediaMenuEntries {
     required this.danger,
     required this.reverseImageEngines,
     this.reverseImageQuery,
-    this.favoritesEnabled = false,
   });
 
   final List<MessageMediaMenuEntry> primary;
@@ -59,7 +57,6 @@ class MessageMediaMenuEntries {
   final List<MessageMediaMenuEntry> danger;
   final SearchProviderCategoryState reverseImageEngines;
   final String? reverseImageQuery;
-  final bool favoritesEnabled;
 }
 
 MessageMediaMenuEntries watchMessageMediaMenuEntries({
@@ -71,7 +68,6 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
   required MessageActionCallbacks callbacks,
 }) {
   final String kind = target.kind.name;
-  final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
   final bool matureHidden = watchMatureMediaHidden(
     ref,
     channelId: message.channelId,
@@ -93,8 +89,6 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
           ),
           attachmentId: attachment?.id,
           embedIndex: target.embedIndex,
-          filename: target.filename,
-          fallbackContentHash: target.contentHash,
           attachment: attachment,
         );
   final MediaFavoriteState favoriteState = watchMediaFavoriteState(
@@ -117,10 +111,8 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
       !AttachmentRequestAuth.isApiAttachmentUrl(url);
 
   return MessageMediaMenuEntries(
-    favoritesEnabled: favoritesEnabled,
     primary: <MessageMediaMenuEntry>[
-      if (!downloadsHidden &&
-          (!favoritesEnabled || target.kind == MessageMediaKind.image))
+      if (!downloadsHidden && target.kind == MessageMediaKind.image)
         MessageMediaMenuEntry(
           label: l10n.chatMediaCopy(kind),
           icon: PhosphorIconsFill.copy,
@@ -161,11 +153,7 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
               openAttachmentInBrowser(host, url),
         ),
     ],
-    favorites: _favoriteEntries(
-      l10n: l10n,
-      message: message,
-      state: favoriteState,
-    ),
+    favorites: _favoriteEntries(l10n: l10n, state: favoriteState),
     manage: <MessageMediaMenuEntry>[
       if (attachment != null &&
           callbacks.onEditAttachmentAltText != null &&
@@ -214,74 +202,17 @@ MessageMediaMenuEntries watchMessageMediaMenuEntries({
 
 List<MessageMediaMenuEntry> _favoriteEntries({
   required FluxerLocalizations l10n,
-  required Message message,
   required MediaFavoriteState state,
 }) {
-  if (!state.canFavorite || state.target == null) {
+  if (!state.canFavorite) {
     return const <MessageMediaMenuEntry>[];
   }
-  if (state.usesFavoriteItems) {
-    return <MessageMediaMenuEntry>[
-      MessageMediaMenuEntry(
-        label: mediaFavoriteToggleLabel(l10n, state),
-        icon: PhosphorIconsFill.star,
-        task: (BuildContext host, WidgetRef hostRef) =>
-            handleMediaFavoriteMenuAction(
-              ref: hostRef,
-              context: host,
-              message: message,
-              state: state,
-              action: MediaFavoriteMenuAction.toggleFavoriteItem,
-            ),
-      ),
-    ];
-  }
-  MessageMediaMenuEntry entry({
-    required bool active,
-    required String addLabel,
-    required String removeLabel,
-    required MediaFavoriteMenuAction add,
-    required MediaFavoriteMenuAction remove,
-  }) {
-    return MessageMediaMenuEntry(
-      label: active ? removeLabel : addLabel,
-      icon: active ? PhosphorIconsFill.star : PhosphorIconsBold.star,
-      task: (BuildContext host, WidgetRef hostRef) =>
-          handleMediaFavoriteMenuAction(
-            ref: hostRef,
-            context: host,
-            message: message,
-            state: state,
-            action: active ? remove : add,
-          ),
-    );
-  }
-
-  if (state.isGifFavoriteMedia) {
-    return <MessageMediaMenuEntry>[
-      entry(
-        active: state.hasUrlOnlyGifFavorite,
-        addLabel: l10n.favoritesAddToUrlOnlyGifFavorites,
-        removeLabel: l10n.favoritesRemoveFromUrlOnlyGifFavorites,
-        add: MediaFavoriteMenuAction.addUrlOnlyGifFavorite,
-        remove: MediaFavoriteMenuAction.removeUrlOnlyGifFavorite,
-      ),
-      entry(
-        active: state.hasSavedMediaFavorite,
-        addLabel: l10n.favoritesAddToSavedMedia,
-        removeLabel: l10n.favoritesRemoveFromSavedMedia,
-        add: MediaFavoriteMenuAction.addSavedMediaFavorite,
-        remove: MediaFavoriteMenuAction.removeSavedMediaFavorite,
-      ),
-    ];
-  }
   return <MessageMediaMenuEntry>[
-    entry(
-      active: state.hasSavedMediaFavorite,
-      addLabel: l10n.favoritesAddToFavorites,
-      removeLabel: l10n.favoritesRemoveFromFavorites,
-      add: MediaFavoriteMenuAction.addSavedMediaFavorite,
-      remove: MediaFavoriteMenuAction.removeSavedMediaFavorite,
+    MessageMediaMenuEntry(
+      label: mediaFavoriteToggleLabel(l10n, state),
+      icon: PhosphorIconsFill.star,
+      task: (BuildContext host, WidgetRef hostRef) async =>
+          toggleMediaFavorite(hostRef, host, state),
     ),
   ];
 }

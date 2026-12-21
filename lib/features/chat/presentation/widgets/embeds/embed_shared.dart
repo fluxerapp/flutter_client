@@ -14,15 +14,22 @@ import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 class EmbedInlineText extends StatelessWidget {
-  const EmbedInlineText({required this.text, required this.style, super.key});
+  const EmbedInlineText({
+    required this.text,
+    required this.style,
+    this.channelId,
+    super.key,
+  });
 
   final String text;
   final TextStyle style;
+  final String? channelId;
 
   @override
   Widget build(BuildContext context) {
     return MessageMarkdown(
       data: text,
+      channelId: channelId,
       baseStyle: style,
       markdownContext: FluxerMarkdownContext.restrictedInlineReply,
     );
@@ -76,8 +83,9 @@ class EmbedLinkText extends ConsumerWidget {
 class EmbedTitle extends StatelessWidget {
   final String title;
   final String? url;
+  final String? channelId;
 
-  const EmbedTitle({required this.title, this.url, super.key});
+  const EmbedTitle({required this.title, this.url, this.channelId, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +94,7 @@ class EmbedTitle extends StatelessWidget {
     if (link == null) {
       return EmbedInlineText(
         text: title,
+        channelId: channelId,
         style: baseStyle.copyWith(color: context.colors.textPrimary),
       );
     }

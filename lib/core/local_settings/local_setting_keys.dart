@@ -157,6 +157,38 @@ abstract final class LocalSettingKeys {
         codec: JsonSettingCodec(),
       );
 
+  static const AccountSettingKey<LocalSettingJson> locationTabs =
+      AccountSettingKey<LocalSettingJson>(
+        'location_tabs_v1',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
+  static const DeviceSettingKey<bool> accountTabsEnabled =
+      DeviceSettingKey<bool>(
+        'account_tabs_enabled_v1',
+        defaultValue: false,
+        codec: BoolSettingCodec(),
+      );
+
+  static const DeviceFlag locationTabsEnabled = DeviceFlag(
+    'location_tabs_enabled',
+  );
+
+  static const DeviceFlag navigationButtonsEnabled = DeviceFlag(
+    'navigation_buttons_enabled',
+  );
+
+  static const DeviceFlag accountBarHidden = DeviceFlag('account_bar_hidden');
+
+  static const DeviceFlag accountBarInstanceIcons = DeviceFlag(
+    'account_bar_instance_icons',
+  );
+
+  static const DeviceFlag otherAccountsInboxCollapsed = DeviceFlag(
+    'other_accounts_inbox_collapsed',
+  );
+
   static const DeviceSettingKey<List<String>> accountSwitcherOrder =
       DeviceSettingKey<List<String>>(
         'account_switcher_order_v1',
@@ -288,8 +320,12 @@ abstract final class LocalSettingKeys {
         codec: NullableDoubleSettingCodec(),
       );
 
-  static const AccountFlag favoritesRolloutEnabled = AccountFlag(
-    'favorites_rollout_enabled',
+  static const DeviceFlag favoritesGifsProviderOnly = DeviceFlag(
+    'favorites_gifs_provider_only',
+  );
+  static const DeviceFlag favoritesPickerShowProviderGifs = DeviceFlag(
+    'favorites_picker_show_provider_gifs',
+    defaultValue: true,
   );
   static const DeviceSettingKey<String?> favoritesPickerSort =
       DeviceSettingKey<String?>(

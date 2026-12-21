@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
@@ -13,26 +12,8 @@ import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart
 import 'package:fluxer_app/core/providers/instance/maintenance_active_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
-import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
-import 'package:fluxer_app/l10n/app_locale_provider.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
-
-final NotifierProvider<_TestLocale, Locale> _testLocaleProvider =
-    NotifierProvider<_TestLocale, Locale>(_TestLocale.new);
-
-class _TestLocale extends Notifier<Locale> {
-  @override
-  Locale build() => const Locale('fr');
-
-  void updateLocale(Locale value) {
-    if (state != value) {
-      state = value;
-    }
-  }
-}
 
 class _TestGatewayConnection extends GatewayConnection {
   _TestGatewayConnection() : super(token: 'test', dio: Dio());
@@ -120,14 +101,6 @@ class _NudgeGatewayConnection extends GatewayConnection {
   }
 }
 
-class _ExpiringAccountManager extends AccountManager {
-  @override
-  Future<bool> expireSessionIfInvalid() async {
-    ref.read(_testLocaleProvider.notifier).updateLocale(const Locale('de'));
-    return true;
-  }
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -207,39 +180,6 @@ void main() {
       expect(
         container.read(gatewayReconnectBannerProvider),
         GatewayReconnectBannerPhase.reconnecting,
-      );
-
-      container.dispose();
-      unawaited(connection.dispose());
-    });
-  });
-
-  test('session-expired toast retains the locale active before sign-out', () {
-    fakeAsync((FakeAsync async) {
-      final _TestGatewayConnection connection = _TestGatewayConnection();
-      final ProviderContainer container =
-          ProviderContainer(
-              overrides: <Override>[
-                gatewayConnectionProvider.overrideWithValue(connection),
-                accountManagerProvider.overrideWith(
-                  _ExpiringAccountManager.new,
-                ),
-                appLocalizationsProvider.overrideWith(
-                  (Ref ref) =>
-                      lookupFluxerLocalizations(ref.watch(_testLocaleProvider)),
-                ),
-              ],
-            )
-            ..read(authStateProvider.notifier).setAuthenticated(value: true)
-            ..read(gatewayStateListenerProvider);
-
-      connection.emit(GatewayState.failed);
-      async.flushMicrotasks();
-
-      expect(container.read(_testLocaleProvider), const Locale('de'));
-      expect(
-        container.read(toastProvider).single.toast.message,
-        lookupFluxerLocalizations(const Locale('fr')).sessionExpiredToast,
       );
 
       container.dispose();

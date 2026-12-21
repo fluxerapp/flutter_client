@@ -70,6 +70,9 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
       userSettingsStatusProvider,
     );
     final String status = settings?.status ?? 'online';
+    final VoidCallback? manage = ref.watch(accountTabsEnabledProvider)
+        ? null
+        : _openManageAccounts;
     final CustomStatusResponse? customStatus = normalizeCustomStatus(
       settings?.customStatus,
     );
@@ -158,20 +161,45 @@ class _DesktopUserAreaCardState extends ConsumerState<_DesktopUserAreaCard> {
                             ),
                           ),
                 ),
-                FluxerDesktopSubmenu.hover(
-                  width: _kAccountFlyoutWidth,
-                  builder: (BuildContext _) =>
-                      AccountSwitcherSheetBody(onClose: widget.onClose),
-                  child: _ActionRow(
+                if (ref.watch(accountTabsEnabledProvider) &&
+                    !ref.watch(accountRailAvailableProvider))
+                  _ActionRow(
                     icon: const PhosphorIcon(
                       PhosphorIconsBold.usersThree,
                       size: 16,
                     ),
-                    label: l10n.profileTabMenuSwitchAccounts,
-                    showChevron: true,
-                    onTap: _openManageAccounts,
+                    label: l10n.accountAdd,
+                    onTap: () {
+                      widget.onClose();
+                      unawaited(openAddAccountScreen());
+                    },
+                  )
+                else
+                  FluxerDesktopSubmenu(
+                    width: _kAccountFlyoutWidth,
+                    builder: (BuildContext _) =>
+                        AccountSwitcherSheetBody(onClose: widget.onClose),
+                    triggerBuilder:
+                        (BuildContext _, FluxerDesktopSubmenuHandle submenu) =>
+                            MouseRegion(
+                              onEnter: (_) =>
+                                  submenu.hoverTrigger(inside: true),
+                              onExit: (_) =>
+                                  submenu.hoverTrigger(inside: false),
+                              child: _ActionRow(
+                                icon: const PhosphorIcon(
+                                  PhosphorIconsBold.usersThree,
+                                  size: 16,
+                                ),
+                                label: l10n.profileTabMenuSwitchAccounts,
+                                showChevron: true,
+                                onTap: manage ?? submenu.open,
+                                onKeyboardActivate:
+                                    manage ??
+                                    () => submenu.open(focusFirst: true),
+                              ),
+                            ),
                   ),
-                ),
                 _ActionRow(
                   icon: const PhosphorIcon(
                     PhosphorIconsBold.identificationBadge,

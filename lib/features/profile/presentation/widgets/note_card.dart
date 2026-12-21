@@ -40,7 +40,6 @@ class UserProfileNoteCard extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.all(layout.s4),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(

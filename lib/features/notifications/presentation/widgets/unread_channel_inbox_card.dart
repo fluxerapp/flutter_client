@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/notifications/presentation/widgets/removable
 import 'package:fluxer_app/features/notifications/presentation/widgets/unread_inbox_card_header.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/unread_inbox_card_preview.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class UnreadChannelInboxCard extends ConsumerStatefulWidget {
@@ -99,7 +100,7 @@ class _UnreadChannelInboxCardState
     return true;
   }
 
-  void _jump({String? explicitMessageId}) {
+  String? _route({String? explicitMessageId}) {
     final UnreadInboxEntry entry = _entry;
     final String? guildId = entry.guildId;
     final List<Message> preview = widget.row.data.messages;
@@ -107,23 +108,23 @@ class _UnreadChannelInboxCardState
         explicitMessageId ?? (preview.isNotEmpty ? preview.first.id : null);
 
     if (entry.isDm) {
-      navigateToContent(
-        context,
-        resolved != null
-            ? RoutePaths.dmChannelMessage(entry.channelId, resolved)
-            : RoutePaths.dmChannel(entry.channelId),
-      );
-      return;
+      return resolved != null
+          ? RoutePaths.dmChannelMessage(entry.channelId, resolved)
+          : RoutePaths.dmChannel(entry.channelId);
     }
     if (guildId == null) {
-      return;
+      return null;
     }
-    navigateToContent(
-      context,
-      resolved != null
-          ? RoutePaths.guildChannelMessage(guildId, entry.channelId, resolved)
-          : RoutePaths.guildChannel(guildId, entry.channelId),
-    );
+    return resolved != null
+        ? RoutePaths.guildChannelMessage(guildId, entry.channelId, resolved)
+        : RoutePaths.guildChannel(guildId, entry.channelId);
+  }
+
+  void _jump({String? explicitMessageId}) {
+    final String? route = _route(explicitMessageId: explicitMessageId);
+    if (route != null) {
+      navigateToContent(context, route);
+    }
   }
 
   @override
@@ -134,50 +135,53 @@ class _UnreadChannelInboxCardState
     return NotificationRemovableRow(
       removing: _markingRead,
       onRemoved: () => unawaited(_markRead()),
-      child: NotificationRowSurface(
-        onTap: _jump,
-        semanticLabel: meta.channelTitle,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                ExcludeSemantics(
-                  child: UnreadInboxCardLeading(entry: row.entry, meta: meta),
-                ),
-                const SizedBox(width: kNotificationRowLeadingGap),
-                Expanded(
-                  child: UnreadInboxCardHeader(
-                    entry: row.entry,
-                    meta: meta,
-                    collapsed: row.collapsed,
-                    read: row.read,
-                    onToggleCollapsed: () => unawaited(_toggleCollapsed()),
-                    onMarkRead: () => setState(() => _markingRead = true),
-                    channel: ref
-                        .watch(channelByIdProvider(row.entry.channelId))
-                        .value,
+      child: NewTabClickArea(
+        route: _route(),
+        child: NotificationRowSurface(
+          onTap: _jump,
+          semanticLabel: meta.channelTitle,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ExcludeSemantics(
+                    child: UnreadInboxCardLeading(entry: row.entry, meta: meta),
                   ),
-                ),
-              ],
-            ),
-            AnimatedSize(
-              duration: _animateSize ? context.motion.normal : Duration.zero,
-              curve: context.motion.curve,
-              alignment: Alignment.topCenter,
-              child: row.collapsed
-                  ? const SizedBox(width: double.infinity)
-                  : UnreadInboxCardPreview(
-                      preview: data.messages,
+                  const SizedBox(width: kNotificationRowLeadingGap),
+                  Expanded(
+                    child: UnreadInboxCardHeader(
+                      entry: row.entry,
+                      meta: meta,
+                      collapsed: row.collapsed,
                       read: row.read,
-                      showViewAllUnread: data.hasMoreUnread,
-                      previewRoleGuildId: row.entry.guildId,
-                      onViewAllUnread: (Message m) =>
-                          _jump(explicitMessageId: m.id),
+                      onToggleCollapsed: () => unawaited(_toggleCollapsed()),
+                      onMarkRead: () => setState(() => _markingRead = true),
+                      channel: ref
+                          .watch(channelByIdProvider(row.entry.channelId))
+                          .value,
                     ),
-            ),
-          ],
+                  ),
+                ],
+              ),
+              AnimatedSize(
+                duration: _animateSize ? context.motion.normal : Duration.zero,
+                curve: context.motion.curve,
+                alignment: Alignment.topCenter,
+                child: row.collapsed
+                    ? const SizedBox(width: double.infinity)
+                    : UnreadInboxCardPreview(
+                        preview: data.messages,
+                        read: row.read,
+                        showViewAllUnread: data.hasMoreUnread,
+                        previewRoleGuildId: row.entry.guildId,
+                        onViewAllUnread: (Message m) =>
+                            _jump(explicitMessageId: m.id),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -4,7 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/captcha_api_codes.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/service_unavailable.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart' hide AuthSession;
+import 'package:fluxer_app/core/database/device/device_database.dart';
+import 'package:fluxer_app/core/instance/account_instance_key.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/legacy_endpoint_migrator.dart';
@@ -25,7 +26,7 @@ import 'package:fluxer_dart/export.dart';
 
 class AuthRepository {
   final FluxerClient _client;
-  final FluxerDatabase _db;
+  final DeviceDatabase _db;
   final AuthTokenStorage _tokenStorage;
   final InstanceConfigSnapshot Function() _readInstanceSnapshot;
 
@@ -213,51 +214,39 @@ class AuthRepository {
     }
   }
 
-  Future<AuthSession?> getActiveSession() async {
+  Future<AuthSession?> resolveLaunchSession() async {
     while (true) {
-      final row = await _db.authSessionDao.getActiveSession();
-      if (row == null) {
+      final String? userId =
+          await _db.accountDao.getActiveUserId() ??
+          await _db.accountDao.getNextValidUserId();
+      if (userId == null) {
         return null;
       }
-      final AuthSession? session = await _resolveSessionForUserId(row.userId);
+      final AccountRow? account = await _db.accountDao.getAccount(userId);
+      if (account == null || !account.isValid) {
+        await _db.accountDao.setActiveUserId(null);
+        continue;
+      }
+      final AuthSession? session = await _resolveSessionForUserId(userId);
       if (session != null) {
         return session;
       }
-      await _db.authSessionDao.removeSession(row.userId);
+      await _db.accountDao.removeAccount(userId);
     }
   }
 
   Future<AuthSession?> getSession(String userId) async {
-    final row = await _db.authSessionDao.getSession(userId);
+    final row = await _db.accountDao.getAccount(userId);
     if (row == null) {
       return null;
     }
     return await _resolveSessionForUserId(userId);
   }
 
-  Future<void> migrateLegacyTokens() async {
-    final List<({String userId, String token})> legacyTokens = await _db
-        .authSessionDao
-        .getLegacyTokens();
-    if (legacyTokens.isEmpty) {
-      await _db.authSessionDao.dropLegacyTokenColumnIfPresent();
-      return;
-    }
-    for (final ({String userId, String token}) entry in legacyTokens) {
-      try {
-        await _tokenStorage.saveToken(userId: entry.userId, token: entry.token);
-      } on AuthTokenStorageException {
-        return;
-      }
-    }
-    await _db.authSessionDao.clearLegacyTokens();
-    await _db.authSessionDao.dropLegacyTokenColumnIfPresent();
-  }
-
   Future<void> migrateLegacyInstanceEndpoints() async {
     const InstanceLegacyEndpointMigrator migrator =
         InstanceLegacyEndpointMigrator();
-    final sessions = await _db.authSessionDao.getAllSessions();
+    final sessions = await _db.accountDao.getAccounts();
     for (final session in sessions) {
       await _migrateLegacyInstanceSnapshotForUser(
         migrator: migrator,
@@ -301,7 +290,7 @@ class AuthRepository {
       if (migrated == null) {
         return;
       }
-      await _db.authSessionDao.updateInstanceSnapshotJson(
+      await _db.accountDao.updateInstance(
         userId: userId,
         instanceSnapshotJson: migrated.toJson(),
       );
@@ -331,11 +320,11 @@ class AuthRepository {
   }
 
   Future<void> pruneTokenlessSessions() async {
-    final sessions = await _db.authSessionDao.getAllSessions();
+    final sessions = await _db.accountDao.getAccounts();
     for (final session in sessions) {
       final String? token = await _tokenStorage.readToken(session.userId);
       if (token == null || token.isEmpty) {
-        await _db.authSessionDao.removeSession(session.userId);
+        await _db.accountDao.removeAccount(session.userId);
       }
     }
   }
@@ -346,9 +335,7 @@ class AuthRepository {
     } on Object {
       // Best-effort API call — proceed with local cleanup regardless.
     }
-    await _db.authSessionDao.removeSession(userId);
-    await _tokenStorage.deleteToken(userId);
-    await _db.clearUserData(userId);
+    await removeStoredAccount(userId);
   }
 
   Future<IpAuthPollResult> pollIpAuthorization(String ticket) async {
@@ -386,9 +373,22 @@ class AuthRepository {
     String? avatar,
   }) async {
     final InstanceConfigSnapshot snapshot = _readInstanceSnapshot();
+    final AccountRow? existing = await _db.accountDao.getAccount(
+      session.userId,
+    );
+    final String? existingInstance = existing == null
+        ? null
+        : accountInstanceKey(existing.instanceSnapshotJson);
+    if (existingInstance != null &&
+        existingInstance != instanceKeyOf(snapshot)) {
+      throw const AuthFailure(
+        'This account id is already used on another instance.',
+        kind: AuthFailureKind.accountIdInUse,
+      );
+    }
     await _tokenStorage.saveToken(userId: session.userId, token: session.token);
     await _persistApiBaseUrl(session.userId, snapshot.apiBaseUrl);
-    await _db.authSessionDao.saveSessionMetadata(
+    await _db.accountDao.saveAccount(
       userId: session.userId,
       username: username,
       discriminator: discriminator,
@@ -397,31 +397,32 @@ class AuthRepository {
     );
   }
 
-  Future<void> persistRotatedToken(String token) async {
-    if (token.isEmpty) {
+  Future<void> persistRotatedToken({
+    required String userId,
+    required String token,
+  }) async {
+    if (token.isEmpty || await _db.accountDao.getAccount(userId) == null) {
       return;
     }
-    final row = await _db.authSessionDao.getActiveSession();
-    if (row == null) {
-      return;
-    }
-    await _tokenStorage.saveToken(userId: row.userId, token: token);
+    await _tokenStorage.saveToken(userId: userId, token: token);
   }
 
-  Future<void> persistInstanceSnapshot(InstanceConfigSnapshot snapshot) async {
-    final row = await _db.authSessionDao.getActiveSession();
-    if (row == null) {
+  Future<void> persistInstanceSnapshot({
+    required String userId,
+    required InstanceConfigSnapshot snapshot,
+  }) async {
+    if (await _db.accountDao.getAccount(userId) == null) {
       return;
     }
-    await _db.authSessionDao.updateInstanceSnapshotJson(
-      userId: row.userId,
+    await _db.accountDao.updateInstance(
+      userId: userId,
       instanceSnapshotJson: snapshot.toJson(),
     );
-    await _persistApiBaseUrl(row.userId, snapshot.apiBaseUrl);
+    await _persistApiBaseUrl(userId, snapshot.apiBaseUrl);
   }
 
   Future<void> persistApiBaseUrls() async {
-    final sessions = await _db.authSessionDao.getAllSessions();
+    final sessions = await _db.accountDao.getAccounts();
     for (final session in sessions) {
       try {
         await _persistApiBaseUrlForUser(session.userId);
@@ -462,21 +463,11 @@ class AuthRepository {
   Future<InstanceConfigSnapshot> resolveInstanceSnapshotForUser(
     String userId,
   ) async {
-    final String? json = await _db.authSessionDao.getInstanceSnapshotJson(
-      userId,
-    );
+    final String? json = await _db.accountDao.getInstanceSnapshotJson(userId);
     if (json == null || json.isEmpty) {
       return InstanceConfigSnapshot.officialDefault();
     }
     return InstanceConfigSnapshot.fromJson(json);
-  }
-
-  Future<InstanceConfigSnapshot?> resolveActiveInstanceSnapshot() async {
-    final row = await _db.authSessionDao.getActiveSession();
-    if (row == null) {
-      return null;
-    }
-    return await resolveInstanceSnapshotForUser(row.userId);
   }
 
   String _resolveDisplayDomain(String? instanceSnapshotJson) {
@@ -498,16 +489,16 @@ class AuthRepository {
     }
   }
 
-  bool _resolveUsernameSignIn(String? instanceSnapshotJson) {
-    if (instanceSnapshotJson == null || instanceSnapshotJson.isEmpty) {
-      return false;
-    }
+  InstanceRuntimeConfig? _resolveRuntimeConfig(String? instanceSnapshotJson) {
     try {
-      return InstanceRuntimeConfig.fromWellKnown(
-        InstanceConfigSnapshot.fromJson(instanceSnapshotJson).wellKnown,
-      ).usernameSignIn;
+      final InstanceConfigSnapshot? snapshot = InstanceConfigSnapshot.tryParse(
+        instanceSnapshotJson,
+      );
+      return snapshot == null
+          ? null
+          : InstanceRuntimeConfig.fromWellKnown(snapshot.wellKnown);
     } on Object {
-      return false;
+      return null;
     }
   }
 
@@ -761,13 +752,16 @@ class AuthRepository {
   }
 
   Future<List<StoredAccount>> getStoredAccounts() async {
-    final sessions = await _db.authSessionDao.getAllSessions();
+    final sessions = await _db.accountDao.getAccounts();
     final List<StoredAccount> accounts = <StoredAccount>[];
     for (final s in sessions) {
       final String? token = await _tokenStorage.readToken(s.userId);
       if (token == null || token.isEmpty) {
         continue;
       }
+      final InstanceRuntimeConfig? runtime = _resolveRuntimeConfig(
+        s.instanceSnapshotJson,
+      );
       accounts.add(
         StoredAccount(
           userId: s.userId,
@@ -779,7 +773,8 @@ class AuthRepository {
           displayDomain: _resolveDisplayDomain(s.instanceSnapshotJson),
           mediaBaseUrl: _resolveMediaBaseUrl(s.instanceSnapshotJson),
           email: s.email,
-          usernameSignIn: _resolveUsernameSignIn(s.instanceSnapshotJson),
+          usernameSignIn: runtime?.usernameSignIn ?? false,
+          instanceIconUrl: runtime?.iconUrl,
           createdAt: s.createdAt,
         ),
       );
@@ -788,7 +783,7 @@ class AuthRepository {
   }
 
   Future<void> removeStoredAccount(String userId) async {
-    await _db.authSessionDao.removeSession(userId);
+    await _db.forgetAccount(userId);
     await _tokenStorage.deleteToken(userId);
   }
 

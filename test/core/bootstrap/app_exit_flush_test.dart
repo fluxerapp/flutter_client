@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/bootstrap/app_exit_flush.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
@@ -15,23 +16,27 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/open_test_database.dart';
+import '../../helpers/open_test_device_database.dart';
 
 const DeviceFlag _kFlag = DeviceFlag('flag', defaultValue: true);
 
 void main() {
   late FluxerDatabase database;
+  late DeviceDatabase device;
 
   setUp(() {
     talker.disable();
     addTearDown(talker.enable);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     database = openTestDatabase();
+    device = openTestDeviceDatabase();
   });
 
   ProviderContainer open({List<Override> overrides = const <Override>[]}) {
     final ProviderContainer container = ProviderContainer(
       overrides: [
         fluxerDatabaseProvider.overrideWithValue(database),
+        deviceDatabaseProvider.overrideWithValue(device),
         ...overrides,
       ],
     );
@@ -53,7 +58,7 @@ void main() {
         async.flushMicrotasks();
       });
 
-      final LocalSettingsStore reopened = LocalSettingsStore(() => database);
+      final LocalSettingsStore reopened = LocalSettingsStore(() => device);
       await reopened.load();
       expect(
         reopened.read(_kFlag),

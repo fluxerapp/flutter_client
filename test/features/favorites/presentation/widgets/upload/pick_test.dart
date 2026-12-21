@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/upload/pick.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_upload_source_sheet.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -15,7 +14,6 @@ Future<void> _pumpButton(
   VoidCallback Function(BuildContext) onPressed,
 ) => tester.pumpWidget(
   pumpFluxerApp(
-    overrides: [favoritesEnabledProvider.overrideWithValue(true)],
     child: Builder(
       builder: (BuildContext context) => Center(
         child: TextButton(

@@ -52,7 +52,6 @@ Map<String, dynamic> buildMessageCreateBody({
   bool replyMention = true,
   String? clientNonce,
   List<String> stickerIds = const [],
-  String? favoriteMemeId,
   String? favoriteItemId,
   List<ApiAttachmentMetadata>? attachments,
   int? messageFlags,
@@ -72,8 +71,6 @@ Map<String, dynamic> buildMessageCreateBody({
   }
   if (favoriteItemId != null) {
     body['favorite_item_id'] = favoriteItemId;
-  } else if (favoriteMemeId != null) {
-    body['favorite_meme_id'] = favoriteMemeId;
   }
   if (messageFlags != null && messageFlags != 0) {
     body['flags'] = messageFlags;
@@ -135,7 +132,6 @@ class MessageRepository {
   final String? _currentUserId;
   final MessageMentionContextCache? _mentionContextCache;
   final String? Function()? _gatewaySessionId;
-  final bool Function()? _withSavedState;
   late final FluxerWorkerApi _workerApi = FluxerWorkerApi(_dio);
   final Map<String, Future<MessageListLoadResult>> _inFlightPages =
       <String, Future<MessageListLoadResult>>{};
@@ -147,7 +143,6 @@ class MessageRepository {
     this._currentUserId, {
     this._mentionContextCache,
     this._gatewaySessionId,
-    this._withSavedState,
   });
 
   Future<List<Message>> getCachedMessages(
@@ -258,22 +253,19 @@ class MessageRepository {
         : null;
 
     try {
-      final bool withSaved = _withSavedState?.call() ?? false;
       final List<MessageResponseSchema> data = await _workerApi.listMessages(
         channelId: channelId,
         limit: limit.toString(),
         before: before,
         after: after,
         around: around,
-        withSaved: withSaved,
+        withSaved: true,
       );
       mark('http');
-      if (withSaved) {
-        await _db.savedMessageDao.applySavedStates(<String, bool>{
-          for (final MessageResponseSchema sdk in data)
-            if (sdk.saved case final bool saved) sdk.id: saved,
-        });
-      }
+      await _db.savedMessageDao.applySavedStates(<String, bool>{
+        for (final MessageResponseSchema sdk in data)
+          if (sdk.saved case final bool saved) sdk.id: saved,
+      });
 
       final List<Message> embeddedReplyParents = <Message>[];
       for (final sdk in data) {
@@ -916,7 +908,6 @@ class MessageRepository {
     bool replyMention = true,
     String? clientNonce,
     List<String> stickerIds = const [],
-    String? favoriteMemeId,
     String? favoriteItemId,
     List<ApiAttachmentMetadata>? attachmentMetadata,
     List<XFile>? attachmentFiles,
@@ -933,7 +924,6 @@ class MessageRepository {
         replyMention: replyMention,
         clientNonce: clientNonce,
         stickerIds: stickerIds,
-        favoriteMemeId: favoriteMemeId,
         favoriteItemId: favoriteItemId,
         attachments: attachmentMetadata,
         messageFlags: messageFlags,

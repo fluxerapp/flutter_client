@@ -641,6 +641,7 @@ class _GuildFolderWidgetState extends ConsumerState<_GuildFolderWidget> {
             invitesPaused: invitesPaused,
             developerMode: developerMode,
             enableLongPressMenu: !isMobileLayout(context),
+            resolveTabRoute: () => guildTabRoute(ref.container, guild.id),
             onTap: () {
               unawaited(
                 DrawerNavigationCoordinator.selectGuild(

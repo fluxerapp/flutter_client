@@ -4,7 +4,6 @@ import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/context_menu_item.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/autofill.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
@@ -47,7 +46,6 @@ Future<FakeFavoriteItemsRepository> _pump(
   await tester.pumpWidget(
     pumpFluxerApp(
       overrides: <Override>[
-        favoritesEnabledProvider.overrideWithValue(true),
         favoriteItemsRepositoryProvider.overrideWithValue(repository),
       ],
       child: Material(

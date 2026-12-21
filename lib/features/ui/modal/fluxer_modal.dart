@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.da
 import 'package:fluxer_app/features/ui/modal/fluxer_modal_size.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_overlay_back_handler.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_route_semantics.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_autofocus.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -208,6 +209,7 @@ class FluxerModal {
     required FluxerModalBuilder builder,
     FluxerModalSize size = FluxerModalSize.small,
     bool? useRootNavigator,
+    bool scrolls = true,
   }) {
     final bool desktopRoute = usesDesktopPointerUi(context);
     return _presentFluxerModal<T>(
@@ -216,6 +218,7 @@ class FluxerModal {
       useRootNavigator: useRootNavigator,
       builder: (BuildContext dialogContext) {
         void close() => Navigator.of(dialogContext).pop();
+        final Widget body = builder(dialogContext, close);
         final layout = dialogContext.layout;
         final RoundedRectangleBorder? themeShape =
             DialogTheme.of(dialogContext).shape as RoundedRectangleBorder?;
@@ -246,9 +249,7 @@ class FluxerModal {
                           )
                         : 440,
                   ),
-                  child: SingleChildScrollView(
-                    child: builder(dialogContext, close),
-                  ),
+                  child: scrolls ? SingleChildScrollView(child: body) : body,
                 ),
               ),
             ),
@@ -279,7 +280,7 @@ Future<T?> _presentFluxerModal<T>(
     context: context,
     useRootNavigator: useRoot,
     barrierColor: Colors.transparent,
-    builder: builder,
+    builder: keepOpenerScope(context, builder),
   );
 }
 

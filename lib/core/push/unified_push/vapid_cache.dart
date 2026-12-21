@@ -1,17 +1,13 @@
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/background_databases.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 
 bool hasUnifiedPushVapid(String? vapid) => vapid != null && vapid.isNotEmpty;
 
-Future<String?> readCachedUnifiedPushVapidPublicKey(String instanceId) async {
-  final FluxerDatabase database = FluxerDatabase.shortLived();
-  try {
-    return await database.mobilePushRegistrationDao.getVapidForInstance(
-      instanceId,
+Future<String?> readCachedUnifiedPushVapidPublicKey(String instanceId) =>
+    withDeviceDatabaseIfReady<String>(
+      (DeviceDatabase database) =>
+          database.pushRegistrationDao.getVapidForInstance(instanceId),
     );
-  } finally {
-    await database.close();
-  }
-}
 
 Future<void> writeCachedUnifiedPushVapidPublicKey(
   String instanceId,
@@ -20,13 +16,11 @@ Future<void> writeCachedUnifiedPushVapidPublicKey(
   if (instanceId.isEmpty || vapidPublicKey.isEmpty) {
     return;
   }
-  final FluxerDatabase database = FluxerDatabase.shortLived();
-  try {
-    await database.mobilePushRegistrationDao.saveVapidForInstance(
-      instanceId: instanceId,
-      vapidPublicKey: vapidPublicKey,
-    );
-  } finally {
-    await database.close();
-  }
+  await withDeviceDatabaseIfReady<void>(
+    (DeviceDatabase database) =>
+        database.pushRegistrationDao.saveVapidForInstance(
+          instanceId: instanceId,
+          vapidPublicKey: vapidPublicKey,
+        ),
+  );
 }

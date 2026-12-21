@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/navigate_to_content.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_names.dart' show RoutePaths;
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/confirmation_sheet.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -61,6 +63,22 @@ Future<void> openDirectMessageWithUser(
   }
   onOpened?.call();
   navigateToContent(context, RoutePaths.dmChannel(channelId));
+}
+
+Future<void> openDirectMessageInNewTab(
+  BuildContext context,
+  WidgetRef ref,
+  String userId, {
+  String? blockedDisplayName,
+}) async {
+  if (!await _confirmBlockedDm(context, blockedDisplayName) ||
+      !context.mounted) {
+    return;
+  }
+  final String? channelId = await _ensureDmChannel(context, ref, userId);
+  if (channelId != null && context.mounted) {
+    openRouteInBackgroundTab(ref.container, RoutePaths.dmChannel(channelId));
+  }
 }
 
 Future<void> startDirectCallWithUser(

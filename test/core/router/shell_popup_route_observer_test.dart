@@ -18,17 +18,19 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          navigatorKey: homeBranchNavigatorKey,
+          navigatorKey: ShellNavigatorKeys.current.home,
           navigatorObservers: <NavigatorObserver>[observer],
           home: const SizedBox.shrink(),
         ),
       );
 
-      homeBranchNavigatorKey.currentState!.push(_FakePopupRoute<void>());
+      ShellNavigatorKeys.current.home.currentState!.push(
+        _FakePopupRoute<void>(),
+      );
       await tester.pumpAndSettle();
       expect(states, contains(true));
 
-      homeBranchNavigatorKey.currentState!.pop();
+      ShellNavigatorKeys.current.home.currentState!.pop();
       await tester.pumpAndSettle();
       expect(states.last, isFalse);
     });
@@ -88,18 +90,18 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          navigatorKey: homeBranchNavigatorKey,
+          navigatorKey: ShellNavigatorKeys.current.home,
           navigatorObservers: <NavigatorObserver>[observer],
           home: const SizedBox.shrink(),
         ),
       );
 
       final Route<void> popupRoute = _FakePopupRoute<void>();
-      homeBranchNavigatorKey.currentState!.push(popupRoute);
+      ShellNavigatorKeys.current.home.currentState!.push(popupRoute);
       await tester.pumpAndSettle();
       expect(states, contains(true));
 
-      homeBranchNavigatorKey.currentState!.removeRoute(popupRoute);
+      ShellNavigatorKeys.current.home.currentState!.removeRoute(popupRoute);
       await tester.pumpAndSettle();
       expect(states.last, isFalse);
     });
@@ -113,13 +115,14 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          navigatorKey: homeBranchNavigatorKey,
+          navigatorKey: ShellNavigatorKeys.current.home,
           navigatorObservers: <NavigatorObserver>[observer],
           home: const SizedBox.shrink(),
         ),
       );
 
-      final NavigatorState navigator = homeBranchNavigatorKey.currentState!;
+      final NavigatorState navigator =
+          ShellNavigatorKeys.current.home.currentState!;
       final Future<void> firstPush = navigator.push(_FakePopupRoute<void>());
       unawaited(firstPush);
       await tester.pumpAndSettle();

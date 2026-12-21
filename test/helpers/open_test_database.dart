@@ -4,9 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 
-FluxerDatabase openTestDatabase() {
+FluxerDatabase openTestDatabase({String? ownerUserId}) {
   final FluxerDatabase database = FluxerDatabase.forTesting(
     NativeDatabase.memory(),
+    ownerUserId: ownerUserId,
   );
   addTearDown(() async {
     await _releaseWidgetTree();

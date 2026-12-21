@@ -54,7 +54,7 @@ void main() {
               email: 'user@example.com',
               resendAvailableIn: 0,
             ),
-            onAuthorized: () {},
+            onAuthorized: (_) {},
             onBack: () {},
           ),
         ),

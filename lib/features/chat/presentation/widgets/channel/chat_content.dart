@@ -38,12 +38,14 @@ class ChannelChatContent extends ConsumerStatefulWidget {
   final String channelId;
   final bool showTopBar;
   final bool showInlineEmojiPicker;
+  final bool showCallPanels;
   final String? targetMessageId;
 
   const ChannelChatContent({
     required this.channelId,
     this.showTopBar = true,
     this.showInlineEmojiPicker = true,
+    this.showCallPanels = true,
     this.targetMessageId,
     super.key,
   });
@@ -299,10 +301,12 @@ class _ChannelChatContentState extends ConsumerState<ChannelChatContent> {
           child: Column(
             children: <Widget>[
               if (widget.showTopBar) ChannelHeader(channelId: widget.channelId),
-              DmCallE2eeFooter(channelId: widget.channelId),
-              DirectVoiceSessionStrip(channelId: widget.channelId),
-              if (isWideLayout(context))
-                DmEmbeddedVoiceCallPanel(channelId: widget.channelId),
+              if (widget.showCallPanels) ...<Widget>[
+                DmCallE2eeFooter(channelId: widget.channelId),
+                DirectVoiceSessionStrip(channelId: widget.channelId),
+                if (isWideLayout(context))
+                  DmEmbeddedVoiceCallPanel(channelId: widget.channelId),
+              ],
               Expanded(
                 child: Row(
                   children: <Widget>[

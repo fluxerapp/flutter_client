@@ -67,8 +67,10 @@ void main() {
       expect(InstanceEndpoints.media, selfHostedMedia);
 
       releaseOfficial.complete();
-      await Future<void>.delayed(Duration.zero);
+      await adapter.officialAnswered.future;
+      await pumpEventQueue();
       expect(InstanceEndpoints.media, selfHostedMedia);
+      expect(container.read(instanceMediaBaseUrlProvider), selfHostedMedia);
     },
   );
 
@@ -206,6 +208,7 @@ class _HostWellKnownAdapter implements HttpClientAdapter {
   final WellKnownFluxerResponse selfHosted;
   final Completer<void> officialStarted;
   final Completer<void> releaseOfficial;
+  final Completer<void> officialAnswered = Completer<void>();
 
   @override
   Future<ResponseBody> fetch(
@@ -220,6 +223,7 @@ class _HostWellKnownAdapter implements HttpClientAdapter {
         officialStarted.complete();
       }
       await releaseOfficial.future;
+      scheduleMicrotask(officialAnswered.complete);
     }
     return ResponseBody.fromString(
       jsonEncode((isOfficial ? official : selfHosted).toJson()),

@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/push/account/other_accounts_registration.dart';
 import 'package:fluxer_app/core/push/notification/permission.dart';
 import 'package:fluxer_app/core/push/relay_consent/relay_consent_provider.dart';
 import 'package:fluxer_app/core/push/services/apple_push_service.dart';
@@ -65,6 +66,7 @@ class ApnsVoipMobileDeviceRegistration
       })
       ..listen<bool>(pushRelayConsentProvider, (bool? previous, bool next) {
         if (next && previous == false) {
+          OtherAccountsPushRegistration.forget();
           unawaited(sync());
         }
       });
@@ -178,6 +180,7 @@ class ApnsVoipMobileDeviceRegistration
       lastRegisteredRelayUrl: _lastRegisteredRelayUrl,
       lastRegisteredPublicKey: _lastRegisteredPublicKey,
     )) {
+      await _registerOtherAccounts(userId, relayUrl);
       return;
     }
     try {
@@ -199,6 +202,7 @@ class ApnsVoipMobileDeviceRegistration
       _lastRegisteredRelayUrl = relayUrl;
       _lastRegisteredPublicKey = keys.publicKey;
       talker.info('[ApnsVoipMobileDeviceRegistration] registered user $userId');
+      await _registerOtherAccounts(userId, relayUrl);
     } on DioException catch (e, st) {
       talker.handle(
         e,
@@ -207,6 +211,17 @@ class ApnsVoipMobileDeviceRegistration
       );
     }
   }
+
+  Future<void> _registerOtherAccounts(
+    String activeUserId,
+    String relayUrl,
+  ) async => await OtherAccountsPushRegistration(ref, _keyStore).register(
+    activeUserId: activeUserId,
+    relayUrl: relayUrl,
+    platform: RegisterMobileDeviceRequestPlatformPlatform.iosApnsVoip,
+    providerEnvironment: _registerProviderEnvironment,
+    allowPrompt: await isPushNotificationPermissionGranted(),
+  );
 
   Future<void> unregisterCurrentToken() async {
     if (!_shouldRunOnThisPlatform) {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
@@ -346,7 +347,10 @@ class AudioRouteRecovery {
           shouldRefreshMicrophoneOnAudioRouteChange(
             isIos: isIos,
             isAndroid: isAndroid,
-            isForeground: ref.read(appUiForegroundProvider),
+            isForeground:
+                ref.read(appUiForegroundProvider) ||
+                WidgetsBinding.instance.lifecycleState ==
+                    AppLifecycleState.resumed,
             configuredInputDeviceId: settings.inputDeviceId,
             availableInputDeviceIds: inputIds,
           ) &&

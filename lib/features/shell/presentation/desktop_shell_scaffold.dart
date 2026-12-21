@@ -12,10 +12,14 @@ import 'package:fluxer_app/features/shell/presentation/app_bottom_nav_bar.dart';
 import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbar_container.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/sidebar_corner.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/split_view/concealed.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/split_view/layout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/call_bar.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/call_phone_surface.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/other_account_call_bar.dart';
 import 'package:fluxer_app/features/voice/providers/desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -74,7 +78,13 @@ class WideShellScaffold extends ConsumerWidget {
           ? context.colors.chatBackground
           : context.colors.backgroundPrimary,
       resizeToAvoidBottomInset: false,
-      body: VoiceCallPhoneSurface(active: fullScreenVoice, child: body),
+      body: VoiceCallPhoneSurface(
+        active: fullScreenVoice,
+        child: ShellTabStrip(
+          visible: !fullScreenVoice && !fullScreenStream,
+          child: body,
+        ),
+      ),
     );
   }
 }
@@ -85,29 +95,52 @@ Widget desktopShellScaffold({
   required Widget navigationShell,
   bool collapseSidebar = false,
 }) {
-  return ResizableShellSidebarLayout(
-    collapsed: collapseSidebar,
-    leftPanel: Column(
-      children: <Widget>[
-        Expanded(
-          child: Row(
+  return SplitViewLayout(
+    enabled: !collapseSidebar,
+    builder: (BuildContext context, {required bool mainHidden}) =>
+        ResizableShellSidebarLayout(
+          collapsed: collapseSidebar,
+          leftPanel: Column(
             children: <Widget>[
-              const GuildNavbar(showEndBorder: false),
               Expanded(
-                child: ShellSidebarCorner(
-                  child: desktopSidebarForLocation(context, shellLocation),
+                child: Row(
+                  children: <Widget>[
+                    const GuildNavbar(showEndBorder: false),
+                    Expanded(
+                      child: SplitConcealed(
+                        hidden: mainHidden,
+                        child: ShellSidebarCorner(
+                          child: desktopSidebarForLocation(
+                            context,
+                            shellLocation,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SplitConcealed(
+                hidden: mainHidden,
+                child: Column(
+                  children: <Widget>[
+                    const OtherAccountCallBar(),
+                    UserArea(
+                      onSettingsTap: () => UserSettingsModal.show(context),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          rightChild: SplitConcealed(
+            hidden: mainHidden,
+            child: KeyedSubtree(
+              key: ValueKey<String>(shellContentSectionKey(shellLocation)),
+              child: navigationShell,
+            ),
+          ),
         ),
-        UserArea(onSettingsTap: () => UserSettingsModal.show(context)),
-      ],
-    ),
-    rightChild: KeyedSubtree(
-      key: ValueKey<String>(shellContentSectionKey(shellLocation)),
-      child: navigationShell,
-    ),
   );
 }
 
@@ -161,6 +194,7 @@ Widget mobileBottomNav({
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
       const VoiceCallBar(),
+      const OtherAccountCallBar(),
       if (!hostedUi) ...<Widget>[
         Divider(height: 1, color: context.colors.borderColor),
         AppBottomNavBar(

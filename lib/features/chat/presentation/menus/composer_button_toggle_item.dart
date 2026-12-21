@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/domain/composer_button_toggle.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -29,10 +28,7 @@ class ComposerButtonToggleItem extends ConsumerWidget {
     );
     final String label = switch (toggle) {
       ComposerButtonToggle.gifs => l10n.advancedSettingShowGifsButtonLabel,
-      ComposerButtonToggle.media =>
-        ref.watch(favoritesEnabledProvider)
-            ? l10n.favoriteItemsShowButton
-            : l10n.advancedSettingShowMediaButtonLabel,
+      ComposerButtonToggle.media => l10n.favoriteItemsShowButton,
       ComposerButtonToggle.stickers =>
         l10n.advancedSettingShowStickersButtonLabel,
       ComposerButtonToggle.emoji => l10n.advancedSettingShowEmojiButtonLabel,

@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/age/date_of_birth_required_lock.dart';
 import 'package:fluxer_app/core/age/declared_age_range_lock.dart';
 import 'package:fluxer_app/core/assistant/assistant_binding.dart';
 import 'package:fluxer_app/core/desktop/window/main_window.dart';
@@ -29,6 +30,7 @@ import 'package:fluxer_app/features/notifications/presentation/widgets/in_app/ov
 import 'package:fluxer_app/features/recovery_kit/presentation/recovery_kit_gate.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_app_background.dart';
+import 'package:fluxer_app/features/shell/presentation/account_rail_frame.dart';
 import 'package:fluxer_app/features/shell/presentation/gateway_reconnect_banner.dart';
 import 'package:fluxer_app/features/shell/presentation/instance_compatibility_gate.dart';
 import 'package:fluxer_app/features/shell/presentation/native_titlebar.dart';
@@ -155,9 +157,11 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
                   child: AccountIdentitySync(
                     child: RecoveryKitGate(
                       child: DeclaredAgeRangeLock(
-                        child: IncomingVoiceCallLayer(
-                          child: VoiceCallAccessibilityLayer(
-                            child: VoicePipLayer(child: child!),
+                        child: DateOfBirthRequiredLock(
+                          child: IncomingVoiceCallLayer(
+                            child: VoiceCallAccessibilityLayer(
+                              child: VoicePipLayer(child: child!),
+                            ),
                           ),
                         ),
                       ),
@@ -178,28 +182,36 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
 
             final Widget content;
             if (!isFluxerDesktopOs) {
-              content = BetaBanner(child: overlayStack(layered));
+              content = BetaBanner(
+                child: overlayStack(AccountRailFrame(child: layered)),
+              );
             } else {
               content = overlayStack(
                 desktopUsesNativeTitleBar
-                    ? layered
+                    ? AccountRailFrame(child: layered)
                     : DragToResizeArea(
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: kNativeTitlebarHeight,
+                        child: AccountRailFrame(
+                          header: const SizedBox(
+                            height: kNativeTitlebarHeight,
+                            child: DragToMoveArea(child: SizedBox.expand()),
+                          ),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: kNativeTitlebarHeight,
+                                ),
+                                child: layered,
                               ),
-                              child: layered,
-                            ),
-                            Overlay.wrap(
-                              child: const Align(
-                                alignment: Alignment.topCenter,
-                                child: NativeTitlebar(),
+                              Overlay.wrap(
+                                child: const Align(
+                                  alignment: Alignment.topCenter,
+                                  child: NativeTitlebar(),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
               );

@@ -1,7 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/picker_view.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/add_link/dialog.dart';
@@ -45,6 +50,19 @@ Future<void> showFavoritesOptionsMenu(
       final bool copiesAvailable = menuRef.watch(
         favoritesCopiesProvider.select((FavoritesCopiesState s) => s.available),
       );
+      final String? providerName =
+          menuRef.watch(
+            instanceRuntimeConfigProvider.select(
+              (InstanceRuntimeConfig config) => config.gifEnabled,
+            ),
+          )
+          ? menuRef.watch(activeGifProviderProvider).value?.displayName
+          : null;
+      final DeviceFlagSetting showProviderGifs = menuRef.read(
+        deviceFlagProvider(
+          LocalSettingKeys.favoritesPickerShowProviderGifs,
+        ).notifier,
+      );
       void Function() run(void Function() action) => () {
         close();
         action();
@@ -75,17 +93,27 @@ Future<void> showFavoritesOptionsMenu(
                   ),
               ],
             ),
+          if (providerName != null)
+            FluxerMenuCheckboxItem(
+              label: l10n.favoriteItemsShowProviderGifs(providerName),
+              isChecked: menuRef.watch(
+                deviceFlagProvider(
+                  LocalSettingKeys.favoritesPickerShowProviderGifs,
+                ),
+              ),
+              onPressed: showProviderGifs.toggle,
+            ),
         ],
         <Widget>[
           FluxerMenuItem(
-            label: l10n.favoriteItemsUploadFile,
+            label: l10n.favoriteItemsUploadFiles,
             icon: PhosphorIconsFill.fileArrowUp,
             onPressed: run(() => unawaited(pickFavoriteUploads(context))),
           ),
           FluxerMenuItem(
-            label: l10n.favoriteItemsAddFromLink,
+            label: l10n.favoriteItemsAddFromLinks,
             icon: PhosphorIconsBold.link,
-            onPressed: run(() => unawaited(showAddFavoriteLink(context))),
+            onPressed: run(() => unawaited(showAddFavoriteLinks(context))),
           ),
         ],
         <Widget>[

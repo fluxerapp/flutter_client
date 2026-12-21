@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "DMをお気に入りに追加",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "DMをお気に入りから削除",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "グループDMをお気に入りに追加",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "グループDMをお気に入りから削除",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "友達のニックネームを変更",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "メディア",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "スタンプ",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "コミュニティごとのアバター、バナー、アクセントカラー、自己紹介のカスタマイズにはPlutoniumが必要です。コミュニティのニックネームと代名詞は誰でも無料で利用できます。",
+    "perGuildPremiumUpsellText": "バナー、アクセントカラー、自己紹介をコミュニティごとにカスタマイズするには、Plutoniumが必要です。コミュニティでのニックネーム、アバター、代名詞は、どなたでも無料で利用できます。アニメーションアバターにはPlutoniumが必要です。",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "お気に入り",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "アプリ全体でお気に入りの表示を制御します。",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "お気に入りを有効にする",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "有効にすると、チャンネルをお気に入りに登録でき、お気に入りセクションに表示されます。無効にすると、お気に入り関連のUI要素（ボタン、メニュー項目）はすべて非表示になります。既存のお気に入りは保持されます。",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "お気に入り",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "まだお気に入りはありません",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "チャンネルをチャットヘッダーからスター付けすると、ここに表示されます。",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "お気に入りへようこそ",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "お気に入りのチャンネル、DM、グループに素早くアクセスできる個人スペースです。チャンネルの星マークを押すとここに追加されます。",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "不要な場合はいつでもオフにできます。",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "お気に入りを無効にする",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "お気に入りに追加しました",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "お気に入りから削除しました",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "お気に入りが非表示になりました",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "お気に入りをミュート",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "お気に入りのミュートを解除",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "お気に入りメニュー",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "カテゴリを作成",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "その他",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "お気に入りから削除",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "お気に入りに追加",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "お気に入りを非表示",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "これにより、ボタンやメニュー項目を含む、お気に入りに関連するすべてのUI要素が非表示になります。既存のお気に入りは保持され、いつでも設定 > 詳細 > 外観から再度有効にできます。",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "エクスプレッションの入力候補にスタンプを表示",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "エクスプレッションの入力候補に保存済みメディアを表示",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "DMメッセージのプレビュー",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "ダイレクトメッセージ",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "お気に入り",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "ユーザー設定",
     "@quickSwitcherUserSettingsLabel": {
@@ -8548,14 +8460,6 @@
     "@dmListMessagesTitle": {
         "description": "Mobile header title for the DM list."
     },
-    "savedMessagesEmptyBody": "メッセージをブックマークして後で見返しましょう。",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "これ以上表示するものはありません。",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
-    },
     "savedMessagesRemoveTooltip": "ブックマークを削除",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
@@ -10239,10 +10143,6 @@
     "@notificationsShowFewerSoundEffects": {
         "description": "Button label to hide additional sound effect toggles."
     },
-    "savedMessagesEmptyTitle": "ブックマークなし",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
     "guildSettingsRolesSearchPermissions": "権限を検索",
     "@guildSettingsRolesSearchPermissions": {
         "description": "Placeholder for the permission search input."
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "お気に入りに追加",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "お気に入りから削除",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "お気に入りのGIFはまだありません",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "GIFにスターを付けて、ここに表示しましょう。",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "エラーが発生しました。もう一度お試しください。",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "一時的に利用できません",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "保存済みメディアに追加",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "保存済みメディアから削除",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "URLのみのお気に入りGIFに追加",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "URLのみで保存されたGIFをお気に入りから削除",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "保存済みメディアに追加",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "名前",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "私の素敵なメディア",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "代替テキスト",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "メディアの説明",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "タグ",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "面白い、リアクション、仕事",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "保存済みメディアを更新できませんでした。",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "名前は必須です。",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "GIFの「お気に入り」をどのように保存しますか？",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "お気に入りのGIFは、URLのみのお気に入りとして保存するか、保存済みメディアにアップロードできます。使い方に合わせて選択してください。設定 > 詳細設定 > メディアでいつでも変更できます。",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URLのみのお気に入り（デフォルト）：デバイス間で同期され、アップロード不要で、保存済みメディアの容量を消費しません。ホストが削除した場合、元のメディアは消える可能性があります。",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "保存されたメディア：アップロード、タグ付け、検索、永続化が可能ですが、保存メディアの上限にカウントされます。",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "一度だけお伺いします。",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "URLのみを使用する（推奨）",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "保存されたメディアを使用",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "カメラアップロード",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "メディア",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "スタンプ",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Fluxer Plutonium を購入するには、メールアドレスの認証が必要です。",
     "premiumPerkCommunities": "コミュニティ",
     "premiumPerkMessageCharacterLimit": "メッセージの文字数制限",
-    "premiumPerkBookmarkedMessages": "ブックマークしたメッセージ",
     "premiumPerkFileUploadSize": "ファイルアップロードサイズ",
     "premiumPerkUseAnimatedEmojis": "アニメーション絵文字を使う",
     "premiumPerkVideoQuality": "ビデオ品質",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "保存できるビデオ通話の背景",
     "storePlutoniumCompareCommunities": "参加できるコミュニティ",
     "storePlutoniumCompareCharacters": "1回のメッセージの文字数",
-    "storePlutoniumCompareBookmarks": "ブックマークできるメッセージ",
     "storePlutoniumCompareUpload": "アップロードできる最大のファイル",
-    "storePlutoniumCompareSavedMedia": "後で保存できるメディアアイテム",
     "storePlutoniumCompareAnimatedEmoji": "メッセージでアニメーション絵文字を使用する",
     "storePlutoniumCompareCustomEmoji": "どのコミュニティでもカスタム絵文字やスタンプを使用できます",
     "storePlutoniumCompareAvatar": "アニメーションアバターとプロフィールバナー",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "スプラッシュ画面を終了するときにロゴを縮小表示します",
     "advancedSettingKeyboardHintsLabel": "キーボードのヒント",
     "advancedSettingKeyboardHintsDescription": "ツールチップに表示されるキーボードショートカットのヒント",
-    "advancedSettingEnableFavoritesLabel": "お気に入りを有効にする",
-    "advancedSettingEnableFavoritesDescription": "アプリ全体で「お気に入り」を表示する",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "ボイスチャンネル参加時の動作",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "コミュニティボイスへの参加時の確認またはダブルクリック",
     "advancedSettingRequireDoubleClickJoinLabel": "ボイスチャンネルへの参加にダブルクリックを必須にする",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "ボイスチャンネル参加時に確認する",
     "advancedSettingAutoSendGifsLabel": "選択時にGIFを自動送信",
     "advancedSettingAutoSendGifsDescription": "GIFピッカーから確認なしで自動送信",
-    "advancedSettingSaveGifFavoritesLabel": "GIFのお気に入りを保存済みメディアとして保存",
-    "advancedSettingSaveGifFavoritesDescription": "お気に入りのGIFの保存方法を選択",
     "advancedSettingMediaButtonsLabel": "メディアボタン",
     "advancedSettingMediaButtonsDescription": "メディア添付ファイルと埋め込みに表示されるボタンやインジケーターをカスタマイズします",
     "advancedSettingPreuploadAttachmentsLabel": "送信前に添付ファイルをアップロード",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "添付ファイルの有効期限インジケーターを表示",
     "advancedSettingShowMediaDeleteLabel": "削除ボタンを表示",
     "advancedSettingShowMediaDownloadLabel": "ダウンロードボタンを表示",
-    "advancedSettingShowMediaFavoriteLabel": "お気に入りボタンを表示",
     "advancedSettingShowSuppressEmbedsLabel": "埋め込みを非表示にするボタンを表示",
     "advancedSettingShowMessageActionBarLabel": "メッセージアクションバーを表示",
     "advancedSettingShowOnlyMoreButtonLabel": "その他ボタンのみ表示",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "エクスプレッションの入力候補にデフォルトの絵文字を表示",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "エクスプレッションの入力候補にカスタム絵文字を表示",
     "advancedSettingShowStickersAutocompleteLabel": "エクスプレッションの入力候補にスタンプを表示",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "エクスプレッションの入力候補に保存済みメディアを表示",
     "advancedSettingShowGifsButtonLabel": "GIFボタンを表示",
-    "advancedSettingShowMediaButtonLabel": "メディアボタンを表示",
     "advancedSettingShowStickersButtonLabel": "スタンプボタンを表示",
     "advancedSettingShowEmojiButtonLabel": "絵文字ボタンを表示",
     "advancedSettingShowSendButtonLabel": "送信ボタンを表示",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "テキスト入力欄にフォーカスする",
     "keybindActionUploadFile": "ファイルをアップロード",
     "keybindActionCopyChannelLink": "チャンネルリンクをコピー",
-    "keybindActionToggleSavedMedia": "保存済みメディアを切り替え",
     "keybindActionSendVoiceMessage": "ボイスメッセージを送信",
     "keybindActionAnswerCall": "着信に応答",
     "keybindActionDeclineCall": "着信を拒否",
@@ -17179,10 +16972,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "保存済みメディアの上限に達しました",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "コンテンツがブロックされました",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "保存済みメディアが上限の{count, plural, one {{count}件} other {{count}件}}に達しています。追加するには1件削除してください。",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "絵文字名に使用できるのは、英字、数字、アンダースコアのみです。",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "ここで「表示」を選ぶには、ウェブまたはデスクトップでFluxerを開き、設定の「プライバシー」で「iPhoneとiPadで18歳以上向けコンテンツを許可」をオンにしてください。",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "編集",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "保存済みメディアを編集",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "保存済みメディアを削除",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "「{name}」を保存済みメディアから削除しますか？",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "保存済みメディアを削除できませんでした。",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "保存済みメディアを検索",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "保存済みメディアを利用できません",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "しばらくしてからもう一度お試しください。",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "保存済みメディアはありません",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "メッセージのメディアを保存すると、ここに表示されます。",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "結果なし",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "別のキーワードやフィルターを試してください。",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "すべて",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "画像",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "動画",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "オーディオ",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

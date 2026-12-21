@@ -1,125 +1,103 @@
-import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart'
-    show FluxerDatabase;
-import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
-import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
-import 'package:fluxer_app/core/theme/fluxer_theme.dart';
-import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/bookmarks/data/saved_messages_repository.dart';
-import 'package:fluxer_app/features/bookmarks/domain/saved_messages.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/bookmarks/domain/bookmark_item.dart';
 import 'package:fluxer_app/features/bookmarks/presentation/saved_messages_page.dart';
-import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_messages_empty_state.dart';
-import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
-import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
+import 'package:fluxer_app/features/bookmarks/presentation/widgets/bookmarks_sheet.dart';
+import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/feed.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_dart/export.dart';
-import 'package:riverpod/src/framework.dart' show Override;
+import 'package:go_router/go_router.dart';
 
-import '../../../helpers/instance_runtime_config_override.dart';
-import '../../../helpers/open_test_database.dart';
+import '../../../helpers/rendered_text_test_helpers.dart';
 import '../../../helpers/test_l10n.dart';
+import '../bookmark_fixtures.dart';
+import 'widgets/bookmarks_harness.dart';
 
-class _FetchedSavedMessages extends SavedMessagesNotifier {
-  @override
-  SavedMessagesState build() {
-    return const SavedMessagesState(fetched: true, hasMore: false);
-  }
-}
-
-class _EmptySavedMessagesRepository extends SavedMessagesRepository {
-  _EmptySavedMessagesRepository(FluxerDatabase database)
-    : super(
-        database: database,
-        client: FluxerClient(Dio()),
-        currentUserId: 'viewer',
-      );
-
-  @override
-  Future<SavedMessagesFetchPage> fetch({String? before}) async {
-    return const SavedMessagesFetchPage(
-      messages: <Message>[],
-      missing: <SavedMessageMissingEntry>[],
-      hasMore: false,
-    );
-  }
-}
+const String _messageId = '1300000000000000001';
+const String _text = 'Remember to water the plants on Friday';
 
 void main() {
-  testWidgets('SavedMessagesPage renders bookmarks empty state', (
+  testWidgets('the Saved messages page shows bookmarks', (
     WidgetTester tester,
   ) async {
-    final FluxerDatabase db = openTestDatabase();
-    final colorTheme = buildDarkColorTheme();
+    stubBookmarkImageCache();
+    tester.view.physicalSize = kBookmarksDesktopSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: <Override>[
-          fluxerDatabaseProvider.overrideWithValue(db),
-          savedMessagesProvider.overrideWith(_FetchedSavedMessages.new),
-        ],
-        child: MaterialApp(
-          locale: kTestLocale,
-          localizationsDelegates: fluxerLocalizationsDelegates,
-          supportedLocales: FluxerLocalizations.supportedLocales,
-          theme: buildFluxerTheme(
-            colorTheme: colorTheme,
-            textTheme: FluxerTextTheme.fromColors(colorTheme),
-            layoutTheme: FluxerLayoutTheme.scaled(),
-          ),
-          home: const Scaffold(body: SavedMessagesPage()),
+      bookmarksTestApp(
+        api: FakeBookmarksApi(
+          pages: <List<BookmarkItem>>[
+            <BookmarkItem>[bookmarkFixture(id: '1500000000000000001')],
+          ],
         ),
+
+        child: const SavedMessagesPage(),
       ),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await settleBookmarks(tester);
 
-    expect(find.text('Bookmarks'), findsOneWidget);
-    expect(find.byType(SavedMessagesEmptyState), findsOneWidget);
-    expect(find.text('No bookmarks'), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text(testL10n.quickSwitcherBookmarksLabel), findsOneWidget);
+    expect(find.byType(BookmarksList), findsOneWidget);
+    expect(findRenderedTextContaining(_text), findsOneWidget);
+    await disposeBookmarks(tester);
   });
 
-  testWidgets('opening bookmarks fetches after the first frame', (
+  testWidgets('jumping from the bookmarks sheet closes it and navigates', (
     WidgetTester tester,
   ) async {
-    final FluxerDatabase db = openTestDatabase();
-    final colorTheme = buildDarkColorTheme();
+    stubBookmarkImageCache();
+    tester.view.physicalSize = kBookmarksTouchSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final GoRouter router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) =>
+              const SizedBox.shrink(),
+        ),
+        GoRoute(
+          path: '/channels/:guildId/:channelId/:messageId',
+          builder: (BuildContext context, GoRouterState state) =>
+              const SizedBox.shrink(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    late BuildContext host;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: <Override>[
-          instanceRuntimeConfigOverride(),
-          fluxerDatabaseProvider.overrideWithValue(db),
-          savedMessagesRepositoryProvider.overrideWithValue(
-            _EmptySavedMessagesRepository(db),
-          ),
-        ],
-        child: MaterialApp(
-          locale: kTestLocale,
-          localizationsDelegates: fluxerLocalizationsDelegates,
-          supportedLocales: FluxerLocalizations.supportedLocales,
-          theme: buildFluxerTheme(
-            colorTheme: colorTheme,
-            textTheme: FluxerTextTheme.fromColors(colorTheme),
-            layoutTheme: FluxerLayoutTheme.scaled(),
-          ),
-          home: const Scaffold(body: SavedMessagesPage()),
+      bookmarksTestApp(
+        api: FakeBookmarksApi(
+          pages: <List<BookmarkItem>>[
+            <BookmarkItem>[bookmarkFixture(id: '1500000000000000001')],
+          ],
+        ),
+        touch: true,
+        overrides: [fluxerRouterProvider.overrideWithValue(router)],
+        child: Builder(
+          builder: (BuildContext context) {
+            host = context;
+            return const SizedBox.expand();
+          },
         ),
       ),
     );
 
-    expect(find.byType(FluxerLoadingSpinner), findsOneWidget);
+    unawaited(BookmarksSheet.show(host));
+    await settleBookmarks(tester);
+    expect(find.byType(BookmarksList), findsOneWidget);
 
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(findRenderedTextContaining(_text));
+    await settleBookmarks(tester);
 
-    expect(find.byType(SavedMessagesEmptyState), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byType(BookmarksList), findsNothing);
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      '/channels/$kBookmarkGuildId/$kBookmarkChannelId/$_messageId',
+    );
+    await disposeBookmarks(tester);
   });
 }

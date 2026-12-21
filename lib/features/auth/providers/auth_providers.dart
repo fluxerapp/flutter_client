@@ -25,7 +25,7 @@ SsoAuthService ssoAuthService(Ref ref) {
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
   final FluxerClient client = ref.watch(authFluxerClientProvider);
-  final db = ref.watch(fluxerDatabaseProvider);
+  final db = ref.watch(deviceDatabaseProvider);
   final tokenStorage = ref.watch(authTokenStorageProvider);
   return AuthRepository(
     client,

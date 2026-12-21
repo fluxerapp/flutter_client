@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/push_provider.dart';
+import 'package:fluxer_app/core/push/account/other_accounts_registration.dart';
 import 'package:fluxer_app/core/push/notification/permission.dart';
 import 'package:fluxer_app/core/push/push_service.dart';
 import 'package:fluxer_app/core/push/relay_consent/relay_consent_provider.dart';
@@ -62,6 +63,7 @@ class ApnsMobileDeviceRegistration extends _$ApnsMobileDeviceRegistration {
       })
       ..listen<bool>(pushRelayConsentProvider, (bool? previous, bool next) {
         if (next && previous == false) {
+          OtherAccountsPushRegistration.forget();
           unawaited(sync());
         }
       })
@@ -203,6 +205,7 @@ class ApnsMobileDeviceRegistration extends _$ApnsMobileDeviceRegistration {
       lastRegisteredPublicKey: _lastRegisteredPublicKey,
     )) {
       _logApnsInfo('submit skipped: relay already registered for user $userId');
+      await _registerOtherAccounts(userId, relayUrl);
       return;
     }
     final String appId = AppBuildConfig.mobilePushAppId;
@@ -231,6 +234,7 @@ class ApnsMobileDeviceRegistration extends _$ApnsMobileDeviceRegistration {
       _lastRegisteredRelayUrl = relayUrl;
       _lastRegisteredPublicKey = keys.publicKey;
       _logApnsInfo('APNs relay registration succeeded for user $userId');
+      await _registerOtherAccounts(userId, relayUrl);
     } on DioException catch (e, st) {
       final int? statusCode = e.response?.statusCode;
       final Object? responseData = e.response?.data;
@@ -242,6 +246,14 @@ class ApnsMobileDeviceRegistration extends _$ApnsMobileDeviceRegistration {
       );
     }
   }
+
+  Future<void> _registerOtherAccounts(String activeUserId, String relayUrl) =>
+      OtherAccountsPushRegistration(ref, _keyStore).register(
+        activeUserId: activeUserId,
+        relayUrl: relayUrl,
+        platform: RegisterMobileDeviceRequestPlatformPlatform.iosApns,
+        providerEnvironment: _registerProviderEnvironment,
+      );
 
   void _logApnsInfo(String message) {
     talker.info('[ApnsMobileDeviceRegistration] $message');

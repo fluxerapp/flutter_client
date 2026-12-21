@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 121;
+const int _expectedSchemaVersion = 123;
 
 const int _guardedBaselineVersion = 67;
 
@@ -153,9 +153,26 @@ Future<void> _stampCurrentSchemaAsVersion(Database raw, int version) async {
     NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
   );
   await db.customSelect('SELECT 1').get();
+  if (version <= kLastSharedSchemaVersion) {
+    await _addSharedDeviceTables(db);
+  }
   await db.customStatement('PRAGMA user_version = $version');
   await db.close();
 }
+
+Future<void> _addSharedDeviceTables(FluxerDatabase db) async {
+  for (final String statement in _sharedDeviceTables) {
+    await db.customStatement(statement);
+  }
+  await db.customStatement('DROP TABLE account_meta');
+}
+
+const List<String> _sharedDeviceTables = <String>[
+  '''CREATE TABLE auth_sessions (user_id TEXT NOT NULL PRIMARY KEY, username TEXT, global_name TEXT, discriminator TEXT, avatar TEXT, email TEXT, is_valid INTEGER NOT NULL DEFAULT 1, instance_snapshot_json TEXT, last_active INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')))''',
+  '''CREATE TABLE mobile_push_registrations (user_id TEXT NOT NULL PRIMARY KEY, push_subscription_id TEXT NOT NULL, endpoint_url TEXT NOT NULL, encryption_key TEXT NOT NULL, auth_secret TEXT NOT NULL, vapid_public_key TEXT)''',
+  '''CREATE TABLE recent_instances (domain TEXT NOT NULL PRIMARY KEY, name TEXT, url TEXT, last_used INTEGER NOT NULL DEFAULT (strftime('%s', 'now')))''',
+  '''CREATE TABLE local_settings (scope TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), PRIMARY KEY (scope, key))''',
+];
 
 void main() {
   drift.driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -261,20 +278,23 @@ void main() {
       expect(plan.join(' '), contains('idx_messages_channel_snowflake'));
     });
 
-    test('upgrade adds the local settings table', () async {
+    test('upgrade drops the old favorite memes table', () async {
       final Database raw = sqlite3.openInMemory();
       addTearDown(raw.close);
-      await _stampCurrentSchemaAsVersion(raw, 111);
-      raw.execute('DROP TABLE local_settings');
+      await _stampCurrentSchemaAsVersion(raw, 122);
+      raw.execute(
+        'CREATE TABLE favorite_memes_table '
+        '(id TEXT NOT NULL PRIMARY KEY, data TEXT NOT NULL)',
+      );
 
       final FluxerDatabase db = FluxerDatabase.forTesting(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
       addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
 
-      expect(await db.localSettingsDao.loadAll(), isEmpty);
-      expect(_userVersion(raw), db.schemaVersion);
-      expect(_schemaTables(raw), contains('local_settings'));
+      expect(_userVersion(raw), _expectedSchemaVersion);
+      expect(_schemaTables(raw), isNot(contains('favorite_memes_table')));
     });
 
     test('upgrade drops the local mention filter table', () async {
@@ -442,6 +462,7 @@ void main() {
       final FluxerDatabase seed = FluxerDatabase.forTesting(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
+      await _addSharedDeviceTables(seed);
       await seed.guildDao.upsertServer(
         ServersCompanion.insert(id: 'g1', name: 'Guild'),
       );
@@ -506,6 +527,7 @@ void main() {
       final FluxerDatabase seed = FluxerDatabase.forTesting(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
+      await _addSharedDeviceTables(seed);
       await seed.guildDao.upsertServer(
         ServersCompanion.insert(id: 'g1', name: 'Guild'),
       );
@@ -708,36 +730,43 @@ void main() {
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 
-    test('upgrade from 105 keeps recent instances without a url', () async {
+    test('the account split moves device tables out', () async {
       final Database raw = sqlite3.openInMemory();
       addTearDown(raw.close);
       await _stampCurrentSchemaAsVersion(raw, 105);
       raw
         ..execute('ALTER TABLE recent_instances DROP COLUMN url')
         ..execute(
-          'INSERT INTO recent_instances (domain, name, last_used) '
-          "VALUES ('192.168.1.20', 'Home', 1700000000)",
+          'CREATE TABLE favorite_memes_table '
+          '(id TEXT NOT NULL PRIMARY KEY, data TEXT NOT NULL)',
         );
 
-      final FluxerDatabase db = FluxerDatabase.forTesting(
+      final FluxerDatabase shared = FluxerDatabase.beforeSplit(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
-      addTearDown(db.close);
+      await shared.customSelect('SELECT 1').get();
+      await shared.close();
 
-      final List<RecentInstance> rows = await db.recentInstancesDao
-          .getRecentInstances();
-      expect(rows.single.domain, '192.168.1.20');
-      expect(rows.single.url, isNull);
-      await db.recentInstancesDao.touchRecentInstance(
-        domain: '192.168.1.20',
-        name: 'Home',
-        url: 'http://192.168.1.20:8080',
+      expect(_userVersion(raw), kLastSharedSchemaVersion);
+      expect(_tableColumns(raw, 'recent_instances'), contains('url'));
+
+      final FluxerDatabase account = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
-      expect(
-        (await db.recentInstancesDao.getRecentInstances()).single.url,
-        'http://192.168.1.20:8080',
-      );
+      addTearDown(account.close);
+      await account.customSelect('SELECT 1').get();
+
       expect(_userVersion(raw), _expectedSchemaVersion);
+      expect(_schemaTables(raw), contains('account_meta'));
+      for (final String table in <String>[
+        'favorite_memes_table',
+        'auth_sessions',
+        'mobile_push_registrations',
+        'recent_instances',
+        'local_settings',
+      ]) {
+        expect(_schemaTables(raw), isNot(contains(table)));
+      }
     });
 
     test('upgrade from 98 drops the read state missing column', () async {
@@ -746,6 +775,7 @@ void main() {
       final FluxerDatabase seed = FluxerDatabase.forTesting(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
+      await _addSharedDeviceTables(seed);
       await seed.readStateDao.upsertReadState(
         const ReadStatesCompanion(
           channelId: drift.Value('c1'),

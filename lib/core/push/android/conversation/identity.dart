@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/database/background_databases.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/push/android/media/instance_urls.dart';
@@ -32,22 +34,24 @@ Future<PushConversationContext> loadPushConversationContext(
   Map<String, String> payload, {
   required String title,
 }) async {
-  final FluxerDatabase database = FluxerDatabase.shortLived();
-  try {
-    return PushConversationContext(
-      endpoints: await readPushMediaInstanceUrls(
-        database,
-        payload['target_user_id'],
-      ),
-      identity: await _loadIdentity(database, payload, title: title),
-    );
-  } finally {
-    await database.close();
-  }
+  final String? accountUserId = payload['target_user_id'];
+  final (
+    PushMediaInstanceUrls? endpoints,
+    PushConversationIdentity identity,
+  ) = await (
+    withDeviceDatabaseIfReady<PushMediaInstanceUrls>(
+      (DeviceDatabase database) =>
+          readPushMediaInstanceUrls(database, accountUserId),
+    ),
+    _loadIdentity(payload, title: title),
+  ).wait;
+  return PushConversationContext(
+    endpoints: endpoints ?? PushMediaInstanceUrls.official(),
+    identity: identity,
+  );
 }
 
 Future<PushConversationIdentity> _loadIdentity(
-  FluxerDatabase database,
   Map<String, String> payload, {
   required String title,
 }) async {
@@ -55,7 +59,12 @@ Future<PushConversationIdentity> _loadIdentity(
     return PushConversationIdentity.empty;
   }
   try {
-    return await readPushConversationIdentity(database, payload);
+    return await withAccountDatabaseIfReady<PushConversationIdentity>(
+          payload['target_user_id'],
+          (FluxerDatabase database) =>
+              readPushConversationIdentity(database, payload),
+        ) ??
+        PushConversationIdentity.empty;
   } on Object {
     return PushConversationIdentity.empty;
   }

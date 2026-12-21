@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
@@ -28,6 +28,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/open_test_database.dart';
+import '../../../helpers/open_test_device_database.dart';
 import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/test_l10n.dart';
 import '../../../helpers/well_known_fixture.dart';
@@ -722,7 +723,7 @@ void main() {
 }
 
 ProviderContainer _approvalModeContainer() {
-  final FluxerDatabase db = openTestDatabase();
+  final DeviceDatabase db = openTestDeviceDatabase();
   addTearDown(db.close);
   final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
     ..httpClientAdapter = const _PendingApprovalAdapter();

@@ -4,17 +4,8 @@ import 'package:fluxer_app/features/favorites/utils/labels.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/utils/clock_duration.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
-
-String _durationLabel(double seconds) {
-  final int total = seconds.round();
-  final int hours = total ~/ 3600;
-  final int minutes = (total % 3600) ~/ 60;
-  final String secs = (total % 60).toString().padLeft(2, '0');
-  return hours > 0
-      ? '$hours:${minutes.toString().padLeft(2, '0')}:$secs'
-      : '$minutes:$secs';
-}
 
 class FavoriteBadge extends StatelessWidget {
   const FavoriteBadge({required this.item, this.showGif = true, super.key});
@@ -54,7 +45,10 @@ class FavoriteBadge extends StatelessWidget {
           color: Colors.white,
         ),
         if (duration != null && duration > 0)
-          _label(context, _durationLabel(duration)),
+          _label(
+            context,
+            formatClockDuration(Duration(seconds: duration.round())),
+          ),
       ];
     } else {
       return const SizedBox.shrink();
@@ -94,7 +88,6 @@ class FavoriteBadge extends StatelessWidget {
       fontSize: 12,
       fontWeight: FontWeight.w600,
       height: 16 / 12,
-      letterSpacing: 0,
     ),
   );
 }

@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "Favoritmarkera DM",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Ta bort DM från favoriter",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Favoritmarkera grupp-DM",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Ta bort grupp-DM från favoriter",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Ändra väns smeknamn",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF:ar",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Medier",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Klistermärken",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Att anpassa din avatar, banner, accentfärg och biografi för enskilda communities kräver Plutonium. Smeknamn och pronomen i communityn är gratis för alla.",
+    "perGuildPremiumUpsellText": "För att anpassa din banner, accentfärg och presentation för enskilda communities krävs Plutonium. Smeknamn, avatarer och pronomen i communities är gratis för alla. Animerade avatarer kräver Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Favoriter",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Styr synligheten för favoriter i hela appen.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Aktivera favoriter",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "När det är aktiverat kan du favorisera kanaler och de visas i avsnittet Favoriter. När det är inaktiverat döljs alla favoritrelaterade gränssnittselement (knappar, menyalternativ). Dina befintliga favoriter bevaras.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Favoriter",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Inga favoriter än",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Stjärnmärk kanaler från chattens huvud för att ha dem här.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Välkommen till favoriter",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Din personliga plats för snabb åtkomst till kanaler, direktmeddelanden och grupper du gillar. Tryck på stjärnan på valfri kanal för att lägga till den här.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Inte för dig? Stäng av när som helst.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Inaktivera favoriter",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Tillagd i favoriter",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Borttagen från favoriter",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Favoriter dolda",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Tysta favoriter",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Sluta tysta favoriter",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Meny för favoriter",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Skapa kategori",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Annat",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Ta bort från favoriter",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Lägg till i favoriter",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Dölj favoriter",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Detta döljer alla favoritrelaterade UI-element, inklusive knappar och menyalternativ. Dina befintliga favoriter kommer att bevaras och kan återaktiveras när som helst från Inställningar > Avancerat > Utseende.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "Visa klistermärken i förslag för uttryck",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Visa sparade medier i automatisk komplettering av uttryck",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "Förhandsvisningar av DM-meddelanden",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Direktmeddelanden",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Favoriter",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Användarinställningar",
     "@quickSwitcherUserSettingsLabel": {
@@ -8464,18 +8376,6 @@
     "createDmUnaddableUserNotFound": "Användaren hittades inte",
     "@createDmUnaddableUserNotFound": {
         "description": "Reason when an unaddable recipient is unknown."
-    },
-    "savedMessagesEmptyTitle": "Inga bokmärken",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Bokmärk meddelanden för att spara dem till senare.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Här finns inget mer att se.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Ta bort bokmärke",
     "@savedMessagesRemoveTooltip": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Lägg till i favoriter",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Ta bort från favoriter",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Inga favorit-GIF:ar än",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Föredra en GIF för att se den här.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Något gick fel. Försök igen.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "tillfälligt otillgänglig",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Lägg till i sparade medier",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Ta bort från sparade medier",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Lägg till i URL-baserade GIF-favoriter",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Ta bort från URL-baserade GIF-favoriter",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Lägg till i sparade medier",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Namn",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Mitt fantastiska medieobjekt",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternativ text",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Beskriv mediet",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Taggar",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "rolig, reaktion, jobb",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Kunde inte uppdatera sparade medier.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Namn krävs.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Hur ska vi spara dina GIF-favoriter?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Du kan spara stjärnmärkta GIF-bilder som favoriter endast med URL eller ladda upp dem till ditt sparade media. Välj det alternativ som passar hur du använder dem. Du kan ändra det när som helst i Inställningar > Avancerat > Media.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Endast URL-favoriter (standard): synkroniseras mellan dina enheter, ingen uppladdning, räknas inte mot sparad media. Originalmediet kan försvinna om värden tar bort det.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Sparade medier: uppladdade, taggbara, sökbara och beständiga, men de räknas mot din gräns för sparade medier.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Vi frågar bara en gång.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Använd endast URL (rekommenderas)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Använd sparade medier",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Kamerauppladdningar",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Medier",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Klistermärken",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Du behöver verifiera din e-postadress innan du kan köpa Fluxer Plutonium.",
     "premiumPerkCommunities": "Communities",
     "premiumPerkMessageCharacterLimit": "Teckengräns för meddelanden",
-    "premiumPerkBookmarkedMessages": "Bokmärkta meddelanden",
     "premiumPerkFileUploadSize": "Filstorlek för uppladdning",
     "premiumPerkUseAnimatedEmojis": "Använd animerade emojier",
     "premiumPerkVideoQuality": "Videokvalitet",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Videobakgrunder du kan spara",
     "storePlutoniumCompareCommunities": "Communities du kan gå med i",
     "storePlutoniumCompareCharacters": "Tecken i ett enda meddelande",
-    "storePlutoniumCompareBookmarks": "Meddelanden du kan bokmärka",
     "storePlutoniumCompareUpload": "Största filen du kan ladda upp",
-    "storePlutoniumCompareSavedMedia": "Medieobjekt du kan spara till senare",
     "storePlutoniumCompareAnimatedEmoji": "Använd animerade emojis i meddelanden",
     "storePlutoniumCompareCustomEmoji": "Använd egna emojis och klistermärken i alla communities",
     "storePlutoniumCompareAvatar": "Animerad avatar och profilbanner",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Zooma ut logotypen när du lämnar startsidan",
     "advancedSettingKeyboardHintsLabel": "Tangentbordstips",
     "advancedSettingKeyboardHintsDescription": "Visa kortkommandon i verktygstips",
-    "advancedSettingEnableFavoritesLabel": "Aktivera favoriter",
-    "advancedSettingEnableFavoritesDescription": "Visa favoriter i hela appen",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Beteende vid anslutning till röstkanal",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Bekräftelse eller dubbelklick för att ansluta till röstkanaler i communities",
     "advancedSettingRequireDoubleClickJoinLabel": "Kräv dubbelklick för att ansluta till röstkanaler",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Bekräfta innan du går med i röstkanaler",
     "advancedSettingAutoSendGifsLabel": "Skicka GIF:ar automatiskt när de väljs",
     "advancedSettingAutoSendGifsDescription": "Skicka GIF:ar automatiskt från väljaren utan bekräftelse",
-    "advancedSettingSaveGifFavoritesLabel": "Spara GIF-favoriter i sparade medier",
-    "advancedSettingSaveGifFavoritesDescription": "Välj hur sparade GIF-favoriter lagras",
     "advancedSettingMediaButtonsLabel": "Medieknappar",
     "advancedSettingMediaButtonsDescription": "Anpassa vilka knappar och indikatorer som visas på mediebilagor och inbäddningar",
     "advancedSettingPreuploadAttachmentsLabel": "Ladda upp bilagor innan du skickar",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Visa indikator för bilagors utgångsdatum",
     "advancedSettingShowMediaDeleteLabel": "Visa radera-knapp",
     "advancedSettingShowMediaDownloadLabel": "Visa nedladdningsknapp",
-    "advancedSettingShowMediaFavoriteLabel": "Visa favoritknapp",
     "advancedSettingShowSuppressEmbedsLabel": "Visa knapp för att dölja inbäddningar",
     "advancedSettingShowMessageActionBarLabel": "Visa åtgärdsfält för meddelanden",
     "advancedSettingShowOnlyMoreButtonLabel": "Visa bara mer-knappen",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Visa standardemojier i förslag för uttryck",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Visa anpassade emojier i förslag för uttryck",
     "advancedSettingShowStickersAutocompleteLabel": "Visa klistermärken i förslag för uttryck",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Visa sparade medier i automatisk komplettering av uttryck",
     "advancedSettingShowGifsButtonLabel": "Visa GIF-knapp",
-    "advancedSettingShowMediaButtonLabel": "Visa medieknapp",
     "advancedSettingShowStickersButtonLabel": "Visa klistermärkesknapp",
     "advancedSettingShowEmojiButtonLabel": "Visa emoji-knapp",
     "advancedSettingShowSendButtonLabel": "Visa skicka-knapp",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Fokusera textfältet",
     "keybindActionUploadFile": "Ladda upp en fil",
     "keybindActionCopyChannelLink": "Kopiera kanallänk",
-    "keybindActionToggleSavedMedia": "Visa eller dölj sparade medier",
     "keybindActionSendVoiceMessage": "Skicka röstmeddelande",
     "keybindActionAnswerCall": "Svara på det inkommande samtalet",
     "keybindActionDeclineCall": "Avvisa inkommande samtal",
@@ -17161,10 +16954,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Gränsen för sparade medier har nåtts",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Innehåll blockerat",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Du har nått gränsen på {count, plural, one {{count} sparat medieobjekt} other {{count} sparade medieobjekt}}. Ta bort ett för att lägga till ett nytt.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Emojinamn får bara innehålla bokstäver, siffror och understreck.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Om du vill välja ”Visa” här, öppna Fluxer på webben eller på datorn, gå till ”Integritet” i dina inställningar och aktivera ”Tillåt 18+-innehåll på iPhone och iPad”.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Redigera",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Redigera sparat medieobjekt",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Ta bort sparat medieobjekt",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Ta bort ”{name}” från dina sparade medier?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Kunde inte ta bort sparat medieobjekt.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Sök sparade medier",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Sparade medier är inte tillgängliga",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Försök igen om en liten stund.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Inga sparade medier",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Spara medier från meddelanden för att se dem här.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Inga resultat",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Prova ett annat sökord eller filter.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Alla",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Bilder",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videor",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Ljud",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF:ar",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

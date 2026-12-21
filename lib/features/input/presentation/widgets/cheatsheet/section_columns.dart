@@ -59,7 +59,12 @@ class KeybindCheatsheetSectionColumns extends StatelessWidget {
           columnCount,
         );
         return Padding(
-          padding: const EdgeInsets.all(kKeybindCheatsheetPadding),
+          padding: const EdgeInsets.fromLTRB(
+            kKeybindCheatsheetPadding,
+            0,
+            kKeybindCheatsheetPadding,
+            kKeybindCheatsheetPadding,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

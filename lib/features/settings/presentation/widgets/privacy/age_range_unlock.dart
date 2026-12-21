@@ -61,12 +61,23 @@ class PrivacyAgeRangeUnlock extends ConsumerWidget {
         l10n.matureMediaBlurSkipInstallFromPlayHint,
       DeclaredAgeUnlockOutcome.playStoreActionRequired =>
         l10n.matureMediaBlurSkipFinishInPlayHint,
-      DeclaredAgeUnlockOutcome.failed => l10n.matureMediaBlurSkipFailed,
+      DeclaredAgeUnlockOutcome.failed ||
+      DeclaredAgeUnlockOutcome.refused => l10n.matureMediaBlurSkipFailed,
       DeclaredAgeUnlockOutcome.sourceNotVerified =>
         result?.serverMessage ?? l10n.matureMediaBlurSkipSourceNotVerified,
       DeclaredAgeUnlockOutcome.dateOfBirthRequired =>
         l10n.ageRangeUnlockDateOfBirthRequired,
-      _ => null,
+      DeclaredAgeUnlockOutcome.declined => l10n.ageRangeUnlockDeclined,
+      DeclaredAgeUnlockOutcome.unavailable =>
+        google
+            ? l10n.ageRangeUnlockUnavailableGoogle
+            : l10n.matureMediaBlurSkipFailed,
+      DeclaredAgeUnlockOutcome.notNeeded => l10n.ageRangeUnlockNotNeeded,
+      DeclaredAgeUnlockOutcome.deviceNotTrusted =>
+        l10n.ageRangeUnlockDeviceNotTrusted,
+      DeclaredAgeUnlockOutcome.sent ||
+      DeclaredAgeUnlockOutcome.underAdult ||
+      null => null,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,7 +110,7 @@ class PrivacyAgeRangeUnlock extends ConsumerWidget {
         ),
         if (hint != null) ...[
           SizedBox(height: context.layout.s2),
-          Text(hint, style: style),
+          Semantics(liveRegion: true, child: Text(hint, style: style)),
         ],
       ],
     );

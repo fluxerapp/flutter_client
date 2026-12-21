@@ -311,9 +311,9 @@ Future<Set<String>> _signedInUserIds(
   String? activeUserId,
 ) async {
   final sessions = await ref
-      .read(fluxerDatabaseProvider)
-      .authSessionDao
-      .getAllSessions();
+      .read(deviceDatabaseProvider)
+      .accountDao
+      .getAccounts();
   return <String>{
     ?activeUserId,
     for (final session in sessions)

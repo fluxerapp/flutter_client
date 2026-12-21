@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
-import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/auth_viewport.dart';
@@ -28,12 +27,9 @@ class AddAccountScreen extends ConsumerStatefulWidget {
 }
 
 class _AddAccountScreenState extends ConsumerState<AddAccountScreen> {
-  String? _initialUserId;
-
   @override
   void initState() {
     super.initState();
-    _initialUserId = ref.read(currentUserIdProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -66,33 +62,28 @@ class _AddAccountScreenState extends ConsumerState<AddAccountScreen> {
         .selectKnownInstance(snapshot);
   }
 
-  void _releaseAddAccountGuard() {
-    final String? currentUserId = ref.read(currentUserIdProvider);
-    if (_initialUserId != null && currentUserId == _initialUserId) {
-      ref
-          .read(addAccountInstanceGuardProvider.notifier)
-          .restoreActiveInstance();
-      ref.invalidate(instanceSelectorProvider);
-    }
-    ref.read(addAccountInstanceGuardProvider.notifier).disarm();
-  }
-
   void _close() {
     if (!mounted) {
       return;
     }
-    _releaseAddAccountGuard();
-    Navigator.of(context).pop();
+    ref.read(addAccountInstanceGuardProvider.notifier).release();
+    _pop();
+  }
+
+  void _pop() {
+    if (mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<String?>(currentUserIdProvider, (
-      String? previous,
-      String? next,
+    ref.listen<InstanceConfigSnapshot?>(addAccountInstanceGuardProvider, (
+      InstanceConfigSnapshot? previous,
+      InstanceConfigSnapshot? next,
     ) {
-      if (next != null && next != _initialUserId && mounted) {
-        _close();
+      if (previous != null && next == null) {
+        _pop();
       }
     });
 

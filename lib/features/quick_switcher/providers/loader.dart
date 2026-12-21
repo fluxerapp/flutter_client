@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -10,7 +13,6 @@ import 'package:fluxer_app/features/chat/utils/composer/mention_query.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
@@ -24,6 +26,8 @@ import 'package:fluxer_app/features/quick_switcher/data/user_candidates.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/build_input.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/candidate.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/candidate_sets.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/destination/search_sources.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/other_account_index.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/recent_author.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/unread_channel.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/warm_data.dart';
@@ -35,6 +39,9 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 const int _kGuildMemberLimit = 200;
 const int _kMemberSearchLimit = 25;
+
+final Provider<QuickSwitcherLoader> quickSwitcherLoaderProvider =
+    Provider<QuickSwitcherLoader>(QuickSwitcherLoader.new);
 
 class QuickSwitcherLoader {
   const QuickSwitcherLoader(this._ref);
@@ -68,6 +75,67 @@ class QuickSwitcherLoader {
         .read(switcherAccountsProvider)
         .where((StoredAccount account) => account.userId != currentUserId)
         .toList(growable: false);
+  }
+
+  Future<List<QuickSwitcherOtherAccountIndex>> indexOtherAccounts(
+    FluxerLocalizations l10n,
+  ) async {
+    final AccountSessionsController? sessions = _ref.read(
+      accountSessionsProvider,
+    );
+    if (sessions == null || !sessions.tabsEnabled) {
+      return const <QuickSwitcherOtherAccountIndex>[];
+    }
+    final List<QuickSwitcherOtherAccountIndex?> indexes =
+        await Future.wait(<Future<QuickSwitcherOtherAccountIndex?>>[
+          for (final StoredAccount account in otherAccounts())
+            if (sessions.sessionFor(account.userId)
+                case final AccountSession session
+                when session.loadState == AccountLoadState.ready)
+              _indexAccount(account, session, l10n),
+        ]);
+    return indexes.nonNulls.toList(growable: false);
+  }
+
+  static Future<QuickSwitcherOtherAccountIndex?> _indexAccount(
+    StoredAccount account,
+    AccountSession session,
+    FluxerLocalizations l10n,
+  ) async {
+    try {
+      final (
+        QuickSwitcherCandidateSets sets,
+        DestinationSearchSources sources,
+      ) = await session.container
+          .read(quickSwitcherLoaderProvider)
+          .searchIndex(l10n);
+      return QuickSwitcherOtherAccountIndex(
+        account: account,
+        sets: sets,
+        sources: sources,
+      );
+    } on Object catch (error) {
+      talker.debug('[QuickSwitcher] Skipped another account: $error');
+      return null;
+    }
+  }
+
+  Future<(QuickSwitcherCandidateSets, DestinationSearchSources)> searchIndex(
+    FluxerLocalizations l10n,
+  ) async {
+    final QuickSwitcherCandidateSets sets = await loadCandidateSets(
+      l10n: l10n,
+      guildChannels: await _ref
+          .read(quickSwitcherRepositoryProvider)
+          .getGuildChannels(),
+    );
+    return (
+      sets,
+      buildDestinationSearchSources(
+        sets: sets,
+        frecency: _ref.read(channelFrecencyProvider),
+      ),
+    );
   }
 
   Future<(QuickSwitcherCandidateSets, QuickSwitcherWarmData)?> warm(
@@ -136,7 +204,6 @@ class QuickSwitcherLoader {
           .getMembers(selectedGuildId, limit: _kGuildMemberLimit);
     }
     final bool isTouchPrimary = _ref.read(inputModalityProvider);
-    final bool favoritesEnabled = _ref.read(favoritesEnabledProvider);
     final runtimeConfig = _ref.read(instanceRuntimeConfigProvider);
     return buildQuickSwitcherCandidateSets(
       QuickSwitcherBuildInput(
@@ -150,12 +217,10 @@ class QuickSwitcherLoader {
         hasFavorites: favorites.isNotEmpty,
         directMessagesDisabled: runtimeConfig.directMessagesDisabled,
         uniqueUsernames: _ref.read(uniqueUsernamesProvider),
-        favoritesEnabled: favoritesEnabled,
         settingsSections: visibleUserSettingsSearchSections(
           showBilling: _ref.read(premiumBillingNavVisibleProvider),
           showGifts: _ref.read(premiumGiftBillingNavVisibleProvider),
           isTouchPrimary: isTouchPrimary,
-          showFavorites: favoritesEnabled,
         ),
         isTouchPrimary: isTouchPrimary,
         productName: runtimeConfig.productName,

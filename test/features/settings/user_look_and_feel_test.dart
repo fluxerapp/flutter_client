@@ -20,13 +20,12 @@ import 'package:fluxer_app/features/settings/providers/preferences/appearance_pr
 import 'package:fluxer_app/features/settings/providers/sync/user_settings_sync_service.dart';
 import 'package:fluxer_app/features/ui/slider/fluxer_slider.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
-import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
 import '../../helpers/instance_runtime_config_override.dart';
 import '../../helpers/open_test_database.dart';
+import '../../helpers/test_l10n.dart';
 
 class _NoopUserSettingsSyncService extends UserSettingsSyncService {
   _NoopUserSettingsSyncService(super.ref);
@@ -205,7 +204,10 @@ void main() {
     expect(find.text('Interface'), findsOneWidget);
     expect(find.text('Channel list'), findsOneWidget);
     expect(find.text('Active now'), findsOneWidget);
-    expect(find.text('Favorites'), findsOneWidget);
+    expect(
+      find.text(testL10n.lookAndFeelFavoritesSectionTitle),
+      findsOneWidget,
+    );
   });
 
   testWidgets('phone zoom slider ends at the largest zoom that still fits', (
@@ -421,11 +423,17 @@ void main() {
     expect(container.read(appearancePreferencesProvider).showFavorites, isTrue);
 
     await tester.dragUntilVisible(
-      find.bySemanticsLabel(RegExp('Enable favorites')),
+      find.bySemanticsLabel(
+        RegExp(RegExp.escape(testL10n.lookAndFeelEnableFavoritesLabel)),
+      ),
       find.byType(Scrollable),
       const Offset(0, -200),
     );
-    await tester.tap(find.bySemanticsLabel(RegExp('Enable favorites')));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp(RegExp.escape(testL10n.lookAndFeelEnableFavoritesLabel)),
+      ),
+    );
     await tester.pump();
 
     expect(

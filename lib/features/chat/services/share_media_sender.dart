@@ -158,7 +158,7 @@ class ShareMediaSender {
 
       final prepared = await uploadNotifier.prepareSessionForSend(
         nonce: clientNonce,
-        favoriteMemePayload: false,
+        favoritePayload: false,
       );
 
       final DateTime sendStartedAt = DateTime.now();

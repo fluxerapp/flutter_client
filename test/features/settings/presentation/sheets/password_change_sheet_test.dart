@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -105,7 +106,10 @@ class _RecordingAuthRepository implements AuthRepository {
   String? persistedToken;
 
   @override
-  Future<void> persistRotatedToken(String token) async {
+  Future<void> persistRotatedToken({
+    required String userId,
+    required String token,
+  }) async {
     persistedToken = token;
   }
 
@@ -153,6 +157,7 @@ void main() {
       final sheet = find.byType(PasswordChangeSheet);
       final l10n = FluxerLocalizations.of(tester.element(sheet));
       final container = ProviderScope.containerOf(tester.element(sheet));
+      container.read(currentUserIdProvider.notifier).set('user-1');
 
       await tester.tap(find.text(l10n.passwordChangeStart));
       await tester.pumpAndSettle();

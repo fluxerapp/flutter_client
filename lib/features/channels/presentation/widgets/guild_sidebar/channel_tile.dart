@@ -286,7 +286,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         channel.parentId != null &&
         !isSelected;
 
-    Widget buildStack({required bool isOver, required Widget? line}) => Stack(
+    Widget buildRow({required bool isOver, required Widget? line}) => Stack(
       key: isStage ? null : tileKey,
       clipBehavior: Clip.none,
       children: [
@@ -456,6 +456,14 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         ),
       ],
     );
+
+    Widget buildStack({required bool isOver, required Widget? line}) =>
+        NewTabClickArea(
+          route: isVoice || channel.type == ChannelType.guildLink
+              ? null
+              : RoutePaths.guildChannel(guildId, channel.id),
+          child: buildRow(isOver: isOver, line: line),
+        );
 
     Widget buildTile({required bool isOver}) {
       if (!isStage) {

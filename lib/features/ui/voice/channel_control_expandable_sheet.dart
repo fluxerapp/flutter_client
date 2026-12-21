@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/call_system_ui_sync.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_bar.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_panel_settings.dart';
+import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
@@ -531,13 +532,19 @@ class _VoiceChannelControlExpandableSheetState
     });
     final double maxBarWidth = widget.parentWidth - 16;
     final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
+    final StageRole? stageRole = stage == null
+        ? null
+        : ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId));
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: _canScreenShare,
-      stage: stage != null,
-      stageSpeaker:
+      stageRole: stageRole,
+      canManageSpeakers:
           stage != null &&
-          ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)) ==
-              StageRole.speaker,
+          ref.watch(
+            stagePermissionsProvider(
+              stage.channelId,
+            ).select((StagePermissions p) => p.canManageSpeakers),
+          ),
     );
     final bool useNarrowControls =
         widget.parentWidth < _kNarrowVoiceControlBarWidth;

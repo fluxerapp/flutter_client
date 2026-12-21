@@ -625,7 +625,7 @@ void main() {
       expect(other.body, 'Failed to remove reaction');
     });
 
-    test('pins, bookmarks and saved media name the limit', () {
+    test('pins and bookmarks name the limit', () {
       _expectCopy(
         ApiErrorAction.pinMessage,
         null,
@@ -650,19 +650,6 @@ void main() {
       expect(
         bookmarks.body,
         "You're at 50 bookmarks. Remove one to add another.",
-      );
-      final ApiErrorDialog media =
-          presentApiError(
-                testL10n,
-                ApiErrorAction.saveFavoriteMedia,
-                code: 'MAX_FAVORITE_MEMES',
-                details: const ApiErrorDetails(count: 1),
-              )
-              as ApiErrorDialog;
-      expect(media.title, 'Saved media limit reached');
-      expect(
-        media.body,
-        "You're at the cap of 1 saved media item. Remove one to add another.",
       );
     });
   });

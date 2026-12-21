@@ -70,7 +70,7 @@ mixin _ChannelMenuActions {
       hasUnread: hasUnread,
       showFavorites: showFavorites,
       isFavorite: isFavorite,
-      favoritesEnabled: ref.read(favoritesEnabledProvider),
+      tabsShown: ShellTabStrip.showsTabs(context),
       isMuted: isMuted,
       developerMode: developerMode,
       matureAccess: matureAccess,
@@ -195,6 +195,12 @@ mixin _ChannelMenuActions {
     required ChannelMenuState menuState,
   }) {
     switch (action) {
+      case ChannelMenuAction.openInNewTab:
+        close();
+        openRouteInBackgroundTab(
+          ref.container,
+          RoutePaths.guildChannel(guildId, channel.id),
+        );
       case ChannelMenuAction.openChat:
         close();
         unawaited(_openVoiceChannelChat(menuContext, ref));

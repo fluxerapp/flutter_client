@@ -23,7 +23,7 @@ class DefaultAppsPreferences extends _$DefaultAppsPreferences {
     final DefaultWebBrowser browser = DefaultWebBrowser.resolveStored(
       prefs.defaultWebBrowser,
     );
-    if (browser == state) {
+    if (!ref.mounted || browser == state) {
       return;
     }
     state = browser;

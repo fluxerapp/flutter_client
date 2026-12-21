@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
@@ -23,6 +24,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_drag_provider.dart'
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/shell/navigation/chat_back.dart'
     show shellShowsConcurrentChannelList;
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -146,103 +148,112 @@ class _DmNavbarItemState extends ConsumerState<DmNavbarItem> {
       padding: EdgeInsets.symmetric(
         vertical: GuildNavbarIconShape.itemSpacingOf(context) / 2,
       ),
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
-        child: Semantics(
-          container: true,
-          button: true,
-          selected: isSelected,
-          label: semanticLabel,
-          onTap: () => unawaited(_navigateToDm()),
-          customSemanticsActions: openMenuAtCenter == null
-              ? null
-              : <CustomSemanticsAction, VoidCallback>{
-                  CustomSemanticsAction(
-                    label: FluxerLocalizations.of(context).a11yMoreOptions,
-                  ): openMenuAtCenter,
-                },
-          child: ExcludeSemantics(
-            child: FluxerGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => unawaited(_navigateToDm()),
-              onSecondaryTapDown: (details) =>
-                  widget.onContextMenu?.call(details.globalPosition),
-              onLongPress: openMenuAtCenter,
-              child: SizedBox(
-                width: kGuildNavbarWidth,
-                height: GuildNavbarIconShape.sizeOf(context),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    PositionedDirectional(
-                      start: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: Center(
-                        child: GuildNavbarPill(
-                          height: indicatorHeight,
-                          faded:
-                              unreadState.faded && !isSelected && !_isHovered,
+      child: NewTabClickArea(
+        route: RoutePaths.dmChannel(widget.channelId),
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          child: Semantics(
+            container: true,
+            button: true,
+            selected: isSelected,
+            label: semanticLabel,
+            onTap: () => unawaited(_navigateToDm()),
+            customSemanticsActions: openMenuAtCenter == null
+                ? null
+                : <CustomSemanticsAction, VoidCallback>{
+                    CustomSemanticsAction(
+                      label: FluxerLocalizations.of(context).a11yMoreOptions,
+                    ): openMenuAtCenter,
+                  },
+            child: ExcludeSemantics(
+              child: FluxerGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => unawaited(_navigateToDm()),
+                onSecondaryTapDown: (details) =>
+                    widget.onContextMenu?.call(details.globalPosition),
+                onLongPress: openMenuAtCenter,
+                child: SizedBox(
+                  width: kGuildNavbarWidth,
+                  height: GuildNavbarIconShape.sizeOf(context),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      PositionedDirectional(
+                        start: 0,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: GuildNavbarPill(
+                            height: indicatorHeight,
+                            faded:
+                                unreadState.faded && !isSelected && !_isHovered,
+                          ),
                         ),
                       ),
-                    ),
-                    FluxerTooltip(
-                      message: displayName,
-                      position: FluxerTooltipPosition.right,
-                      child: FluxerRovingFocusItem(
-                        child: FluxerActivatable(
-                          onActivate: () => unawaited(_navigateToDm()),
-                          onContextMenu: openMenuAtCenter,
-                          focusRingRadius: BorderRadius.circular(
-                            GuildNavbarIconShape.idleRadiusOf(context),
-                          ),
-                          child: SizedBox.square(
-                            dimension: GuildNavbarIconShape.sizeOf(context),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                if (isGroup && conversation != null)
-                                  GroupDmAvatar(
-                                    iconUrl: conversation.groupIconUrl,
-                                    members: conversation.groupMembers,
-                                    size: GuildNavbarIconShape.sizeOf(context),
-                                  )
-                                else if (isGroup)
-                                  FluxerAvatarCluster(
-                                    size: GuildNavbarIconShape.sizeOf(context),
-                                  )
-                                else
-                                  FluxerAvatar.user(
-                                    fallbackText: displayName,
-                                    userId: widget.recipientId,
-                                    imageUrl: avatarImageUrl,
-                                    showStatus: false,
-                                    size: GuildNavbarIconShape.sizeOf(context),
-                                  ),
-                                if (showBadge)
-                                  PositionedDirectional(
-                                    bottom: GuildNavbarPill.badgeInset,
-                                    end: GuildNavbarPill.badgeInset,
-                                    child: Opacity(
-                                      opacity: unreadState.faded ? 0.5 : 1.0,
-                                      child: FluxerBadgeEntrance(
-                                        child: FluxerBadge.count(
-                                          count: mentionCount,
-                                          cutoutColor:
-                                              colors.serverSidebarBackground,
+                      FluxerTooltip(
+                        message: displayName,
+                        position: FluxerTooltipPosition.right,
+                        child: FluxerRovingFocusItem(
+                          child: FluxerActivatable(
+                            onActivate: () => unawaited(_navigateToDm()),
+                            onContextMenu: openMenuAtCenter,
+                            focusRingRadius: BorderRadius.circular(
+                              GuildNavbarIconShape.idleRadiusOf(context),
+                            ),
+                            child: SizedBox.square(
+                              dimension: GuildNavbarIconShape.sizeOf(context),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  if (isGroup && conversation != null)
+                                    GroupDmAvatar(
+                                      iconUrl: conversation.groupIconUrl,
+                                      members: conversation.groupMembers,
+                                      size: GuildNavbarIconShape.sizeOf(
+                                        context,
+                                      ),
+                                    )
+                                  else if (isGroup)
+                                    FluxerAvatarCluster(
+                                      size: GuildNavbarIconShape.sizeOf(
+                                        context,
+                                      ),
+                                    )
+                                  else
+                                    FluxerAvatar.user(
+                                      fallbackText: displayName,
+                                      userId: widget.recipientId,
+                                      imageUrl: avatarImageUrl,
+                                      showStatus: false,
+                                      size: GuildNavbarIconShape.sizeOf(
+                                        context,
+                                      ),
+                                    ),
+                                  if (showBadge)
+                                    PositionedDirectional(
+                                      bottom: GuildNavbarPill.badgeInset,
+                                      end: GuildNavbarPill.badgeInset,
+                                      child: Opacity(
+                                        opacity: unreadState.faded ? 0.5 : 1.0,
+                                        child: FluxerBadgeEntrance(
+                                          child: FluxerBadge.count(
+                                            count: mentionCount,
+                                            cutoutColor:
+                                                colors.serverSidebarBackground,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

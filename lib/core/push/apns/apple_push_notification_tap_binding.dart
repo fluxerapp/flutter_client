@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/push/notification/tap_handler.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -17,26 +18,26 @@ void applePushNotificationTapBinding(Ref ref) {
   if (!PushProviderGuard.isApple) {
     return;
   }
-  final StreamSubscription<dynamic> subscription = _applePushTapChannel
-      .receiveBroadcastStream()
-      .listen(
-        (Object? event) {
-          final Map<String, String>? payload = _castPayload(event);
-          if (payload == null) {
-            return;
-          }
-          ref
-              .read(pushNotificationTapHandlerProvider.notifier)
-              .handlePayload(payload);
-        },
-        onError: (Object err, StackTrace st) {
-          if (kDebugMode) {
-            debugPrint('[ApplePushTapBinding] stream error: $err\n$st');
-          }
-        },
-      );
-  ref.onDispose(() {
-    unawaited(subscription.cancel());
+  whileActive(ref, () {
+    final StreamSubscription<dynamic> subscription = _applePushTapChannel
+        .receiveBroadcastStream()
+        .listen(
+          (Object? event) {
+            final Map<String, String>? payload = _castPayload(event);
+            if (payload == null) {
+              return;
+            }
+            ref
+                .read(pushNotificationTapHandlerProvider.notifier)
+                .handlePayload(payload);
+          },
+          onError: (Object err, StackTrace st) {
+            if (kDebugMode) {
+              debugPrint('[ApplePushTapBinding] stream error: $err\n$st');
+            }
+          },
+        );
+    return () => unawaited(subscription.cancel());
   });
 }
 

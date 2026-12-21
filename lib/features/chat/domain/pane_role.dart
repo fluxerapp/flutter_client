@@ -1,0 +1,1 @@
+enum ChatPaneRole { main, side }

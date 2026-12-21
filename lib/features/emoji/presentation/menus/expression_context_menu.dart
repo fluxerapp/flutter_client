@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provid
 import 'package:fluxer_app/features/emoji/domain/emoji_info_data.dart';
 import 'package:fluxer_app/features/emoji/domain/expression_kind.dart';
 import 'package:fluxer_app/features/emoji/providers/emoji_info_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
@@ -181,8 +180,6 @@ class _ExpressionMenuTarget {
 
 class _ExpressionMenuStrings {
   const _ExpressionMenuStrings({
-    required this.favorite,
-    required this.unfavorite,
     required this.copyId,
     required this.copyUrl,
     required this.openInBrowser,
@@ -196,8 +193,6 @@ class _ExpressionMenuStrings {
     ExpressionKind kind,
   ) => switch (kind) {
     ExpressionKind.emoji => _ExpressionMenuStrings(
-      favorite: l10n.emojiMenuFavorite,
-      unfavorite: l10n.emojiMenuUnfavorite,
       copyId: l10n.emojiMenuCopyId,
       copyUrl: l10n.emojiMenuCopyUrl,
       openInBrowser: l10n.emojiMenuOpenInBrowser,
@@ -206,8 +201,6 @@ class _ExpressionMenuStrings {
       cloned: l10n.emojiClonedToast,
     ),
     ExpressionKind.sticker => _ExpressionMenuStrings(
-      favorite: l10n.stickerMenuFavorite,
-      unfavorite: l10n.stickerMenuUnfavorite,
       copyId: l10n.stickerMenuCopyId,
       copyUrl: l10n.stickerMenuCopyUrl,
       openInBrowser: l10n.stickerMenuOpenInBrowser,
@@ -217,8 +210,6 @@ class _ExpressionMenuStrings {
     ),
   };
 
-  final String favorite;
-  final String unfavorite;
   final String copyId;
   final String copyUrl;
   final String openInBrowser;
@@ -253,24 +244,16 @@ class _FavoriteToggleItem extends ConsumerWidget {
             .value ??
         const <String>[];
     final bool isFavorite = favorites.contains(key);
-    final bool pinLabels = ref.watch(favoritesEnabledProvider);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String label = switch ((pinLabels, sticker, isFavorite)) {
-      (false, _, true) => strings.unfavorite,
-      (false, _, false) => strings.favorite,
-      (true, true, true) => l10n.stickerMenuUnpinFromTop,
-      (true, true, false) => l10n.stickerMenuPinToTop,
-      (true, false, true) => l10n.emojiMenuUnpinFromTop,
-      (true, false, false) => l10n.emojiMenuPinToTop,
+    final String label = switch ((sticker, isFavorite)) {
+      (true, true) => l10n.stickerMenuUnpinFromPicker,
+      (true, false) => l10n.stickerMenuPinToPicker,
+      (false, true) => l10n.emojiMenuUnpinFromPicker,
+      (false, false) => l10n.emojiMenuPinToPicker,
     };
     return FluxerMenuItem(
       label: label,
-      icon: switch ((pinLabels, isFavorite)) {
-        (true, true) => PhosphorIconsFill.pushPin,
-        (true, false) => PhosphorIconsBold.pushPin,
-        (false, true) => PhosphorIconsFill.star,
-        (false, false) => PhosphorIconsBold.star,
-      },
+      icon: PhosphorIconsFill.pushPin,
       onPressed: () {
         close();
         unawaited(

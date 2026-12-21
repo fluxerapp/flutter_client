@@ -68,6 +68,12 @@ class _QuickSwitcherDesktopBodyState
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.enter &&
+        FluxerKeyModifiers.current().controlOrMeta) {
+      _confirmSelection(inNewTab: true);
+      return KeyEventResult.handled;
+    }
     final HardwareKeyboard keyboard = HardwareKeyboard.instance;
     final bool ctrlOnly =
         keyboard.isControlPressed &&
@@ -169,7 +175,7 @@ class _QuickSwitcherDesktopBodyState
     );
   }
 
-  void _execute(QuickSwitcherResult result) {
+  void _execute(QuickSwitcherResult result, {bool inNewTab = false}) {
     if (!isQuickSwitcherExecutable(result)) {
       return;
     }
@@ -179,17 +185,18 @@ class _QuickSwitcherDesktopBodyState
         ref: ref,
         result: result,
         onClose: widget.onClose,
+        inNewTab: inNewTab,
       ),
     );
   }
 
-  void _confirmSelection() {
+  void _confirmSelection({bool inNewTab = false}) {
     final QuickSwitcherState state = ref.read(quickSwitcherProvider);
     if (state.selectedIndex < 0 ||
         state.selectedIndex >= state.results.length) {
       return;
     }
-    _execute(state.results[state.selectedIndex]);
+    _execute(state.results[state.selectedIndex], inNewTab: inNewTab);
   }
 
   @override
@@ -272,6 +279,8 @@ class _QuickSwitcherDesktopBodyState
                         _notifier.setSelectedIndex(index);
                       },
                       onExecute: _execute,
+                      onExecuteInNewTab: (QuickSwitcherResult result) =>
+                          _execute(result, inNewTab: true),
                       onContextMenu:
                           (QuickSwitcherResult result, Offset position) =>
                               unawaited(

@@ -12,6 +12,8 @@ class ServiceStatusIncidentRead extends _$ServiceStatusIncidentRead {
   Future<void> refresh() async {
     final ServiceStatusClient client = ServiceStatusClient();
     final ServiceStatusIncident? next = await client.fetchActiveIncident();
-    state = next;
+    if (ref.mounted) {
+      state = next;
+    }
   }
 }

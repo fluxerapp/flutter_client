@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/local_send_codec.dart';
+import 'package:fluxer_app/features/chat/providers/core/local_sends.dart';
 import 'package:fluxer_app/features/chat/providers/core/message_sender.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
@@ -37,21 +38,83 @@ class Outbox {
 
   Ref get ref => _ctx.ref;
 
-  final Map<String, Message> inFlightOptimisticMessages = <String, Message>{};
+  late final LocalSends _sends = ref.read(localSendsProvider);
 
-  final Map<String, int> sendsAwaitingReconnect = <String, int>{};
+  Map<String, Message> get inFlightOptimisticMessages =>
+      _sends.inFlightOptimisticMessages;
 
-  final Map<String, List<String>> _maybeCreatedSends = <String, List<String>>{};
+  Map<String, int> get sendsAwaitingReconnect => _sends.sendsAwaitingReconnect;
 
-  final Map<String, Future<_MaybeCreatedLookup>> _maybeCreatedLookups =
-      <String, Future<_MaybeCreatedLookup>>{};
+  Map<String, List<String>> get _maybeCreatedSends => _sends.maybeCreatedSends;
 
-  final Set<String> _maybeCreatedResolvers = <String>{};
+  Map<String, Future<MaybeCreatedLookup>> get _maybeCreatedLookups =>
+      _sends.maybeCreatedLookups;
 
-  final Map<String, Message> localSends = <String, Message>{};
+  Set<String> get _maybeCreatedResolvers => _sends.maybeCreatedResolvers;
 
-  final Map<String, RetrySendOptions> retrySendOptions =
-      <String, RetrySendOptions>{};
+  Map<String, Message> get localSends => _sends.localSends;
+
+  Map<String, RetrySendOptions> get retrySendOptions => _sends.retrySendOptions;
+
+  void Function() attachPeer() => _sends.addPeer(
+    this,
+    LocalSendPeer(
+      changed: _applyPeerChange,
+      discarded: _applyPeerDiscard,
+      holds: _holds,
+    ),
+  );
+
+  bool _holds(String channelId) =>
+      state.channelId == channelId ||
+      _ctx.parked.parkedWindows.containsKey(channelId);
+
+  bool channelHeldElsewhere(String channelId) =>
+      _sends.heldElsewhere(this, channelId);
+
+  void announceChanged(Message message) =>
+      _sends.announceChanged(this, message);
+
+  void announceDiscarded(Message message) =>
+      _sends.announceDiscarded(this, message);
+
+  void _applyPeerChange(Message message) {
+    if (state.channelId != message.channelId) {
+      return;
+    }
+    final int index = state.messages.indexWhere(
+      (Message m) => m.id == message.id,
+    );
+    if (index == -1) {
+      return;
+    }
+    final Message current = state.messages[index];
+    if (current.deliveryState == message.deliveryState &&
+        current.sendError == message.sendError) {
+      return;
+    }
+    final List<Message> next = List<Message>.from(state.messages);
+    next[index] = current.copyWith(
+      deliveryState: message.deliveryState,
+      sendError: message.sendError,
+    );
+    state = state.copyWith(
+      write: (messages: next, origin: MessagesOrigin.localMutation),
+    );
+  }
+
+  void _applyPeerDiscard(Message message) {
+    if (state.channelId != message.channelId) {
+      return;
+    }
+    final List<Message>? next = _ctx.removeIds(state.messages, {message.id});
+    if (next == null) {
+      return;
+    }
+    state = state.copyWith(
+      write: (messages: next, origin: MessagesOrigin.localMutation),
+    );
+  }
 
   void trackLocalSend(Message local) {
     final String? nonce = local.clientNonce;
@@ -67,6 +130,7 @@ class Outbox {
     if (local == null) {
       return;
     }
+    announceChanged(local);
     final String payload = encodeLocalSend(
       local,
       retrySendOptions[local.id],
@@ -106,6 +170,10 @@ class Outbox {
   }
 
   Future<void> restoreLocalSends(String userId) async {
+    if (_sends.restoredFor == userId) {
+      return;
+    }
+    _sends.restoredFor = userId;
     final List<db.LocalMessageSend> rows;
     try {
       rows = await ref
@@ -114,6 +182,9 @@ class Outbox {
           .getForAuthor(userId);
     } on Object catch (error) {
       talker.warning('[ChatViewModel] local send restore failed: $error');
+      if (_sends.restoredFor == userId) {
+        _sends.restoredFor = null;
+      }
       return;
     }
     if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
@@ -397,6 +468,7 @@ class Outbox {
     }
     retrySendOptions.remove(message.id);
     sendsAwaitingReconnect.remove(message.id);
+    announceDiscarded(message);
     final List<Message>? next = _ctx.removeIds(state.messages, {message.id});
     if (next == null) {
       return;
@@ -467,7 +539,7 @@ class Outbox {
   }
 
   Future<bool> _resolveMaybeCreatedSend(String optimisticMessageId) async {
-    final _MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
+    final MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
       optimisticMessageId,
     );
     if (lookup.error != null) {
@@ -487,7 +559,7 @@ class Outbox {
             !_maybeCreatedSends.containsKey(optimisticMessageId)) {
           return;
         }
-        final _MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
+        final MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
           optimisticMessageId,
         );
         if (lookup.error == null) {
@@ -499,15 +571,15 @@ class Outbox {
     }
   }
 
-  Future<_MaybeCreatedLookup> _lookupMaybeCreatedSend(
+  Future<MaybeCreatedLookup> _lookupMaybeCreatedSend(
     String optimisticMessageId,
   ) {
-    final Future<_MaybeCreatedLookup>? running =
+    final Future<MaybeCreatedLookup>? running =
         _maybeCreatedLookups[optimisticMessageId];
     if (running != null) {
       return running;
     }
-    final Future<_MaybeCreatedLookup> lookup = _runMaybeCreatedLookup(
+    final Future<MaybeCreatedLookup> lookup = _runMaybeCreatedLookup(
       optimisticMessageId,
     );
     _maybeCreatedLookups[optimisticMessageId] = lookup;
@@ -531,10 +603,10 @@ class Outbox {
         inFlightOptimisticMessages[optimisticMessageId];
   }
 
-  Future<_MaybeCreatedLookup> _runMaybeCreatedLookup(
+  Future<MaybeCreatedLookup> _runMaybeCreatedLookup(
     String optimisticMessageId,
   ) async {
-    const _MaybeCreatedLookup absent = (adopted: false, error: null);
+    const MaybeCreatedLookup absent = (adopted: false, error: null);
     final List<String>? attachmentFilenames =
         _maybeCreatedSends[optimisticMessageId];
     final Message? local = _unsentLocalMessage(optimisticMessageId);
@@ -594,7 +666,7 @@ class Outbox {
   Future<void> _resendLocalMessage(Message message) async {
     if (_maybeCreatedSends.containsKey(message.id) &&
         !_insideSendNonceDedupeWindow(message)) {
-      final _MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
+      final MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
         message.id,
       );
       if (!ref.mounted ||
@@ -625,7 +697,6 @@ class Outbox {
         replyMention: options?.replyMention ?? true,
         clientNonce: uploadNonce,
         stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
-        favoriteMemeId: options?.favoriteMemeId,
         favoriteItemId: options?.favoriteItemId,
         optimisticMessageId: message.id,
         uploadNotifier: ref.read(
@@ -668,7 +739,6 @@ class Outbox {
                     stickerIds: message.stickers
                         .map((MessageSticker s) => s.id)
                         .toList(),
-                    favoriteMemeId: options?.favoriteMemeId,
                     favoriteItemId: options?.favoriteItemId,
                     messageFlags: message.flags,
                     tts: options?.tts ?? false,
@@ -683,7 +753,6 @@ class Outbox {
         _ctx.sender.recordSentExpressions(
           content: message.content,
           stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
-          favoriteMemeId: options?.favoriteMemeId,
         );
       }
       commitDeliveredOptimisticSend(
@@ -715,15 +784,7 @@ class Outbox {
     }
   }
 
-  void reset() {
-    inFlightOptimisticMessages.clear();
-    localSends.clear();
-    retrySendOptions.clear();
-    sendsAwaitingReconnect.clear();
-    _maybeCreatedSends.clear();
-    _maybeCreatedLookups.clear();
-    _maybeCreatedResolvers.clear();
-  }
+  void reset() => _sends.resetFor(ref.read(currentUserIdProvider));
 }
 
 const List<Duration> _kMaybeCreatedLookupBackoff = <Duration>[
@@ -735,5 +796,3 @@ const List<Duration> _kMaybeCreatedLookupBackoff = <Duration>[
 ];
 
 const Duration _kSendNonceDedupeWindow = Duration(minutes: 4);
-
-typedef _MaybeCreatedLookup = ({bool adopted, Object? error});

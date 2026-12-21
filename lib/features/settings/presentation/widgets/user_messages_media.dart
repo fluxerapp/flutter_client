@@ -353,12 +353,6 @@ class UserMessagesMedia extends ConsumerWidget {
                               value: value,
                             ),
                       ),
-                      FluxerSettingsSwitchItem.grouped(
-                        label: l10n.messagesMediaAutocompleteSavedMediaLabel,
-                        value: chat.showMemesInExpressionAutocomplete,
-                        onChanged: (value) => chatNotifier
-                            .setShowMemesInExpressionAutocomplete(value: value),
-                      ),
                     ],
                   ),
                 ],

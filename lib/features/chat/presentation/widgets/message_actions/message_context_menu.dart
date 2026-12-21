@@ -20,7 +20,6 @@ import 'package:fluxer_app/features/chat/providers/messages/translation_provider
 import 'package:fluxer_app/features/chat/utils/messages/action_permissions.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/context_menu_item.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
@@ -255,7 +254,6 @@ class _MessageContextMenuItems extends ConsumerWidget {
     final bool hasSelection = selectedText.isNotEmpty;
     final MessageMediaMenuTarget? media = hostRef == null ? null : mediaTarget;
     final String? link = media == null ? linkUrl?.trim() : null;
-    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
     final List<List<Widget>> mediaGroups = media != null
         ? buildMessageMediaMenuGroups(
             context: context,
@@ -267,14 +265,12 @@ class _MessageContextMenuItems extends ConsumerWidget {
             runOnHost: (action) => _runOnHost(context, action),
           )
         : <List<Widget>>[_buildAttachmentItems(context, showMediaDeleteButton)];
-    final bool mediaFirst = favoritesEnabled && media != null;
+    final bool mediaFirst = media != null;
     void closeMenu() => Navigator.of(context).pop();
-    final FavoriteTarget? linkFavorite =
-        favoritesEnabled && link != null && link.isNotEmpty
+    final FavoriteTarget? linkFavorite = link != null && link.isNotEmpty
         ? messageLinkFavoriteTarget(l10n, message: message, url: link)
         : null;
-    final List<FavoriteTarget> stickerFavorites =
-        favoritesEnabled && media == null
+    final List<FavoriteTarget> stickerFavorites = media == null
         ? <FavoriteTarget>[
             for (final MessageSticker sticker in message.stickers)
               ?messageStickerFavoriteTarget(message: message, sticker: sticker),

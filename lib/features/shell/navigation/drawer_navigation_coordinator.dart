@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channel_content.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/availability_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/recent_channel_visit.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
@@ -68,8 +69,12 @@ class DrawerNavigationCoordinator {
 
   static void navigateToContent(ProviderContainer container, String path) {
     talker.debug('[DrawerNavigation] navigateToContent path=$path');
-    prepareForNavigation(container, path);
-    container.read(fluxerRouterProvider).go(path);
+    final ChatPanes panes = container.read(chatPanesProvider.notifier);
+    if (panes.takeNavigation(path)) {
+      return;
+    }
+    prepareForNavigation(panes.main, path);
+    panes.main.read(fluxerRouterProvider).go(path);
   }
 
   static int _selectGuildGeneration = 0;

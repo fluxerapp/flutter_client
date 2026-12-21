@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/inbox_tab_redirect.dart';
 import 'package:fluxer_app/features/notifications/providers/inbox_tab_request_provider.dart';
@@ -17,7 +16,6 @@ const Key _meKey = Key('me');
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  required bool favorites,
   required Size size,
 }) async {
   tester.view.physicalSize = size;
@@ -44,10 +42,7 @@ Future<ProviderContainer> _pump(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     pumpFluxerApp(
-      overrides: [
-        favoritesEnabledProvider.overrideWithValue(favorites),
-        inputModalityOverride(touch: size.width < 600),
-      ],
+      overrides: [inputModalityOverride(touch: size.width < 600)],
       child: MediaQuery(
         data: MediaQueryData(size: size),
         child: Router<Object>.withConfig(config: router),
@@ -64,29 +59,16 @@ void main() {
   ) async {
     final ProviderContainer container = await _pump(
       tester,
-      favorites: true,
       size: kDesktopTestViewportSize,
     );
     expect(find.byKey(_meKey), findsOneWidget);
     expect(container.read(inboxTabRequestProvider), InboxTab.bookmarks);
   });
 
-  testWidgets('the page stays when favorites is off', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer container = await _pump(
-      tester,
-      favorites: false,
-      size: kDesktopTestViewportSize,
-    );
-    expect(find.byKey(_pageKey), findsOneWidget);
-    expect(container.read(inboxTabRequestProvider), isNull);
-  });
-
   testWidgets('the page stays in the mobile layout', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, favorites: true, size: const Size(390, 844));
+    await _pump(tester, size: const Size(390, 844));
     expect(find.byKey(_pageKey), findsOneWidget);
   });
 }

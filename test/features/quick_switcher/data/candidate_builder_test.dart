@@ -21,30 +21,18 @@ void main() {
       expect(sets.settings.where((c) => c.section != null), isEmpty);
     });
 
-    for (final bool favoritesEnabled in <bool>[false, true]) {
-      test(
-        'names the favorites shortcut for favorites on: $favoritesEnabled',
-        () {
-          final QuickSwitcherCandidateSets sets = testCandidateSets(
-            hasFavorites: true,
-            favoritesEnabled: favoritesEnabled,
-          );
-
-          final QuickSwitcherVirtualGuildCandidate favorites = sets
-              .virtualGuilds
-              .singleWhere(
-                (QuickSwitcherVirtualGuildCandidate candidate) =>
-                    candidate.id == 'favorites',
-              );
-          expect(
-            favorites.title,
-            favoritesEnabled
-                ? testL10n.favoritesChannelsTitle
-                : testL10n.quickSwitcherFavoritesLabel,
-          );
-        },
+    test('names the favorites shortcut Favorite channels', () {
+      final QuickSwitcherCandidateSets sets = testCandidateSets(
+        hasFavorites: true,
       );
-    }
+
+      final QuickSwitcherVirtualGuildCandidate favorites = sets.virtualGuilds
+          .singleWhere(
+            (QuickSwitcherVirtualGuildCandidate candidate) =>
+                candidate.id == 'favorites',
+          );
+      expect(favorites.title, testL10n.favoritesChannelsTitle);
+    });
 
     test('builds a tab for every visible settings section', () {
       final Set<UserSettingsSection> visible = <UserSettingsSection>{

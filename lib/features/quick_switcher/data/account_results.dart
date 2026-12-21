@@ -1,4 +1,6 @@
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/quick_switcher/data/other_account_results.dart';
+import 'package:fluxer_app/features/quick_switcher/domain/other_account_index.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
@@ -6,6 +8,8 @@ List<QuickSwitcherResult> generateQuickSwitcherAccountResults({
   required String search,
   required List<StoredAccount> accounts,
   required FluxerLocalizations l10n,
+  List<QuickSwitcherOtherAccountIndex> loaded =
+      const <QuickSwitcherOtherAccountIndex>[],
 }) {
   final String query = search.trim().toLowerCase();
   final bool showDomain = accountsSpanSeveralInstances(accounts);
@@ -25,11 +29,18 @@ List<QuickSwitcherResult> generateQuickSwitcherAccountResults({
           account: account,
         ),
   ];
-  if (matches.isEmpty) {
+  final List<QuickSwitcherResult> destinations =
+      generateOtherAccountDestinationResults(
+        search: search,
+        accounts: loaded,
+        l10n: l10n,
+      );
+  if (matches.isEmpty && destinations.isEmpty) {
     return const <QuickSwitcherResult>[];
   }
   return <QuickSwitcherResult>[
     QuickSwitcherHeaderResult(title: l10n.quickSwitcherSectionOtherAccounts),
     ...matches,
+    ...destinations,
   ];
 }

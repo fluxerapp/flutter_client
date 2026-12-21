@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/thumb_hash_p
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/display/kind_glyph.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/gif_targets.dart';
 import 'package:fluxer_app/features/favorites/utils/media.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
@@ -97,19 +99,38 @@ class FavoriteThumbnail extends ConsumerWidget {
         color: colors.backgroundSecondary,
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) =>
-              _buildMedia(context, constraints.biggest, animatePicker),
+              _buildMedia(
+                context,
+                constraints.biggest,
+                animatePicker,
+                () => unawaited(
+                  ref
+                      .read(favoriteItemsProvider.notifier)
+                      .refreshForbiddenUrls(item.id),
+                ),
+              ),
         ),
       ),
     );
   }
 
-  Widget _buildMedia(BuildContext context, Size box, bool animatePicker) {
+  Widget _buildMedia(
+    BuildContext context,
+    Size box,
+    bool animatePicker,
+    VoidCallback onForbidden,
+  ) {
     if (item.isUnavailable) {
       return _MissingMedia(item: item, canRestore: canRestore, box: box);
     }
     if (item.kind == sdk.FavoriteKind.link) {
       if (item.proxyUrl != null) {
-        return _still(context, box, fit: BoxFit.cover);
+        return _still(
+          context,
+          box,
+          fit: BoxFit.cover,
+          onForbidden: onForbidden,
+        );
       }
       return _LinkCard(item: item, iconSize: _kLinkIconSize);
     }
@@ -124,6 +145,7 @@ class FavoriteThumbnail extends ConsumerWidget {
         placeholder: item.placeholder,
         hovered: hovering,
         focused: focused,
+        onForbidden: onForbidden,
       );
     }
     final double ratio = MediaQuery.devicePixelRatioOf(context);
@@ -151,12 +173,18 @@ class FavoriteThumbnail extends ConsumerWidget {
         playing: animatePicker || hovering,
         fit: fit,
         placeholder: MediaThumbHashPlaceholder(thumbHash: item.placeholder),
+        onForbidden: onForbidden,
       );
     }
-    return _still(context, box, fit: fit);
+    return _still(context, box, fit: fit, onForbidden: onForbidden);
   }
 
-  Widget _still(BuildContext context, Size box, {required BoxFit fit}) {
+  Widget _still(
+    BuildContext context,
+    Size box, {
+    required BoxFit fit,
+    required VoidCallback onForbidden,
+  }) {
     final double ratio = MediaQuery.devicePixelRatioOf(context);
     final String src = favoriteTileSrc(
       item,
@@ -176,6 +204,7 @@ class FavoriteThumbnail extends ConsumerWidget {
         memCacheWidth: _decodeWidth(item, box, ratio, fit: fit),
         placeholder: MediaThumbHashPlaceholder(thumbHash: item.placeholder),
         errorPlaceholder: fallback,
+        onForbidden: onForbidden,
       ),
     );
   }
@@ -274,7 +303,6 @@ class _MissingMedia extends StatelessWidget {
                     color: colors.textPrimaryMuted,
                     fontWeight: FontWeight.w500,
                     height: 16 / 12,
-                    letterSpacing: 0,
                   ),
                 ),
               ),
@@ -343,7 +371,6 @@ class _GlyphCard extends StatelessWidget {
                       style: context.textStyles.smallText.copyWith(
                         color: colors.textPrimary,
                         height: 16 / 12,
-                        letterSpacing: 0,
                       ),
                     ),
                   ),
@@ -394,7 +421,6 @@ class _LinkCard extends StatelessWidget {
                   style: context.textStyles.smallText.copyWith(
                     color: colors.textPrimary,
                     height: 16 / 12,
-                    letterSpacing: 0,
                   ),
                 ),
               ),
@@ -462,6 +488,11 @@ class FavoriteThumb extends ConsumerWidget {
         fit: BoxFit.cover,
         memCacheWidth: decodeWidth,
         placeholder: MediaThumbHashPlaceholder(thumbHash: item.placeholder),
+        onForbidden: () => unawaited(
+          ref
+              .read(favoriteItemsProvider.notifier)
+              .refreshForbiddenUrls(item.id),
+        ),
       );
     }
     return ExcludeSemantics(

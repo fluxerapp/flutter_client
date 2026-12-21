@@ -110,9 +110,7 @@ class EmbedVideo extends StatelessWidget {
                   actionScope: videoActionScope,
                   embedIndex: embedIndex,
                   downloadUrl: video.proxyUrl ?? video.url,
-                  contentHash: video.contentHash,
                   isMatureMedia: embed.isMatureMedia,
-                  favoritesRolloutOnly: true,
                   child: media,
                 );
           return Container(
@@ -164,6 +162,7 @@ class EmbedVideo extends StatelessWidget {
                           child: EmbedTitle(
                             title: embed.title!,
                             url: embed.url,
+                            channelId: channelId,
                           ),
                         ),
                     ],

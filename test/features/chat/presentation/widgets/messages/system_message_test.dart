@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/mention_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/reactions_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/system_message.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
@@ -89,6 +90,7 @@ Message _systemMessage(
   String content = '',
   List<String> mentionedUserIds = const [],
   MessageCall? call,
+  bool isMentioned = false,
 }) => Message(
   id: '1',
   channelId: 'c1',
@@ -100,6 +102,7 @@ Message _systemMessage(
   reactions: reactions,
   mentionedUserIds: mentionedUserIds,
   call: call,
+  isMentioned: isMentioned,
 );
 
 const MessageCall _sampleCall = MessageCall(
@@ -115,6 +118,7 @@ Future<void> _pumpSystemMessage(
   VoidCallback? onJumpToPinnedMessage,
   VoidCallback? onViewAllPins,
   UserSettingsViewModel Function()? userSettingsOverride,
+  bool hideMentionHighlight = false,
 }) async {
   final colorTheme = buildDarkColorTheme();
   await tester.pumpWidget(
@@ -169,6 +173,7 @@ Future<void> _pumpSystemMessage(
             onReaction: onReaction,
             onJumpToPinnedMessage: onJumpToPinnedMessage,
             onViewAllPins: onViewAllPins,
+            hideMentionHighlight: hideMentionHighlight,
           ),
         ),
       ),
@@ -221,6 +226,49 @@ void main() {
     expect(texts.where((String text) => text.startsWith('Pizza')), isNotEmpty);
     expect(find.bySemanticsLabel('Pizza :blob:'), findsOneWidget);
     semantics.dispose();
+  });
+
+  group('mention highlight', () {
+    testWidgets('highlights a poll result that mentions the viewer', (
+      tester,
+    ) async {
+      await _pumpSystemMessage(
+        tester,
+        message: _systemMessage(messageTypePollResult, isMentioned: true),
+      );
+
+      expect(find.byType(MessageMentionHighlight), findsOneWidget);
+    });
+
+    testWidgets('leaves poll results without a mention unhighlighted', (
+      tester,
+    ) async {
+      await _pumpSystemMessage(
+        tester,
+        message: _systemMessage(messageTypePollResult),
+      );
+
+      expect(find.byType(MessageMentionHighlight), findsNothing);
+    });
+
+    testWidgets('never highlights stage system messages', (tester) async {
+      await _pumpSystemMessage(
+        tester,
+        message: _systemMessage(messageTypeStageStart, isMentioned: true),
+      );
+
+      expect(find.byType(MessageMentionHighlight), findsNothing);
+    });
+
+    testWidgets('previews can hide the highlight', (tester) async {
+      await _pumpSystemMessage(
+        tester,
+        message: _systemMessage(messageTypePollResult, isMentioned: true),
+        hideMentionHighlight: true,
+      );
+
+      expect(find.byType(MessageMentionHighlight), findsNothing);
+    });
   });
 
   testWidgets('pin links invoke jump and view-all callbacks', (tester) async {

@@ -105,7 +105,6 @@ class AttachmentImage extends ConsumerWidget {
                 isExpired: attachment.expired ?? false,
                 proxyUrl: attachment.proxyUrl,
               ),
-              contentHash: attachment.contentHash,
               isMatureMedia: attachment.isMatureMedia,
               child: Stack(
                 children: [

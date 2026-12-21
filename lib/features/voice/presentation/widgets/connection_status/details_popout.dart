@@ -381,7 +381,6 @@ TextStyle _desktopSectionTitleStyle(BuildContext context) =>
       fontSize: 11,
       fontWeight: FontWeight.w700,
       height: 14 / 11,
-      letterSpacing: 0,
       color: context.colors.textTertiary,
     );
 

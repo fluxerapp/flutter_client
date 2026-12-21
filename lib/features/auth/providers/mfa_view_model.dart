@@ -147,9 +147,15 @@ class MfaViewModel extends _$MfaViewModel {
         case MfaMethod.webauthn:
           return;
       }
+      if (!ref.mounted) {
+        return;
+      }
 
       state = state.copyWith(isSubmitting: false, completedSession: session);
     } on AuthFailure catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         isSubmitting: false,
         error: _failureMessage(e, preferredField: 'code'),
@@ -157,6 +163,9 @@ class MfaViewModel extends _$MfaViewModel {
       );
     } on Exception catch (e) {
       talker.error('[MfaViewModel] Unexpected error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         isSubmitting: false,
         error: 'Verification failed. Please try again.',
@@ -208,19 +217,31 @@ class MfaViewModel extends _$MfaViewModel {
                 .read(authInstanceRuntimeConfigProvider)
                 .usernameSignIn,
           );
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         browserSignInLoading: false,
         completedSession: session,
       );
     } on BrowserSignInCancelledException {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(browserSignInLoading: false);
     } on AuthFailure catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         browserSignInLoading: false,
         error: _failureMessage(e),
       );
     } on Object catch (e) {
       talker.error('[MfaViewModel] Browser sign-in error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         browserSignInLoading: false,
         error: ref.read(appLocalizationsProvider).browserSignInFailed,
@@ -252,19 +273,31 @@ class MfaViewModel extends _$MfaViewModel {
         response: authResponse,
         challenge: options['challenge'] as String,
       );
+      if (!ref.mounted) {
+        return;
+      }
 
       state = state.copyWith(webauthnLoading: false, completedSession: session);
     } on AuthFailure catch (e) {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         webauthnLoading: false,
         error: _failureMessage(e),
         errorType: null,
       );
     } on PasskeyAuthCancelledException {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(webauthnLoading: false);
     } on AuthenticatorException catch (e) {
       talker.error('[MfaViewModel] Passkey error: $e');
       final (errorType, errorMessage) = mapPasskeyAuthError(e);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         webauthnLoading: false,
         errorType: errorType == LoginError.passkeyNoCredentials
@@ -274,6 +307,9 @@ class MfaViewModel extends _$MfaViewModel {
       );
     } on Object catch (e) {
       talker.error('[MfaViewModel] WebAuthn error: $e');
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         webauthnLoading: false,
         errorType: LoginError.passkeyFailed,

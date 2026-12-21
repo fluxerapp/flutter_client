@@ -79,12 +79,18 @@ class VoiceMediaDevices extends _$VoiceMediaDevices {
           .where((MediaDevice device) => device.kind == 'videoinput')
           .map(_mapDevice)
           .toList();
+      if (!ref.mounted) {
+        return;
+      }
       state = VoiceMediaDevicesState(
         audioInputs: withDefaultVoiceMediaDevice(audioInputs),
         audioOutputs: withDefaultVoiceMediaDevice(audioOutputs),
         videoInputs: withDefaultVoiceMediaDevice(videoInputs),
       );
     } on Object {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(isLoading: false);
     }
   }

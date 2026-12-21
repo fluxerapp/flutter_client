@@ -127,7 +127,8 @@ class FluxerBadge extends StatelessWidget {
   }
 }
 
-String formatBadgeCount(int count) => count > 99 ? '99+' : '$count';
+String formatBadgeCount(int count, {int max = 99}) =>
+    count > max ? '$max+' : '$count';
 
 class FluxerEntranceSettleScope extends StatefulWidget {
   const FluxerEntranceSettleScope({required this.child, super.key});

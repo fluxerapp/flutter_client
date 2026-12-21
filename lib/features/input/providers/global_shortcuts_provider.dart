@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_provider.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_state.dart';
@@ -72,11 +73,23 @@ class GlobalShortcuts extends _$GlobalShortcuts {
         ),
         (_, _) => _enqueueSync(),
       )
-      ..onDispose(() {
-        _listener = null;
-        unawaited(_stopHook());
-      });
+      ..listen<SessionVisibility>(sessionVisibilityProvider, (
+        _,
+        SessionVisibility next,
+      ) {
+        if (next != SessionVisibility.active) {
+          _emit(_matcher.releaseAll());
+          _release();
+          _setState(const GlobalShortcutsState());
+        }
+      })
+      ..onDispose(_release);
     return const GlobalShortcutsState();
+  }
+
+  void _release() {
+    _listener = null;
+    unawaited(_stopHook());
   }
 
   void attach(GlobalShortcutListener listener) {
@@ -162,8 +175,10 @@ class GlobalShortcuts extends _$GlobalShortcuts {
   }
 
   Future<void> _stopHook() async {
+    final MacInputHook? hook = _hook;
+    _hook = null;
     try {
-      await _hook?.stop();
+      await hook?.stop();
     } on Object catch (error, stackTrace) {
       talker.warning('[GlobalShortcuts] Stop failed', error, stackTrace);
     }

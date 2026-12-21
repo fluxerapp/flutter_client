@@ -14,10 +14,8 @@ void main() {
   test(
     'sidebar shows each guild its own nickname for a user in two guilds',
     () async {
-      clearVoiceParticipantUsersCache();
       final database.FluxerDatabase db = openTestDatabase();
       addTearDown(db.close);
-      addTearDown(clearVoiceParticipantUsersCache);
       await db.userDao.upsertUser(
         database.UsersCompanion.insert(id: 'u1', username: 'account'),
       );
@@ -82,10 +80,8 @@ void main() {
   );
 
   test('sidebar shows a participant whose user row arrives later', () async {
-    clearVoiceParticipantUsersCache();
     final database.FluxerDatabase db = openTestDatabase();
     addTearDown(db.close);
-    addTearDown(clearVoiceParticipantUsersCache);
     final ProviderContainer container = ProviderContainer(
       overrides: [fluxerDatabaseProvider.overrideWithValue(db)],
     );

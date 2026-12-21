@@ -26,14 +26,12 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/chat/data/composer_autocomplete_members.dart';
 import 'package:fluxer_app/features/chat/domain/composer_slash_command.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_panel.dart';
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/composer/mention_frecency_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provider.dart';
 import 'package:fluxer_app/features/chat/services/composer_autocomplete_trigger.dart';
@@ -53,7 +51,7 @@ import 'package:fluxer_app/features/favorites/data/items_repository.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/usage_ranks_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/collection.dart';
 import 'package:fluxer_app/features/favorites/utils/kind_icon.dart';
 import 'package:fluxer_app/features/favorites/utils/media.dart';
@@ -116,7 +114,6 @@ class ComposerAutocompleteField extends ConsumerStatefulWidget {
     this.slashSession,
     this.onSelectGif,
     this.onSelectSticker,
-    this.onSelectMeme,
     this.onSelectFavoriteItem,
     super.key,
   }) : assert(
@@ -152,8 +149,6 @@ class ComposerAutocompleteField extends ConsumerStatefulWidget {
   final ValueChanged<GifPickerGif>? onSelectGif;
 
   final ValueChanged<StickerEntry>? onSelectSticker;
-
-  final ValueChanged<FavoriteMeme>? onSelectMeme;
 
   final ValueChanged<FavoriteItem>? onSelectFavoriteItem;
 

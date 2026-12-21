@@ -45,9 +45,11 @@ class GuildPermissions extends _$GuildPermissions {
     final _GuildPermissionsOutcome outcome = (await _computePermissions(
       <String>[guildId],
     ))[guildId]!;
-    if (outcome.shouldCache && _isCurrent(generation, guildId, evictions)) {
-      _stale.remove(guildId);
-      state = <String, int>{...state, guildId: outcome.value};
+    if (ref.mounted) {
+      if (outcome.shouldCache && _isCurrent(generation, guildId, evictions)) {
+        _stale.remove(guildId);
+        state = <String, int>{...state, guildId: outcome.value};
+      }
     }
     return outcome.value;
   }
@@ -77,6 +79,9 @@ class GuildPermissions extends _$GuildPermissions {
         );
       }
     }
+    if (!ref.mounted) {
+      return;
+    }
     final Map<String, int> computed = <String, int>{
       for (final MapEntry<String, _GuildPermissionsOutcome> entry
           in outcomes.entries)
@@ -102,6 +107,9 @@ class GuildPermissions extends _$GuildPermissions {
       return;
     }
     _stale.remove(guildId);
+    if (!ref.mounted) {
+      return;
+    }
     state = <String, int>{...state, guildId: outcome.value};
   }
 

@@ -171,12 +171,6 @@ void main() {
     );
   });
 
-  test('buildMessageCreateBody sends a favorite meme id with no flags', () {
-    final body = buildMessageCreateBody(content: '', favoriteMemeId: 'meme-1');
-
-    expect(body, {'favorite_meme_id': 'meme-1'});
-  });
-
   test('buildMessageCreateBody sends a favorite item id', () {
     final body = buildMessageCreateBody(content: '', favoriteItemId: 'item-1');
 
@@ -215,14 +209,14 @@ void main() {
     expect(bodyDisabled['allowed_mentions'], {'replied_user': false});
   });
 
-  test('buildMessageCreateBody sends only sendable flags with a meme', () {
+  test('buildMessageCreateBody sends only sendable flags with a favorite', () {
     final body = buildMessageCreateBody(
       content: 'hi',
-      favoriteMemeId: 'meme-1',
+      favoriteItemId: 'item-1',
       messageFlags: MessageFlagBits.suppressNotifications,
     );
 
-    expect(body['favorite_meme_id'], 'meme-1');
+    expect(body['favorite_item_id'], 'item-1');
     expect(body['flags'], MessageFlagBits.suppressNotifications);
   });
 
@@ -307,13 +301,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
         ..httpClientAdapter = adapter;
       final client = FluxerClient(dio, baseUrl: 'https://api.fluxer.app/v1');
-      final repo = MessageRepository(
-        client,
-        dio,
-        db,
-        'me',
-        withSavedState: () => true,
-      );
+      final repo = MessageRepository(client, dio, db, 'me');
 
       await repo.loadMessagePage(channelId: 'channel-1');
 

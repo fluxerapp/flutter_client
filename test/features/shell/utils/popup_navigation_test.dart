@@ -39,12 +39,14 @@ void main() {
     testWidgets('pops a popup on a shell branch navigator', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          navigatorKey: homeBranchNavigatorKey,
+          navigatorKey: ShellNavigatorKeys.current.home,
           home: const Text('branch'),
         ),
       );
 
-      homeBranchNavigatorKey.currentState!.push(_LabeledPopupRoute('sheet'));
+      ShellNavigatorKeys.current.home.currentState!.push(
+        _LabeledPopupRoute('sheet'),
+      );
       await tester.pumpAndSettle();
       expect(find.text('sheet'), findsOneWidget);
 

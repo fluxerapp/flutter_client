@@ -15,7 +15,10 @@ class GuildDiscoverySettings extends _$GuildDiscoverySettings {
 
   Future<void> reload() async {
     state = const AsyncLoading<GuildDiscoverySettingsState>();
-    state = AsyncData<GuildDiscoverySettingsState>(await _loadState());
+    final GuildDiscoverySettingsState loaded = await _loadState();
+    if (ref.mounted) {
+      state = AsyncData<GuildDiscoverySettingsState>(loaded);
+    }
   }
 
   Future<GuildDiscoveryApplication?> submit({
@@ -54,16 +57,24 @@ class GuildDiscoverySettings extends _$GuildDiscoverySettings {
               application: application,
             ),
           );
+      if (!ref.mounted) {
+        return null;
+      }
       state = AsyncData<GuildDiscoverySettingsState>(
         updated.copyWith(isSubmitting: false),
       );
       await ref.read(guildRepositoryProvider).getServer(guildId);
+      if (!ref.mounted) {
+        return null;
+      }
       ref.invalidate(guildByIdProvider(guildId));
       return application;
     } on Object {
-      state = AsyncData<GuildDiscoverySettingsState>(
-        current.copyWith(isSubmitting: false),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildDiscoverySettingsState>(
+          current.copyWith(isSubmitting: false),
+        );
+      }
       rethrow;
     }
   }
@@ -78,6 +89,9 @@ class GuildDiscoverySettings extends _$GuildDiscoverySettings {
     );
     try {
       await ref.read(guildDiscoveryRepositoryProvider).withdraw(guildId);
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData<GuildDiscoverySettingsState>(
         GuildDiscoverySettingsState.fromStatus(
           GuildDiscoveryStatus(
@@ -87,11 +101,16 @@ class GuildDiscoverySettings extends _$GuildDiscoverySettings {
         ),
       );
       await ref.read(guildRepositoryProvider).getServer(guildId);
+      if (!ref.mounted) {
+        return;
+      }
       ref.invalidate(guildByIdProvider(guildId));
     } on Object {
-      state = AsyncData<GuildDiscoverySettingsState>(
-        current.copyWith(isWithdrawing: false),
-      );
+      if (ref.mounted) {
+        state = AsyncData<GuildDiscoverySettingsState>(
+          current.copyWith(isWithdrawing: false),
+        );
+      }
       rethrow;
     }
   }

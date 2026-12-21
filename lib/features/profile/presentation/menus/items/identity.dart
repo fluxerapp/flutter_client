@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/presentation/change_friend_nickname.dart';
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
@@ -6,6 +7,7 @@ import 'package:fluxer_app/features/profile/presentation/menus/items/scope.dart'
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/profile/utils/user_direct_actions.dart';
 import 'package:fluxer_app/features/profile/utils/user_menu_state.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -25,6 +27,8 @@ List<Widget> buildUserIdentityItems(UserMenuScope scope) {
         onPressed: () {
           scope.close();
           scope.ref
+              .read(chatPanesProvider.notifier)
+              .focused
               .read(composerFocusCoordinatorProvider)
               .insertUserMention(state.userId);
         },
@@ -37,6 +41,22 @@ List<Widget> buildUserIdentityItems(UserMenuScope scope) {
         icon: PhosphorIconsFill.chatCircle,
         onPressed: scope.run(
           (BuildContext host) => openDirectMessageWithUser(
+            host,
+            scope.ref,
+            state.userId,
+            blockedDisplayName: state.isBlocked ? state.displayName : null,
+          ),
+        ),
+      ),
+    if (!restricted &&
+        !state.isSelf &&
+        !state.directMessagesDisabled &&
+        ShellTabStrip.showsTabs(scope.hostContext))
+      FluxerMenuItem(
+        label: scope.l10n.tabsOpenInNew,
+        icon: PhosphorIconsFill.browsers,
+        onPressed: scope.run(
+          (BuildContext host) => openDirectMessageInNewTab(
             host,
             scope.ref,
             state.userId,

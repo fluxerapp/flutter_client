@@ -65,6 +65,9 @@ class MessageReactors extends _$MessageReactors {
     state = AsyncData(current.copyWith(isLoadingMore: true));
     try {
       final page = await _fetch(after: current.nextAfter);
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData(
         current.copyWith(
           users: [...current.users, ...page.users],
@@ -75,6 +78,9 @@ class MessageReactors extends _$MessageReactors {
         ),
       );
     } on Exception {
+      if (!ref.mounted) {
+        return;
+      }
       state = AsyncData(
         current.copyWith(
           isLoadingMore: false,

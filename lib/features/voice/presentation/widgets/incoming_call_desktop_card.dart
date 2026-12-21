@@ -255,7 +255,6 @@ class _IncomingVoiceCallDesktopCardState
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final TextStyle base = context.textStyles.bodyMedium.copyWith(
       color: _Palette.textPrimary,
-      letterSpacing: 0,
       decoration: TextDecoration.none,
     );
     final Widget card = DecoratedBox(

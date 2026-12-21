@@ -43,7 +43,6 @@ class FluxerGuildAcronym extends StatelessWidget {
     final TextStyle style = context.textStyles.smallText.copyWith(
       color: color ?? context.colors.textPrimary,
       fontWeight: FontWeight.w500,
-      letterSpacing: 0,
       height: 1,
       leadingDistribution: TextLeadingDistribution.even,
     );

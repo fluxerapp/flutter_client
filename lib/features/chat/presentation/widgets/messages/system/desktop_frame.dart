@@ -11,7 +11,9 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/me
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/message_context_menu.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_loader.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/quick_reaction_row.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/mention_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_action_bar.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/system_message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
@@ -238,7 +240,11 @@ class _SystemMessageDesktopFrameState
 
   @override
   Widget build(BuildContext context) {
-    final Color hoverTint = context.colors.backgroundModifierHover;
+    final Color hoverTint = SystemMessage.showsMentionHighlight(widget.message)
+        ? MessageMentionHighlight.kColor.withValues(
+            alpha: MessageMentionHighlight.kHoverOverlayAlpha,
+          )
+        : context.colors.backgroundModifierHover;
     return OverlayPortal(
       controller: _portal,
       overlayChildBuilder: _buildActionBarOverlay,

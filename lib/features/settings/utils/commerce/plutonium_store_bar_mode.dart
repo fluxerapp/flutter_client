@@ -16,6 +16,9 @@ PremiumStoreBarMode premiumStoreBarMode({
   if (status.isGiftSubscription) {
     return PremiumStoreBarMode.gift;
   }
+  if (status.hasBlockingStripeSubscription) {
+    return PremiumStoreBarMode.manage;
+  }
   final bool graceOrExpired =
       status.gracePeriodInfo.isInGracePeriod ||
       status.gracePeriodInfo.isExpired ||

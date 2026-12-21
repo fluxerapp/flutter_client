@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -41,9 +41,7 @@ Future<void> confirmAndDeleteMyMessagesInChannel(
           channelId: channelId,
           body: const SudoVerificationSchema(),
         );
-    if (ref.read(chatViewModelProvider).channelId == channelId) {
-      await ref.read(chatViewModelProvider.notifier).reloadCurrentChannel();
-    }
+    await reloadChannelEverywhere(ref.container, channelId);
     toast.show(
       FluxerToast(
         message: l10n.channelMenuDeletedYourMessages,

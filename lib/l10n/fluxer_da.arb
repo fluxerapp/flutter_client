@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "Føj DM til favoritter",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Fjern DM fra favoritter",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Føj gruppe-DM til favoritter",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Fjern gruppe-DM fra favoritter",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Skift vens kaldenavn",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF'er",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Medier",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Klistermærker",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Tilpasning af din avatar, banner, accentfarve og biografi for individuelle fællesskaber kræver Plutonium. Kaldenavn og pronominer i fællesskaber er gratis for alle.",
+    "perGuildPremiumUpsellText": "Du skal have Plutonium for at tilpasse dit banner, din accentfarve og din bio for de enkelte fællesskaber. Kaldenavne, avatarer og pronominer i fællesskaber er gratis for alle. Animerede avatarer kræver Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Favoritter",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Styr synligheden af favoritter i hele appen.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Slå favoritter til",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Når det er aktiveret, kan du markere kanaler som favoritter, og de vises i sektionen Favoritter. Når det er deaktiveret, skjules alle favorit-relaterede UI-elementer (knapper, menupunkter). Dine eksisterende favoritter bevares.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Favoritter",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Ingen favoritter endnu",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Stjernemarkér kanaler fra chat-headeren for at have dem her.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Velkommen til favoritter",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Dit personlige område med hurtig adgang til kanaler, direkte beskeder og grupper, du holder af. Tryk på stjernen på en kanal for at tilføje den her.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Ikke noget for dig? Slå det fra når som helst.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Deaktiver favoritter",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Føjet til favoritter",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Fjernet fra favoritter",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Favoritter skjult",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Sæt favoritter på lydløs",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Slå lydløs fra for favoritter",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Favorit-menu",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Opret kategori",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Andet",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Fjern fra favoritter",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Føj til favoritter",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Skjul favoritter",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Dette vil skjule alle favoritrelaterede UI-elementer, inklusive knapper og menupunkter. Dine eksisterende favoritter vil blive bevaret og kan genaktiveres når som helst fra Indstillinger > Avanceret > Udseende.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "Vis klistermærker i autofuldførelse af udtryk",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Vis gemte medier i autofuldførelse af udtryk",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "Forhåndsvisninger af DM-beskeder",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Direkte beskeder",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Favoritter",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Brugerindstillinger",
     "@quickSwitcherUserSettingsLabel": {
@@ -8725,18 +8637,6 @@
     "channelDetailsMembersOnline": "Online",
     "@channelDetailsMembersOnline": {
         "description": "Online members section header in channel details."
-    },
-    "savedMessagesEmptyTitle": "Ingen gemte beskeder",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Gem beskeder, så du kan finde dem senere.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Der er ikke mere at se her.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Fjern fra gemte beskeder",
     "@savedMessagesRemoveTooltip": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Føj til favoritter",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Fjern fra favoritter",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Ingen GIF-favoritter endnu",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Stjernemærk en GIF for at se den her.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Der gik noget galt. Prøv igen.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "midlertidigt utilgængelig",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Føj til gemte medier",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Fjern fra gemte medier",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Tilføj til URL-baserede GIF-favoritter",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Fjern fra URL-baserede GIF-favoritter",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Føj til gemte medier",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Navn",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Mine fantastiske medier",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternativ tekst",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Beskriv mediet",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Tags",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "sjov, reaktion, arbejde",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Kunne ikke opdatere gemte medier.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Navn er påkrævet.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Hvordan skal vi gemme dine GIF-favoritter?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Du kan gemme stjernemarkerede GIF'er som favoritter kun med URL eller uploade dem til dine gemte medier. Vælg den, der passer til, hvordan du bruger dem. Du kan ændre det når som helst i Indstillinger > Avanceret > Medier.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL-only favoritter (standard): synkroniseret på tværs af dine enheder, ingen upload, tæller ikke med i gemte medier. De originale medier kan forsvinde, hvis værten fjerner dem.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Gemte medier: uploadede, tagbare, søgbare og permanente, men de tæller med i din grænse for gemte medier.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Vi spørger kun én gang.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Brug kun URL (anbefalet)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Brug gemte medier",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Kameraoverførsler",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Medier",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Klistermærker",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Du skal bekræfte din e-mail, før du kan købe Fluxer Plutonium.",
     "premiumPerkCommunities": "Fællesskaber",
     "premiumPerkMessageCharacterLimit": "Tegnbegrænsning for beskeder",
-    "premiumPerkBookmarkedMessages": "Gemte beskeder",
     "premiumPerkFileUploadSize": "Størrelse på filupload",
     "premiumPerkUseAnimatedEmojis": "Brug animerede emojis",
     "premiumPerkVideoQuality": "Videokvalitet",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Videoopkaldsbaggrunde, du kan gemme",
     "storePlutoniumCompareCommunities": "Fællesskaber, du kan deltage i",
     "storePlutoniumCompareCharacters": "Tegn i en enkelt besked",
-    "storePlutoniumCompareBookmarks": "Beskeder, du kan gemme",
     "storePlutoniumCompareUpload": "Største fil, du kan uploade",
-    "storePlutoniumCompareSavedMedia": "Medieelementer, du kan gemme til senere",
     "storePlutoniumCompareAnimatedEmoji": "Brug animerede emojis i beskeder",
     "storePlutoniumCompareCustomEmoji": "Brug brugerdefinerede emojis og klistermærker i ethvert fællesskab",
     "storePlutoniumCompareAvatar": "Animeret avatar og profilbanner",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Zoom ud på logoet, når du forlader startskærmen",
     "advancedSettingKeyboardHintsLabel": "Tastaturtips",
     "advancedSettingKeyboardHintsDescription": "Vis genvejstips i værktøjstips",
-    "advancedSettingEnableFavoritesLabel": "Slå favoritter til",
-    "advancedSettingEnableFavoritesDescription": "Vis favoritter i hele appen",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Indstillinger for deltagelse i talekanal",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Bekræftelse eller dobbeltklik ved deltagelse i fællesskabets talekanaler",
     "advancedSettingRequireDoubleClickJoinLabel": "Kræv dobbeltklik for at deltage i talekanaler",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Bekræft, før du deltager i talekanaler",
     "advancedSettingAutoSendGifsLabel": "Send GIF'er automatisk, når de er valgt",
     "advancedSettingAutoSendGifsDescription": "Send automatisk GIF'er fra vælgeren uden bekræftelse",
-    "advancedSettingSaveGifFavoritesLabel": "Gem GIF-favoritter som gemte medier",
-    "advancedSettingSaveGifFavoritesDescription": "Vælg, hvordan GIF’er markeret som favoritter gemmes",
     "advancedSettingMediaButtonsLabel": "Medieknapper",
     "advancedSettingMediaButtonsDescription": "Tilpas, hvilke knapper og indikatorer der vises på mediefiler og indlejringer",
     "advancedSettingPreuploadAttachmentsLabel": "Upload vedhæftede filer før afsendelse",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Vis indikator for udløb af vedhæftet fil",
     "advancedSettingShowMediaDeleteLabel": "Vis slet-knap",
     "advancedSettingShowMediaDownloadLabel": "Vis download-knap",
-    "advancedSettingShowMediaFavoriteLabel": "Vis favoritknap",
     "advancedSettingShowSuppressEmbedsLabel": "Vis knap til at skjule indlejringer",
     "advancedSettingShowMessageActionBarLabel": "Vis handlingslinje for beskeder",
     "advancedSettingShowOnlyMoreButtonLabel": "Vis kun mere-knap",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Vis standardemojis i autofuldførelse af udtryk",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Vis tilpassede emojis i autofuldførelse af udtryk",
     "advancedSettingShowStickersAutocompleteLabel": "Vis klistermærker i autofuldførelse af udtryk",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Vis gemte medier i autofuldførelse af udtryk",
     "advancedSettingShowGifsButtonLabel": "Vis GIF-knap",
-    "advancedSettingShowMediaButtonLabel": "Vis medieknap",
     "advancedSettingShowStickersButtonLabel": "Vis knap til klistermærker",
     "advancedSettingShowEmojiButtonLabel": "Vis emoji-knap",
     "advancedSettingShowSendButtonLabel": "Vis send-knap",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Fokuser tekstfeltet",
     "keybindActionUploadFile": "Upload en fil",
     "keybindActionCopyChannelLink": "Kopiér kanallink",
-    "keybindActionToggleSavedMedia": "Åbn/luk gemte medier",
     "keybindActionSendVoiceMessage": "Send talebesked",
     "keybindActionAnswerCall": "Besvar det indgående opkald",
     "keybindActionDeclineCall": "Afvis indgående opkald",
@@ -17147,10 +16940,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Grænsen for gemte medier er nået",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Indhold blokeret",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Du har nået grænsen på {count, plural, one {{count} gemt medieelement} other {{count} gemte medieelementer}}. Fjern et for at tilføje et nyt.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Emojinavne kan kun indeholde bogstaver, tal og understregninger.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Hvis du vil vælge \"Vis\" her, så åbn Fluxer på nettet eller på computeren, gå til \"Privatliv\" i dine indstillinger, og slå \"Tillad 18+-indhold på iPhone og iPad\" til.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Rediger",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Rediger gemte medier",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Slet gemte medier",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Vil du fjerne \"{name}\" fra dine gemte medier?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Kunne ikke slette gemte medier.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Søg i gemte medier",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Gemte medier er ikke tilgængelige",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Prøv igen om et øjeblik.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Ingen gemte medier",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Gem medier fra beskeder for at se dem her.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Ingen resultater",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Prøv et andet søgeord eller filter.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Alle",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Billeder",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videoer",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Lyd",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF'er",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

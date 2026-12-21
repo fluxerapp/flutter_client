@@ -268,6 +268,9 @@ class UnreadDmChannels extends _$UnreadDmChannels {
   }
 
   void _publish() {
+    if (!ref.mounted) {
+      return;
+    }
     final ReadStateWriteBatcher batcher = ref.read(
       readStateWriteBatcherProvider,
     );

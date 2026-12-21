@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/ip_authorization_challenge.dart';
 import 'package:fluxer_app/features/auth/providers/ip_authorization_view_model.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -16,7 +17,7 @@ class IpAuthorizationScreen extends ConsumerWidget {
   });
 
   final IpAuthorizationChallenge challenge;
-  final VoidCallback onAuthorized;
+  final ValueChanged<AuthSession> onAuthorized;
   final VoidCallback onBack;
 
   @override
@@ -40,8 +41,8 @@ class IpAuthorizationScreen extends ConsumerWidget {
         challenge.resendAvailableIn,
       ),
       (_, next) {
-        if (next.completedSession != null) {
-          onAuthorized();
+        if (next.completedSession case final AuthSession session) {
+          onAuthorized(session);
         }
       },
     );

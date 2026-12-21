@@ -1531,18 +1531,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   }
 
   @override
-  String get dmFavoriteDm => 'Добавить личный чат в избранное';
-
-  @override
-  String get dmUnfavoriteDm => 'Удалить личный чат из избранного';
-
-  @override
-  String get dmFavoriteGroupDm => 'Добавить групповой чат в избранное';
-
-  @override
-  String get dmUnfavoriteGroupDm => 'Удалить групповой чат из избранного';
-
-  @override
   String get dmChangeFriendNickname => 'Изменить никнейм друга';
 
   @override
@@ -1778,19 +1766,10 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get emojiInfoVerifiedCommunity => 'Подтвержденное сообщество';
 
   @override
-  String get emojiInfoAddToFavorites => 'Добавить в избранное';
-
-  @override
-  String get emojiInfoRemoveFromFavorites => 'Удалить из избранного';
-
-  @override
   String get emojiFrequentlyUsed => 'Часто используемые';
 
   @override
   String get emojiTabGifs => 'GIF-файлы';
-
-  @override
-  String get emojiTabMedia => 'Медиа';
 
   @override
   String get emojiTabStickers => 'Стикеры';
@@ -1815,7 +1794,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get gifPickerFavoritesEmptyDescription =>
-      'Добавьте GIF в избранное, чтобы увидеть его здесь.';
+      'Add a GIF to Favorites to see it here.';
 
   @override
   String get gifPickerTrending => 'Популярные GIF-файлы';
@@ -2376,7 +2355,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get perGuildPremiumUpsellText =>
-      'Настройка вашего аватара, баннера, основного цвета и биографии для отдельных сообществ требует Plutonium. Никнейм и местоимения в сообществе бесплатны для всех.';
+      'Для настройки баннера, акцентного цвета и раздела «О себе» для отдельных сообществ требуется Plutonium. Никнеймы, аватары и местоимения в сообществах доступны всем бесплатно. Для анимированных аватаров требуется Plutonium.';
 
   @override
   String get avatarModeInherit => 'Использовать глобальный профиль';
@@ -4712,6 +4691,22 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get communityAdultsOnlyMessage => 'This community is for adults only.';
 
   @override
+  String get ageRangeUnlockDeclined =>
+      'No age range was shared, so images and videos in 18+ channels still start blurred. You can still tap each one to show it.';
+
+  @override
+  String get ageRangeUnlockUnavailableGoogle =>
+      'Google Play couldn\'t share an age range on this device. Check that the Play Store and Google Play services are up to date, then try again.';
+
+  @override
+  String get ageRangeUnlockNotNeeded =>
+      'Images and videos in 18+ channels don\'t start blurred where you are, so you don\'t need to share an age range.';
+
+  @override
+  String get ageRangeUnlockDeviceNotTrusted =>
+      'Google Play couldn\'t confirm this device, so Fluxer can\'t use an age range from it. This can happen on devices that aren\'t Play Protect certified.';
+
+  @override
   String get ageRangeUnlockDateOfBirthRequired =>
       'Your account needs a date of birth before Fluxer can use your age range.';
 
@@ -5408,31 +5403,28 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'Показывать раздел «Сейчас онлайн» на главном экране, чтобы видеть друзей в голосовых каналах. Вы увидите предпросмотр, в каком это канале, кто уже там и как быстро присоединиться.';
 
   @override
-  String get lookAndFeelFavoritesSectionTitle => 'Избранное';
+  String get lookAndFeelFavoritesSectionTitle => 'Favorite channels';
 
   @override
   String get lookAndFeelFavoritesSectionDescription =>
       'Управляйте видимостью избранного во всем приложении.';
 
   @override
-  String get lookAndFeelEnableFavoritesLabel => 'Включить избранное';
+  String get lookAndFeelEnableFavoritesLabel => 'Show Favorite channels';
 
   @override
   String get lookAndFeelEnableFavoritesDescription =>
       'Когда включено, вы можете добавлять каналы в избранное, и они будут отображаться в разделе «Избранное». Когда выключено, все элементы интерфейса, связанные с избранным (кнопки, пункты меню), будут скрыты. Ваши существующие избранные будут сохранены.';
 
   @override
-  String get favoritesTitle => 'Избранное';
-
-  @override
-  String get favoritesEmptyTitle => 'Пока нет избранного';
+  String get favoritesEmptyTitle => 'No favorite channels yet';
 
   @override
   String get favoritesEmptyDescription =>
       'Отмечайте каналы звездочкой в заголовке чата, чтобы они отображались здесь.';
 
   @override
-  String get favoritesWelcomeTitle => 'Добро пожаловать в избранное';
+  String get favoritesWelcomeTitle => 'Welcome to Favorite channels';
 
   @override
   String get favoritesWelcomeDescription =>
@@ -5442,25 +5434,25 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get favoritesWelcomeTip => 'Не подходит? Отключите в любой момент.';
 
   @override
-  String get favoritesDisableButton => 'Отключить избранное';
+  String get favoritesDisableButton => 'Hide Favorite channels';
 
   @override
-  String get favoritesAddedToast => 'Добавлено в избранное';
+  String get favoritesAddedToast => 'Added to Favorite channels';
 
   @override
-  String get favoritesRemovedToast => 'Удалено из избранного';
+  String get favoritesRemovedToast => 'Removed from Favorite channels';
 
   @override
-  String get favoritesHiddenToast => 'Избранное скрыто';
+  String get favoritesHiddenToast => 'Favorite channels hidden';
 
   @override
-  String get favoritesMute => 'Отключить уведомления избранного';
+  String get favoritesMute => 'Mute Favorite channels';
 
   @override
-  String get favoritesUnmute => 'Включить уведомления избранного';
+  String get favoritesUnmute => 'Unmute Favorite channels';
 
   @override
-  String get favoritesHeaderMenu => 'Меню избранного';
+  String get favoritesHeaderMenu => 'Open Favorite channels menu';
 
   @override
   String get favoritesCreateCategory => 'Создать категорию';
@@ -5493,139 +5485,10 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get favoritesOtherCategory => 'Другое';
 
   @override
-  String get favoritesRemoveFromFavorites => 'Удалить из избранного';
-
-  @override
-  String get favoritesAddToFavorites => 'Добавить в избранное';
-
-  @override
-  String get favoritesAddToSavedMedia => 'Добавить в сохраненные медиа';
-
-  @override
-  String get favoritesRemoveFromSavedMedia => 'Удалить из сохраненных медиа';
-
-  @override
-  String get favoritesAddToUrlOnlyGifFavorites =>
-      'Добавить в избранные GIF (только по URL)';
-
-  @override
-  String get favoritesRemoveFromUrlOnlyGifFavorites =>
-      'Удалить из избранных GIF (только по URL)';
-
-  @override
-  String get savedMediaAddTitle => 'Добавить в сохраненные медиа';
-
-  @override
-  String get savedMediaFormNameLabel => 'Название';
-
-  @override
-  String get savedMediaFormNameHint => 'Мой классный медиафайл';
-
-  @override
-  String get savedMediaFormAltTextLabel => 'Альтернативный текст';
-
-  @override
-  String get savedMediaFormAltTextHint => 'Опишите медиафайл';
-
-  @override
-  String get savedMediaFormTagsLabel => 'Теги';
-
-  @override
-  String get savedMediaFormTagsHint => 'смешное, реакция, работа';
-
-  @override
-  String get savedMediaSaveError => 'Не удалось обновить сохранённые медиа.';
-
-  @override
-  String get savedMediaNameRequired => 'Укажите название.';
-
-  @override
-  String get savedMediaEdit => 'Изменить';
-
-  @override
-  String get savedMediaEditTitle => 'Изменить сохраненные медиа';
-
-  @override
-  String get savedMediaDeleteTitle => 'Удалить сохраненные медиа';
-
-  @override
-  String savedMediaDeleteConfirm(String name) {
-    return 'Удалить «$name» из сохраненных медиа?';
-  }
-
-  @override
-  String get savedMediaDeleteFailed => 'Не удалось удалить сохраненные медиа.';
-
-  @override
-  String get savedMediaSearchHint => 'Поиск сохраненных медиа';
-
-  @override
-  String get savedMediaUnavailableTitle => 'Сохраненные медиа недоступны';
-
-  @override
-  String get savedMediaUnavailableBody => 'Повторите попытку позже.';
-
-  @override
-  String get savedMediaEmptyTitle => 'Нет сохраненных медиа';
-
-  @override
-  String get savedMediaEmptyBody =>
-      'Сохраняйте медиа из сообщений, чтобы видеть их здесь.';
-
-  @override
-  String get savedMediaNoResultsTitle => 'Нет результатов';
-
-  @override
-  String get savedMediaNoResultsBody =>
-      'Попробуйте другой поисковый запрос или фильтр.';
-
-  @override
-  String get savedMediaFilterAll => 'Все';
-
-  @override
-  String get savedMediaFilterImages => 'Изображения';
-
-  @override
-  String get savedMediaFilterVideos => 'Видео';
-
-  @override
-  String get savedMediaFilterAudio => 'Аудио';
-
-  @override
-  String get savedMediaFilterGifs => 'GIF-файлы';
-
-  @override
   String get savedMediaGifBadge => 'GIF';
 
   @override
-  String get gifFavoriteFirstTimeTitle =>
-      'Как сохранять ваши любимые GIF-файлы?';
-
-  @override
-  String get gifFavoriteFirstTimeDescription =>
-      'Вы можете сохранять понравившиеся GIF-файлы как избранные только по URL или загружать их в сохраненные медиа. Выберите вариант, который подходит вам. Вы можете изменить его в любое время в Настройки > Дополнительно > Медиа.';
-
-  @override
-  String get gifFavoriteFirstTimeUrlOnlyDetails =>
-      'Избранное только по ссылке (по умолчанию): синхронизируется между вашими устройствами, без загрузки, не учитывается в сохраненных медиа. Оригинальные медиа могут исчезнуть, если их удалит хост.';
-
-  @override
-  String get gifFavoriteFirstTimeSavedMediaDetails =>
-      'Сохраненные медиа: загруженные, с тегами, доступные для поиска и постоянные, но учитываются в лимите сохраненных медиа.';
-
-  @override
-  String get gifFavoriteFirstTimeHint => 'Мы спросим только один раз.';
-
-  @override
-  String get gifFavoriteFirstTimeUseUrlOnly =>
-      'Использовать только URL (рекомендуется)';
-
-  @override
-  String get gifFavoriteFirstTimeUseSavedMedia =>
-      'Использовать сохранённые медиа';
-
-  @override
-  String get favoritesHideConfirmTitle => 'Скрыть избранное';
+  String get favoritesHideConfirmTitle => 'Hide Favorite channels';
 
   @override
   String get favoritesHideConfirmDescription =>
@@ -5835,10 +5698,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String get messagesMediaAutocompleteStickersLabel =>
       'Показывать стикеры в автозавершении выражений';
-
-  @override
-  String get messagesMediaAutocompleteSavedMediaLabel =>
-      'Показывать сохраненные медиа в автозавершении выражений';
 
   @override
   String get accessibilitySaturationTitle => 'Насыщенность';
@@ -8448,9 +8307,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String get composerAutocompleteOptionalArgumentsHeading =>
       'Необязательные аргументы';
-
-  @override
-  String get composerAutocompleteMediaHeading => 'Медиа';
 
   @override
   String get composerAutocompleteStickersHeading => 'Стикеры';
@@ -11196,9 +11052,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get premiumPerkMessageCharacterLimit => 'Лимит символов в сообщении';
 
   @override
-  String get premiumPerkBookmarkedMessages => 'Сообщения в закладках';
-
-  @override
   String get premiumPerkFileUploadSize => 'Размер загружаемого файла';
 
   @override
@@ -11251,16 +11104,8 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get storePlutoniumCompareCharacters => 'Символов в одном сообщении';
 
   @override
-  String get storePlutoniumCompareBookmarks =>
-      'Сообщения, которые можно добавить в закладки';
-
-  @override
   String get storePlutoniumCompareUpload =>
       'Максимальный размер загружаемого файла';
-
-  @override
-  String get storePlutoniumCompareSavedMedia =>
-      'Медиафайлы, которые можно сохранить на потом';
 
   @override
   String get storePlutoniumCompareAnimatedEmoji =>
@@ -12622,11 +12467,11 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'Всплывающие подсказки для сочетаний клавиш';
 
   @override
-  String get advancedSettingEnableFavoritesLabel => 'Включить избранное';
+  String get advancedSettingEnableFavoritesLabel => 'Show Favorite channels';
 
   @override
   String get advancedSettingEnableFavoritesDescription =>
-      'Показывать избранное во всем приложении';
+      'Show Favorite channels in the community list and menus';
 
   @override
   String get advancedSettingVoiceChannelJoinBehaviorLabel =>
@@ -12651,14 +12496,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String get advancedSettingAutoSendGifsDescription =>
       'Автоматически отправлять GIF из панели выбора без подтверждения';
-
-  @override
-  String get advancedSettingSaveGifFavoritesLabel =>
-      'Сохранять избранные GIF как сохраненные медиа';
-
-  @override
-  String get advancedSettingSaveGifFavoritesDescription =>
-      'Выберите, как хранить избранные GIF-файлы';
 
   @override
   String get advancedSettingMediaButtonsLabel => 'Кнопки медиа';
@@ -12772,7 +12609,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get advancedSettingShowMediaFavoriteLabel =>
-      'Показывать кнопку «Избранное»';
+      'Show Add to Favorites button on media';
 
   @override
   String get advancedSettingShowSuppressEmbedsLabel =>
@@ -12807,14 +12644,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'Показывать стикеры в автозавершении выражений';
 
   @override
-  String get advancedSettingShowSavedMediaAutocompleteLabel =>
-      'Показывать сохраненные медиа в автозавершении выражений';
-
-  @override
   String get advancedSettingShowGifsButtonLabel => 'Показывать кнопку GIF';
-
-  @override
-  String get advancedSettingShowMediaButtonLabel => 'Показывать кнопку медиа';
 
   @override
   String get advancedSettingShowStickersButtonLabel =>
@@ -13237,9 +13067,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get quickSwitcherDirectMessagesLabel => 'Личные сообщения';
 
   @override
-  String get quickSwitcherFavoritesLabel => 'Избранное';
-
-  @override
   String get quickSwitcherUserSettingsLabel => 'Настройки пользователя';
 
   @override
@@ -13249,14 +13076,8 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get quickSwitcherBookmarksLabel => 'Закладки';
 
   @override
-  String get savedMessagesEmptyTitle => 'Нет закладок';
-
-  @override
   String get savedMessagesEmptyBody =>
-      'Добавляйте сообщения в закладки, чтобы сохранить их на потом.';
-
-  @override
-  String get savedMessagesEndBody => 'Здесь больше нечего смотреть.';
+      'Bookmark a message to find it here later.';
 
   @override
   String get savedMessagesRemoveTooltip => 'Удалить из закладок';
@@ -17157,10 +16978,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get keybindActionCopyChannelLink => 'Скопировать ссылку на канал';
 
   @override
-  String get keybindActionToggleSavedMedia =>
-      'Показать/скрыть сохраненные медиа';
-
-  @override
   String get keybindActionSendVoiceMessage => 'Отправить голосовое сообщение';
 
   @override
@@ -18318,22 +18135,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       one: '$count закладка',
     );
     return 'У вас уже $_temp0. Удалите одну, чтобы добавить новую.';
-  }
-
-  @override
-  String get savedMediaLimitTitle => 'Достигнут лимит сохраненных медиа';
-
-  @override
-  String savedMediaLimitMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count сохранённого медиафайла',
-      many: '$count сохранённых медиафайлов',
-      few: '$count сохранённых медиафайла',
-      one: '$count сохранённый медиафайл',
-    );
-    return 'Достигнут лимит в $_temp0. Удалите один, чтобы добавить новый.';
   }
 
   @override
@@ -19677,12 +19478,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get reactionTooltipViewAll => 'Click to view all reactions';
 
   @override
-  String get emojiMenuFavorite => 'Favorite emoji';
-
-  @override
-  String get emojiMenuUnfavorite => 'Unfavorite emoji';
-
-  @override
   String get emojiMenuCopyUrl => 'Copy emoji URL';
 
   @override
@@ -19690,12 +19485,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get emojiMenuCopyId => 'Copy emoji ID';
-
-  @override
-  String get stickerMenuFavorite => 'Favorite sticker';
-
-  @override
-  String get stickerMenuUnfavorite => 'Unfavorite sticker';
 
   @override
   String get stickerMenuCopyId => 'Copy sticker ID';
@@ -19726,79 +19515,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String stickerClonedToast(String stickerName, String targetName) {
     return 'Cloned sticker $stickerName to $targetName';
-  }
-
-  @override
-  String get gifPickerImportFavorites => 'Import GIFs';
-
-  @override
-  String get gifPickerExportFavorites => 'Export GIF URLs';
-
-  @override
-  String get gifExportFailed => 'Couldn\'t export GIF URLs';
-
-  @override
-  String get gifImportTitle => 'Import favorite GIFs';
-
-  @override
-  String get gifImportUrlsLabel => 'GIF URLs';
-
-  @override
-  String get gifImportInstructions => 'Paste GIF URLs below, one per line.';
-
-  @override
-  String get gifImportLimitReached => 'You\'re at the favorite GIF limit.';
-
-  @override
-  String get gifImportStart => 'Import';
-
-  @override
-  String get gifImportCancel => 'Cancel import';
-
-  @override
-  String get gifImportClose => 'Close';
-
-  @override
-  String get gifImportDone => 'Done';
-
-  @override
-  String get gifImportMore => 'Import more';
-
-  @override
-  String get gifImportBackground =>
-      'You can close this modal. The import will continue in the background.';
-
-  @override
-  String gifImportProgress(
-    int processedCount,
-    int totalCount,
-    int importedCount,
-  ) {
-    return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
-  }
-
-  @override
-  String gifImportComplete(int importedCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      importedCount,
-      locale: localeName,
-      other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String gifImportCompleteWithSkipped(int importedCount, int skippedCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      importedCount,
-      locale: localeName,
-      other:
-          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
-      one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -20275,6 +19991,12 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get userProfileMutualGroupsTitle => 'Mutual groups';
+
+  @override
+  String get keybindCheatsheetSearch => 'Search keybinds';
+
+  @override
+  String get keybindCheatsheetEmpty => 'No keybinds found';
 
   @override
   String get keybindCheatsheetTitle => 'Keybinds';
@@ -21461,18 +21183,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   }
 
   @override
-  String pickerA11ySavedMediaItem(String name, String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {
-      'image': '$name, image',
-      'gif': '$name, GIF',
-      'video': '$name, video',
-      'audio': '$name, audio',
-      'other': '$name',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String pickerA11yGalleryPhoto(int position, int total) {
     final intl.NumberFormat positionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -22551,7 +22261,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get pollPrivacyAnonymous =>
-      'Anonymous poll. Other members and moderators can\'t see how you vote.';
+      'Anonymous poll. Nobody else can see how you vote.';
 
   @override
   String get pollPrivacyAnonymousGroup =>
@@ -23130,6 +22840,135 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get favoriteItemsSizeUnitTerabyte => 'TB';
 
   @override
+  String favoriteLinkOpen(String filename) {
+    return 'Open $filename';
+  }
+
+  @override
+  String get favoriteLinkRole => 'favorite link';
+
+  @override
+  String favoriteItemsShowProviderGifs(String gifProviderName) {
+    return 'Show $gifProviderName GIFs';
+  }
+
+  @override
+  String favoriteItemsProviderGifsHidden(String gifProviderName) {
+    return '$gifProviderName GIFs are hidden';
+  }
+
+  @override
+  String favoriteItemsAllProviderGifs(String gifProviderName) {
+    return 'All your favorites are $gifProviderName GIFs.';
+  }
+
+  @override
+  String gifPickerFavoriteProviderGifs(String gifProviderName) {
+    return 'Favorite $gifProviderName GIFs';
+  }
+
+  @override
+  String get gifPickerFavoriteGifOptions => 'Favorite GIF options';
+
+  @override
+  String gifPickerProviderGifsOnly(String gifProviderName) {
+    return '$gifProviderName GIFs only';
+  }
+
+  @override
+  String gifPickerNoFavoriteProviderGifs(String gifProviderName) {
+    return 'No favorite $gifProviderName GIFs';
+  }
+
+  @override
+  String gifPickerTurnOffProviderGifsOnly(String gifProviderName) {
+    return 'Turn off $gifProviderName GIFs only in the menu to see all your favorite GIFs.';
+  }
+
+  @override
+  String get favoriteItemsLinksPlaceholder => 'Paste one or more links';
+
+  @override
+  String favoriteItemsLinkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links',
+      one: '$count link',
+      zero: 'No links found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteItemsTooManyLinks(int max) {
+    return 'You can add up to $max links at a time. Remove some and try again.';
+  }
+
+  @override
+  String favoriteItemsLinksFailedIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'These links couldn\'t be added. Fix them or remove them, then try again.',
+      one: 'This link couldn\'t be added. Fix it or remove it, then try again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsLinksFailedList => 'Links that couldn\'t be added';
+
+  @override
+  String get favoriteItemsLinkReasonInvalid => 'This is not a valid link.';
+
+  @override
+  String favoriteItemsLinkReasonUnsupported(String productName) {
+    return '$productName couldn\'t open this link.';
+  }
+
+  @override
+  String get favoriteItemsLinkReasonBlocked => 'Blocked by our safety systems.';
+
+  @override
+  String get favoriteItemsLinkReasonFailed =>
+      'Something went wrong. Try again.';
+
+  @override
+  String favoriteItemsAddingLink(int done, int total) {
+    return 'Adding link $done of $total';
+  }
+
+  @override
+  String get favoriteItemsAddingLinksSpoken => 'Adding links to Favorites';
+
+  @override
+  String favoriteItemsLinksAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count links to Favorites',
+      one: 'Added $count link to Favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteItemsLinksAlreadyFavorite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links were already in your Favorites',
+      one: '$count link was already in your Favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsLinksCancelled => 'Stopped adding links';
+
+  @override
   String get favoriteItemsAddToFavorites => 'Add to Favorites';
 
   @override
@@ -23146,16 +22985,16 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'Remove from Favorite channels';
 
   @override
-  String get emojiMenuPinToTop => 'Pin to top';
+  String get emojiMenuPinToPicker => 'Pin to emoji picker';
 
   @override
-  String get emojiMenuUnpinFromTop => 'Unpin from top';
+  String get emojiMenuUnpinFromPicker => 'Unpin from emoji picker';
 
   @override
-  String get stickerMenuPinToTop => 'Pin to top';
+  String get stickerMenuPinToPicker => 'Pin to sticker picker';
 
   @override
-  String get stickerMenuUnpinFromTop => 'Unpin from top';
+  String get stickerMenuUnpinFromPicker => 'Unpin from sticker picker';
 
   @override
   String get bookmarksSearchPlaceholder => 'Search bookmarks';
@@ -23167,11 +23006,11 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get bookmarksNoLongerAvailable => 'No longer available';
 
   @override
-  String get bookmarksEditedAfterSave => 'Edited after you saved it';
+  String get bookmarksEditedAfterSave => 'Edited after you bookmarked it';
 
   @override
   String bookmarksSavedOn(String date) {
-    return 'Saved $date';
+    return 'Bookmarked $date';
   }
 
   @override
@@ -23216,7 +23055,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get bookmarksLostAccess =>
-      'You lost access to this saved message. Remove?';
+      'You lost access to this bookmarked message. Remove the bookmark?';
 
   @override
   String get bookmarksRemove => 'Remove';
@@ -23408,7 +23247,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.';
 
   @override
-  String get favoriteItemsUploadFile => 'Upload file';
+  String get favoriteItemsUploadFiles => 'Upload files';
 
   @override
   String get favoriteItemsDropToAdd => 'Drop files to add them to Favorites';
@@ -23475,10 +23314,10 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get favoriteItemsUploadCancelled => 'Upload cancelled';
 
   @override
-  String get favoriteItemsAddFromLink => 'Add from link';
+  String get favoriteItemsAddFromLinks => 'Add from links';
 
   @override
-  String get favoriteItemsLinkLabel => 'Link';
+  String get favoriteItemsLinksLabel => 'Links';
 
   @override
   String get favoriteItemsLinkAdd => 'Add';
@@ -23985,4 +23824,487 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get favoriteItemsKeywordRestore => 'Restore';
+
+  @override
+  String get accountsRailLabel => 'Accounts';
+
+  @override
+  String get accountsRailNotLoaded => 'Not loaded';
+
+  @override
+  String get accountsRailStopped => 'Stopped working';
+
+  @override
+  String get accountsRailInCall => 'In a call';
+
+  @override
+  String accountsRailInCallFor(String duration) {
+    return 'In a call for $duration';
+  }
+
+  @override
+  String get accountsRailUnread => 'Unread messages';
+
+  @override
+  String accountsRailMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsRailNameOnHost(String name, String host) {
+    return '$name on $host';
+  }
+
+  @override
+  String get accountsRailOpen => 'Open';
+
+  @override
+  String notificationAccountContext(String context, String accountName) {
+    return '$context · $accountName';
+  }
+
+  @override
+  String get accountsRailMarkAllRead => 'Mark all as read';
+
+  @override
+  String get accountsRailMoveUp => 'Move up';
+
+  @override
+  String get accountsRailMoveDown => 'Move down';
+
+  @override
+  String get accountsRailUnload => 'Unload';
+
+  @override
+  String get accountsRailCancelSignIn => 'Cancel sign-in';
+
+  @override
+  String accountSwitchedTo(String name) {
+    return 'Switched to $name';
+  }
+
+  @override
+  String get accountSwitchNext => 'Next account';
+
+  @override
+  String get accountSwitchPrevious => 'Previous account';
+
+  @override
+  String get accountIdInUse =>
+      'This account has the same ID as one you use on another instance. Sign out of that one first.';
+
+  @override
+  String accountOtherActivity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions on other accounts',
+      one: '1 mention on other accounts',
+      zero: 'Activity on other accounts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountConnecting => 'Connecting…';
+
+  @override
+  String get callSwitchTitle => 'Switch calls?';
+
+  @override
+  String callSwitchBody(String channel, String username, String host) {
+    return 'You\'re in a call in $channel as $username on $host. Joining this one will leave that call.';
+  }
+
+  @override
+  String callSwitchBodyNoChannel(String username, String host) {
+    return 'You\'re in a call as $username on $host. Joining this one will leave that call.';
+  }
+
+  @override
+  String get callSwitchConfirm => 'Switch call';
+
+  @override
+  String get callLeaveTitle => 'Leave the call?';
+
+  @override
+  String callLeaveBody(String username, String channel) {
+    return '$username is in a call in $channel.';
+  }
+
+  @override
+  String callLeaveBodyNoChannel(String username) {
+    return '$username is in a call.';
+  }
+
+  @override
+  String get callLeaveConfirm => 'Leave call';
+
+  @override
+  String callOtherAccount(String username) {
+    return 'In a call as $username';
+  }
+
+  @override
+  String get callOtherAccountReturn => 'Return to call';
+
+  @override
+  String get tabsLabel => 'Tabs';
+
+  @override
+  String get tabsNew => 'New tab';
+
+  @override
+  String get tabsBack => 'Back';
+
+  @override
+  String get tabsForward => 'Forward';
+
+  @override
+  String get tabsClose => 'Close tab';
+
+  @override
+  String get tabsOptions => 'Tab options';
+
+  @override
+  String get tabsLimitTooltip => 'You can have up to 9 tabs open';
+
+  @override
+  String get tabsLimitToast =>
+      'You can have up to 9 tabs open. Close one to open another.';
+
+  @override
+  String get tabsPin => 'Pin tab';
+
+  @override
+  String get tabsUnpin => 'Unpin tab';
+
+  @override
+  String get tabsCloseOthers => 'Close other tabs';
+
+  @override
+  String get tabsCloseRight => 'Close tabs to the right';
+
+  @override
+  String get tabsOpenInNew => 'Open in new tab';
+
+  @override
+  String get tabsGroupUnnamed => 'Unnamed group';
+
+  @override
+  String tabsGroupLabel(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tabs',
+      one: '1 tab',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get tabsGroupAddNew => 'Add to new group';
+
+  @override
+  String get tabsGroupAdd => 'Add to group';
+
+  @override
+  String get tabsGroupRemove => 'Remove from group';
+
+  @override
+  String get tabsGroupEdit => 'Edit group';
+
+  @override
+  String get tabsGroupCollapse => 'Collapse group';
+
+  @override
+  String get tabsGroupExpand => 'Expand group';
+
+  @override
+  String get tabsGroupUngroup => 'Ungroup';
+
+  @override
+  String get tabsGroupClose => 'Close group';
+
+  @override
+  String get tabsGroupName => 'Group name';
+
+  @override
+  String get tabsGroupColor => 'Color';
+
+  @override
+  String get tabsGroupColorGrey => 'Gray';
+
+  @override
+  String get tabsGroupColorBlue => 'Blue';
+
+  @override
+  String get tabsGroupColorTeal => 'Teal';
+
+  @override
+  String get tabsGroupColorGreen => 'Green';
+
+  @override
+  String get tabsGroupColorYellow => 'Yellow';
+
+  @override
+  String get tabsGroupColorOrange => 'Orange';
+
+  @override
+  String get tabsGroupColorRed => 'Red';
+
+  @override
+  String get tabsGroupColorPink => 'Pink';
+
+  @override
+  String get tabsGroupColorPurple => 'Purple';
+
+  @override
+  String tabsInCall(String label) {
+    return '$label, in a call';
+  }
+
+  @override
+  String tabsWithMentions(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$label, $_temp0';
+  }
+
+  @override
+  String tabsWithUnread(String label) {
+    return '$label, unread messages';
+  }
+
+  @override
+  String get tabsShortcutOpen => 'Open new tab';
+
+  @override
+  String get tabsShortcutNext => 'Next tab';
+
+  @override
+  String get tabsShortcutPrevious => 'Previous tab';
+
+  @override
+  String tabsShortcutGoTo(int number) {
+    return 'Go to tab $number';
+  }
+
+  @override
+  String get tabsShortcutPin => 'Pin or unpin tab';
+
+  @override
+  String get tabsShortcutSplit => 'Open or close split view';
+
+  @override
+  String get tabsSplitOpen => 'Open in split view';
+
+  @override
+  String get tabsSplitReverse => 'Reverse views';
+
+  @override
+  String get tabsSplitExit => 'Exit split view';
+
+  @override
+  String get tabsSplitOpenAsMain => 'Open as main view';
+
+  @override
+  String get tabsSplitOptions => 'Split view options';
+
+  @override
+  String get tabsSplitMainView => 'Main view';
+
+  @override
+  String tabsSplitPane(String name) {
+    return '$name, in split view';
+  }
+
+  @override
+  String get tabsSplitResize => 'Resize split view';
+
+  @override
+  String get tabsShortcutMoveLeft => 'Move tab left';
+
+  @override
+  String get tabsShortcutMoveRight => 'Move tab right';
+
+  @override
+  String get accountsRailToggleShortcut => 'Show or hide account bar';
+
+  @override
+  String get accountsRailShow => 'Show account bar';
+
+  @override
+  String get accountsRailHide => 'Hide account bar';
+
+  @override
+  String get tabsSettingLabel => 'Tabs';
+
+  @override
+  String get tabsSettingLabelPhone => 'Fast account switching';
+
+  @override
+  String get tabsSettingTitleBarDescription =>
+      'Open channels and DMs in tabs in the title bar.';
+
+  @override
+  String get tabsSettingScreenDescription =>
+      'Open channels and DMs in tabs at the top of the screen.';
+
+  @override
+  String get accountsSettingLabel => 'Multiple accounts';
+
+  @override
+  String get accountsSettingDescription =>
+      'Keep several accounts signed in at once, on Fluxer and on other instances, with an account bar, an account switcher and one inbox for all of them.';
+
+  @override
+  String get accountBarSettingLabel => 'Account bar shows';
+
+  @override
+  String get accountBarSettingDescription =>
+      'Show the profile picture of each account in the account bar, or the icon of the instance it is on. Accounts on the same instance keep a small profile picture.';
+
+  @override
+  String get accountBarSettingPictures => 'Profile pictures';
+
+  @override
+  String get accountBarSettingInstances => 'Instance icons';
+
+  @override
+  String get newTabSettingLabel => 'New tabs open';
+
+  @override
+  String get newTabSettingDescription =>
+      'Choose what the new tab button and its shortcut open.';
+
+  @override
+  String get newTabSettingDuplicate => 'Copy of the current tab';
+
+  @override
+  String get navigationButtonsSettingLabel => 'Back and forward buttons';
+
+  @override
+  String get navigationButtonsSettingTitleBarDescription =>
+      'Show back and forward buttons in the title bar to move through the places you have visited.';
+
+  @override
+  String get navigationButtonsSettingScreenDescription =>
+      'Show back and forward buttons at the top of the screen to move through the places you have visited.';
+
+  @override
+  String get tabsSettingDescriptionPhone =>
+      'Keeps your last used account ready, so you can switch back instantly. Swipe across the You tab to switch.';
+
+  @override
+  String accountOptionsFor(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get inboxOtherAccounts => 'Other accounts';
+
+  @override
+  String inboxOtherAccountsMentions(int mentionCount, int accountCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mentionCount,
+      locale: localeName,
+      other: '$mentionCount mentions',
+      one: '1 mention',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      accountCount,
+      locale: localeName,
+      other: '$accountCount other accounts',
+      one: '1 other account',
+    );
+    return '$_temp0 on $_temp1';
+  }
+
+  @override
+  String inboxOtherAccountsUnread(int accountCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      accountCount,
+      locale: localeName,
+      other: '$accountCount other accounts',
+      one: '1 other account',
+    );
+    return 'Unread messages on $_temp0';
+  }
+
+  @override
+  String get inboxOtherAccountsShow => 'Show activity on other accounts';
+
+  @override
+  String get inboxOtherAccountsHide => 'Hide activity on other accounts';
+
+  @override
+  String get inboxOtherAccountsEmpty => 'Nothing new on your other accounts.';
+
+  @override
+  String get inboxSwitch => 'Switch';
+
+  @override
+  String inboxSwitchTo(String accountName) {
+    return 'Switch to $accountName';
+  }
+
+  @override
+  String inboxMarkChannelRead(String channelName, String accountName) {
+    return 'Mark $channelName as read on $accountName';
+  }
+
+  @override
+  String inboxChannelOnAccount(
+    String channelName,
+    String communityName,
+    String accountName,
+  ) {
+    return '$channelName in $communityName on $accountName';
+  }
+
+  @override
+  String inboxConversationOnAccount(String channelName, String accountName) {
+    return '$channelName on $accountName';
+  }
+
+  @override
+  String get inboxRecentMentions => 'Recent mentions';
+
+  @override
+  String inboxMentionFrom(
+    String authorName,
+    String channelName,
+    String accountName,
+  ) {
+    return 'Mention from $authorName in $channelName on $accountName';
+  }
+
+  @override
+  String inboxMentionPlace(String channelName, String communityName) {
+    return '$channelName · $communityName';
+  }
+
+  @override
+  String get inboxDirectMessage => 'Direct message';
+
+  @override
+  String get inboxMentionsFailed => 'Couldn\'t load this account\'s mentions.';
+
+  @override
+  String get inboxMentionsTryAgain => 'Try again';
+
+  @override
+  String get inboxMentionsHidden =>
+      'This account\'s own mention filters hide some mentions here.';
 }

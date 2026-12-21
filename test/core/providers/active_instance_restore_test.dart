@@ -11,7 +11,7 @@ import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 
-import '../../helpers/open_test_database.dart';
+import '../../helpers/open_test_device_database.dart';
 import '../../helpers/well_known_fixture.dart';
 
 void main() {
@@ -22,16 +22,16 @@ void main() {
   test(
     'restoring a session snapshot applies media endpoints without a fetch',
     () async {
-      final db = openTestDatabase();
+      final device = openTestDeviceDatabase();
       final InstanceConfigSnapshot snapshot = selfHostedInstanceSnapshot();
-      await db.authSessionDao.saveSessionMetadata(
+      await device.accountDao.saveTestAccount(
         userId: 'user-1',
         instanceSnapshotJson: snapshot.toJson(),
       );
 
       final ProviderContainer container = ProviderContainer(
         overrides: [
-          fluxerDatabaseProvider.overrideWithValue(db),
+          deviceDatabaseProvider.overrideWithValue(device),
           authTokenStorageProvider.overrideWithValue(MapAuthTokenStorage()),
           fluxerDioProvider.overrideWithValue(
             Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
@@ -41,12 +41,12 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await container
+      container
           .read(activeInstanceProvider.notifier)
-          .restorePersistedSnapshot(
-            container
+          .applySnapshot(
+            await container
                 .read(authRepositoryProvider)
-                .resolveActiveInstanceSnapshot(),
+                .resolveInstanceSnapshotForUser('user-1'),
           );
 
       expect(InstanceEndpoints.media, 'https://chat.example/media');

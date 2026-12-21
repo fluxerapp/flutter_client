@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "DM 즐겨찾기",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "DM 즐겨찾기 해제",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "그룹 DM 즐겨찾기",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "그룹 DM 즐겨찾기 해제",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "친구 닉네임 변경",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "미디어",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "스티커",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "커뮤니티별 아바타, 배너, 강조 색상 및 소개 문구 사용자 지정에는 Plutonium이 필요합니다. 커뮤니티 별칭 및 대명사는 모든 사용자에게 무료입니다.",
+    "perGuildPremiumUpsellText": "개별 커뮤니티에서 배너, 강조 색상, 소개를 맞춤 설정하려면 Plutonium이(가) 필요합니다. 커뮤니티 닉네임, 아바타, 대명사는 모든 사용자에게 무료로 제공됩니다. 움직이는 아바타에는 Plutonium이(가) 필요합니다.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "즐겨찾기",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "앱 전체에서 즐겨찾기의 표시 여부를 제어합니다.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "즐겨찾기 사용",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "활성화하면 채널을 즐겨찾기에 추가할 수 있으며 즐겨찾기 섹션에 표시됩니다. 비활성화하면 즐겨찾기 관련 UI 요소(버튼, 메뉴 항목)가 모두 숨겨집니다. 기존 즐겨찾기는 유지됩니다.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "즐겨찾기",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "아직 즐겨찾기가 없습니다",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "채팅 헤더에서 채널을 별표 표시하여 여기에 보관하세요.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "즐겨찾기에 오신 것을 환영합니다",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "자주 사용하는 채널, DM, 그룹을 빠르게 확인할 수 있는 나만의 공간입니다. 채널에서 별표를 눌러 여기에 추가하세요.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "마음에 들지 않으세요? 언제든지 끌 수 있습니다.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "즐겨찾기 비활성화",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "즐겨찾기에 추가됨",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "즐겨찾기에서 삭제됨",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "즐겨찾기 숨김",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "즐겨찾기 알림 끄기",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "즐겨찾기 알림 켜기",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "즐겨찾기 메뉴",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "카테고리 만들기",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "기타",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "즐겨찾기에서 삭제",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "즐겨찾기에 추가",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "즐겨찾기 숨기기",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "이렇게 하면 버튼 및 메뉴 항목을 포함한 모든 즐겨찾기 관련 UI 요소가 숨겨집니다. 기존 즐겨찾기는 유지되며 언제든지 설정 > 고급 > 모양에서 다시 활성화할 수 있습니다.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "표현 자동 완성에 스티커 표시",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "표현 자동 완성에 저장된 미디어 표시",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "DM 메시지 미리보기",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "DM",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "즐겨찾기",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "사용자 설정",
     "@quickSwitcherUserSettingsLabel": {
@@ -8448,18 +8360,6 @@
     "dmDebugCategory": "카테고리 디버그",
     "@dmDebugCategory": {
         "description": "Category context menu action to debug category data."
-    },
-    "savedMessagesEmptyTitle": "북마크 없음",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "나중에 다시 보고 싶은 메시지는 북마크에 저장하세요.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "더 이상 볼 내용이 없습니다.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "북마크 삭제",
     "@savedMessagesRemoveTooltip": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "즐겨찾기에 추가",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "즐겨찾기에서 삭제",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "아직 즐겨찾는 GIF가 없습니다",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "GIF에 별표를 표시하면 여기에 표시됩니다.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "문제가 발생했습니다. 다시 시도해 주세요.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "일시적으로 이용 불가",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "저장된 미디어에 추가",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "저장된 미디어에서 제거",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "URL 전용 GIF 즐겨찾기에 추가",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "URL 전용 GIF 즐겨찾기에서 제거",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "저장된 미디어에 추가",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "이름",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "내 멋진 미디어",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "대체 텍스트",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "미디어를 설명해 주세요",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "태그",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "재미, 반응, 업무",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "저장된 미디어를 업데이트할 수 없습니다.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "이름을 입력해 주세요.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "GIF 즐겨찾기를 어떻게 저장할까요?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "별표 표시한 GIF를 URL만 저장된 즐겨찾기로 저장하거나 저장된 미디어에 업로드할 수 있습니다. 사용 방식에 맞는 것을 선택하세요. 설정 > 고급 > 미디어에서 언제든지 변경할 수 있습니다.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL 전용 즐겨찾기(기본값): 기기 간 동기화되며, 업로드되지 않고 저장된 미디어에 포함되지 않습니다. 원본 미디어가 호스트에서 삭제될 경우 사라질 수 있습니다.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "저장된 미디어: 업로드, 태그 지정, 검색 및 영구 저장이 가능하지만 저장된 미디어 제한에 포함됩니다.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "한 번만 여쭤볼게요.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "URL만 사용 (권장)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "저장된 미디어 사용",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "카메라 업로드",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "미디어",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "스티커",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Fluxer Plutonium을 구매하려면 먼저 이메일을 인증해야 합니다.",
     "premiumPerkCommunities": "커뮤니티",
     "premiumPerkMessageCharacterLimit": "메시지 글자 수 제한",
-    "premiumPerkBookmarkedMessages": "북마크한 메시지",
     "premiumPerkFileUploadSize": "파일 업로드 크기",
     "premiumPerkUseAnimatedEmojis": "움직이는 이모티콘 사용",
     "premiumPerkVideoQuality": "동영상 화질",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "저장할 수 있는 화상 통화 배경",
     "storePlutoniumCompareCommunities": "가입할 수 있는 커뮤니티",
     "storePlutoniumCompareCharacters": "단일 메시지당 글자 수",
-    "storePlutoniumCompareBookmarks": "북마크할 수 있는 메시지",
     "storePlutoniumCompareUpload": "업로드할 수 있는 가장 큰 파일",
-    "storePlutoniumCompareSavedMedia": "나중에 저장할 수 있는 미디어 항목",
     "storePlutoniumCompareAnimatedEmoji": "메시지에서 애니메이션 이모티콘 사용",
     "storePlutoniumCompareCustomEmoji": "어떤 커뮤니티에서든 맞춤 이모티콘 및 스티커 사용",
     "storePlutoniumCompareAvatar": "애니메이션 아바타 및 프로필 배너",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "스플래시 화면을 나갈 때 로고를 축소합니다",
     "advancedSettingKeyboardHintsLabel": "키보드 힌트",
     "advancedSettingKeyboardHintsDescription": "툴팁에 키보드 단축키 힌트 표시",
-    "advancedSettingEnableFavoritesLabel": "즐겨찾기 사용",
-    "advancedSettingEnableFavoritesDescription": "앱 전체에서 즐겨찾기 표시",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "음성 채널 참여 방식",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "커뮤니티 음성 채널 참여 시 확인 또는 더블 클릭",
     "advancedSettingRequireDoubleClickJoinLabel": "음성 채널 참가 시 두 번 클릭 필요",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "음성 채널 참여 전 확인",
     "advancedSettingAutoSendGifsLabel": "선택 시 GIF 자동 전송",
     "advancedSettingAutoSendGifsDescription": "GIF 선택기에서 확인 없이 자동 전송",
-    "advancedSettingSaveGifFavoritesLabel": "GIF 즐겨찾기를 저장된 미디어로 저장",
-    "advancedSettingSaveGifFavoritesDescription": "즐겨찾는 GIF 저장 방식 선택",
     "advancedSettingMediaButtonsLabel": "미디어 버튼",
     "advancedSettingMediaButtonsDescription": "미디어 첨부 파일 및 임베드에 표시되는 버튼과 표시기를 사용자 지정합니다",
     "advancedSettingPreuploadAttachmentsLabel": "첨부 파일을 보내기 전에 업로드하세요",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "첨부파일 만료 표시",
     "advancedSettingShowMediaDeleteLabel": "삭제 버튼 표시",
     "advancedSettingShowMediaDownloadLabel": "다운로드 버튼 표시",
-    "advancedSettingShowMediaFavoriteLabel": "즐겨찾기 버튼 표시",
     "advancedSettingShowSuppressEmbedsLabel": "임베드 숨기기 버튼 표시",
     "advancedSettingShowMessageActionBarLabel": "메시지 작업 표시줄 표시",
     "advancedSettingShowOnlyMoreButtonLabel": "더보기 버튼만 표시",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "표현 자동 완성에 기본 이모티콘 표시",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "표현 자동 완성에 맞춤 이모티콘 표시",
     "advancedSettingShowStickersAutocompleteLabel": "표현 자동 완성에 스티커 표시",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "표현 자동 완성에 저장된 미디어 표시",
     "advancedSettingShowGifsButtonLabel": "GIF 버튼 표시",
-    "advancedSettingShowMediaButtonLabel": "미디어 버튼 표시",
     "advancedSettingShowStickersButtonLabel": "스티커 버튼 표시",
     "advancedSettingShowEmojiButtonLabel": "이모티콘 버튼 표시",
     "advancedSettingShowSendButtonLabel": "전송 버튼 표시",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "텍스트 입력창에 포커스",
     "keybindActionUploadFile": "파일 업로드",
     "keybindActionCopyChannelLink": "채널 링크 복사",
-    "keybindActionToggleSavedMedia": "저장된 미디어 전환",
     "keybindActionSendVoiceMessage": "음성 메시지 보내기",
     "keybindActionAnswerCall": "걸려오는 전화 받기",
     "keybindActionDeclineCall": "수신 전화 거절",
@@ -17167,10 +16960,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "저장된 미디어 한도에 도달했습니다",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "콘텐츠 차단됨",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "저장된 미디어 항목이 최대 한도인 {count, plural, other {{count}개}}에 도달했습니다. 새로 추가하려면 하나를 삭제하세요.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "이모티콘 이름에는 문자, 숫자, 밑줄만 사용할 수 있습니다.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "여기에서 \"표시\"를 선택하려면 웹이나 데스크톱에서 Fluxer를 열고 설정의 \"개인정보 보호\"로 이동한 다음 \"iPhone 및 iPad에서 18+ 콘텐츠 허용\"을(를) 켜세요.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "편집",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "저장된 미디어 편집",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "저장된 미디어 삭제",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "저장된 미디어에서 \"{name}\"을(를) 삭제할까요?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "저장된 미디어를 삭제하지 못했습니다.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "저장된 미디어 검색",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "저장된 미디어를 사용할 수 없음",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "잠시 후에 다시 시도해 주세요.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "저장된 미디어 없음",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "메시지의 미디어를 저장하면 여기에 표시됩니다.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "결과 없음",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "다른 검색어나 필터를 사용해 보세요.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "전체",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "이미지",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "동영상",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "오디오",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

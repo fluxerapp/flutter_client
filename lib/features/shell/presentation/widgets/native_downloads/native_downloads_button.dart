@@ -324,7 +324,6 @@ class _ActiveDownloadsBadge extends StatelessWidget {
             color: colors.textOnBrandPrimary,
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0,
             height: 1,
           ),
         ),

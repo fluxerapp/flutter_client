@@ -250,6 +250,7 @@ class _GuildListItem extends StatefulWidget {
   final VoiceActivityType voiceActivity;
   final IconData? icon;
   final VoidCallback onTap;
+  final Future<String> Function()? resolveTabRoute;
   final VoidCallback? onMenuOpened;
   final String? iconUrl;
   final bool hasUnread;
@@ -333,6 +334,7 @@ class _GuildListItem extends StatefulWidget {
     this.voiceActivity = VoiceActivityType.none,
     this.icon,
     this.iconUrl,
+    this.resolveTabRoute,
     this.onMenuOpened,
     this.hasUnread = false,
     this.mentionCount = 0,

@@ -125,8 +125,6 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
             actionScope: actionScope,
             attachmentId: launchContext.attachmentId,
             embedIndex: launchContext.embedIndex,
-            filename: launchContext.filename,
-            fallbackContentHash: launchContext.contentHash,
             attachment: attachment,
           );
     final MediaFavoriteState favoriteState = watchMediaFavoriteState(
@@ -139,13 +137,7 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
         l10n: l10n,
         state: favoriteState,
         hint: launchContext.filename,
-        onAction: (MediaFavoriteMenuAction action) => unawaited(
-          _handleFavoriteAction(
-            actionScope: actionScope,
-            favoriteState: favoriteState,
-            action: action,
-          ),
-        ),
+        onToggle: () => _toggleFavorite(favoriteState),
       ),
       if (linkUrl.isNotEmpty)
         FluxerBottomSheetMenuItem(
@@ -236,22 +228,9 @@ class _MobileMediaOptionsSheetBody extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleFavoriteAction({
-    required MessageMediaActionScope? actionScope,
-    required MediaFavoriteState favoriteState,
-    required MediaFavoriteMenuAction action,
-  }) async {
+  void _toggleFavorite(MediaFavoriteState favoriteState) {
     onCloseSheet();
-    if (!hostContext.mounted || actionScope == null) {
-      return;
-    }
-    await handleMediaFavoriteMenuAction(
-      ref: hostRef,
-      context: hostContext,
-      message: actionScope.message,
-      state: favoriteState,
-      action: action,
-    );
+    toggleMediaFavorite(hostRef, hostContext, favoriteState);
   }
 
   void _viewPost(VoidCallback onViewPost) {

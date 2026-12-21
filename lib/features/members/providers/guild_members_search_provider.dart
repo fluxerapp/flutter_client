@@ -94,7 +94,7 @@ class GuildMembersSearch extends _$GuildMembersSearch {
       final GuildMembersSearchPageResult result = await ref
           .read(guildMembersSearchRepositoryProvider)
           .searchMembers(guildId: guildId, state: current, page: nextPage);
-      if (generation != _searchGeneration) {
+      if (!ref.mounted || generation != _searchGeneration) {
         return;
       }
       state = state.copyWith(
@@ -111,7 +111,7 @@ class GuildMembersSearch extends _$GuildMembersSearch {
       );
       _scheduleIndexingPoll(result.indexing);
     } on Object {
-      if (generation != _searchGeneration) {
+      if (!ref.mounted || generation != _searchGeneration) {
         return;
       }
       state = state.copyWith(isLoadingMore: false, hasError: true);
@@ -133,6 +133,9 @@ class GuildMembersSearch extends _$GuildMembersSearch {
       final int totalPages = result.totalCount == 0
           ? 1
           : (result.totalCount + current.pageSize - 1) ~/ current.pageSize;
+      if (!ref.mounted) {
+        return;
+      }
       if (current.page > totalPages) {
         current = current.copyWith(page: totalPages);
         state = current;
@@ -142,6 +145,9 @@ class GuildMembersSearch extends _$GuildMembersSearch {
         if (generation != _searchGeneration) {
           return;
         }
+      }
+      if (!ref.mounted) {
+        return;
       }
       state = current.copyWith(
         members: result.members,
@@ -153,7 +159,7 @@ class GuildMembersSearch extends _$GuildMembersSearch {
       );
       _scheduleIndexingPoll(result.indexing);
     } on Object {
-      if (generation != _searchGeneration) {
+      if (!ref.mounted || generation != _searchGeneration) {
         return;
       }
       state = state.copyWith(

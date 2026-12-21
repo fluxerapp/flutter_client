@@ -29,7 +29,6 @@ import 'package:fluxer_app/features/dm/presentation/create_dm_flow.dart';
 import 'package:fluxer_app/features/dm/providers/create_dm_view_model.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_guild_id.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/rail_menus/favorites.dart';
 import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
@@ -295,7 +294,6 @@ class ChannelHeaderToolbar extends ConsumerWidget {
             favoriteLabel: toggleFavoriteChannelLabel(
               l10n,
               favorited: isFavorite,
-              favoritesEnabled: ref.watch(favoritesEnabledProvider),
             ),
             onThreads: (BuildContext anchorContext) {
               if (channel != null) {
@@ -415,11 +413,7 @@ class _FavoriteStarButton extends ConsumerWidget {
           : null,
       child: ChannelHeaderIconButton(
         icon: isFavorite ? PhosphorIconsFill.star : PhosphorIconsBold.star,
-        label: toggleFavoriteChannelLabel(
-          l10n,
-          favorited: isFavorite,
-          favoritesEnabled: ref.watch(favoritesEnabledProvider),
-        ),
+        label: toggleFavoriteChannelLabel(l10n, favorited: isFavorite),
         isActive: isFavorite,
         onPressed: () => unawaited(
           _toggleFavorite(
@@ -469,7 +463,7 @@ class _FavoriteStarButton extends ConsumerWidget {
     unawaited(
       FluxerBottomSheet.show<void>(
         context,
-        title: l10n.favoritesTitle,
+        title: l10n.favoritesChannelsTitle,
         variant: FluxerBottomSheetVariant.menu,
         builder: (sheetContext, close) => FluxerBottomSheetContent(
           child: FluxerBottomSheetMenuItem(

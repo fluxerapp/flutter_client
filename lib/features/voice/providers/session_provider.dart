@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
@@ -14,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
 import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
+import 'package:fluxer_app/features/voice/utils/connection/call_switch_confirm.dart';
 import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -179,8 +182,23 @@ class VoiceSession extends _$VoiceSession {
   void reportJoinError(String errorMessage) =>
       _ctx.connection.reportJoinError(errorMessage);
 
-  Future<void> retryFailedVoiceConnection() =>
-      _ctx.connection.retryFailedVoiceConnection();
+  Future<void> retryFailedVoiceConnection() async {
+    if (await _acquireCallLease()) {
+      await _ctx.connection.retryFailedVoiceConnection();
+    }
+  }
+
+  Future<bool> _acquireCallLease() async {
+    final AccountSessionsController? sessions = ref.read(
+      accountSessionsProvider,
+    );
+    return sessions == null ||
+        await sessions.callLease.acquire(
+              ref.read(sessionAccountIdProvider),
+              confirm: confirmCallSwitch,
+            ) &&
+            ref.mounted;
+  }
 
   void dismissFailedVoiceConnection() =>
       _ctx.connection.dismissFailedVoiceConnection();
@@ -197,19 +215,24 @@ class VoiceSession extends _$VoiceSession {
     bool forceJoin = false,
     bool skipChannelGate = false,
     bool p2p = false,
-  }) => _ctx.connection.connectToVoiceChannel(
-    guildId: guildId,
-    channelId: channelId,
-    startOutgoingCall: startOutgoingCall,
-    ringSilently: ringSilently,
-    outboundRingRecipients: outboundRingRecipients,
-    initialSelfMute: initialSelfMute,
-    initialSelfDeaf: initialSelfDeaf,
-    initialSelfVideo: initialSelfVideo,
-    forceJoin: forceJoin,
-    skipChannelGate: skipChannelGate,
-    p2p: p2p,
-  );
+  }) async {
+    if (!await _acquireCallLease()) {
+      return false;
+    }
+    return await _ctx.connection.connectToVoiceChannel(
+      guildId: guildId,
+      channelId: channelId,
+      startOutgoingCall: startOutgoingCall,
+      ringSilently: ringSilently,
+      outboundRingRecipients: outboundRingRecipients,
+      initialSelfMute: initialSelfMute,
+      initialSelfDeaf: initialSelfDeaf,
+      initialSelfVideo: initialSelfVideo,
+      forceJoin: forceJoin,
+      skipChannelGate: skipChannelGate,
+      p2p: p2p,
+    );
+  }
 
   void handleVoiceServerUpdate(VoiceServerUpdateEvent event) =>
       _ctx.connection.handleVoiceServerUpdate(event);

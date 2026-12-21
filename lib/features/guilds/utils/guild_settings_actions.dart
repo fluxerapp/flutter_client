@@ -247,10 +247,10 @@ getGuildChannelsForSettings({
       .toList();
 }
 
-final _notifSettingTimers = <String, Timer>{};
+final _notifSettingTimers = <(FluxerDatabase, String), Timer>{};
 final _notifSettingPending =
     <
-      String,
+      (FluxerDatabase, String),
       ({
         bool? muted,
         UserNotificationSettings? messageNotifications,
@@ -300,8 +300,9 @@ Future<void> updateGuildNotificationSetting({
       ),
     );
 
-    final prev = _notifSettingPending[guildId];
-    _notifSettingPending[guildId] = (
+    final (FluxerDatabase, String) key = (db, guildId);
+    final prev = _notifSettingPending[key];
+    _notifSettingPending[key] = (
       muted: muted ?? prev?.muted,
       messageNotifications: messageNotifications ?? prev?.messageNotifications,
       suppressEveryone: suppressEveryone ?? prev?.suppressEveryone,
@@ -309,10 +310,10 @@ Future<void> updateGuildNotificationSetting({
       mobilePush: mobilePush ?? prev?.mobilePush,
     );
 
-    _notifSettingTimers[guildId]?.cancel();
-    _notifSettingTimers[guildId] = Timer(const Duration(seconds: 3), () {
-      final pending = _notifSettingPending.remove(guildId);
-      _notifSettingTimers.remove(guildId);
+    _notifSettingTimers[key]?.cancel();
+    _notifSettingTimers[key] = Timer(const Duration(seconds: 3), () {
+      final pending = _notifSettingPending.remove(key);
+      _notifSettingTimers.remove(key);
       if (pending == null) {
         return;
       }
@@ -415,6 +416,7 @@ Future<void> updateGuildUserSettings(
         ),
       );
 
+    case GuildAction.openInNewTab:
     case GuildAction.markAsRead:
     case GuildAction.inviteMembers:
     case GuildAction.createChannel:

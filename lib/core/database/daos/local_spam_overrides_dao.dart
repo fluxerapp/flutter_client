@@ -47,8 +47,6 @@ class LocalSpamOverridesDao extends DatabaseAccessor<FluxerDatabase>
     );
   }
 
-  Future<void> clearAll() => delete(localSpamOverrides).go();
-
   static Set<String> _decodeIds(String json) {
     final Object? decoded = jsonDecode(json);
     if (decoded is! List<Object?>) {

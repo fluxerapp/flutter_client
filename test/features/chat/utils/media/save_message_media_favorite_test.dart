@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
@@ -9,11 +8,6 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 
 import '../../../../helpers/test_l10n.dart';
 import '../../../favorites/support/favorite_fixtures.dart';
-
-const MessageMediaFavoriteTarget _mediaTarget = MessageMediaFavoriteTarget(
-  defaultName: 'cat',
-  attachmentId: '30',
-);
 
 final FavoriteTarget _itemTarget = attachmentFavoriteTarget(
   attachmentId: '30',
@@ -35,46 +29,43 @@ final FavoriteTarget _itemTarget = attachmentFavoriteTarget(
 )!;
 
 void main() {
-  test('favorite items mode offers one Add to Favorites action', () {
-    final MediaFavoriteState state = MediaFavoriteState.favoriteItems(
-      target: _mediaTarget,
+  test('offers one Add to Favorites action', () {
+    final MediaFavoriteState state = MediaFavoriteState(
       favoriteItemTarget: _itemTarget,
       favoriteItem: null,
     );
-    MediaFavoriteMenuAction? picked;
+    int toggles = 0;
     final List<FluxerBottomSheetMenuItem> items = buildMediaFavoriteMenuItems(
       l10n: testL10n,
       state: state,
-      onAction: (MediaFavoriteMenuAction action) => picked = action,
+      onToggle: () => toggles++,
     );
     expect(items, hasLength(1));
     expect(items.single.label, testL10n.favoriteItemsAddToFavorites);
     items.single.onTap();
-    expect(picked, MediaFavoriteMenuAction.toggleFavoriteItem);
+    expect(toggles, 1);
     expect(
       mediaFavoriteToggleLabel(testL10n, state),
       testL10n.favoriteItemsAddToFavorites,
     );
   });
 
-  test('favorite items mode flips to Remove from Favorites', () {
-    final MediaFavoriteState state = MediaFavoriteState.favoriteItems(
-      target: _mediaTarget,
+  test('flips to Remove from Favorites', () {
+    final MediaFavoriteState state = MediaFavoriteState(
       favoriteItemTarget: _itemTarget,
       favoriteItem: FavoriteItem(favoriteWireFixture(id: '1')),
     );
-    expect(state.isToolbarFavorited, isTrue);
+    expect(state.isFavorited, isTrue);
     final List<FluxerBottomSheetMenuItem> items = buildMediaFavoriteMenuItems(
       l10n: testL10n,
       state: state,
-      onAction: (_) {},
+      onToggle: () {},
     );
     expect(items.single.label, testL10n.favoriteItemsRemoveFromFavorites);
   });
 
-  test('favorite items mode hides the action without a target', () {
-    const MediaFavoriteState state = MediaFavoriteState.favoriteItems(
-      target: _mediaTarget,
+  test('hides the action without a target', () {
+    const MediaFavoriteState state = MediaFavoriteState(
       favoriteItemTarget: null,
       favoriteItem: null,
     );
@@ -83,25 +74,9 @@ void main() {
       buildMediaFavoriteMenuItems(
         l10n: testL10n,
         state: state,
-        onAction: (_) {},
+        onToggle: () {},
       ),
       isEmpty,
-    );
-  });
-
-  test('legacy mode keeps the saved media labels', () {
-    const MediaFavoriteState state = MediaFavoriteState(
-      canFavorite: true,
-      isGifFavoriteMedia: false,
-      hasUrlOnlyGifFavorite: false,
-      hasSavedMediaFavorite: false,
-      isToolbarFavorited: false,
-      saveGifFavoritesAsSavedMedia: false,
-      target: _mediaTarget,
-    );
-    expect(
-      mediaFavoriteToggleLabel(testL10n, state),
-      testL10n.favoritesAddToFavorites,
     );
   });
 }

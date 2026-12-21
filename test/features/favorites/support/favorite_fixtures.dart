@@ -169,6 +169,21 @@ class FakeFavoriteItemsRepository implements FavoriteItemsRepository {
     return onFavorite!(target, nonce);
   }
 
+  final List<String> addedLinks = <String>[];
+  ({FavoriteItemWire wire, bool created}) Function(String url)? onAddLink;
+  Completer<void>? addLinkGate;
+
+  @override
+  Future<({FavoriteItemWire wire, bool created})> addLink(
+    FavoriteTarget target,
+    String nonce, {
+    CancelToken? cancelToken,
+  }) async {
+    addedLinks.add(target.url);
+    await addLinkGate?.future;
+    return onAddLink!(target.url);
+  }
+
   final List<Map<String, Object?>> imported = <Map<String, Object?>>[];
   ({FavoriteItemWire wire, bool created}) Function(Map<String, Object?> body)?
   onImport;
@@ -281,7 +296,4 @@ class FakeFavoriteItemsRepository implements FavoriteItemsRepository {
     cacheWrites.add((items: items, previous: previous));
     cache = (version: version, items: items.values.toList());
   }
-
-  @override
-  Future<void> clearCache() async => cache = null;
 }

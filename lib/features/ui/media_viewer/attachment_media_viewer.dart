@@ -38,6 +38,7 @@ import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_strip.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/touch_top_bar.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismiss.dart';
 import 'package:fluxer_app/features/ui/media_viewer/touch_media_viewer_page.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -69,12 +70,15 @@ Future<void> showAttachmentMediaViewer(
     return;
   }
   final int clampedInitialIndex = initialIndex.clamp(0, items.length - 1);
+  final ProviderContainer? opener = openerContainer(context);
   await showGeneralDialog<void>(
     context: context,
     barrierLabel: FluxerLocalizations.of(context).mediaViewerImagePreview,
     barrierColor: Colors.transparent,
-    pageBuilder: (_, _, _) {
-      return AttachmentMediaViewerShell(
+    pageBuilder: (BuildContext dialogContext, _, _) => inOpenerScope(
+      opener,
+      dialogContext,
+      (_) => AttachmentMediaViewerShell(
         items: items,
         initialIndex: clampedInitialIndex,
         channelId: channelId,
@@ -82,8 +86,8 @@ Future<void> showAttachmentMediaViewer(
         actionScope: actionScope,
         downloadsHidden: downloadsHidden,
         onViewPost: onViewPost,
-      );
-    },
+      ),
+    ),
     transitionBuilder: (_, animation, _, child) {
       return FadeTransition(opacity: animation, child: child);
     },
@@ -835,8 +839,7 @@ class _AttachmentMediaViewerShellState
             ),
           ),
         if (favoriteTarget != null && actionScope != null)
-          SavedMediaFavoriteToolbarButton(
-            message: actionScope.message,
+          MediaFavoriteToolbarButton(
             target: favoriteTarget,
             builder:
                 (
@@ -1046,8 +1049,6 @@ class _AttachmentMediaViewerShellState
             actionScope: widget.actionScope,
             attachmentId: currentItem.attachmentId,
             embedIndex: currentItem.embedIndex,
-            filename: currentItem.filename,
-            fallbackContentHash: currentItem.contentHash,
             attachment: resolvedAttachment,
             forMediaViewerToolbar: true,
           );

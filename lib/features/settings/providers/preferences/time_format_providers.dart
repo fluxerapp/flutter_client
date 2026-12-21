@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
@@ -49,7 +50,9 @@ class TimeFormatPreference extends _$TimeFormatPreference {
       _optimisticOverride = null;
     } on Object catch (e, st) {
       _optimisticOverride = null;
-      state = previous;
+      if (ref.mounted) {
+        state = previous;
+      }
       talker.error('[TimeFormatPreference] Push failed', e, st);
       rethrow;
     }
@@ -88,7 +91,9 @@ class RegionalFormatPreference extends _$RegionalFormatPreference {
           );
     } on Object catch (e, st) {
       _override = previous;
-      state = previous;
+      if (ref.mounted) {
+        state = previous;
+      }
       talker.error('[RegionalFormatPreference] Push failed', e, st);
       rethrow;
     } finally {
@@ -127,7 +132,9 @@ class TimestampFormatPreference extends _$TimestampFormatPreference {
             ),
           );
     } on Object catch (e, st) {
-      state = previous;
+      if (ref.mounted) {
+        state = previous;
+      }
       talker.error('[TimestampFormatPreference] Push failed', e, st);
       rethrow;
     } finally {
@@ -142,9 +149,15 @@ String? userRegionalFormattingLocale(Ref ref) {
   final String? locale = regionalFormat == kRegionalFormatSystem
       ? ref.watch(systemLocalesProvider).first.toLanguageTag()
       : regionalFormat;
-  configureUserDateFormatting(
-    regionalLocale: locale,
-    timestampFormat: ref.watch(timestampFormatPreferenceProvider),
+  final TimestampFormatTypes timestampFormat = ref.watch(
+    timestampFormatPreferenceProvider,
+  );
+  applyWhenActive(
+    ref,
+    () => configureUserDateFormatting(
+      regionalLocale: locale,
+      timestampFormat: timestampFormat,
+    ),
   );
   return locale;
 }

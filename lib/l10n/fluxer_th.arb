@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "เพิ่มข้อความส่วนตัวในรายการโปรด",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "นำข้อความส่วนตัวออกจากรายการโปรด",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "เพิ่มแชทกลุ่มในรายการโปรด",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "นำแชทกลุ่มออกจากรายการโปรด",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "เปลี่ยนชื่อเล่นเพื่อน",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "สื่อ",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "สติกเกอร์",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "การปรับแต่งอวาตาร์, แบนเนอร์, สีเน้น และประวัติส่วนตัวสำหรับแต่ละชุมชนต้องใช้ Plutonium ชื่อเล่นและคำสรรพนามในชุมชนนั้นฟรีสำหรับทุกคน",
+    "perGuildPremiumUpsellText": "การปรับแต่งแบนเนอร์ สีเน้น และประวัติส่วนตัวสำหรับแต่ละคอมมูนิตี้ต้องใช้ Plutonium ส่วนชื่อเล่น รูปโปรไฟล์ และคำสรรพนามในคอมมูนิตี้นั้นฟรีสำหรับทุกคน รูปโปรไฟล์แบบเคลื่อนไหวต้องใช้ Plutonium",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "รายการโปรด",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "ควบคุมการมองเห็นรายการโปรดทั่วทั้งแอป",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "เปิดใช้งานรายการโปรด",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "เมื่อเปิดใช้งาน คุณสามารถตั้งค่าช่องเป็นรายการโปรด และช่องเหล่านั้นจะปรากฏในส่วนรายการโปรด เมื่อปิดใช้งาน องค์ประกอบ UI ที่เกี่ยวข้องกับรายการโปรดทั้งหมด (ปุ่ม รายการเมนู) จะถูกซ่อน รายการโปรดที่มีอยู่ของคุณจะยังคงอยู่",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "รายการโปรด",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "ยังไม่มีรายการโปรด",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "ปักดาวช่องต่างๆ จากส่วนหัวแชทเพื่อเก็บไว้ที่นี่",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "ยินดีต้อนรับสู่รายการโปรด",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "พื้นที่ส่วนตัวของคุณสำหรับเข้าถึงช่อง ข้อความส่วนตัว และกลุ่มที่คุณชื่นชอบได้อย่างรวดเร็ว กดรูปดาวบนช่องใดก็ได้เพื่อเพิ่มช่องมาที่นี่",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "ไม่ถูกใจใช่ไหม ปิดได้ทุกเมื่อ",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "ปิดรายการโปรด",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "เพิ่มในรายการโปรดแล้ว",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "นำออกจากรายการโปรดแล้ว",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "ซ่อนรายการโปรดแล้ว",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "ปิดเสียงรายการโปรด",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "เลิกปิดเสียงรายการโปรด",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "เมนูรายการโปรด",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "สร้างหมวดหมู่",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "อื่น ๆ",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "นำออกจากรายการโปรด",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "เพิ่มในรายการโปรด",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "ซ่อนรายการโปรด",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "การดำเนินการนี้จะซ่อนองค์ประกอบ UI ที่เกี่ยวข้องกับรายการโปรดทั้งหมด รวมถึงปุ่มและรายการเมนู รายการโปรดที่มีอยู่ของคุณจะยังคงอยู่และสามารถเปิดใช้งานใหม่ได้ทุกเมื่อจากการตั้งค่า > ขั้นสูง > รูปลักษณ์",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "แสดงสติกเกอร์ในการเติมข้อความอัตโนมัติ",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "แสดงสื่อที่บันทึกไว้ในการเติมข้อความอัตโนมัติ",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "การแสดงตัวอย่างข้อความส่วนตัว",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "ข้อความส่วนตัว",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "รายการโปรด",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "การตั้งค่าผู้ใช้",
     "@quickSwitcherUserSettingsLabel": {
@@ -8530,14 +8442,6 @@
     "@audioAndVideoCameraQuality480pLabel": {
         "description": "Camera quality option for 480p resolution."
     },
-    "savedMessagesEmptyTitle": "ไม่มีบุ๊กมาร์ก",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "บุ๊กมาร์กข้อความเพื่อบันทึกไว้อ่านภายหลัง",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
     "savedMessagesRemoveTooltip": "ลบบุ๊กมาร์ก",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
@@ -9585,10 +9489,6 @@
     "notificationsShowFewerSoundEffects": "แสดงเอฟเฟกต์เสียงให้น้อยลง",
     "@notificationsShowFewerSoundEffects": {
         "description": "Button label to hide additional sound effect toggles."
-    },
-    "savedMessagesEndBody": "ไม่มีอะไรให้ดูอีกแล้ว",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "guildSettingsRolesRoleName": "ชื่อบทบาท",
     "@guildSettingsRolesRoleName": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "เพิ่มในรายการโปรด",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "นำออกจากรายการโปรด",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "ยังไม่มี GIF ในรายการโปรด",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "ปักหมุด GIF ที่ชอบเพื่อดูที่นี่",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "ไม่พร้อมใช้งานชั่วคราว",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "เพิ่มไปยังสื่อที่บันทึกไว้",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "ลบออกจากสื่อที่บันทึกไว้",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "เพิ่มไปยัง GIF รายการโปรด (เฉพาะ URL)",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "นำออกจาก GIF รายการโปรด (เฉพาะ URL)",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "เพิ่มไปยังสื่อที่บันทึกไว้",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "ชื่อ",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "สื่อสุดเจ๋งของฉัน",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "ข้อความ Alt",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "อธิบายสื่อนี้",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "แท็ก",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "ตลก, รีแอคชัน, งาน",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "ไม่สามารถอัปเดตสื่อที่บันทึกไว้ได้",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "ต้องระบุชื่อ",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "เราควรบันทึกรายการ GIF ที่คุณชื่นชอบไว้อย่างไร",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "คุณสามารถเก็บ GIF ที่ติดดาวไว้เป็นรายการโปรดแบบ URL เท่านั้น หรืออัปโหลดไปยังสื่อที่บันทึกไว้ของคุณก็ได้ เลือกแบบที่เหมาะกับการใช้งานของคุณ คุณสามารถเปลี่ยนแปลงได้ตลอดเวลาใน การตั้งค่า > ขั้นสูง > สื่อ",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "รายการโปรดเฉพาะ URL (ค่าเริ่มต้น): ซิงค์ข้ามอุปกรณ์ของคุณ ไม่มีการอัปโหลด ไม่นับรวมในสื่อที่บันทึกไว้ สื่อต้นฉบับอาจหายไปหากโฮสต์ลบออก",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "สื่อที่บันทึกไว้: อัปโหลดได้ ติดแท็กได้ ค้นหาได้ และคงอยู่ถาวร แต่จะนับรวมกับขีดจำกัดสื่อที่บันทึกไว้ของคุณ",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "เราจะถามคุณเพียงครั้งเดียว",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "ใช้เฉพาะ URL (แนะนำ)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "ใช้สื่อที่บันทึกไว้",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "การอัปโหลดจากกล้อง",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "สื่อ",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "สติกเกอร์",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "คุณต้องยืนยันอีเมลของคุณก่อนจึงจะสามารถซื้อ Fluxer Plutonium ได้",
     "premiumPerkCommunities": "คอมมูนิตี้",
     "premiumPerkMessageCharacterLimit": "ขีดจำกัดตัวอักษรของข้อความ",
-    "premiumPerkBookmarkedMessages": "ข้อความที่บุ๊กมาร์ก",
     "premiumPerkFileUploadSize": "ขนาดไฟล์ที่อัปโหลด",
     "premiumPerkUseAnimatedEmojis": "ใช้อิโมจิเคลื่อนไหว",
     "premiumPerkVideoQuality": "คุณภาพวิดีโอ",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "พื้นหลังโทรวิดีโอที่คุณบันทึกได้",
     "storePlutoniumCompareCommunities": "คอมมูนิตี้ที่คุณเข้าร่วมได้",
     "storePlutoniumCompareCharacters": "อักขระในข้อความเดียว",
-    "storePlutoniumCompareBookmarks": "ข้อความที่คุณสามารถบุ๊กมาร์กได้",
     "storePlutoniumCompareUpload": "ไฟล์ที่ใหญ่ที่สุดที่คุณสามารถอัปโหลดได้",
-    "storePlutoniumCompareSavedMedia": "รายการสื่อที่คุณสามารถบันทึกไว้ดูภายหลังได้",
     "storePlutoniumCompareAnimatedEmoji": "ใช้อิโมจิเคลื่อนไหวในข้อความ",
     "storePlutoniumCompareCustomEmoji": "ใช้อิโมจิและสติกเกอร์ที่กำหนดเองในคอมมูนิตี้ใดก็ได้",
     "storePlutoniumCompareAvatar": "รูปโปรไฟล์และแบนเนอร์แบบเคลื่อนไหว",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "ย่อโลโก้ออกเมื่อออกจากหน้าจอเริ่มต้น",
     "advancedSettingKeyboardHintsLabel": "คำแนะนำแป้นพิมพ์",
     "advancedSettingKeyboardHintsDescription": "แสดงปุ่มลัดแป้นพิมพ์ในคำแนะนำเครื่องมือ",
-    "advancedSettingEnableFavoritesLabel": "เปิดใช้งานรายการโปรด",
-    "advancedSettingEnableFavoritesDescription": "แสดงรายการโปรดทั่วทั้งแอป",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "ลักษณะการเข้าร่วมช่องเสียง",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "ยืนยันหรือดับเบิลคลิกเพื่อเข้าร่วมช่องเสียงของคอมมูนิตี้",
     "advancedSettingRequireDoubleClickJoinLabel": "ต้องดับเบิลคลิกเพื่อเข้าร่วมช่องเสียง",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "ยืนยันก่อนเข้าร่วมช่องเสียง",
     "advancedSettingAutoSendGifsLabel": "ส่ง GIF อัตโนมัติเมื่อเลือก",
     "advancedSettingAutoSendGifsDescription": "ส่ง GIF จากตัวเลือก GIF ทันทีโดยไม่ต้องยืนยัน",
-    "advancedSettingSaveGifFavoritesLabel": "บันทึก GIF รายการโปรดเป็นสื่อที่บันทึกไว้",
-    "advancedSettingSaveGifFavoritesDescription": "เลือกวิธีจัดเก็บ GIF ที่ติดดาวเป็นรายการโปรด",
     "advancedSettingMediaButtonsLabel": "ปุ่มสื่อ",
     "advancedSettingMediaButtonsDescription": "ปรับแต่งปุ่มและตัวบ่งชี้ที่จะแสดงบนไฟล์แนบสื่อและการฝัง",
     "advancedSettingPreuploadAttachmentsLabel": "อัปโหลดไฟล์แนบก่อนส่ง",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "แสดงตัวบ่งชี้วันหมดอายุของไฟล์แนบ",
     "advancedSettingShowMediaDeleteLabel": "แสดงปุ่มลบ",
     "advancedSettingShowMediaDownloadLabel": "แสดงปุ่มดาวน์โหลด",
-    "advancedSettingShowMediaFavoriteLabel": "แสดงปุ่มรายการโปรด",
     "advancedSettingShowSuppressEmbedsLabel": "แสดงปุ่มซ่อนเนื้อหาที่ฝัง",
     "advancedSettingShowMessageActionBarLabel": "แสดงแถบการทำงานของข้อความ",
     "advancedSettingShowOnlyMoreButtonLabel": "แสดงเฉพาะปุ่มเพิ่มเติม",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "แสดงอิโมจิเริ่มต้นในการเติมข้อความอัตโนมัติ",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "แสดงอิโมจิที่กำหนดเองในการเติมข้อความอัตโนมัติ",
     "advancedSettingShowStickersAutocompleteLabel": "แสดงสติกเกอร์ในการเติมข้อความอัตโนมัติ",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "แสดงสื่อที่บันทึกไว้ในการเติมข้อความอัตโนมัติ",
     "advancedSettingShowGifsButtonLabel": "แสดงปุ่ม GIF",
-    "advancedSettingShowMediaButtonLabel": "แสดงปุ่มสื่อ",
     "advancedSettingShowStickersButtonLabel": "แสดงปุ่มสติกเกอร์",
     "advancedSettingShowEmojiButtonLabel": "แสดงปุ่มอิโมจิ",
     "advancedSettingShowSendButtonLabel": "แสดงปุ่มส่ง",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "โฟกัสช่องข้อความ",
     "keybindActionUploadFile": "อัปโหลดไฟล์",
     "keybindActionCopyChannelLink": "คัดลอกลิงก์ช่อง",
-    "keybindActionToggleSavedMedia": "สลับสื่อที่บันทึกไว้",
     "keybindActionSendVoiceMessage": "ส่งข้อความเสียง",
     "keybindActionAnswerCall": "รับสายเรียกเข้า",
     "keybindActionDeclineCall": "ปฏิเสธสายเรียกเข้า",
@@ -17171,10 +16964,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "ถึงขีดจำกัดสื่อที่บันทึกไว้แล้ว",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "เนื้อหาถูกบล็อก",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "คุณมีสื่อที่บันทึกไว้ครบขีดจำกัด {count, plural, one {{count} รายการ} other {{count} รายการ}} แล้ว ลบหนึ่งรายการเพื่อเพิ่มรายการใหม่",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "ชื่ออิโมจิใช้ได้เฉพาะตัวอักษร ตัวเลข และขีดล่างเท่านั้น",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "หากต้องการเลือก \"แสดง\" ที่นี่ ให้เปิด Fluxer บนเว็บหรือบนเดสก์ท็อป ไปที่ \"ความเป็นส่วนตัว\" ในการตั้งค่า แล้วเปิด \"อนุญาตเนื้อหา 18+ บน iPhone และ iPad\"",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "แก้ไข",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "แก้ไขสื่อที่บันทึกไว้",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "ลบสื่อที่บันทึกไว้",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "นำ \"{name}\" ออกจากสื่อที่บันทึกไว้ใช่หรือไม่",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "ลบสื่อที่บันทึกไว้ไม่ได้",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "ค้นหาสื่อที่บันทึกไว้",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "สื่อที่บันทึกไว้ไม่พร้อมใช้งาน",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "ลองอีกครั้งในอีกสักครู่",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "ไม่มีสื่อที่บันทึกไว้",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "บันทึกสื่อจากข้อความเพื่อให้แสดงที่นี่",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "ไม่พบผลลัพธ์",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "ลองใช้คำค้นหาหรือตัวกรองอื่น",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "ทั้งหมด",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "รูปภาพ",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "วิดีโอ",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "เสียง",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

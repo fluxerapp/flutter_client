@@ -47,6 +47,9 @@ class MatureContentAgreements extends _$MatureContentAgreements {
     final preferences_dao.MatureContentAgreements persisted = await database
         .userPreferencesDao
         .getMatureContentAgreements(userId);
+    if (!ref.mounted) {
+      return;
+    }
     state = MatureContentAgreementsState(
       isLoaded: true,
       agreedChannelIds: persisted.agreedChannelIds.toSet(),
@@ -85,7 +88,7 @@ class MatureContentAgreements extends _$MatureContentAgreements {
   }
 
   Future<void> agreeToChannel(String channelId) async {
-    if (state.agreedChannelIds.contains(channelId)) {
+    if (!ref.mounted || state.agreedChannelIds.contains(channelId)) {
       return;
     }
     state = state.copyWith(
@@ -105,7 +108,7 @@ class MatureContentAgreements extends _$MatureContentAgreements {
   }
 
   Future<void> agreeToCategory(String categoryId) async {
-    if (state.agreedCategoryIds.contains(categoryId)) {
+    if (!ref.mounted || state.agreedCategoryIds.contains(categoryId)) {
       return;
     }
     state = state.copyWith(

@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/channel/message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/core/shared_drafts.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_model_context.dart';
 import 'package:fluxer_app/features/chat/providers/core/view_state.dart';
 import 'package:fluxer_app/features/chat/providers/guild/composer_access_provider.dart';
@@ -28,11 +29,15 @@ class DraftStore {
 
   Timer? draftSaveTimer;
 
-  final Map<String, Future<void>> _pendingDraftWrites =
-      <String, Future<void>>{};
+  late final SharedDrafts _shared = ref.read(sharedDraftsProvider);
 
-  final Map<String, ComposerDraftMemo> draftMemo =
-      <String, ComposerDraftMemo>{};
+  Map<String, Future<void>> get _pendingDraftWrites => _shared.pendingWrites;
+
+  Map<String, ComposerDraftMemo> get draftMemo => _shared.memo;
+
+  Future<void> flushPendingWrite(String channelId) async {
+    await _pendingDraftWrites[channelId];
+  }
 
   ({String channelId, ComposerDraftMemo draft})? boundDraft;
 

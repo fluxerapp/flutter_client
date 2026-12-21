@@ -410,11 +410,17 @@ class MessageReferencesNotifier extends _$MessageReferencesNotifier {
   }
 
   void _markDeleted(String channelId, String messageId) {
+    if (!ref.mounted) {
+      return;
+    }
     _recordDeleted(channelId, messageId);
     state = state.bumped();
   }
 
   void _setCachedMessage(Message message) {
+    if (!ref.mounted) {
+      return;
+    }
     if (_cacheMessage(message.channelId, message.id, message)) {
       state = state.bumped();
     }

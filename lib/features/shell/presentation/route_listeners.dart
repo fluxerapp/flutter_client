@@ -36,6 +36,7 @@ import 'package:fluxer_app/core/share/shared_media_payload.dart';
 import 'package:fluxer_app/features/auth/providers/awaiting_tap_after_sign_in_provider.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/share_media_sheet.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/members/providers/member_list_desired_ranges_provider.dart';
@@ -127,6 +128,29 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
       ) {
         _scheduleActiveGuildEffects(previous: previous, next: next);
       })
+      ..listenManual<String?>(
+        chatPanesProvider.select((ChatPanesState state) => state.sideGuildId),
+        (String? previous, String? next) {
+          if (next == previous) {
+            return;
+          }
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) {
+              return;
+            }
+            if (previous != null &&
+                previous != ref.read(activeGuildIdProvider) &&
+                previous != ref.read(chatPanesProvider).sideGuildId) {
+              unawaited(
+                evictInactiveGuildPermissionState(ref.container, previous),
+              );
+            }
+            if (next != null) {
+              _applyActiveGuildEffects(next);
+            }
+          });
+        },
+      )
       ..listenManual<String?>(activeChannelIdProvider, (
         String? previous,
         String? next,
@@ -517,7 +541,9 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
         return;
       }
       final String? activeGuildId = ref.read(activeGuildIdProvider);
-      if (previous != null && previous != activeGuildId) {
+      if (previous != null &&
+          previous != activeGuildId &&
+          previous != ref.read(chatPanesProvider).sideGuildId) {
         unawaited(evictInactiveGuildPermissionState(ref.container, previous));
       }
       if (next == null || activeGuildId != next) {
@@ -585,14 +611,17 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
     if (!speaking.isSpeaking || speaking.channelId == null) {
       return;
     }
-    if (speaking.channelId != nextChannelId) {
+    if (speaking.channelId != nextChannelId &&
+        !ref.read(chatPanesProvider.notifier).sideShows(speaking.channelId!)) {
       unawaited(ref.read(fluxerTtsServiceProvider.notifier).stop());
     }
   }
 
   void _scheduleInactiveChannelCleanup(String previousChannelId) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(activeChannelIdProvider) == previousChannelId) {
+      if (!mounted ||
+          ref.read(activeChannelIdProvider) == previousChannelId ||
+          ref.read(chatPanesProvider.notifier).sideShows(previousChannelId)) {
         return;
       }
       final String? guildId = ref.read(activeGuildIdProvider);

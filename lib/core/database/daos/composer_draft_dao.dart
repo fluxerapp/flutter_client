@@ -45,8 +45,4 @@ class ComposerDraftDao extends DatabaseAccessor<FluxerDatabase>
       composerDrafts,
     )..where((t) => t.channelId.isIn(channelIds))).go();
   }
-
-  Future<void> clearAll() {
-    return delete(composerDrafts).go();
-  }
 }

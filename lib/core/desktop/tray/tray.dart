@@ -21,18 +21,36 @@ const Duration _kTrayHostGrace = Duration(seconds: 10);
 
 class DesktopTray with WindowListener {
   DesktopTray._(this._container, this._createIcon) {
-    _actions = DesktopTrayActions(
-      _container,
-      showWindow: _showWindow,
-      quit: _quit,
-    );
+    _actions = _actionsFor(_container);
+  }
+
+  DesktopTrayActions _actionsFor(ProviderContainer container) =>
+      DesktopTrayActions(container, showWindow: _showWindow, quit: _quit);
+
+  static void rebind(ProviderContainer container) {
+    final DesktopTray? tray = _instance;
+    if (tray == null || identical(tray._container, container)) {
+      return;
+    }
+    for (final ProviderSubscription<Object?> subscription
+        in tray._subscriptions) {
+      subscription.close();
+    }
+    tray
+      .._subscriptions.clear()
+      .._container = container
+      .._actions = tray._actionsFor(container)
+      .._attach()
+      .._rebuildMenu(tray._menuState);
   }
 
   static DesktopTray? _instance;
 
-  final ProviderContainer _container;
+  ProviderContainer _container;
+  final List<ProviderSubscription<Object?>> _subscriptions =
+      <ProviderSubscription<Object?>>[];
   final StatusIconFactory _createIcon;
-  late final DesktopTrayActions _actions;
+  late DesktopTrayActions _actions;
   StatusIcon? _icon;
   int _trayGeneration = 0;
   bool _trayVisible = false;
@@ -76,19 +94,25 @@ class DesktopTray with WindowListener {
   }
 
   void _attach() {
-    _container
-      ..listen<DesktopBehaviorPreferencesState>(
-        desktopBehaviorPreferencesProvider,
-        (_, next) => _applyPreferences(next),
+    _subscriptions
+      ..add(
+        _container.listen<DesktopBehaviorPreferencesState>(
+          desktopBehaviorPreferencesProvider,
+          (_, next) => _applyPreferences(next),
+        ),
       )
-      ..listen<DesktopTrayMenuState>(
-        desktopTrayMenuStateProvider,
-        (_, next) => _rebuildMenu(next),
+      ..add(
+        _container.listen<DesktopTrayMenuState>(
+          desktopTrayMenuStateProvider,
+          (_, next) => _rebuildMenu(next),
+        ),
       );
     if (Platform.isLinux) {
-      _container.listen<AsyncValue<bool>>(
-        statusNotifierHostRegisteredProvider,
-        (_, next) => _onTrayHostChanged(next),
+      _subscriptions.add(
+        _container.listen<AsyncValue<bool>>(
+          statusNotifierHostRegisteredProvider,
+          (_, next) => _onTrayHostChanged(next),
+        ),
       );
     }
     _applyPreferences(_preferences);

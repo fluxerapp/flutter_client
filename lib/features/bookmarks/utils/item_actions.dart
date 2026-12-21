@@ -50,7 +50,7 @@ PhosphorIconData bookmarkActionIcon(BookmarkAction action) => switch (action) {
   BookmarkAction.remove => PhosphorIconsFill.trash,
 };
 
-String _bookmarkMessagePath(BookmarkItem item) {
+String bookmarkMessagePath(BookmarkItem item) {
   final String? guildId = item.source.guildId;
   return guildId == null || guildId.isEmpty
       ? RoutePaths.dmChannelMessage(
@@ -65,7 +65,7 @@ String _bookmarkMessagePath(BookmarkItem item) {
 }
 
 void jumpToBookmark(ProviderContainer container, BookmarkItem item) {
-  navigateToContentViaContainer(container, _bookmarkMessagePath(item));
+  navigateToContentViaContainer(container, bookmarkMessagePath(item));
 }
 
 void _showChangeError(ProviderContainer container, FluxerLocalizations l10n) {

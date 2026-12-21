@@ -57,6 +57,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/doub
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/edited_label.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/failed_actions.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/grouped_hover_timestamp.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/mention_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/semantics.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/item/silent_indicator.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/long_press_highlight.dart';
@@ -123,15 +124,6 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 
 export 'package:fluxer_app/features/chat/domain/message_render_settings.dart';
 export 'package:fluxer_app/features/chat/domain/message_semantics_input.dart';
-
-const _kMentionColor = Color.from(
-  alpha: 1,
-  red: 234 / 255,
-  green: 197 / 255,
-  blue: 50 / 255,
-);
-
-const double _kMentionHoverOverlayAlpha = (0.14 - 0.1) / (1 - 0.1);
 
 const double _kMessageActionBarOffset = 48;
 
@@ -863,14 +855,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         !MediaQuery.disableAnimationsOf(context);
     final bool hasLeftAccentBar = showJumpHighlight || showMentionHighlight;
     final Color rowBackgroundColor = showMentionHighlight
-        ? _kMentionColor.withValues(alpha: mentionJumpHighlight ? 0.14 : 0.1)
+        ? MessageMentionHighlight.kColor.withValues(
+            alpha: mentionJumpHighlight
+                ? MessageMentionHighlight.kHoverBackgroundAlpha
+                : MessageMentionHighlight.kBackgroundAlpha,
+          )
         : showJumpHighlight
         ? MessageClientSystemRow.kJumpHighlightBg
         : Colors.transparent;
     final BoxBorder? rowBorder = showMentionHighlight
-        ? const BorderDirectional(
-            start: BorderSide(color: _kMentionColor, width: 2),
-          )
+        ? MessageMentionHighlight.kBorder
         : showJumpHighlight
         ? BorderDirectional(
             start: BorderSide(
@@ -882,7 +876,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final Color? hoverTintColor = mentionJumpHighlight || !widget.hoverTint
         ? null
         : showMentionHighlight
-        ? _kMentionColor.withValues(alpha: _kMentionHoverOverlayAlpha)
+        ? MessageMentionHighlight.kColor.withValues(
+            alpha: MessageMentionHighlight.kHoverOverlayAlpha,
+          )
         : showJumpHighlight
         ? null
         : context.colors.backgroundModifierHover;
@@ -2175,6 +2171,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               dim: dimMessagePartsExceptAttachments,
               child: ExcludeSemantics(
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
                       child: Row(

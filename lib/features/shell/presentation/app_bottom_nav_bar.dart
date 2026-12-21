@@ -1,16 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
+import 'package:fluxer_app/features/auth/domain/account_entry.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
+import 'package:fluxer_app/features/auth/utils/account_entry_actions.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/profile_tab_menu_sheet.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/layout/sidebar_width_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_badge.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -132,7 +138,47 @@ class _AppBottomNavItem extends ConsumerStatefulWidget {
 class _AppBottomNavItemState extends ConsumerState<_AppBottomNavItem> {
   static const double _kNavAvatarSize = 24;
 
+  static const double _kSwipeDistance = 32;
+  static const double _kSwipeVelocity = 300;
+
+  double _swiped = 0;
+
+  void _startSwipe(DragStartDetails details) {
+    _swiped = 0;
+    ref.read(accountSessionsProvider)?.preconnect();
+  }
+
+  void _endSwipe(DragEndDetails details) {
+    final double velocity = details.primaryVelocity ?? 0;
+    final bool fast = velocity.abs() >= _kSwipeVelocity;
+    if (!fast && _swiped.abs() < _kSwipeDistance) {
+      return;
+    }
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    final bool left = (fast ? velocity : _swiped) < 0;
+    _switchAccount(left == rtl ? -1 : 1);
+  }
+
+  void _switchAccount(int direction) {
+    final List<AccountEntry> entries = ref.read(accountEntriesProvider);
+    final int current = entries.indexWhere(
+      (AccountEntry entry) => entry.isCurrent,
+    );
+    if (entries.length < 2 || current < 0) {
+      return;
+    }
+    FluxerHaptics.medium();
+    unawaited(
+      openAccountEntry(
+        context,
+        ref,
+        entries[(current + direction + entries.length) % entries.length],
+      ),
+    );
+  }
+
   void _openProfileMenu() {
+    ref.read(accountSessionsProvider)?.preconnect();
     FluxerHaptics.medium();
     unawaited(ProfileTabMenuSheet.show(context, ref));
   }
@@ -153,13 +199,35 @@ class _AppBottomNavItemState extends ConsumerState<_AppBottomNavItem> {
               0
         : 0;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    return FluxerTappable(
+    final bool switchesAccounts =
+        widget.config.isProfile &&
+        ref.watch(accountTabsEnabledProvider) &&
+        ref.watch(
+          accountEntriesProvider.select(
+            (List<AccountEntry> entries) => entries.length > 1,
+          ),
+        );
+    final ({int mentions, bool unread}) others = switchesAccounts
+        ? ref.watch(otherAccountsActivityProvider)
+        : (mentions: 0, unread: false);
+    final bool showsOthers = others.mentions > 0 || others.unread;
+    final Widget item = FluxerTappable(
       onTap: widget.onTap,
       onLongPress: widget.config.isProfile ? _openProfileMenu : null,
+      customSemanticsActions: switchesAccounts
+          ? <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(label: l10n.accountSwitchNext): () =>
+                  _switchAccount(1),
+              CustomSemanticsAction(label: l10n.accountSwitchPrevious): () =>
+                  _switchAccount(-1),
+            }
+          : null,
       selected: widget.isSelected,
       semanticLabel: widget.config.label,
       semanticValue: unreadCount > 0
           ? l10n.desktopBadgeUnreadMessages(unreadCount)
+          : showsOthers
+          ? l10n.accountOtherActivity(others.mentions)
           : null,
       excludeChildSemantics: true,
       builder: (BuildContext context, Set<WidgetState> states) {
@@ -167,12 +235,36 @@ class _AppBottomNavItemState extends ConsumerState<_AppBottomNavItem> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (widget.config.isProfile)
-              FluxerAvatar.userPresence(
-                fallbackText: widget.user.displayName,
-                userId: widget.user.userId,
-                imageUrl: widget.user.avatarUrl,
-                avatarColor: widget.user.avatarColor,
-                size: _kNavAvatarSize,
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  FluxerAvatar.userPresence(
+                    fallbackText: widget.user.displayName,
+                    userId: widget.user.userId,
+                    imageUrl: widget.user.avatarUrl,
+                    avatarColor: widget.user.avatarColor,
+                    size: _kNavAvatarSize,
+                  ),
+                  if (showsOthers)
+                    PositionedDirectional(
+                      top: -2,
+                      end: -2,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: others.mentions > 0
+                              ? colors.statusDanger
+                              : colors.textPrimary,
+                          border: Border.all(
+                            color: colors.backgroundSecondary,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               )
             else
               Stack(
@@ -198,6 +290,17 @@ class _AppBottomNavItemState extends ConsumerState<_AppBottomNavItem> {
           ],
         );
       },
+    );
+    if (!switchesAccounts) {
+      return item;
+    }
+    return FluxerGestureDetector(
+      excludeFromSemantics: true,
+      onHorizontalDragStart: _startSwipe,
+      onHorizontalDragUpdate: (DragUpdateDetails details) =>
+          _swiped += details.primaryDelta ?? 0,
+      onHorizontalDragEnd: _endSwipe,
+      child: item,
     );
   }
 }

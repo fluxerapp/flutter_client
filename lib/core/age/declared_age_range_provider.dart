@@ -139,10 +139,13 @@ enum DeclaredAgeUnlockOutcome {
   sent,
   underAdult,
   declined,
+  unavailable,
   notInstalledFromPlay,
   playStoreActionRequired,
   dateOfBirthRequired,
   sourceNotVerified,
+  notNeeded,
+  deviceNotTrusted,
   refused,
   failed,
 }
@@ -198,7 +201,8 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
           DeclaredAgeUnlockOutcome.playStoreActionRequired,
         'not_installed_from_play' =>
           DeclaredAgeUnlockOutcome.notInstalledFromPlay,
-        _ => DeclaredAgeUnlockOutcome.declined,
+        'declined' => DeclaredAgeUnlockOutcome.declined,
+        _ => DeclaredAgeUnlockOutcome.unavailable,
       }),
     };
     if (!stillCurrent()) {
@@ -263,8 +267,11 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
           DeclaredAgeUnlockOutcome.sourceNotVerified,
           serverMessage: apiMessageFromDioException(e),
         ),
+        'AGE_RANGE_NOT_NEEDED' => _result(DeclaredAgeUnlockOutcome.notNeeded),
+        'PLAY_INTEGRITY_DEVICE_NOT_TRUSTED' => _result(
+          DeclaredAgeUnlockOutcome.deviceNotTrusted,
+        ),
         'FEATURE_NOT_AVAILABLE_SELF_HOSTED' ||
-        'AGE_RANGE_NOT_NEEDED' ||
         'AGE_RANGE_NOT_ADULT' => _result(DeclaredAgeUnlockOutcome.refused),
         _ => _result(DeclaredAgeUnlockOutcome.failed),
       };

@@ -30,7 +30,6 @@ class MediaViewerInfoBar extends StatelessWidget {
       color: Colors.white,
       fontSize: _kFontSize,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0,
       height: _kLineHeight / _kFontSize,
       shadows: _kShadow,
     );

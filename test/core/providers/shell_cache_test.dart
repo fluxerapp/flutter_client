@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/providers/app/shell_cache.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/open_test_database.dart';
 
@@ -45,7 +44,7 @@ void main() {
 
   group('isShellCacheTrusted', () {
     Future<FluxerDatabase> seededDatabase() async {
-      final FluxerDatabase db = openTestDatabase();
+      final FluxerDatabase db = openTestDatabase(ownerUserId: 'user-1');
       await db.userSettingsDao.upsertSettings(
         UserSettingsTableCompanion.insert(userId: 'user-1', data: '{}'),
       );
@@ -57,26 +56,21 @@ void main() {
     }
 
     test('trusts a cache marked live recently for its owner', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
       final FluxerDatabase db = await seededDatabase();
-      await markShellCacheLive(now: now.subtract(const Duration(days: 1)));
+      await markShellCacheLive(db, now: now.subtract(const Duration(days: 1)));
 
       expect(await isShellCacheTrusted(db, 'user-1', now: now), isTrue);
       expect(await isShellCacheTrusted(db, 'user-2', now: now), isFalse);
     });
 
     test('stops trusting the cache after the max age', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
       final FluxerDatabase db = await seededDatabase();
-      await markShellCacheLive(now: now.subtract(const Duration(days: 8)));
+      await markShellCacheLive(db, now: now.subtract(const Duration(days: 8)));
 
       expect(await isShellCacheTrusted(db, 'user-1', now: now), isFalse);
     });
 
     test('does not trust a cache that was never marked live', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'shell_cache_generation': kShellCacheGeneration,
-      });
       final FluxerDatabase db = await seededDatabase();
 
       expect(await isShellCacheTrusted(db, 'user-1', now: now), isFalse);

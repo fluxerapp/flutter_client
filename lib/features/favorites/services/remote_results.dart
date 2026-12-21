@@ -20,6 +20,7 @@ class FavoritesRemoteResults extends ChangeNotifier {
   int _scanned = 0;
   bool _pending = false;
   bool _exhausted = true;
+  bool _failed = false;
   String? _cursor;
   bool _loading = false;
   int _generation = 0;
@@ -32,6 +33,7 @@ class FavoritesRemoteResults extends ChangeNotifier {
   int get scanned => _scanned;
   bool get pending => _pending;
   bool get exhausted => _exhausted;
+  bool get failed => _failed;
 
   void update({
     required bool enabled,
@@ -51,6 +53,7 @@ class FavoritesRemoteResults extends ChangeNotifier {
     _generation++;
     _timer?.cancel();
     _loading = false;
+    _failed = false;
     _items = const <FavoriteItem>[];
     _partial = false;
     _scanned = 0;
@@ -111,6 +114,10 @@ class FavoritesRemoteResults extends ChangeNotifier {
       return;
     }
     _loading = true;
+    if (_failed) {
+      _failed = false;
+      _notify();
+    }
     final int generation = _generation;
     unawaited(_loadPage(generation, key.kind, _cursor));
   }
@@ -137,6 +144,10 @@ class FavoritesRemoteResults extends ChangeNotifier {
       _notify();
     } on Object catch (error, stackTrace) {
       talker.warning('[Favorites] Paging failed', error, stackTrace);
+      if (!_disposed && generation == _generation) {
+        _failed = true;
+        _notify();
+      }
     } finally {
       if (!_disposed && generation == _generation) {
         _loading = false;

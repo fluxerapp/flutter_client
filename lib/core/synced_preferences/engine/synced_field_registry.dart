@@ -8,7 +8,6 @@ import 'package:fluxer_app/core/synced_preferences/fields/double_tap_action_sync
 import 'package:fluxer_app/core/synced_preferences/fields/double_tap_reaction_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/emoji_skin_tone_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/expression_picker_synced_field.dart';
-import 'package:fluxer_app/core/synced_preferences/fields/favorite_gifs_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/favorites_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/guild_folders_synced_field.dart';
 import 'package:fluxer_app/core/synced_preferences/fields/guild_nsfw_agreements_synced_field.dart';
@@ -59,7 +58,6 @@ void registerDefaultSyncedFieldAdapters({
   registerAdapter(GuildNsfwAgreementsSyncedField(ref));
   registerAdapter(MentionFrecencySyncedField(ref));
   registerAdapter(ChannelFrecencySyncedField(ref));
-  registerAdapter(FavoriteGifsSyncedField(ref));
   registerAdapter(SaveCameraUploadsSyncedField(ref));
   registerAdapter(DoubleTapReactionSyncedField(ref));
   registerAdapter(DoubleTapActionSyncedField(ref));

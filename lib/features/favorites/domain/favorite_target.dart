@@ -1,5 +1,5 @@
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/utils/media/klipy_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/tenor_utils.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/utils/autofill.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';

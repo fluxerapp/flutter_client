@@ -40,7 +40,6 @@ QuickSwitcherCandidateSets testCandidateSets({
   List<Guild> guilds = const <Guild>[],
   List<DmConversation> conversations = const <DmConversation>[],
   bool hasFavorites = false,
-  bool favoritesEnabled = false,
   Set<UserSettingsSection> settingsSections = const <UserSettingsSection>{},
 }) => buildQuickSwitcherCandidateSets(
   QuickSwitcherBuildInput(
@@ -52,7 +51,6 @@ QuickSwitcherCandidateSets testCandidateSets({
     guilds: guilds,
     guildMembers: const [],
     hasFavorites: hasFavorites,
-    favoritesEnabled: favoritesEnabled,
     settingsSections: settingsSections,
   ),
 );

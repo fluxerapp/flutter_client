@@ -74,21 +74,4 @@ void main() {
     final draft = await db.composerDraftDao.getDraft('channel-1');
     expect(draft, isNull);
   });
-
-  test('clearAll removes all drafts', () async {
-    final db = openTestDatabase();
-
-    await db.composerDraftDao.upsertDraft(
-      channelId: 'channel-1',
-      content: 'Draft 1',
-    );
-    await db.composerDraftDao.upsertDraft(
-      channelId: 'channel-2',
-      content: 'Draft 2',
-    );
-    await db.composerDraftDao.clearAll();
-
-    expect(await db.composerDraftDao.getDraft('channel-1'), isNull);
-    expect(await db.composerDraftDao.getDraft('channel-2'), isNull);
-  });
 }

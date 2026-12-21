@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,9 @@ import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_state.d
 import 'package:fluxer_app/features/quick_switcher/domain/result.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/widgets/desktop/body.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
+import 'package:fluxer_app/features/shell/domain/location_tab.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../../helpers/core_test_provider_overrides.dart';
@@ -69,6 +74,17 @@ class _FakeQuickSwitcher extends QuickSwitcher {
   }
 }
 
+class _Tabs extends LocationTabs {
+  int opened = 0;
+
+  @override
+  LocationTabsState build() => const LocationTabsState();
+
+  @override
+  Future<void> openingNewTab(Future<void> Function() navigate) async =>
+      opened++;
+}
+
 class _EscapeRecorder {
   int escapes = 0;
 }
@@ -76,6 +92,7 @@ class _EscapeRecorder {
 Future<_EscapeRecorder> _pumpBody(
   WidgetTester tester, {
   List<QuickSwitcherResult>? results,
+  _Tabs? tabs,
 }) async {
   final _EscapeRecorder recorder = _EscapeRecorder();
   final colorTheme = buildDarkColorTheme();
@@ -84,6 +101,10 @@ Future<_EscapeRecorder> _pumpBody(
       overrides: coreTestProviderOverrides(
         extra: [
           inputModalityOverride(touch: false),
+          if (tabs != null) ...[
+            locationTabsEnabledProvider.overrideWithValue(true),
+            locationTabsProvider.overrideWith(() => tabs),
+          ],
           quickSwitcherProvider.overrideWith(
             () => _FakeQuickSwitcher(results ?? _results),
           ),
@@ -127,6 +148,38 @@ EditableText _input(WidgetTester tester) =>
     tester.widget<EditableText>(find.byType(EditableText));
 
 void main() {
+  testWidgets('middle click, or the command key, opens a result in a new tab', (
+    WidgetTester tester,
+  ) async {
+    final _Tabs tabs = _Tabs();
+    await _pumpBody(tester, tabs: tabs);
+    final LogicalKeyboardKey command =
+        defaultTargetPlatform == TargetPlatform.macOS
+        ? LogicalKeyboardKey.metaLeft
+        : LogicalKeyboardKey.controlLeft;
+
+    await tester.sendKeyDownEvent(command);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(command);
+    await tester.pump();
+    expect(tabs.opened, 1);
+
+    await tester.tap(
+      find.text('news'),
+      buttons: kMiddleMouseButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump();
+    expect(tabs.opened, 2);
+
+    await tester.sendKeyDownEvent(command);
+    await tester.tap(find.text('news'), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(tabs.opened, 3);
+
+    await tester.sendKeyUpEvent(command);
+  }, variant: TargetPlatformVariant.desktop());
+
   testWidgets('Escape clears the query before it closes the switcher', (
     WidgetTester tester,
   ) async {

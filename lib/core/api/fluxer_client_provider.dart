@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/age/declared_age_range_lock.dart';
 import 'package:fluxer_app/core/api/accept_language_interceptor.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
@@ -129,11 +130,15 @@ Dio _buildFluxerDio({
       },
     ),
   );
+  final ShellNavigatorKeys navigatorKeys = ref.read(shellNavigatorKeysProvider);
   final SudoInterceptor sudoInterceptor = SudoInterceptor(
     dio: dio,
     showSudoSheet: (SudoChallenge challenge) => showSudoVerificationSheet(
-      navigatorKey: rootNavigatorKey.currentState != null
-          ? rootNavigatorKey
+      navigatorKey:
+          navigatorKeys.root.currentState != null ||
+              container.read(sessionVisibilityProvider) !=
+                  SessionVisibility.active
+          ? navigatorKeys.root
           : declaredAgeRangeNavigatorKey,
       dio: dio,
       challenge: challenge,
@@ -193,7 +198,10 @@ Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
     }
     container.read(gatewayConnectionProvider).setToken(session.token);
     container.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
-    await repository.persistRotatedToken(session.token);
+    await repository.persistRotatedToken(
+      userId: session.userId,
+      token: session.token,
+    );
     return true;
   } on SsoAuthCancelledException {
     return null;
@@ -219,11 +227,14 @@ Dio fluxerDio(Ref ref) {
     baseUrl: ref.read(fluxerAuthTokenProvider.notifier).issuerBaseUrl,
     mintToken: ({required String url}) => _mintAttachmentToken(dio, url: url),
   );
-  syncAttachmentAuth();
+  applyWhenActive(ref, syncAttachmentAuth);
   ref.listen<String?>(fluxerAuthTokenProvider, (
     String? previous,
     String? next,
   ) {
+    if (!isActiveSession(ref)) {
+      return;
+    }
     syncAttachmentAuth();
     if (previous != null &&
         previous != next &&

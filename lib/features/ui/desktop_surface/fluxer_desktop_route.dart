@@ -378,7 +378,7 @@ Future<T?> pushFluxerDesktopRoute<T>(
       from: context,
       to: navigator.context,
     ),
-    builder: builder,
+    builder: keepOpenerScope(context, builder),
   );
   onCreated?.call(route);
   return navigator.push<T>(route);

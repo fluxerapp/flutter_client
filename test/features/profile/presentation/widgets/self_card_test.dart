@@ -214,7 +214,6 @@ class _FakeAccountManager extends AccountManager {
       StoredAccount(userId: 'other-1', isValid: true, mediaBaseUrl: ''),
       StoredAccount(userId: 'other-2', isValid: true, mediaBaseUrl: ''),
     ],
-    isSwitching: false,
   );
 
   @override

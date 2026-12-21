@@ -5,6 +5,7 @@ enum AuthFailureKind {
   serviceUnavailable,
   verificationFailed,
   accountRestricted,
+  accountIdInUse,
 }
 
 class AuthFailure implements Exception {
@@ -22,10 +23,6 @@ class AuthFailure implements Exception {
 
   @override
   String toString() => message;
-}
-
-class SessionExpiredFailure implements Exception {
-  const SessionExpiredFailure();
 }
 
 class AccountSwitchSupersededFailure implements Exception {

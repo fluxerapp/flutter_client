@@ -45,6 +45,7 @@ class FluxerTappable extends StatefulWidget {
     this.focusRingOutset = 0,
     this.focusNode,
     this.onHoverChange,
+    this.onFocusChange,
     super.key,
   });
 
@@ -77,6 +78,7 @@ class FluxerTappable extends StatefulWidget {
   final double focusRingOutset;
   final FocusNode? focusNode;
   final ValueChanged<bool>? onHoverChange;
+  final ValueChanged<bool>? onFocusChange;
 
   @override
   State<FluxerTappable> createState() => _FluxerTappableState();
@@ -258,7 +260,10 @@ class _FluxerTappableState extends State<FluxerTappable>
           focusRingRadius: widget.focusRingRadius,
           focusRingOutset: widget.focusRingOutset,
           focusNode: widget.focusNode,
-          onFocusChange: (focused) => setState(() => _isFocused = focused),
+          onFocusChange: (focused) {
+            setState(() => _isFocused = focused);
+            widget.onFocusChange?.call(focused);
+          },
           child: GestureDetector(
             behavior: widget.hitTestBehavior,
             excludeFromSemantics: true,

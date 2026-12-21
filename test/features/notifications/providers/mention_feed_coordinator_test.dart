@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/notifications/data/notifications_repository.dart';
@@ -6,6 +8,15 @@ import 'package:fluxer_app/features/notifications/providers/notifications_provid
 
 class _RecordingRepository extends Fake implements NotificationsRepository {
   final List<MentionFilters> fetches = <MentionFilters>[];
+  Completer<bool>? hold;
+
+  @override
+  Future<bool> loadMoreMentions({
+    required bool includeEveryone,
+    required bool includeRoles,
+    required bool includeGuilds,
+    required String beforeMessageId,
+  }) => hold!.future;
 
   @override
   Future<bool> replaceMentionsFromApi({
@@ -20,7 +31,7 @@ class _RecordingRepository extends Fake implements NotificationsRepository {
         includeGuilds: includeGuilds,
       ),
     );
-    return false;
+    return await hold?.future ?? false;
   }
 }
 
@@ -64,4 +75,41 @@ void main() {
       MentionFilters(includeRoles: false),
     ]);
   });
+
+  for (final bool fails in <bool>[false, true]) {
+    test(
+      'closing the account mid-request is harmless, fails: $fails',
+      () async {
+        final _RecordingRepository repository = _RecordingRepository();
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            notificationsRepositoryProvider.overrideWithValue(repository),
+            mentionFiltersPreferencesProvider.overrideWith(
+              _LocalMentionFilters.new,
+            ),
+          ],
+        );
+        final MentionFeedCoordinator feed = container.read(
+          mentionFeedCoordinatorProvider.notifier,
+        );
+        repository.hold = Completer<bool>()..complete(true);
+        await feed.refresh();
+        repository.hold = Completer<bool>();
+        final Future<void> paging = feed.loadMorePage(beforeMessageId: '1');
+        final Future<void> refreshing = feed.refresh();
+
+        container.dispose();
+        if (fails) {
+          repository.hold!.completeError(Exception('offline'));
+        } else {
+          repository.hold!.complete(false);
+        }
+
+        await expectLater(
+          Future.wait(<Future<void>>[paging, refreshing]),
+          completes,
+        );
+      },
+    );
+  }
 }

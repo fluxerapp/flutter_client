@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_inp
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/forward_destinations_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/length_limits_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/services/composer_mention_controller.dart';
 import 'package:fluxer_app/features/chat/utils/composer/slowmode_format.dart';
@@ -191,9 +192,7 @@ Future<void> _navigateToForwardDestination({
   if (isDm ||
       channel == null ||
       isAnnouncementConvertibleChannel(channel.type)) {
-    unawaited(
-      container.read(chatViewModelProvider.notifier).switchChannel(channelId),
-    );
+    container.read(chatPanesProvider.notifier).switchMainAhead(channelId);
   }
   navigateToContent(
     hostContext,

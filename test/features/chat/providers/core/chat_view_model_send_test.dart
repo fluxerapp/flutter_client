@@ -22,7 +22,6 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/data/ack_batcher.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/data/attachment_upload_client.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/core/read_viewport_provider.dart';
@@ -103,26 +102,6 @@ Message _msg({
   authorName: 'author',
   content: content,
   timestamp: DateTime.utc(2026, 6, 16, 12),
-);
-
-FavoriteMeme _favoriteMeme(String id) => FavoriteMeme(
-  id: id,
-  userId: 'me',
-  name: 'Meme',
-  altText: null,
-  tags: const <String>[],
-  attachmentId: 'attachment-$id',
-  filename: 'meme.png',
-  contentType: 'image/png',
-  contentHash: null,
-  size: 1,
-  width: 100,
-  height: 100,
-  duration: null,
-  isGifv: false,
-  url: 'https://cdn.example/meme.png',
-  klipySlug: null,
-  tenorSlugId: null,
 );
 
 void main() {
@@ -997,32 +976,6 @@ void main() {
       expect(retried, original);
     },
   );
-
-  test('retrying a failed favorite meme send resends the meme id', () async {
-    final _SendAdapter adapter = _SendAdapter(
-      serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
-      failureCode: 'UNKNOWN_CHANNEL',
-    );
-    final (container, _, _) = await setUpChannel(adapter: adapter);
-    final notifier = container.read(chatViewModelProvider.notifier);
-
-    await notifier.sendFavoriteMemeMessage(_favoriteMeme('meme-1'));
-    await _flushAsync();
-
-    final Message failed = container
-        .read(chatViewModelProvider)
-        .messages
-        .firstWhere((Message m) => m.hasFailed);
-    expect(adapter.lastBody?['favorite_meme_id'], 'meme-1');
-    adapter
-      ..failureCode = null
-      ..lastBody = null;
-
-    await notifier.retryMessageSend(failed.id);
-    await _flushAsync();
-
-    expect(adapter.lastBody?['favorite_meme_id'], 'meme-1');
-  });
 
   test('retrying a failed favorite item send resends the item id', () async {
     final _SendAdapter adapter = _SendAdapter(

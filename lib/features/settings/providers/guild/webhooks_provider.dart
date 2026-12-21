@@ -34,8 +34,14 @@ class GuildWebhooks extends _$GuildWebhooks {
   }
 
   Future<void> reload() async {
+    if (!ref.mounted) {
+      return;
+    }
     state = const AsyncLoading<List<WebhookResponse>>();
-    state = AsyncData<List<WebhookResponse>>(await _loadWebhooks());
+    final List<WebhookResponse> loaded = await _loadWebhooks();
+    if (ref.mounted) {
+      state = AsyncData<List<WebhookResponse>>(loaded);
+    }
   }
 
   Future<void> deleteWebhook(String webhookId) async {
@@ -83,7 +89,7 @@ class GuildWebhooks extends _$GuildWebhooks {
                 : JsonNullable.of(avatar.isEmpty ? null : avatar),
           ),
         );
-    final List<WebhookResponse>? current = state.value;
+    final List<WebhookResponse>? current = ref.mounted ? state.value : null;
     if (current != null) {
       state = AsyncData<List<WebhookResponse>>(
         current

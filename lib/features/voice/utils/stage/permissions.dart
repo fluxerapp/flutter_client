@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
+import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_dart/constants.dart';
 
 bool isStageModerator(int bits) {
@@ -10,6 +11,13 @@ bool isStageModerator(int bits) {
           has(PermissionBits.muteMembers) &&
           has(PermissionBits.moveMembers));
 }
+
+bool showsStageHandControl({
+  required StageRole role,
+  required bool canManageSpeakers,
+}) =>
+    canManageSpeakers &&
+    (role == StageRole.audience || role == StageRole.requesting);
 
 StagePermissions resolveStagePermissions(int? bits) {
   if (bits == null) {

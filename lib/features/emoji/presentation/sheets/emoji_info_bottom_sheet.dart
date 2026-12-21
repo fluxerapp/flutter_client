@@ -120,12 +120,12 @@ class _EmojiInfoBottomSheetContent extends ConsumerWidget {
         ? null
         : isFavorite
         ? FluxerButton.secondary(
-            label: l10n.emojiInfoRemoveFromFavorites,
+            label: l10n.emojiMenuUnpinFromPicker,
             size: FluxerButtonSize.small,
             onPressed: () => _toggleFavorite(ref, favoriteKey),
           )
         : FluxerButton.primary(
-            label: l10n.emojiInfoAddToFavorites,
+            label: l10n.emojiMenuPinToPicker,
             size: FluxerButtonSize.small,
             onPressed: () => _toggleFavorite(ref, favoriteKey),
           );

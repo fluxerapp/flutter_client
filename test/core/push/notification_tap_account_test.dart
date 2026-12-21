@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -14,10 +16,14 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_dart/export.dart';
 
+import '../../helpers/fake_account_sessions.dart';
 import '../../helpers/open_test_database.dart';
+import '../../helpers/open_test_device_database.dart';
 
 class _RecordingAccountManager extends AccountManager {
   final List<String> switched = <String>[];
+  final List<String?> paths = <String?>[];
+
   @visibleForTesting
   int loads = 0;
 
@@ -31,8 +37,10 @@ class _RecordingAccountManager extends AccountManager {
   Future<void> switchToAccount(
     String userId, {
     bool ignoreIfPending = false,
+    String? path,
   }) async {
     switched.add(userId);
+    paths.add(path);
   }
 }
 
@@ -49,23 +57,24 @@ Future<void> _waitUntil(
 void main() {
   test('cross-account tap switches when accounts are not loaded yet', () async {
     final FluxerDatabase db = openTestDatabase();
+    final DeviceDatabase device = openTestDeviceDatabase();
+    final FakeAccountSessions sessions = FakeAccountSessions(device);
     final MapAuthTokenStorage tokens = MapAuthTokenStorage();
-    await db.authSessionDao.saveSessionMetadata(
-      userId: 'user-b',
-      username: 'bob',
-    );
+    await device.accountDao.saveTestAccount(userId: 'user-b', username: 'bob');
     await tokens.saveToken(userId: 'user-b', token: 'token-b');
     final _RecordingAccountManager accounts = _RecordingAccountManager();
     final ProviderContainer container = ProviderContainer(
       overrides: [
         fluxerDatabaseProvider.overrideWithValue(db),
+        deviceDatabaseProvider.overrideWithValue(device),
+        accountSessionsProvider.overrideWithValue(sessions),
         authTokenStorageProvider.overrideWithValue(tokens),
         authRepositoryProvider.overrideWithValue(
           AuthRepository(
             FluxerClient(
               Dio(BaseOptions(baseUrl: 'https://fluxer.com/api/v1')),
             ),
-            db,
+            device,
             tokens,
             readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
           ),
@@ -86,30 +95,27 @@ void main() {
 
     await _waitUntil(() => accounts.switched.isNotEmpty);
     expect(accounts.switched, <String>['user-b']);
-    expect(
-      container.read(pendingPushNotificationPathProvider)?.accountUserId,
-      'user-b',
-    );
-    expect(
-      container.read(pendingPushNotificationPathProvider)?.path,
-      '/channels/@me/dm-1/msg-9',
-    );
+    expect(accounts.paths, <String?>['/channels/@me/dm-1/msg-9']);
   });
 
   test('cross-account tap ignores a user that is not stored', () async {
     final FluxerDatabase db = openTestDatabase();
+    final DeviceDatabase device = openTestDeviceDatabase();
+    final FakeAccountSessions sessions = FakeAccountSessions(device);
     final MapAuthTokenStorage tokens = MapAuthTokenStorage();
     final _RecordingAccountManager accounts = _RecordingAccountManager();
     final ProviderContainer container = ProviderContainer(
       overrides: [
         fluxerDatabaseProvider.overrideWithValue(db),
+        deviceDatabaseProvider.overrideWithValue(device),
+        accountSessionsProvider.overrideWithValue(sessions),
         authTokenStorageProvider.overrideWithValue(tokens),
         authRepositoryProvider.overrideWithValue(
           AuthRepository(
             FluxerClient(
               Dio(BaseOptions(baseUrl: 'https://fluxer.com/api/v1')),
             ),
-            db,
+            device,
             tokens,
             readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
           ),

@@ -27,6 +27,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/appearance_pr
 import 'package:fluxer_app/features/shell/providers/layout/manual_gesture_block_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismiss.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismissible.dart';
+import 'package:fluxer_app/features/ui/overlay/opener_scope.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -69,9 +70,11 @@ Future<void> showChatMobileFullscreenVideo(
         context: context,
         barrierLabel: barrierLabel,
         barrierColor: Colors.transparent,
-        pageBuilder: (_, _, _) {
-          return _ChatMobileFullscreenYouTubePage(launchContext: launchContext);
-        },
+        pageBuilder: (BuildContext dialogContext, _, _) => inOpenerScope(
+          container,
+          dialogContext,
+          (_) => _ChatMobileFullscreenYouTubePage(launchContext: launchContext),
+        ),
         transitionBuilder: _fadeTransition,
       );
       return;
@@ -79,14 +82,16 @@ Future<void> showChatMobileFullscreenVideo(
     late final _ChatFullscreenVideoRoute route;
     route = _ChatFullscreenVideoRoute(
       barrierLabel: barrierLabel,
-      pageBuilder: (_, _, _) {
-        return _ChatMobileFullscreenVideoPage(
+      pageBuilder: (BuildContext routeContext, _, _) => inOpenerScope(
+        container,
+        routeContext,
+        (_) => _ChatMobileFullscreenVideoPage(
           launchContext: launchContext,
           onRevealRoutesBelowChanged: (bool reveal) {
             route.revealsRoutesBelow = reveal;
           },
-        );
-      },
+        ),
+      ),
     );
     await Navigator.of(context, rootNavigator: true).push<void>(route);
   } finally {
@@ -183,8 +188,6 @@ class _ChatMobileFullscreenVideoPageState
       actionScope: actionScope,
       attachmentId: attachment?.id,
       embedIndex: widget.launchContext.embedIndex,
-      filename: attachment?.filename,
-      fallbackContentHash: attachment?.contentHash,
       attachment: attachment,
       forMediaViewerToolbar: true,
     );
@@ -201,11 +204,7 @@ class _ChatMobileFullscreenVideoPageState
         )) {
       return null;
     }
-    return SavedMediaFavoriteToolbarButton(
-      message: actionScope.message,
-      target: target,
-      useHudStyle: true,
-    );
+    return MediaFavoriteToolbarButton(target: target, useHudStyle: true);
   }
 
   @override
@@ -683,7 +682,6 @@ class _ChatMobileFullscreenYouTubePageState
     final MessageMediaFavoriteTarget? target = favoriteTargetForMessageMedia(
       actionScope: actionScope,
       embedIndex: _launchContext.embedIndex,
-      filename: _embed.title,
       attachment: _launchContext.attachment,
       forMediaViewerToolbar: true,
     );
@@ -700,11 +698,7 @@ class _ChatMobileFullscreenYouTubePageState
         )) {
       return null;
     }
-    return SavedMediaFavoriteToolbarButton(
-      message: actionScope.message,
-      target: target,
-      useHudStyle: true,
-    );
+    return MediaFavoriteToolbarButton(target: target, useHudStyle: true);
   }
 
   void _executeClose() {

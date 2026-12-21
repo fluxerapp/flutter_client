@@ -14,9 +14,13 @@ class GiftInventory extends _$GiftInventory {
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => fetchUserGifts(ref.read(fluxerClientProvider)),
-    );
+    final AsyncValue<List<GiftCodeMetadataResponse>> loaded =
+        await AsyncValue.guard(
+          () => fetchUserGifts(ref.read(fluxerClientProvider)),
+        );
+    if (ref.mounted) {
+      state = loaded;
+    }
   }
 
   Future<void> reload() async {

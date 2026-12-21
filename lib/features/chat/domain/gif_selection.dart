@@ -1,7 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 
-enum GifProviderKind { klipy, tenor }
+enum GifProviderKind {
+  klipy('Klipy'),
+  tenor('Tenor');
+
+  const GifProviderKind(this.displayName);
+
+  final String displayName;
+}
 
 @immutable
 class GifPickerGif {

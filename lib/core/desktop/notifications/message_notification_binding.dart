@@ -3,21 +3,27 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show CancellationException;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/desktop/notifications/message_notification_content.dart';
 import 'package:fluxer_app/core/desktop/notifications/notification_tracker.dart';
 import 'package:fluxer_app/core/desktop/window/main_window.dart';
 import 'package:fluxer_app/core/desktop/window/window_focus_provider.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/android/media/cache.dart';
 import 'package:fluxer_app/core/push/notification/ids.dart';
 import 'package:fluxer_app/core/push/notification/tap_handler.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/services/message_notification_sfx_gate.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/profile/domain/presence_notification_policy.dart';
@@ -25,6 +31,7 @@ import 'package:fluxer_app/features/profile/providers/user_settings_status_provi
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -106,30 +113,44 @@ void desktopMessageNotificationBinding(Ref ref) {
     capacity: 500,
   );
   final DesktopNotificationTracker tracker = DesktopNotificationTracker();
-  unawaited(
-    notifications.ensureInitialized(
-      onNotificationTap: ref
-          .read(pushNotificationTapHandlerProvider.notifier)
-          .handlePayloadJson,
-    ),
-  );
-
   void cancel(List<int> ids) {
     if (ids.isNotEmpty) {
       unawaited(notifications.cancelIds(ids));
     }
   }
 
+  bool isOnScreen() => isDesktopMainWindowFocused() && isActiveSession(ref);
+
   void clearActiveChannelIfFocused() {
-    final String? channelId = ref.read(activeChannelIdProvider);
-    if (channelId != null && isDesktopMainWindowFocused()) {
+    if (!isOnScreen()) {
+      return;
+    }
+    for (final String channelId
+        in ref.read(chatPanesProvider.notifier).onScreenChannelIds) {
       cancel(tracker.takeChannel(channelId));
     }
   }
 
+  applyWhenActive(ref, () {
+    unawaited(
+      notifications.ensureInitialized(
+        onNotificationTap: ref
+            .read(pushNotificationTapHandlerProvider.notifier)
+            .handlePayloadJson,
+      ),
+    );
+    clearActiveChannelIfFocused();
+  });
   ref
     ..listen<String?>(
       activeChannelIdProvider,
+      (_, _) => clearActiveChannelIfFocused(),
+    )
+    ..listen<(String?, bool, bool)>(
+      chatPanesProvider.select(
+        (ChatPanesState state) =>
+            (state.sideChannelId, state.sideHidden, state.mainHidden),
+      ),
       (_, _) => clearActiveChannelIfFocused(),
     )
     ..listen<bool>(desktopWindowFocusedProvider, (_, bool focused) {
@@ -137,6 +158,24 @@ void desktopMessageNotificationBinding(Ref ref) {
         clearActiveChannelIfFocused();
       }
     });
+
+  String? backgroundAccountLabel(String userId, FluxerLocalizations l10n) {
+    if (isActiveSession(ref)) {
+      return null;
+    }
+    final List<StoredAccount> accounts = ref.read(switcherAccountsProvider);
+    for (final StoredAccount account in accounts) {
+      if (account.userId == userId) {
+        return accountsSpanSeveralInstances(accounts)
+            ? l10n.accountsRailNameOnHost(
+                account.displayName,
+                account.instanceDomain,
+              )
+            : account.displayName;
+      }
+    }
+    return null;
+  }
 
   Future<void> handleCreated(MessageCreated event) async {
     final String? currentUserId = ref.read(currentUserIdProvider);
@@ -155,8 +194,10 @@ void desktopMessageNotificationBinding(Ref ref) {
       popupsEnabled:
           ref.read(notificationPreferencesProvider).notificationsEnabled &&
           !ref.read(streamerModeProvider).shouldDisableNotifications,
-      windowFocused: isDesktopMainWindowFocused(),
-      activeChannelId: ref.read(activeChannelIdProvider),
+      windowFocused: isOnScreen(),
+      activeChannelId: ref
+          .read(chatPanesProvider.notifier)
+          .onScreenOrNull(raw.channelId),
     )) {
       return;
     }
@@ -164,20 +205,26 @@ void desktopMessageNotificationBinding(Ref ref) {
       return;
     }
     final Message message = Message.fromSdk(raw, currentUserId: currentUserId);
+    final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final DesktopMessageNotificationContent? content =
         await buildDesktopMessageNotification(
           database: ref.read(fluxerDatabaseProvider),
           message: message,
-          l10n: ref.read(appLocalizationsProvider),
+          l10n: l10n,
           useSubtitle: Platform.isMacOS,
+          accountLabel: backgroundAccountLabel(currentUserId, l10n),
+          mediaBaseUrl: ref.read(instanceMediaBaseUrlProvider),
+          staticCdn: ref.read(instanceStaticCdnBaseUrlProvider),
         );
     if (content == null || !ref.mounted) {
       return;
     }
     final String? iconPath = await _downloadAvatar(content.avatarUrl);
     if (!ref.mounted ||
-        (isDesktopMainWindowFocused() &&
-            ref.read(activeChannelIdProvider) == message.channelId)) {
+        (isOnScreen() &&
+            ref
+                .read(chatPanesProvider.notifier)
+                .isOnScreen(message.channelId))) {
       return;
     }
     final int id = pushMessageNotificationId(message.id);
@@ -193,7 +240,7 @@ void desktopMessageNotificationBinding(Ref ref) {
         guildId: content.guildId,
         currentUserId: currentUserId,
       ),
-      l10n: ref.read(appLocalizationsProvider),
+      l10n: l10n,
     );
     if (shown) {
       cancel(

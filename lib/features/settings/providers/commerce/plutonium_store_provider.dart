@@ -281,14 +281,18 @@ class PremiumStoreNotifier extends Notifier<PremiumStoreState> {
     _restoreBatch = batch;
     try {
       await client.restore(userInitiated: userInitiated);
-      final List<PremiumStorePurchaseUpdate> restored =
-          (await batch.future.timeout(const Duration(seconds: 10)))
-              .where(
-                (PremiumStorePurchaseUpdate update) =>
-                    update.status == PremiumStorePurchaseStatus.restored &&
-                    state.productIds.contains(update.productId),
-              )
-              .toList();
+      final List<PremiumStorePurchaseUpdate> updates = await batch.future
+          .timeout(const Duration(seconds: 10));
+      if (!ref.mounted) {
+        return PremiumRestoreOutcome.failed;
+      }
+      final List<PremiumStorePurchaseUpdate> restored = updates
+          .where(
+            (PremiumStorePurchaseUpdate update) =>
+                update.status == PremiumStorePurchaseStatus.restored &&
+                state.productIds.contains(update.productId),
+          )
+          .toList();
       final List<_AppStoreClaim> claims = await Future.wait(
         restored.map(
           (PremiumStorePurchaseUpdate purchase) =>

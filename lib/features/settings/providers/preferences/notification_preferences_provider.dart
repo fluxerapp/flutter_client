@@ -93,9 +93,11 @@ class NotificationPreferences extends _$NotificationPreferences {
       final SystemPermissionOutcome outcome = await requestSystemPermission(
         SystemPermissionKind.notifications,
       );
-      ref
-        ..invalidate(pushNotificationPermissionGrantedProvider)
-        ..invalidate(pushNotificationRequiresSystemSettingsProvider);
+      if (ref.mounted) {
+        ref
+          ..invalidate(pushNotificationPermissionGrantedProvider)
+          ..invalidate(pushNotificationRequiresSystemSettingsProvider);
+      }
       if (outcome != SystemPermissionOutcome.granted) {
         if (outcome == SystemPermissionOutcome.requiresSettings) {
           return NotificationEnableResult.requiresSystemSettings;

@@ -386,7 +386,7 @@ class _FavoritesLibraryState extends ConsumerState<FavoritesLibrary> {
             ? l10n.favoriteItemsEmptyHintTouch
             : l10n.favoriteItemsEmptyHintDesktop,
         action: FluxerButton.secondary(
-          label: l10n.favoriteItemsUploadFile,
+          label: l10n.favoriteItemsUploadFiles,
           size: FluxerButtonSize.small,
           fitContent: true,
           onPressed: _upload,
@@ -427,7 +427,7 @@ class _FavoritesLibraryState extends ConsumerState<FavoritesLibrary> {
         selecting: _selection.selecting,
         onToggleSelecting: _toggleSelecting,
         onUpload: _upload,
-        onAddLink: () => unawaited(showAddFavoriteLink(context)),
+        onAddLink: () => unawaited(showAddFavoriteLinks(context)),
         touch: touch,
       ),
     ];

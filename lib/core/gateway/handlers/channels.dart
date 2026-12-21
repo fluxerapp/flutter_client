@@ -214,11 +214,12 @@ class ChannelHandler {
   Future<void> handleThreadListSync(ThreadListSyncEvent event) async {
     final String guildId = event.guildId;
     final String? selfUserId = _ctx.selfUserId;
-    final String? openId = _gateway.openChannelId?.call();
+    final Set<String> openIds =
+        _gateway.openChannelIds?.call() ?? const <String>{};
     await _gateway.database.threadDao.replaceActiveForParents(
       guildId: guildId,
       parentIds: event.channelIds,
-      keepIds: <String>{?openId},
+      keepIds: openIds,
       threads: <db.ChannelsCompanion>[
         for (final ChannelResponse thread in event.threads)
           if (isThreadChannelType(thread.type.json ?? -1))

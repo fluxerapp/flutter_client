@@ -2,17 +2,20 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_provider.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_service.dart';
 import 'package:fluxer_app/core/badge/push_badge_count_parser.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/push_provider.dart';
 import 'package:fluxer_app/core/push/notification/foreground_policy.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -23,8 +26,6 @@ part 'app_icon_badge_coordinator.g.dart';
 
 @Riverpod(keepAlive: true)
 class AppIconBadgeCoordinator extends _$AppIconBadgeCoordinator {
-  StreamSubscription<PushMessage>? _pushSub;
-
   @override
   void build() {
     ref
@@ -57,40 +58,49 @@ class AppIconBadgeCoordinator extends _$AppIconBadgeCoordinator {
         String? previous,
         String? next,
       ) {
-        if (previous != null && next != null && previous != next) {
-          unawaited(AppIconBadgeService.clear());
-        }
-        if (next == null && previous != null) {
+        if (previous != null && previous != next && isActiveSession(ref)) {
           unawaited(AppIconBadgeService.clear());
         }
       });
+    if (isFluxerDesktopOs) {
+      ref.listen<({int mentions, bool unread})>(
+        otherAccountsActivityProvider,
+        (_, _) => _reapply(),
+      );
+    }
     if (Platform.isWindows) {
       ref.listen<FluxerLocalizations>(
         appLocalizationsProvider,
         (_, _) => _reapply(),
       );
     }
+    whileActive(ref, _attach);
+  }
+
+  void Function() _attach() {
     if (ref.read(currentUserIdProvider) == null) {
       unawaited(AppIconBadgeService.clear());
-    } else if (ref.read(appIconBadgeProvider)
-        case final AppIconBadgeValue badge) {
-      _applyValue(badge);
+    } else {
+      _reapply();
     }
-    if (Platform.isAndroid) {
-      unawaited(_pushSub?.cancel());
-      _pushSub = ref
-          .read(pushServiceProvider)
-          .watchMessages()
-          .listen(_onPushMessage);
-    }
-    ref.onDispose(() {
-      unawaited(_pushSub?.cancel());
+    final StreamSubscription<PushMessage>? pushes = Platform.isAndroid
+        ? ref.read(pushServiceProvider).watchMessages().listen(_onPushMessage)
+        : null;
+    return () {
+      unawaited(pushes?.cancel());
       unawaited(AppIconBadgeService.clear());
-    });
+    };
   }
 
   void _onPushMessage(PushMessage message) {
     if (!Platform.isAndroid) {
+      return;
+    }
+    if (ForegroundPushNotificationPolicy.targetsOtherAccount(
+      payload: message.payload,
+      activeUserId: ref.read(currentUserIdProvider),
+    )) {
+      _noteOtherAccount(message.payload);
       return;
     }
     final bool gatewayReady = ref.read(gatewayReadyProvider);
@@ -108,13 +118,39 @@ class AppIconBadgeCoordinator extends _$AppIconBadgeCoordinator {
     _apply(badgeCount);
   }
 
+  void _noteOtherAccount(Map<String, String> payload) {
+    final String? accountId = payload['target_user_id'];
+    final int? mentions = parsePushBadgeCount(payload);
+    if (accountId == null || mentions == null) {
+      return;
+    }
+    unawaited(
+      ref
+          .read(deviceDatabaseProvider)
+          .accountDao
+          .saveSummary(
+            userId: accountId,
+            mentionCount: mentions,
+            hasUnread: mentions > 0,
+          ),
+    );
+  }
+
   void _reapply() {
     if (ref.read(appIconBadgeProvider) case final AppIconBadgeValue badge) {
       _applyValue(badge);
     }
   }
 
-  void _applyValue(AppIconBadgeValue value) {
+  void _applyValue(AppIconBadgeValue own) {
+    final ({int mentions, bool unread}) others =
+        isFluxerDesktopOs && ref.read(accountTabsEnabledProvider)
+        ? ref.read(otherAccountsActivityProvider)
+        : (mentions: 0, unread: false);
+    final AppIconBadgeValue value = AppIconBadgeValue(
+      count: own.count + others.mentions,
+      hasUnread: own.hasUnread || others.unread,
+    );
     final bool showDot =
         isFluxerDesktopOs &&
         value.count <= 0 &&
@@ -124,6 +160,9 @@ class AppIconBadgeCoordinator extends _$AppIconBadgeCoordinator {
   }
 
   void _apply(int count) {
+    if (!isActiveSession(ref)) {
+      return;
+    }
     final DesktopBehaviorPreferencesState desktopPrefs = ref.read(
       desktopBehaviorPreferencesProvider,
     );

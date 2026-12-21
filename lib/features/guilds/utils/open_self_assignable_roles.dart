@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/self_assignable_roles/roles_view.dart';
 import 'package:fluxer_app/features/guilds/providers/self_assignable_role_editor_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/utils/popup_navigation.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -22,6 +23,7 @@ void openSelfAssignableRolesPage(
     ).read(selfAssignableRoleEditorProvider.notifier).requestOpen(guildId);
   }
   if (!isMobileLayout(context)) {
+    popShellCoveringPages();
     context.go(RoutePaths.guildRoles(guildId));
     return;
   }

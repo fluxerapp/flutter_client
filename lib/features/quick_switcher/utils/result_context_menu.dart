@@ -67,7 +67,8 @@ Future<void> showResultContextMenu(
         QuickSwitcherVirtualGuildResult() ||
         QuickSwitcherSettingsResult() ||
         QuickSwitcherLinkResult() ||
-        QuickSwitcherAccountResult():
+        QuickSwitcherAccountResult() ||
+        QuickSwitcherAccountDestinationResult():
       break;
   }
 }

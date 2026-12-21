@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/zoom/fluxer_app_zoom.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/inline_expression_panel.dart';
@@ -615,13 +614,6 @@ class ChatExpressionExpandableSheetState
     _snapToDockedIfNeeded();
   }
 
-  void _onFavoriteMemeSelect(FavoriteMemeSelection selection) {
-    ref
-        .read(pendingFavoriteMemeSelectionProvider.notifier)
-        .setSelection(selection);
-    _snapToDockedIfNeeded();
-  }
-
   void _onFavoriteItemSelect(FavoriteItemSelection selection) {
     ref
         .read(pendingFavoriteItemSelectionProvider.notifier)
@@ -753,7 +745,6 @@ class ChatExpressionExpandableSheetState
           onEmojiSelect: _onEmojiSelect,
           onGifSelect: _onGifSelect,
           onStickerSelect: _onStickerSelect,
-          onFavoriteMemeSelect: _onFavoriteMemeSelect,
           onFavoriteItemSelect: _onFavoriteItemSelect,
           onBackspace: _onBackspace,
           contentBuilder: widget.contentBuilder,
@@ -928,7 +919,6 @@ class _ExpressionSheetBody extends StatefulWidget {
     required this.onEmojiSelect,
     required this.onGifSelect,
     required this.onStickerSelect,
-    required this.onFavoriteMemeSelect,
     required this.onFavoriteItemSelect,
     required this.onBackspace,
     this.contentBuilder,
@@ -947,7 +937,6 @@ class _ExpressionSheetBody extends StatefulWidget {
   final void Function(String name, String surrogates) onEmojiSelect;
   final ValueChanged<FluxerSelectedGif> onGifSelect;
   final ValueChanged<StickerEntry> onStickerSelect;
-  final ValueChanged<FavoriteMemeSelection> onFavoriteMemeSelect;
   final ValueChanged<FavoriteItemSelection> onFavoriteItemSelect;
   final VoidCallback onBackspace;
   final Widget Function(
@@ -1049,7 +1038,6 @@ class _ExpressionSheetBodyState extends State<_ExpressionSheetBody> {
                 onEmojiSelect: widget.onEmojiSelect,
                 onGifSelect: widget.onGifSelect,
                 onStickerSelect: widget.onStickerSelect,
-                onFavoriteMemeSelect: widget.onFavoriteMemeSelect,
                 onFavoriteItemSelect: widget.onFavoriteItemSelect,
                 onBackspace: widget.onBackspace,
               ),

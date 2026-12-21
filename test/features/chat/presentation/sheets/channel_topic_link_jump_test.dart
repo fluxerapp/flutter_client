@@ -183,7 +183,7 @@ void main() {
             layoutTheme: FluxerLayoutTheme.scaled(),
           ),
           home: Navigator(
-            key: homeBranchNavigatorKey,
+            key: ShellNavigatorKeys.current.home,
             onGenerateRoute: (RouteSettings settings) =>
                 MaterialPageRoute<void>(
                   builder: (BuildContext context) {

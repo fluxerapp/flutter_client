@@ -97,8 +97,7 @@ class MediaViewerActionBar extends StatelessWidget {
             onPressed: onCopyLink,
           ),
         if (favoriteMessage != null && favoriteTarget != null)
-          SavedMediaFavoriteToolbarButton(
-            message: favoriteMessage,
+          MediaFavoriteToolbarButton(
             target: favoriteTarget,
             builder:
                 (

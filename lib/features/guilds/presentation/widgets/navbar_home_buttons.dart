@@ -44,6 +44,7 @@ class _HomeDmButton extends ConsumerWidget {
       semanticExpanded: collapseDMs ? expanded : null,
       onContextMenu: (Offset position) =>
           showHomeButtonMenu(context, ref, position: position),
+      resolveTabRoute: () => homeTabRoute(ref.container),
       onTap: () {
         if (collapseDMs && isDm) {
           ref.read(dmFolderProvider.notifier).toggleExpanded();
@@ -71,16 +72,14 @@ class _FavoritesButton extends ConsumerWidget {
       ),
     );
     return _GuildListItem(
-      label: favoriteChannelsLabel(
-        FluxerLocalizations.of(context),
-        favoritesEnabled: ref.watch(favoritesEnabledProvider),
-      ),
+      label: FluxerLocalizations.of(context).favoritesChannelsTitle,
       isSelected: isFavorites,
       icon: PhosphorIconsFill.star,
       mentionCount: mentionCount,
       hasUnread: hasUnread,
       onContextMenu: (Offset position) =>
           showFavoritesButtonMenu(context, ref, position: position),
+      resolveTabRoute: () async => RoutePaths.favoritesBase,
       onTap: () {
         DrawerNavigationCoordinator.selectFavorites(ref.container);
       },

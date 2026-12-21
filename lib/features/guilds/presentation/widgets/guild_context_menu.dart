@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_context_menu_item.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_menu_data.dart';
@@ -23,7 +22,7 @@ Future<GuildAction?> showGuildContextMenu(
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   final String locale = Localizations.localeOf(context).toString();
   final GuildMenuEnvironment environment = readGuildMenuEnvironment(
-    ProviderScope.containerOf(context),
+    context,
     guild.id,
   );
   final List<GuildMenuGroup> groups = buildGuildMenuGroups(
@@ -44,6 +43,7 @@ Future<GuildAction?> showGuildContextMenu(
     guild: guild,
     directMessagesDisabled: environment.directMessagesDisabled,
     muteInLastGroup: true,
+    tabsShown: environment.tabsShown,
   );
 
   return pushFluxerDesktopMenu<GuildAction>(

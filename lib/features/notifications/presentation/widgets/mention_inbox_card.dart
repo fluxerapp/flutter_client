@@ -9,6 +9,8 @@ import 'package:fluxer_app/features/chat/providers/channel/message_permissions_p
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/notifications/domain/mention_header.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/notification_row.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -20,9 +22,6 @@ import 'package:fluxer_app/shared/utils/relative_time.dart';
 
 const String _kAuthorToken = '';
 const String _kPlaceToken = '';
-const String _kPlainTitleSeparator = '  ';
-
-enum MentionInboxCardTitle { mention, plain }
 
 class MentionInboxCard extends ConsumerWidget {
   const MentionInboxCard({
@@ -34,8 +33,6 @@ class MentionInboxCard extends ConsumerWidget {
     required this.onRemove,
     this.onReply,
     this.isUnread = false,
-    this.title = MentionInboxCardTitle.mention,
-    this.removeLabel,
     super.key,
   });
 
@@ -47,20 +44,23 @@ class MentionInboxCard extends ConsumerWidget {
   final ValueChanged<String> onRemove;
   final ValueChanged<Message>? onReply;
   final bool isUnread;
-  final MentionInboxCardTitle title;
-  final String? removeLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Message? msg = message;
-    return NotificationRowSurface(
-      onTap: msg == null ? null : () => onJump(msg),
-      onLongPress: () => _showActions(context, l10n),
-      semanticLabel: l10n.notificationsJump,
-      child: msg == null
-          ? _buildUnavailable(context, l10n)
-          : _buildMention(context, ref, l10n, msg),
+    return NewTabClickArea.resolved(
+      resolve: msg == null
+          ? null
+          : () => messageTabRoute(ref.container, msg, guildId: previewGuildId),
+      child: NotificationRowSurface(
+        onTap: msg == null ? null : () => onJump(msg),
+        onLongPress: () => _showActions(context, l10n),
+        semanticLabel: l10n.notificationsJump,
+        child: msg == null
+            ? _buildUnavailable(context, l10n)
+            : _buildMention(context, ref, l10n, msg),
+      ),
     );
   }
 
@@ -76,7 +76,7 @@ class MentionInboxCard extends ConsumerWidget {
             children: <Widget>[
               FluxerBottomSheetMenuItem(
                 icon: PhosphorIconsBold.trash,
-                label: removeLabel ?? l10n.notificationsRemoveNotification,
+                label: l10n.notificationsRemoveNotification,
                 isDanger: true,
                 onTap: () {
                   onRemove(messageId);
@@ -275,16 +275,6 @@ class MentionInboxCard extends ConsumerWidget {
         ? TextStyle(fontWeight: FontWeight.w700, color: colors.textSecondary)
         : nameStyle;
     final String? place = _place(l10n);
-    if (title == MentionInboxCardTitle.plain) {
-      return <InlineSpan>[
-        TextSpan(text: authorName, style: nameStyle),
-        if (place != null)
-          TextSpan(
-            text: '$_kPlainTitleSeparator$place',
-            style: TextStyle(color: colors.textPrimaryMuted),
-          ),
-      ];
-    }
     final bool isReplyPing =
         msg.isReply &&
         (currentUserId == null || !msg.content.contains('<@$currentUserId>'));

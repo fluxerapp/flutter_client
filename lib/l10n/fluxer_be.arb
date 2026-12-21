@@ -1863,22 +1863,6 @@
             }
         }
     },
-    "dmFavoriteDm": "Дадаць асабісты чат у абранае",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Прыбраць асабісты чат з абранага",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Дадаць групавы чат у абранае",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Прыбраць групавы чат з абранага",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Змяніць псеўданім сябра",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -2178,14 +2162,6 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Дадаць у абранае",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Прыбраць з абранага",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "emojiFrequentlyUsed": "Часта ўжываныя",
     "@emojiFrequentlyUsed": {
         "description": "Frequently used emojis section."
@@ -2193,10 +2169,6 @@
     "emojiTabGifs": "GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Медыя",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Стыкеры",
     "@emojiTabStickers": {
@@ -2225,10 +2197,6 @@
     "gifPickerFavoritesEmptyTitle": "Пакуль няма абраных GIF",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Дадайце GIF у абранае, каб убачыць яго тут.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "gifPickerTrending": "Папулярныя GIF",
     "@gifPickerTrending": {
@@ -2915,7 +2883,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Каб дапасаваць аватар, банер, акцэнтны колер і звесткі «Пра сябе» для асобных суполак, патрабуецца Plutonium. Псеўданім і займеннікі ў суполцы бясплатныя для ўсіх.",
+    "perGuildPremiumUpsellText": "Каб дапасоўваць банер, акцэнтны колер і звесткі пра сябе для асобных суполак, патрабуецца падпіска Plutonium. Псеўданімы, аватары і займеннікі ў суполках бясплатныя для ўсіх. Для аніміраваных аватараў патрабуецца Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -6516,37 +6484,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Абранае",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Кіруйце бачнасцю абранага ва ўсёй праграме.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Уключыць абранае",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Калі ўключана, вы можаце дадаваць каналы ў абранае, і яны будуць паказвацца ў раздзеле «Абранае». Калі выключана, усе элементы інтэрфейсу, звязаныя з абраным (кнопкі, пункты меню), будуць схаваныя. Ваша абранае захаваецца.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Абранае",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "У абраным пакуль пуста",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Пазначайце каналы зорачкай у загалоўку чата, каб яны былі тут.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Сардэчна запрашаем у абранае",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Ваша асабістая прастора для хуткага доступу да любімых каналаў, асабістых чатаў і груп. Націсніце зорку на любым канале, каб дадаць яго сюды.",
     "@favoritesWelcomeDescription": {
@@ -6555,34 +6503,6 @@
     "favoritesWelcomeTip": "Не для вас? Выключыць можна ў любы час.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Адключыць абранае",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Дададзена ў абранае",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Прыбрана з абранага",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Абранае схавана",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Заглушыць абранае",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Уключыць апавяшчэнні абранага",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Меню абранага",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Стварыць катэгорыю",
     "@favoritesCreateCategory": {
@@ -6624,174 +6544,9 @@
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
     },
-    "favoritesRemoveFromFavorites": "Прыбраць з абранага",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Дадаць у абранае",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesAddToSavedMedia": "Дадаць у захаваныя медыя",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Прыбраць з захаваных медыя",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Дадаць у абраныя GIF толькі па URL",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Прыбраць з абраных GIF па URL",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Дадаць у захаваныя медыя",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Імя",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Мае выдатныя медыя",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Альтэрнатыўны тэкст",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Апішыце медыя",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Тэгі",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "смешнае, рэакцыя, праца",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Не ўдалося абнавіць захаваныя медыя.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Увядзіце назву.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "savedMediaEdit": "Рэдагаваць",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Рэдагаваць захаваныя медыя",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Выдаліць захаваныя медыя",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Выдаліць «{name}» з захаваных медыя?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Не ўдалося выдаліць захаваныя медыя.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Пошук захаваных медыя",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Захаваныя медыя недаступныя",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Паспрабуйце яшчэ раз праз хвіліну.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Няма захаваных медыя",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Захоўвайце медыя з паведамленняў, каб бачыць іх тут.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Няма вынікаў",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Паспрабуйце іншы пошукавы запыт або фільтр.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Усе",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Выявы",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Відэа",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Аўдыя",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
-    },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {
         "description": "Small badge on a saved media tile that marks it as a GIF."
-    },
-    "gifFavoriteFirstTimeTitle": "Як захоўваць вашы абраныя GIF?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Пазначаныя зорачкай GIF можна захоўваць у абраным толькі па URL або загружаць у захаваныя медыя. Выберыце варыянт, які вам больш падыходзіць. Змяніць яго можна ў любы час у раздзеле Налады > Дадаткова > Медыя.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Абранае толькі па URL (прадвызначана): сінхранізуецца паміж вашымі прыладамі, без загрузкі, не ўлічваецца ў захаваных медыя. Арыгінальнае медыя можа знікнуць, калі яго выдаліць сайт, дзе яно размешчана.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Захаваныя медыя: загружаюцца, падтрымліваюць тэгі і пошук, захоўваюцца назаўсёды, але ўлічваюцца ў ліміт захаваных медыя.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Мы спытаем толькі адзін раз.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Толькі па URL (рэкамендуецца)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Выкарыстоўваць захаваныя медыя",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
-    },
-    "favoritesHideConfirmTitle": "Схаваць абранае",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Усе элементы інтэрфейсу, звязаныя з абраным, у тым ліку кнопкі і пункты меню, будуць схаваныя. Ваша абранае захаваецца, і яго можна зноў уключыць у любы час у раздзеле Налады > Дадаткова > Выгляд.",
     "@favoritesHideConfirmDescription": {
@@ -7025,10 +6780,6 @@
     "messagesMediaAutocompleteStickersLabel": "Паказваць стыкеры ў аўтадапаўненні выразаў",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Паказваць захаваныя медыя ў аўтадапаўненні выразаў",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilitySaturationTitle": "Насычанасць",
     "@accessibilitySaturationTitle": {
@@ -10064,10 +9815,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Медыя",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Стыкеры",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -12504,7 +12251,6 @@
     "premiumVerifyEmailToPurchase": "Каб купіць Fluxer Plutonium, пацвердзіце адрас электроннай пошты.",
     "premiumPerkCommunities": "Суполкі",
     "premiumPerkMessageCharacterLimit": "Ліміт сімвалаў у паведамленні",
-    "premiumPerkBookmarkedMessages": "Закладкі на паведамленні",
     "premiumPerkFileUploadSize": "Памер файла для загрузкі",
     "premiumPerkUseAnimatedEmojis": "Выкарыстоўваць аніміраваныя эмодзі",
     "premiumPerkVideoQuality": "Якасць відэа",
@@ -12530,9 +12276,7 @@
     "storePlutoniumCompareBackgrounds": "Фоны для відэавыклікаў, якія можна захаваць",
     "storePlutoniumCompareCommunities": "Суполкі, да якіх можна далучыцца",
     "storePlutoniumCompareCharacters": "Сімвалаў у адным паведамленні",
-    "storePlutoniumCompareBookmarks": "Паведамленні, якія можна дадаць у закладкі",
     "storePlutoniumCompareUpload": "Найбольшы файл, які можна загрузіць",
-    "storePlutoniumCompareSavedMedia": "Медыя, якія можна захаваць на потым",
     "storePlutoniumCompareAnimatedEmoji": "Выкарыстоўвайце аніміраваныя эмодзі ў паведамленнях",
     "storePlutoniumCompareCustomEmoji": "Выкарыстоўвайце ўласныя эмодзі і стыкеры ў любой суполцы",
     "storePlutoniumCompareAvatar": "Аніміраваныя аватар і банер профілю",
@@ -13473,16 +13217,12 @@
     },
     "advancedSettingKeyboardHintsLabel": "Падказкі для клавіятуры",
     "advancedSettingKeyboardHintsDescription": "Спалучэнні клавіш у падказках",
-    "advancedSettingEnableFavoritesLabel": "Уключыць абранае",
-    "advancedSettingEnableFavoritesDescription": "Паказваць абранае ва ўсёй праграме",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Паводзіны пры далучэнні да галасавога канала",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Пацвярджэнне або падвойнае націсканне для далучэння да галасавых каналаў суполак",
     "advancedSettingRequireDoubleClickJoinLabel": "Патрабаваць падвойнага націскання для далучэння да галасавых каналаў",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Пытаць пацвярджэнне перад далучэннем да галасавых каналаў",
     "advancedSettingAutoSendGifsLabel": "Аўтаматычна адпраўляць GIF пасля выбару",
     "advancedSettingAutoSendGifsDescription": "Аўтаматычна адпраўляць GIF з панэлі выбару без пацвярджэння",
-    "advancedSettingSaveGifFavoritesLabel": "Захоўваць абраныя GIF як захаваныя медыя",
-    "advancedSettingSaveGifFavoritesDescription": "Выберыце, як захоўваюцца абраныя GIF",
     "advancedSettingMediaButtonsLabel": "Кнопкі медыя",
     "advancedSettingMediaButtonsDescription": "Дапасуйце, якія кнопкі і індыкатары паказваюцца на далучаных медыяфайлах і ўбудаваннях",
     "advancedSettingPreuploadAttachmentsLabel": "Загружаць далучэнні перад адпраўкай",
@@ -13512,7 +13252,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Паказваць індыкатар заканчэння тэрміну дзеяння далучэння",
     "advancedSettingShowMediaDeleteLabel": "Паказваць кнопку выдалення",
     "advancedSettingShowMediaDownloadLabel": "Паказваць кнопку спампоўкі",
-    "advancedSettingShowMediaFavoriteLabel": "Паказваць кнопку «У абранае»",
     "advancedSettingShowSuppressEmbedsLabel": "Паказваць кнопку хавання ўбудаванняў",
     "advancedSettingShowMessageActionBarLabel": "Паказваць панэль дзеянняў з паведамленнем",
     "advancedSettingShowOnlyMoreButtonLabel": "Паказваць толькі кнопку «Яшчэ»",
@@ -13521,9 +13260,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Паказваць стандартныя эмодзі ў аўтадапаўненні выразаў",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Паказваць уласныя эмодзі ў аўтадапаўненні выразаў",
     "advancedSettingShowStickersAutocompleteLabel": "Паказваць стыкеры ў аўтадапаўненні выразаў",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Паказваць захаваныя медыя ў аўтадапаўненні выразаў",
     "advancedSettingShowGifsButtonLabel": "Паказваць кнопку GIF",
-    "advancedSettingShowMediaButtonLabel": "Паказваць кнопку медыя",
     "advancedSettingShowStickersButtonLabel": "Паказваць кнопку стыкераў",
     "advancedSettingShowEmojiButtonLabel": "Паказваць кнопку эмодзі",
     "advancedSettingShowSendButtonLabel": "Паказваць кнопку адпраўкі",
@@ -13749,10 +13486,6 @@
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
     },
-    "quickSwitcherFavoritesLabel": "Абранае",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
-    },
     "quickSwitcherUserSettingsLabel": "Налады карыстальніка",
     "@quickSwitcherUserSettingsLabel": {
         "description": "Quick switcher settings entry for user settings."
@@ -13764,18 +13497,6 @@
     "quickSwitcherBookmarksLabel": "Закладкі",
     "@quickSwitcherBookmarksLabel": {
         "description": "Quick switcher settings entry for bookmarks."
-    },
-    "savedMessagesEmptyTitle": "Няма закладак",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Дадавайце паведамленні ў закладкі, каб захаваць іх на потым.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Тут больш нічога няма.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Прыбраць з закладак",
     "@savedMessagesRemoveTooltip": {
@@ -18407,7 +18128,6 @@
     "keybindActionFocusComposer": "Перавесці фокус на тэкставае поле",
     "keybindActionUploadFile": "Загрузіць файл",
     "keybindActionCopyChannelLink": "Скапіяваць спасылку на канал",
-    "keybindActionToggleSavedMedia": "Паказаць або схаваць захаваныя медыя",
     "keybindActionSendVoiceMessage": "Адправіць галасавое паведамленне",
     "keybindActionAnswerCall": "Адказаць на ўваходны выклік",
     "keybindActionDeclineCall": "Адхіліць уваходны выклік",
@@ -19512,19 +19232,6 @@
     "bookmarkLimitMessage": "У вас ужо {count, plural, one {{count} закладка} few {{count} закладкі} many {{count} закладак} other {{count} закладкі}}. Выдаліце адну, каб дадаць новую.",
     "@bookmarkLimitMessage": {
         "description": "Body of the dialog shown when the bookmark limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "savedMediaLimitTitle": "Дасягнуты ліміт захаваных медыя",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
-    "savedMediaLimitMessage": "Вы дасягнулі ліміту захаваных медыя: {count, plural, one {{count} файл} few {{count} файлы} many {{count} файлаў} other {{count} файла}}. Выдаліце адзін, каб дадаць новы.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
         "placeholders": {
             "count": {
                 "type": "int"

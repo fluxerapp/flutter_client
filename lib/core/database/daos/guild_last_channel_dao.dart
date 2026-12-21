@@ -12,18 +12,13 @@ class GuildLastChannelDao extends DatabaseAccessor<FluxerDatabase>
   final Map<String, String> _memory = <String, String>{};
   final Set<String> _memoryTouched = <String>{};
   Future<void>? _memorySeed;
-  int _memoryEpoch = 0;
 
   String? peekLastChannel(String guildId) => _memory[guildId];
 
   Future<void> seedMemory() => _memorySeed ??= _loadMemory();
 
   Future<void> _loadMemory() async {
-    final int epoch = _memoryEpoch;
     final List<GuildLastChannel> rows = await select(guildLastChannels).get();
-    if (epoch != _memoryEpoch) {
-      return;
-    }
     for (final GuildLastChannel row in rows) {
       if (!_memoryTouched.contains(row.guildId)) {
         _memory[row.guildId] = row.channelId;
@@ -52,12 +47,5 @@ class GuildLastChannelDao extends DatabaseAccessor<FluxerDatabase>
     return (delete(
       guildLastChannels,
     )..where((t) => t.guildId.equals(guildId))).go();
-  }
-
-  Future<void> clearAll() {
-    _memory.clear();
-    _memoryTouched.clear();
-    _memoryEpoch++;
-    return delete(guildLastChannels).go();
   }
 }

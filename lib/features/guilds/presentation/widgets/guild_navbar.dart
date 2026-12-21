@@ -39,9 +39,7 @@ import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/dm/providers/folder_view_model.dart';
 import 'package:fluxer_app/features/dm/providers/pinned_provider.dart';
 import 'package:fluxer_app/features/dm/providers/unread_dm_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/unread_provider.dart';
-import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/guilds/data/guild_user_settings_repository.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
@@ -120,6 +118,9 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/shell/navigation/root_overlay_navigation.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/new_tab_click_area.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
@@ -140,6 +141,7 @@ import 'package:fluxer_app/shared/widgets/debug_bottom_sheet.dart';
 import 'package:fluxer_app/shared/widgets/window_hover_controls.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
+import 'package:fluxer_dart/gateway.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
@@ -719,16 +721,19 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
             (String l) => l == RoutePaths.discover,
           ),
         );
-        return _DashedGuildIcon(
-          label: l10n.guildNavbarExploreDiscoverableCommunities,
-          icon: PhosphorIconsFill.compass,
-          isSelected: isDiscover,
-          onTap: () {
-            if (ref.read(currentLocationProvider) == RoutePaths.discover) {
-              return;
-            }
-            openDiscover(context, ref);
-          },
+        return NewTabClickArea(
+          route: RoutePaths.discover,
+          child: _DashedGuildIcon(
+            label: l10n.guildNavbarExploreDiscoverableCommunities,
+            icon: PhosphorIconsFill.compass,
+            isSelected: isDiscover,
+            onTap: () {
+              if (ref.read(currentLocationProvider) == RoutePaths.discover) {
+                return;
+              }
+              openDiscover(context, ref);
+            },
+          ),
         );
       case _NavbarListEntryKind.addCommunity:
         return _DashedGuildIcon(
@@ -772,6 +777,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
       isCollapsed: isCollapsed,
       isAllowlisted: isAllowlisted,
       isGroupDm: isGroupDm,
+      tabsShown: ShellTabStrip.showsTabs(context),
     );
 
     if (action == null || !context.mounted) {
@@ -782,6 +788,8 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
     final dmFolderNotifier = ref.read(dmFolderProvider.notifier);
 
     switch (action) {
+      case DmNavbarAction.openInNewTab:
+        openRouteInBackgroundTab(ref.container, RoutePaths.dmChannel(dm.id));
       case DmNavbarAction.markAsRead:
         unawaited(ref.read(dmRepositoryProvider).markAsRead(dm.id));
       case DmNavbarAction.alwaysShow:
@@ -941,6 +949,7 @@ class _GuildNavbarState extends ConsumerState<GuildNavbar> {
           invitesPaused: invitesPaused,
           developerMode: developerMode,
           enableLongPressMenu: !isMobileLayout(context),
+          resolveTabRoute: () => guildTabRoute(ref.container, guild.id),
           onTap: () {
             unawaited(
               DrawerNavigationCoordinator.selectGuild(ref.container, guild.id),

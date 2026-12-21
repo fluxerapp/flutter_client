@@ -87,13 +87,18 @@ class EmbedLink extends StatelessWidget {
                 if (embed.title != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: EmbedTitle(title: embed.title!, url: embed.url),
+                    child: EmbedTitle(
+                      title: embed.title!,
+                      url: embed.url,
+                      channelId: channelId,
+                    ),
                   ),
                 if (embed.description != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: MessageMarkdown(
                       data: embed.description!,
+                      channelId: channelId,
                       baseStyle: context.textStyles.embedDescription,
                       markdownContext:
                           FluxerMarkdownContext.restrictedEmbedDescription,

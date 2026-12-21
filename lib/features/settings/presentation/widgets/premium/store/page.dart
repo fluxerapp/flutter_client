@@ -324,7 +324,8 @@ class _PremiumStorePageState extends ConsumerState<PremiumStorePage> {
         ],
         foot: [
           if (detail != null) PremiumStoreFinePrint(child: Text(detail)),
-          if (onManage == null && otherStoreBlocked)
+          if (onManage == null &&
+              (otherStoreBlocked || status.hasBlockingStripeSubscription))
             PremiumStorePanelNotice(l10n.storePlutoniumAlreadySubscribed),
           ?linksRow,
         ],

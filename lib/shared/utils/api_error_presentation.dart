@@ -41,7 +41,6 @@ enum ApiErrorAction {
   pinMessage,
   unpinMessage,
   saveBookmark,
-  saveFavoriteMedia,
   deleteChannel,
   deleteCategory,
   moveChannel,
@@ -343,16 +342,6 @@ _ErrorCopy _copyFor(
           : (
               title: l10n.errorSomethingWentWrongTitle,
               body: _apiMessageOr(apiMessage, l10n.errorUnexpectedTryAgain),
-            ),
-    ApiErrorAction.saveFavoriteMedia =>
-      code == 'MAX_FAVORITE_MEMES'
-          ? (
-              title: l10n.savedMediaLimitTitle,
-              body: l10n.savedMediaLimitMessage(details.count ?? 0),
-            )
-          : (
-              title: l10n.errorSomethingWentWrongTitle,
-              body: _apiMessageOr(apiMessage, l10n.savedMediaSaveError),
             ),
     ApiErrorAction.deleteChannel => _deleteChannelCopy(
       l10n,

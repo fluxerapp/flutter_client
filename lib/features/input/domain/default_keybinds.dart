@@ -45,7 +45,10 @@ const int kVoiceDeclineCallPriority = 100;
 const int kMessageFocusTextareaPriority = 50;
 const int kChatMarkChannelReadPriority = 10;
 
-List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
+List<DefaultKeybind> buildDefaultKeybinds({
+  bool tabs = false,
+  bool accounts = false,
+}) {
   return <DefaultKeybind>[
     DefaultKeybind(
       action: KeybindAction.systemToggleShortcutsOverlay,
@@ -224,14 +227,18 @@ List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
       combo: KeybindCombo(key: 'ArrowRight', alt: true, ctrlOrMeta: true),
       section: KeybindSection.navigation,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.navGuildTabPrev,
-      combo: KeybindCombo(key: 'Tab', ctrl: true, shift: true),
+      combo: tabs
+          ? const KeybindCombo(key: '')
+          : const KeybindCombo(key: 'Tab', ctrl: true, shift: true),
       section: KeybindSection.navigation,
     ),
-    const DefaultKeybind(
+    DefaultKeybind(
       action: KeybindAction.navGuildTabNext,
-      combo: KeybindCombo(key: 'Tab', ctrl: true),
+      combo: tabs
+          ? const KeybindCombo(key: '')
+          : const KeybindCombo(key: 'Tab', ctrl: true),
       section: KeybindSection.navigation,
     ),
     const DefaultKeybind(
@@ -415,13 +422,9 @@ List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
       combo: KeybindCombo(key: 'l', ctrlOrMeta: true, shift: true),
       section: KeybindSection.chat,
     ),
-    DefaultKeybind(
-      action: KeybindAction.chatToggleSavedMedia,
-      combo: KeybindCombo(
-        key: favorites ? 'f' : 'g',
-        ctrlOrMeta: true,
-        shift: true,
-      ),
+    const DefaultKeybind(
+      action: KeybindAction.chatToggleFavorites,
+      combo: KeybindCombo(key: 'f', ctrlOrMeta: true, shift: true),
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
@@ -614,19 +617,92 @@ List<DefaultKeybind> buildDefaultKeybinds({bool favorites = false}) {
       hideFromDefaults: true,
       section: KeybindSection.voiceAndVideo,
     ),
-    ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
+    ...buildAccountKeybindDefaults(
+      applePlatform: isMacOsKeybindPlatform,
+      tabs: tabs,
+      accounts: accounts,
+    ),
+    if (tabs) ...buildTabKeybindDefaults(),
   ];
 }
 
+List<DefaultKeybind> buildTabKeybindDefaults() => <DefaultKeybind>[
+  const DefaultKeybind(
+    action: KeybindAction.tabsNew,
+    combo: KeybindCombo(key: 't', ctrlOrMeta: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsClose,
+    combo: KeybindCombo(key: 'w', ctrlOrMeta: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsNext,
+    combo: KeybindCombo(key: 'Tab', ctrl: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsPrev,
+    combo: KeybindCombo(key: 'Tab', ctrl: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsTogglePin,
+    combo: KeybindCombo(key: 'p', ctrlOrMeta: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsMoveLeft,
+    combo: KeybindCombo(key: 'PageUp', ctrl: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsMoveRight,
+    combo: KeybindCombo(key: 'PageDown', ctrl: true, shift: true),
+    section: KeybindSection.navigation,
+  ),
+  const DefaultKeybind(
+    action: KeybindAction.tabsToggleSplit,
+    combo: KeybindCombo(
+      key: '',
+      code: 'Backslash',
+      ctrlOrMeta: true,
+      shift: true,
+    ),
+    section: KeybindSection.navigation,
+  ),
+  for (int i = 0; i < kTabSlotActions.length; i++)
+    DefaultKeybind(
+      action: kTabSlotActions[i],
+      combo: KeybindCombo(
+        key: '',
+        code: 'Digit${i + 1}',
+        ctrl: true,
+        shift: true,
+      ),
+      section: KeybindSection.navigation,
+    ),
+];
+
 List<DefaultKeybind> buildAccountKeybindDefaults({
   required bool applePlatform,
+  bool tabs = false,
+  bool accounts = false,
 }) {
+  final bool usesAlt = applePlatform || tabs || accounts;
   return <DefaultKeybind>[
     const DefaultKeybind(
       action: KeybindAction.systemOpenAccountSwitcher,
       combo: KeybindCombo(key: '', code: 'KeyO', ctrlOrMeta: true, shift: true),
       section: KeybindSection.accounts,
     ),
+    if (accounts)
+      const DefaultKeybind(
+        action: KeybindAction.tabsToggleAccountBar,
+        combo: KeybindCombo(key: 'b', ctrlOrMeta: true, alt: true),
+        section: KeybindSection.accounts,
+      ),
     const DefaultKeybind(
       action: KeybindAction.systemSwitchAccountNext,
       combo: KeybindCombo(
@@ -668,19 +744,13 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
         combo: KeybindCombo(
           key: '',
           code: 'Digit${i + 1}',
-          ctrlOrMeta: true,
-          alt: applePlatform,
-          shift: !applePlatform,
+          ctrlOrMeta: applePlatform || !usesAlt,
+          alt: usesAlt,
+          shift: !usesAlt,
         ),
         section: KeybindSection.accounts,
       ),
   ];
-}
-
-List<DefaultKeybind> visibleDefaultKeybinds({bool favorites = false}) {
-  return buildDefaultKeybinds(
-    favorites: favorites,
-  ).where((DefaultKeybind entry) => !entry.hideFromDefaults).toList();
 }
 
 bool get isMacOsKeybindPlatform => Platform.isMacOS || Platform.isIOS;

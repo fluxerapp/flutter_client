@@ -47,6 +47,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart'
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/permissions_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/read_state_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
@@ -57,6 +58,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
+import 'package:fluxer_app/shared/icons/phosphor.dart' show PhosphorIcon;
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' show FluxerClient;
 import 'package:go_router/go_router.dart';
@@ -258,6 +260,67 @@ void main() {
       expect(find.byType(FluxerBadge), findsNothing);
       await releaseTestWidgetTree(tester);
     });
+  });
+
+  group('GuildSidebar roles entry', () {
+    for (final bool wide in <bool>[false, true]) {
+      testWidgets('lines up with channel rows on ${wide ? 'wide' : 'mobile'}', (
+        tester,
+      ) async {
+        wide ? _setWideSurface(tester) : _setMobileSurface(tester);
+        await tester.pumpWidget(
+          _buildTestApp(
+            overrides: <Override>[
+              ..._buildOverrides(
+                channelListState: _state(),
+                unread: const {'c1': UnreadState(), 'c2': UnreadState()},
+              ),
+              selfAssignableRolesEntryVisibleProvider(
+                _guildId,
+              ).overrideWithValue(true),
+              if (wide) inputModalityOverride(touch: false),
+            ],
+          ),
+        );
+        await _pumpSidebar(tester);
+
+        final Finder rolesName = find.text(
+          testL10n.selfAssignableRolesPageTitle,
+        );
+        final Finder channelName = find.text('general');
+        Finder rowOf(Finder name) =>
+            find.ancestor(of: name, matching: find.byType(FluxerSelectableRow));
+        Rect boxOf(Finder name) => tester.getRect(
+          find
+              .descendant(of: rowOf(name), matching: find.byType(Container))
+              .first,
+        );
+        final Rect rolesIcon = tester.getRect(
+          find.descendant(
+            of: rowOf(rolesName),
+            matching: find.byType(PhosphorIcon),
+          ),
+        );
+        final Rect channelIcon = tester.getRect(
+          find.descendant(
+            of: rowOf(channelName),
+            matching: find.byType(ChannelIcon),
+          ),
+        );
+        final Rect rolesBox = boxOf(rolesName);
+        final Rect channelBox = boxOf(channelName);
+
+        expect(rolesIcon.left, channelIcon.left);
+        expect(rolesIcon.size, channelIcon.size);
+        expect(
+          tester.getTopLeft(rolesName).dx,
+          tester.getTopLeft(channelName).dx,
+        );
+        expect(rolesBox.left, channelBox.left);
+        expect(rolesBox.size, channelBox.size);
+        await releaseTestWidgetTree(tester);
+      });
+    }
   });
 
   group('GuildSidebar unread channel rows', () {
@@ -1093,7 +1156,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      await tester.tap(find.text(testL10n.favoritesAddToFavorites));
+      await tester.tap(find.text(testL10n.favoritesAddToFavoriteChannels));
       await _pumpSidebar(tester);
       for (int i = 0; i < 4; i += 1) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -1134,7 +1197,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      await tester.tap(find.text(testL10n.favoritesRemoveFromFavorites));
+      await tester.tap(find.text(testL10n.favoritesRemoveFromFavoriteChannels));
       await _pumpSidebar(tester);
       for (int i = 0; i < 4; i += 1) {
         await tester.pump(const Duration(milliseconds: 100));

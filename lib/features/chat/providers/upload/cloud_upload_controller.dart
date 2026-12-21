@@ -116,10 +116,12 @@ class CloudUploadController extends _$CloudUploadController {
         ),
       );
     }
-    state = CloudComposerAttachments(<PendingAttachment>[
-      ...state.items,
-      ...created,
-    ]);
+    if (ref.mounted) {
+      state = CloudComposerAttachments(<PendingAttachment>[
+        ...state.items,
+        ...created,
+      ]);
+    }
     if (directUploads &&
         ref.read(advancedPreferencesProvider).preuploadMessageAttachments) {
       for (final PendingAttachment attachment in created) {
@@ -285,7 +287,7 @@ class CloudUploadController extends _$CloudUploadController {
 
   Future<PreparedAttachments> prepareSessionForSend({
     required String nonce,
-    required bool favoriteMemePayload,
+    required bool favoritePayload,
   }) async {
     final MessageUploadSession? session = ref.read(
       messageUploadSessionsProvider(readAccountUserId(ref)),
@@ -296,7 +298,7 @@ class CloudUploadController extends _$CloudUploadController {
     if (session.attachments.isEmpty) {
       return PreparedAttachments.empty;
     }
-    if (favoriteMemePayload) {
+    if (favoritePayload) {
       return PreparedAttachments(
         attachmentMetadata: _mapApi(session.attachments),
         attachmentFiles: session.attachments

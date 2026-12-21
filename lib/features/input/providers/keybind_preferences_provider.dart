@@ -170,6 +170,9 @@ class KeybindPreferences extends _$KeybindPreferences {
   }
 
   Future<void> _commit(KeybindPreferencesState next) async {
+    if (!ref.mounted) {
+      return;
+    }
     state = next;
     if (next.syncAcrossDevices) {
       ref.markSyncedDirty(SyncedPreferenceField.keybinds);

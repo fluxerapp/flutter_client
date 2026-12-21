@@ -82,6 +82,8 @@ class Toast extends _$Toast {
     });
   }
 
+  bool get isIdle => _pendingToast == null && _findVisibleEntry() == null;
+
   void hide(FluxerToast toast) {
     if (identical(_pendingToast, toast)) {
       _cancelPendingToast();

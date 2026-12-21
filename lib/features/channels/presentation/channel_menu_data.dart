@@ -16,6 +16,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/constants.dart';
 
 enum ChannelMenuAction {
+  openInNewTab,
   openChat,
   startP2pCall,
   markAsRead,
@@ -89,7 +90,7 @@ class ChannelMenuState {
     this.mutedHint,
     this.vanityUrlCode,
     this.forumNewPostsUnread,
-    this.favoritesEnabled = false,
+    this.showOpenInNewTab = false,
   });
 
   final bool isTextChannel;
@@ -119,7 +120,7 @@ class ChannelMenuState {
   final String? mutedHint;
   final String? vanityUrlCode;
   final bool? forumNewPostsUnread;
-  final bool favoritesEnabled;
+  final bool showOpenInNewTab;
 }
 
 ChannelMenuState resolveChannelMenuState({
@@ -140,7 +141,7 @@ ChannelMenuState resolveChannelMenuState({
   bool canFollow = false,
   bool canOfferP2pCall = false,
   bool? forumNewPostsUnread,
-  bool favoritesEnabled = false,
+  bool tabsShown = false,
 }) {
   final bool isTextChannel = isAnnouncementConvertibleChannel(channel.type);
   final bool isVoiceChannel = channel.type.isVoiceLike;
@@ -195,7 +196,7 @@ ChannelMenuState resolveChannelMenuState({
     showMarkAsRead: isGuildChannel && hasUnread,
     showFavorites: showFavorites && !isThreadOnlyChannel,
     isFavorite: isFavorite,
-    favoritesEnabled: favoritesEnabled,
+    showOpenInNewTab: tabsShown && !isVoiceChannel && !isLinkChannel,
     canInvite: inviteCapability.canInvite && !isThreadOnlyChannel,
     useVanityInvite: inviteCapability.useVanityUrl,
     vanityUrlCode: inviteCapability.vanityUrlCode,
@@ -255,14 +256,19 @@ List<ChannelMenuGroup> buildChannelMenuGroups({
       ),
     );
   }
+  if (state.showOpenInNewTab) {
+    metaItems.add(
+      ChannelMenuEntry(
+        label: l10n.tabsOpenInNew,
+        icon: PhosphorIconsFill.browsers,
+        action: ChannelMenuAction.openInNewTab,
+      ),
+    );
+  }
   if (state.showFavorites) {
     metaItems.add(
       ChannelMenuEntry(
-        label: toggleFavoriteChannelLabel(
-          l10n,
-          favorited: state.isFavorite,
-          favoritesEnabled: state.favoritesEnabled,
-        ),
+        label: toggleFavoriteChannelLabel(l10n, favorited: state.isFavorite),
         icon: state.isFavorite
             ? PhosphorIconsFill.star
             : PhosphorIconsBold.star,

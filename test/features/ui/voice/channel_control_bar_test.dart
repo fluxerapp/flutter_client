@@ -15,26 +15,24 @@ import '../../../helpers/pump_fluxer_app.dart';
 
 void main() {
   test('stage controls follow the role', () {
-    expect(
-      voiceChannelControlButtonCount(canScreenShare: true, stage: true),
-      4,
+    int count(
+      StageRole role, {
+      bool canScreenShare = true,
+      bool canManageSpeakers = false,
+    }) => voiceChannelControlButtonCount(
+      canScreenShare: canScreenShare,
+      stageRole: role,
+      canManageSpeakers: canManageSpeakers,
     );
-    expect(
-      voiceChannelControlButtonCount(
-        canScreenShare: true,
-        stage: true,
-        stageSpeaker: true,
-      ),
-      6,
-    );
-    expect(
-      voiceChannelControlButtonCount(
-        canScreenShare: false,
-        stage: true,
-        stageSpeaker: true,
-      ),
-      5,
-    );
+    expect(count(StageRole.audience), 4);
+    expect(count(StageRole.requesting), 4);
+    expect(count(StageRole.invited), 4);
+    expect(count(StageRole.speaker), 6);
+    expect(count(StageRole.speaker, canScreenShare: false), 5);
+    expect(count(StageRole.audience, canManageSpeakers: true), 5);
+    expect(count(StageRole.requesting, canManageSpeakers: true), 5);
+    expect(count(StageRole.invited, canManageSpeakers: true), 4);
+    expect(count(StageRole.speaker, canManageSpeakers: true), 6);
     expect(voiceChannelControlButtonCount(canScreenShare: true), 5);
     expect(voiceChannelControlButtonCount(canScreenShare: false), 4);
   });

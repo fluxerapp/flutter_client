@@ -153,7 +153,6 @@ class _PipDesktopContent extends ConsumerWidget {
         VoiceParticipantTileSource.screenShare;
     final TextStyle base = context.textStyles.bodyMedium.copyWith(
       color: _kTextStrong,
-      letterSpacing: 0,
     );
     return Stack(
       children: <Widget>[

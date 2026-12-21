@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/push/android/pipeline.dart';
 import 'package:fluxer_app/core/push/notification/tap_handler.dart';
@@ -37,9 +38,10 @@ void fcmNotificationTapBinding(Ref ref) {
     );
   }
 
-  FirebaseMessagingPushService.tapHost.setNotificationTapCallback(handleTap);
-  ref.onDispose(() {
-    FirebaseMessagingPushService.tapHost.setNotificationTapCallback(null);
+  whileActive(ref, () {
+    FirebaseMessagingPushService.tapHost.setNotificationTapCallback(handleTap);
+    return () =>
+        FirebaseMessagingPushService.tapHost.setNotificationTapCallback(null);
   });
 }
 

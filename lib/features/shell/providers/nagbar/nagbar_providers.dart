@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/premium/should_show_premium_commerce_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -5,8 +7,10 @@ import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
+import 'package:fluxer_app/features/settings/providers/commerce/premium_settings_state_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/settings/utils/commerce/premium_subscription_status.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/user_settings_billing_nav.dart';
 import 'package:fluxer_app/features/shell/domain/nagbar_conditions.dart';
 import 'package:fluxer_app/features/shell/domain/nagbar_dismissals_state.dart';
@@ -101,6 +105,7 @@ class NagbarDismissals extends _$NagbarDismissals {
 
 const Duration kPremiumGracePeriod = Duration(days: 3);
 const Duration kPremiumExpiredWindow = Duration(days: 30);
+const Duration kPremiumRenewalRecheckInterval = Duration(minutes: 2);
 
 DateTime? premiumGraceEnd({
   required String? premiumUntil,
@@ -149,9 +154,22 @@ Future<NagbarConditions> nagbarConditions(Ref ref) async {
   final bool userIsUnclaimed = settings.isKnownUnclaimed;
   final bool userNeedsVerification =
       emailsEnabled && settings.needsKnownEmailVerification;
+  final bool premiumRenewalPending = isPremiumRenewalPending(
+    premiumUntil: DateTime.tryParse(settings.premiumUntil ?? ''),
+    premiumGraceEndsAt: DateTime.tryParse(
+      privateUser?.premiumGraceEndsAt ?? '',
+    ),
+    premiumWillCancel: settings.premiumWillCancel,
+    billingCycle: settings.premiumBillingCycle,
+    now: DateTime.now().toUtc(),
+  );
+  if (premiumRenewalPending) {
+    _scheduleRenewalRecheck(ref);
+  }
   final bool canShowPremiumGracePeriod = _canShowPremiumGracePeriod(
     settings: settings,
     premiumGraceEndsAt: privateUser?.premiumGraceEndsAt,
+    renewalPending: premiumRenewalPending,
     dismissals: dismissals,
     showPremiumCommerce: showPremiumCommerce,
     isSelfHosted: isSelfHosted,
@@ -321,15 +339,34 @@ Future<List<NagbarState>> visibleNagbars(Ref ref) async {
   return selectVisibleNagbars(nagbars);
 }
 
+void _scheduleRenewalRecheck(Ref ref) {
+  final Timer timer = Timer(kPremiumRenewalRecheckInterval, () {
+    unawaited(
+      ref
+          .read(currentUserPrivateReadProvider(readAccountUserId(ref)).notifier)
+          .refresh(),
+    );
+    if (ref.read(premiumSettingsStateProvider.exists)) {
+      unawaited(
+        ref.read(premiumSettingsStateProvider.notifier).refresh(silent: true),
+      );
+    }
+    ref.invalidateSelf();
+  });
+  ref.onDispose(timer.cancel);
+}
+
 bool _canShowPremiumGracePeriod({
   required UserSettingsViewState settings,
   required String? premiumGraceEndsAt,
+  required bool renewalPending,
   required NagbarDismissalsState dismissals,
   required bool showPremiumCommerce,
   required bool isSelfHosted,
 }) {
   if (!showPremiumCommerce ||
       isSelfHosted ||
+      renewalPending ||
       dismissals.premiumGracePeriodDismissed) {
     return false;
   }

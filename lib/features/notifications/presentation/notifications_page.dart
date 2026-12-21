@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/notifications/presentation/widgets/mention_f
 import 'package:fluxer_app/features/notifications/presentation/widgets/mentions_body.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/notifications_tab_bar.dart';
+import 'package:fluxer_app/features/notifications/presentation/widgets/other_accounts/link.dart';
 import 'package:fluxer_app/features/notifications/presentation/widgets/unreads_body.dart';
 import 'package:fluxer_app/features/notifications/providers/notifications_providers.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
@@ -211,6 +212,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 ),
               ),
             ),
+            const OtherAccountsInboxLink(),
             Expanded(
               child: PageView(
                 controller: _pages,

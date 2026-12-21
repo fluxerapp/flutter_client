@@ -1970,22 +1970,6 @@
       }
     }
   },
-  "dmFavoriteDm": "Favorite DM",
-  "@dmFavoriteDm": {
-    "description": "DM context menu action to favorite a DM."
-  },
-  "dmUnfavoriteDm": "Unfavorite DM",
-  "@dmUnfavoriteDm": {
-    "description": "DM context menu action to unfavorite a DM."
-  },
-  "dmFavoriteGroupDm": "Favorite group DM",
-  "@dmFavoriteGroupDm": {
-    "description": "DM context menu action to favorite a group DM."
-  },
-  "dmUnfavoriteGroupDm": "Unfavorite group DM",
-  "@dmUnfavoriteGroupDm": {
-    "description": "DM context menu action to unfavorite a group DM."
-  },
   "dmChangeFriendNickname": "Change friend nickname",
   "@dmChangeFriendNickname": {
     "description": "DM context menu action to change friend nickname."
@@ -2293,14 +2277,6 @@
   "@emojiInfoVerifiedCommunity": {
     "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
   },
-  "emojiInfoAddToFavorites": "Add to favorites",
-  "@emojiInfoAddToFavorites": {
-    "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-  },
-  "emojiInfoRemoveFromFavorites": "Remove from favorites",
-  "@emojiInfoRemoveFromFavorites": {
-    "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-  },
   "emojiFrequentlyUsed": "Frequently used",
   "@emojiFrequentlyUsed": {
     "description": "Frequently used emojis section."
@@ -2308,10 +2284,6 @@
   "emojiTabGifs": "GIFs",
   "@emojiTabGifs": {
     "description": "GIFs tab."
-  },
-  "emojiTabMedia": "Media",
-  "@emojiTabMedia": {
-    "description": "Media tab."
   },
   "emojiTabStickers": "Stickers",
   "@emojiTabStickers": {
@@ -2341,7 +2313,7 @@
   "@gifPickerFavoritesEmptyTitle": {
     "description": "Empty state title for the GIF picker favorites view."
   },
-  "gifPickerFavoritesEmptyDescription": "Star a GIF to see it here.",
+  "gifPickerFavoritesEmptyDescription": "Add a GIF to Favorites to see it here.",
   "@gifPickerFavoritesEmptyDescription": {
     "description": "Empty state description for the GIF picker favorites view."
   },
@@ -3034,7 +3006,7 @@
   "@communityNicknameLabel": {
     "description": "Label for the community nickname field"
   },
-  "perGuildPremiumUpsellText": "Customizing your avatar, banner, accent color, and bio for individual communities requires Plutonium. Community nickname and pronouns are free for everyone.",
+  "perGuildPremiumUpsellText": "Customizing your banner, accent color, and bio for individual communities requires Plutonium. Community nicknames, avatars, and pronouns are free for everyone. Animated avatars need Plutonium.",
   "@perGuildPremiumUpsellText": {
     "description": "Upsell text for per-guild premium features"
   },
@@ -5977,6 +5949,22 @@
   "@communityAdultsOnlyMessage": {
     "description": "Error dialog text when someone who is not an adult tries to join a community marked 18+."
   },
+  "ageRangeUnlockDeclined": "No age range was shared, so images and videos in 18+ channels still start blurred. You can still tap each one to show it.",
+  "@ageRangeUnlockDeclined": {
+    "description": "Hint under the \"Share age range\" button when Apple or Google did not share an age range, for example because the request was declined or the account has none to share."
+  },
+  "ageRangeUnlockUnavailableGoogle": "Google Play couldn't share an age range on this device. Check that the Play Store and Google Play services are up to date, then try again.",
+  "@ageRangeUnlockUnavailableGoogle": {
+    "description": "Hint under the \"Share age range\" button on Android when Google Play could not be asked for an age range on this device."
+  },
+  "ageRangeUnlockNotNeeded": "Images and videos in 18+ channels don't start blurred where you are, so you don't need to share an age range.",
+  "@ageRangeUnlockNotNeeded": {
+    "description": "Hint under the \"Share age range\" button when Fluxer does not need an age range in the region the user is in."
+  },
+  "ageRangeUnlockDeviceNotTrusted": "Google Play couldn't confirm this device, so Fluxer can't use an age range from it. This can happen on devices that aren't Play Protect certified.",
+  "@ageRangeUnlockDeviceNotTrusted": {
+    "description": "Hint under the \"Share age range\" button on Android when the Google Play device check failed, for example on a device that is not Play Protect certified."
+  },
   "ageRangeUnlockDateOfBirthRequired": "Your account needs a date of birth before Fluxer can use your age range.",
   "@ageRangeUnlockDateOfBirthRequired": {
     "description": "Shown under the \"Unlock mature content\" button when the account has no date of birth, which Fluxer needs before it accepts an age range."
@@ -6805,7 +6793,7 @@
   "@lookAndFeelShowActiveNowDescription": {
     "description": "Toggle description for show-active-now."
   },
-  "lookAndFeelFavoritesSectionTitle": "Favorites",
+  "lookAndFeelFavoritesSectionTitle": "Favorite channels",
   "@lookAndFeelFavoritesSectionTitle": {
     "description": "Section title for favorites visibility."
   },
@@ -6813,7 +6801,7 @@
   "@lookAndFeelFavoritesSectionDescription": {
     "description": "Section description for favorites visibility."
   },
-  "lookAndFeelEnableFavoritesLabel": "Enable favorites",
+  "lookAndFeelEnableFavoritesLabel": "Show Favorite channels",
   "@lookAndFeelEnableFavoritesLabel": {
     "description": "Toggle label — enable the Favorites feature."
   },
@@ -6821,11 +6809,7 @@
   "@lookAndFeelEnableFavoritesDescription": {
     "description": "Toggle description for the Enable Favorites switch."
   },
-  "favoritesTitle": "Favorites",
-  "@favoritesTitle": {
-    "description": "Title for the favorites section."
-  },
-  "favoritesEmptyTitle": "No favorites yet",
+  "favoritesEmptyTitle": "No favorite channels yet",
   "@favoritesEmptyTitle": {
     "description": "Empty state title when no channels are favorited."
   },
@@ -6833,7 +6817,7 @@
   "@favoritesEmptyDescription": {
     "description": "Empty state description for favorites."
   },
-  "favoritesWelcomeTitle": "Welcome to favorites",
+  "favoritesWelcomeTitle": "Welcome to Favorite channels",
   "@favoritesWelcomeTitle": {
     "description": "Welcome screen title for favorites."
   },
@@ -6845,31 +6829,31 @@
   "@favoritesWelcomeTip": {
     "description": "Welcome screen tip for disabling favorites."
   },
-  "favoritesDisableButton": "Disable favorites",
+  "favoritesDisableButton": "Hide Favorite channels",
   "@favoritesDisableButton": {
     "description": "Button to disable favorites from welcome screen."
   },
-  "favoritesAddedToast": "Added to favorites",
+  "favoritesAddedToast": "Added to Favorite channels",
   "@favoritesAddedToast": {
     "description": "Toast when a channel is added to favorites."
   },
-  "favoritesRemovedToast": "Removed from favorites",
+  "favoritesRemovedToast": "Removed from Favorite channels",
   "@favoritesRemovedToast": {
     "description": "Toast when a channel is removed from favorites."
   },
-  "favoritesHiddenToast": "Favorites hidden",
+  "favoritesHiddenToast": "Favorite channels hidden",
   "@favoritesHiddenToast": {
     "description": "Toast when favorites UI is hidden."
   },
-  "favoritesMute": "Mute favorites",
+  "favoritesMute": "Mute Favorite channels",
   "@favoritesMute": {
     "description": "Action to mute the favorites section."
   },
-  "favoritesUnmute": "Unmute favorites",
+  "favoritesUnmute": "Unmute Favorite channels",
   "@favoritesUnmute": {
     "description": "Action to unmute the favorites section."
   },
-  "favoritesHeaderMenu": "Favorites menu",
+  "favoritesHeaderMenu": "Open Favorite channels menu",
   "@favoritesHeaderMenu": {
     "description": "Accessibility label for favorites header menu."
   },
@@ -6913,172 +6897,11 @@
   "@favoritesOtherCategory": {
     "description": "Label for favorites in deleted categories."
   },
-  "favoritesRemoveFromFavorites": "Remove from favorites",
-  "@favoritesRemoveFromFavorites": {
-    "description": "Action to remove a channel from favorites."
-  },
-  "favoritesAddToFavorites": "Add to favorites",
-  "@favoritesAddToFavorites": {
-    "description": "Action to add a channel to favorites."
-  },
-  "favoritesAddToSavedMedia": "Add to saved media",
-  "@favoritesAddToSavedMedia": {
-    "description": "Action that adds the selected media to saved media."
-  },
-  "favoritesRemoveFromSavedMedia": "Remove from saved media",
-  "@favoritesRemoveFromSavedMedia": {
-    "description": "Action that removes the selected media from saved media."
-  },
-  "favoritesAddToUrlOnlyGifFavorites": "Add to URL-only GIF favorites",
-  "@favoritesAddToUrlOnlyGifFavorites": {
-    "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-  },
-  "favoritesRemoveFromUrlOnlyGifFavorites": "Remove from URL-only GIF favorites",
-  "@favoritesRemoveFromUrlOnlyGifFavorites": {
-    "description": "Media context menu action that removes a GIF favorite saved by URL."
-  },
-  "savedMediaAddTitle": "Add to saved media",
-  "@savedMediaAddTitle": {
-    "description": "Title for the add saved media form."
-  },
-  "savedMediaFormNameLabel": "Name",
-  "@savedMediaFormNameLabel": {
-    "description": "Form field label for saved media name."
-  },
-  "savedMediaFormNameHint": "My awesome media",
-  "@savedMediaFormNameHint": {
-    "description": "Placeholder for saved media name input."
-  },
-  "savedMediaFormAltTextLabel": "Alt text",
-  "@savedMediaFormAltTextLabel": {
-    "description": "Form field label for saved media alt text."
-  },
-  "savedMediaFormAltTextHint": "Describe the media",
-  "@savedMediaFormAltTextHint": {
-    "description": "Placeholder for saved media alt text input."
-  },
-  "savedMediaFormTagsLabel": "Tags",
-  "@savedMediaFormTagsLabel": {
-    "description": "Form field label for saved media tags."
-  },
-  "savedMediaFormTagsHint": "funny, reaction, work",
-  "@savedMediaFormTagsHint": {
-    "description": "Placeholder for saved media tags input."
-  },
-  "savedMediaSaveError": "Could not update saved media.",
-  "@savedMediaSaveError": {
-    "description": "Error shown when saving saved media fails."
-  },
-  "savedMediaNameRequired": "Name is required.",
-  "@savedMediaNameRequired": {
-    "description": "Validation error when saved media name is empty."
-  },
-  "savedMediaEdit": "Edit",
-  "@savedMediaEdit": {
-    "description": "Action in the saved media item menu that opens the edit sheet."
-  },
-  "savedMediaEditTitle": "Edit saved media",
-  "@savedMediaEditTitle": {
-    "description": "Title of the sheet for editing a saved media item."
-  },
-  "savedMediaDeleteTitle": "Delete saved media",
-  "@savedMediaDeleteTitle": {
-    "description": "Title of the sheet that confirms deleting a saved media item."
-  },
-  "savedMediaDeleteConfirm": "Remove \"{name}\" from your saved media?",
-  "@savedMediaDeleteConfirm": {
-    "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "savedMediaDeleteFailed": "Couldn't delete saved media.",
-  "@savedMediaDeleteFailed": {
-    "description": "Error shown when deleting a saved media item fails."
-  },
-  "savedMediaSearchHint": "Search saved media",
-  "@savedMediaSearchHint": {
-    "description": "Placeholder of the search field in the saved media picker."
-  },
-  "savedMediaUnavailableTitle": "Saved media unavailable",
-  "@savedMediaUnavailableTitle": {
-    "description": "Title shown in the saved media picker when the list fails to load."
-  },
-  "savedMediaUnavailableBody": "Try again in a moment.",
-  "@savedMediaUnavailableBody": {
-    "description": "Body shown in the saved media picker when the list fails to load."
-  },
-  "savedMediaEmptyTitle": "No saved media",
-  "@savedMediaEmptyTitle": {
-    "description": "Title shown in the saved media picker when nothing has been saved yet."
-  },
-  "savedMediaEmptyBody": "Save media from messages to see it here.",
-  "@savedMediaEmptyBody": {
-    "description": "Body shown in the saved media picker when nothing has been saved yet."
-  },
-  "savedMediaNoResultsTitle": "No results",
-  "@savedMediaNoResultsTitle": {
-    "description": "Title shown in the saved media picker when the search or filter matches nothing."
-  },
-  "savedMediaNoResultsBody": "Try a different search term or filter.",
-  "@savedMediaNoResultsBody": {
-    "description": "Body shown in the saved media picker when the search or filter matches nothing."
-  },
-  "savedMediaFilterAll": "All",
-  "@savedMediaFilterAll": {
-    "description": "Saved media picker filter that shows every item."
-  },
-  "savedMediaFilterImages": "Images",
-  "@savedMediaFilterImages": {
-    "description": "Saved media picker filter that shows only images."
-  },
-  "savedMediaFilterVideos": "Videos",
-  "@savedMediaFilterVideos": {
-    "description": "Saved media picker filter that shows only videos."
-  },
-  "savedMediaFilterAudio": "Audio",
-  "@savedMediaFilterAudio": {
-    "description": "Saved media picker filter that shows only audio."
-  },
-  "savedMediaFilterGifs": "GIFs",
-  "@savedMediaFilterGifs": {
-    "description": "Saved media picker filter that shows only GIFs."
-  },
   "savedMediaGifBadge": "GIF",
   "@savedMediaGifBadge": {
-    "description": "Small badge on a saved media tile that marks it as a GIF."
+    "description": "Small badge on an animated image attachment in chat that marks it as a GIF."
   },
-  "gifFavoriteFirstTimeTitle": "How should we save your GIF favorites?",
-  "@gifFavoriteFirstTimeTitle": {
-    "description": "Title for the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeDescription": "You can store starred GIFs as URL-only favorites or upload them to your saved media. Pick the one that fits how you use them. You can change it any time in Settings > Advanced > Media.",
-  "@gifFavoriteFirstTimeDescription": {
-    "description": "Description for the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeUrlOnlyDetails": "URL-only favorites (default): synced across your devices, no upload, doesn't count against saved media. The original media may disappear if its host removes it.",
-  "@gifFavoriteFirstTimeUrlOnlyDetails": {
-    "description": "Details for URL-only GIF favorite storage option."
-  },
-  "gifFavoriteFirstTimeSavedMediaDetails": "Saved media: uploaded, taggable, searchable, and persistent, but counts against your saved media limit.",
-  "@gifFavoriteFirstTimeSavedMediaDetails": {
-    "description": "Details for saved media GIF favorite storage option."
-  },
-  "gifFavoriteFirstTimeHint": "We'll only ask once.",
-  "@gifFavoriteFirstTimeHint": {
-    "description": "Hint shown on the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeUseUrlOnly": "Use URL-only (recommended)",
-  "@gifFavoriteFirstTimeUseUrlOnly": {
-    "description": "Primary action on the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeUseSavedMedia": "Use saved media",
-  "@gifFavoriteFirstTimeUseSavedMedia": {
-    "description": "Secondary action on the first-time GIF favorite storage prompt."
-  },
-  "favoritesHideConfirmTitle": "Hide favorites",
+  "favoritesHideConfirmTitle": "Hide Favorite channels",
   "@favoritesHideConfirmTitle": {
     "description": "Title for hide favorites confirmation."
   },
@@ -7314,10 +7137,6 @@
   "messagesMediaAutocompleteStickersLabel": "Show stickers in expression autocomplete",
   "@messagesMediaAutocompleteStickersLabel": {
     "description": "Toggle label for stickers in expression autocomplete."
-  },
-  "messagesMediaAutocompleteSavedMediaLabel": "Show saved media in expression autocomplete",
-  "@messagesMediaAutocompleteSavedMediaLabel": {
-    "description": "Toggle label for saved media in expression autocomplete."
   },
   "accessibilitySaturationTitle": "Saturation",
   "@accessibilitySaturationTitle": {
@@ -10631,10 +10450,6 @@
   "@composerAutocompleteOptionalArgumentsHeading": {
     "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
   },
-  "composerAutocompleteMediaHeading": "Media",
-  "@composerAutocompleteMediaHeading": {
-    "description": "Section heading in composer autocomplete for saved media."
-  },
   "composerAutocompleteStickersHeading": "Stickers",
   "@composerAutocompleteStickersHeading": {
     "description": "Section heading in composer autocomplete for stickers."
@@ -13922,7 +13737,6 @@
   "premiumVerifyEmailToPurchase": "You need to verify your email before you can purchase Fluxer Plutonium.",
   "premiumPerkCommunities": "Communities",
   "premiumPerkMessageCharacterLimit": "Message character limit",
-  "premiumPerkBookmarkedMessages": "Bookmarked messages",
   "premiumPerkFileUploadSize": "File upload size",
   "premiumPerkUseAnimatedEmojis": "Use animated emojis",
   "premiumPerkVideoQuality": "Video quality",
@@ -13948,9 +13762,7 @@
   "storePlutoniumCompareBackgrounds": "Video call backgrounds you can save",
   "storePlutoniumCompareCommunities": "Communities you can join",
   "storePlutoniumCompareCharacters": "Characters in a single message",
-  "storePlutoniumCompareBookmarks": "Messages you can bookmark",
   "storePlutoniumCompareUpload": "Largest file you can upload",
-  "storePlutoniumCompareSavedMedia": "Media items you can save for later",
   "storePlutoniumCompareAnimatedEmoji": "Use animated emojis in messages",
   "storePlutoniumCompareCustomEmoji": "Use custom emojis and stickers in any community",
   "storePlutoniumCompareAvatar": "Animated avatar and profile banner",
@@ -15635,16 +15447,14 @@
   },
   "advancedSettingKeyboardHintsLabel": "Keyboard hints",
   "advancedSettingKeyboardHintsDescription": "Keyboard shortcut hints in tooltips",
-  "advancedSettingEnableFavoritesLabel": "Enable favorites",
-  "advancedSettingEnableFavoritesDescription": "Show favorites throughout the app",
+  "advancedSettingEnableFavoritesLabel": "Show Favorite channels",
+  "advancedSettingEnableFavoritesDescription": "Show Favorite channels in the community list and menus",
   "advancedSettingVoiceChannelJoinBehaviorLabel": "Voice channel join behavior",
   "advancedSettingVoiceChannelJoinBehaviorDescription": "Confirmation or double-click for community voice joins",
   "advancedSettingRequireDoubleClickJoinLabel": "Require double-click to join voice channels",
   "advancedSettingConfirmBeforeJoiningVoiceLabel": "Confirm before joining voice channels",
   "advancedSettingAutoSendGifsLabel": "Automatically send GIFs when selected",
   "advancedSettingAutoSendGifsDescription": "Automatically send GIFs from the picker without confirmation",
-  "advancedSettingSaveGifFavoritesLabel": "Save GIF favorites as saved media",
-  "advancedSettingSaveGifFavoritesDescription": "Choose how starred GIF favorites are stored",
   "advancedSettingMediaButtonsLabel": "Media buttons",
   "advancedSettingMediaButtonsDescription": "Customize which buttons and indicators appear on media attachments and embeds",
   "advancedSettingPreuploadAttachmentsLabel": "Upload attachments before sending",
@@ -15674,7 +15484,7 @@
   "advancedSettingShowAttachmentExpiryLabel": "Show attachment expiry indicator",
   "advancedSettingShowMediaDeleteLabel": "Show delete button",
   "advancedSettingShowMediaDownloadLabel": "Show download button",
-  "advancedSettingShowMediaFavoriteLabel": "Show favorite button",
+  "advancedSettingShowMediaFavoriteLabel": "Show Add to Favorites button on media",
   "advancedSettingShowSuppressEmbedsLabel": "Show suppress embeds button",
   "advancedSettingShowMessageActionBarLabel": "Show message action bar",
   "advancedSettingShowOnlyMoreButtonLabel": "Show only more button",
@@ -15683,9 +15493,7 @@
   "advancedSettingShowDefaultEmojisAutocompleteLabel": "Show default emojis in expression autocomplete",
   "advancedSettingShowCustomEmojisAutocompleteLabel": "Show custom emojis in expression autocomplete",
   "advancedSettingShowStickersAutocompleteLabel": "Show stickers in expression autocomplete",
-  "advancedSettingShowSavedMediaAutocompleteLabel": "Show saved media in expression autocomplete",
   "advancedSettingShowGifsButtonLabel": "Show GIFs button",
-  "advancedSettingShowMediaButtonLabel": "Show media button",
   "advancedSettingShowStickersButtonLabel": "Show stickers button",
   "advancedSettingShowEmojiButtonLabel": "Show emoji button",
   "advancedSettingShowSendButtonLabel": "Show send button",
@@ -15959,10 +15767,6 @@
   "@quickSwitcherDirectMessagesLabel": {
     "description": "Quick switcher subtitle for the home virtual guild entry."
   },
-  "quickSwitcherFavoritesLabel": "Favorites",
-  "@quickSwitcherFavoritesLabel": {
-    "description": "Quick switcher label for the favorites virtual guild entry."
-  },
   "quickSwitcherUserSettingsLabel": "User settings",
   "@quickSwitcherUserSettingsLabel": {
     "description": "Quick switcher settings entry for user settings."
@@ -15975,17 +15779,9 @@
   "@quickSwitcherBookmarksLabel": {
     "description": "Quick switcher settings entry for bookmarks."
   },
-  "savedMessagesEmptyTitle": "No bookmarks",
-  "@savedMessagesEmptyTitle": {
-    "description": "Empty-state title on the saved messages page."
-  },
-  "savedMessagesEmptyBody": "Bookmark messages to save them for later.",
+  "savedMessagesEmptyBody": "Bookmark a message to find it here later.",
   "@savedMessagesEmptyBody": {
     "description": "Empty-state body on the saved messages page."
-  },
-  "savedMessagesEndBody": "There's nothing more to see here.",
-  "@savedMessagesEndBody": {
-    "description": "End-of-list body on the saved messages page."
   },
   "savedMessagesRemoveTooltip": "Remove bookmark",
   "@savedMessagesRemoveTooltip": {
@@ -20708,7 +20504,6 @@
   "keybindActionFocusComposer": "Focus the text area",
   "keybindActionUploadFile": "Upload a file",
   "keybindActionCopyChannelLink": "Copy channel link",
-  "keybindActionToggleSavedMedia": "Toggle saved media",
   "keybindActionSendVoiceMessage": "Send voice message",
   "keybindActionAnswerCall": "Answer the incoming call",
   "keybindActionDeclineCall": "Decline the incoming call",
@@ -21838,19 +21633,6 @@
   "bookmarkLimitMessage": "You're at {count, plural, one {{count} bookmark} other {{count} bookmarks}}. Remove one to add another.",
   "@bookmarkLimitMessage": {
     "description": "Body of the dialog shown when the bookmark limit is reached.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "savedMediaLimitTitle": "Saved media limit reached",
-  "@savedMediaLimitTitle": {
-    "description": "Title of the dialog shown when the saved media limit is reached."
-  },
-  "savedMediaLimitMessage": "You're at the cap of {count, plural, one {{count} saved media item} other {{count} saved media items}}. Remove one to add another.",
-  "@savedMediaLimitMessage": {
-    "description": "Body of the dialog shown when the saved media limit is reached.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -23555,14 +23337,6 @@
   "@reactionTooltipViewAll": {
     "description": "Second line in the reaction pill tooltip."
   },
-  "emojiMenuFavorite": "Favorite emoji",
-  "@emojiMenuFavorite": {
-    "description": "Emoji context menu action that adds the emoji to favorites."
-  },
-  "emojiMenuUnfavorite": "Unfavorite emoji",
-  "@emojiMenuUnfavorite": {
-    "description": "Emoji context menu action that removes the emoji from favorites."
-  },
   "emojiMenuCopyUrl": "Copy emoji URL",
   "@emojiMenuCopyUrl": {
     "description": "Emoji context menu action that copies the emoji image URL."
@@ -23574,14 +23348,6 @@
   "emojiMenuCopyId": "Copy emoji ID",
   "@emojiMenuCopyId": {
     "description": "Developer-mode emoji context menu action that copies the emoji ID."
-  },
-  "stickerMenuFavorite": "Favorite sticker",
-  "@stickerMenuFavorite": {
-    "description": "Sticker context menu action that adds the sticker to favorites."
-  },
-  "stickerMenuUnfavorite": "Unfavorite sticker",
-  "@stickerMenuUnfavorite": {
-    "description": "Sticker context menu action that removes the sticker from favorites."
   },
   "stickerMenuCopyId": "Copy sticker ID",
   "@stickerMenuCopyId": {
@@ -23632,94 +23398,6 @@
       },
       "targetName": {
         "type": "String"
-      }
-    }
-  },
-  "gifPickerImportFavorites": "Import GIFs",
-  "@gifPickerImportFavorites": {
-    "description": "Tooltip on the button in the favorite GIFs header that opens the GIF import modal."
-  },
-  "gifPickerExportFavorites": "Export GIF URLs",
-  "@gifPickerExportFavorites": {
-    "description": "Tooltip on the button in the favorite GIFs header that saves favorite GIF URLs to a text file."
-  },
-  "gifExportFailed": "Couldn't export GIF URLs",
-  "@gifExportFailed": {
-    "description": "Toast shown when saving the favorite GIF URL list fails."
-  },
-  "gifImportTitle": "Import favorite GIFs",
-  "@gifImportTitle": {
-    "description": "Title of the favorite GIF import modal."
-  },
-  "gifImportUrlsLabel": "GIF URLs",
-  "@gifImportUrlsLabel": {
-    "description": "Label of the text area in the favorite GIF import modal."
-  },
-  "gifImportInstructions": "Paste GIF URLs below, one per line.",
-  "@gifImportInstructions": {
-    "description": "Instruction text in the favorite GIF import modal."
-  },
-  "gifImportLimitReached": "You're at the favorite GIF limit.",
-  "@gifImportLimitReached": {
-    "description": "Shown in the favorite GIF import modal when no more favorites can be added."
-  },
-  "gifImportStart": "Import",
-  "@gifImportStart": {
-    "description": "Primary button in the favorite GIF import modal that starts the import."
-  },
-  "gifImportCancel": "Cancel import",
-  "@gifImportCancel": {
-    "description": "Danger button in the favorite GIF import modal that stops the running import."
-  },
-  "gifImportClose": "Close",
-  "@gifImportClose": {
-    "description": "Button that closes the favorite GIF import modal while the import keeps running."
-  },
-  "gifImportDone": "Done",
-  "@gifImportDone": {
-    "description": "Button that closes the favorite GIF import modal after the import finished."
-  },
-  "gifImportMore": "Import more",
-  "@gifImportMore": {
-    "description": "Button in the favorite GIF import modal after a completed import."
-  },
-  "gifImportBackground": "You can close this modal. The import will continue in the background.",
-  "@gifImportBackground": {
-    "description": "Informational text in the favorite GIF import modal while the import is running."
-  },
-  "gifImportProgress": "Importing… {processedCount} / {totalCount} processed, {importedCount} added.",
-  "@gifImportProgress": {
-    "description": "Progress text in the favorite GIF import modal.",
-    "placeholders": {
-      "processedCount": {
-        "type": "int"
-      },
-      "totalCount": {
-        "type": "int"
-      },
-      "importedCount": {
-        "type": "int"
-      }
-    }
-  },
-  "gifImportComplete": "{importedCount, plural, =1{Import complete. Added 1 GIF.} other{Import complete. Added {importedCount} GIFs.}}",
-  "@gifImportComplete": {
-    "description": "Completion text in the favorite GIF import modal.",
-    "placeholders": {
-      "importedCount": {
-        "type": "int"
-      }
-    }
-  },
-  "gifImportCompleteWithSkipped": "{importedCount, plural, =1{Import complete. Added 1 GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}",
-  "@gifImportCompleteWithSkipped": {
-    "description": "Completion text in the favorite GIF import modal when some URLs were skipped.",
-    "placeholders": {
-      "importedCount": {
-        "type": "int"
-      },
-      "skippedCount": {
-        "type": "int"
       }
     }
   },
@@ -24322,6 +24000,14 @@
   "userProfileMutualGroupsTitle": "Mutual groups",
   "@userProfileMutualGroupsTitle": {
     "description": "Title of the list of group DMs you share with a user."
+  },
+  "keybindCheatsheetSearch": "Search keybinds",
+  "@keybindCheatsheetSearch": {
+    "description": "Placeholder of the search field in the keyboard shortcuts sheet. Filters by action or key."
+  },
+  "keybindCheatsheetEmpty": "No keybinds found",
+  "@keybindCheatsheetEmpty": {
+    "description": "Shown in the keyboard shortcuts sheet when no shortcut matches the search."
   },
   "keybindCheatsheetTitle": "Keybinds",
   "@keybindCheatsheetTitle": {
@@ -25927,18 +25613,6 @@
       }
     }
   },
-  "pickerA11ySavedMediaItem": "{type, select, image{{name}, image} gif{{name}, GIF} video{{name}, video} audio{{name}, audio} other{{name}}}",
-  "@pickerA11ySavedMediaItem": {
-    "description": "Screen reader name of a saved media tile in the picker. name is the saved media name; type is its kind.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "pickerA11yGalleryPhoto": "Photo, {position} of {total}",
   "@pickerA11yGalleryPhoto": {
     "description": "Screen reader name of a photo in the attachment gallery grid.",
@@ -27313,7 +26987,7 @@
   "@pollPrivacyModerators": {
     "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
   },
-  "pollPrivacyAnonymous": "Anonymous poll. Other members and moderators can't see how you vote.",
+  "pollPrivacyAnonymous": "Anonymous poll. Nobody else can see how you vote.",
   "@pollPrivacyAnonymous": {
     "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
   },
@@ -28055,6 +27729,190 @@
   "@favoriteItemsSizeUnitTerabyte": {
     "description": "Short unit for terabytes in a file size such as 1.0 TB."
   },
+  "favoriteLinkOpen": "Open {filename}",
+  "@favoriteLinkOpen": {
+    "description": "Accessible label for an inline pill that shows a link to media sent from the Favorites picker.",
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "description": "The media file name."
+      }
+    }
+  },
+  "favoriteLinkRole": "favorite link",
+  "@favoriteLinkRole": {
+    "description": "Spoken after the label of an inline pill that shows a link to media sent from the Favorites picker. Lowercase."
+  },
+  "favoriteItemsShowProviderGifs": "Show {gifProviderName} GIFs",
+  "@favoriteItemsShowProviderGifs": {
+    "description": "Checkbox menu item and button in the Favorites picker. When off, favorite GIFs from the GIF provider are hidden from the picker.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "favoriteItemsProviderGifsHidden": "{gifProviderName} GIFs are hidden",
+  "@favoriteItemsProviderGifsHidden": {
+    "description": "Empty-state title in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "favoriteItemsAllProviderGifs": "All your favorites are {gifProviderName} GIFs.",
+  "@favoriteItemsAllProviderGifs": {
+    "description": "Empty-state text in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerFavoriteProviderGifs": "Favorite {gifProviderName} GIFs",
+  "@gifPickerFavoriteProviderGifs": {
+    "description": "Short title in the GIF picker header when the favorite GIFs view shows only GIFs from the GIF provider.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerFavoriteGifOptions": "Favorite GIF options",
+  "@gifPickerFavoriteGifOptions": {
+    "description": "Tooltip and label of the menu button in the favorite GIFs view of the GIF picker."
+  },
+  "gifPickerProviderGifsOnly": "{gifProviderName} GIFs only",
+  "@gifPickerProviderGifsOnly": {
+    "description": "Checkbox menu item in the favorite GIFs view of the GIF picker. When on, only favorite GIFs from the GIF provider show.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerNoFavoriteProviderGifs": "No favorite {gifProviderName} GIFs",
+  "@gifPickerNoFavoriteProviderGifs": {
+    "description": "Empty-state title in the favorite GIFs view of the GIF picker when only GIFs from the GIF provider are shown and none are favorited.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerTurnOffProviderGifsOnly": "Turn off {gifProviderName} GIFs only in the menu to see all your favorite GIFs.",
+  "@gifPickerTurnOffProviderGifsOnly": {
+    "description": "Empty-state text in the favorite GIFs view of the GIF picker. Refers to the checkbox menu item named \"{gifProviderName} GIFs only\".",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "favoriteItemsLinksPlaceholder": "Paste one or more links",
+  "@favoriteItemsLinksPlaceholder": {
+    "description": "Placeholder of the field where people paste links to add to Favorites. Links can be on separate lines or separated by spaces or commas."
+  },
+  "favoriteItemsLinkCount": "{count, plural, =0{No links found} =1{{count} link} other{{count} links}}",
+  "@favoriteItemsLinkCount": {
+    "description": "Shown under the Links field while typing, with how many web addresses were found in the text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsTooManyLinks": "You can add up to {max} links at a time. Remove some and try again.",
+  "@favoriteItemsTooManyLinks": {
+    "description": "Error under the links field when more links were pasted than can be added in one go.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "description": "The most links that can be added at once."
+      }
+    }
+  },
+  "favoriteItemsLinksFailedIntro": "{count, plural, =1{This link couldn't be added. Fix it or remove it, then try again.} other{These links couldn't be added. Fix them or remove them, then try again.}}",
+  "@favoriteItemsLinksFailedIntro": {
+    "description": "Shown above the list of links that failed when the dialog for adding links to Favorites opens again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsLinksFailedList": "Links that couldn't be added",
+  "@favoriteItemsLinksFailedList": {
+    "description": "Accessible label of the list of links that failed to be added to Favorites."
+  },
+  "favoriteItemsLinkReasonInvalid": "This is not a valid link.",
+  "@favoriteItemsLinkReasonInvalid": {
+    "description": "Reason under a link that could not be added to Favorites because the address is not valid."
+  },
+  "favoriteItemsLinkReasonUnsupported": "{productName} couldn't open this link.",
+  "@favoriteItemsLinkReasonUnsupported": {
+    "description": "Reason under a link that could not be added to Favorites because the media behind it could not be loaded.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "description": "The name of the app."
+      }
+    }
+  },
+  "favoriteItemsLinkReasonBlocked": "Blocked by our safety systems.",
+  "@favoriteItemsLinkReasonBlocked": {
+    "description": "Reason under a link that could not be added to Favorites because the safety systems flagged it."
+  },
+  "favoriteItemsLinkReasonFailed": "Something went wrong. Try again.",
+  "@favoriteItemsLinkReasonFailed": {
+    "description": "Reason under a link that could not be added to Favorites because of an error, such as a network problem."
+  },
+  "favoriteItemsAddingLink": "Adding link {done} of {total}",
+  "@favoriteItemsAddingLink": {
+    "description": "Progress shown while several links are added to Favorites one after another. Followed by a Cancel action.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsAddingLinksSpoken": "Adding links to Favorites",
+  "@favoriteItemsAddingLinksSpoken": {
+    "description": "Read out by screen readers when adding several links to Favorites starts, in place of the changing progress."
+  },
+  "favoriteItemsLinksAdded": "{count, plural, =1{Added {count} link to Favorites} other{Added {count} links to Favorites}}",
+  "@favoriteItemsLinksAdded": {
+    "description": "Toast after several links were added to Favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsLinksAlreadyFavorite": "{count, plural, =1{{count} link was already in your Favorites} other{{count} links were already in your Favorites}}",
+  "@favoriteItemsLinksAlreadyFavorite": {
+    "description": "Toast after adding several links to Favorites where some of them were favorites already.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsLinksCancelled": "Stopped adding links",
+  "@favoriteItemsLinksCancelled": {
+    "description": "Toast after someone cancelled adding several links to Favorites."
+  },
   "favoriteItemsAddToFavorites": "Add to Favorites",
   "@favoriteItemsAddToFavorites": {
     "description": "Menu item and button that adds an image, GIF, video, sticker or link to Favorites."
@@ -28075,20 +27933,20 @@
   "@favoritesRemoveFromFavoriteChannels": {
     "description": "Tooltip and menu item that removes the current channel or DM from the Favorite channels list."
   },
-  "emojiMenuPinToTop": "Pin to top",
-  "@emojiMenuPinToTop": {
+  "emojiMenuPinToPicker": "Pin to emoji picker",
+  "@emojiMenuPinToPicker": {
     "description": "Emoji context menu action that keeps the emoji at the top of the emoji picker."
   },
-  "emojiMenuUnpinFromTop": "Unpin from top",
-  "@emojiMenuUnpinFromTop": {
+  "emojiMenuUnpinFromPicker": "Unpin from emoji picker",
+  "@emojiMenuUnpinFromPicker": {
     "description": "Emoji context menu action that stops keeping the emoji at the top of the emoji picker."
   },
-  "stickerMenuPinToTop": "Pin to top",
-  "@stickerMenuPinToTop": {
+  "stickerMenuPinToPicker": "Pin to sticker picker",
+  "@stickerMenuPinToPicker": {
     "description": "Sticker context menu action that keeps the sticker at the top of the sticker picker."
   },
-  "stickerMenuUnpinFromTop": "Unpin from top",
-  "@stickerMenuUnpinFromTop": {
+  "stickerMenuUnpinFromPicker": "Unpin from sticker picker",
+  "@stickerMenuUnpinFromPicker": {
     "description": "Sticker context menu action that stops keeping the sticker at the top of the sticker picker."
   },
   "bookmarksSearchPlaceholder": "Search bookmarks",
@@ -28103,11 +27961,11 @@
   "@bookmarksNoLongerAvailable": {
     "description": "Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason."
   },
-  "bookmarksEditedAfterSave": "Edited after you saved it",
+  "bookmarksEditedAfterSave": "Edited after you bookmarked it",
   "@bookmarksEditedAfterSave": {
     "description": "Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text."
   },
-  "bookmarksSavedOn": "Saved {date}",
+  "bookmarksSavedOn": "Bookmarked {date}",
   "@bookmarksSavedOn": {
     "description": "When a message was bookmarked. {date} is a date such as 9 Dec 2026.",
     "placeholders": {
@@ -28169,7 +28027,7 @@
   "@bookmarksCopyText": {
     "description": "Menu item that copies the text of a bookmarked message."
   },
-  "bookmarksLostAccess": "You lost access to this saved message. Remove?",
+  "bookmarksLostAccess": "You lost access to this bookmarked message. Remove the bookmark?",
   "@bookmarksLostAccess": {
     "description": "Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it."
   },
@@ -28424,8 +28282,8 @@
   "@favoriteItemsFirstTextTouch": {
     "description": "Text of the one-time hint shown on touch devices after someone adds their first favorite."
   },
-  "favoriteItemsUploadFile": "Upload file",
-  "@favoriteItemsUploadFile": {
+  "favoriteItemsUploadFiles": "Upload files",
+  "@favoriteItemsUploadFiles": {
     "description": "Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites."
   },
   "favoriteItemsDropToAdd": "Drop files to add them to Favorites",
@@ -28517,13 +28375,13 @@
   "@favoriteItemsUploadCancelled": {
     "description": "Toast after someone cancelled an upload of files to Favorites."
   },
-  "favoriteItemsAddFromLink": "Add from link",
-  "@favoriteItemsAddFromLink": {
-    "description": "Menu item, button and dialog title for adding a web link to Favorites."
+  "favoriteItemsAddFromLinks": "Add from links",
+  "@favoriteItemsAddFromLinks": {
+    "description": "Menu item, button and dialog title for adding one or more web links to Favorites."
   },
-  "favoriteItemsLinkLabel": "Link",
-  "@favoriteItemsLinkLabel": {
-    "description": "Form field label for the address of a link to add to Favorites."
+  "favoriteItemsLinksLabel": "Links",
+  "@favoriteItemsLinksLabel": {
+    "description": "Form field label for the web addresses to add to Favorites. People can paste one link or many."
   },
   "favoriteItemsLinkAdd": "Add",
   "@favoriteItemsLinkAdd": {
@@ -29104,5 +28962,675 @@
   "favoriteItemsKeywordRestore": "Restore",
   "@favoriteItemsKeywordRestore": {
     "description": "Settings search synonym. Used to match this term when the user types it in the settings search bar."
+  },
+  "accountsRailLabel": "Accounts",
+  "@accountsRailLabel": {
+    "description": "Accessible name of the account rail that lists every signed-in account."
+  },
+  "accountsRailNotLoaded": "Not loaded",
+  "@accountsRailNotLoaded": {
+    "description": "State of a signed-in account that is not running in the background."
+  },
+  "accountsRailStopped": "Stopped working",
+  "@accountsRailStopped": {
+    "description": "State of a signed-in account that failed to start."
+  },
+  "accountsRailInCall": "In a call",
+  "@accountsRailInCall": {
+    "description": "State of a signed-in account that has an ongoing call."
+  },
+  "accountsRailInCallFor": "In a call for {duration}",
+  "@accountsRailInCallFor": {
+    "description": "Account rail tooltip for an account with an ongoing call. {duration} is a clock time such as 12:34.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRailUnread": "Unread messages",
+  "@accountsRailUnread": {
+    "description": "State of a signed-in account that has unread messages."
+  },
+  "accountsRailMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "@accountsRailMentions": {
+    "description": "Number of unread mentions on a signed-in account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsRailNameOnHost": "{name} on {host}",
+  "@accountsRailNameOnHost": {
+    "description": "A display name or username and the instance it belongs to.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRailOpen": "Open",
+  "@accountsRailOpen": {
+    "description": "Account menu item that switches to the account."
+  },
+  "notificationAccountContext": "{context} · {accountName}",
+  "@notificationAccountContext": {
+    "description": "Desktop notification title or subtitle for a message from an account that is not on screen. context is the sender or channel, accountName is the receiving account.",
+    "placeholders": {
+      "context": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRailMarkAllRead": "Mark all as read",
+  "@accountsRailMarkAllRead": {
+    "description": "Account menu item that marks every community, channel and direct message of the account as read."
+  },
+  "accountsRailMoveUp": "Move up",
+  "@accountsRailMoveUp": {
+    "description": "Account menu item that moves the account up in the list."
+  },
+  "accountsRailMoveDown": "Move down",
+  "@accountsRailMoveDown": {
+    "description": "Account menu item that moves the account down in the list."
+  },
+  "accountsRailUnload": "Unload",
+  "@accountsRailUnload": {
+    "description": "Account menu item that stops running the account in the background without signing out."
+  },
+  "accountsRailCancelSignIn": "Cancel sign-in",
+  "@accountsRailCancelSignIn": {
+    "description": "Button that closes the sign-in screen while adding another account."
+  },
+  "accountSwitchedTo": "Switched to {name}",
+  "@accountSwitchedTo": {
+    "description": "Screen reader announcement after switching to another account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSwitchNext": "Next account",
+  "@accountSwitchNext": {
+    "description": "Screen reader action that switches to the next account."
+  },
+  "accountSwitchPrevious": "Previous account",
+  "@accountSwitchPrevious": {
+    "description": "Screen reader action that switches to the previous account."
+  },
+  "accountIdInUse": "This account has the same ID as one you use on another instance. Sign out of that one first.",
+  "@accountIdInUse": {
+    "description": "Sign-in error when an account has the same ID as an account already stored from a different instance."
+  },
+  "accountOtherActivity": "{count, plural, =0{Activity on other accounts} =1{1 mention on other accounts} other{{count} mentions on other accounts}}",
+  "@accountOtherActivity": {
+    "description": "Screen reader text for the dot on the You tab. {count} is the number of mentions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountConnecting": "Connecting…",
+  "@accountConnecting": {
+    "description": "State of an account that is connecting in the account sheet."
+  },
+  "callSwitchTitle": "Switch calls?",
+  "@callSwitchTitle": {
+    "description": "Title of the dialog shown when joining a call while another signed-in account is already in a call."
+  },
+  "callSwitchBody": "You're in a call in {channel} as {username} on {host}. Joining this one will leave that call.",
+  "@callSwitchBody": {
+    "description": "Body of the switch calls dialog.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "callSwitchBodyNoChannel": "You're in a call as {username} on {host}. Joining this one will leave that call.",
+  "@callSwitchBodyNoChannel": {
+    "description": "Body of the switch calls dialog when the channel name is unknown.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "callSwitchConfirm": "Switch call",
+  "@callSwitchConfirm": {
+    "description": "Button that leaves the current call and joins the new one."
+  },
+  "callLeaveTitle": "Leave the call?",
+  "@callLeaveTitle": {
+    "description": "Title of the dialog shown when unloading or signing out an account that is in a call."
+  },
+  "callLeaveBody": "{username} is in a call in {channel}.",
+  "@callLeaveBody": {
+    "description": "Body of the leave call dialog.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "callLeaveBodyNoChannel": "{username} is in a call.",
+  "@callLeaveBodyNoChannel": {
+    "description": "Body of the leave call dialog when the channel name is unknown.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "callLeaveConfirm": "Leave call",
+  "@callLeaveConfirm": {
+    "description": "Button that leaves the call."
+  },
+  "callOtherAccount": "In a call as {username}",
+  "@callOtherAccount": {
+    "description": "Title of the bar shown while another signed-in account has an ongoing call.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "callOtherAccountReturn": "Return to call",
+  "@callOtherAccountReturn": {
+    "description": "Button that switches to the account with the ongoing call."
+  },
+  "tabsLabel": "Tabs",
+  "@tabsLabel": {
+    "description": "Accessible name of the tab strip."
+  },
+  "tabsNew": "New tab",
+  "@tabsNew": {
+    "description": "Button after the last tab that opens a new tab."
+  },
+  "tabsBack": "Back",
+  "@tabsBack": {
+    "description": "Button that goes back in the history of the current tab."
+  },
+  "tabsForward": "Forward",
+  "@tabsForward": {
+    "description": "Button that goes forward in the history of the current tab."
+  },
+  "tabsClose": "Close tab",
+  "@tabsClose": {
+    "description": "Button, menu item and shortcut label that closes a tab."
+  },
+  "tabsOptions": "Tab options",
+  "@tabsOptions": {
+    "description": "Button on a pinned tab that opens its menu."
+  },
+  "tabsLimitTooltip": "You can have up to 9 tabs open",
+  "@tabsLimitTooltip": {
+    "description": "Tooltip on the disabled new tab button."
+  },
+  "tabsLimitToast": "You can have up to 9 tabs open. Close one to open another.",
+  "@tabsLimitToast": {
+    "description": "Toast shown when opening a tab while 9 tabs are open."
+  },
+  "tabsPin": "Pin tab",
+  "@tabsPin": {
+    "description": "Tab menu item that pins the tab."
+  },
+  "tabsUnpin": "Unpin tab",
+  "@tabsUnpin": {
+    "description": "Tab menu item that unpins the tab."
+  },
+  "tabsCloseOthers": "Close other tabs",
+  "@tabsCloseOthers": {
+    "description": "Tab menu item that closes every other tab except pinned tabs."
+  },
+  "tabsCloseRight": "Close tabs to the right",
+  "@tabsCloseRight": {
+    "description": "Tab menu item that closes the tabs after this one except pinned tabs."
+  },
+  "tabsOpenInNew": "Open in new tab",
+  "@tabsOpenInNew": {
+    "description": "Menu item that opens a channel, DM, person or community in a new background tab."
+  },
+  "tabsGroupUnnamed": "Unnamed group",
+  "@tabsGroupUnnamed": {
+    "description": "Name shown for a tab group that has no name yet."
+  },
+  "tabsGroupLabel": "{name}, {count, plural, =1{1 tab} other{{count} tabs}}",
+  "@tabsGroupLabel": {
+    "description": "Accessible name of a tab group in the tab strip. {name} is the group name, or \"Unnamed group\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabsGroupAddNew": "Add to new group",
+  "@tabsGroupAddNew": {
+    "description": "Tab menu item that puts the tab in a new tab group."
+  },
+  "tabsGroupAdd": "Add to group",
+  "@tabsGroupAdd": {
+    "description": "Tab menu item that lists the existing tab groups to move the tab into."
+  },
+  "tabsGroupRemove": "Remove from group",
+  "@tabsGroupRemove": {
+    "description": "Tab menu item that takes the tab out of its tab group."
+  },
+  "tabsGroupEdit": "Edit group",
+  "@tabsGroupEdit": {
+    "description": "Tab group menu item, and title of the dialog that names a tab group and picks its color."
+  },
+  "tabsGroupCollapse": "Collapse group",
+  "@tabsGroupCollapse": {
+    "description": "Tab group menu item that folds the group so only its name shows."
+  },
+  "tabsGroupExpand": "Expand group",
+  "@tabsGroupExpand": {
+    "description": "Tab group menu item that unfolds a collapsed group to show its tabs."
+  },
+  "tabsGroupUngroup": "Ungroup",
+  "@tabsGroupUngroup": {
+    "description": "Tab group menu item that removes the group and keeps its tabs open."
+  },
+  "tabsGroupClose": "Close group",
+  "@tabsGroupClose": {
+    "description": "Tab group menu item that closes every tab in the group."
+  },
+  "tabsGroupName": "Group name",
+  "@tabsGroupName": {
+    "description": "Label of the name field in the tab group dialog."
+  },
+  "tabsGroupColor": "Color",
+  "@tabsGroupColor": {
+    "description": "Label of the color choices in the tab group dialog."
+  },
+  "tabsGroupColorGrey": "Gray",
+  "@tabsGroupColorGrey": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorBlue": "Blue",
+  "@tabsGroupColorBlue": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorTeal": "Teal",
+  "@tabsGroupColorTeal": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorGreen": "Green",
+  "@tabsGroupColorGreen": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorYellow": "Yellow",
+  "@tabsGroupColorYellow": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorOrange": "Orange",
+  "@tabsGroupColorOrange": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorRed": "Red",
+  "@tabsGroupColorRed": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorPink": "Pink",
+  "@tabsGroupColorPink": {
+    "description": "Name of a tab group color."
+  },
+  "tabsGroupColorPurple": "Purple",
+  "@tabsGroupColorPurple": {
+    "description": "Name of a tab group color."
+  },
+  "tabsInCall": "{label}, in a call",
+  "@tabsInCall": {
+    "description": "Accessible name of a tab whose channel has your ongoing call.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsWithMentions": "{label}, {count, plural, =1{1 mention} other{{count} mentions}}",
+  "@tabsWithMentions": {
+    "description": "Accessible name of a tab with unread mentions.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabsWithUnread": "{label}, unread messages",
+  "@tabsWithUnread": {
+    "description": "Accessible name of a tab with unread messages.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsShortcutOpen": "Open new tab",
+  "@tabsShortcutOpen": {
+    "description": "Shortcut label that opens a new tab with the quick switcher."
+  },
+  "tabsShortcutNext": "Next tab",
+  "@tabsShortcutNext": {
+    "description": "Shortcut label that moves to the next tab."
+  },
+  "tabsShortcutPrevious": "Previous tab",
+  "@tabsShortcutPrevious": {
+    "description": "Shortcut label that moves to the previous tab."
+  },
+  "tabsShortcutGoTo": "Go to tab {number}",
+  "@tabsShortcutGoTo": {
+    "description": "Shortcut label. {number} is the tab position from 1 to 9.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tabsShortcutPin": "Pin or unpin tab",
+  "@tabsShortcutPin": {
+    "description": "Shortcut label that pins or unpins the current tab."
+  },
+  "tabsShortcutSplit": "Open or close split view",
+  "@tabsShortcutSplit": {
+    "description": "Shortcut label that shows the current tab next to the nearest conversation tab, or ends split view when it is open."
+  },
+  "tabsSplitOpen": "Open in split view",
+  "@tabsSplitOpen": {
+    "description": "Tab menu item that shows this conversation next to the current tab. Also the label on the highlighted half of the window while a tab is dragged to its edge."
+  },
+  "tabsSplitReverse": "Reverse views",
+  "@tabsSplitReverse": {
+    "description": "Menu item that swaps the left and right sides of split view."
+  },
+  "tabsSplitExit": "Exit split view",
+  "@tabsSplitExit": {
+    "description": "Menu item and button that ends split view and keeps both tabs open."
+  },
+  "tabsSplitOpenAsMain": "Open as main view",
+  "@tabsSplitOpenAsMain": {
+    "description": "Button in the header of the right side of split view that ends split view and shows this conversation full width."
+  },
+  "tabsSplitOptions": "Split view options",
+  "@tabsSplitOptions": {
+    "description": "Button in the header of the right side of split view that opens a menu of split view actions."
+  },
+  "tabsSplitMainView": "Main view",
+  "@tabsSplitMainView": {
+    "description": "Accessible name of the left side of split view, which shows the current page."
+  },
+  "tabsSplitPane": "{name}, in split view",
+  "@tabsSplitPane": {
+    "description": "Accessible name of the right side of split view, and of a tab that is one half of split view. {name} is the conversation or tab name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabsSplitResize": "Resize split view",
+  "@tabsSplitResize": {
+    "description": "Accessible name of the divider between the two sides of split view. The arrow keys move it."
+  },
+  "tabsShortcutMoveLeft": "Move tab left",
+  "@tabsShortcutMoveLeft": {
+    "description": "Shortcut label that moves the current tab one place to the left."
+  },
+  "tabsShortcutMoveRight": "Move tab right",
+  "@tabsShortcutMoveRight": {
+    "description": "Shortcut label that moves the current tab one place to the right."
+  },
+  "accountsRailToggleShortcut": "Show or hide account bar",
+  "@accountsRailToggleShortcut": {
+    "description": "Shortcut label that shows or hides the bar of signed-in accounts at the edge of the window."
+  },
+  "accountsRailShow": "Show account bar",
+  "@accountsRailShow": {
+    "description": "Menu item that shows the bar of signed-in accounts again."
+  },
+  "accountsRailHide": "Hide account bar",
+  "@accountsRailHide": {
+    "description": "Menu item that hides the bar of signed-in accounts."
+  },
+  "tabsSettingLabel": "Tabs",
+  "@tabsSettingLabel": {
+    "description": "Label of the experimental setting that shows tabs at the top of the window."
+  },
+  "tabsSettingLabelPhone": "Fast account switching",
+  "@tabsSettingLabelPhone": {
+    "description": "Label of the same experimental setting on phones, where it only keeps a second account ready. Phones have no channel tabs."
+  },
+  "tabsSettingTitleBarDescription": "Open channels and DMs in tabs in the title bar.",
+  "@tabsSettingTitleBarDescription": {
+    "description": "Description of the tabs setting on desktop."
+  },
+  "tabsSettingScreenDescription": "Open channels and DMs in tabs at the top of the screen.",
+  "@tabsSettingScreenDescription": {
+    "description": "Description of the tabs setting on tablets and other large touch screens, which have no title bar."
+  },
+  "accountsSettingLabel": "Multiple accounts",
+  "@accountsSettingLabel": {
+    "description": "Label of the experimental setting that keeps several accounts signed in at once."
+  },
+  "accountsSettingDescription": "Keep several accounts signed in at once, on Fluxer and on other instances, with an account bar, an account switcher and one inbox for all of them.",
+  "@accountsSettingDescription": {
+    "description": "Description of the multiple accounts setting. \"Other instances\" means self-hosted servers."
+  },
+  "accountBarSettingLabel": "Account bar shows",
+  "@accountBarSettingLabel": {
+    "description": "Label of the setting that chooses whether the account bar shows profile pictures or instance icons."
+  },
+  "accountBarSettingDescription": "Show the profile picture of each account in the account bar, or the icon of the instance it is on. Accounts on the same instance keep a small profile picture.",
+  "@accountBarSettingDescription": {
+    "description": "Description of the setting that chooses what the account bar shows. \"Instance\" means a server, such as fluxer.app or a self-hosted one."
+  },
+  "accountBarSettingPictures": "Profile pictures",
+  "@accountBarSettingPictures": {
+    "description": "Option for what the account bar shows for each account."
+  },
+  "accountBarSettingInstances": "Instance icons",
+  "@accountBarSettingInstances": {
+    "description": "Option for what the account bar shows for each account."
+  },
+  "newTabSettingLabel": "New tabs open",
+  "@newTabSettingLabel": {
+    "description": "Label of the setting that chooses what a new tab shows when it opens."
+  },
+  "newTabSettingDescription": "Choose what the new tab button and its shortcut open.",
+  "@newTabSettingDescription": {
+    "description": "Description of the new tabs setting."
+  },
+  "newTabSettingDuplicate": "Copy of the current tab",
+  "@newTabSettingDuplicate": {
+    "description": "Option for what a new tab opens: the same place as the current tab, with its history."
+  },
+  "navigationButtonsSettingLabel": "Back and forward buttons",
+  "@navigationButtonsSettingLabel": {
+    "description": "Label of the experimental setting that shows back and forward buttons at the top of the window."
+  },
+  "navigationButtonsSettingTitleBarDescription": "Show back and forward buttons in the title bar to move through the places you have visited.",
+  "@navigationButtonsSettingTitleBarDescription": {
+    "description": "Description of the back and forward buttons setting on desktop."
+  },
+  "navigationButtonsSettingScreenDescription": "Show back and forward buttons at the top of the screen to move through the places you have visited.",
+  "@navigationButtonsSettingScreenDescription": {
+    "description": "Description of the back and forward buttons setting on tablets and other large touch screens, which have no title bar."
+  },
+  "tabsSettingDescriptionPhone": "Keeps your last used account ready, so you can switch back instantly. Swipe across the You tab to switch.",
+  "@tabsSettingDescriptionPhone": {
+    "description": "Description of the fast account switching setting on phones. \"You\" is the name of the profile tab in the bottom navigation bar."
+  },
+  "accountOptionsFor": "Options for {name}",
+  "@accountOptionsFor": {
+    "description": "Accessible name of the button that opens the menu of an account in the account sheet.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxOtherAccounts": "Other accounts",
+  "@inboxOtherAccounts": {
+    "description": "Heading of the inbox section with unread channels and mentions of the other signed-in accounts."
+  },
+  "inboxOtherAccountsMentions": "{mentionCount, plural, =1{1 mention} other{{mentionCount} mentions}} on {accountCount, plural, =1{1 other account} other{{accountCount} other accounts}}",
+  "@inboxOtherAccountsMentions": {
+    "description": "Summary in the inbox. {mentionCount} is the total number of mentions and {accountCount} is how many other accounts have mentions.",
+    "placeholders": {
+      "mentionCount": {
+        "type": "int"
+      },
+      "accountCount": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxOtherAccountsUnread": "Unread messages on {accountCount, plural, =1{1 other account} other{{accountCount} other accounts}}",
+  "@inboxOtherAccountsUnread": {
+    "description": "Summary in the inbox when other accounts have unread messages but no mentions. {accountCount} is how many.",
+    "placeholders": {
+      "accountCount": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxOtherAccountsShow": "Show activity on other accounts",
+  "@inboxOtherAccountsShow": {
+    "description": "Screen reader hint for the button that expands the other accounts section in the inbox."
+  },
+  "inboxOtherAccountsHide": "Hide activity on other accounts",
+  "@inboxOtherAccountsHide": {
+    "description": "Screen reader hint for the button that collapses the other accounts section in the inbox."
+  },
+  "inboxOtherAccountsEmpty": "Nothing new on your other accounts.",
+  "@inboxOtherAccountsEmpty": {
+    "description": "Shown in the other accounts sheet of the inbox once everything has been read."
+  },
+  "inboxSwitch": "Switch",
+  "@inboxSwitch": {
+    "description": "Button in the inbox that switches to another signed-in account."
+  },
+  "inboxSwitchTo": "Switch to {accountName}",
+  "@inboxSwitchTo": {
+    "description": "Accessible label of the switch button in the inbox. {accountName} is the account's display name.",
+    "placeholders": {
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxMarkChannelRead": "Mark {channelName} as read on {accountName}",
+  "@inboxMarkChannelRead": {
+    "description": "Accessible label of the button that marks a channel on another account as read.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxChannelOnAccount": "{channelName} in {communityName} on {accountName}",
+  "@inboxChannelOnAccount": {
+    "description": "Accessible label of an inbox row that opens a channel on another account.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "communityName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxConversationOnAccount": "{channelName} on {accountName}",
+  "@inboxConversationOnAccount": {
+    "description": "Accessible label of an inbox row that opens a direct message on another account. {channelName} is the conversation name.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxRecentMentions": "Recent mentions",
+  "@inboxRecentMentions": {
+    "description": "Small heading above the newest mentions of another account in the inbox."
+  },
+  "inboxMentionFrom": "Mention from {authorName} in {channelName} on {accountName}",
+  "@inboxMentionFrom": {
+    "description": "Accessible label of an inbox row that opens a mention on another account.",
+    "placeholders": {
+      "authorName": {
+        "type": "String"
+      },
+      "channelName": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxMentionPlace": "{channelName} · {communityName}",
+  "@inboxMentionPlace": {
+    "description": "Where a mention on another account was written. Keep the middle dot between the two names.",
+    "placeholders": {
+      "channelName": {
+        "type": "String"
+      },
+      "communityName": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxDirectMessage": "Direct message",
+  "@inboxDirectMessage": {
+    "description": "Where a mention on another account was written, when it was a direct message."
+  },
+  "inboxMentionsFailed": "Couldn't load this account's mentions.",
+  "@inboxMentionsFailed": {
+    "description": "Shown in the inbox under another account when its recent mentions could not be loaded."
+  },
+  "inboxMentionsTryAgain": "Try again",
+  "@inboxMentionsTryAgain": {
+    "description": "Button that loads another account's mentions again after it failed."
+  },
+  "inboxMentionsHidden": "This account's own mention filters hide some mentions here.",
+  "@inboxMentionsHidden": {
+    "description": "Shown in the inbox under another account when that account filters out @everyone, role or community mentions that this inbox would show."
   }
 }

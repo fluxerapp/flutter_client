@@ -46,7 +46,7 @@ void main() {
             MfaScreen(
               challenge: _challenge,
               onBack: () {},
-              onAuthorized: () {},
+              onAuthorized: (_) {},
             ),
           ),
         ),
@@ -77,7 +77,7 @@ void main() {
             MfaScreen(
               challenge: _challenge,
               onBack: () {},
-              onAuthorized: () {},
+              onAuthorized: (_) {},
             ),
           ),
         ),
@@ -103,7 +103,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: _app(
-          MfaScreen(challenge: _challenge, onBack: () {}, onAuthorized: () {}),
+          MfaScreen(challenge: _challenge, onBack: () {}, onAuthorized: (_) {}),
         ),
       ),
     );
@@ -122,7 +122,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: _app(
-          MfaScreen(challenge: _challenge, onBack: () {}, onAuthorized: () {}),
+          MfaScreen(challenge: _challenge, onBack: () {}, onAuthorized: (_) {}),
         ),
       ),
     );
@@ -155,7 +155,7 @@ void main() {
           MfaScreen(
             challenge: multiMethodChallenge,
             onBack: () {},
-            onAuthorized: () {},
+            onAuthorized: (_) {},
           ),
         ),
       ),
@@ -207,7 +207,7 @@ void main() {
           MfaScreen(
             challenge: multiMethodChallenge,
             onBack: () {},
-            onAuthorized: () {},
+            onAuthorized: (_) {},
           ),
         ),
       ),
@@ -260,7 +260,7 @@ void main() {
             MfaScreen(
               challenge: passkeyOnly,
               onBack: () {},
-              onAuthorized: () {},
+              onAuthorized: (_) {},
             ),
           ),
         ),
@@ -292,7 +292,7 @@ void main() {
             MfaScreen(
               challenge: passkeyOnly,
               onBack: () {},
-              onAuthorized: () {},
+              onAuthorized: (_) {},
             ),
           ),
         ),

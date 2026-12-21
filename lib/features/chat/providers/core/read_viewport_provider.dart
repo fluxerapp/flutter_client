@@ -1,8 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
+import 'package:fluxer_app/features/chat/domain/pane_role.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_unread_review.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
+import 'package:fluxer_app/features/chat/providers/panes/role_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'read_viewport_provider.g.dart';
@@ -64,8 +68,17 @@ class ChatReadViewport extends _$ChatReadViewport {
   int _pendingViewportUpdates = 0;
 
   @override
-  ChatReadViewportState build() =>
-      _snapshot(foreground: ref.watch(appUiForegroundProvider));
+  ChatReadViewportState build() {
+    final ChatPaneRole role = ref.watch(chatPaneRoleProvider);
+    final bool hidden = ref.watch(
+      chatPanesProvider.select((ChatPanesState state) => state.hidden(role)),
+    );
+    return _snapshot(foreground: ref.watch(appUiForegroundProvider) && !hidden);
+  }
+
+  bool get _foreground =>
+      ref.read(appUiForegroundProvider) &&
+      !ref.read(chatPanesProvider).hidden(ref.read(chatPaneRoleProvider));
 
   void setActiveChannel(String channelId) {
     unawaited(
@@ -173,7 +186,7 @@ class ChatReadViewport extends _$ChatReadViewport {
     if (!ref.mounted) {
       return;
     }
-    final next = _snapshot(foreground: ref.read(appUiForegroundProvider));
+    final next = _snapshot(foreground: _foreground);
     if (next != state) {
       state = next;
     }

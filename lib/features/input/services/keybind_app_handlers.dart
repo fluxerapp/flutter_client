@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
@@ -13,6 +15,7 @@ import 'package:fluxer_app/features/auth/presentation/widgets/account_switcher/o
 import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
@@ -26,7 +29,16 @@ import 'package:fluxer_app/features/quick_switcher/domain/scope.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/bottom_sheet.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
+import 'package:fluxer_app/features/shell/domain/location_tab.dart';
+import 'package:fluxer_app/features/shell/presentation/account_rail_frame.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/account_rail/rail.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/strip_item_slot.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/panel_toggle.dart';
+import 'package:fluxer_app/features/shell/providers/account_rail_available_provider.dart';
+import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
+import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -132,10 +144,16 @@ void registerAppKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatSendVoiceMessage, () async {
-      if (ref.read(activeChannelIdProvider) == null) {
+      if (ref
+              .read(chatPanesProvider.notifier)
+              .focused
+              .read(activeChannelIdProvider) ==
+          null) {
         return false;
       }
       ref
+          .read(chatPanesProvider.notifier)
+          .focused
           .read(chatKeybindEffectsProvider.notifier)
           .emit(ChatKeybindEffect.sendVoiceMessage);
       return true;
@@ -171,6 +189,10 @@ void registerAppKeybindHandlers({
     ..register(
       KeybindAction.navQuickSwitcherAccounts,
       whenMounted((BuildContext context) async {
+        if (AccountRailFrame.canFocus(context, ref)) {
+          AccountRail.requestFocus();
+          return true;
+        }
         await QuickSwitcherBottomSheet.toggle(
           context,
           ref,
@@ -182,6 +204,10 @@ void registerAppKeybindHandlers({
     ..register(
       KeybindAction.systemOpenAccountSwitcher,
       whenMounted((BuildContext context) async {
+        if (AccountRailFrame.canFocus(context, ref)) {
+          AccountRail.requestFocus();
+          return true;
+        }
         if (usesDesktopPointerUi(context)) {
           await AccountSwitcherOverlay.toggle(context);
         } else {
@@ -203,6 +229,93 @@ void registerAppKeybindHandlers({
       KeybindAction.systemJumpAccountMention,
       accounts.jumpToNewestOtherAccountMention,
     );
+  bool tabsAvailable() => context.mounted && ShellTabStrip.showsTabs(context);
+
+  Future<bool> withTabs(void Function(LocationTabs tabs) run) async {
+    if (!tabsAvailable()) {
+      return false;
+    }
+    run(ref.read(locationTabsProvider.notifier));
+    return true;
+  }
+
+  void moveTab(LocationTabs tabs, {required bool toRight}) {
+    final String? id =
+        StripItemSlot.focusedId() ?? ref.read(locationTabsProvider).activeId;
+    if (id != null) {
+      final bool rtl = Directionality.of(context) == TextDirection.rtl;
+      tabs.shift(id, toRight == rtl ? -1 : 1);
+    }
+  }
+
+  registry
+    ..register(KeybindAction.tabsNew, () async {
+      if (!tabsAvailable()) {
+        return false;
+      }
+      await openNewLocationTab(ref);
+      return true;
+    })
+    ..register(KeybindAction.tabsClose, () async {
+      if (!tabsAvailable()) {
+        return false;
+      }
+      final LocationTabsState state = ref.read(locationTabsProvider);
+      final String? active = state.focusedTabId;
+      if (active == null || !state.canClose(active, evenIfPinned: false)) {
+        return false;
+      }
+      ref
+          .read(locationTabsProvider.notifier)
+          .close(active, evenIfPinned: false);
+      return true;
+    })
+    ..register(
+      KeybindAction.tabsNext,
+      () => withTabs((LocationTabs tabs) => tabs.cycle(1)),
+    )
+    ..register(
+      KeybindAction.tabsPrev,
+      () => withTabs((LocationTabs tabs) => tabs.cycle(-1)),
+    )
+    ..register(
+      KeybindAction.tabsTogglePin,
+      () => withTabs((LocationTabs tabs) {
+        final String? active = ref.read(locationTabsProvider).activeId;
+        if (active != null) {
+          tabs.togglePin(active);
+        }
+      }),
+    )
+    ..register(
+      KeybindAction.tabsMoveLeft,
+      () => withTabs((LocationTabs tabs) => moveTab(tabs, toRight: false)),
+    )
+    ..register(
+      KeybindAction.tabsMoveRight,
+      () => withTabs((LocationTabs tabs) => moveTab(tabs, toRight: true)),
+    )
+    ..register(
+      KeybindAction.tabsToggleSplit,
+      () => withTabs((LocationTabs tabs) => tabs.toggleSplit()),
+    )
+    ..register(KeybindAction.tabsToggleAccountBar, () async {
+      if (!context.mounted ||
+          !ref.read(accountRailAvailableProvider) ||
+          !isWideLayout(context)) {
+        return false;
+      }
+      ref
+          .read(deviceFlagProvider(LocalSettingKeys.accountBarHidden).notifier)
+          .toggle();
+      return true;
+    });
+  for (int i = 0; i < kTabSlotActions.length; i++) {
+    registry.register(
+      kTabSlotActions[i],
+      () => withTabs((LocationTabs tabs) => tabs.goTo(i + 1)),
+    );
+  }
   for (int i = 0; i < kAccountSwitcherSlotActions.length; i++) {
     registry.register(
       kAccountSwitcherSlotActions[i],

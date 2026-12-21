@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "DM'yi favorilere ekle",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "DM'yi favorilerden kaldır",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Grup DM'sini favorilere ekle",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Grup DM'sini favorilerden kaldır",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Arkadaş takma adını değiştir",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF'ler",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Medya",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Çıkartmalar",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "Avatarını, afişini, vurgu rengini ve biyografini topluluk bazında özelleştirmek için Plutonium gerekir. Topluluk takma adı ve zamirler herkes için ücretsizdir.",
+    "perGuildPremiumUpsellText": "Afişini, vurgu rengini ve biyografini topluluk bazında özelleştirmek için Plutonium gerekir. Topluluk takma adları, avatarlar ve zamirler herkes için ücretsizdir. Hareketli avatarlar için Plutonium gerekir.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Favoriler",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Uygulama genelinde favorilerin görünürlüğünü kontrol et.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Favorileri etkinleştir",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Etkinleştirildiğinde, kanalları favorilerine ekleyebilirsin ve bunlar favoriler bölümünde görünür. Devre dışı bırakıldığında, favorilerle ilgili tüm kullanıcı arayüzü öğeleri (düğmeler, menü öğeleri) gizlenir. Mevcut favorilerin korunur.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Favoriler",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Henüz favori yok",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Kanalları sohbet başlığından yıldızlayarak burada tut.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Favorilere hoş geldin",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Sevdiğin kanallara, DM'lere ve gruplara hızlı erişim için kişisel alanın. Buraya eklemek için herhangi bir kanaldaki yıldıza bas.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Sana göre değil mi? İstediğin zaman kapat.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Favorileri devre dışı bırak",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Favorilere eklendi",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Favorilerden kaldırıldı",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Favoriler gizlendi",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Favorileri sessize al",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Favorileri sessizden çıkar",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Favoriler menüsü",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Kategori oluştur",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Diğer",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Favorilerden kaldır",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Favorilere ekle",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Favorileri gizle",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Bu işlem, düğmeler ve menü öğeleri dahil olmak üzere favorilerle ilgili tüm kullanıcı arayüzü öğelerini gizler. Mevcut favorilerin korunur ve Ayarlar > Gelişmiş > Görünüm bölümünden istediğin zaman yeniden etkinleştirebilirsin.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "İfade otomatik tamamlama özelliğinde çıkartmaları göster",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Kayıtlı medyayı ifade otomatik tamamlamada göster",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "DM mesaj önizlemeleri",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Direkt mesajlar",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Favoriler",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Kullanıcı ayarları",
     "@quickSwitcherUserSettingsLabel": {
@@ -8973,18 +8885,6 @@
                 "type": "String"
             }
         }
-    },
-    "savedMessagesEmptyTitle": "Yer işareti yok",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Mesajları daha sonra görmek için yer işaretlerine ekle.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Burada başka gösterilecek bir şey yok.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Yer işaretini kaldır",
     "@savedMessagesRemoveTooltip": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Favorilere ekle",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Favorilerden kaldır",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Henüz favori GIF yok",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Bir GIF'i favorilere eklediğinde burada görünür.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Bir şeyler ters gitti. Lütfen tekrar dene.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "geçici olarak kullanılamıyor",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Kayıtlı medyaya ekle",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Kayıtlı medyadan kaldır",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Yalnızca URL'den kaydedilen GIF favorilerine ekle",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Yalnızca URL'den kaydedilen GIF favorilerinden kaldır",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Kayıtlı medyaya ekle",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Ad",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Harika medyam",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternatif metin",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Medyayı açıkla",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Etiketler",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "komik, tepki, iş",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Kayıtlı medya güncellenemedi.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Ad gerekli.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "GIF favorilerini nasıl kaydetmeliyiz?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Yıldızlı GIF'leri yalnızca URL olarak favorilere kaydedebilir veya kayıtlı medyana yükleyebilirsin. Kullanımına en uygun olanı seç. Ayarlar > Gelişmiş > Medya bölümünden istediğin zaman değiştirebilirsin.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Yalnızca URL favorileri (varsayılan): cihazların arasında eşitlenir, yükleme yapılmaz, kayıtlı medya limitine sayılmaz. Orijinal medya, barındırıldığı yerden kaldırılırsa kaybolabilir.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Kayıtlı medya: yüklenir, etiketlenebilir, aranabilir ve kalıcıdır, ancak kayıtlı medya limitinden düşülür.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Yalnızca bir kez soracağız.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Yalnızca URL kullan (önerilir)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Kayıtlı medyayı kullan",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Kamera yüklemeleri",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Medya",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Çıkartmalar",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Fluxer Plutonium satın almadan önce e-postanı doğrulaman gerekiyor.",
     "premiumPerkCommunities": "Topluluklar",
     "premiumPerkMessageCharacterLimit": "Mesaj karakter sınırı",
-    "premiumPerkBookmarkedMessages": "Yer işaretli mesajlar",
     "premiumPerkFileUploadSize": "Dosya yükleme boyutu",
     "premiumPerkUseAnimatedEmojis": "Hareketli emoji kullanımı",
     "premiumPerkVideoQuality": "Video kalitesi",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Kaydedebileceğin görüntülü arama arka planları",
     "storePlutoniumCompareCommunities": "Katılabileceğin topluluklar",
     "storePlutoniumCompareCharacters": "Tek bir mesajdaki karakterler",
-    "storePlutoniumCompareBookmarks": "Yer işaretlerine ekleyebileceğin mesajlar",
     "storePlutoniumCompareUpload": "Yükleyebileceğin en büyük dosya",
-    "storePlutoniumCompareSavedMedia": "Daha sonrası için kaydedebileceğin medya öğeleri",
     "storePlutoniumCompareAnimatedEmoji": "Mesajlarda hareketli emoji kullan",
     "storePlutoniumCompareCustomEmoji": "Herhangi bir toplulukta özel emoji ve çıkartma kullan",
     "storePlutoniumCompareAvatar": "Hareketli avatar ve profil afişi",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Açılış ekranından çıkarken logoyu küçült",
     "advancedSettingKeyboardHintsLabel": "Klavye ipuçları",
     "advancedSettingKeyboardHintsDescription": "Araç ipuçlarında klavye kısayolu ipuçları",
-    "advancedSettingEnableFavoritesLabel": "Favorileri etkinleştir",
-    "advancedSettingEnableFavoritesDescription": "Uygulama genelinde favorileri göster",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Ses kanalına katılma davranışı",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Topluluk sesli sohbetlerine katılmak için onay veya çift tıklama",
     "advancedSettingRequireDoubleClickJoinLabel": "Ses kanallarına katılmak için çift tıklama gerektir",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Ses kanallarına katılmadan önce onayla",
     "advancedSettingAutoSendGifsLabel": "Seçildiğinde GIF'leri otomatik gönder",
     "advancedSettingAutoSendGifsDescription": "GIF'leri seçiciden onay almadan otomatik olarak gönder",
-    "advancedSettingSaveGifFavoritesLabel": "GIF favorilerini kayıtlı medya olarak kaydet",
-    "advancedSettingSaveGifFavoritesDescription": "Yıldızlı GIF favorilerinin nasıl depolanacağını seç",
     "advancedSettingMediaButtonsLabel": "Medya düğmeleri",
     "advancedSettingMediaButtonsDescription": "Medya eklerinde ve gömülü içeriklerde hangi düğmelerin ve göstergelerin görüneceğini özelleştir",
     "advancedSettingPreuploadAttachmentsLabel": "Göndermeden önce ekleri yükle",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Ek süresi dolma göstergesini göster",
     "advancedSettingShowMediaDeleteLabel": "Silme düğmesini göster",
     "advancedSettingShowMediaDownloadLabel": "İndirme düğmesini göster",
-    "advancedSettingShowMediaFavoriteLabel": "Favori düğmesini göster",
     "advancedSettingShowSuppressEmbedsLabel": "Gömülü içerik gizleme düğmesini göster",
     "advancedSettingShowMessageActionBarLabel": "Mesaj işlem çubuğunu göster",
     "advancedSettingShowOnlyMoreButtonLabel": "Yalnızca diğer seçenekler düğmesini göster",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "İfade otomatik tamamlama özelliğinde varsayılan emojileri göster",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "İfade otomatik tamamlama özelliğinde özel emojileri göster",
     "advancedSettingShowStickersAutocompleteLabel": "İfade otomatik tamamlama özelliğinde çıkartmaları göster",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Kayıtlı medyayı ifade otomatik tamamlamada göster",
     "advancedSettingShowGifsButtonLabel": "GIF düğmesini göster",
-    "advancedSettingShowMediaButtonLabel": "Medya düğmesini göster",
     "advancedSettingShowStickersButtonLabel": "Çıkartma düğmesini göster",
     "advancedSettingShowEmojiButtonLabel": "Emoji düğmesini göster",
     "advancedSettingShowSendButtonLabel": "Gönder düğmesini göster",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Metin alanına odaklan",
     "keybindActionUploadFile": "Dosya yükle",
     "keybindActionCopyChannelLink": "Kanal bağlantısını kopyala",
-    "keybindActionToggleSavedMedia": "Kayıtlı medyayı aç/kapat",
     "keybindActionSendVoiceMessage": "Sesli mesaj gönder",
     "keybindActionAnswerCall": "Gelen aramayı yanıtla",
     "keybindActionDeclineCall": "Gelen aramayı reddet",
@@ -17163,10 +16956,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Kayıtlı medya sınırına ulaşıldı",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "İçerik engellendi",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "{count, plural, one {{count} kayıtlı medya öğesi} other {{count} kayıtlı medya öğesi}} sınırına ulaştın. Yenisini eklemek için birini kaldır.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Emoji adları yalnızca harf, rakam ve alt çizgi içerebilir.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Burada “Göster” seçeneğini seçmek için Fluxer'ı web'de veya masaüstünde aç, ayarlarında “Gizlilik” bölümüne git ve “iPhone ve iPad'de 18+ içeriğe izin ver” seçeneğini aç.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Düzenle",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Kayıtlı medyayı düzenle",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Kayıtlı medyayı sil",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "“{name}” kayıtlı medyandan kaldırılsın mı?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Kayıtlı medya silinemedi.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Kayıtlı medyada ara",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Kayıtlı medya kullanılamıyor",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Birazdan tekrar dene.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Kayıtlı medya yok",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Burada görmek için mesajlardaki medyayı kaydet.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Sonuç bulunamadı",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Farklı bir arama terimi veya filtre dene.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Tümü",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Görseller",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videolar",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Ses",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF'ler",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {
@@ -22748,14 +22455,6 @@
     "@reactionTooltipViewAll": {
         "description": "Second line in the reaction pill tooltip."
     },
-    "emojiMenuFavorite": "Emojiyi favorilere ekle",
-    "@emojiMenuFavorite": {
-        "description": "Emoji context menu action that adds the emoji to favorites."
-    },
-    "emojiMenuUnfavorite": "Emojiyi favorilerden çıkar",
-    "@emojiMenuUnfavorite": {
-        "description": "Emoji context menu action that removes the emoji from favorites."
-    },
     "emojiMenuCopyUrl": "Emoji URL'sini kopyala",
     "@emojiMenuCopyUrl": {
         "description": "Emoji context menu action that copies the emoji image URL."
@@ -22849,14 +22548,6 @@
     "@notificationsSoundCooldownDurationLabel": {
         "description": "Label for choosing how long follow-up messages in the same conversation stay silent after a notification sound."
     },
-    "stickerMenuFavorite": "Çıkartmayı favorilere ekle",
-    "@stickerMenuFavorite": {
-        "description": "Sticker context menu action that adds the sticker to favorites."
-    },
-    "stickerMenuUnfavorite": "Çıkartmayı favorilerden çıkar",
-    "@stickerMenuUnfavorite": {
-        "description": "Sticker context menu action that removes the sticker from favorites."
-    },
     "stickerMenuCopyId": "Çıkartma kimliğini kopyala",
     "@stickerMenuCopyId": {
         "description": "Sticker context menu action that copies the sticker ID."
@@ -22906,85 +22597,6 @@
             },
             "targetName": {
                 "type": "String"
-            }
-        }
-    },
-    "gifPickerImportFavorites": "GIF'leri içe aktar",
-    "@gifPickerImportFavorites": {
-        "description": "Tooltip on the button in the favorite GIFs header that opens the GIF import modal."
-    },
-    "gifPickerExportFavorites": "GIF URL'lerini dışa aktar",
-    "@gifPickerExportFavorites": {
-        "description": "Tooltip on the button in the favorite GIFs header that saves favorite GIF URLs to a text file."
-    },
-    "gifExportFailed": "GIF URL'leri dışa aktarılamadı",
-    "@gifExportFailed": {
-        "description": "Toast shown when saving the favorite GIF URL list fails."
-    },
-    "gifImportTitle": "Favori GIF'leri içe aktar",
-    "@gifImportTitle": {
-        "description": "Title of the favorite GIF import modal."
-    },
-    "gifImportUrlsLabel": "GIF URL'leri",
-    "@gifImportUrlsLabel": {
-        "description": "Label of the text area in the favorite GIF import modal."
-    },
-    "gifImportInstructions": "GIF URL'lerini aşağıya, her satıra bir tane olacak şekilde yapıştır.",
-    "@gifImportInstructions": {
-        "description": "Instruction text in the favorite GIF import modal."
-    },
-    "gifImportLimitReached": "Favori GIF sınırına ulaştın.",
-    "@gifImportLimitReached": {
-        "description": "Shown in the favorite GIF import modal when no more favorites can be added."
-    },
-    "gifImportStart": "İçe aktar",
-    "@gifImportStart": {
-        "description": "Primary button in the favorite GIF import modal that starts the import."
-    },
-    "gifImportCancel": "İçe aktarmayı iptal et",
-    "@gifImportCancel": {
-        "description": "Danger button in the favorite GIF import modal that stops the running import."
-    },
-    "gifImportClose": "Kapat",
-    "@gifImportClose": {
-        "description": "Button that closes the favorite GIF import modal while the import keeps running."
-    },
-    "gifImportDone": "Tamamlandı",
-    "@gifImportDone": {
-        "description": "Button that closes the favorite GIF import modal after the import finished."
-    },
-    "gifImportMore": "Daha fazla içe aktar",
-    "@gifImportMore": {
-        "description": "Button in the favorite GIF import modal after a completed import."
-    },
-    "gifImportBackground": "Bu pencereyi kapatabilirsin. İçe aktarma arka planda devam edecek.",
-    "@gifImportBackground": {
-        "description": "Informational text in the favorite GIF import modal while the import is running."
-    },
-    "gifImportProgress": "İçe aktarılıyor… {processedCount} / {totalCount} işlendi, {importedCount} eklendi.",
-    "@gifImportProgress": {
-        "description": "Progress text in the favorite GIF import modal.",
-        "placeholders": {
-            "processedCount": {
-                "type": "int"
-            },
-            "totalCount": {
-                "type": "int"
-            },
-            "importedCount": {
-                "type": "int"
-            }
-        }
-    },
-    "gifImportCompleteWithSkipped": "{importedCount, plural, =1{İçe aktarma tamamlandı. 1 GIF eklendi, {skippedCount} tanesi atlandı (yinelenen veya sınır aşıldı).} other{İçe aktarma tamamlandı. {importedCount} GIF eklendi, {skippedCount} tanesi atlandı (yinelenen veya sınır aşıldı).}}",
-    "@gifImportCompleteWithSkipped": {
-        "description": "Completion text in the favorite GIF import modal when some URLs were skipped.",
-        "placeholders": {
-            "importedCount": {
-                "type": "int"
-            },
-            "skippedCount": {
-                "type": "int"
             }
         }
     },
@@ -24479,15 +24091,6 @@
     "@giftCsvNotClaimed": {
         "description": "Status in the spreadsheet of gift links. The link works and nobody has claimed it."
     },
-    "gifImportComplete": "{importedCount, plural, =1{İçe aktarma tamamlandı. 1 GIF eklendi.} other{İçe aktarma tamamlandı. {importedCount} GIF eklendi.}}",
-    "@gifImportComplete": {
-        "description": "Completion text in the favorite GIF import modal.",
-        "placeholders": {
-            "importedCount": {
-                "type": "int"
-            }
-        }
-    },
     "userMenuReportMessage": "Mesajı bildir",
     "@userMenuReportMessage": {
         "description": "User context menu item that reports the message the menu was opened from."
@@ -24880,18 +24483,6 @@
         "description": "Screen reader name of a GIF in the picker that is in the user's favorites. name is the GIF title.",
         "placeholders": {
             "name": {
-                "type": "String"
-            }
-        }
-    },
-    "pickerA11ySavedMediaItem": "{type, select, image{{name}, görsel} gif{{name}, GIF} video{{name}, video} audio{{name}, ses} other{{name}}}",
-    "@pickerA11ySavedMediaItem": {
-        "description": "Screen reader name of a saved media tile in the picker. name is the saved media name; type is its kind.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            },
-            "type": {
                 "type": "String"
             }
         }
@@ -27155,22 +26746,6 @@
     "@favoritesRemoveFromFavoriteChannels": {
         "description": "Tooltip and menu item that removes the current channel or DM from the Favorite channels list."
     },
-    "emojiMenuPinToTop": "Üste sabitle",
-    "@emojiMenuPinToTop": {
-        "description": "Emoji context menu action that keeps the emoji at the top of the emoji picker."
-    },
-    "emojiMenuUnpinFromTop": "Sabitlemeyi kaldır",
-    "@emojiMenuUnpinFromTop": {
-        "description": "Emoji context menu action that stops keeping the emoji at the top of the emoji picker."
-    },
-    "stickerMenuPinToTop": "Üste sabitle",
-    "@stickerMenuPinToTop": {
-        "description": "Sticker context menu action that keeps the sticker at the top of the sticker picker."
-    },
-    "stickerMenuUnpinFromTop": "Sabitlemeyi kaldır",
-    "@stickerMenuUnpinFromTop": {
-        "description": "Sticker context menu action that stops keeping the sticker at the top of the sticker picker."
-    },
     "bookmarksSearchPlaceholder": "Yer işaretlerinde ara",
     "@bookmarksSearchPlaceholder": {
         "description": "Placeholder and label of the search field above the list of bookmarked messages."
@@ -27182,19 +26757,6 @@
     "bookmarksNoLongerAvailable": "Artık kullanılamıyor",
     "@bookmarksNoLongerAvailable": {
         "description": "Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason."
-    },
-    "bookmarksEditedAfterSave": "Kaydettikten sonra düzenlendi",
-    "@bookmarksEditedAfterSave": {
-        "description": "Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text."
-    },
-    "bookmarksSavedOn": "{date} tarihinde kaydedildi",
-    "@bookmarksSavedOn": {
-        "description": "When a message was bookmarked. {date} is a date such as 9 Dec 2026.",
-        "placeholders": {
-            "date": {
-                "type": "String"
-            }
-        }
     },
     "bookmarksCopyTakenOn": "Kopya {date} tarihinde alındı",
     "@bookmarksCopyTakenOn": {
@@ -27248,10 +26810,6 @@
     "bookmarksCopyText": "Metni kopyala",
     "@bookmarksCopyText": {
         "description": "Menu item that copies the text of a bookmarked message."
-    },
-    "bookmarksLostAccess": "Bu kayıtlı mesaja artık erişimin yok. Kaldırılsın mı?",
-    "@bookmarksLostAccess": {
-        "description": "Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it."
     },
     "bookmarksRemove": "Kaldır",
     "@bookmarksRemove": {
@@ -28095,7 +27653,7 @@
     "@pollPrivacyModerators": {
         "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
     },
-    "pollPrivacyAnonymous": "Anonim anket. Diğer üyeler ve moderatörler nasıl oy verdiğini göremez.",
+    "pollPrivacyAnonymous": "Anonim anket. Başka hiç kimse nasıl oy verdiğini göremez.",
     "@pollPrivacyAnonymous": {
         "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
     },
@@ -28114,10 +27672,6 @@
     "pollResultsAfterEnd": "Sonuçlar anket bittiğinde görünür.",
     "@pollResultsAfterEnd": {
         "description": "Line on a poll whose vote counts are shown to everyone once the poll has ended."
-    },
-    "favoriteItemsUploadFile": "Dosya yükle",
-    "@favoriteItemsUploadFile": {
-        "description": "Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites."
     },
     "favoriteItemsDropToAdd": "Favorilere eklemek için dosyaları bırak",
     "@favoriteItemsDropToAdd": {
@@ -28207,14 +27761,6 @@
     "favoriteItemsUploadCancelled": "Yükleme iptal edildi",
     "@favoriteItemsUploadCancelled": {
         "description": "Toast after someone cancelled an upload of files to Favorites."
-    },
-    "favoriteItemsAddFromLink": "Bağlantıdan ekle",
-    "@favoriteItemsAddFromLink": {
-        "description": "Menu item, button and dialog title for adding a web link to Favorites."
-    },
-    "favoriteItemsLinkLabel": "Bağlantı",
-    "@favoriteItemsLinkLabel": {
-        "description": "Form field label for the address of a link to add to Favorites."
     },
     "favoriteItemsLinkAdd": "Ekle",
     "@favoriteItemsLinkAdd": {

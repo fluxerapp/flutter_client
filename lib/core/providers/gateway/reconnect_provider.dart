@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
@@ -14,12 +15,8 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
-import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
-import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
-import 'package:fluxer_app/l10n/app_locale_provider.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -196,6 +193,17 @@ bool shouldHoldGatewayInBackground(Ref ref) {
       shouldKeepGatewayConnectedForVoice(ref);
 }
 
+bool sessionMayHoldGateway(Ref ref) {
+  if (shouldHoldGatewayInBackground(ref)) {
+    return true;
+  }
+  return switch (ref.read(sessionVisibilityProvider)) {
+    SessionVisibility.active => ref.read(appUiForegroundProvider),
+    SessionVisibility.warm => true,
+    SessionVisibility.suspended => false,
+  };
+}
+
 Future<bool> waitUntilGatewayConnected(
   GatewayConnection connection, {
   Duration timeout = const Duration(seconds: 15),
@@ -313,13 +321,11 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
   Future<void> handlePossibleSessionExpiry() async {
     if (sessionExpiryProbeInFlight ||
         !ref.read(authStateProvider) ||
-        ref.read(accountManagerProvider).isSwitching ||
         ref.read(accountClosureInFlightProvider)) {
       return;
     }
     sessionExpiryProbeInFlight = true;
     try {
-      final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
       final bool expired = await ref
           .read(accountManagerProvider.notifier)
           .expireSessionIfInvalid();
@@ -327,10 +333,9 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
         return;
       }
       talker.warning('[Gateway] Session expired — signing out to login');
-      markOnline();
-      ref
-          .read(toastProvider.notifier)
-          .show(FluxerToast(message: l10n.sessionExpiredToast));
+      if (ref.mounted) {
+        markOnline();
+      }
     } finally {
       sessionExpiryProbeInFlight = false;
     }
@@ -508,7 +513,7 @@ void gatewayForegroundListener(Ref ref) {
                     AppLifecycleState.resumed) {
               return;
             }
-            if (shouldHoldGatewayInBackground(ref)) {
+            if (sessionMayHoldGateway(ref)) {
               return;
             }
             final GatewayConnection connection = ref.read(

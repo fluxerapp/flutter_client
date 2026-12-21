@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
@@ -10,6 +11,7 @@ import 'package:fluxer_app/core/providers/instance/maintenance_active_provider.d
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sheet.dart';
+import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_incident.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_maintenance.dart';
@@ -75,7 +77,6 @@ class _OneAccount extends AccountManager {
         displayDomain: _domain,
       ),
     ],
-    isSwitching: false,
   );
 
   @override
@@ -84,10 +85,8 @@ class _OneAccount extends AccountManager {
 
 class _NoAccounts extends AccountManager {
   @override
-  AccountManagerState build() => const AccountManagerState(
-    accounts: <StoredAccount>[],
-    isSwitching: false,
-  );
+  AccountManagerState build() =>
+      const AccountManagerState(accounts: <StoredAccount>[]);
 
   @override
   Future<void> loadAccounts() async {}
@@ -111,6 +110,11 @@ List<Override> _overrides({
     serviceStatusMaintenanceReadProvider.overrideWith(maintenance),
     activeInstanceDisplayDomainProvider.overrideWithValue(_domain),
     accountManagerProvider.overrideWith(accounts),
+    accountSummariesProvider.overrideWith(
+      (Ref ref) => Stream<Map<String, AccountSummaryRow>>.value(
+        const <String, AccountSummaryRow>{},
+      ),
+    ),
   ];
 }
 

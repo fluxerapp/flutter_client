@@ -1,7 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/zoom/fluxer_app_zoom.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
@@ -64,7 +63,6 @@ class FluxerEmojiPickerSheet {
     ValueChanged<FluxerSelectedEmoji>? onEmojiSelected,
     ValueChanged<FluxerSelectedGif>? onGifSelected,
     ValueChanged<StickerEntry>? onStickerSelected,
-    ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelected,
     String? title,
     Widget? subtitle,
     List<ExpressionPickerTab> visibleTabs = const [
@@ -105,7 +103,6 @@ class FluxerEmojiPickerSheet {
           onEmojiSelected: onEmojiSelected,
           onGifSelected: onGifSelected,
           onStickerSelected: onStickerSelected,
-          onFavoriteMemeSelected: onFavoriteMemeSelected,
           channelId: channelId,
           roleIconGuildId: roleIconGuildId,
           usageHistory: usageHistory,
@@ -125,7 +122,6 @@ class _SheetContent extends StatefulWidget {
     this.onEmojiSelected,
     this.onGifSelected,
     this.onStickerSelected,
-    this.onFavoriteMemeSelected,
     this.channelId,
     this.roleIconGuildId,
     this.usageHistory = EmojiUsageHistory.general,
@@ -139,7 +135,6 @@ class _SheetContent extends StatefulWidget {
   final ValueChanged<FluxerSelectedEmoji>? onEmojiSelected;
   final ValueChanged<FluxerSelectedGif>? onGifSelected;
   final ValueChanged<StickerEntry>? onStickerSelected;
-  final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelected;
   final String? channelId;
   final String? roleIconGuildId;
   final EmojiUsageHistory usageHistory;
@@ -177,12 +172,6 @@ class _SheetContentState extends State<_SheetContent> {
               widget.onClose();
             },
             onGifSelect: widget.onGifSelected,
-            onFavoriteMemeSelect: (selection) {
-              widget.onFavoriteMemeSelected?.call(selection);
-              if (selection.autoSend) {
-                widget.onClose();
-              }
-            },
             onStickerSelect: (sticker) {
               widget.onStickerSelected?.call(sticker);
               widget.onClose();

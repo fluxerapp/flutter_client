@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "إضافة الرسالة المباشرة إلى المفضلة",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "إزالة الرسالة المباشرة من المفضلة",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "إضافة المحادثة الجماعية إلى المفضلة",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "إزالة المحادثة الجماعية من المفضلة",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "تغيير الاسم المستعار للصديق",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "صور GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "الوسائط",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "الملصقات",
     "@emojiTabStickers": {
@@ -1962,7 +1942,7 @@
     "@communityNicknameLabel": {
         "description": "Label for the community nickname field"
     },
-    "perGuildPremiumUpsellText": "يتطلب تخصيص صورتك الرمزية، وصورة الغلاف، ولون التمييز، والسيرة الذاتية لمجتمعات معينة Plutonium. أسماء المجتمعات المستعارة والضمائر مجانية للجميع.",
+    "perGuildPremiumUpsellText": "يتطلب تخصيص اللافتة ولون التمييز والنبذة الشخصية لكل مجتمع على حدة Plutonium. الأسماء المستعارة والصور الرمزية والضمائر في المجتمعات مجانية للجميع. تتطلب الصور الرمزية المتحركة Plutonium.",
     "@perGuildPremiumUpsellText": {
         "description": "Upsell text for per-guild premium features"
     },
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "المفضلة",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "تحكم في رؤية المفضلة في جميع أنحاء التطبيق.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "تفعيل المفضلة",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "عند التمكين، يمكنك تمييز القنوات كمفضلة وستظهر في قسم المفضلة. عند التعطيل، سيتم إخفاء جميع عناصر واجهة المستخدم المتعلقة بالمفضلة (الأزرار، عناصر القائمة). سيتم الاحتفاظ بالمفضلة الحالية.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "المفضلة",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "لا توجد مفضلات بعد",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "ضع علامة نجمة على القنوات من رأس الدردشة للاحتفاظ بها هنا.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "مرحباً بك في المفضلة",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "مساحتك الشخصية للوصول السريع إلى القنوات والرسائل المباشرة والمجموعات التي تحبها. اضغط على النجمة في أي قناة لإضافتها هنا.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "ليست مناسبة لك؟ يمكنك تعطيلها في أي وقت.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "تعطيل المفضلة",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "أُضيف إلى المفضلة",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "أُزيل من المفضلة",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "تم إخفاء المفضلة",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "كتم المفضلة",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "إلغاء كتم المفضلة",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "قائمة المفضلة",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "إنشاء فئة",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "أخرى",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "إزالة من المفضلة",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "إضافة إلى المفضلة",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "إخفاء المفضلة",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "سيؤدي هذا إلى إخفاء جميع عناصر واجهة المستخدم المتعلقة بالمفضلة بما في ذلك الأزرار وعناصر القائمة. سيتم الاحتفاظ بالمفضلات الحالية الخاصة بك ويمكن إعادة تمكينها في أي وقت من الإعدادات > متقدم > المظهر.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "إظهار الملصقات في الإكمال التلقائي للتعبيرات",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "إظهار الوسائط المحفوظة في الإكمال التلقائي للتعبيرات",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "معاينات الرسائل المباشرة",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "الرسائل المباشرة",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "المفضلة",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "إعدادات المستخدم",
     "@quickSwitcherUserSettingsLabel": {
@@ -8595,18 +8507,6 @@
     "channelDetailsSearchHint": "البحث في الرسائل",
     "@channelDetailsSearchHint": {
         "description": "Search field hint in channel details message search."
-    },
-    "savedMessagesEmptyTitle": "لا توجد إشارات مرجعية",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "ضع إشارة مرجعية على الرسائل لحفظها للرجوع إليها لاحقًا.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "لا يوجد المزيد لرؤيته هنا.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "إزالة الإشارة المرجعية",
     "@savedMessagesRemoveTooltip": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "إضافة إلى المفضلة",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "إزالة من المفضلة",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "لا توجد صور GIF مفضلة بعد",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "ضع علامة نجمة على صورة GIF لرؤيتها هنا.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "غير متاح مؤقتًا",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "إضافة إلى الوسائط المحفوظة",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "إزالة من الوسائط المحفوظة",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "إضافة إلى صور GIF المفضلة (بالرابط فقط)",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "إزالة من صور GIF المفضلة (بالرابط فقط)",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "إضافة إلى الوسائط المحفوظة",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "الاسم",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "وسائطي الرائعة",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "نص بديل",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "صف الوسائط",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "الوسوم",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "مضحك، رد فعل، عمل",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "تعذر تحديث الوسائط المحفوظة.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "الاسم مطلوب.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "كيف تريد حفظ صور GIF المفضلة لديك؟",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "يمكنك تخزين صور GIF المميزة كعناصر مفضلة برابط فقط أو تحميلها إلى وسائطك المحفوظة. اختر الخيار الذي يناسب طريقة استخدامك لها. يمكنك تغيير ذلك في أي وقت من الإعدادات > متقدم > الوسائط.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "المفضلة (الافتراضية) بروابط فقط: تتم مزامنتها عبر أجهزتك، ولا يتم تحميل أي شيء، ولا تُحتسب ضمن الوسائط المحفوظة. قد تختفي الوسائط الأصلية إذا قام المضيف بإزالتها.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "الوسائط المحفوظة: يتم تحميلها، ووضع علامات عليها، والبحث فيها، وهي دائمة، ولكنها تُحتسب ضمن حد الوسائط المحفوظة لديك.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "سنطلب منك مرة واحدة فقط.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "استخدام عنوان URL فقط (موصى به)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "استخدام الوسائط المحفوظة",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "تحميلات الكاميرا",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "الوسائط",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "الملصقات",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "تحتاج إلى التحقق من بريدك الإلكتروني قبل أن تتمكن من شراء Fluxer Plutonium.",
     "premiumPerkCommunities": "المجتمعات",
     "premiumPerkMessageCharacterLimit": "الحد الأقصى لأحرف الرسالة",
-    "premiumPerkBookmarkedMessages": "الرسائل ذات الإشارات المرجعية",
     "premiumPerkFileUploadSize": "حجم تحميل الملف",
     "premiumPerkUseAnimatedEmojis": "استخدام الرموز التعبيرية المتحركة",
     "premiumPerkVideoQuality": "جودة الفيديو",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "خلفيات مكالمات الفيديو التي يمكنك حفظها",
     "storePlutoniumCompareCommunities": "المجتمعات التي يمكنك الانضمام إليها",
     "storePlutoniumCompareCharacters": "الأحرف في رسالة واحدة",
-    "storePlutoniumCompareBookmarks": "الرسائل التي يمكنك تمييزها",
     "storePlutoniumCompareUpload": "أكبر ملف يمكنك تحميله",
-    "storePlutoniumCompareSavedMedia": "عناصر الوسائط التي يمكنك حفظها لوقت لاحق",
     "storePlutoniumCompareAnimatedEmoji": "استخدم الرموز التعبيرية المتحركة في الرسائل",
     "storePlutoniumCompareCustomEmoji": "استخدم الرموز التعبيرية والملصقات المخصصة في أي مجتمع",
     "storePlutoniumCompareAvatar": "صورة رمزية متحركة ولافتة ملف شخصي",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "تصغير شعار التطبيق عند مغادرة شاشة البداية",
     "advancedSettingKeyboardHintsLabel": "تلميحات لوحة المفاتيح",
     "advancedSettingKeyboardHintsDescription": "إظهار اختصارات لوحة المفاتيح في التلميحات",
-    "advancedSettingEnableFavoritesLabel": "تفعيل المفضلة",
-    "advancedSettingEnableFavoritesDescription": "إظهار العناصر المفضلة في جميع أنحاء التطبيق",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "سلوك الانضمام إلى القناة الصوتية",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "التأكيد أو النقر المزدوج للانضمام إلى القنوات الصوتية في المجتمعات",
     "advancedSettingRequireDoubleClickJoinLabel": "اشتراط النقر المزدوج للانضمام إلى القنوات الصوتية",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "التأكيد قبل الانضمام إلى القنوات الصوتية",
     "advancedSettingAutoSendGifsLabel": "إرسال صور GIF تلقائيًا عند تحديدها",
     "advancedSettingAutoSendGifsDescription": "إرسال صور GIF تلقائيًا من منتقي صور GIF بدون تأكيد",
-    "advancedSettingSaveGifFavoritesLabel": "حفظ صور GIF المفضلة كوسائط محفوظة",
-    "advancedSettingSaveGifFavoritesDescription": "اختر طريقة تخزين صور GIF المفضلة المميزة بنجمة",
     "advancedSettingMediaButtonsLabel": "أزرار الوسائط",
     "advancedSettingMediaButtonsDescription": "تخصيص الأزرار والمؤشرات التي تظهر على مرفقات الوسائط والتضمينات",
     "advancedSettingPreuploadAttachmentsLabel": "تحميل المرفقات قبل الإرسال",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "إظهار مؤشر انتهاء صلاحية المرفق",
     "advancedSettingShowMediaDeleteLabel": "إظهار زر الحذف",
     "advancedSettingShowMediaDownloadLabel": "إظهار زر التنزيل",
-    "advancedSettingShowMediaFavoriteLabel": "إظهار زر المفضلة",
     "advancedSettingShowSuppressEmbedsLabel": "إظهار زر «إخفاء التضمينات»",
     "advancedSettingShowMessageActionBarLabel": "إظهار شريط إجراءات الرسالة",
     "advancedSettingShowOnlyMoreButtonLabel": "إظهار زر المزيد فقط",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "إظهار الرموز التعبيرية الافتراضية في الإكمال التلقائي للتعبيرات",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "إظهار الرموز التعبيرية المخصصة في الإكمال التلقائي للتعبيرات",
     "advancedSettingShowStickersAutocompleteLabel": "إظهار الملصقات في الإكمال التلقائي للتعبيرات",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "إظهار الوسائط المحفوظة في الإكمال التلقائي للتعبيرات",
     "advancedSettingShowGifsButtonLabel": "إظهار زر صور GIF",
-    "advancedSettingShowMediaButtonLabel": "إظهار زر الوسائط",
     "advancedSettingShowStickersButtonLabel": "إظهار زر الملصقات",
     "advancedSettingShowEmojiButtonLabel": "إظهار زر الرموز التعبيرية",
     "advancedSettingShowSendButtonLabel": "إظهار زر الإرسال",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "التركيز على مربع النص",
     "keybindActionUploadFile": "تحميل ملف",
     "keybindActionCopyChannelLink": "نسخ رابط القناة",
-    "keybindActionToggleSavedMedia": "تبديل الوسائط المحفوظة",
     "keybindActionSendVoiceMessage": "إرسال رسالة صوتية",
     "keybindActionAnswerCall": "الرد على المكالمة الواردة",
     "keybindActionDeclineCall": "رفض المكالمة الواردة",
@@ -17163,10 +16956,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "تم بلوغ الحد الأقصى للوسائط المحفوظة",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "المحتوى محظور",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "وصلت إلى الحد الأقصى البالغ {count, plural, =1{عنصر وسائط محفوظ واحد} =2{عنصرَي وسائط محفوظين} few{{count} عناصر وسائط محفوظة} many{{count} عنصر وسائط محفوظًا} other{{count} عنصر وسائط محفوظ}}. أزل عنصرًا لإضافة آخر.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "يمكن أن تحتوي أسماء الرموز التعبيرية على أحرف وأرقام وشرطات سفلية فقط.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "لاختيار «إظهار» هنا، افتح Fluxer على الويب أو على سطح المكتب، وانتقل إلى «الخصوصية» في إعداداتك وفعّل «السماح بمحتوى 18+ على iPhone وiPad».",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "تعديل",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "تعديل الوسائط المحفوظة",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "حذف الوسائط المحفوظة",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "هل تريد إزالة «{name}» من الوسائط المحفوظة؟",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "تعذّر حذف الوسائط المحفوظة.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "البحث في الوسائط المحفوظة",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "الوسائط المحفوظة غير متاحة",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "حاول مرة أخرى بعد قليل.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "لا توجد وسائط محفوظة",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "احفظ الوسائط من الرسائل لتظهر هنا.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "لا توجد نتائج",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "جرّب عبارة بحث أو عامل تصفية مختلفًا.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "الكل",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "الصور",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "الفيديوهات",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "الصوت",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "صور GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

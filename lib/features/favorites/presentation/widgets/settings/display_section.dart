@@ -31,7 +31,7 @@ class FavoritesDisplaySection extends ConsumerWidget {
       customKeybinds: preferences.customKeybinds,
       disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
     )) {
-      if (entry.action == KeybindAction.chatToggleSavedMedia &&
+      if (entry.action == KeybindAction.chatToggleFavorites &&
           entry.combo.key.isNotEmpty) {
         return formatKeybindComboChips(entry.combo);
       }

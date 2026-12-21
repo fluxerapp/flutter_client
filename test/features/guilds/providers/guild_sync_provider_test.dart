@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/members/data/member_repository.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
@@ -10,6 +12,8 @@ import 'package:fluxer_dart/gateway.dart';
 class _FakeConnection extends Fake implements GatewayConnection {
   GatewayState current = GatewayState.connected;
   final List<String> syncedGuildIds = <String>[];
+  Map<String, LazyRequestSubscription> last =
+      const <String, LazyRequestSubscription>{};
 
   @override
   GatewayState get state => current;
@@ -19,6 +23,7 @@ class _FakeConnection extends Fake implements GatewayConnection {
     required Map<String, LazyRequestSubscription> subscriptions,
   }) {
     syncedGuildIds.addAll(subscriptions.keys);
+    last = subscriptions;
   }
 }
 
@@ -34,6 +39,7 @@ void main() {
       overrides: [
         gatewayConnectionProvider.overrideWithValue(connection),
         memberRepositoryProvider.overrideWithValue(_FakeMemberRepository()),
+        activeGuildIdProvider.overrideWithValue('g2'),
       ],
     );
     addTearDown(container.dispose);
@@ -53,6 +59,25 @@ void main() {
       ..flushPending();
 
     expect(connection.syncedGuildIds, <String>['g1']);
+  });
+
+  test('leaving an account stops its communities, returning resumes one', () {
+    container.read(guildSyncProvider(readAccountUserId(container)).notifier)
+      ..syncIfNeeded('g1')
+      ..syncIfNeeded('g2');
+    final SessionVisibilityNotifier visibility = container.read(
+      sessionVisibilityProvider.notifier,
+    )..show(SessionVisibility.warm);
+
+    expect(connection.last.keys, <String>['g1', 'g2']);
+    expect(
+      connection.last.values.map((LazyRequestSubscription s) => s.active),
+      everyElement(isFalse),
+    );
+
+    visibility.show(SessionVisibility.active);
+    expect(connection.last.keys, <String>['g2']);
+    expect(connection.last['g2']!.active, isTrue);
   });
 
   test('own member resync is sent when the guild was already synced', () {

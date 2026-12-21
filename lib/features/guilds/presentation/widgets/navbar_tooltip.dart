@@ -273,19 +273,23 @@ class _TooltipLabel extends StatelessWidget {
 }
 
 const Duration _kGuildCountsFreshTtl = Duration(minutes: 1);
-final Map<String, DateTime> _guildCountsRequestedAt = <String, DateTime>{};
+final Expando<Map<String, DateTime>> _guildCountsRequestedAt =
+    Expando<Map<String, DateTime>>();
 
 void _requestGuildCountsIfStale(WidgetRef ref, String guildId) {
   final DateTime now = DateTime.now();
-  final DateTime? last = _guildCountsRequestedAt[guildId];
+  final GatewayConnection connection = ref.read(gatewayConnectionProvider);
+  final Map<String, DateTime> requestedAt =
+      _guildCountsRequestedAt[connection] ??= <String, DateTime>{};
+  final DateTime? last = requestedAt[guildId];
   if (last != null && now.difference(last) < _kGuildCountsFreshTtl) {
     return;
   }
-  _guildCountsRequestedAt[guildId] = now;
+  requestedAt[guildId] = now;
   try {
-    ref.read(gatewayConnectionProvider).requestGuildCounts(<String>[guildId]);
+    connection.requestGuildCounts(<String>[guildId]);
   } on Object {
-    _guildCountsRequestedAt.remove(guildId);
+    requestedAt.remove(guildId);
   }
 }
 
